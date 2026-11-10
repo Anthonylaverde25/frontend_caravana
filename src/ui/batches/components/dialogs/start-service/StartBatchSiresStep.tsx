@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   Box,
   Typography,
@@ -14,8 +14,9 @@ import {
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { usePreServiceBulls } from '@/features/gestation/hooks/usePreServiceBulls';
-import { isSelectable, resolveSireAdmission } from '@/core/caravans/domain/rules/resolveSireAdmission';
-import BreedingEligibilityDialog from '@/ui/herd/components/shared/breeding-eligibility/BreedingEligibilityDialog';
+import { assessBullRatio, bullRatioChipColor } from '@/core/caravans/domain/rules/assessBullRatio';
+import { partitionFitSires } from '@/core/caravans/domain/rules/resolveSireAdmission';
+import UnfitSiresNote from '@/ui/gestation/components/service-orders/UnfitSiresNote';
 import StartBatchSiresTable from './StartBatchSiresTable';
 import { useStartServiceTableStyles } from './useStartServiceTableStyles';
 
@@ -32,6 +33,7 @@ interface StartBatchSiresStepProps {
  * StartBatchSiresStep
  * Step 1 coordinator: manages bull selection, andrological evaluation mapping (ADR-5),
  * live ratio calculations, search bar and delegates table to StartBatchSiresTable.
+ * Only fit bulls are offered: one the owner excluded or the vet ruled out is just counted.
  */
 export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
   availableMales,
@@ -49,39 +51,30 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
     [preServiceBulls]
   );
 
+  const { fit: fitMales, unfitCount } = useMemo(
+    () => partitionFitSires(availableMales, bullHealthMap),
+    [availableMales, bullHealthMap]
+  );
+
   const filteredMales = useMemo(() => {
-    if (!maleSearch.trim()) return availableMales;
+    if (!maleSearch.trim()) return fitMales;
     const q = maleSearch.toLowerCase();
-    return availableMales.filter(
+    return fitMales.filter(
       (m) =>
         m.identification?.toLowerCase().includes(q) ||
         m.batch_name?.toLowerCase().includes(q) ||
         m.breed?.toLowerCase().includes(q)
     );
-  }, [availableMales, maleSearch]);
+  }, [fitMales, maleSearch]);
 
-  const bullRatio = useMemo(() => {
-    if (femaleCount === 0) return 0;
-    return Number(((selectedMaleIds.length / femaleCount) * 100).toFixed(1));
-  }, [selectedMaleIds.length, femaleCount]);
+  const { ratio: bullRatio, level: ratioLevel, warning: ratioWarning } = assessBullRatio(selectedMaleIds.length, femaleCount);
 
-  const [enabling, setEnabling] = useState<Caravan | null>(null);
-
-  const eligibleMales = useMemo(() => {
-    return filteredMales.filter((m) =>
-      isSelectable(resolveSireAdmission(m, bullHealthMap.get(m.id!)))
-    );
-  }, [filteredMales, bullHealthMap]);
-
-  const eligibleMaleIds = useMemo(() => eligibleMales.map((m) => m.id!), [eligibleMales]);
+  const eligibleMaleIds = useMemo(() => filteredMales.map((m) => m.id!), [filteredMales]);
 
   const allEligibleSelected = eligibleMaleIds.length > 0 && eligibleMaleIds.every((id) => selectedMaleIds.includes(id));
   const someEligibleSelected = eligibleMaleIds.some((id) => selectedMaleIds.includes(id)) && !allEligibleSelected;
 
   const handleToggleMale = (male: Caravan) => {
-    if (!isSelectable(resolveSireAdmission(male, bullHealthMap.get(male.id!)))) {
-      return;
-    }
     setSelectedMaleIds((prev) =>
       prev.includes(male.id!) ? prev.filter((id) => id !== male.id!) : [...prev, male.id!]
     );
@@ -131,23 +124,15 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
           <Chip
             size="small"
             label={`Ratio: ${bullRatio}%`}
-            color={
-              bullRatio >= 2.5 && bullRatio <= 4.5
-                ? 'success'
-                : bullRatio === 0
-                ? 'default'
-                : 'warning'
-            }
+            color={bullRatioChipColor(ratioLevel)}
             sx={{ fontWeight: 800 }}
           />
         </Stack>
       </Paper>
 
-      {bullRatio > 0 && (bullRatio < 2.5 || bullRatio > 4.5) && (
+      {ratioWarning && (
         <Alert severity="warning" sx={{ py: 0.5, borderRadius: '8px' }}>
-          {bullRatio < 2.5
-            ? 'Ratio bajo: según Carrillo (PDF Pág. 20, 166), se recomienda entre 3% y 4% para monta natural a campo.'
-            : 'Ratio elevado: dotación de toros superior al 4.5%, puede provocar peleas excesivas entre reproductores.'}
+          {ratioWarning}
         </Alert>
       )}
 
@@ -211,6 +196,8 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
         </Stack>
       </Paper>
 
+      <UnfitSiresNote count={unfitCount} />
+
       {/* Selection Banner (Pedigree style matching ExternalBatchAssignmentView) */}
       {selectedMaleIds.length > 0 && (
         <Paper
@@ -268,13 +255,6 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
         onToggleAllEligible={handleToggleAllEligible}
         allEligibleSelected={allEligibleSelected}
         someEligibleSelected={someEligibleSelected}
-        onEnableExcluded={(male) => setEnabling(male)}
-      />
-
-      <BreedingEligibilityDialog
-        open={enabling !== null}
-        onClose={() => setEnabling(null)}
-        caravans={enabling ? [{ id: enabling.id, identification: enabling.identification, sex: enabling.sex, is_breeding_eligible: false }] : []}
       />
     </Stack>
   );

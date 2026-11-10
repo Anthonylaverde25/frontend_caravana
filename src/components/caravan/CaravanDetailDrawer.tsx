@@ -10,6 +10,8 @@ import CaravanSummaryTab from './detail-drawer/CaravanSummaryTab';
 import CaravanWeightsTab from './detail-drawer/CaravanWeightsTab';
 import CaravanHistoryTab from './detail-drawer/CaravanHistoryTab';
 import VoidCastrationDialog from '@/ui/herd/components/castration/VoidCastrationDialog';
+import ChangeCategoryDialog from '@/ui/herd/components/category-change/ChangeCategoryDialog';
+import { toChangeAnimal } from '@/ui/herd/components/category-change/changeCategory';
 
 type CaravanDetailDrawerProps = CaravanDrawerActions & {
 	open: boolean;
@@ -35,6 +37,7 @@ export function CaravanDetailDrawer({
 }: CaravanDetailDrawerProps) {
 	const [tab, setTab] = useState<CaravanDrawerTab>('summary');
 	const [voiding, setVoiding] = useState(false);
+	const [recategorizing, setRecategorizing] = useState(false);
 	const { data: caravan, isLoading } = useCaravanDetail(open ? caravanId : null);
 	// Light and shared by every tab: the summary needs it for the daily gain.
 	const { data: weights = [] } = useCaravanWeights(open && caravanId ? caravanId : undefined);
@@ -102,6 +105,7 @@ export function CaravanDetailDrawer({
 							caravan={caravan}
 							weights={weights}
 							onVoidCastration={caravan.castration ? () => setVoiding(true) : undefined}
+							onChangeCategory={!caravan.isDead() && !caravan.hasLeft() ? () => setRecategorizing(true) : undefined}
 						/>
 					) : tab === 'weights' ? (
 						<CaravanWeightsTab
@@ -116,6 +120,13 @@ export function CaravanDetailDrawer({
 					)}
 				</Box>
 			</Box>
+			{recategorizing && caravan && (
+				<ChangeCategoryDialog
+					open
+					onClose={() => setRecategorizing(false)}
+					animals={[toChangeAnimal(caravan)]}
+				/>
+			)}
 			{voiding && caravan && (
 				<VoidCastrationDialog
 					open

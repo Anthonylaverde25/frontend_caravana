@@ -42,7 +42,7 @@ export const ServiceHeldNotice: React.FC<{ orders: ServiceHeldOrder[] }> = ({ or
             component="button"
             type="button"
             underline="hover"
-            onClick={() => navigate(`/gestation/tacto?orderId=${order.orderId}`)}
+            onClick={() => navigate(`/gestation/services/conventional?orderId=${order.orderId}`)}
             sx={{ fontSize: 'inherit', fontWeight: 700, verticalAlign: 'baseline' }}
           >
             {order.code}

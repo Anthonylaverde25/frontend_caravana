@@ -4,6 +4,11 @@ import { CaravanSummaryPage, CaravanSummaryQuery } from '../entities/CaravanSumm
 import { TagCalvesPayload, UntaggedCalf } from '../entities/UntaggedCalf';
 import { DeathBatchOption, DeathCause, RegisterDeathPayload } from '../entities/Death';
 import { CastrationCandidates, CategoryChange, RegisterCastrationPayload } from '../entities/Castration';
+import type {
+  CaravanCategoryOptions,
+  ChangeCaravanCategoryPayload,
+  ChangeCaravanCategoryResult
+} from '../entities/CategoryChangeRequest';
 
 /**
  * ICaravanRepository
@@ -74,6 +79,12 @@ export interface ICaravanRepository {
 
   /** Lists historical category change events for a caravan. */
   listCategoryChanges(caravanId: number): Promise<CategoryChange[]>;
+
+  /** The categories a caravan may take by hand today, and the cause each one needs. */
+  getCategoryOptions(caravanId: number): Promise<CaravanCategoryOptions>;
+
+  /** Changes the category of one or more caravans by hand; a 422 carries caravan_ids.N errors. */
+  changeCategory(payload: ChangeCaravanCategoryPayload): Promise<ChangeCaravanCategoryResult[]>;
 
   /** Registers an abortion for a pregnant female and optionally promotes a vaquillona to cow. */
   registerAbortion(caravanId: number, payload: { aborted_on: string; notes?: string | null; becomes_cow?: boolean }): Promise<void>;

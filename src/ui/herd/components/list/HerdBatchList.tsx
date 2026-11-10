@@ -351,7 +351,7 @@ export function HerdBatchList({
 				order={openServiceOrder}
 				caravans={allCaravans}
 				batches={ownBatches}
-				onNavigateToServiceOrders={() => navigate('/gestation/service-orders')}
+				onNavigateToServiceOrders={() => navigate('/gestation/services/conventional')}
 			/>
 		</Box>
 	);

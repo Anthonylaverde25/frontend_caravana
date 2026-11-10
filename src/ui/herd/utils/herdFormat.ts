@@ -81,7 +81,7 @@ const ORDER_ROUTES: Record<string, string> = {
 	birth_order: '/birth-orders',
 	transfer_order: '/transfer-orders',
 	weaning_order: '/weaning-orders',
-	service_order: '/gestation/service-orders'
+	service_order: '/gestation/services/conventional'
 };
 
 export function orderLink(kind: string, id: number): string | null {

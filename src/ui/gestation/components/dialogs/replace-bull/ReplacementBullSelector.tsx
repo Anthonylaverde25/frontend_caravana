@@ -13,13 +13,17 @@ import {
   TableHead,
   TableRow,
   Radio,
-  Chip,
   Alert,
   useTheme,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { usePreServiceBulls } from '@/features/gestation/hooks/usePreServiceBulls';
+import { useBusyBulls } from '@/features/gestation/hooks/useServiceOrderIssuance';
+import BusyBullChip from '@/ui/gestation/components/service-orders/BusyBullChip';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
+import { partitionFitSires, resolveSireAdmission } from '@/core/caravans/domain/rules/resolveSireAdmission';
+import SireAdmissionChip from '@/ui/batches/components/dialogs/start-service/SireAdmissionChip';
+import UnfitSiresNote from '@/ui/gestation/components/service-orders/UnfitSiresNote';
 
 interface ReplacementBullSelectorProps {
   selectedReplacementId: number | null;
@@ -39,7 +43,9 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
 
   const [search, setSearch] = useState('');
 
-  const { data: preServiceBulls = [], isLoading } = usePreServiceBulls();
+  const { data: preServiceBulls = [] } = usePreServiceBulls();
+  // A bull serving in another active order cannot come in (the backend rejects it on confirming).
+  const { data: busyBulls } = useBusyBulls();
 
   // Map health evaluations by caravanId
   const bullHealthMap = useMemo(
@@ -47,15 +53,14 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
     [preServiceBulls]
   );
 
-  // Available candidate males in the establishment (sex == 'M') not in the exclusion list
-  const candidateMales = useMemo(() => {
-    return allCaravans.filter((c) => {
-      const isMale = c.sex === 'M' || (c.sex as string) === 'MACHO';
-      if (!isMale) return false;
-      if (excludeCaravanIds.includes(c.id)) return false;
-      return true;
-    });
-  }, [allCaravans, excludeCaravanIds]);
+  // Same rule as starting a service (BullServiceFitnessPolicy): only a fit bull outside this order is
+  // offered; one the owner excluded or the vet ruled out is just counted.
+  const { fit: candidateMales, unfitCount } = useMemo(() => {
+    const males = allCaravans.filter(
+      (c) => (c.sex === 'M' || (c.sex as string) === 'MACHO') && !excludeCaravanIds.includes(c.id)
+    );
+    return partitionFitSires(males, bullHealthMap);
+  }, [allCaravans, excludeCaravanIds, bullHealthMap]);
 
   // Filter by search query
   const filteredCandidates = useMemo(() => {
@@ -80,7 +85,7 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
           Seleccione el Reproductor Suplente (Entrante) *
         </Typography>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          Debe provenir de la torada en descanso y contar con aptitud sanitaria vigente (Guarda ADR-5).
+          Sólo se listan toros aptos para reproducción; uno que sirve en otra orden activa no puede entrar.
         </Typography>
       </Box>
 
@@ -105,6 +110,8 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
           },
         }}
       />
+
+      <UnfitSiresNote count={unfitCount} />
 
       {/* Lista / Tabla de Reproductores Candidatos */}
       <Paper
@@ -131,7 +138,7 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
                   Circ. Escrotal
                 </TableCell>
                 <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', bgcolor: isDark ? 'background.paper' : '#f8fafc', textAlign: 'center' }}>
-                  Sanidad (ADR-5)
+                  Aptitud
                 </TableCell>
               </TableRow>
             </TableHead>
@@ -146,7 +153,8 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
                 filteredCandidates.map((male) => {
                   const isSelected = selectedReplacementId === male.id;
                   const health = bullHealthMap.get(male.id);
-                  const isApt = health ? health.is_apt : true;
+                  const busy = busyBulls?.get(male.id);
+                  const isFree = busy === undefined;
                   const scrotalCm = health?.scrotal_circumference_cm ?? '—';
 
                   return (
@@ -154,22 +162,22 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
                       key={male.id}
                       hover
                       onClick={() => {
-                        if (isApt) onSelectReplacementId(male.id);
+                        if (isFree) onSelectReplacementId(male.id);
                       }}
                       sx={{
-                        cursor: isApt ? 'pointer' : 'not-allowed',
+                        cursor: isFree ? 'pointer' : 'not-allowed',
                         bgcolor: isSelected
                           ? isDark
                             ? 'rgba(10, 110, 209, 0.12)'
                             : '#f0f7ff'
                           : 'inherit',
-                        opacity: isApt ? 1 : 0.6,
+                        opacity: isFree ? 1 : 0.6,
                       }}
                     >
                       <TableCell padding="checkbox">
                         <Radio
                           checked={isSelected}
-                          disabled={!isApt}
+                          disabled={!isFree}
                           onChange={() => onSelectReplacementId(male.id)}
                           size="small"
                         />
@@ -184,7 +192,7 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
                       </TableCell>
                       <TableCell sx={{ py: 1 }}>
                         <Typography variant="body2" sx={{ fontSize: '0.78rem', fontWeight: 500 }}>
-                          {male.batch_name || 'Torada en Descanso'}
+                          {male.batch_name || '—'}
                         </Typography>
                       </TableCell>
                       <TableCell sx={{ py: 1, textAlign: 'center' }}>
@@ -193,22 +201,10 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
                         </Typography>
                       </TableCell>
                       <TableCell sx={{ py: 1, textAlign: 'center' }}>
-                        {isApt ? (
-                          <Chip
-                            label="Apto ✅"
-                            size="small"
-                            color="success"
-                            variant="filled"
-                            sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700 }}
-                          />
+                        {busy ? (
+                          <BusyBullChip busy={busy} />
                         ) : (
-                          <Chip
-                            label="No Apto ❌"
-                            size="small"
-                            color="error"
-                            variant="filled"
-                            sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700 }}
-                          />
+                          <SireAdmissionChip admission={resolveSireAdmission(male, health)} />
                         )}
                       </TableCell>
                     </TableRow>

@@ -1,16 +1,40 @@
-import { Box, ButtonBase, MenuItem, TextField, Typography } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import { useMemo, useState } from 'react';
+import { Box, InputAdornment, MenuItem, TextField, Typography } from '@mui/material';
+import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { SETTINGS_NAVIGATION_GROUPS, SettingsSectionId } from '../../config/settingsNavigation';
+import SettingsNavItem from './SettingsNavItem';
 
 interface SettingsNavProps {
   activeSection: SettingsSectionId;
   onSelectSection: (id: SettingsSectionId) => void;
-  /** How many records a section holds, shown in grey after its name. */
+  /** How many records a section holds, shown after its name. */
   counts?: Partial<Record<SettingsSectionId, number>>;
 }
 
-/** The inner menu of /settings: plain text grouped by subject, the active section marked by a bar. */
+const normalize = (value: string): string =>
+  value
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase();
+
+/**
+ * The inner menu of /settings: a filter over the sections, then the sections grouped by subject,
+ * each with its icon and record count. On a phone it becomes a single select.
+ */
 export default function SettingsNav({ activeSection, onSelectSection, counts = {} }: SettingsNavProps) {
+  const [query, setQuery] = useState('');
+
+  // The filter matches the section title, its description or its group.
+  const groups = useMemo(() => {
+    const needle = normalize(query.trim());
+    if (!needle) return SETTINGS_NAVIGATION_GROUPS;
+
+    return SETTINGS_NAVIGATION_GROUPS.map((group) => ({
+      ...group,
+      items: group.items.filter((item) => normalize(`${group.groupTitle} ${item.title} ${item.description}`).includes(needle)),
+    })).filter((group) => group.items.length > 0);
+  }, [query]);
+
   return (
     <>
       <Box sx={{ display: { xs: 'block', md: 'none' }, p: 2 }}>
@@ -33,48 +57,48 @@ export default function SettingsNav({ activeSection, onSelectSection, counts = {
         </TextField>
       </Box>
 
-      <Box component="nav" aria-label="Secciones de configuración" sx={{ display: { xs: 'none', md: 'block' }, py: 0.5 }}>
-        {SETTINGS_NAVIGATION_GROUPS.map((group) => (
-          <Box key={group.groupId}>
-            <Typography sx={{ px: 1.75, pt: 2, pb: 0.75, fontSize: '0.7rem', fontWeight: 600, color: 'text.secondary' }}>{group.groupTitle}</Typography>
-            {group.items.map((item) => {
-              const active = item.id === activeSection;
+      <Box sx={{ display: { xs: 'none', md: 'block' }, px: 1.5, pt: 2, pb: 4 }}>
+        <TextField
+          fullWidth
+          size="small"
+          variant="filled"
+          hiddenLabel
+          placeholder="Buscar ajuste"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          inputProps={{ 'aria-label': 'Buscar ajuste' }}
+          InputProps={{
+            disableUnderline: true,
+            sx: { borderRadius: '8px', bgcolor: 'action.hover', height: 40 },
+            startAdornment: (
+              <InputAdornment position="start">
+                <FuseSvgIcon size={18} sx={{ color: 'text.secondary' }}>
+                  heroicons-outline:magnifying-glass
+                </FuseSvgIcon>
+              </InputAdornment>
+            ),
+          }}
+        />
 
-              return (
-                <ButtonBase
+        <Box component="nav" aria-label="Secciones de configuración" sx={{ mt: 0.5 }}>
+          {groups.length === 0 && (
+            <Typography sx={{ px: 1.5, pt: 2, fontSize: '0.8rem', color: 'text.secondary' }}>Ningún ajuste coincide con "{query.trim()}".</Typography>
+          )}
+          {groups.map((group) => (
+            <Box key={group.groupId} sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+              <Typography sx={{ px: 1.5, pt: 2, pb: 0.75, fontSize: '0.75rem', fontWeight: 700, color: 'text.secondary' }}>{group.groupTitle}</Typography>
+              {group.items.map((item) => (
+                <SettingsNavItem
                   key={item.id}
-                  onClick={() => onSelectSection(item.id)}
-                  aria-current={active ? 'page' : undefined}
-                  sx={(theme) => ({
-                    width: '100%',
-                    height: 34,
-                    justifyContent: 'flex-start',
-                    gap: 1,
-                    pl: 1.75,
-                    pr: 1.5,
-                    borderLeft: '2px solid',
-                    borderLeftColor: active ? 'primary.main' : 'transparent',
-                    bgcolor: active ? alpha(theme.palette.primary.main, 0.08) : 'transparent',
-                    color: active ? 'primary.dark' : 'text.primary',
-                    fontSize: '0.82rem',
-                    fontWeight: active ? 700 : 500,
-                    '&:hover': { bgcolor: active ? alpha(theme.palette.primary.main, 0.08) : 'action.hover' },
-                    '&.Mui-focusVisible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: -2 },
-                  })}
-                >
-                  <Box component="span" sx={{ flex: 1, textAlign: 'left' }}>
-                    {item.title}
-                  </Box>
-                  {counts[item.id] != null && (
-                    <Box component="span" sx={{ fontSize: '0.72rem', fontWeight: 500, color: 'text.disabled' }}>
-                      {counts[item.id]}
-                    </Box>
-                  )}
-                </ButtonBase>
-              );
-            })}
-          </Box>
-        ))}
+                  item={item}
+                  active={item.id === activeSection}
+                  count={counts[item.id]}
+                  onSelect={() => onSelectSection(item.id)}
+                />
+              ))}
+            </Box>
+          ))}
+        </Box>
       </Box>
     </>
   );

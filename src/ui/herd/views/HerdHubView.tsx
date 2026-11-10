@@ -5,6 +5,7 @@ import HerdView from './HerdView';
 import ActivitiesView from '@/ui/activities/views/ActivitiesView';
 import CaravansMovements from '@/app/(control-panel)/livestock/records/CaravansMovements';
 import { useBatches } from '@/features/batches/hooks/useBatches';
+import { TRANSFER_BATCH_PARAM } from '@/ui/activities/hooks/useActivityTransferRoute';
 
 /**
  * HerdHubView Component
@@ -45,6 +46,8 @@ export default function HerdHubView() {
 
 	const handleTabChange = (nextTab: HerdHubTabKey) => {
 		const next = new URLSearchParams(searchParams);
+		// The transfer modal belongs to the production tab: leaving the tab closes it.
+		next.delete(TRANSFER_BATCH_PARAM);
 		if (nextTab === 'batches') {
 			next.delete('tab');
 		} else {

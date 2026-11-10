@@ -115,7 +115,7 @@ function GestationTactoView() {
         <Button
           variant="text"
           startIcon={<FuseSvgIcon size={20}>heroicons-outline:queue-list</FuseSvgIcon>}
-          onClick={() => navigate('/gestation/service-orders')}
+          onClick={() => navigate('/gestation/services/conventional')}
           sx={{ textTransform: 'none', fontWeight: 700 }}
         >
           Ver todas las órdenes

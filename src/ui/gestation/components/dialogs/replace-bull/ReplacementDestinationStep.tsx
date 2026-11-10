@@ -11,15 +11,23 @@ import {
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Batch } from '@/core/batches/domain/entities/Batch';
+import { localDateTimeNow } from './stayCloseDate';
 
 interface ReplacementDestinationStepProps {
   batches: Batch[];
   destinationBatchId: number | null;
   onDestinationBatchChange: (id: number | null) => void;
+  /** The batch the bull came from, as his movements record it; null when unknown. */
   defaultDonorBatch: Batch | null;
+  /** Day of the movement that brought him into the serviced batch. */
+  originMovedOn: string | null;
+  /** Set on "Siguiente" when no destination was chosen. */
+  destinationMissing: boolean;
   reason: string;
   replacementDate: string;
   onReplacementDateChange: (date: string) => void;
+  /** Day the bull joined the service: the stay cannot close before it. */
+  minDate?: string | null;
   notes: string;
   onNotesChange: (notes: string) => void;
 }
@@ -29,15 +37,34 @@ export const ReplacementDestinationStep: React.FC<ReplacementDestinationStepProp
   destinationBatchId,
   onDestinationBatchChange,
   defaultDonorBatch,
+  originMovedOn,
+  destinationMissing,
   reason,
   replacementDate,
   onReplacementDateChange,
+  minDate,
   notes,
   onNotesChange,
 }) => {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const isDeath = reason === 'DEATH';
+  const movedOnLabel = originMovedOn ? originMovedOn.split('-').reverse().join('/') : null;
+
+  const destinationHelp = (() => {
+    if (destinationMissing) {
+      return defaultDonorBatch
+        ? 'Indicá a qué lote va el toro.'
+        : 'Indicá a qué lote va el toro: no hay un movimiento que diga de dónde vino.';
+    }
+    if (defaultDonorBatch && destinationBatchId === defaultDonorBatch.id) {
+      return `Vuelve al lote de donde vino${movedOnLabel ? ` (entró al servicio el ${movedOnLabel})` : ''}.`;
+    }
+    if (!defaultDonorBatch && destinationBatchId === null) {
+      return 'No hay registro de dónde vino: elegí el lote.';
+    }
+    return 'Puede derivarlo a un Lote de Enfermería, Hospital o Cuarentena si requiere curaciones.';
+  })();
 
   return (
     <Stack spacing={2.5}>
@@ -76,11 +103,8 @@ export const ReplacementDestinationStep: React.FC<ReplacementDestinationStepProp
             label="Seleccione el lote a donde será trasladado"
             value={destinationBatchId ?? ''}
             onChange={(e) => onDestinationBatchChange(e.target.value ? Number(e.target.value) : null)}
-            helperText={
-              destinationBatchId === defaultDonorBatch?.id
-                ? 'El toro retornará a su lote de descanso original de donde provino.'
-                : 'Puede derivarlo a un Lote de Enfermería, Hospital o Cuarentena si requiere curaciones.'
-            }
+            error={destinationMissing}
+            helperText={destinationHelp}
             InputProps={{
               disableUnderline: true,
               sx: {
@@ -95,7 +119,7 @@ export const ReplacementDestinationStep: React.FC<ReplacementDestinationStepProp
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 1 }}>
                   <span>{batch.name}</span>
                   {batch.id === defaultDonorBatch?.id && (
-                    <Chip label="Origen Original" size="small" color="primary" sx={{ height: 20, fontSize: '0.65rem' }} />
+                    <Chip label="Origen previo" size="small" color="primary" sx={{ height: 20, fontSize: '0.65rem' }} />
                   )}
                 </Box>
               </MenuItem>
@@ -115,6 +139,8 @@ export const ReplacementDestinationStep: React.FC<ReplacementDestinationStepProp
           variant="filled"
           value={replacementDate}
           onChange={(e) => onReplacementDateChange(e.target.value)}
+          inputProps={{ min: minDate ? `${minDate.slice(0, 10)}T00:00` : undefined, max: localDateTimeNow() }}
+          helperText={minDate ? `Desde el ${minDate.slice(0, 10).split('-').reverse().join('/')}, día en que entró al servicio, hasta hoy.` : 'Hasta hoy.'}
           InputLabelProps={{ shrink: true }}
           InputProps={{
             disableUnderline: true,

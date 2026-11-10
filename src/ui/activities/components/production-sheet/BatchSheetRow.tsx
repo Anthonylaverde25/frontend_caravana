@@ -1,6 +1,7 @@
-import { Box, IconButton, Typography, alpha } from '@mui/material';
+import { Box, IconButton, Tooltip, Typography, alpha } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { ActivityBatch } from '@/core/activities/domain/entities/Activity';
+import { BATCH_SHEET_COLUMNS } from './sheetColumns';
 
 interface BatchSheetRowProps {
   batch: ActivityBatch;
@@ -12,6 +13,8 @@ interface BatchSheetRowProps {
    */
   showManagementSystem: boolean;
   onOpenMenu: (event: React.MouseEvent<HTMLElement>, batch: ActivityBatch) => void;
+  /** Opens the transfer of this batch's animals to another activity. */
+  onTransferActivity: (batch: ActivityBatch) => void;
 }
 
 /**
@@ -21,7 +24,13 @@ interface BatchSheetRowProps {
  * managed (pen or pasture). An empty batch stays visible and states whether it was
  * emptied by a transfer or never held animals at all.
  */
-export default function BatchSheetRow({ batch, stageColor, showManagementSystem, onOpenMenu }: BatchSheetRowProps) {
+export default function BatchSheetRow({
+  batch,
+  stageColor,
+  showManagementSystem,
+  onOpenMenu,
+  onTransferActivity,
+}: BatchSheetRowProps) {
   // Head received by count are in the batch, though their caravans are still to write.
   const pending = batch.pendingIdentificationCount ?? 0;
   const isEmpty = !batch.count && pending === 0;
@@ -30,7 +39,7 @@ export default function BatchSheetRow({ batch, stageColor, showManagementSystem,
     <Box
       sx={{
         display: 'grid',
-        gridTemplateColumns: '1.5fr 1fr 0.8fr 0.4fr',
+        gridTemplateColumns: BATCH_SHEET_COLUMNS,
         borderBottom: '1px solid #e0e0e0',
         cursor: 'pointer',
         transition: 'background 0.1s',
@@ -167,7 +176,25 @@ export default function BatchSheetRow({ batch, stageColor, showManagementSystem,
         </Box>
       </Box>
 
-      <Box sx={{ p: 0.5, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <Box sx={{ p: 0.5, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.25 }}>
+        <Tooltip title="Transferir entre actividades">
+          <IconButton
+            size="small"
+            aria-label={`Transferir animales de ${batch.name} entre actividades`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onTransferActivity(batch);
+            }}
+            sx={{
+              p: 0.5,
+              color: stageColor,
+              bgcolor: alpha(stageColor, 0.08),
+              '&:hover': { bgcolor: alpha(stageColor, 0.16) },
+            }}
+          >
+            <FuseSvgIcon size={16}>heroicons-outline:arrows-right-left</FuseSvgIcon>
+          </IconButton>
+        </Tooltip>
         <IconButton
           size="small"
           onClick={(e) => onOpenMenu(e, batch)}

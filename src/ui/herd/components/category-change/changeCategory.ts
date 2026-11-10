@@ -1,0 +1,147 @@
+import type { AnimalCategory, AnimalSubcategory } from '@/core/categories/domain/entities/AnimalCategory';
+import type {
+	CaravanCategoryOptions,
+	ChangeCaravanCategoryPayload,
+	ManualCategoryChangeCause
+} from '@/core/caravans/domain/entities/CategoryChangeRequest';
+import { categoryLabel, categoryOptions, optionKey } from '@/features/categories/categoryLabels';
+
+/** An animal whose category is being changed, from the table row or the caravan record. */
+export interface CategoryChangeAnimal {
+	id: number;
+	label: string;
+	sex: 'M' | 'H' | null;
+	categoryName: string | null;
+	subcategoryName: string | null;
+}
+
+/** One value of the "Nueva categoría" select: a category, or a category with one subcategory. */
+export interface TargetOption {
+	key: string;
+	categoryId: number;
+	subcategoryId: number | null;
+	label: string;
+	group: string;
+	isCurrent: boolean;
+	/** Only as a load correction (one animal: the backend says so). */
+	requiresCorrection: boolean;
+	/** Why it cannot be chosen at all (one animal). */
+	refusedReason: string | null;
+	/** Why the decision is refused: shown when a correction is needed. */
+	reason: string | null;
+}
+
+/** The fields a table row (CaravanSummary) or a caravan record (Caravan) share for this dialog. */
+interface CaravanLike {
+	id?: number | null;
+	identification?: string | null;
+	label?: string | null;
+	sex?: 'M' | 'H' | null;
+	category?: string | null;
+	category_name?: string | null;
+	subcategory_name?: string | null;
+}
+
+export const toChangeAnimal = (caravan: CaravanLike): CategoryChangeAnimal => ({
+	id: Number(caravan.id),
+	label: caravan.identification || caravan.label || `#${caravan.id}`,
+	sex: caravan.sex ?? null,
+	categoryName: caravan.category_name ?? caravan.category ?? null,
+	subcategoryName: caravan.subcategory_name ?? null
+});
+
+export const today = (): string => new Date().toISOString().slice(0, 10);
+
+export const pairLabel = (name: string | null, subcategory: string | null): string =>
+	name ? (subcategory ? `${name} / ${subcategory}` : name) : 'Sin categoría';
+
+/** One animal: what the backend allows it, cause by cause. */
+export function optionsForOne(data: CaravanCategoryOptions): TargetOption[] {
+	return data.options.flatMap((option) => {
+		const refusedReason = option.allowed_as.length === 0 ? option.reason : null;
+		const base = {
+			categoryId: option.category_id,
+			group: option.name,
+			requiresCorrection: option.requires_correction,
+			refusedReason,
+			reason: option.reason
+		};
+		// Only the names are read: the same short label as the rest of the app ("Vaca / Rodeo General").
+		const category = { name: option.name } as AnimalCategory;
+
+		return [
+			{
+				...base,
+				key: optionKey(option.category_id, null),
+				subcategoryId: null,
+				label: option.name,
+				isCurrent: option.is_current && data.subcategory_id === null
+			},
+			...option.subcategories.map((sub) => ({
+				...base,
+				key: optionKey(option.category_id, sub.id),
+				subcategoryId: sub.id,
+				label: categoryLabel(category, { name: sub.name } as AnimalSubcategory),
+				isCurrent: option.is_current && data.subcategory_id === sub.id
+			}))
+		];
+	});
+}
+
+/** Several animals: the catalog for their sex (all of it if mixed); the backend checks each one. */
+export function optionsForMany(categories: AnimalCategory[], animals: CategoryChangeAnimal[]): TargetOption[] {
+	const sexes = new Set(animals.map((a) => a.sex));
+	const sex = sexes.size === 1 ? [...sexes][0] : null;
+
+	return categoryOptions(categories, sex).map((option) => ({
+		key: option.key,
+		categoryId: option.categoryId,
+		subcategoryId: option.subcategoryId,
+		label: option.label,
+		group: option.group,
+		isCurrent: false,
+		requiresCorrection: false,
+		refusedReason: null,
+		reason: null
+	}));
+}
+
+export function buildPayload(
+	animals: CategoryChangeAnimal[],
+	target: TargetOption,
+	cause: ManualCategoryChangeCause,
+	occurredOn: string,
+	notes: string
+): ChangeCaravanCategoryPayload {
+	return {
+		caravan_ids: animals.map((a) => a.id),
+		category_id: target.categoryId,
+		subcategory_id: target.subcategoryId,
+		cause,
+		occurred_on: occurredOn,
+		notes: notes.trim() || null
+	};
+}
+
+/** Backend 422 keys (caravan_ids.N) back to the animal; the rest is general. */
+export function mapErrors(
+	errors: Record<string, string[]> | undefined,
+	sent: ChangeCaravanCategoryPayload
+): { byCaravan: Record<number, string[]>; general: string[] } {
+	const byCaravan: Record<number, string[]> = {};
+	const general: string[] = [];
+
+	Object.entries(errors ?? {}).forEach(([key, messages]) => {
+		const match = key.match(/^caravan_ids\.(\d+)$/);
+		const caravanId = match ? sent.caravan_ids[Number(match[1])] : undefined;
+
+		if (caravanId == null) {
+			general.push(...messages);
+			return;
+		}
+
+		byCaravan[caravanId] = [...(byCaravan[caravanId] ?? []), ...messages];
+	});
+
+	return { byCaravan, general };
+}

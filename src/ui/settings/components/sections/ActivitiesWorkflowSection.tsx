@@ -1,16 +1,19 @@
 import { useState } from 'react';
-import { Alert, Box, Button, CircularProgress, IconButton, Radio, Stack, Switch, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import SheetGrid from '@/components/sheet-grid/SheetGrid';
-import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
-import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
+import { Alert, Box, CircularProgress, Stack, Typography } from '@mui/material';
 import { useCompanyActivitiesDraft } from '@/ui/activities/components/useCompanyActivitiesDraft';
 import SettingsSection from '../SettingsSection';
+import SettingsDraftBar from '../SettingsDraftBar';
+import ActivitiesFlowSteps from './activities/ActivitiesFlowSteps';
+import ActivitiesGrid from './activities/ActivitiesGrid';
 
-/** The company's activity flow as a grid: use, order, start and end of each activity, then Save. */
+const subTitleSx = { fontSize: '1rem', fontWeight: 700 } as const;
+
+/**
+ * The company's activity flow: the resulting steps, then the grid with use, order, start and end
+ * of each activity. Changes stay in a draft; the floating bar saves or discards them.
+ */
 export default function ActivitiesWorkflowSection() {
-  const { items, pipeline, isLoading, isPending, toggle, setInitial, setFinal, move, save } = useCompanyActivitiesDraft();
-  const { headSx, indexSx, textCellSx, zebraBg } = useGridCellStyles();
+  const { items, pipeline, changedIds, isDirty, isLoading, isPending, toggle, setInitial, setFinal, move, save, discard } = useCompanyActivitiesDraft();
   const [missing, setMissing] = useState(false);
 
   // Validated on click: the company needs at least one activity.
@@ -24,6 +27,13 @@ export default function ActivitiesWorkflowSection() {
     save();
   };
 
+  const handleDiscard = () => {
+    setMissing(false);
+    discard();
+  };
+
+  const pendingMessage = changedIds.size === 1 ? '1 actividad modificada' : `${changedIds.size} actividades modificadas`;
+
   return (
     <SettingsSection id="activities">
       {isLoading ? (
@@ -32,52 +42,22 @@ export default function ActivitiesWorkflowSection() {
         </Box>
       ) : (
         <>
-          <Typography variant="body2">
-            Flujo resultante:{' '}
-            <Box component="strong">{pipeline.length > 0 ? pipeline.map((a) => a.name).join(' → ') : '—'}</Box>
-          </Typography>
+          <Stack component="section" aria-labelledby="activities-flow" spacing={1.5}>
+            <Typography component="h3" id="activities-flow" sx={subTitleSx}>
+              Flujo resultante
+            </Typography>
+            <ActivitiesFlowSteps pipeline={pipeline} />
+          </Stack>
 
-          <SheetGrid minWidth={760}>
-            <TableHead>
-              <TableRow>
-                <TableCell sx={indexSx}>#</TableCell>
-                <TableCell sx={{ ...headSx, width: 72 }}>Orden</TableCell>
-                <TableCell sx={{ ...headSx, width: 140 }}>Código</TableCell>
-                <TableCell sx={headSx}>Actividad</TableCell>
-                <TableCell sx={{ ...headSx, width: 96 }}>En uso</TableCell>
-                <TableCell sx={{ ...headSx, width: 90 }}>Inicial</TableCell>
-                <TableCell sx={{ ...headSx, width: 120 }}>Último destino</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {items.map((item, index) => (
-                <TableRow key={item.id} sx={{ bgcolor: index % 2 === 1 ? zebraBg : 'inherit' }}>
-                  <TableCell sx={indexSx}>{index + 1}</TableCell>
-                  <TableCell sx={{ ...textCellSx, px: 0.25 }}>
-                    <Stack direction="row">
-                      <IconButton size="small" disabled={index === 0} onClick={() => move(index, 'up')} aria-label={`Subir ${item.name}`}>
-                        <FuseSvgIcon size={16}>heroicons-outline:chevron-up</FuseSvgIcon>
-                      </IconButton>
-                      <IconButton size="small" disabled={index === items.length - 1} onClick={() => move(index, 'down')} aria-label={`Bajar ${item.name}`}>
-                        <FuseSvgIcon size={16}>heroicons-outline:chevron-down</FuseSvgIcon>
-                      </IconButton>
-                    </Stack>
-                  </TableCell>
-                  <SheetGridTagCell tag={item.code} />
-                  <TableCell sx={{ ...textCellSx, fontWeight: 600, color: item.isEnabled ? 'text.primary' : 'text.disabled' }}>{item.name}</TableCell>
-                  <TableCell sx={{ ...textCellSx, px: 0.5 }}>
-                    <Switch size="small" checked={item.isEnabled} onChange={() => toggle(item.id)} inputProps={{ 'aria-label': `Usar ${item.name}` }} />
-                  </TableCell>
-                  <TableCell sx={{ ...textCellSx, px: 0.5 }}>
-                    <Radio size="small" checked={item.isInitial} disabled={!item.isEnabled} onChange={() => setInitial(item.id)} inputProps={{ 'aria-label': `${item.name} es la inicial` }} />
-                  </TableCell>
-                  <TableCell sx={{ ...textCellSx, px: 0.5 }}>
-                    <Radio size="small" checked={item.isFinal} disabled={!item.isEnabled} onChange={() => setFinal(item.id)} inputProps={{ 'aria-label': `${item.name} es el último destino` }} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </SheetGrid>
+          <Stack component="section" aria-labelledby="activities-grid" spacing={1.5}>
+            <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={1}>
+              <Typography component="h3" id="activities-grid" sx={subTitleSx}>
+                Actividades ({items.length})
+              </Typography>
+              <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{pipeline.length} en uso · las flechas cambian el orden</Typography>
+            </Stack>
+            <ActivitiesGrid items={items} changedIds={changedIds} onToggle={toggle} onSetInitial={setInitial} onSetFinal={setFinal} onMove={move} />
+          </Stack>
 
           {missing && (
             <Alert severity="warning" sx={{ fontSize: '0.8rem', py: 0.5 }}>
@@ -85,17 +65,7 @@ export default function ActivitiesWorkflowSection() {
             </Alert>
           )}
 
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <Button
-              variant="contained"
-              onClick={handleSave}
-              disabled={isPending}
-              startIcon={isPending ? <CircularProgress size={14} color="inherit" /> : undefined}
-              sx={{ px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark', boxShadow: 'none' } }}
-            >
-              Guardar
-            </Button>
-          </Box>
+          {isDirty && <SettingsDraftBar message={pendingMessage} isPending={isPending} onDiscard={handleDiscard} onSave={handleSave} />}
         </>
       )}
     </SettingsSection>

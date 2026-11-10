@@ -115,7 +115,6 @@ export function getNextStep(order: ServiceOrder): NextStep {
   const phase = queuePhaseOf(order);
   if (phase === 'READY_TO_CLOSE') return 'CLOSE';
   if (phase === 'INSEMINATING' && (order.insemination_summary?.not_inseminated ?? 0) > 0) return 'INSEMINATE';
-  if (phase === 'IN_SERVICE') return 'WITHDRAW_BULLS';
   return 'TACTO';
 }
 

@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router';
 import { Box } from '@mui/material';
 import ViewHeader from 'src/components/ViewHeader';
 import { useCompany } from '@/contexts/CompanyContext';
-import { formatCuit } from '@/core/shared/domain/cuit';
 import { useBreeds } from '@/features/breeds/hooks/useBreeds';
 import { useActivities } from '@/features/activities/hooks/useActivities';
 import { useAnimalCategories } from '@/features/categories/hooks/useAnimalCategories';
@@ -12,8 +11,10 @@ import { useWarehouses } from '@/features/stock/hooks/useWarehouses';
 import { useUnitsOfMeasure } from '@/features/items/hooks/useUnitsOfMeasure';
 import { useItemCategories } from '@/features/items/hooks/useItemCategories';
 import SettingsNav from '@/ui/settings/components/navigation/SettingsNav';
+import SettingsHeaderFacts from '@/ui/settings/components/header/SettingsHeaderFacts';
 import {
   isSettingsSection,
+  settingsGroupOf,
   settingsSection,
   settingsSectionPath,
   SettingsSectionId,
@@ -29,6 +30,7 @@ import WarehousesSection from '@/ui/settings/components/sections/WarehousesSecti
 import ItemUnitsSection from '@/ui/settings/components/sections/ItemUnitsSection';
 import ItemCategoriesSection from '@/ui/settings/components/sections/ItemCategoriesSection';
 import AppearanceSection from '@/ui/settings/components/sections/AppearanceSection';
+import ThemeSettingsSection from '@/ui/settings/components/sections/ThemeSettingsSection';
 import AiConnectionsSection from '@/ui/settings/components/sections/AiConnectionsSection';
 import WorkTemplatesSection from '@/ui/settings/components/sections/WorkTemplatesSection';
 import { useTemplateData } from '@/ui/work-templates/hooks/useTemplateData';
@@ -44,6 +46,7 @@ const SECTIONS: Record<SettingsSectionId, ComponentType> = {
   'item-units': ItemUnitsSection,
   'item-categories': ItemCategoriesSection,
   appearance: AppearanceSection,
+  theme: ThemeSettingsSection,
   'ai-connections': AiConnectionsSection,
   'work-templates': WorkTemplatesSection,
 };
@@ -85,24 +88,19 @@ export default function GeneralConfig() {
     [activities, categories.length, breeds.length, weighingTypes.length, warehouses, units.length, itemCategories.length, templates]
   );
 
-  const subtitle = [
-    company?.name,
-    company?.cuit ? `CUIT ${formatCuit(company.cuit)}` : 'CUIT sin cargar',
-    company?.renspa ? `RENSPA ${company.renspa}` : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const group = settingsGroupOf(active);
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%', bgcolor: 'background.paper' }}>
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <ViewHeader
           title="Configuración"
-          subtitle={subtitle}
           breadcrumbs={[
             { title: 'Configuración', url: '/settings' },
+            ...(group.items.length > 1 ? [{ title: group.groupTitle, url: settingsSectionPath(group.items[0].id) }] : []),
             { title: section.title, url: settingsSectionPath(active) },
           ]}
+          subHeader={<SettingsHeaderFacts company={company} />}
         />
       </Box>
 
@@ -110,8 +108,9 @@ export default function GeneralConfig() {
         <Box
           component="aside"
           sx={{
-            width: { xs: '100%', md: 232 },
+            width: { xs: '100%', md: 264 },
             flexShrink: 0,
+            bgcolor: (theme) => (theme.palette.mode === 'light' ? '#FAFAFB' : 'background.default'),
             borderRight: { xs: 0, md: 1 },
             borderBottom: { xs: 1, md: 0 },
             borderColor: 'divider',
@@ -120,7 +119,7 @@ export default function GeneralConfig() {
           <SettingsNav activeSection={active} onSelectSection={(id) => setSearchParams({ section: id }, { replace: true })} counts={counts} />
         </Box>
 
-        <Box component="main" sx={{ flex: 1, minWidth: 0, px: { xs: 2, sm: 4 }, py: 3, pb: 6 }}>
+        <Box component="main" sx={{ flex: 1, minWidth: 0, px: { xs: 2, sm: 4 }, pt: 3, pb: 6 }}>
           <Box sx={{ maxWidth: 1120 }}>
             <Section />
           </Box>

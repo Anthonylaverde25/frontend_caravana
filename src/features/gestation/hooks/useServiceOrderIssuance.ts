@@ -125,6 +125,26 @@ export async function fetchBullLocation(
 	return (response.data.locations as BullLocation[])[0] ?? null;
 }
 
+/** A bull serving today in an active order: no other order can take him. */
+export interface BusyBull {
+	caravan_id: number;
+	identification: string;
+	order_id: number;
+	order_code: string;
+}
+
+/** Bulls serving in an active order, by caravan id, so the sheets mark them before they are picked. */
+export function useBusyBulls(enabled = true) {
+	return useQuery({
+		queryKey: ['service-orders', 'busy-bulls'],
+		enabled,
+		queryFn: async () => {
+			const response = await axiosInstance.get('/service-orders/busy-bulls');
+			return new Map((response.data.bulls as BusyBull[]).map((bull) => [bull.caravan_id, bull]));
+		}
+	});
+}
+
 /** A female that still owes her tacto to an open order. */
 export interface PendingTactoFemale {
 	caravan_id: number;

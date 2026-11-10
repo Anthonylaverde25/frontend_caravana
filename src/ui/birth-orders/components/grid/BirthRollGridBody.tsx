@@ -5,13 +5,14 @@ import BirthRollGridRow from './BirthRollGridRow';
 import type { BirthBreedOption } from './BirthBreedCoatCells';
 import type { BirthCellError, BirthRollFemale } from './birthRollTypes';
 import type { BirthRollState } from './useBirthRollState';
+import type { PaternitySireOption } from '@/features/paternity/hooks/usePendingPaternities';
 
 interface BirthRollGridBodyProps {
   females: BirthRollFemale[];
   state: BirthRollState;
   errors: Record<number, BirthCellError[]>;
   breeds: BirthBreedOption[];
-  males: { id: number; identification: string }[];
+  males: PaternitySireOption[];
   allowOverdue: boolean;
   /** Group rows by the female's current batch (several batches on one sheet). */
   grouped: boolean;

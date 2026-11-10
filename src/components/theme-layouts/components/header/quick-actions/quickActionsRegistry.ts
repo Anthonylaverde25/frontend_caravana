@@ -68,10 +68,10 @@ export const QUICK_ACTIONS_REGISTRY: HeaderQuickAction[] = [
   {
     id: 'qa-tacto',
     category: 'Reproducción',
-    title: 'Bandeja de tacto',
+    title: 'Servicios y Tacto',
     subtitle: 'Cargar tacto y cerrar órdenes de servicio',
     icon: 'heroicons-outline:clipboard-document-check',
-    route: '/gestation/tacto',
+    route: '/gestation/services/conventional',
     color: '#ec4899',
     shortcut: 'T',
   },

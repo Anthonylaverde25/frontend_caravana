@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
-import { useCompany } from '@/contexts/CompanyContext';
-import { useCaravans } from '@/features/caravans/hooks/useCaravans';
+import { type PaternitySireOption, usePaternitySireOptions } from '@/features/paternity/hooks/usePendingPaternities';
 import { useBreeds } from '@/features/breeds/hooks/useBreeds';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { Par01Row } from '../../hooks/usePar01Pages';
@@ -40,13 +39,13 @@ const HEADERS: { label: string; minWidth: number }[] = [
  * the order did not list needs it crossed, here or there. What the order already registered is
  * shown grey and read-only: the same sheet is scanned again as the rounds fill it.
  */
+const NO_MALES: PaternitySireOption[] = [];
+
 export const ScanPar01Table: React.FC<ScanPar01TableProps> = ({ rows, order, problems, onRowChange, onDeleteRow }) => {
   const { cellSx, headerBg } = useGridCellStyles();
-  const { activeCompanyId } = useCompany();
-  const { data: caravans = [] } = useCaravans(activeCompanyId);
+  const { data: males = NO_MALES } = usePaternitySireOptions();
   const { data: breedList = [] } = useBreeds();
   const breeds = useMemo(() => toBreedOptions(breedList), [breedList]);
-  const males = useMemo(() => caravans.filter((c) => c.sex === 'M').map((c) => ({ id: c.id, identification: c.identification })), [caravans]);
   const head = { ...cellSx, bgcolor: headerBg, fontWeight: 700, px: 1.25, py: 1, fontSize: '0.74rem' };
 
   return (

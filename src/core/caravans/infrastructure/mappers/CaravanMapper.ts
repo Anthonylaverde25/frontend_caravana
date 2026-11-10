@@ -79,6 +79,10 @@ export class CaravanMapper {
         father_identification: raw.lineage.father_identification ?? null,
         birth_date: raw.lineage.birth_date ?? null,
         is_nursing: raw.lineage.is_nursing != null ? Boolean(raw.lineage.is_nursing) : null,
+        // How the sire was identified: the pedigree shows it under the father.
+        sire_assigned_at: raw.lineage.sire_assigned_at ?? null,
+        sire_identification_method: raw.lineage.sire_identification_method ?? null,
+        sire_notes: raw.lineage.sire_notes ?? null,
       } : null,
       physiological_state: raw.physiological_state ? {
         code: raw.physiological_state.code,

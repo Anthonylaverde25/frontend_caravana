@@ -108,7 +108,15 @@ const ExecuteBirthOrderContent: React.FC<{ order: BirthOrder; onClose: () => voi
 };
 
 export const ExecuteBirthOrderDialog: React.FC<ExecuteBirthOrderDialogProps> = ({ order, onClose }) => (
-  <Dialog open={order !== null} onClose={onClose} fullWidth maxWidth="xl" PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1 } }}>
+  <Dialog
+    open={order !== null}
+    onClose={onClose}
+    fullWidth
+    maxWidth="xl"
+    // Anchored to the top, not centred: a height change grows downwards and never moves the grid.
+    sx={{ '& .MuiDialog-container': { alignItems: 'flex-start' } }}
+    PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, mt: 4 } }}
+  >
     {order && <ExecuteBirthOrderContent key={order.id} order={order} onClose={onClose} />}
   </Dialog>
 );

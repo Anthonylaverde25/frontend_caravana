@@ -1,12 +1,20 @@
-import { lazy } from 'react';
+import { Navigate, useLocation } from 'react-router';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
 
-const PaternityView = lazy(() => import('src/ui/gestation/views/PaternityView'));
+/**
+ * Legacy route redirect: preserves any search parameters and redirects to the
+ * paternity tab within the Calves Hub (/gestation/births?tab=paternity).
+ */
+function PaternityRedirect() {
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  params.set('tab', 'paternity');
+  return <Navigate to={`/gestation/births?${params.toString()}`} replace />;
+}
 
-/** "Paternidad pendiente": confirm the sire of calves born without one. */
 const route: FuseRouteItemType = {
   path: 'gestation/paternity',
-  element: <PaternityView />
+  element: <PaternityRedirect />
 };
 
 export default route;

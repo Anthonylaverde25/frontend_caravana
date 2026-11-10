@@ -9,6 +9,8 @@ import type { BirthCellError, BirthRollFemale, BirthRollField, BirthRollValue } 
 import SheetGridStatusCell from '@/components/sheet-grid/SheetGridStatusCell';
 import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
+import type { PaternitySireOption } from '@/features/paternity/hooks/usePendingPaternities';
+import { castrationNotice, conceptionWindowFor } from '@/features/paternity/sireEligibility';
 
 interface BirthRollGridRowProps {
   index: number;
@@ -16,7 +18,7 @@ interface BirthRollGridRowProps {
   value: BirthRollValue;
   errors: BirthCellError[];
   breeds: BirthBreedOption[];
-  males: { id: number; identification: string }[];
+  males: PaternitySireOption[];
   onChange: (change: Partial<BirthRollValue>) => void;
   allowOverdue: boolean;
 }
@@ -34,6 +36,10 @@ export const BirthRollGridRow: React.FC<BirthRollGridRowProps> = ({ index, femal
   const resolved = calved || value.overdue;
   const hasError = (field: BirthRollField | 'mother') => errors.some((e) => e.field === field);
   const rowMessages = errors.map((e) => e.message);
+  // The calving day decides which males could sire the calf; today while the row has none.
+  const birthDate = value.birthDate || new Date().toISOString().slice(0, 10);
+  const sireNotice =
+    live && value.fatherId !== '' ? castrationNotice(males.find((male) => male.id === value.fatherId), conceptionWindowFor(birthDate)) : null;
 
   const text = (field: BirthRollField, props: { type?: string; placeholder?: string; align?: 'right'; enabled?: boolean }) => (
     <TextField
@@ -123,6 +129,7 @@ export const BirthRollGridRow: React.FC<BirthRollGridRowProps> = ({ index, femal
         <BirthSireCell
           sires={female.sires}
           males={males}
+          birthDate={birthDate}
           value={value.fatherId}
           onChange={(fatherId) => onChange({ fatherId })}
           disabled={!live}
@@ -137,7 +144,7 @@ export const BirthRollGridRow: React.FC<BirthRollGridRowProps> = ({ index, femal
         {text('observations', { placeholder: resolved ? (calved && !live ? 'Causa observada' : 'Observaciones') : '', enabled: resolved })}
       </TableCell>
 
-      <SheetGridStatusCell error={rowMessages.length > 0 ? rowMessages.join(' ') : undefined} />
+      <SheetGridStatusCell error={rowMessages.length > 0 ? rowMessages.join(' ') : undefined} warning={sireNotice ?? undefined} />
     </TableRow>
   );
 };

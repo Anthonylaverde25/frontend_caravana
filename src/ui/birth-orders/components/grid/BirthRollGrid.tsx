@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, Button, Chip, Stack, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import { Box, Button, Chip, Stack, TableCell, TableHead, TableRow, TextField, Tooltip, Typography, alpha } from '@mui/material';
+import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import SheetGrid, { type SheetGridHeight } from '@/components/sheet-grid/SheetGrid';
-import { useCompany } from '@/contexts/CompanyContext';
-import { useCaravans } from '@/features/caravans/hooks/useCaravans';
+import { type PaternitySireOption, usePaternitySireOptions } from '@/features/paternity/hooks/usePendingPaternities';
 import { useBreeds } from '@/features/breeds/hooks/useBreeds';
 import BirthRollGridBody from './BirthRollGridBody';
 import type { BirthCellError, BirthRollFemale } from './birthRollTypes';
@@ -21,6 +21,8 @@ interface BirthRollGridProps {
   /** Several batches on one sheet: the rows are grouped by the female's current batch. */
   grouped?: boolean;
 }
+
+const NO_MALES: PaternitySireOption[] = [];
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 
@@ -52,17 +54,16 @@ export const BirthRollGrid: React.FC<BirthRollGridProps> = ({
   grouped = false
 }) => {
   const { headSx: head } = useGridCellStyles();
-  const { activeCompanyId } = useCompany();
-  const { data: caravans = [] } = useCaravans(activeCompanyId);
+  const { data: males = NO_MALES } = usePaternitySireOptions();
   const { data: breeds = [] } = useBreeds();
   const [roundDate, setRoundDate] = useState(today());
 
-  const males = useMemo(
-    () => caravans.filter((c) => c.sex === 'M' && c.isTagged()).map((c) => ({ id: c.id, identification: c.identification })),
-    [caravans]
-  );
   const breedOptions = useMemo(() => breeds.map((b) => ({ id: Number(b.id), name: b.name, colors: b.colors ?? [] })), [breeds]);
   const missingDates = state.resolved.filter((f) => !state.valueOf(f.caravanId).birthDate).length;
+  const problemsText =
+    state.problems.length > 0
+      ? `${state.problems.slice(0, 6).join(' ')}${state.problems.length > 6 ? ` Y ${state.problems.length - 6} más.` : ''}`
+      : '';
 
   return (
     <Stack spacing={1.5}>
@@ -133,12 +134,30 @@ export const BirthRollGrid: React.FC<BirthRollGridProps> = ({
         en el tacto; si no hay uno confirmado, la cría queda en Paternidad pendiente. La cría nace en el lote de su madre.
       </Typography>
 
-      {state.problems.length > 0 && (
-        <Alert severity="info" sx={{ borderRadius: '6px' }}>
-          {state.problems.slice(0, 6).join(' ')}
-          {state.problems.length > 6 ? ` Y ${state.problems.length - 6} más.` : ''}
-        </Alert>
-      )}
+      {/* A slot of fixed height, always there: the notice coming and going must never move the rows
+          under the operator's pointer (a click landing on the next female is a silent load error). */}
+      <Tooltip title={problemsText} placement="top-start" disableHoverListener={problemsText === ''}>
+        <Box
+          role="status"
+          aria-live="polite"
+          sx={{
+            height: 36,
+            px: 1.5,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            borderRadius: '6px',
+            bgcolor: (theme) => alpha(theme.palette.info.main, 0.1),
+            color: (theme) => (theme.palette.mode === 'dark' ? theme.palette.info.light : theme.palette.info.dark),
+            visibility: problemsText ? 'visible' : 'hidden'
+          }}
+        >
+          <FuseSvgIcon size={18}>heroicons-outline:information-circle</FuseSvgIcon>
+          <Typography variant="body2" noWrap sx={{ flex: 1, minWidth: 0 }}>
+            {problemsText || ' '}
+          </Typography>
+        </Box>
+      </Tooltip>
     </Stack>
   );
 };

@@ -12,16 +12,7 @@ import {
   Box,
   Divider,
   TextField,
-  MenuItem,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
   Paper,
-  Table,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableBody,
   Chip,
   Alert,
 } from '@mui/material';
@@ -31,6 +22,8 @@ import { ServiceOrder, useCloseServiceOrderWithBullWithdrawal } from '@/features
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { computeServiceOrderTemporalStatus } from '@/ui/gestation/utils/serviceOrderTemporalStatus';
+import { useWithdrawalDestinations } from './withdraw-bulls/useWithdrawalDestinations';
+import WithdrawalDestinationsSection from './withdraw-bulls/WithdrawalDestinationsSection';
 
 interface CloseServiceOrderDialogProps {
   open: boolean;
@@ -54,31 +47,14 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
   const { enqueueSnackbar } = useSnackbar();
   const { mutate: closeService, isPending } = useCloseServiceOrderWithBullWithdrawal();
 
-  // Mode: COMMON (all bulls to one batch) vs INDIVIDUAL (custom per bull)
-  const [destinationMode, setDestinationMode] = useState<'COMMON' | 'INDIVIDUAL'>('COMMON');
   const [withdrawalDate, setWithdrawalDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [commonDestinationBatchId, setCommonDestinationBatchId] = useState<number | ''>('');
-  const [individualDestinations, setIndividualDestinations] = useState<Record<number, number>>({});
   const [observations, setObservations] = useState('');
+  const [showErrors, setShowErrors] = useState(false);
 
   // Resting destinations for the bulls: any own active batch other than the one in service.
   const operationalBatches = useMemo(() => {
     return batches.filter((b) => b.isActive() && !b.provider_id && !b.is_system && b.id !== order?.batch_id);
   }, [batches, order?.batch_id]);
-
-  // Default suggested resting batch (prefer name containing 'toro' or 'descanso')
-  const defaultRestingBatch = useMemo(() => {
-    return (
-      operationalBatches.find(
-        (b) =>
-          b.name.toLowerCase().includes('toro') ||
-          b.name.toLowerCase().includes('descanso') ||
-          b.name.toLowerCase().includes('reproductor')
-      ) ||
-      operationalBatches[0] ||
-      null
-    );
-  }, [operationalBatches]);
 
   // Active bulls in this order
   const activeBulls = useMemo(() => {
@@ -105,63 +81,29 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
     }, []);
   }, [order, caravans]);
 
+  const destinations = useWithdrawalDestinations(open, order?.id, activeBulls, operationalBatches);
+
   // Compute temporal context
   const temporal = useMemo(() => {
     return computeServiceOrderTemporalStatus(order);
   }, [order]);
 
-  // Reset state upon opening
+  // Reset state upon opening; the destinations reset themselves from the bulls' origins.
   useEffect(() => {
     if (open) {
       setWithdrawalDate(new Date().toISOString().slice(0, 10));
-      setDestinationMode('COMMON');
-      const initialBatchId = defaultRestingBatch?.id ?? (operationalBatches[0]?.id || '');
-      setCommonDestinationBatchId(initialBatchId);
-
-      const initialMap: Record<number, number> = {};
-      activeBulls.forEach((b) => {
-        if (typeof initialBatchId === 'number') {
-          initialMap[b.id] = initialBatchId;
-        }
-      });
-      setIndividualDestinations(initialMap);
       setObservations('');
+      setShowErrors(false);
     }
-  }, [open, defaultRestingBatch, operationalBatches, activeBulls]);
+  }, [open]);
 
-  // Synchronize individual destinations when common batch changes
-  const handleCommonBatchChange = (batchId: number) => {
-    setCommonDestinationBatchId(batchId);
-    setIndividualDestinations((prev) => {
-      const next = { ...prev };
-      activeBulls.forEach((b) => {
-        next[b.id] = batchId;
-      });
-      return next;
-    });
-  };
-
-  const handleIndividualBatchChange = (bullId: number, batchId: number) => {
-    setIndividualDestinations((prev) => ({
-      ...prev,
-      [bullId]: batchId,
-    }));
-  };
-
-  const isFormValid = useMemo(() => {
-    if (!withdrawalDate) return false;
-    if (activeBulls.length === 0) return true;
-
-    if (destinationMode === 'COMMON') {
-      return typeof commonDestinationBatchId === 'number' && commonDestinationBatchId > 0;
-    }
-
-    // Individual mode: each bull must have a destination
-    return activeBulls.every((b) => Boolean(individualDestinations[b.id]));
-  }, [withdrawalDate, activeBulls, destinationMode, commonDestinationBatchId, individualDestinations]);
-
+  // Validated on click: every bull leaving the batch needs somewhere to go.
   const handleSubmit = () => {
-    if (!order || !isFormValid) return;
+    if (!order) return;
+    if (!withdrawalDate || destinations.missing.length > 0) {
+      setShowErrors(true);
+      return;
+    }
 
     const payload: {
       id: number;
@@ -175,14 +117,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
       observations: observations.trim() || undefined,
     };
 
-    if (destinationMode === 'COMMON') {
-      payload.defaultDestinationBatchId = Number(commonDestinationBatchId);
-    } else {
-      payload.bullDestinations = activeBulls.map((b) => ({
-        male_caravan_id: b.id,
-        destination_batch_id: individualDestinations[b.id] || Number(commonDestinationBatchId),
-      }));
-    }
+    if (activeBulls.length > 0) Object.assign(payload, destinations.payload);
 
     closeService(payload, {
       onSuccess: () => {
@@ -192,7 +127,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
         onClose();
         onSuccess?.();
       },
-      onError: (err: any) => {
+      onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
         const msg = err?.response?.data?.message || err?.message || 'Error al retirar la torada';
         enqueueSnackbar(msg, { variant: 'error' });
       },
@@ -306,6 +241,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
               size="small"
               value={withdrawalDate}
               onChange={(e) => setWithdrawalDate(e.target.value)}
+              error={showErrors && !withdrawalDate}
               helperText="Indica cuándo fueron o serán desalojados los reproductores del potrero"
               InputLabelProps={{ shrink: true }}
               disabled={isPending}
@@ -315,93 +251,13 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
           <Divider />
 
           {/* Section 2: Resting Destination Batches */}
-          <Box>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-              <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: 'text.secondary' }}>
-                2. Lote(s) de Destino para la Torada ({activeBulls.length} machos)
-              </Typography>
-            </Box>
-
-            <RadioGroup
-              row
-              value={destinationMode}
-              onChange={(e) => setDestinationMode(e.target.value as 'COMMON' | 'INDIVIDUAL')}
-              sx={{ mb: 1.5 }}
-            >
-              <FormControlLabel
-                value="COMMON"
-                control={<Radio size="small" />}
-                label={<Typography variant="body2" sx={{ fontWeight: 600 }}>Lote común para todos</Typography>}
-              />
-              <FormControlLabel
-                value="INDIVIDUAL"
-                control={<Radio size="small" />}
-                label={<Typography variant="body2" sx={{ fontWeight: 600 }}>Diferenciar por toro</Typography>}
-              />
-            </RadioGroup>
-
-            {destinationMode === 'COMMON' ? (
-              <TextField
-                select
-                fullWidth
-                variant="filled"
-                size="small"
-                label="Lote de Toros en Descanso"
-                value={commonDestinationBatchId}
-                onChange={(e) => handleCommonBatchChange(Number(e.target.value))}
-                disabled={isPending}
-                helperText="Todos los toros activos regresarán juntos a este lote"
-              >
-                {operationalBatches.map((b) => (
-                  <MenuItem key={b.id} value={b.id}>
-                    {b.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-            ) : (
-              <Paper variant="outlined" sx={{ borderRadius: '6px', overflow: 'hidden' }}>
-                <Table size="small">
-                  <TableHead sx={{ bgcolor: (theme) => theme.palette.action.hover }}>
-                    <TableRow>
-                      <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem' }}>Toro</TableCell>
-                      <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem' }}>Lote Destino</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {activeBulls.map((bull) => (
-                      <TableRow key={bull.id}>
-                        <TableCell sx={{ py: 1 }}>
-                          <Typography variant="body2" sx={{ fontWeight: 800, fontFamily: 'monospace', color: '#2563eb' }}>
-                            #{bull.identification}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {bull.breed || 'Sin raza'}
-                          </Typography>
-                        </TableCell>
-                        <TableCell sx={{ py: 1 }}>
-                          <TextField
-                            select
-                            size="small"
-                            variant="filled"
-                            fullWidth
-                            value={individualDestinations[bull.id] || ''}
-                            onChange={(e) => handleIndividualBatchChange(bull.id, Number(e.target.value))}
-                            disabled={isPending}
-                          >
-                            {operationalBatches.map((b) => (
-                              <MenuItem key={b.id} value={b.id}>
-                                {b.name}
-                              </MenuItem>
-                            ))}
-                          </TextField>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </Paper>
-            )}
-          </Box>
+          <WithdrawalDestinationsSection
+            bulls={activeBulls}
+            batches={operationalBatches}
+            destinations={destinations}
+            showErrors={showErrors}
+            disabled={isPending}
+          />
 
           {/* Section 3: Observations */}
           <Box>
@@ -444,7 +300,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
           variant="contained"
           color="primary"
           onClick={handleSubmit}
-          disabled={!isFormValid || isPending}
+          disabled={isPending}
           startIcon={
             isPending ? <CircularProgress size={16} color="inherit" /> : <FuseSvgIcon size={18}>lucide:check-circle</FuseSvgIcon>
           }

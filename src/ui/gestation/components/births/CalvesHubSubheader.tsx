@@ -2,18 +2,20 @@ import React from 'react';
 import { Box, Tab, Tabs, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 
-export type CalvesHubTabKey = 'at-foot' | 'orders' | 'deviations';
+export type CalvesHubTabKey = 'at-foot' | 'paternity' | 'orders' | 'batches' | 'deviations';
 
 interface CalvesHubSubheaderProps {
 	activeTab: CalvesHubTabKey;
 	onTabChange: (tab: CalvesHubTabKey) => void;
 	atFootCount: number;
+	paternityCount: number;
 	openOrdersCount: number;
+	weaningBatchesCount: number;
 	pendingDeviationsCount: number;
 }
 
 /**
- * Tab bar of /gestation/births: "Crías al pie", "Órdenes de destete", and "Desvíos".
+ * Tab bar of /gestation/births: "Crías al pie", "Paternidad pendiente", "Órdenes de destete", "Lotes de destete", and "Desvíos".
  * Follows the canonical ItemsCategorySubheader design token standard:
  * - Rendered in ViewLayout subHeader slot (flush with header divider)
  * - Transparent background, no pill container
@@ -24,7 +26,9 @@ export default function CalvesHubSubheader({
 	activeTab,
 	onTabChange,
 	atFootCount,
+	paternityCount,
 	openOrdersCount,
+	weaningBatchesCount,
 	pendingDeviationsCount
 }: CalvesHubSubheaderProps) {
 	const handleChange = (_: React.SyntheticEvent, newValue: string) => {
@@ -143,7 +147,61 @@ export default function CalvesHubSubheader({
 					}
 				/>
 
-				{/* Tab 2: Órdenes de destete */}
+				{/* Tab 2: Paternidad pendiente */}
+				<Tab
+					value="paternity"
+					label={
+						<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
+							<FuseSvgIcon size={18}>heroicons-outline:finger-print</FuseSvgIcon>
+							<Typography
+								component="span"
+								sx={{
+									fontSize: 'inherit',
+									fontWeight: 'inherit',
+									color: 'inherit'
+								}}
+							>
+								Paternidad pendiente
+							</Typography>
+							<Box
+								component="span"
+								sx={{
+									px: 1,
+									py: 0.1,
+									borderRadius: '9999px',
+									fontSize: '0.72rem',
+									fontWeight: 700,
+									bgcolor: (theme) =>
+										paternityCount > 0
+											? theme.palette.mode === 'dark'
+												? 'rgba(245, 158, 11, 0.25)'
+												: '#fef3c7'
+											: activeTab === 'paternity'
+												? '#16a34a'
+												: theme.palette.mode === 'dark'
+													? 'rgba(255, 255, 255, 0.1)'
+													: 'rgba(0, 0, 0, 0.08)',
+									color: (theme) =>
+										paternityCount > 0
+											? theme.palette.mode === 'dark'
+												? '#fbbf24'
+												: '#b45309'
+											: activeTab === 'paternity'
+												? '#ffffff'
+												: theme.palette.text.secondary,
+									lineHeight: 1.5,
+									display: 'inline-flex',
+									alignItems: 'center',
+									justifyContent: 'center'
+								}}
+							>
+								{paternityCount > 0 ? `${paternityCount} pendientes` : 'al día'}
+							</Box>
+						</Box>
+					}
+				/>
+
+				{/* Tab 3: Órdenes de destete */}
 				<Tab
 					value="orders"
 					label={
@@ -186,7 +244,50 @@ export default function CalvesHubSubheader({
 					}
 				/>
 
-				{/* Tab 3: Desvíos */}
+				{/* Tab 4: Lotes de destete */}
+				<Tab
+					value="batches"
+					label={
+						<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
+							<FuseSvgIcon size={18}>heroicons-outline:clock</FuseSvgIcon>
+							<Typography
+								component="span"
+								sx={{
+									fontSize: 'inherit',
+									fontWeight: 'inherit',
+									color: 'inherit'
+								}}
+							>
+								Lotes de destete
+							</Typography>
+							<Box
+								component="span"
+								sx={{
+									px: 1,
+									py: 0.1,
+									borderRadius: '9999px',
+									fontSize: '0.72rem',
+									fontWeight: 700,
+									bgcolor: (theme) =>
+										activeTab === 'batches'
+											? '#16a34a'
+											: theme.palette.mode === 'dark'
+												? 'rgba(255, 255, 255, 0.1)'
+												: 'rgba(0, 0, 0, 0.08)',
+									color: activeTab === 'batches' ? '#ffffff' : 'text.secondary',
+									lineHeight: 1.5,
+									display: 'inline-flex',
+									alignItems: 'center',
+									justifyContent: 'center'
+								}}
+							>
+								{weaningBatchesCount > 0 ? `${weaningBatchesCount} lotes` : '0'}
+							</Box>
+						</Box>
+					}
+				/>
+
+				{/* Tab 5: Desvíos */}
 				<Tab
 					value="deviations"
 					label={

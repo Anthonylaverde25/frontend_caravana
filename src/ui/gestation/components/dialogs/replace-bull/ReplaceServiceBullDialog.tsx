@@ -16,6 +16,7 @@ import {
   Divider,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { useSnackbar } from 'notistack';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
@@ -25,6 +26,8 @@ import RetiredBullSummaryCard from './RetiredBullSummaryCard';
 import ReplacementReasonSelector from './ReplacementReasonSelector';
 import ReplacementDestinationStep from './ReplacementDestinationStep';
 import ReplacementBullSelector from './ReplacementBullSelector';
+import { useBullOriginDestination } from './useBullOriginDestination';
+import { localDateTimeNow, stayCloseDateError } from './stayCloseDate';
 
 interface ReplaceServiceBullDialogProps {
   open: boolean;
@@ -51,15 +54,15 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
 
   // Form states
   const [reason, setReason] = useState('LAMENESS_FOOT');
-  const [destinationBatchId, setDestinationBatchId] = useState<number | null>(null);
-  const [replacementDate, setReplacementDate] = useState(() => {
-    const now = new Date();
-    return now.toISOString().slice(0, 16);
-  });
+  const [replacementDate, setReplacementDate] = useState(localDateTimeNow);
   const [notes, setNotes] = useState('');
   const [replacementMaleId, setReplacementMaleId] = useState<number | null>(null);
 
   const { mutate: replaceBull, isPending } = useReplaceServiceBull();
+  const { enqueueSnackbar } = useSnackbar();
+
+  // The outgoing bull's stay in this order opened on this day; it cannot close before it.
+  const joinedAt = order?.male_details?.find((m) => m.male_caravan_id === bull?.id)?.joined_at ?? null;
 
   // Where the outgoing bull can go: any own active batch other than the one in service.
   const destinationBatches = useMemo(
@@ -67,23 +70,20 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
     [batches, order?.batch_id]
   );
 
-  // Suggested destination: a bull paddock when there is one.
-  const defaultDonorBatch = useMemo(() => {
-    if (!bull) return null;
-    return destinationBatches.find((b) => b.name.toLowerCase().includes('toro')) || destinationBatches[0] || null;
-  }, [bull, destinationBatches]);
+  // The batch the bull came from, as his movements record it; unknown stays unknown.
+  const destination = useBullOriginDestination(open, order?.id, bull?.id, destinationBatches);
+  const { destinationBatchId, originBatch: defaultDonorBatch } = destination;
 
   // Reset form when opened with a new bull
   useEffect(() => {
     if (open && bull) {
       setActiveStep(0);
       setReason('LAMENESS_FOOT');
-      setDestinationBatchId(defaultDonorBatch?.id ?? null);
-      setReplacementDate(new Date().toISOString().slice(0, 16));
+      setReplacementDate(localDateTimeNow());
       setNotes('');
       setReplacementMaleId(null);
     }
-  }, [open, bull, defaultDonorBatch]);
+  }, [open, bull]);
 
   // Exclude caravans already in this order or the retired bull itself
   const excludeCaravanIds = useMemo(() => {
@@ -92,7 +92,14 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
     return list;
   }, [order, bull]);
 
+  // Validated on click: a valid day, and a batch to go to for a bull that leaves alive.
   const handleNext = () => {
+    const dateError = stayCloseDateError(replacementDate, joinedAt);
+    if (dateError) {
+      enqueueSnackbar(dateError, { variant: 'warning' });
+      return;
+    }
+    if (!destination.validate(reason)) return;
     setActiveStep((prev) => prev + 1);
   };
 
@@ -118,6 +125,8 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
           onClose();
           if (onSuccess) onSuccess();
         },
+        onError: (error: any) =>
+          enqueueSnackbar(error?.response?.data?.message ?? 'No se pudo sustituir el toro.', { variant: 'error' }),
       }
     );
   };
@@ -130,10 +139,13 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
       onClose={isPending ? undefined : onClose}
       maxWidth="sm"
       fullWidth
+      // Anchored to the top, not centred: the selection notice must not move the buttons.
+      sx={{ '& .MuiDialog-container': { alignItems: 'flex-start' } }}
       PaperProps={{
         sx: {
           borderRadius: '8px',
           boxShadow: 1,
+          mt: 4,
         },
       }}
     >
@@ -194,11 +206,14 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
             <ReplacementDestinationStep
               batches={destinationBatches}
               destinationBatchId={destinationBatchId}
-              onDestinationBatchChange={setDestinationBatchId}
+              onDestinationBatchChange={destination.changeDestination}
               defaultDonorBatch={defaultDonorBatch}
+              originMovedOn={destination.originMovedOn}
+              destinationMissing={destination.destinationMissing}
               reason={reason}
               replacementDate={replacementDate}
               onReplacementDateChange={setReplacementDate}
+              minDate={joinedAt}
               notes={notes}
               onNotesChange={setNotes}
             />

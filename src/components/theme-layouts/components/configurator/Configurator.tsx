@@ -5,7 +5,6 @@ import { red } from '@mui/material/colors';
 import { memo, useState } from 'react';
 import { useSwipeable } from 'react-swipeable';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import SettingsPanel from 'src/components/theme-layouts/components/configurator/SettingsPanel';
 import ThemesPanel from 'src/components/theme-layouts/components/configurator/ThemesPanel';
 import useUser from '@auth/useUser';
 
@@ -58,7 +57,6 @@ function Configurator() {
 		onSwipedRight: () => Boolean(open) && theme.direction === 'ltr' && handleClose()
 	};
 
-	const settingsHandlers = useSwipeable(handlerOptions);
 	const schemesHandlers = useSwipeable(handlerOptions);
 
 	const handleOpen = (panelId: string) => {
@@ -78,21 +76,8 @@ function Configurator() {
 			<Root
 				id="fuse-settings-panel"
 				className="buttonWrapper"
+				sx={{ height: 40 }}
 			>
-				<Button
-					className="settingsButton m-0 h-9 w-9 min-w-9"
-					onClick={() => handleOpen('settings')}
-					variant="text"
-					color="inherit"
-					disableRipple
-					disableFocusRipple
-					autoFocus={false}
-				>
-					<span>
-						<FuseSvgIcon>lucide:settings</FuseSvgIcon>
-					</span>
-				</Button>
-
 				<Button
 					className="m-0 h-9 w-9 min-w-9"
 					onClick={() => handleOpen('schemes')}
@@ -104,12 +89,6 @@ function Configurator() {
 					<FuseSvgIcon>lucide:swatch-book</FuseSvgIcon>
 				</Button>
 			</Root>
-
-			<SettingsPanel
-				open={Boolean(open === 'settings')}
-				onClose={handleClose}
-				settingsHandlers={settingsHandlers}
-			/>
 
 			<ThemesPanel
 				schemesHandlers={schemesHandlers}

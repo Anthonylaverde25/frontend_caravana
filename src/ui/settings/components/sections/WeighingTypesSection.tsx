@@ -1,24 +1,27 @@
-import { Alert, Box, CircularProgress, Switch, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { useMemo, useState } from 'react';
+import { Alert, Box, CircularProgress, Typography } from '@mui/material';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import SheetGrid from '@/components/sheet-grid/SheetGrid';
-import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
-import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import { ApiWeighingTypeRepository } from '@/core/weighing/infrastructure/repositories/ApiWeighingTypeRepository';
-import { SHRUNK_CONDITION_LABELS, WeighingType } from '@/core/weighing/domain/entities/Weighing';
 import { useWeighingTypes } from '@/features/weighing/hooks/useWeighingTypes';
 import SettingsSection from '../SettingsSection';
+import WeighingTypesGrid from './weighing/WeighingTypesGrid';
+import WeighingTypesToolbar, { WeighingTypesFilter } from './weighing/WeighingTypesToolbar';
 
 const repository = new ApiWeighingTypeRepository();
 
-const modality = (type: WeighingType): string =>
-  type.allows_individual && type.allows_group ? 'Individual y tropa' : type.allows_individual ? 'Individual' : 'Tropa';
+const normalize = (value: string): string =>
+  value
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase();
 
-/** The weighing purposes, active and inactive: what each one is for and whether it is offered. */
+/** The weighing purposes, active and inactive: filtered by status or searched, each one switched on or off in place. */
 export default function WeighingTypesSection() {
   const queryClient = useQueryClient();
   const { data: weighingTypes = [], isLoading, isError } = useWeighingTypes(false);
-  const { headSx, indexSx, textCellSx, zebraBg } = useGridCellStyles();
+  const [filter, setFilter] = useState<WeighingTypesFilter>('all');
+  const [query, setQuery] = useState('');
 
   const { mutate: toggleActive, isPending } = useMutation({
     mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) => repository.setActive(id, isActive),
@@ -28,6 +31,23 @@ export default function WeighingTypesSection() {
     },
     onError: () => toast.error('No se pudo actualizar el tipo de pesaje'),
   });
+
+  const counts = useMemo(() => {
+    const enabled = weighingTypes.filter((t) => t.is_active).length;
+
+    return { all: weighingTypes.length, enabled, disabled: weighingTypes.length - enabled };
+  }, [weighingTypes]);
+
+  const visible = useMemo(() => {
+    const needle = normalize(query.trim());
+
+    return weighingTypes.filter((type) => {
+      if (filter === 'enabled' && !type.is_active) return false;
+      if (filter === 'disabled' && type.is_active) return false;
+
+      return !needle || normalize(`${type.name} ${type.code}`).includes(needle);
+    });
+  }, [weighingTypes, filter, query]);
 
   return (
     <SettingsSection id="weighing-types">
@@ -40,49 +60,13 @@ export default function WeighingTypesSection() {
           No se pudieron cargar los tipos de pesaje.
         </Alert>
       ) : (
-        <SheetGrid minWidth={1000}>
-          <TableHead>
-            <TableRow>
-              <TableCell sx={indexSx}>#</TableCell>
-              <TableCell sx={{ ...headSx, width: 170 }}>Código</TableCell>
-              <TableCell sx={headSx}>Tipo de pesaje</TableCell>
-              <TableCell sx={{ ...headSx, width: 140 }}>Modalidad</TableCell>
-              <TableCell sx={{ ...headSx, width: 150 }}>Condición</TableCell>
-              <TableCell sx={{ ...headSx, width: 130 }}>Curva de ganancia</TableCell>
-              <TableCell sx={{ ...headSx, width: 96 }}>Habilitado</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {weighingTypes.map((type, index) => (
-              <TableRow key={type.id} sx={{ bgcolor: index % 2 === 1 ? zebraBg : 'inherit' }}>
-                <TableCell sx={indexSx}>{index + 1}</TableCell>
-                <SheetGridTagCell tag={type.code} />
-                <TableCell sx={{ ...textCellSx, height: 'auto', py: 0.75, color: type.is_active ? 'text.primary' : 'text.disabled' }}>
-                  <Typography component="span" sx={{ display: 'block', fontWeight: 600, fontSize: '0.85rem' }}>
-                    {type.name}
-                  </Typography>
-                  {type.description && (
-                    <Typography component="span" sx={{ display: 'block', fontSize: '0.72rem', color: 'text.secondary' }}>
-                      {type.description}
-                    </Typography>
-                  )}
-                </TableCell>
-                <TableCell sx={textCellSx}>{modality(type)}</TableCell>
-                <TableCell sx={textCellSx}>{SHRUNK_CONDITION_LABELS[type.default_shrunk_condition]}</TableCell>
-                <TableCell sx={textCellSx}>{type.affects_adpv ? 'Sí' : 'No'}</TableCell>
-                <TableCell sx={{ ...textCellSx, px: 0.5 }}>
-                  <Switch
-                    size="small"
-                    checked={type.is_active}
-                    disabled={isPending}
-                    onChange={(e) => toggleActive({ id: type.id, isActive: e.target.checked })}
-                    inputProps={{ 'aria-label': `Habilitar ${type.name}` }}
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </SheetGrid>
+        <>
+          <WeighingTypesToolbar filter={filter} onFilterChange={setFilter} query={query} onQueryChange={setQuery} counts={counts} />
+          <WeighingTypesGrid types={visible} isPending={isPending} onToggle={(type, isActive) => toggleActive({ id: type.id, isActive })} />
+          <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+            Los tipos de pesaje son del sistema: se habilitan o deshabilitan, no se borran. Uno deshabilitado deja de ofrecerse al pesar.
+          </Typography>
+        </>
       )}
     </SettingsSection>
   );

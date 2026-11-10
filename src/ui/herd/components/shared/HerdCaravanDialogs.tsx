@@ -12,6 +12,8 @@ import SellCaravansDialog from '@/ui/exit-orders/components/sell/SellCaravansDia
 import CastrationDialog from '../castration/CastrationDialog';
 import VoidCastrationDialog from '../castration/VoidCastrationDialog';
 import RegisterAbortionDialog from './abortion/RegisterAbortionDialog';
+import ChangeCategoryDialog from '../category-change/ChangeCategoryDialog';
+import { toChangeAnimal } from '../category-change/changeCategory';
 
 interface HerdCaravanDialogsProps {
 	dialogs: HerdCaravanDialogsState;
@@ -125,6 +127,15 @@ export function HerdCaravanDialogs({ dialogs, ownBatches }: HerdCaravanDialogsPr
 					open
 					onClose={dialogs.closeAbort}
 					caravan={dialogs.aborting}
+				/>
+			)}
+
+			{dialogs.recategorizing && (
+				<ChangeCategoryDialog
+					open
+					onClose={dialogs.closeRecategorize}
+					animals={dialogs.recategorizing.caravans.map(toChangeAnimal)}
+					onDone={dialogs.recategorizing.onDone}
 				/>
 			)}
 

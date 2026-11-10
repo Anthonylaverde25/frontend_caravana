@@ -1,10 +1,12 @@
-import { Box, Button, Chip, IconButton, Stack, Tab, Tabs, Typography } from '@mui/material';
+import { Box, Chip, IconButton, Stack, Typography } from '@mui/material';
 import { alpha, type Theme } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { statusChips, type ChipTone } from './caravanDrawerModel';
+import CaravanDrawerActions from './CaravanDrawerActions';
+import CaravanDrawerTabs, { type CaravanDrawerTab } from './CaravanDrawerTabs';
 
-export type CaravanDrawerTab = 'summary' | 'weights' | 'history';
+export type { CaravanDrawerTab } from './CaravanDrawerTabs';
 
 export interface CaravanDrawerActions {
 	onWeigh?: () => void;
@@ -52,14 +54,6 @@ const separator = (
 		|
 	</Typography>
 );
-
-const actionSx = {
-	height: 36,
-	borderRadius: '6px',
-	fontWeight: 600,
-	textTransform: 'none',
-	fontSize: '0.8rem'
-} as const;
 
 /** Identity of the caravan (same pattern as the batch header), its states, actions and tabs. */
 export function CaravanDrawerHeader({
@@ -172,94 +166,20 @@ export function CaravanDrawerHeader({
 			)}
 
 			{hasActions && (
-				<Stack
-					direction="row"
-					spacing={1}
-					sx={{ mt: 1.75 }}
-				>
-					{onWeigh && (
-						<Button
-							variant="outlined"
-							color="inherit"
-							onClick={onWeigh}
-							startIcon={<FuseSvgIcon size={16}>heroicons-outline:scale</FuseSvgIcon>}
-							sx={actionSx}
-						>
-							Pesar
-						</Button>
-					)}
-					{onMove && (
-						<Button
-							variant="outlined"
-							color="inherit"
-							onClick={onMove}
-							startIcon={<FuseSvgIcon size={16}>heroicons-outline:arrows-right-left</FuseSvgIcon>}
-							sx={actionSx}
-						>
-							Mover de lote
-						</Button>
-					)}
-					{onEdit && (
-						<Button
-							variant="outlined"
-							color="inherit"
-							onClick={onEdit}
-							startIcon={<FuseSvgIcon size={16}>heroicons-outline:pencil-square</FuseSvgIcon>}
-							sx={actionSx}
-						>
-							Editar
-						</Button>
-					)}
-					{onSell && (
-						<Button
-							variant="outlined"
-							color="inherit"
-							onClick={onSell}
-							startIcon={<FuseSvgIcon size={16}>heroicons-outline:banknotes</FuseSvgIcon>}
-							sx={actionSx}
-						>
-							Vender
-						</Button>
-					)}
-					{onDeath && (
-						<Button
-							variant="outlined"
-							color="inherit"
-							onClick={onDeath}
-							startIcon={<FuseSvgIcon size={16}>heroicons-outline:x-circle</FuseSvgIcon>}
-							sx={actionSx}
-						>
-							Registrar muerte
-						</Button>
-					)}
-				</Stack>
+				<CaravanDrawerActions
+					onWeigh={onWeigh}
+					onMove={onMove}
+					onEdit={onEdit}
+					onSell={onSell}
+					onRegisterDeath={onDeath}
+				/>
 			)}
 
-			<Tabs
+			<CaravanDrawerTabs
 				value={tab}
-				onChange={(_, value: CaravanDrawerTab) => onTabChange(value)}
-				aria-label="Secciones de la ficha"
-				sx={{
-					mt: 1,
-					minHeight: 44,
-					'& .MuiTab-root': { minHeight: 44, textTransform: 'none', fontWeight: 600, px: 1.5, minWidth: 0 }
-				}}
-			>
-				<Tab
-					value="summary"
-					label="Resumen"
-				/>
-				<Tab
-					value="weights"
-					label="Pesos"
-					disabled={!caravan}
-				/>
-				<Tab
-					value="history"
-					label="Historial"
-					disabled={!caravan}
-				/>
-			</Tabs>
+				disabled={!caravan}
+				onChange={onTabChange}
+			/>
 		</Box>
 	);
 }

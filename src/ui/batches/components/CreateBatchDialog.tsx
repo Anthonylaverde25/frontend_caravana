@@ -18,7 +18,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCreateBatch } from '@/features/batches/hooks/useCreateBatch';
 import { useSnackbar } from 'notistack';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { batchSchema, BatchFormValues } from './BatchSchema';
 import BatchTypeSelector from './create/BatchTypeSelector';
 import ManagementSystemSelector from './create/ManagementSystemSelector';
@@ -34,13 +34,28 @@ interface CreateBatchDialogProps {
    * fixed and shown, not chosen.
    */
   batchTypeCode?: string;
+  /**
+   * Creates the batch in this activity only (e.g. the destination of a transfer between
+   * activities): the activity is preset and cannot be changed; the type is still chosen.
+   */
+  fixedActivityId?: number;
+  /** Type preselected on opening (e.g. the one that fits the animals going there); still editable. */
+  initialBatchTypeId?: number;
 }
 
 /**
  * CreateBatchDialog Component
  * Modal for quick creation of own batches associated with the active company.
  */
-function CreateBatchDialog({ open, onClose, onSuccess, initialFarmId, batchTypeCode }: CreateBatchDialogProps) {
+function CreateBatchDialog({
+  open,
+  onClose,
+  onSuccess,
+  initialFarmId,
+  batchTypeCode,
+  fixedActivityId,
+  initialBatchTypeId
+}: CreateBatchDialogProps) {
   const { enqueueSnackbar } = useSnackbar();
   const { mutate, isPending } = useCreateBatch();
 
@@ -93,6 +108,11 @@ function CreateBatchDialog({ open, onClose, onSuccess, initialFarmId, batchTypeC
     setBatchTypeId,
     batchTypeCode
   });
+
+  useEffect(() => {
+    if (open && fixedActivityId) setValue('activity_id', fixedActivityId);
+    if (open && initialBatchTypeId) setValue('batch_type_id', initialBatchTypeId);
+  }, [open, fixedActivityId, initialBatchTypeId, setValue]);
 
   const handleOnSuccess = (data: BatchFormValues) => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -196,6 +216,7 @@ function CreateBatchDialog({ open, onClose, onSuccess, initialFarmId, batchTypeC
               variant="filled"
               fullWidth
               required
+              disabled={!!fixedActivityId}
               error={!!errors.activity_id}
               helperText={errors.activity_id?.message || (isLoadingActivities ? 'Cargando actividades...' : '')}
               sx={{ bgcolor: 'action.hover' }}

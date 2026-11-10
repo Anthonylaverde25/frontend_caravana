@@ -1,36 +1,42 @@
 import React from 'react';
 import { Checkbox, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
-import { isSelectable, resolveSireAdmission } from '@/core/caravans/domain/rules/resolveSireAdmission';
+import { resolveSireAdmission } from '@/core/caravans/domain/rules/resolveSireAdmission';
 import type { BullHealthEvaluation } from '@/core/pre-service/domain/BullHealthEvaluation';
+import type { BusyBull } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import SheetGrid from '@/components/sheet-grid/SheetGrid';
 import SheetGridEmptyRow from '@/components/sheet-grid/SheetGridEmptyRow';
 import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import SireAdmissionChip from '@/ui/batches/components/dialogs/start-service/SireAdmissionChip';
+import BusyBullChip from '@/ui/gestation/components/service-orders/BusyBullChip';
+import { isPickable } from './lotBullsPicking';
 
 interface LotBullsGridProps {
 	males: Caravan[];
 	healthById: Map<number, BullHealthEvaluation>;
+	/** Bulls serving in another active order. */
+	busyBulls: Map<number, BusyBull>;
+	/** A planned order only warns about a busy bull. */
+	planning: boolean;
 	selectedIds: number[];
 	allApt: boolean;
 	someApt: boolean;
 	onToggle: (id: number) => void;
 	onToggleAllApt: () => void;
-	/** Re-enables a bull the owner excluded. */
-	onEnable: (male: Caravan) => void;
 }
 
-/** The bulls that can join a batch; one the owner or the vet ruled out stays visible, greyed. */
+/** The fit bulls that can join a batch (the panel leaves the unfit ones out); one serving elsewhere stays visible, greyed. */
 export const LotBullsGrid: React.FC<LotBullsGridProps> = ({
 	males,
 	healthById,
+	busyBulls,
+	planning,
 	selectedIds,
 	allApt,
 	someApt,
 	onToggle,
-	onToggleAllApt,
-	onEnable
+	onToggleAllApt
 }) => {
 	const { cellSx, headSx, indexSx, textCellSx, zebraBg, selectedBg } = useGridCellStyles();
 
@@ -68,16 +74,19 @@ export const LotBullsGrid: React.FC<LotBullsGridProps> = ({
 				{males.map((male) => {
 					const health = healthById.get(male.id!);
 					const admission = resolveSireAdmission(male, health);
-					const selectable = isSelectable(admission);
+					const busy = busyBulls.get(male.id!);
+					const selectable = isPickable(admission, busy, planning);
 					const chosen = selectedIds.includes(male.id!);
+					// A bull picked while planning stays removable once the start moves to today.
+					const toggleable = selectable || chosen;
 
 					return (
 						<TableRow
 							key={male.id}
-							hover={selectable}
-							onClick={selectable ? () => onToggle(male.id!) : undefined}
+							hover={toggleable}
+							onClick={toggleable ? () => onToggle(male.id!) : undefined}
 							sx={{
-								cursor: selectable ? 'pointer' : 'not-allowed',
+								cursor: toggleable ? 'pointer' : 'not-allowed',
 								opacity: selectable ? 1 : 0.6,
 								'&:nth-of-type(even)': { bgcolor: zebraBg },
 								...(chosen && { bgcolor: `${selectedBg} !important` })
@@ -90,7 +99,7 @@ export const LotBullsGrid: React.FC<LotBullsGridProps> = ({
 								<Checkbox
 									size="small"
 									checked={chosen}
-									disabled={!selectable}
+									disabled={!toggleable}
 									tabIndex={-1}
 									disableRipple
 								/>
@@ -104,10 +113,14 @@ export const LotBullsGrid: React.FC<LotBullsGridProps> = ({
 								{health?.scrotal_circumference_cm ? `${health.scrotal_circumference_cm} cm` : '—'}
 							</TableCell>
 							<TableCell sx={{ ...cellSx, px: 1, borderRight: 0 }}>
-								<SireAdmissionChip
-									admission={admission}
-									onEnable={() => onEnable(male)}
-								/>
+								{busy ? (
+									<BusyBullChip
+										busy={busy}
+										planning={planning}
+									/>
+								) : (
+									<SireAdmissionChip admission={admission} />
+								)}
 							</TableCell>
 						</TableRow>
 					);

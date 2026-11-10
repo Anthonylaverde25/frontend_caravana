@@ -72,8 +72,8 @@ export default function PaternityGrid({ groups, state, males }: PaternityGridPro
                   males={males}
                   selected={state.selected.has(calf.calf_id)}
                   problem={state.flagged[calf.calf_id]}
-                  onToggleSelected={() => state.toggleSelected(calf.calf_id)}
-                  onChange={(patch) => state.update(calf.calf_id, patch)}
+                  onToggleSelected={state.toggleSelected}
+                  onChange={state.update}
                 />
               ))}
             </React.Fragment>

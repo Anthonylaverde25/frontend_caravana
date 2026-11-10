@@ -5,6 +5,11 @@ import { CaravanSummaryPage, CaravanSummaryQuery } from '../../domain/entities/C
 import { TagCalvesPayload, UntaggedCalf } from '../../domain/entities/UntaggedCalf';
 import { DeathBatchOption, DeathCause, RegisterDeathPayload } from '../../domain/entities/Death';
 import { CastrationCandidates, CategoryChange, RegisterCastrationPayload } from '../../domain/entities/Castration';
+import type {
+  CaravanCategoryOptions,
+  ChangeCaravanCategoryPayload,
+  ChangeCaravanCategoryResult
+} from '../../domain/entities/CategoryChangeRequest';
 import { ICaravanRepository } from '../../domain/repositories/ICaravanRepository';
 import { CaravanMapper } from '../mappers/CaravanMapper';
 
@@ -146,14 +151,27 @@ export class ApiCaravanRepository implements ICaravanRepository {
   }
 
   async voidCastration(id: number, reason?: string | null): Promise<void> {
-    await axiosInstance.delete(`/caravans/castrations/${id}`, {
-      data: { reason },
-    });
+    await axiosInstance.post(`/caravans/castrations/${id}/void`, { reason });
   }
 
   async listCategoryChanges(caravanId: number): Promise<CategoryChange[]> {
     const response = await axiosInstance.get<{ data: CategoryChange[] }>(
       `/caravans/${caravanId}/category-changes`
+    );
+    return response.data.data;
+  }
+
+  async getCategoryOptions(caravanId: number): Promise<CaravanCategoryOptions> {
+    const response = await axiosInstance.get<{ data: CaravanCategoryOptions }>(
+      `/caravans/${caravanId}/category-options`
+    );
+    return response.data.data;
+  }
+
+  async changeCategory(payload: ChangeCaravanCategoryPayload): Promise<ChangeCaravanCategoryResult[]> {
+    const response = await axiosInstance.post<{ data: ChangeCaravanCategoryResult[] }>(
+      '/caravans/category-changes',
+      payload
     );
     return response.data.data;
   }

@@ -14,18 +14,18 @@ export default function SettingsSection({ id, actions, children }: SettingsSecti
   const section = settingsSection(id);
 
   return (
-    <Stack spacing={2}>
+    <Stack spacing={3}>
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         alignItems={{ xs: 'flex-start', sm: 'flex-end' }}
-        spacing={1.5}
-        sx={{ pb: 1.75, borderBottom: 1, borderColor: 'divider' }}
+        spacing={2}
+        sx={{ pb: 2, borderBottom: 1, borderColor: 'divider' }}
       >
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography component="h2" sx={{ fontSize: '1rem', fontWeight: 800, lineHeight: 1.3 }}>
+          <Typography component="h2" sx={{ fontSize: '1.25rem', fontWeight: 700, lineHeight: 1.3 }}>
             {section.title}
           </Typography>
-          <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8rem' }}>
+          <Typography variant="body2" sx={{ mt: 0.5, color: 'text.secondary', fontSize: '0.875rem' }}>
             {section.description}
           </Typography>
         </Box>

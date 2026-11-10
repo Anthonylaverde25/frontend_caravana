@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { BullHealthEvaluation } from '@/core/pre-service/domain/BullHealthEvaluation';
-import { isSelectable, resolveSireAdmission } from '@/core/caravans/domain/rules/resolveSireAdmission';
+import { resolveSireAdmission } from '@/core/caravans/domain/rules/resolveSireAdmission';
 import SireAdmissionChip from './SireAdmissionChip';
 import { useStartServiceTableStyles } from './useStartServiceTableStyles';
 
@@ -24,13 +24,13 @@ interface StartBatchSiresTableProps {
   onToggleAllEligible: () => void;
   allEligibleSelected: boolean;
   someEligibleSelected: boolean;
-  onEnableExcluded: (male: Caravan) => void;
 }
 
 /**
  * StartBatchSiresTable
  * Presenter component for sires (bulls) in the Start Service modal.
  * Implements the canonical two-tier grouped header pattern of /batches/external-assignment.
+ * Every row is a fit bull (the step leaves the unfit ones out); the chip only tells certified from not.
  */
 export const StartBatchSiresTable: React.FC<StartBatchSiresTableProps> = ({
   males,
@@ -40,7 +40,6 @@ export const StartBatchSiresTable: React.FC<StartBatchSiresTableProps> = ({
   onToggleAllEligible,
   allEligibleSelected,
   someEligibleSelected,
-  onEnableExcluded,
 }) => {
   const {
     headerCellStyle,
@@ -133,7 +132,6 @@ export const StartBatchSiresTable: React.FC<StartBatchSiresTableProps> = ({
                 const isChecked = selectedMaleIds.includes(male.id!);
                 const health = bullHealthMap.get(male.id!);
                 const admission = resolveSireAdmission(male, health);
-                const selectable = isSelectable(admission);
 
                 const rowBg = isChecked
                   ? selectedRowBg
@@ -144,14 +142,11 @@ export const StartBatchSiresTable: React.FC<StartBatchSiresTableProps> = ({
                 return (
                   <TableRow
                     key={male.id}
-                    hover={selectable}
-                    onClick={() => {
-                      if (selectable) onToggleMale(male);
-                    }}
+                    hover
+                    onClick={() => onToggleMale(male)}
                     sx={{
-                      cursor: selectable ? 'pointer' : 'not-allowed',
+                      cursor: 'pointer',
                       bgcolor: rowBg,
-                      opacity: selectable ? 1 : 0.6,
                       transition: 'background-color 0.15s ease',
                     }}
                   >
@@ -159,7 +154,6 @@ export const StartBatchSiresTable: React.FC<StartBatchSiresTableProps> = ({
                       <Checkbox
                         size="small"
                         checked={isChecked}
-                        disabled={!selectable}
                         sx={{ p: 0.5 }}
                       />
                     </TableCell>
@@ -218,10 +212,7 @@ export const StartBatchSiresTable: React.FC<StartBatchSiresTableProps> = ({
                     </TableCell>
 
                     <TableCell sx={{ ...bodyCellStyle, textAlign: 'center', borderRight: 0 }}>
-                      <SireAdmissionChip
-                        admission={admission}
-                        onEnable={() => onEnableExcluded(male)}
-                      />
+                      <SireAdmissionChip admission={admission} />
                     </TableCell>
                   </TableRow>
                 );

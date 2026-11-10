@@ -45,7 +45,7 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     time: 'Hace 45 min',
     read: false,
     type: 'warning',
-    link: '/gestation/tacto',
+    link: '/gestation/services/conventional',
   },
   {
     id: 'notif-3',

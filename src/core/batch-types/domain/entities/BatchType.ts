@@ -17,4 +17,9 @@ export interface BatchType {
    * dedicated paths of the system (the reserve batch) are not.
    */
   is_selectable?: boolean;
+  /**
+   * The animal categories this type is meant to receive (a null subcategory = the whole
+   * category). Used to suggest a destination batch; never a constraint. Empty when cross-cutting.
+   */
+  accepted_categories?: { category_id: number; subcategory_id: number | null }[];
 }

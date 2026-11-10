@@ -1,4 +1,5 @@
-export type CastrationStatus = 'intact' | 'castrated' | 'exempt' | 'unassigned';
+/** The backend CastrationStatus enum; null for a female. */
+export type CastrationStatus = 'INTACT' | 'CASTRATED' | 'NOT_RECORDED';
 
 export type CastrationMethod = 'RUBBER_RING' | 'BURDIZZO' | 'SURGICAL' | 'OTHER';
 
@@ -10,10 +11,9 @@ export const CASTRATION_METHOD_LABELS: Record<CastrationMethod, string> = {
 };
 
 export const CASTRATION_STATUS_LABELS: Record<CastrationStatus, string> = {
-	intact: 'Entero',
-	castrated: 'Castrado',
-	exempt: 'No aplica (hembra)',
-	unassigned: 'Sin asignar'
+	INTACT: 'Entero',
+	CASTRATED: 'Castrado',
+	NOT_RECORDED: 'Sin dato'
 };
 
 export interface CastrationRecord {
@@ -62,16 +62,28 @@ export interface RegisterCastrationPayload {
 	items: RegisterCastrationItemPayload[];
 }
 
+/** One row of the caravan's category history (CategoryChangeResource). */
 export interface CategoryChange {
 	id: number;
 	caravan_id: number;
-	from_category: { id: number; code: string; name: string } | null;
-	to_category: { id: number; code: string; name: string };
+	from_category_id: number | null;
+	from_category_code: string | null;
+	from_category_name: string | null;
+	from_subcategory_id: number | null;
+	from_subcategory_name: string | null;
+	to_category_id: number | null;
+	to_category_code: string | null;
+	to_category_name: string | null;
+	to_subcategory_id: number | null;
+	to_subcategory_name: string | null;
 	cause: string;
 	cause_label: string;
 	occurred_on: string;
-	source: string | null;
+	source_type: string | null;
+	source_label: string | null;
 	source_id: number | null;
-	user: { id: number; name: string } | null;
-	created_at: string;
+	notes: string | null;
+	registered_by_user_id: number | null;
+	registered_by_user_name: string | null;
+	created_at: string | null;
 }

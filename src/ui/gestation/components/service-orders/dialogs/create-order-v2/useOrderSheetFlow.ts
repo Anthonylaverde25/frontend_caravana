@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useSnackbar } from 'notistack';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
-import { useIssueServiceOrders, useRegisterServiceOrders } from '@/features/gestation/hooks/useServiceOrderIssuance';
+import {
+	useBusyBulls,
+	useIssueServiceOrders,
+	useRegisterServiceOrders
+} from '@/features/gestation/hooks/useServiceOrderIssuance';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { LotFemales } from './lotFemales';
 import { isFutureDay } from './orderSheetDates';
@@ -41,10 +45,11 @@ export function useOrderSheetFlow({
 	const issue = useIssueServiceOrders();
 	const register = useRegisterServiceOrders();
 	const [confirming, setConfirming] = useState(false);
+	const { data: busyBulls } = useBusyBulls(open && mode === 'issue');
 
 	const lots = Array.from(selection.selectedBatches.values());
 	const planned = mode === 'issue' && isFutureDay(details.startDate);
-	const problems = orderSheetProblems({ mode, type, lots, batches, femalesByBatch, details });
+	const problems = orderSheetProblems({ mode, type, lots, batches, femalesByBatch, details, busyBulls });
 
 	useEffect(() => {
 		setConfirming(false);

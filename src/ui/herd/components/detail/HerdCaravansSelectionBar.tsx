@@ -11,6 +11,7 @@ interface HerdCaravansSelectionBarProps {
 	onDeath?: () => void;
 	onBreeding?: () => void;
 	onCastrate?: () => void;
+	onChangeCategory?: () => void;
 }
 
 const actionSx = {
@@ -31,7 +32,8 @@ export function HerdCaravansSelectionBar({
 	onSell,
 	onDeath,
 	onBreeding,
-	onCastrate
+	onCastrate,
+	onChangeCategory
 }: HerdCaravansSelectionBarProps) {
 	const actions = [
 		onWeigh && { label: 'Pesar', icon: 'heroicons-outline:scale', onClick: onWeigh },
@@ -39,7 +41,8 @@ export function HerdCaravansSelectionBar({
 		onSell && { label: 'Vender', icon: 'heroicons-outline:banknotes', onClick: onSell },
 		onDeath && { label: 'Registrar muerte', icon: 'heroicons-outline:x-circle', onClick: onDeath },
 		onBreeding && { label: 'Aptitud reproductiva', icon: 'heroicons-outline:heart', onClick: onBreeding },
-		onCastrate && { label: 'Castrar', icon: 'heroicons-outline:scissors', onClick: onCastrate }
+		onCastrate && { label: 'Castrar', icon: 'heroicons-outline:scissors', onClick: onCastrate },
+		onChangeCategory && { label: 'Cambiar categoría', icon: 'heroicons-outline:tag', onClick: onChangeCategory }
 	].filter(Boolean) as { label: string; icon: string; onClick: () => void }[];
 
 	return (

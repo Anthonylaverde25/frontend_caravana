@@ -50,7 +50,7 @@ export function buildRowsFromSelectedCaravans(
 	return caravans.map((c) => {
 		const candidate = candidateMap.get(c.id);
 		const isMale = c.sex === 'M';
-		const isCastrated = c.castration_status === 'castrated';
+		const isCastrated = c.castration_status === 'CASTRATED';
 		let blockedReason: string | null = null;
 
 		if (!isMale) {

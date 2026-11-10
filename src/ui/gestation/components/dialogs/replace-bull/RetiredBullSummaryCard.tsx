@@ -100,10 +100,10 @@ export const RetiredBullSummaryCard: React.FC<RetiredBullSummaryCardProps> = ({
 
         <Box>
           <Typography variant="caption" color="text.secondary">
-            Procedencia Original
+            Vino de
           </Typography>
           <Typography variant="body2" sx={{ fontWeight: 600, color: 'primary.main' }}>
-            {originalDonorBatchName || 'Torada en Descanso'}
+            {originalDonorBatchName || 'Sin registro'}
           </Typography>
         </Box>
       </Box>

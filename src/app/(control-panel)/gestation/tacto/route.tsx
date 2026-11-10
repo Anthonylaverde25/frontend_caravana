@@ -1,14 +1,18 @@
-import { lazy } from 'react';
+import { Navigate, useLocation } from 'react-router';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
 
-const GestationTactoView = lazy(() => import('src/ui/gestation/views/GestationTactoView'));
-
 /**
- * The Gestation Tacto Page route.
+ * Legacy route redirect: preserves any query parameters (?orderId=, ?closeOrder=)
+ * and navigates to the canonical services hub.
  */
+function GestationTactoRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/gestation/services/conventional${search}`} replace />;
+}
+
 const route: FuseRouteItemType = {
   path: 'gestation/tacto',
-  element: <GestationTactoView />
+  element: <GestationTactoRedirect />
 };
 
 export default route;

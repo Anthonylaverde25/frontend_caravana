@@ -22,12 +22,11 @@ import ProductionSheetFilters, {
 	ManagementFilter,
 } from '../components/production-sheet/ProductionSheetFilters';
 import { declaresManagementSystem } from '../components/production-sheet/managementSystem';
+import { BATCH_SHEET_COLUMNS } from '../components/production-sheet/sheetColumns';
+import { stageUi } from '../components/production-sheet/stageUi';
+import ActivityTransferDialog from '../dialogs/activity-transfer/ActivityTransferDialog';
+import { useActivityTransferRoute } from '../hooks/useActivityTransferRoute';
 
-const STAGE_UI_CONFIG = {
-	CRIA: { icon: 'heroicons-outline:home', color: '#4CAF50' },
-	RECRIA: { icon: 'heroicons-outline:trending-up', color: '#2196F3' },
-	INVERNADA: { icon: 'heroicons-outline:sun', color: '#FF9800' },
-};
 
 const containerVariants = {
 	hidden: { opacity: 0 },
@@ -67,6 +66,9 @@ export default function ActivitiesView({ subHeader }: ActivitiesViewProps = {}) 
 	const [isFlowDialogOpen, setIsFlowDialogOpen] = useState(false);
 	const [isManagementDialogOpen, setIsManagementDialogOpen] = useState(false);
 
+	// The batch being transferred lives in the URL: reloads, links and Back all work.
+	const activityTransfer = useActivityTransferRoute(activities, isLoading);
+
 	const [managementFilter, setManagementFilter] = useState<ManagementFilter>('ALL');
 	const [hideEmptyBatches, setHideEmptyBatches] = useState(false);
 
@@ -90,7 +92,7 @@ export default function ActivitiesView({ subHeader }: ActivitiesViewProps = {}) 
 
 	const handleTransfer = () => {
 		if (selectedBatch) {
-			navigate(`/activities/batches/${selectedBatch.id}/transfer`);
+			activityTransfer.open(selectedBatch.id);
 		}
 
 		handleCloseMenu();
@@ -137,8 +139,8 @@ export default function ActivitiesView({ subHeader }: ActivitiesViewProps = {}) 
 
 						return managementFilter === 'CONFINED' ? batch.isConfined : !batch.isConfined;
 					}),
-					icon: STAGE_UI_CONFIG[a.code]?.icon || 'heroicons-outline:collection',
-					color: STAGE_UI_CONFIG[a.code]?.color || '#999',
+					icon: stageUi(a.code).icon,
+					color: stageUi(a.code).color,
 					tag: a.isFinal ? 'Último Destino' : a.isInitial ? 'Origen / Entrada' : null,
 				})) || [],
 		[activities, hideEmptyBatches, managementFilter],
@@ -343,7 +345,7 @@ export default function ActivitiesView({ subHeader }: ActivitiesViewProps = {}) 
 								<Box
 									sx={{
 										display: 'grid',
-										gridTemplateColumns: '1.5fr 1fr 0.8fr 0.4fr',
+										gridTemplateColumns: BATCH_SHEET_COLUMNS,
 										bgcolor: '#f8f9fa',
 										borderBottom: '1px solid #c6c6c6',
 									}}
@@ -377,6 +379,7 @@ export default function ActivitiesView({ subHeader }: ActivitiesViewProps = {}) 
 										stageColor={stage.color}
 										showManagementSystem={declaresManagementSystem(batch)}
 										onOpenMenu={(e, b) => handleOpenMenu(e, b, stage)}
+										onTransferActivity={(b) => activityTransfer.open(b.id)}
 									/>
 								))}
 
@@ -386,7 +389,7 @@ export default function ActivitiesView({ subHeader }: ActivitiesViewProps = {}) 
 										key={`empty-${i}`}
 										sx={{
 											display: 'grid',
-											gridTemplateColumns: '1.5fr 1fr 0.8fr 0.4fr',
+											gridTemplateColumns: BATCH_SHEET_COLUMNS,
 											borderBottom: '1px solid #f0f0f0',
 											height: 40,
 										}}
@@ -481,6 +484,12 @@ export default function ActivitiesView({ subHeader }: ActivitiesViewProps = {}) 
 				open={isManagementDialogOpen}
 				onClose={() => setIsManagementDialogOpen(false)}
 				batch={selectedBatch}
+			/>
+
+			<ActivityTransferDialog
+				open={activityTransfer.batch !== null}
+				onClose={activityTransfer.close}
+				batch={activityTransfer.batch}
 			/>
 
 			<ManageCompanyActivitiesDialog

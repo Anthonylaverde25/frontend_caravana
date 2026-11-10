@@ -1,4 +1,5 @@
 import type { Batch } from '@/core/batches/domain/entities/Batch';
+import type { BusyBull } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import { LotFemales } from './lotFemales';
 import { lotFemaleCount } from './orderSheetPayload';
 import { isFutureDay, todayLocal } from './orderSheetDates';
@@ -12,6 +13,8 @@ interface SheetContext {
 	batches: Batch[];
 	femalesByBatch: Map<number, LotFemales>;
 	details: OrderSheetDetails;
+	/** Bulls serving in another active order; they cannot start a service until they are free. */
+	busyBulls?: Map<number, BusyBull>;
 }
 
 function datesError({ mode, type, lots, batches, femalesByBatch, details }: SheetContext): string | null {
@@ -56,9 +59,22 @@ function lotsError({ lots }: SheetContext): string | null {
 	return empty ? `Elegí al menos un vientre en ${empty.batchName}.` : null;
 }
 
-function bullsError({ lots, details }: SheetContext): string | null {
+function bullsError({ lots, details, busyBulls }: SheetContext): string | null {
 	const missing = lots.find((lot) => (details.bullsByBatch[lot.batchId] ?? []).length === 0);
-	return missing ? `Elegí al menos un toro para ${missing.batchName}.` : null;
+
+	if (missing) return `Elegí al menos un toro para ${missing.batchName}.`;
+
+	// Planning takes no bull: he only has to be free on the day the order starts.
+	if (!busyBulls || isFutureDay(details.startDate)) return null;
+
+	for (const lot of lots) {
+		const busy = (details.bullsByBatch[lot.batchId] ?? []).map((id) => busyBulls.get(id)).find(Boolean);
+
+		if (busy) {
+			return `El toro ${busy.identification} está sirviendo en ${busy.order_code}: quitalo de ${lot.batchName}, o retiralo de esa orden antes. Con una fecha futura se puede planificar.`;
+		}
+	}
+	return null;
 }
 
 function staysError({ lots, details }: SheetContext): string | null {

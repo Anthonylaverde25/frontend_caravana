@@ -2,6 +2,7 @@ import React from 'react';
 import { Box, Checkbox, IconButton, MenuItem, TableCell, TableRow, TextField, Tooltip, Typography, alpha } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import BirthSireCell from '@/ui/birth-orders/components/grid/BirthSireCell';
+import type { PaternitySireOption } from '@/features/paternity/hooks/usePendingPaternities';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import { dueLabel } from '@/ui/birth-orders/components/birthOrderFormat';
 import type { BirthOrderAnimal } from '@/features/birth-orders/types';
@@ -19,7 +20,7 @@ interface ScanPar01RowProps {
   /** The sheet names an order (a mother it does not list is "Fuera de la orden"). */
   hasOrder: boolean;
   errors: { code: string; message: string; field?: string }[];
-  males: { id: number; identification: string }[];
+  males: PaternitySireOption[];
   breeds: Par01BreedOption[];
   onChange: (field: keyof Par01Row, value: string) => void;
   onDelete: () => void;
@@ -132,6 +133,7 @@ export const ScanPar01Row: React.FC<ScanPar01RowProps> = ({ index, row, animal, 
         <BirthSireCell
           sires={animal?.sires ?? []}
           males={males}
+          birthDate={row.fecha_nacimiento || new Date().toISOString().slice(0, 10)}
           value={row.father_id === '' ? '' : Number(row.father_id)}
           onChange={(value) => onChange('father_id', value === '' ? '' : String(value))}
           disabled={readOnly || !live}

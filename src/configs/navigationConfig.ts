@@ -111,16 +111,8 @@ const navigationConfig: FuseNavItemType[] = [
 				children: [
 					
 					{
-						id: 'gestation.service-orders',
-						title: 'Órdenes de servicio',
-						subtitle: 'Registro por lote',
-						type: 'item',
-						icon: 'heroicons-outline:document-text',
-						url: '/gestation/service-orders'
-					},
-					{
 						id: 'gestation.services',
-						title: 'Servicios y Tacto (Beta)',
+						title: 'Servicios y Tacto',
 						subtitle: 'Cola de trabajo e historial',
 						type: 'item',
 						icon: 'heroicons-outline:squares-2x2',
@@ -137,14 +129,6 @@ const navigationConfig: FuseNavItemType[] = [
 				icon: 'heroicons-outline:clipboard-document-check',
 				children: [
 					{
-						id: 'gestation.tacto',
-						title: 'Bandeja de tacto',
-						subtitle: 'Órdenes abiertas por diagnosticar',
-						type: 'item',
-						icon: 'heroicons-outline:clipboard-document-check',
-						url: '/gestation/tacto'
-					},
-					{
 						id: 'gestation.list',
 						title: 'Monitoreo por Lotes',
 						type: 'item',
@@ -159,27 +143,11 @@ const navigationConfig: FuseNavItemType[] = [
 						url: '/gestation/births'
 					},
 					{
-						id: 'gestation.paternity',
-						title: 'Paternidad pendiente',
-						subtitle: 'Confirmar padre de las crías',
-						type: 'item',
-						icon: 'heroicons-outline:finger-print',
-						url: '/gestation/paternity'
-					},
-					{
 						id: 'gestation.birth-orders',
 						title: 'Órdenes de Parición',
 						type: 'item',
 						icon: 'heroicons-outline:clipboard-document-list',
 						url: '/birth-orders'
-					},
-					{
-						id: 'gestation.weaning-batches',
-						title: 'Lotes de Destete',
-						subtitle: 'Desmadre y Recría',
-						type: 'item',
-						icon: 'heroicons-outline:clock',
-						url: '/gestation/weaning-batches'
 					},
 					{
 						id: 'gestation.pedigree',

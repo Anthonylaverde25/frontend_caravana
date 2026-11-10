@@ -5,12 +5,20 @@ import { Batch } from '@/core/batches/domain/entities/Batch';
 import { useRetireServiceBull } from '@/features/gestation/hooks/useSanitaryExposureAlerts';
 import ReplacementReasonSelector from './replace-bull/ReplacementReasonSelector';
 import ReplacementDestinationStep from './replace-bull/ReplacementDestinationStep';
+import { useBullOriginDestination } from './replace-bull/useBullOriginDestination';
+import { localDateTimeNow, stayCloseDateError } from './replace-bull/stayCloseDate';
+import { useSnackbar } from 'notistack';
 
 interface RetireServiceBullDialogProps {
   open: boolean;
   onClose: () => void;
   bull: { id: number; identification: string } | null;
-  order: { id: number; code: string; batch_id?: number | null } | null;
+  order: {
+    id: number;
+    code: string;
+    batch_id?: number | null;
+    male_details?: { male_caravan_id: number; joined_at?: string | null }[];
+  } | null;
   batches: Batch[];
   /** Preselected reason, e.g. SANITARY_REJECTION when opened from an exposure alert. */
   defaultReason?: string;
@@ -31,32 +39,38 @@ export const RetireServiceBullDialog: React.FC<RetireServiceBullDialogProps> = (
   onSuccess,
 }) => {
   const [reason, setReason] = useState(defaultReason);
-  const [destinationBatchId, setDestinationBatchId] = useState<number | null>(null);
-  const [retirementDate, setRetirementDate] = useState(() => new Date().toISOString().slice(0, 16));
+  const [retirementDate, setRetirementDate] = useState(localDateTimeNow);
   const [notes, setNotes] = useState('');
   const { mutate: retire, isPending } = useRetireServiceBull();
+  const { enqueueSnackbar } = useSnackbar();
+  const joinedAt = order?.male_details?.find((m) => m.male_caravan_id === bull?.id)?.joined_at ?? null;
 
   const destinationBatches = useMemo(
     () => batches.filter((b) => b.isActive() && !b.provider_id && !b.is_system && b.id !== order?.batch_id),
     [batches, order?.batch_id]
   );
-  const defaultDestination = useMemo(
-    () => destinationBatches.find((b) => b.name.toLowerCase().includes('toro')) || destinationBatches[0] || null,
-    [destinationBatches]
-  );
+  // The batch the bull came from, as his movements record it; unknown stays unknown.
+  const destination = useBullOriginDestination(open, order?.id, bull?.id, destinationBatches);
+  const { destinationBatchId } = destination;
 
   useEffect(() => {
     if (open) {
       setReason(defaultReason);
-      setDestinationBatchId(defaultDestination?.id ?? null);
-      setRetirementDate(new Date().toISOString().slice(0, 16));
+      setRetirementDate(localDateTimeNow());
       setNotes('');
     }
-  }, [open, defaultReason, defaultDestination]);
+  }, [open, defaultReason]);
 
   if (!bull || !order) return null;
 
   const handleSubmit = () => {
+    const dateError = stayCloseDateError(retirementDate, joinedAt);
+    if (dateError) {
+      enqueueSnackbar(dateError, { variant: 'warning' });
+      return;
+    }
+    if (!destination.validate(reason)) return;
+
     retire(
       {
         serviceOrderId: order.id,
@@ -100,11 +114,14 @@ export const RetireServiceBullDialog: React.FC<RetireServiceBullDialogProps> = (
           <ReplacementDestinationStep
             batches={destinationBatches}
             destinationBatchId={destinationBatchId}
-            onDestinationBatchChange={setDestinationBatchId}
-            defaultDonorBatch={defaultDestination}
+            onDestinationBatchChange={destination.changeDestination}
+            defaultDonorBatch={destination.originBatch}
+            originMovedOn={destination.originMovedOn}
+            destinationMissing={destination.destinationMissing}
             reason={reason}
             replacementDate={retirementDate}
             onReplacementDateChange={setRetirementDate}
+            minDate={joinedAt}
             notes={notes}
             onNotesChange={setNotes}
           />

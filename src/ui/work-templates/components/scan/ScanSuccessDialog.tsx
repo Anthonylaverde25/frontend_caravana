@@ -280,7 +280,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
         ) : isDest01 ? (
           <Button
             onClick={() =>
-              navigate(result?.weaning_order ? `/weaning-orders?orderId=${result.weaning_order.id}` : '/gestation/weaning-batches')
+              navigate(result?.weaning_order ? `/weaning-orders?orderId=${result.weaning_order.id}` : '/gestation/births?tab=batches')
             }
             variant="contained"
             color="primary"
@@ -291,7 +291,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
           </Button>
         ) : isLser01 && result ? (
           <Button
-            onClick={() => navigate(`/gestation/service-orders?batchId=${result.batch_id}&orderId=${result.service_order_id}`)}
+            onClick={() => navigate(`/gestation/services/conventional?batchId=${result.batch_id}&orderId=${result.service_order_id}`)}
             variant="contained"
             color="primary"
             startIcon={<PetsIcon />}

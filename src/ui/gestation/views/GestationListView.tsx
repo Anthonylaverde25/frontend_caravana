@@ -265,7 +265,7 @@ function GestationListView() {
 				order={openServiceOrder}
 				caravans={caravans}
 				batches={ownBatches}
-				onNavigateToServiceOrders={() => navigate('/gestation/service-orders')}
+				onNavigateToServiceOrders={() => navigate('/gestation/services/conventional')}
 			/>
 		</ViewLayout>
 	);

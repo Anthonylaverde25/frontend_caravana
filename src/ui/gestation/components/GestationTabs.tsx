@@ -15,7 +15,7 @@ function GestationTabs() {
     if (path.includes('/gestation/pre-service')) return 1;
     // "Cargar tacto" lives under the order route but belongs to the diagnosis tray.
     if (path.includes('/gestation/tacto') || path.endsWith('/bulk-tacto')) return 3;
-    if (path.includes('/gestation/service-orders')) return 2;
+    if (path.includes('/gestation/service-orders') || path.includes('/gestation/services')) return 2;
     if (path.includes('/gestation/list')) return 4;
     // Exactly matches the main /gestation dashboard
     return 0;
@@ -24,8 +24,8 @@ function GestationTabs() {
   const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
     if (newValue === 0) navigate('/gestation');
     else if (newValue === 1) navigate('/gestation/pre-service');
-    else if (newValue === 2) navigate('/gestation/service-orders');
-    else if (newValue === 3) navigate('/gestation/tacto');
+    else if (newValue === 2) navigate('/gestation/services/conventional');
+    else if (newValue === 3) navigate('/gestation/services/conventional');
     else if (newValue === 4) navigate('/gestation/list');
   };
 

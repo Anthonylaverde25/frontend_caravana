@@ -19,6 +19,8 @@ export interface HerdCaravanDialogsState {
 	voidingCastration: CaravanSummary | null;
 	/** Female whose abortion is being registered. */
 	aborting: CaravanSummary | null;
+	/** Animals whose category is being changed by hand (from the selection). */
+	recategorizing: { caravans: CaravanSummary[]; onDone?: () => void } | null;
 	openView: (caravan: CaravanSummary) => void;
 	openWeigh: (caravan: CaravanSummary) => void;
 	openEdit: (caravan: CaravanSummary) => void;
@@ -29,6 +31,7 @@ export interface HerdCaravanDialogsState {
 	openCastrate: (caravans: CaravanSummary[], onDone?: () => void) => void;
 	openVoidCastration: (caravan: CaravanSummary) => void;
 	openAbort: (caravan: CaravanSummary) => void;
+	openRecategorize: (caravans: CaravanSummary[], onDone?: () => void) => void;
 	closeView: () => void;
 	closeWeigh: () => void;
 	closeForm: () => void;
@@ -38,6 +41,7 @@ export interface HerdCaravanDialogsState {
 	closeCastrate: () => void;
 	closeVoidCastration: () => void;
 	closeAbort: () => void;
+	closeRecategorize: () => void;
 }
 
 /**
@@ -54,6 +58,7 @@ export function useHerdCaravanDialogs(): HerdCaravanDialogsState {
 	const [castrating, setCastrating] = useState<HerdCaravanDialogsState['castrating']>(null);
 	const [voidingCastration, setVoidingCastration] = useState<HerdCaravanDialogsState['voidingCastration']>(null);
 	const [aborting, setAborting] = useState<HerdCaravanDialogsState['aborting']>(null);
+	const [recategorizing, setRecategorizing] = useState<HerdCaravanDialogsState['recategorizing']>(null);
 
 	return {
 		viewing,
@@ -65,6 +70,7 @@ export function useHerdCaravanDialogs(): HerdCaravanDialogsState {
 		castrating,
 		voidingCastration,
 		aborting,
+		recategorizing,
 		openView: useCallback((caravan: CaravanSummary) => setViewing(caravan), []),
 		openWeigh: useCallback((caravan: CaravanSummary) => setWeighing(caravan), []),
 		openEdit: useCallback((caravan: CaravanSummary) => setForm({ mode: 'edit', caravan }), []),
@@ -95,6 +101,11 @@ export function useHerdCaravanDialogs(): HerdCaravanDialogsState {
 		openVoidCastration: useCallback((caravan: CaravanSummary) => setVoidingCastration(caravan), []),
 		closeVoidCastration: useCallback(() => setVoidingCastration(null), []),
 		openAbort: useCallback((caravan: CaravanSummary) => setAborting(caravan), []),
-		closeAbort: useCallback(() => setAborting(null), [])
+		closeAbort: useCallback(() => setAborting(null), []),
+		openRecategorize: useCallback(
+			(caravans: CaravanSummary[], onDone?: () => void) => setRecategorizing({ caravans, onDone }),
+			[]
+		),
+		closeRecategorize: useCallback(() => setRecategorizing(null), [])
 	};
 }

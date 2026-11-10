@@ -70,13 +70,23 @@ export function statusChips(caravan: Caravan): StatusChip[] {
 	// A sold animal has no other state worth showing.
 	if (caravan.exit) {
 		const [year, month, day] = caravan.exit.date.split('-');
-		return [{ label: `Vendida · ${day}/${month}/${year}${caravan.exit.order_code ? ` · ${caravan.exit.order_code}` : ''}`, tone: 'neutral' }];
+		return [
+			{
+				label: `Vendida · ${day}/${month}/${year}${caravan.exit.order_code ? ` · ${caravan.exit.order_code}` : ''}`,
+				tone: 'neutral'
+			}
+		];
 	}
 
 	// A dead animal has no other state worth showing.
 	if (caravan.death) {
 		const [year, month, day] = caravan.death.date.split('-');
-		return [{ label: `Muerto · ${day}/${month}/${year}${caravan.death.cause ? ` · ${caravan.death.cause}` : ''}`, tone: 'neutral' }];
+		return [
+			{
+				label: `Muerto · ${day}/${month}/${year}${caravan.death.cause ? ` · ${caravan.death.cause}` : ''}`,
+				tone: 'neutral'
+			}
+		];
 	}
 
 	// A calf has no reproductive state yet: neither "Vacía" nor an eligibility to show.
@@ -194,6 +204,20 @@ const MOVEMENT_LABELS: Record<CaravanMovement['type'], string> = {
 	DEATH: 'Muerte'
 };
 
+const categoryPairLabel = (name: string | null, subcategory: string | null): string =>
+	name ? (subcategory ? `${name} / ${subcategory}` : name) : 'Sin categoría';
+
+/** "Ternero → Novillito · Decisión de manejo · Asistente de IA · nota". */
+const categoryChangeDetail = (cc: CategoryChange): string =>
+	[
+		`${categoryPairLabel(cc.from_category_name, cc.from_subcategory_name)} → ${categoryPairLabel(cc.to_category_name, cc.to_subcategory_name)}`,
+		cc.cause_label,
+		cc.source_type === 'AI' ? cc.source_label : null,
+		cc.notes
+	]
+		.filter(Boolean)
+		.join(' · ');
+
 /** Movements, weighings, category changes, castration and the current gestation, newest first. */
 export function timeline(
 	caravan: Caravan,
@@ -213,7 +237,7 @@ export function timeline(
 			key: `cc-${cc.id}`,
 			date: cc.occurred_on,
 			title: 'Cambio de categoría',
-			detail: `${cc.from_category ? cc.from_category.name : '—'} → ${cc.to_category.name} · ${cc.cause_label}`,
+			detail: categoryChangeDetail(cc),
 			tone: 'neutral' as const
 		})),
 		...weights.map((w) => ({
@@ -232,7 +256,7 @@ export function timeline(
 			title: 'Castración',
 			detail: caravan.castration.method_label
 				? `${caravan.castration.method_label}${caravan.castration.notes ? ` · ${caravan.castration.notes}` : ''}`
-				: (caravan.castration.notes || 'Registrada'),
+				: caravan.castration.notes || 'Registrada',
 			tone: 'neutral' as const
 		});
 	}

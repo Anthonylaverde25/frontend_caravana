@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useActivities } from '@/features/activities/hooks/useActivities';
 import { useUpdateCompanyActivitiesConfig } from '@/features/activities/hooks/useUpdateCompanyActivitiesConfig';
@@ -23,23 +23,26 @@ export function useCompanyActivitiesDraft(onSaved?: () => void) {
   const { mutate: updateConfig, isPending } = useUpdateCompanyActivitiesConfig();
   const [items, setItems] = useState<ActivityDraft[]>([]);
 
+  // What is stored, in the shape of the draft: the draft starts here and Discard goes back to it.
+  const stored = useMemo<ActivityDraft[]>(
+    () =>
+      [...activities]
+        .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99))
+        .map((a, index) => ({
+          id: a.id,
+          name: a.name,
+          code: a.code,
+          isEnabled: !!a.isEnabled,
+          isInitial: !!a.isInitial,
+          isFinal: !!a.isFinal,
+          sortOrder: a.sortOrder ?? index + 1,
+        })),
+    [activities]
+  );
+
   useEffect(() => {
-    if (activities.length > 0) {
-      setItems(
-        [...activities]
-          .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99))
-          .map((a, index) => ({
-            id: a.id,
-            name: a.name,
-            code: a.code,
-            isEnabled: !!a.isEnabled,
-            isInitial: !!a.isInitial,
-            isFinal: !!a.isFinal,
-            sortOrder: a.sortOrder ?? index + 1,
-          }))
-      );
-    }
-  }, [activities]);
+    if (stored.length > 0) setItems(stored);
+  }, [stored]);
 
   const toggle = (id: number) =>
     setItems((prev) => {
@@ -89,7 +92,29 @@ export function useCompanyActivitiesDraft(onSaved?: () => void) {
     );
   };
 
+  const discard = () => setItems(stored);
+
   const pipeline = items.filter((i) => i.isEnabled);
 
-  return { items, pipeline, isLoading, isPending, toggle, setInitial, setFinal, move, save };
+  // An activity changed when its use, its start/end mark or its place in the order differs from what is stored.
+  const changedIds = useMemo(() => {
+    const ids = new Set<number>();
+    items.forEach((item, index) => {
+      const before = stored.findIndex((s) => s.id === item.id);
+      const original = stored[before];
+      if (
+        !original ||
+        before !== index ||
+        original.isEnabled !== item.isEnabled ||
+        original.isInitial !== item.isInitial ||
+        original.isFinal !== item.isFinal
+      ) {
+        ids.add(item.id);
+      }
+    });
+
+    return ids;
+  }, [items, stored]);
+
+  return { items, pipeline, changedIds, isDirty: changedIds.size > 0, isLoading, isPending, toggle, setInitial, setFinal, move, save, discard };
 }

@@ -14,7 +14,7 @@ export interface TactoEntryState {
   mode?: TactoMode;
 }
 
-export const DIAGNOSIS_TRAY_PATH = '/gestation/tacto';
+export const DIAGNOSIS_TRAY_PATH = '/gestation/services/conventional';
 
 /** The diagnosis tray, opened on one order. */
 export const diagnosisTrayPath = (orderId: number) => `${DIAGNOSIS_TRAY_PATH}?orderId=${orderId}`;

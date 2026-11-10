@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Button, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { IssuedMcpConnection, McpConnection } from '@/core/mcp/domain/McpConnection';
+import { IssuedMcpConnection, McpConnection, mcpConnectionStatus } from '@/core/mcp/domain/McpConnection';
 import { useMcpConnections } from '@/features/mcp/hooks/useMcpConnections';
 import McpConnectionsGrid from '@/ui/mcp/components/McpConnectionsGrid';
 import McpConnectorCard from '@/ui/mcp/components/McpConnectorCard';
@@ -19,6 +19,15 @@ export default function AiConnectionsSection() {
 	const [issuing, setIssuing] = useState(false);
 	const [issued, setIssued] = useState<IssuedMcpConnection | null>(null);
 	const [revoking, setRevoking] = useState<McpConnection | null>(null);
+
+	const connections = data?.connections ?? [];
+	const activeCount = connections.filter((c) => mcpConnectionStatus(c) === 'active').length;
+	const summary =
+		connections.length === 0
+			? null
+			: [`${activeCount} ${activeCount === 1 ? 'activa' : 'activas'}`, connections.length - activeCount > 0 ? `${connections.length - activeCount} sin uso (revocadas o vencidas)` : null]
+					.filter(Boolean)
+					.join(' · ');
 
 	const onIssued = (result: IssuedMcpConnection) => {
 		setIssuing(false);
@@ -44,12 +53,33 @@ export default function AiConnectionsSection() {
 				revoca las suyas.
 			</Alert>
 			{data && <McpConnectorCard serverUrl={data.serverUrl} />}
-			<Typography sx={{ fontWeight: 700, fontSize: '0.9rem' }}>Tus conexiones</Typography>
-			{!isLoading && (
-				<Stack>
-					<McpConnectionsGrid connections={data?.connections ?? []} onRevoke={setRevoking} />
+			<Stack
+				component="section"
+				aria-labelledby="mcp-connections"
+				spacing={1.5}
+			>
+				<Stack
+					direction={{ xs: 'column', sm: 'row' }}
+					justifyContent="space-between"
+					alignItems={{ xs: 'flex-start', sm: 'center' }}
+					spacing={1}
+				>
+					<Typography
+						component="h3"
+						id="mcp-connections"
+						sx={{ fontWeight: 700, fontSize: '1rem' }}
+					>
+						Tus conexiones{isLoading ? '' : ` (${connections.length})`}
+					</Typography>
+					{summary && <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{summary}</Typography>}
 				</Stack>
-			)}
+				{!isLoading && (
+					<McpConnectionsGrid
+						connections={connections}
+						onRevoke={setRevoking}
+					/>
+				)}
+			</Stack>
 			<IssueMcpConnectionDialog open={issuing} onClose={() => setIssuing(false)} onIssued={onIssued} />
 			<McpTokenRevealDialog issued={issued} onClose={() => setIssued(null)} />
 			<RevokeMcpConnectionDialog connection={revoking} onClose={() => setRevoking(null)} />

@@ -6,10 +6,12 @@ import ViewLayout from 'src/components/ViewLayout';
 import { useBirthHistory } from '@/features/gestation/hooks/useBirthHistory';
 import { useWeaningOrders } from '@/features/weaning-orders/hooks/useWeaningOrders';
 import { useWeaningOrder } from '@/features/weaning-orders/hooks/useWeaningOrder';
+import { usePendingPaternities } from '@/features/paternity/hooks/usePendingPaternities';
 import WeaningOrdersPanel from '@/ui/weaning-orders/components/WeaningOrdersPanel';
 import DeviationsPanel from '@/ui/weaning-orders/components/deviations/DeviationsPanel';
 import { groupDeviations } from '@/ui/weaning-orders/components/deviations/deviationRows';
 import { useWeaningDeviations } from '@/features/weaning-orders/hooks/useWeaningDeviations';
+import { useBatches } from '@/features/batches/hooks/useBatches';
 import WeaningOrderDetailDrawer from '@/ui/weaning-orders/components/WeaningOrderDetailDrawer';
 import WeaningOrderStartDialog from '@/ui/weaning-orders/components/start/WeaningOrderStartDialog';
 import { startFromOrder, type WeaningFormMode, type WeaningOrderStart } from '@/ui/weaning-orders/hooks/useWeaningOrderForm';
@@ -17,16 +19,32 @@ import BirthsKpiStrip from '../components/births/BirthsKpiStrip';
 import AtFootPanel from '../components/births/AtFootPanel';
 import CalvesHubSubheader from '../components/births/CalvesHubSubheader';
 import { batchKeyOf } from '../components/births/useAtFootGroups';
+import PaternityPanel from '../components/paternity/PaternityPanel';
+import { usePaternityState } from '../components/paternity/usePaternityState';
+import { usePaternitySubmit } from '../components/paternity/usePaternitySubmit';
+import WeaningBatchesPanel from '../components/weaning-batches/WeaningBatchesPanel';
 
-export type CalvesHubTab = 'at-foot' | 'orders' | 'deviations';
+export type CalvesHubTab = 'at-foot' | 'paternity' | 'orders' | 'batches' | 'deviations';
+
+const LEGACY_TABS: Record<string, CalvesHubTab> = {
+	'weaning-batches': 'batches'
+};
 
 const TAB_PATHS: Record<CalvesHubTab, string> = {
 	'at-foot': '/gestation/births',
+	paternity: '/gestation/births?tab=paternity',
 	orders: '/gestation/births?tab=orders',
+	batches: '/gestation/births?tab=batches',
 	deviations: '/gestation/births?tab=deviations'
 };
 
-const TAB_TITLES: Record<CalvesHubTab, string | null> = { 'at-foot': null, orders: 'Órdenes de destete', deviations: 'Desvíos' };
+const TAB_TITLES: Record<CalvesHubTab, string | null> = {
+	'at-foot': null,
+	paternity: 'Paternidad pendiente',
+	orders: 'Órdenes de destete',
+	batches: 'Lotes de destete',
+	deviations: 'Desvíos'
+};
 
 interface CalvesHubViewProps {
 	tab: CalvesHubTab;
@@ -36,13 +54,7 @@ interface CalvesHubViewProps {
 
 
 /**
- * "Crías al pie y destete": the calves still nursing and the weaning orders, in one place. The
- * calves are worked in the first tab — free ones start an order or a registered weaning, the ones an
- * open order holds are weaned with it, some or all, in the same full-screen registration that starts
- * from what the order planned; the second tab is the register of every order, and the third what
- * the weanings did differently from their orders, to review (`?tab=deviations`, `&orderCode=` one).
- * `?tab=orders` opens the second tab (`/weaning-orders` lands there); `?orderId=` opens an order's
- * drawer on either tab.
+ * "Crías al pie y destete": the calves still nursing, pending paternity verification, and weaning orders.
  */
 export default function CalvesHubView({ tab: tabProp, starting }: CalvesHubViewProps) {
 	const navigate = useNavigate();
@@ -50,8 +62,14 @@ export default function CalvesHubView({ tab: tabProp, starting }: CalvesHubViewP
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { data: births = [], isLoading } = useBirthHistory();
 	const { data: orders = [] } = useWeaningOrders();
+	const { data: pendingCalves = [], isLoading: isLoadingPaternity } = usePendingPaternities();
+	const { data: dbBatches = [] } = useBatches(undefined, undefined, 'own');
+	const paternityState = usePaternityState();
+	const paternitySubmit = usePaternitySubmit(paternityState);
+
 	const [batchKey, setBatchKey] = useState<string | 'all'>('all');
 	const [isStarting, setIsStarting] = useState(Boolean(starting));
+	const [isCreateBatchOpen, setIsCreateBatchOpen] = useState(false);
 	// "Registrar destetadas" / "Ejecutar orden": the order is read, then its registration opens.
 	const [weaning, setWeaning] = useState<{ orderId: number; calfIds: number[] | null } | null>(null);
 	const { data: weaningOrder } = useWeaningOrder(weaning?.orderId ?? null);
@@ -61,14 +79,21 @@ export default function CalvesHubView({ tab: tabProp, starting }: CalvesHubViewP
 	}, [starting]);
 
 	const tabParam = searchParams.get('tab');
-	const routeTab: CalvesHubTab = tabParam === 'orders' || tabParam === 'deviations' ? tabParam : tabProp;
+	const resolvedParam = tabParam ? (LEGACY_TABS[tabParam] ?? tabParam) : null;
+	const routeTab: CalvesHubTab =
+		resolvedParam === 'paternity' || resolvedParam === 'orders' || resolvedParam === 'batches' || resolvedParam === 'deviations'
+			? resolvedParam
+			: tabProp;
 	const orderCode = searchParams.get('orderCode');
 	const { data: deviations = [] } = useWeaningDeviations();
 	const pendingDeviations = useMemo(() => groupDeviations(deviations).flatMap((g) => g.rows).filter((r) => !r.reviewed).length, [deviations]);
+	const weaningBatchesCount = useMemo(() => dbBatches.filter((b) => b.isWeaning()).length, [dbBatches]);
 	const startState = location.state as WeaningOrderStart | null;
 	// Under a start dialog, the tab it was opened from.
 	const tab: CalvesHubTab = starting && startState?.returnTo === TAB_PATHS['at-foot'] ? 'at-foot' : routeTab;
 
+	// Only the tabs drawn from the births history wait for it.
+	const isLoadingBirths = isLoading && (tab === 'at-foot' || tab === 'orders');
 	const atFoot = useMemo(() => births.filter((record) => record.is_nursing), [births]);
 	// The KPIs follow the batch filter, not the search
 	const inBatch = useMemo(() => (batchKey === 'all' ? atFoot : atFoot.filter((r) => batchKeyOf(r) === batchKey)), [atFoot, batchKey]);
@@ -96,6 +121,22 @@ export default function CalvesHubView({ tab: tabProp, starting }: CalvesHubViewP
 	const start = (target: WeaningFormMode | 'new', calfIds: number[] = []) =>
 		navigate(`/weaning-orders/${target === 'order' ? 'new' : target}`, { state: { calfIds, returnTo: TAB_PATHS[tab] } });
 
+	const subtitle = useMemo(() => {
+		if (tab === 'paternity') {
+			return 'Crías nacidas de un servicio con más de un toro, o sin padre confirmado: elegí el padre entre los toros que estuvieron con la madre y cómo se identificó.';
+		}
+		if (tab === 'orders') {
+			return 'Órdenes de destete planificadas y en ejecución. Seguimiento por lote y verificación en manga.';
+		}
+		if (tab === 'batches') {
+			return 'Lotes de terneros destetados. Supervisión zootécnica, pesaje de desmadre y acostumbramiento.';
+		}
+		if (tab === 'deviations') {
+			return 'Diferencias registradas entre lo planificado en la orden y los terneros efectivamente destetados.';
+		}
+		return 'Todo lo que sigue lactando y las órdenes que ya lo tienen tomado. Desde acá se ordena el destete o se registra el que ya pasó.';
+	}, [tab]);
+
 	return (
 		<ViewLayout
 			breadcrumbs={[
@@ -104,48 +145,102 @@ export default function CalvesHubView({ tab: tabProp, starting }: CalvesHubViewP
 				...(TAB_TITLES[tab] ? [{ title: TAB_TITLES[tab] as string, url: TAB_PATHS[tab] }] : [])
 			]}
 			title="Crías al pie y destete"
-			subtitle="Todo lo que sigue lactando y las órdenes que ya lo tienen tomado. Desde acá se ordena el destete o se registra el que ya pasó."
+			subtitle={subtitle}
 			subHeader={
 				<CalvesHubSubheader
 					activeTab={tab}
 					onTabChange={(next) => navigate(TAB_PATHS[next])}
 					atFootCount={atFoot.length}
+					paternityCount={pendingCalves.length}
 					openOrdersCount={openOrders}
+					weaningBatchesCount={weaningBatchesCount}
 					pendingDeviationsCount={pendingDeviations}
 				/>
 			}
 			actions={
-				<Stack direction="row" spacing={1}>
-					<Button
-						variant="outlined"
-						onClick={() => start('register')}
-						startIcon={<FuseSvgIcon size={18}>heroicons-outline:clipboard-document-check</FuseSvgIcon>}
-						sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', px: 2 }}
-					>
-						Registrar destete
-					</Button>
+				tab === 'paternity' ? (
 					<Button
 						variant="contained"
-						disableElevation
-						onClick={() => start('new')}
-						startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus</FuseSvgIcon>}
-						sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', px: 2.5 }}
+						disabled={paternitySubmit.isSaving}
+						onClick={paternitySubmit.submit}
+						startIcon={
+							paternitySubmit.isSaving ? (
+								<CircularProgress size={16} color="inherit" />
+							) : (
+								<FuseSvgIcon size={18}>heroicons-outline:check</FuseSvgIcon>
+							)
+						}
+						sx={{ px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
 					>
-						Nueva orden de destete
+						Confirmar {paternityState.chosenCount} paternidad(es)
 					</Button>
-				</Stack>
+				) : tab === 'batches' ? (
+					<Stack direction="row" spacing={1}>
+						<Button
+							variant="outlined"
+							onClick={() => navigate('/work-templates/DEST-01')}
+							startIcon={<FuseSvgIcon size={18}>heroicons-outline:printer</FuseSvgIcon>}
+							sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', px: 2 }}
+						>
+							Planilla DEST-01 en blanco
+						</Button>
+						<Button
+							variant="contained"
+							disableElevation
+							onClick={() => setIsCreateBatchOpen(true)}
+							startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus</FuseSvgIcon>}
+							sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', px: 2.5 }}
+						>
+							Nuevo Lote de Destete
+						</Button>
+					</Stack>
+				) : (
+					<Stack direction="row" spacing={1}>
+						<Button
+							variant="outlined"
+							onClick={() => start('register')}
+							startIcon={<FuseSvgIcon size={18}>heroicons-outline:clipboard-document-check</FuseSvgIcon>}
+							sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', px: 2 }}
+						>
+							Registrar destete
+						</Button>
+						<Button
+							variant="contained"
+							disableElevation
+							onClick={() => start('new')}
+							startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus</FuseSvgIcon>}
+							sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', px: 2.5 }}
+						>
+							Nueva orden de destete
+						</Button>
+					</Stack>
+				)
 			}
 		>
 			<Stack spacing={2.5}>
-				{isLoading ? (
+				{isLoadingBirths ? (
 					<Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}>
 						<CircularProgress size={32} />
 					</Box>
 				) : (
 					<>
-						{tab !== 'deviations' && <BirthsKpiStrip records={tab === 'at-foot' ? inBatch : atFoot} />}
+						{tab !== 'deviations' && tab !== 'paternity' && tab !== 'batches' && (
+							<BirthsKpiStrip records={tab === 'at-foot' ? inBatch : atFoot} />
+						)}
 
-						{tab === 'deviations' ? (
+						{tab === 'paternity' ? (
+							<PaternityPanel
+								state={paternityState}
+								calves={pendingCalves}
+								isLoading={isLoadingPaternity}
+							/>
+						) : tab === 'batches' ? (
+							<WeaningBatchesPanel
+								isCreateOpen={isCreateBatchOpen}
+								onOpenCreate={() => setIsCreateBatchOpen(true)}
+								onCloseCreate={() => setIsCreateBatchOpen(false)}
+							/>
+						) : tab === 'deviations' ? (
 							<DeviationsPanel
 								orderCode={orderCode}
 								onClearOrder={() => {

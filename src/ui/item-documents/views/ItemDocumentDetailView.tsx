@@ -99,7 +99,7 @@ export default function ItemDocumentDetailView() {
 				{document.serviceOrder && !document.reversedBy && (
 					<Alert severity="info">
 						Consumo generado por la orden{' '}
-						<Link component={RouterLink} to={`/gestation/tacto?orderId=${document.serviceOrder.id}`}>{document.serviceOrder.code}</Link>: para devolver
+						<Link component={RouterLink} to={`/gestation/services/conventional?orderId=${document.serviceOrder.id}`}>{document.serviceOrder.code}</Link>: para devolver
 						las pajuelas, anulá la inseminación en la orden.
 					</Alert>
 				)}

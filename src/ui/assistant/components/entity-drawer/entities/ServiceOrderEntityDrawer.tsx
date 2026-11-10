@@ -24,8 +24,8 @@ export function ServiceOrderEntityDrawer({ id, label, open, onClose, onNavigate 
 			isLoading={isLoading}
 			isError={isError}
 			screen={{
-				route: `/gestation/service-orders?orderId=${id}`,
-				label: 'Abrir en órdenes de servicio'
+				route: `/gestation/services/conventional?orderId=${id}`,
+				label: 'Abrir en servicios y tacto'
 			}}
 			onNavigate={onNavigate}
 		>

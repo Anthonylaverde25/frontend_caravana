@@ -1,11 +1,15 @@
-import React from 'react';
-import { Divider, MenuItem, TextField } from '@mui/material';
+import React, { useMemo } from 'react';
+import { Box, Divider, MenuItem, TextField } from '@mui/material';
 import type { SireDTO } from '@/core/caravans/domain/entities/Caravan';
+import type { PaternitySireOption } from '@/features/paternity/hooks/usePendingPaternities';
+import { canSire, castrationHint, conceptionWindowFor } from '@/features/paternity/sireEligibility';
 import { suggestedSire } from './birthRollTypes';
 
 interface BirthSireCellProps {
   sires: SireDTO[];
-  males: { id: number; identification: string }[];
+  males: PaternitySireOption[];
+  /** The calving day, to offer only the males that could sire this calf; today while unset. */
+  birthDate: string;
   value: number | '';
   onChange: (value: number | '') => void;
   disabled: boolean;
@@ -13,19 +17,27 @@ interface BirthSireCellProps {
   sx: object;
 }
 
+const hintSx = { ml: 1, fontSize: '0.72rem', fontWeight: 600, color: 'warning.main' } as const;
+
 /**
  * The sire of a live calf: optional. Empty means "what the gestation says" — its confirmed sire —
  * or, without one, the calf waits in "Paternidad pendiente", even with a single candidate. The
- * candidates of the service come first; any other male can be chosen.
+ * candidates of the service come first; any other male that could sire it at its conception can be
+ * chosen (never a calf, or one castrated or too young then). One castrated since is marked.
  */
-export const BirthSireCell: React.FC<BirthSireCellProps> = ({ sires, males, value, onChange, disabled, error, sx }) => {
+export const BirthSireCell: React.FC<BirthSireCellProps> = ({ sires, males, birthDate, value, onChange, disabled, error, sx }) => {
   const suggested = suggestedSire(sires);
   const emptyLabel = suggested
     ? `Confirmado: ${suggested.identification}`
     : sires.length > 0
       ? 'Sin asignar (Paternidad pendiente)'
       : 'Desconocido';
-  const others = males.filter((male) => !sires.some((s) => s.id === male.id));
+  const window = useMemo(() => conceptionWindowFor(birthDate), [birthDate]);
+  const malesById = useMemo(() => new Map(males.map((male) => [male.id, male])), [males]);
+  const others = useMemo(
+    () => males.filter((male) => !sires.some((s) => s.id === male.id) && (canSire(male, window) || male.id === value)),
+    [males, sires, window, value]
+  );
 
   return (
     <TextField
@@ -36,24 +48,43 @@ export const BirthSireCell: React.FC<BirthSireCellProps> = ({ sires, males, valu
       error={error}
       value={value}
       onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
-      SelectProps={{ displayEmpty: true, renderValue: (v) => (v === '' ? emptyLabel : (males.find((m) => m.id === v)?.identification ?? sires.find((s) => s.id === v)?.identification ?? String(v))) }}
+      SelectProps={{
+        displayEmpty: true,
+        renderValue: (v) => (v === '' ? emptyLabel : (malesById.get(v as number)?.identification ?? sires.find((s) => s.id === v)?.identification ?? String(v)))
+      }}
       sx={sx}
     >
       <MenuItem value="">
         <em>{emptyLabel}</em>
       </MenuItem>
-      {sires.map((sire) => (
-        <MenuItem key={`s-${sire.id}`} value={sire.id}>
-          ⭐ {sire.identification}
-          {sire.is_confirmed ? ' (confirmado)' : ''}
-        </MenuItem>
-      ))}
+      {sires.map((sire) => {
+        const castration = castrationHint(malesById.get(sire.id), window);
+        return (
+          <MenuItem key={`s-${sire.id}`} value={sire.id}>
+            ⭐ {sire.identification}
+            {sire.is_confirmed ? ' (confirmado)' : ''}
+            {castration && (
+              <Box component="span" sx={hintSx}>
+                · {castration}
+              </Box>
+            )}
+          </MenuItem>
+        );
+      })}
       {sires.length > 0 && others.length > 0 && <Divider />}
-      {others.map((male) => (
-        <MenuItem key={male.id} value={male.id}>
-          {male.identification}
-        </MenuItem>
-      ))}
+      {others.map((male) => {
+        const castration = castrationHint(male, window);
+        return (
+          <MenuItem key={male.id} value={male.id}>
+            {male.identification}
+            {castration && (
+              <Box component="span" sx={hintSx}>
+                · {castration}
+              </Box>
+            )}
+          </MenuItem>
+        );
+      })}
     </TextField>
   );
 };

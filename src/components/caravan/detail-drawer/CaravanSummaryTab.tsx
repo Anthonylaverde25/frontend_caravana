@@ -11,6 +11,8 @@ interface CaravanSummaryTabProps {
 	caravan: Caravan;
 	weights: CaravanWeightRecord[];
 	onVoidCastration?: () => void;
+	/** Only for an animal that is alive and still on the establishment. */
+	onChangeCategory?: () => void;
 }
 
 function Kpi({ label, value, detail, color }: { label: string; value: string; detail: string; color?: string }) {
@@ -74,7 +76,7 @@ const SectionTitle = ({ children }: { children: ReactNode }) => (
 );
 
 /** Weight KPIs, reproduction (females), the caravan's data and its lineage. */
-export function CaravanSummaryTab({ caravan, weights, onVoidCastration }: CaravanSummaryTabProps) {
+export function CaravanSummaryTab({ caravan, weights, onVoidCastration, onChangeCategory }: CaravanSummaryTabProps) {
 	const gain = weightGain(caravan, weights);
 	const lastWeighing = weights.find((w) => w.current) ?? null;
 	const renspa = caravan.renspa && caravan.renspa !== 'NO_DEFINIDO' ? caravan.renspa : null;
@@ -131,7 +133,31 @@ export function CaravanSummaryTab({ caravan, weights, onVoidCastration }: Carava
 					sx={{ m: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px 16px' }}
 				>
 					<Field label="Categoría">
-						{caravan.category_name || caravan.category || EMPTY_VALUE}
+						<Stack
+							direction="row"
+							alignItems="center"
+							spacing={1}
+							flexWrap="wrap"
+						>
+							<span>{caravan.category_name || caravan.category || EMPTY_VALUE}</span>
+							{onChangeCategory && (
+								<Button
+									size="small"
+									variant="text"
+									onClick={onChangeCategory}
+									sx={{
+										p: 0,
+										minWidth: 0,
+										fontSize: '0.75rem',
+										fontWeight: 600,
+										color: 'primary.main',
+										textTransform: 'none'
+									}}
+								>
+									Cambiar
+								</Button>
+							)}
+						</Stack>
 						{caravan.subcategory_name && (
 							<Typography
 								component="span"
@@ -147,7 +173,12 @@ export function CaravanSummaryTab({ caravan, weights, onVoidCastration }: Carava
 					{caravan.sex === 'M' && (
 						<Field label="Castración">
 							{caravan.castration ? (
-								<Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap">
+								<Stack
+									direction="row"
+									alignItems="center"
+									spacing={1}
+									flexWrap="wrap"
+								>
 									<span>
 										{`Castrado el ${formatDate(caravan.castration.castrated_on)}`}
 										{caravan.castration.method_label ? ` · ${caravan.castration.method_label}` : ''}
@@ -157,15 +188,22 @@ export function CaravanSummaryTab({ caravan, weights, onVoidCastration }: Carava
 											size="small"
 											variant="text"
 											onClick={onVoidCastration}
-											sx={{ p: 0, minWidth: 0, fontSize: '0.75rem', fontWeight: 600, color: 'error.main', textTransform: 'none' }}
+											sx={{
+												p: 0,
+												minWidth: 0,
+												fontSize: '0.75rem',
+												fontWeight: 600,
+												color: 'error.main',
+												textTransform: 'none'
+											}}
 										>
 											Anular
 										</Button>
 									)}
 								</Stack>
-							) : caravan.castration_status === 'castrated' ? (
+							) : caravan.castration_status === 'CASTRATED' ? (
 								'Castrado (por categoría)'
-							) : caravan.castration_status === 'intact' ? (
+							) : caravan.castration_status === 'INTACT' ? (
 								'Entero'
 							) : (
 								'Sin castración registrada'

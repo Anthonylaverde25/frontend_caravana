@@ -149,10 +149,21 @@ export function CaravanFormDialog({
 		e.preventDefault();
 		if (mode === 'view') return;
 
+		// Editing never moves the category: that is "Cambiar categoría", which leaves it in the history.
+		const { category, ...rest } = formData;
+		const categoryFields =
+			mode === 'edit'
+				? {}
+				: {
+						category,
+						category_id: formData.category_id ? Number(formData.category_id) : undefined,
+						subcategory_id: formData.subcategory_id ? Number(formData.subcategory_id) : undefined
+					};
 		const payload = {
-			...formData,
-			category_id: formData.category_id ? Number(formData.category_id) : undefined,
-			subcategory_id: formData.subcategory_id ? Number(formData.subcategory_id) : undefined,
+			...rest,
+			category_id: undefined,
+			subcategory_id: undefined,
+			...categoryFields,
 			entry_weight: formData.entry_weight ? parseFloat(formData.entry_weight) : null,
 			teeth: Number(formData.teeth),
 			batch_id: formData.batch_id ? Number(formData.batch_id) : undefined
@@ -205,7 +216,8 @@ export function CaravanFormDialog({
 								select
 								required
 								fullWidth
-								disabled={mode === 'view'}
+								disabled={mode !== 'create'}
+								helperText={mode === 'edit' ? 'Se cambia desde la ficha: «Cambiar» junto a la categoría' : undefined}
 								value={formData.category_id || ''}
 								onChange={handleChange}
 							>
@@ -225,7 +237,7 @@ export function CaravanFormDialog({
 								label="Subcategoría"
 								select
 								fullWidth
-								disabled={mode === 'view' || !formData.category_id || getSubcategoryOptions(Number(formData.category_id)).length === 0}
+								disabled={mode !== 'create' || !formData.category_id || getSubcategoryOptions(Number(formData.category_id)).length === 0}
 								value={formData.subcategory_id || ''}
 								onChange={handleChange}
 								helperText={

@@ -12,15 +12,18 @@ import {
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
-import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCandidate';
-import { isSelectable, resolveSireAdmission } from '@/core/caravans/domain/rules/resolveSireAdmission';
+import { assessBullRatio, bullRatioChipColor } from '@/core/caravans/domain/rules/assessBullRatio';
+import { partitionFitSires, resolveSireAdmission } from '@/core/caravans/domain/rules/resolveSireAdmission';
 import { usePreServiceBulls } from '@/features/gestation/hooks/usePreServiceBulls';
-import BreedingEligibilityDialog from '@/ui/herd/components/shared/breeding-eligibility/BreedingEligibilityDialog';
+import { type BusyBull, useBusyBulls } from '@/features/gestation/hooks/useServiceOrderIssuance';
+import UnfitSiresNote from '@/ui/gestation/components/service-orders/UnfitSiresNote';
 import { isMale, LotFemales } from '../lotFemales';
+import { isFutureDay } from '../orderSheetDates';
 import { lotFemaleCount } from '../orderSheetPayload';
 import { OrderSheetDetails } from '../useOrderSheetDetails';
 import { SelectedBatchState } from '../types';
 import LotBullsGrid from './LotBullsGrid';
+import { isPickable } from './lotBullsPicking';
 import LotTabs from './LotTabs';
 
 interface LotBullsPanelProps {
@@ -30,17 +33,24 @@ interface LotBullsPanelProps {
 	details: OrderSheetDetails;
 }
 
+const NO_BUSY_BULLS = new Map<number, BusyBull>();
+
 /** The bulls of each batch: a bull goes to one batch, and each batch shows its own ratio. */
 export const LotBullsPanel: React.FC<LotBullsPanelProps> = ({ lots, allCaravans, femalesByBatch, details }) => {
 	const { data: preServiceBulls = [] } = usePreServiceBulls();
+	const { data: busyBulls = NO_BUSY_BULLS } = useBusyBulls();
+	const planning = isFutureDay(details.startDate);
 	const [activeId, setActiveId] = useState(lots[0]?.batchId ?? 0);
 	const [search, setSearch] = useState('');
-	const [enabling, setEnabling] = useState<Caravan | null>(null);
 	const active = lots.find((lot) => lot.batchId === activeId) ?? lots[0];
 	const activeBatchId = active?.batchId;
 
 	const healthById = useMemo(() => new Map(preServiceBulls.map((b) => [b.caravan_id, b])), [preServiceBulls]);
-	const males = useMemo(() => allCaravans.filter((c) => isMale(c) && isBreedingCandidate(c)), [allCaravans]);
+	// Only fit bulls are offered; the unfit ones are just counted.
+	const { fit: males, unfitCount } = useMemo(
+		() => partitionFitSires(allCaravans.filter(isMale), healthById),
+		[allCaravans, healthById]
+	);
 	const elsewhere = useMemo(
 		() =>
 			new Set(
@@ -76,8 +86,10 @@ export const LotBullsPanel: React.FC<LotBullsPanelProps> = ({ lots, allCaravans,
 
 	const selected = details.bullsByBatch[active.batchId] ?? [];
 	const femaleCount = lotFemaleCount(active, femalesByBatch.get(active.batchId));
-	const ratio = femaleCount === 0 ? 0 : Number(((selected.length / femaleCount) * 100).toFixed(1));
-	const aptIds = shown.filter((m) => isSelectable(resolveSireAdmission(m, healthById.get(m.id!)))).map((m) => m.id!);
+	const { ratio, level, warning } = assessBullRatio(selected.length, femaleCount);
+	const aptIds = shown
+		.filter((m) => isPickable(resolveSireAdmission(m, healthById.get(m.id!)), busyBulls.get(m.id!), planning))
+		.map((m) => m.id!);
 	const allApt = aptIds.length > 0 && aptIds.every((id) => selected.includes(id));
 	const someApt = aptIds.some((id) => selected.includes(id)) && !allApt;
 
@@ -169,7 +181,7 @@ export const LotBullsPanel: React.FC<LotBullsPanelProps> = ({ lots, allCaravans,
 					<Chip
 						size="small"
 						variant="outlined"
-						color={ratio === 0 ? 'default' : ratio >= 2.5 && ratio <= 4.5 ? 'success' : 'warning'}
+						color={bullRatioChipColor(level)}
 						label={`Ratio ${ratio}% sobre ${femaleCount} vientre(s)`}
 						sx={{ fontWeight: 600, fontSize: '0.78rem' }}
 					/>
@@ -196,43 +208,27 @@ export const LotBullsPanel: React.FC<LotBullsPanelProps> = ({ lots, allCaravans,
 				)}
 			</Stack>
 
-			{ratio > 0 && (ratio < 2.5 || ratio > 4.5) && (
+			{warning && (
 				<Alert
 					severity="warning"
 					sx={{ fontSize: '0.8rem', py: 0.5, borderRadius: '6px' }}
 				>
-					{ratio < 2.5
-						? 'Ratio bajo: según Carrillo (PDF Pág. 20, 166), se recomienda entre 3% y 4% para monta natural a campo.'
-						: 'Ratio elevado: dotación de toros superior al 4.5%, puede provocar peleas excesivas entre reproductores.'}
+					{warning}
 				</Alert>
 			)}
+
+			<UnfitSiresNote count={unfitCount} />
 
 			<LotBullsGrid
 				males={shown}
 				healthById={healthById}
+				busyBulls={busyBulls}
+				planning={planning}
 				selectedIds={selected}
 				allApt={allApt}
 				someApt={someApt}
 				onToggle={toggleBull}
 				onToggleAllApt={toggleAllApt}
-				onEnable={setEnabling}
-			/>
-
-			<BreedingEligibilityDialog
-				open={enabling !== null}
-				onClose={() => setEnabling(null)}
-				caravans={
-					enabling
-						? [
-								{
-									id: enabling.id,
-									identification: enabling.identification,
-									sex: enabling.sex,
-									is_breeding_eligible: false
-								}
-							]
-						: []
-				}
 			/>
 		</Stack>
 	);

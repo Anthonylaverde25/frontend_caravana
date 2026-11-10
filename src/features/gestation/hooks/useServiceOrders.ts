@@ -119,6 +119,7 @@ export interface ServiceOrder {
   male_details?: {
     male_caravan_id: number;
     status: 'ACTIVE' | 'RETIRED_INJURED' | 'RETIRED_SANITARY' | 'REPLACED' | 'COMPLETED' | string;
+    joined_at?: string | null;
     retired_at?: string | null;
     scrotal_circumference?: number | null;
     service_capacity?: string | null;

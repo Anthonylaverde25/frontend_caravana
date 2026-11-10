@@ -29,8 +29,22 @@ export interface PendingPaternity {
   days_pending: number;
 }
 
+/**
+ * A male that can be chosen as sire besides the service candidates, with the span in which he
+ * could sire: from service age (null when his birth is unknown) to his castration (null while intact).
+ */
+export interface PaternitySireOption {
+  id: number;
+  identification: string;
+  category_name: string | null;
+  castrated_on: string | null;
+  fertile_from: string | null;
+  fertile_until: string | null;
+}
+
 export const paternityKeys = {
   pending: ['paternity', 'pending'] as const,
+  sireOptions: ['paternity', 'sire-options'] as const,
 };
 
 /** Calves born without a confirmed sire, with their candidate sires ("Paternidad pendiente"). */
@@ -38,5 +52,14 @@ export function usePendingPaternities() {
   return useQuery<PendingPaternity[]>({
     queryKey: paternityKeys.pending,
     queryFn: async () => (await axiosInstance.get('/paternity/pending')).data,
+  });
+}
+
+/** The males of the company that could ever sire, for the sire selects (paternity and calvings). */
+export function usePaternitySireOptions() {
+  return useQuery<PaternitySireOption[]>({
+    queryKey: paternityKeys.sireOptions,
+    queryFn: async () => (await axiosInstance.get('/paternity/sire-options')).data,
+    staleTime: 1000 * 60 * 2,
   });
 }
