@@ -8,7 +8,7 @@ interface ExitFormulaBarProps {
 	pricing: ExitPricing;
 	/** What the price still lacks (the kg of the truck, a value), said instead of the formula. */
 	gap?: string | null;
-	onEditPrice: () => void;
+	onEditPrice?: () => void;
 }
 
 const amount = (raw: string): string => {
@@ -103,6 +103,7 @@ export const ExitFormulaBar: React.FC<ExitFormulaBarProps> = ({ mode, pricing, g
 							: 'Sin definir cómo se cobró'
 					: formulaOf(pricing)}
 			</Typography>
+			{onEditPrice && (
 			<Button
 				size="small"
 				onClick={onEditPrice}
@@ -122,6 +123,7 @@ export const ExitFormulaBar: React.FC<ExitFormulaBarProps> = ({ mode, pricing, g
 			>
 				{label}
 			</Button>
+			)}
 		</Box>
 	);
 };

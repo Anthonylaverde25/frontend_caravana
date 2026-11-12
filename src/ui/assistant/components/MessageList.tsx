@@ -19,6 +19,7 @@ interface MessageListProps {
 	onSelectAnswer?: (answerId: string) => void;
 	onExpandAnswer?: (answerId: string) => void;
 	onNavigate?: () => void;
+	onOpenAllPrompts?: () => void;
 }
 
 const WELCOME =
@@ -34,7 +35,8 @@ export function MessageList({
 	selectedAnswerId = null,
 	onSelectAnswer,
 	onExpandAnswer,
-	onNavigate
+	onNavigate,
+	onOpenAllPrompts
 }: MessageListProps) {
 	const endRef = useRef<HTMLDivElement>(null);
 
@@ -59,6 +61,7 @@ export function MessageList({
 				<QuickPrompts
 					disabled={pending}
 					onPick={onPick}
+					onOpenAll={onOpenAllPrompts}
 				/>
 			)}
 

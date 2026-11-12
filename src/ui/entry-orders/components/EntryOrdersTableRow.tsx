@@ -1,5 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router';
+import { useCan } from '@/features/access/useCan';
+import { Permission } from '@/core/access/permissions';
 import { Box, Button, IconButton, LinearProgress, Stack, TableCell, TableRow, Tooltip, Typography, alpha } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { EntryOrderSummary } from '@/features/entry-orders/types';
@@ -37,8 +39,10 @@ export const EntryOrdersTableRow: React.FC<EntryOrdersTableRowProps> = ({ order,
   const progress = order.head_count > 0 ? Math.min(100, (order.received_count / order.head_count) * 100) : 0;
   const iconSx = { border: '1px solid', borderColor: border, borderRadius: '6px', p: 0.5 };
   const receiptSheet = useReceiptSheetPrint();
+  // DTEs and receipt sheets are the field's (herd.orders.execute).
+  const canExecute = useCan()(Permission.HERD_ORDERS_EXECUTE);
   // The DTEs whose head in transit can still be received on an ING-03.
-  const receptionDtes = order.accepts_reception ? order.dtes.filter((d) => d.pending_count > 0) : [];
+  const receptionDtes = order.accepts_reception && canExecute ? order.dtes.filter((d) => d.pending_count > 0) : [];
   const activeSheet = receptionDtes.length === 1 ? order.receipt_sheets?.find((r) => r.dte_id === receptionDtes[0].id && r.is_active) : undefined;
   const receptionTooltip =
     receptionDtes.length > 1
@@ -117,7 +121,7 @@ export const EntryOrdersTableRow: React.FC<EntryOrdersTableRowProps> = ({ order,
         </Stack>
       </TableCell>
       <TableCell sx={bodyCell}>
-        {order.accepts_dte ? (
+        {order.accepts_dte && canExecute ? (
           <Button
             size="small"
             variant="outlined"

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Box, Button, Popover, TextField, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { matchPastedCaravans } from '@/ui/transfer-orders/components/register/matchPastedCaravans';
+import { matchPastedCaravans } from '@/components/paste-caravans/matchPastedCaravans';
 import { panelPaperSx, softButtonSx } from './addControlStyles';
 
 interface PasteListButtonProps {

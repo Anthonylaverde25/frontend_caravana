@@ -10,7 +10,8 @@ interface ExitInvoiceSummaryProps {
 	form: ExitLoadForm;
 	/** The order being executed or edited, for its code. */
 	orderCode?: string;
-	onEditPrice: () => void;
+	/** Absent when the member does not set prices (sales permission): the load keeps the agreed one. */
+	onEditPrice?: () => void;
 }
 
 const TITLES = {

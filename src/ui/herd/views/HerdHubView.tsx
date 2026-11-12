@@ -5,7 +5,7 @@ import HerdView from './HerdView';
 import ActivitiesView from '@/ui/activities/views/ActivitiesView';
 import CaravansMovements from '@/app/(control-panel)/livestock/records/CaravansMovements';
 import { useBatches } from '@/features/batches/hooks/useBatches';
-import { TRANSFER_BATCH_PARAM } from '@/ui/activities/hooks/useActivityTransferRoute';
+import { TRANSFER_BATCH_PARAM, TRANSFER_MODE_PARAM } from '@/ui/activities/hooks/useActivityTransferRoute';
 
 /**
  * HerdHubView Component
@@ -24,8 +24,16 @@ export default function HerdHubView() {
 		[batches]
 	);
 
-	const stockedCount = useMemo(() => ownBatches.filter((b) => b.head_count > 0).length, [ownBatches]);
-	const emptyCount = useMemo(() => ownBatches.filter((b) => b.head_count <= 0).length, [ownBatches]);
+	// While the batches load the tab counts stay hidden: a "0" would read as a fact.
+	const isLoaded = Array.isArray(batches);
+	const stockedCount = useMemo(
+		() => (isLoaded ? ownBatches.filter((b) => b.head_count > 0).length : undefined),
+		[isLoaded, ownBatches]
+	);
+	const emptyCount = useMemo(
+		() => (isLoaded ? ownBatches.filter((b) => b.head_count <= 0).length : undefined),
+		[isLoaded, ownBatches]
+	);
 
 	const activeTab: HerdHubTabKey = useMemo(() => {
 		const rawTab = searchParams.get('tab');
@@ -48,6 +56,7 @@ export default function HerdHubView() {
 		const next = new URLSearchParams(searchParams);
 		// The transfer modal belongs to the production tab: leaving the tab closes it.
 		next.delete(TRANSFER_BATCH_PARAM);
+		next.delete(TRANSFER_MODE_PARAM);
 		if (nextTab === 'batches') {
 			next.delete('tab');
 		} else {

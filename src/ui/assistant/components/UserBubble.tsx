@@ -1,10 +1,11 @@
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
+import { riseInSx } from 'src/components/motion/entranceMotion';
 
 /** The user's question, right-aligned in the brand color. */
 export function UserBubble({ text, at }: { text: string; at: string }) {
 	return (
-		<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+		<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', ...riseInSx }}>
 			<Box
 				sx={{
 					maxWidth: '85%',

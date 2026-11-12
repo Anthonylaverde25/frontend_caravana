@@ -2,22 +2,18 @@ import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { SUGGESTED_QUERIES } from '../data/suggestedQueriesCatalog';
 
-const QUICK_PROMPTS = [
-	'¿Cuántas cabezas tengo por categoría?',
-	'¿Qué insumos están en stock crítico?',
-	'Valuación de mis depósitos de stock',
-	'Estado de los servicios por lote',
-	'¿Qué órdenes tengo pendientes?'
-];
+const QUICK_PROMPTS = SUGGESTED_QUERIES.filter((q) => q.highlightQuick).map((q) => q.prompt);
 
 interface QuickPromptsProps {
 	disabled: boolean;
 	onPick: (prompt: string) => void;
+	onOpenAll?: () => void;
 }
 
 /** Starting points that map to what the assistant can actually read today. */
-export function QuickPrompts({ disabled, onPick }: QuickPromptsProps) {
+export function QuickPrompts({ disabled, onPick, onOpenAll }: QuickPromptsProps) {
 	return (
 		<Box>
 			<Typography
@@ -46,6 +42,24 @@ export function QuickPrompts({ disabled, onPick }: QuickPromptsProps) {
 						sx={{ fontSize: '0.75rem', bgcolor: 'action.hover', '&:hover': { bgcolor: 'action.selected' } }}
 					/>
 				))}
+
+				{onOpenAll && (
+					<Chip
+						label={`Ver catálogo (${SUGGESTED_QUERIES.length})`}
+						size="small"
+						clickable
+						disabled={disabled}
+						onClick={onOpenAll}
+						icon={<FuseSvgIcon size={14}>heroicons-outline:squares-2x2</FuseSvgIcon>}
+						sx={{
+							fontSize: '0.75rem',
+							fontWeight: 600,
+							bgcolor: 'primary.light',
+							color: 'primary.contrastText',
+							'&:hover': { bgcolor: 'primary.main' }
+						}}
+					/>
+				)}
 			</Box>
 		</Box>
 	);

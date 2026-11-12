@@ -1,5 +1,7 @@
 import { lazy } from 'react';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
+import RequirePermission from '@/components/access/RequirePermission';
+import { Permission } from '@/core/access/permissions';
 
 const ExitOrdersView = lazy(() => import('src/ui/exit-orders/views/ExitOrdersView'));
 
@@ -9,11 +11,46 @@ const ExitOrdersView = lazy(() => import('src/ui/exit-orders/views/ExitOrdersVie
  * execute or register.
  */
 const route: FuseRouteItemType[] = [
-	{ path: 'exit-orders', element: <ExitOrdersView /> },
-	{ path: 'exit-orders/new', element: <ExitOrdersView starting="issue" /> },
-	{ path: 'exit-orders/register', element: <ExitOrdersView starting="register" /> },
-	{ path: 'exit-orders/:id/edit', element: <ExitOrdersView starting="issue" /> },
-	{ path: 'exit-orders/:id/execute', element: <ExitOrdersView starting="execute" /> }
+	{
+		path: 'exit-orders',
+		element: (
+			<RequirePermission permission={[Permission.SALES_VIEW, Permission.HERD_ORDERS_VIEW]}>
+				<ExitOrdersView />
+			</RequirePermission>
+		)
+	},
+	{
+		path: 'exit-orders/new',
+		element: (
+			<RequirePermission permission={Permission.SALES_WRITE}>
+				<ExitOrdersView starting="issue" />
+			</RequirePermission>
+		)
+	},
+	{
+		path: 'exit-orders/register',
+		element: (
+			<RequirePermission permission={Permission.SALES_WRITE}>
+				<ExitOrdersView starting="register" />
+			</RequirePermission>
+		)
+	},
+	{
+		path: 'exit-orders/:id/edit',
+		element: (
+			<RequirePermission permission={Permission.SALES_WRITE}>
+				<ExitOrdersView starting="issue" />
+			</RequirePermission>
+		)
+	},
+	{
+		path: 'exit-orders/:id/execute',
+		element: (
+			<RequirePermission permission={Permission.HERD_ORDERS_EXECUTE}>
+				<ExitOrdersView starting="execute" />
+			</RequirePermission>
+		)
+	}
 ];
 
 export default route;

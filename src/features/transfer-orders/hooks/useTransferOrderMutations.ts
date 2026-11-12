@@ -49,6 +49,25 @@ export function useCreateTransferOrder() {
 }
 
 /**
+ * "Emitir orden" towards several activities: one order per destination activity, created together
+ * by the backend, all or none.
+ */
+export function useCreateTransferOrders() {
+  const invalidate = useInvalidateOrders();
+
+  return useMutation({
+    mutationFn: async (orders: EmitTransferOrderPayload[]): Promise<TransferOrder[]> =>
+      (await axiosInstance.post<{ orders: TransferOrder[] }>('/transfer-orders/batch', { orders })).data.orders,
+    onSuccess: (orders) => {
+      invalidate();
+      const codes = orders.map((order) => order.code).join(', ');
+      toast.success(orders.length === 1 ? `Orden ${codes} emitida` : `${orders.length} órdenes emitidas: ${codes}`);
+    },
+    onError: (error) => toast.error(transferOrderErrorMessage(error, 'No se pudieron emitir las órdenes'))
+  });
+}
+
+/**
  * "Registrar transferencia": the movement already happened in the field. The order is born
  * executed, so the animals, the batches and their curves change with it.
  */

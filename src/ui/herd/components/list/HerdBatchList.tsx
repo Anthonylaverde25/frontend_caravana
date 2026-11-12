@@ -23,6 +23,17 @@ import TagCalvesDialog from '../tag-calves/TagCalvesDialog';
 import HerdKpiStrip from './HerdKpiStrip';
 import HerdCaravanDialogs from '../shared/HerdCaravanDialogs';
 import HerdBatchListSkeleton from './HerdBatchListSkeleton';
+import { cascadeAtomSx, cascadeEndMs, cascadeSx } from 'src/components/motion/entranceMotion';
+import { useEntranceOnce } from 'src/components/motion/useEntranceOnce';
+
+/**
+ * Entrance once the skeleton gives way: KPIs, then filters, then the batch rows. Quick tempo, so the
+ * list is readable in about half a second; later filtering never replays it.
+ */
+const KPI_BLOCK = 0;
+const FILTERS_BLOCK = 1;
+const ROWS_BLOCK = 2;
+const LIST_ENTRANCE_MS = cascadeEndMs({ block: ROWS_BLOCK, atom: 12, tempo: 'quick' });
 import type { HerdCaravanDialogsState } from '../../hooks/useHerdCaravanDialogs';
 
 interface HerdBatchListProps {
@@ -162,6 +173,7 @@ export function HerdBatchList({
 		batchTypes: asArray(batchTypes)
 	});
 	const { filters, filteredBatches, activeFiltersCount, resetFilters } = filtersState;
+	const entering = useEntranceOnce(LIST_ENTRANCE_MS, !isLoading && !isError);
 
 	if (isLoading) {
 		return <HerdBatchListSkeleton />;
@@ -180,7 +192,13 @@ export function HerdBatchList({
 
 	return (
 		<Box sx={{ width: '100%' }}>
-			<Box sx={{ p: { xs: 2, md: 3 }, pb: { xs: 0, md: 0 } }}>
+			<Box
+				sx={{
+					p: { xs: 2, md: 3 },
+					pb: { xs: 0, md: 0 },
+					...(entering ? cascadeSx({ block: KPI_BLOCK, tempo: 'quick' }) : {})
+				}}
+			>
 				{emptyBatchesOnly ? (
 					<HerdEmptyBatchesKpiStrip
 						batches={filteredBatches}
@@ -191,23 +209,25 @@ export function HerdBatchList({
 					<HerdKpiStrip batches={filteredBatches} />
 				)}
 			</Box>
-			<BatchFiltersBar
-				filters={filters}
-				onSearchChange={filtersState.setSearch}
-				onActivityChange={filtersState.setActivityId}
-				onBatchTypeChange={filtersState.setBatchTypeId}
-				onFarmChange={filtersState.setFarmId}
-				onLifecycleStatusChange={filtersState.setLifecycleStatus}
-				onOperationalStatusChange={filtersState.setOperationalStatus}
-				onResetFilters={resetFilters}
-				activeFiltersCount={activeFiltersCount}
-				activityOptions={filtersState.activityOptions}
-				batchTypeOptions={filtersState.batchTypeOptions}
-				farmOptions={filtersState.farmOptions}
-				summaryKPIs={filtersState.summaryKPIs}
-				totalAvailableBatches={ownBatches.length}
-				hideSummary
-			/>
+			<Box sx={entering ? cascadeSx({ block: FILTERS_BLOCK, tempo: 'quick' }) : undefined}>
+				<BatchFiltersBar
+					filters={filters}
+					onSearchChange={filtersState.setSearch}
+					onActivityChange={filtersState.setActivityId}
+					onBatchTypeChange={filtersState.setBatchTypeId}
+					onFarmChange={filtersState.setFarmId}
+					onLifecycleStatusChange={filtersState.setLifecycleStatus}
+					onOperationalStatusChange={filtersState.setOperationalStatus}
+					onResetFilters={resetFilters}
+					activeFiltersCount={activeFiltersCount}
+					activityOptions={filtersState.activityOptions}
+					batchTypeOptions={filtersState.batchTypeOptions}
+					farmOptions={filtersState.farmOptions}
+					summaryKPIs={filtersState.summaryKPIs}
+					totalAvailableBatches={ownBatches.length}
+					hideSummary
+				/>
+			</Box>
 
 			<Box sx={{ p: { xs: 2, md: 3 }, bgcolor: 'background.default' }}>
 				{filteredBatches.length > 0 ? (
@@ -221,20 +241,28 @@ export function HerdBatchList({
 								` · ${activeFiltersCount} filtro${activeFiltersCount > 1 ? 's' : ''} aplicado${activeFiltersCount > 1 ? 's' : ''}`}
 						</Typography>
 						{filteredBatches.map((batch, index) => (
-							<HerdBatchRow
+							<Box
 								key={batch.id}
-								batch={batch}
-								defaultExpanded={index === 0}
-								selectedCaravanId={selectedCaravanId}
-								onViewCaravan={dialogs.openView}
-								onWeighCaravan={dialogs.openWeigh}
-								onAddCaravans={setAddingTo}
-								onWeighBatch={setWeighing}
-								onConsume={setConsumingIn}
-								onTagCalves={setTaggingIn}
-								onStartService={setServiceFor}
-								onOpenServiceOrder={setOpenServiceOrderId}
-							/>
+								sx={
+									entering
+										? cascadeAtomSx({ block: ROWS_BLOCK, atom: index, tempo: 'quick' })
+										: undefined
+								}
+							>
+								<HerdBatchRow
+									batch={batch}
+									defaultExpanded={index === 0}
+									selectedCaravanId={selectedCaravanId}
+									onViewCaravan={dialogs.openView}
+									onWeighCaravan={dialogs.openWeigh}
+									onAddCaravans={setAddingTo}
+									onWeighBatch={setWeighing}
+									onConsume={setConsumingIn}
+									onTagCalves={setTaggingIn}
+									onStartService={setServiceFor}
+									onOpenServiceOrder={setOpenServiceOrderId}
+								/>
+							</Box>
 						))}
 						{!emptyBatchesOnly && activeFiltersCount === 0 && (
 							<HerdUnassignedRow

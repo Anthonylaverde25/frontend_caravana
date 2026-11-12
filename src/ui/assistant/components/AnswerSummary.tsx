@@ -5,6 +5,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { AssistantResponse } from '@/core/assistant/domain/AssistantTypes';
 import SafeMarkdown from './blocks/SafeMarkdown';
 import SourceBadge from './SourceBadge';
+import { riseInSx } from 'src/components/motion/entranceMotion';
 import { describeVisuals } from './answerBlocks';
 
 interface AnswerSummaryProps {
@@ -23,7 +24,7 @@ export function AnswerSummary({ response, at, selected, onSelect }: AnswerSummar
 	const visuals = describeVisuals(response);
 
 	return (
-		<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', width: '100%' }}>
+		<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', width: '100%', ...riseInSx }}>
 			<ButtonBase
 				onClick={onSelect}
 				sx={{

@@ -15,7 +15,7 @@ import TextField from '@mui/material/TextField';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import type { BlockSize, TableBlock, TableCell as TableCellValue } from '@/core/assistant/domain/AssistantTypes';
+import type { BlockSize, TableBlock } from '@/core/assistant/domain/AssistantTypes';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import { useEntityDrawer } from '../entity-drawer/EntityDrawerContext';
 import EntityCellLink from './EntityCellLink';
@@ -41,6 +41,7 @@ function formatSumCell(key: string, value: number): string {
 	if (key.includes('costo') || key.includes('monto') || key.includes('precio')) {
 		return `$ ${value.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 	}
+
 	return value.toLocaleString('es-AR', { maximumFractionDigits: 2 });
 }
 
@@ -74,11 +75,14 @@ export function TableBlockView({ block, size = 'compact' }: { block: TableBlock;
 		if (!filterText.trim()) {
 			return block.rows;
 		}
+
 		const query = filterText.toLowerCase().trim();
 		return block.rows.filter((row) =>
 			block.columns.some((col) => {
 				const val = row[col.key];
+
 				if (val === null || val === undefined) return false;
+
 				return String(val).toLowerCase().includes(query);
 			})
 		);
@@ -93,7 +97,9 @@ export function TableBlockView({ block, size = 'compact' }: { block: TableBlock;
 			const valB = b[sortKey];
 
 			if (valA === valB) return 0;
+
 			if (valA === null || valA === undefined) return 1;
+
 			if (valB === null || valB === undefined) return -1;
 
 			if (typeof valA === 'number' && typeof valB === 'number') {
@@ -117,11 +123,13 @@ export function TableBlockView({ block, size = 'compact' }: { block: TableBlock;
 				let count = 0;
 				for (const row of sortedRows) {
 					const val = row[col.key];
+
 					if (typeof val === 'number') {
 						total += val;
 						count++;
 					}
 				}
+
 				if (count > 0) {
 					result[col.key] = total;
 					hasAnySum = true;
@@ -188,7 +196,10 @@ export function TableBlockView({ block, size = 'compact' }: { block: TableBlock;
 							InputProps={{
 								startAdornment: (
 									<InputAdornment position="start">
-										<FuseSvgIcon size={14} sx={{ color: 'text.disabled' }}>
+										<FuseSvgIcon
+											size={14}
+											sx={{ color: 'text.disabled' }}
+										>
 											heroicons-outline:magnifying-glass
 										</FuseSvgIcon>
 									</InputAdornment>
@@ -237,7 +248,10 @@ export function TableBlockView({ block, size = 'compact' }: { block: TableBlock;
 									bgcolor: 'background.paper'
 								}}
 							>
-								<FuseSvgIcon size={14} sx={{ color: 'text.secondary' }}>
+								<FuseSvgIcon
+									size={14}
+									sx={{ color: 'text.secondary' }}
+								>
 									heroicons-outline:table-cells
 								</FuseSvgIcon>
 							</IconButton>
@@ -277,7 +291,10 @@ export function TableBlockView({ block, size = 'compact' }: { block: TableBlock;
 									bgcolor: 'background.paper'
 								}}
 							>
-								<FuseSvgIcon size={14} sx={{ color: 'text.secondary' }}>
+								<FuseSvgIcon
+									size={14}
+									sx={{ color: 'text.secondary' }}
+								>
 									heroicons-outline:document-text
 								</FuseSvgIcon>
 							</IconButton>
@@ -331,7 +348,10 @@ export function TableBlockView({ block, size = 'compact' }: { block: TableBlock;
 											<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
 												<span>{column.label}</span>
 												{isSorted && (
-													<FuseSvgIcon size={12} sx={{ color: 'primary.main' }}>
+													<FuseSvgIcon
+														size={12}
+														sx={{ color: 'primary.main' }}
+													>
 														{sortDirection === 'asc'
 															? 'heroicons-outline:chevron-up'
 															: 'heroicons-outline:chevron-down'}
@@ -362,7 +382,9 @@ export function TableBlockView({ block, size = 'compact' }: { block: TableBlock;
 										{block.columns.map((column) => {
 											const isTag = IDENTIFICATION_KEYS.has(column.key);
 											const text = formatCell(row[column.key]);
-											const refId = column.entity ? block.refs?.[rowIndex]?.[column.key] : undefined;
+											const refId = column.entity
+												? block.refs?.[rowIndex]?.[column.key]
+												: undefined;
 											const kind = column.entity;
 
 											return (

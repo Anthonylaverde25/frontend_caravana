@@ -2,7 +2,7 @@ import { Box, Divider, ListItemIcon, ListSubheader, MenuItem, Stack, TextField, 
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { CategoryOption } from '@/features/categories/categoryLabels';
 import type { AssignedBatch, TransferSexFilter } from './activityTransfer';
-import type { DestinationOptions } from './useTransferAssignments';
+import { destinationGroupLabel, type DestinationOptions } from './useTransferAssignments';
 
 const CREATE = '__create__';
 
@@ -18,6 +18,8 @@ interface ActivityTransferBulkBarProps {
 	onCategory: (key: string) => void;
 	onBatch: (batch: AssignedBatch) => void;
 	onCreateBatch: () => void;
+	/** The category is decided at the chute: the bar only decides the batch. */
+	atChute: boolean;
 }
 
 const fieldSx = {
@@ -45,7 +47,8 @@ export default function ActivityTransferBulkBar({
 	batchOptions,
 	onCategory,
 	onBatch,
-	onCreateBatch
+	onCreateBatch,
+	atChute
 }: ActivityTransferBulkBarProps) {
 	const withBatches = batchOptions.filter((o) => o.batches.length > 0);
 
@@ -100,28 +103,30 @@ export default function ActivityTransferBulkBar({
 				</Typography>
 			</Stack>
 
-			<TextField
-				select
-				size="small"
-				variant="filled"
-				hiddenLabel
-				disabled={count === 0 || categoryOptions.length === 0}
-				value=""
-				onChange={(e) => onCategory(e.target.value)}
-				SelectProps={{ displayEmpty: true, renderValue: () => 'Categoría destino…' }}
-				InputProps={{ disableUnderline: true }}
-				sx={fieldSx}
-			>
-				{categoryOptions.map((option) => (
-					<MenuItem
-						key={option.key}
-						value={option.key}
-						sx={{ fontSize: '0.85rem', pl: option.subcategoryId ? 3 : 2 }}
-					>
-						{option.label}
-					</MenuItem>
-				))}
-			</TextField>
+			{!atChute && (
+				<TextField
+					select
+					size="small"
+					variant="filled"
+					hiddenLabel
+					disabled={count === 0 || categoryOptions.length === 0}
+					value=""
+					onChange={(e) => onCategory(e.target.value)}
+					SelectProps={{ displayEmpty: true, renderValue: () => 'Categoría destino…' }}
+					InputProps={{ disableUnderline: true }}
+					sx={fieldSx}
+				>
+					{categoryOptions.map((option) => (
+						<MenuItem
+							key={option.key}
+							value={option.key}
+							sx={{ fontSize: '0.85rem', pl: option.subcategoryId ? 3 : 2 }}
+						>
+							{option.label}
+						</MenuItem>
+					))}
+				</TextField>
+			)}
 
 			<TextField
 				select
@@ -144,7 +149,7 @@ export default function ActivityTransferBulkBar({
 						key={`h-${option.activity.id}`}
 						sx={{ lineHeight: '30px', fontSize: '0.68rem', fontWeight: 800, color: option.activity.color }}
 					>
-						{option.activity.name.toUpperCase()}
+						{destinationGroupLabel(option.activity)}
 					</ListSubheader>,
 					...option.batches.map((batch) => (
 						<MenuItem

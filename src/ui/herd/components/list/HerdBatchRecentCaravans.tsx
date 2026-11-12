@@ -6,6 +6,11 @@ import { useCaravansSummary } from '@/features/caravans/hooks/useCaravansSummary
 import HerdCaravanTable from '../shared/HerdCaravanTable';
 import HerdCaravanTableSkeleton from '../shared/HerdCaravanTableSkeleton';
 import { herdBatchPath, RECENT_COUNT, UNASSIGNED_BATCH } from '../../utils/herdFormat';
+import { cascadeDescendantsSx, cascadeEndMs } from 'src/components/motion/entranceMotion';
+import { useEntranceOnce } from 'src/components/motion/useEntranceOnce';
+
+/** The caravan rows replace their skeleton one after another, at the quick tempo. */
+const ROWS_ENTRANCE_MS = cascadeEndMs({ atom: 12, tempo: 'quick' });
 
 interface HerdBatchRecentCaravansProps {
 	batchId: number | typeof UNASSIGNED_BATCH;
@@ -24,6 +29,7 @@ export function HerdBatchRecentCaravans({ batchId, highlightId, onView, onWeigh 
 	const { data, isLoading, isError } = useCaravansSummary({ batchId, sort: 'recent', perPage: RECENT_COUNT });
 	const rows = data?.data ?? [];
 	const total = data?.meta.total ?? 0;
+	const entering = useEntranceOnce(ROWS_ENTRANCE_MS, !isLoading && !isError);
 
 	if (isLoading) {
 		return (
@@ -71,7 +77,7 @@ export function HerdBatchRecentCaravans({ batchId, highlightId, onView, onWeigh 
 	}
 
 	return (
-		<Box>
+		<Box sx={entering ? cascadeDescendantsSx('tbody > tr', 0, 'quick') : undefined}>
 			<HerdCaravanTable
 				rows={rows}
 				highlightId={highlightId}

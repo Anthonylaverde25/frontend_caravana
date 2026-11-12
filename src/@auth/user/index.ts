@@ -9,6 +9,8 @@ export type Company = {
 	location?: string;
 	is_active: boolean;
 	role: string;
+	role_name?: string | null;
+	permissions?: string[];
 };
 
 /**

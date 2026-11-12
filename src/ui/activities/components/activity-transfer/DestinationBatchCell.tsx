@@ -2,7 +2,7 @@ import { Box, Divider, ListItemIcon, ListSubheader, MenuItem, TableCell, TextFie
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { AssignedBatch } from './activityTransfer';
-import type { DestinationOptions } from './useTransferAssignments';
+import { destinationGroupLabel, type DestinationOptions } from './useTransferAssignments';
 
 const CLEAR = '__clear__';
 const CREATE = '__create__';
@@ -105,7 +105,7 @@ export default function DestinationBatchCell({
 						key={`h-${option.activity.id}`}
 						sx={{ lineHeight: '30px', fontSize: '0.68rem', fontWeight: 800, color: option.activity.color }}
 					>
-						{option.activity.name.toUpperCase()}
+						{destinationGroupLabel(option.activity)}
 					</ListSubheader>,
 					...option.batches.map((batch) => (
 						<MenuItem

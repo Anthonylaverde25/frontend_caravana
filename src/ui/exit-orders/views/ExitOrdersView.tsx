@@ -3,6 +3,9 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { Alert, Box, Button, CircularProgress, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ViewLayout from '@/components/ViewLayout';
+import Can from '@/components/access/Can';
+import { useCan } from '@/features/access/useCan';
+import { Permission } from '@/core/access/permissions';
 import { useExitOrders } from '@/features/exit-orders/hooks/useExitOrders';
 import type { ExitOrderSummary } from '@/features/exit-orders/types';
 import ExitOrdersStatusFilter, { ExitOrderFilterValue } from '../components/ExitOrdersStatusFilter';
@@ -36,6 +39,7 @@ interface ExitOrdersViewProps {
  */
 export const ExitOrdersView: React.FC<ExitOrdersViewProps> = ({ starting }) => {
 	const navigate = useNavigate();
+	const canSell = useCan()(Permission.SALES_WRITE);
 	const { id: loadOrderId } = useParams();
 	const [isStarting, setIsStarting] = useState(Boolean(starting));
 
@@ -97,28 +101,40 @@ export const ExitOrdersView: React.FC<ExitOrdersViewProps> = ({ starting }) => {
 			title="Órdenes de Egreso"
 			subtitle="Ventas de hacienda: órdenes emitidas a la espera de la carga y egresos registrados después de la salida."
 			actions={
-				<Stack
-					direction="row"
-					spacing={1}
-				>
-					<Button
-						variant="outlined"
-						onClick={() => navigate('/exit-orders/register')}
-						startIcon={<FuseSvgIcon size={18}>heroicons-outline:clipboard-document-check</FuseSvgIcon>}
-						sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', px: 2 }}
+				<Can permission={Permission.SALES_WRITE}>
+					<Stack
+						direction="row"
+						spacing={1}
 					>
-						Registrar egreso
-					</Button>
-					<Button
-						variant="contained"
-						disableElevation
-						onClick={() => navigate('/exit-orders/new')}
-						startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus</FuseSvgIcon>}
-						sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', px: 2.5 }}
-					>
-						Nueva orden
-					</Button>
-				</Stack>
+						<Button
+							variant="outlined"
+							onClick={() => navigate('/exit-orders/register')}
+							startIcon={<FuseSvgIcon size={18}>heroicons-outline:clipboard-document-check</FuseSvgIcon>}
+							sx={{
+								textTransform: 'none',
+								fontWeight: 600,
+								borderRadius: '6px',
+								px: 2
+							}}
+						>
+							Registrar egreso
+						</Button>
+						<Button
+							variant="contained"
+							disableElevation
+							onClick={() => navigate('/exit-orders/new')}
+							startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus</FuseSvgIcon>}
+							sx={{
+								textTransform: 'none',
+								fontWeight: 600,
+								borderRadius: '6px',
+								px: 2.5
+							}}
+						>
+							Nueva orden
+						</Button>
+					</Stack>
+				</Can>
 			}
 		>
 			<Stack spacing={2}>
@@ -183,9 +199,11 @@ export const ExitOrdersView: React.FC<ExitOrdersViewProps> = ({ starting }) => {
 							variant="body2"
 							color="text.secondary"
 						>
-							{orders.length === 0
-								? 'Emití una orden para una carga que viene, registrá una venta que ya salió o usá "Vender" desde la hacienda.'
-								: 'Probá con otro estado o con otra búsqueda.'}
+							{orders.length > 0
+								? 'Probá con otro estado o con otra búsqueda.'
+								: canSell
+									? 'Emití una orden para una carga que viene, registrá una venta que ya salió o usá "Vender" desde la hacienda.'
+									: 'Cuando administración emita una orden de egreso, aparece acá para registrar la salida.'}
 						</Typography>
 					</Box>
 				) : (

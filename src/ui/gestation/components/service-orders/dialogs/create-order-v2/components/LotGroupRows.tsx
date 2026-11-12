@@ -7,7 +7,7 @@ import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import ExcludedFemalesNotice from '@/ui/batches/components/dialogs/start-service/ExcludedFemalesNotice';
 import PendingTactoNotice from '@/ui/batches/components/dialogs/start-service/PendingTactoNotice';
 import type { PendingTactoFemale } from '@/features/gestation/hooks/useServiceOrderIssuance';
-import PasteCaravansField from '@/ui/transfer-orders/components/register/PasteCaravansField';
+import PasteCaravansField from '@/components/paste-caravans/PasteCaravansField';
 import { LotGroup } from '../lotGroups';
 import { OrderSelection } from '../useCreateOrderV2Wizard';
 import LotFemaleRow, { PlannedSemenCells } from './LotFemaleRow';

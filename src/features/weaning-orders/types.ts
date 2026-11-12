@@ -85,6 +85,8 @@ export interface WeaningOrderAnimal {
   /** The current C/S, as ids: the reference a new one is chosen against. */
   category_id: number | null;
   subcategory_id: number | null;
+  /** Whether the calf has an active castration: a castrated male weans into novillito. */
+  is_castrated: boolean;
   /**
    * In a DECLARED order, what it declares; in an AT_CHUTE order, what was decided when the calf
    * was weaned. Null = this calf keeps its category.
@@ -158,10 +160,19 @@ export interface WeaningDeviationSummary {
   type_deviated_head_count: number;
 }
 
+/** Another order born with this one: calves sent to batches of another activity (one order per activity). */
+export interface RelatedWeaningOrder {
+  id: number;
+  code: string;
+  destination_activity: { id: number; name: string | null };
+}
+
 export interface WeaningOrder extends WeaningOrderSummary {
   deviation_summary: WeaningDeviationSummary;
   animals: WeaningOrderAnimal[];
   history: TransferOrderHistoryEntry[];
+  /** Only on creation: the other orders, when the calves went to several activities. */
+  related_orders?: RelatedWeaningOrder[];
 }
 
 /** A destination as the screen declares it; calves point at it by `key`. */
@@ -201,8 +212,14 @@ export interface RegisterWeaningPayload extends Omit<EmitWeaningOrderPayload, 'a
 
 export interface RegisterWeaningResult {
   order: WeaningOrder;
+  /** The other orders, when the calves went to several activities. */
+  related_orders?: RelatedWeaningOrder[];
   warnings: TransferWarning[];
 }
+
+/** "DS-…-0001 (Recría) y DS-…-0002 (Cría)": the orders one decision produced, by activity. */
+export const ordersByActivityText = (first: { code: string; destination_activity?: { name: string | null } }, related: RelatedWeaningOrder[]): string =>
+  [first, ...related].map((o) => `${o.code} (${o.destination_activity?.name ?? 'otra actividad'})`).join(' y ');
 
 /** POST /weaning-orders/{id}/execute: the day it happened and, per calf, what was measured or decided. */
 export interface ExecuteWeaningOrderBody {

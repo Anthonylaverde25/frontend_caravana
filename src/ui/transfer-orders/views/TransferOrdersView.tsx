@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Alert, Box, Button, CircularProgress, InputAdornment, Stack, TextField, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ViewLayout from '@/components/ViewLayout';
@@ -12,6 +12,7 @@ import TransferOrdersTable from '../components/TransferOrdersTable';
 import TransferOrderDetailDrawer from '../components/TransferOrderDetailDrawer';
 import TransferOrderIssueDialog from '../components/TransferOrderIssueDialog';
 import CreateTransferOrderDialog from '../components/CreateTransferOrderDialog';
+import type { TransferSheetMode } from '@/ui/activities/hooks/useActivityTransferRoute';
 
 const matchesStatus = (order: TransferOrderSummary, filter: TransferOrderStatusFilterValue): boolean =>
   filter === 'ALL' ? true : filter === 'OPEN' ? order.is_open : order.status === filter;
@@ -32,13 +33,24 @@ const normalize = (value: string): string =>
  * `?orderId=` opens an order directly, which is how the band on /transfer links here.
  */
 export const TransferOrdersView: React.FC = () => {
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: orders = [], isLoading, isError } = useTransferOrders();
   const [status, setStatus] = useState<TransferOrderStatusFilterValue>('ALL');
   const [search, setSearch] = useState('');
   const [toIssue, setToIssue] = useState<TransferOrderSummary | null>(null);
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  /** The source picker, to build an order or to register a movement that already happened. */
+  const [pickerIntent, setPickerIntent] = useState<TransferSheetMode | null>(null);
+
+  // `?register=1` (the old "Registrar transferencia" link) opens the picker to register.
+  useEffect(() => {
+    if (searchParams.get('register') !== '1') return;
+
+    setPickerIntent('register');
+    const next = new URLSearchParams(searchParams);
+    next.delete('register');
+    setSearchParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const openedId = Number(searchParams.get('orderId')) || null;
 
@@ -92,7 +104,7 @@ export const TransferOrdersView: React.FC = () => {
         <Stack direction="row" spacing={1}>
         <Button
           variant="outlined"
-          onClick={() => navigate('/transfer-orders/register')}
+          onClick={() => setPickerIntent('register')}
           startIcon={<FuseSvgIcon size={18}>heroicons-outline:clipboard-document-check</FuseSvgIcon>}
           sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', px: 2 }}
         >
@@ -101,7 +113,7 @@ export const TransferOrdersView: React.FC = () => {
         <Button
           variant="contained"
           disableElevation
-          onClick={() => setIsCreateOpen(true)}
+          onClick={() => setPickerIntent('order')}
           startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus</FuseSvgIcon>}
           sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', px: 2.5 }}
         >
@@ -160,7 +172,11 @@ export const TransferOrdersView: React.FC = () => {
 
       <TransferOrderDetailDrawer orderId={openedId} onClose={() => setOpened(null)} />
       <TransferOrderIssueDialog order={toIssue} onClose={() => setToIssue(null)} />
-      <CreateTransferOrderDialog open={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
+      <CreateTransferOrderDialog
+        open={pickerIntent !== null}
+        intent={pickerIntent ?? 'order'}
+        onClose={() => setPickerIntent(null)}
+      />
     </ViewLayout>
   );
 };

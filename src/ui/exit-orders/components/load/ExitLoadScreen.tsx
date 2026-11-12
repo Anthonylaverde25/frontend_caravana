@@ -21,6 +21,8 @@ import ExitInvoiceSummary from './ExitInvoiceSummary';
 import ExitDteDialog from './ExitDteDialog';
 import ExitDteCard from './ExitDteCard';
 import { ExitLoadMode, ExitLoadPrefill, NO_ERRORS, spreadErrors } from './exitRows';
+import { useCan } from '@/features/access/useCan';
+import { Permission } from '@/core/access/permissions';
 
 interface ExitLoadScreenProps {
 	mode: ExitLoadMode;
@@ -63,7 +65,13 @@ export const ExitLoadScreen: React.FC<ExitLoadScreenProps> = ({ mode, order, pre
 	const navigate = useNavigate();
 	const herd = useExitCandidates();
 	const form = useExitLoadForm(mode, order, herd.byId, !herd.isLoading, prefill);
-	const { data: buyer } = usePartner(form.header.buyerId);
+	const can = useCan();
+	// Loading the truck is the field's; the price stays with sales (the API keeps the agreed one).
+	const setsPrices = mode !== 'execute' || can(Permission.SALES_WRITE);
+	// The buyer's card is the customers side's; the order already names the buyer for the field.
+	const { data: buyer } = usePartner(
+		can([Permission.CUSTOMERS_VIEW, Permission.SALES_VIEW]) ? form.header.buyerId : null
+	);
 	const issue = useIssueExitOrder();
 	const update = useUpdateExitOrder();
 	const execute = useExecuteExitOrder();
@@ -160,6 +168,14 @@ export const ExitLoadScreen: React.FC<ExitLoadScreenProps> = ({ mode, order, pre
 							que quedan.
 						</Alert>
 					)}
+					{!setsPrices && (
+						<Alert
+							severity="info"
+							sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.5 }}
+						>
+							El precio lo fija administración: la carga respeta el $/kg pactado al emitir la orden.
+						</Alert>
+					)}
 					<ExitSaleFields
 						mode={mode}
 						header={form.header}
@@ -176,7 +192,7 @@ export const ExitLoadScreen: React.FC<ExitLoadScreenProps> = ({ mode, order, pre
 					<ExitInvoiceSummary
 						form={form}
 						orderCode={order?.code}
-						onEditPrice={() => setPricingOpen(true)}
+						onEditPrice={setsPrices ? () => setPricingOpen(true) : undefined}
 					/>
 					{(serverProblem || (tried && form.problem)) && (
 						<Alert

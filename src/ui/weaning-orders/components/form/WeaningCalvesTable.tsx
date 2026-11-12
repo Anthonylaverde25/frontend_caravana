@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { IconButton, TableBody, TableCell, TableHead, TableRow, TextField, Tooltip } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import CategoryChangeCell from '@/components/caravan/CategoryChangeCell';
+import { weaningCategoryCodes } from '@/core/categories/domain/weaningCategories';
 import SheetGrid from '@/components/sheet-grid/SheetGrid';
 import SheetGridStatusCell from '@/components/sheet-grid/SheetGridStatusCell';
 import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
@@ -103,6 +104,7 @@ export const WeaningCalvesTable: React.FC<WeaningCalvesTableProps> = ({
                     value={calf?.category ?? null}
                     onChange={(category) => form.updateCalf(id, { category })}
                     sex={sex}
+                    allowedCategoryCodes={weaningCategoryCodes(sex, record?.calf_is_castrated ?? null)}
                   />
                 </TableCell>
               )}

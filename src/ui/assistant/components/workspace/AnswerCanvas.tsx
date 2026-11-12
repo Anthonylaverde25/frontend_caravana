@@ -9,6 +9,7 @@ import BlockRenderer from '../blocks/BlockRenderer';
 import SourceBadge from '../SourceBadge';
 import { canonicalizeBlocks } from '../answerBlocks';
 import { exportDatasetToCsv, exportDatasetToPdf } from '../../utils/exportDataset';
+import { cascadeDescendantsSx, cascadeSx } from 'src/components/motion/entranceMotion';
 
 interface AnswerCanvasProps {
 	question: string | null;
@@ -33,7 +34,8 @@ export function AnswerCanvas({ question, response, at }: AnswerCanvasProps) {
 						flexDirection: { xs: 'column', sm: 'row' },
 						alignItems: { xs: 'flex-start', sm: 'center' },
 						justifyContent: 'space-between',
-						gap: 1.5
+						gap: 1.5,
+						...cascadeSx({ block: 0 })
 					}}
 				>
 					<Box>
@@ -49,7 +51,14 @@ export function AnswerCanvas({ question, response, at }: AnswerCanvasProps) {
 					</Box>
 
 					{tableBlock && (
-						<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, alignSelf: { xs: 'flex-end', sm: 'center' } }}>
+						<Box
+							sx={{
+								display: 'flex',
+								alignItems: 'center',
+								gap: 1,
+								alignSelf: { xs: 'flex-end', sm: 'center' }
+							}}
+						>
 							<Tooltip title="Descargar datos como planilla (Excel / CSV UTF-8)">
 								<Button
 									size="small"
@@ -94,11 +103,19 @@ export function AnswerCanvas({ question, response, at }: AnswerCanvasProps) {
 				</Box>
 
 				{orderedBlocks.map((block, index) => (
-					<BlockRenderer
+					<Box
 						key={index}
-						block={block}
-						size="full"
-					/>
+						sx={{
+							...cascadeSx({ block: index + 1 }),
+							...cascadeDescendantsSx('tbody > tr', index + 1),
+							...cascadeDescendantsSx('li', index + 1)
+						}}
+					>
+						<BlockRenderer
+							block={block}
+							size="full"
+						/>
+					</Box>
 				))}
 			</Box>
 		</Box>

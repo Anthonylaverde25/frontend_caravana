@@ -10,6 +10,16 @@ import TargetCategoryCell from './TargetCategoryCell';
 import DestinationBatchCell from './DestinationBatchCell';
 import type { AssignedBatch } from './activityTransfer';
 import type { DestinationOptions } from './useTransferAssignments';
+import ChuteFieldCells from './chute/ChuteFieldCells';
+import type { ChuteDraft } from './chute/chuteFields';
+
+/** Registering: what was measured at the chute for this animal, and what is said about the row. */
+export interface ChuteRowProps {
+	draft: ChuteDraft | undefined;
+	onChange: (patch: Partial<ChuteDraft>) => void;
+	error?: string;
+	warning?: string;
+}
 
 interface ActivityTransferAnimalRowProps {
 	row: TransferAnimalRow;
@@ -18,12 +28,15 @@ interface ActivityTransferAnimalRowProps {
 	onToggle: () => void;
 	targetOptions: CategoryOption[];
 	targetKey: string | undefined;
-	targetWarning?: string;
 	onTargetChange: (key: string) => void;
 	destinationOptions: DestinationOptions[];
 	destination: AssignedBatch | null;
 	onDestinationChange: (batch: AssignedBatch | null) => void;
 	onDestinationCreate: () => void;
+	/** The category is decided at the chute: the cell does not apply here. */
+	atChute: boolean;
+	/** Registering: the chute cells replace the read-only weight and dentition. */
+	chute?: ChuteRowProps;
 }
 
 const UNTAGGED_NOTICE = 'Sin caravana: se caravanea antes de transferirla.';
@@ -36,12 +49,13 @@ export default function ActivityTransferAnimalRow({
 	onToggle,
 	targetOptions,
 	targetKey,
-	targetWarning,
 	onTargetChange,
 	destinationOptions,
 	destination,
 	onDestinationChange,
-	onDestinationCreate
+	onDestinationCreate,
+	atChute,
+	chute
 }: ActivityTransferAnimalRowProps) {
 	const { indexSx, textCellSx, zebraBg, selectedBg } = useGridCellStyles();
 	const muted = { ...textCellSx, color: 'text.secondary' } as const;
@@ -75,13 +89,17 @@ export default function ActivityTransferAnimalRow({
 				{row.castration ? CASTRATION_STATUS_LABELS[row.castration] : 'No aplica'}
 			</TableCell>
 			<TableCell sx={row.category ? textCellSx : muted}>{row.category ?? '—'}</TableCell>
-			<TargetCategoryCell
-				options={targetOptions}
-				value={targetKey}
-				currentKey={currentKey(row)}
-				disabled={!row.tagged || !chosen}
-				onChange={onTargetChange}
-			/>
+			{atChute ? (
+				<TableCell sx={disabledCell}>En la manga</TableCell>
+			) : (
+				<TargetCategoryCell
+					options={targetOptions}
+					value={targetKey}
+					currentKey={currentKey(row)}
+					disabled={!row.tagged || !chosen}
+					onChange={onTargetChange}
+				/>
+			)}
 			<DestinationBatchCell
 				options={destinationOptions}
 				value={row.tagged && chosen ? destination : null}
@@ -89,13 +107,25 @@ export default function ActivityTransferAnimalRow({
 				onChange={onDestinationChange}
 				onCreate={onDestinationCreate}
 			/>
-			<TableCell sx={textCellSx}>{row.teeth}</TableCell>
-			<TableCell sx={row.weight != null ? textCellSx : muted}>
-				{row.weight != null ? row.weight.toLocaleString('es-AR') : '—'}
-			</TableCell>
+			{chute ? (
+				<ChuteFieldCells
+					row={row}
+					draft={chute.draft}
+					disabled={!row.tagged || !chosen}
+					onChange={chute.onChange}
+				/>
+			) : (
+				<>
+					<TableCell sx={textCellSx}>{row.teeth}</TableCell>
+					<TableCell sx={row.weight != null ? textCellSx : muted}>
+						{row.weight != null ? row.weight.toLocaleString('es-AR') : '—'}
+					</TableCell>
+				</>
+			)}
 			<TableCell sx={row.state ? textCellSx : muted}>{row.state ?? '—'}</TableCell>
 			<SheetGridStatusCell
-				warning={row.tagged && chosen ? targetWarning : undefined}
+				error={chosen ? chute?.error : undefined}
+				warning={chosen ? chute?.warning : undefined}
 				info={row.tagged ? undefined : UNTAGGED_NOTICE}
 			/>
 		</TableRow>

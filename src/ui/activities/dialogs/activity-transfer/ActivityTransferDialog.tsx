@@ -1,20 +1,19 @@
 import React, { forwardRef, useEffect, useMemo, useState } from 'react';
-import { Box, Button, Dialog, Slide, Stack } from '@mui/material';
+import { useNavigate } from 'react-router';
+import { Box, Button, Dialog, Slide } from '@mui/material';
 import type { TransitionProps } from '@mui/material/transitions';
-import { useSnackbar } from 'notistack';
 import FullScreenEntryBar from '@/components/FullScreenEntryBar';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
-import ActivityTransferSourceCard, {
-	type TransferSourceBatch
-} from '../../components/activity-transfer/ActivityTransferSourceCard';
-import ActivityTransferCategoryCard from '../../components/activity-transfer/ActivityTransferCategoryCard';
-import ActivityTransferDestinationCard from '../../components/activity-transfer/ActivityTransferDestinationCard';
+import type { TransferSourceBatch } from '../../components/activity-transfer/ActivityTransferSourceCard';
+import ActivityTransferSideColumn from '../../components/activity-transfer/ActivityTransferSideColumn';
 import ActivityTransferAnimalsPanel from '../../components/activity-transfer/ActivityTransferAnimalsPanel';
 import RowBatchCreateDialog, { type BatchCreateRequest } from '../../components/activity-transfer/RowBatchCreateDialog';
 import { useTransferTargets } from '../../components/activity-transfer/useTransferTargets';
 import { useTransferAssignments } from '../../components/activity-transfer/useTransferAssignments';
 import { useActivityTransferSubmit } from '../../components/activity-transfer/useActivityTransferSubmit';
+import { useTransferSheetGuards } from '../../components/activity-transfer/useTransferSheetGuards';
+import { useRegisterSheet } from '../../components/activity-transfer/chute/useRegisterSheet';
 import {
 	countByCategory,
 	countBySex,
@@ -22,6 +21,7 @@ import {
 	toTransferRows,
 	type TransferSexFilter
 } from '../../components/activity-transfer/activityTransfer';
+import type { TransferSheetMode } from '../../hooks/useActivityTransferRoute';
 import ConfirmActivityTransferDialog from './ConfirmActivityTransferDialog';
 
 const SlideUp = forwardRef(function SlideUp(
@@ -42,15 +42,19 @@ interface ActivityTransferDialogProps {
 	onClose: () => void;
 	/** Source batch, as shown on the production sheet, with the activity it belongs to. */
 	batch: TransferSourceBatch | null;
+	/** `register`: the movement already happened; its day and chute data are recorded. */
+	mode?: TransferSheetMode;
 }
 
 /**
- * "Transferir entre actividades": the animals of one batch, every tagged one already ticked, each with
- * its target category and its own destination batch (the batch decides the activity). One transfer
- * order is made per destination activity, registered now or issued. A batch never changes activity.
+ * "Transferir animales" / "Registrar transferencia": the animals of one batch, each with its target
+ * category and its own destination batch (the batch decides the activity, the source's own included).
+ * One transfer order per destination activity: issued, moved now, or registered on the day it
+ * happened with the chute data. A batch never changes activity.
  */
-export default function ActivityTransferDialog({ open, onClose, batch }: ActivityTransferDialogProps) {
-	const { enqueueSnackbar } = useSnackbar();
+export default function ActivityTransferDialog({ open, onClose, batch, mode = 'order' }: ActivityTransferDialogProps) {
+	const navigate = useNavigate();
+	const registering = mode === 'register';
 	const { activeCompanyId } = useCompany();
 	const { data: caravans = [], isLoading } = useCaravans(open ? activeCompanyId : null, 'own');
 
@@ -61,30 +65,46 @@ export default function ActivityTransferDialog({ open, onClose, batch }: Activit
 	const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 	/** The animals a batch is being created for: one from its cell, several from the bulk bar. */
 	const [createRequest, setCreateRequest] = useState<BatchCreateRequest | null>(null);
+	/** The category is decided at the chute: the order is issued without it. */
+	const [atChute, setAtChute] = useState(false);
 
 	const rows = useMemo(() => (batch ? toTransferRows(caravans, batch.id) : []), [caravans, batch]);
 	const visible = useMemo(() => filterTransferRows(rows, search, sex), [rows, search, sex]);
 	const sexCounts = useMemo(() => countBySex(rows), [rows]);
 	const selectableCount = useMemo(() => rows.filter((r) => r.tagged).length, [rows]);
 	const categories = useMemo(() => countByCategory(rows, chosen), [rows, chosen]);
-	const targets = useTransferTargets(rows, open, batch?.id);
-	const destination = useTransferAssignments({
+	const rawTargets = useTransferTargets(rows, open, batch?.id, !registering);
+	const rawDestination = useTransferAssignments({
 		rows,
 		chosen,
-		targets: targets.targets,
+		targets: rawTargets.targets,
 		open,
 		sourceBatchId: batch?.id,
-		sourceActivityId: batch?.activityId
+		sourceActivityId: batch?.activityId,
+		atChute
 	});
+	const sheet = useRegisterSheet({
+		registering,
+		rows,
+		open,
+		sourceId: batch?.id,
+		targets: rawTargets,
+		destination: rawDestination
+	});
+	const { targets, destination } = sheet;
 	const submit = useActivityTransferSubmit({
 		sourceBatchId: batch?.id ?? 0,
 		moving: destination.moving,
 		assignments: destination.assignments,
 		activities: destination.totals.activities,
 		targets: targets.targets,
-		onDone: () => {
+		atChute,
+		onDone: (orderIds) => {
 			setIsConfirmOpen(false);
-			onClose();
+
+			// A registered movement is a record: it opens, so what was written is seen.
+			if (registering && orderIds.length > 0) navigate(`/transfer-orders?orderId=${orderIds[orderIds.length - 1]}`);
+			else onClose();
 		}
 	});
 	useEffect(() => {
@@ -96,15 +116,17 @@ export default function ActivityTransferDialog({ open, onClose, batch }: Activit
 		setSeeded(false);
 		setIsConfirmOpen(false);
 		setCreateRequest(null);
-	}, [open, batch?.id]);
+		setAtChute(false);
+	}, [open, batch?.id, mode]);
 
-	// The whole batch is the usual move: every tagged animal starts ticked.
+	// The whole batch is the usual move: every tagged animal starts ticked. A registration says
+	// what moved, so it starts with none.
 	useEffect(() => {
 		if (!open || seeded || isLoading) return;
 
-		setChosen(new Set(rows.filter((r) => r.tagged).map((r) => r.id)));
+		setChosen(registering ? new Set() : new Set(rows.filter((r) => r.tagged).map((r) => r.id)));
 		setSeeded(true);
-	}, [open, seeded, isLoading, rows]);
+	}, [open, seeded, isLoading, rows, registering]);
 
 	const setMany = (ids: number[], on: boolean) =>
 		setChosen((prev) => {
@@ -113,24 +135,17 @@ export default function ActivityTransferDialog({ open, onClose, batch }: Activit
 			return next;
 		});
 
-	/** Moving needs every ticked animal with its batch; that is checked on click, never by disabling. */
-	const whenReady = (action: () => void) => () => {
-		if (destination.moving.length === 0) {
-			enqueueSnackbar('Elegí al menos un animal para transferir.', { variant: 'warning' });
-			return;
-		}
-
-		if (!destination.ready) {
-			enqueueSnackbar(`${destination.totals.missing} animal(es) sin lote destino: elegilo en su celda.`, {
-				variant: 'warning'
-			});
-			return;
-		}
-
-		action();
-	};
+	const guards = useTransferSheetGuards({
+		destination,
+		atChute,
+		setAtChute,
+		openConfirm: () => setIsConfirmOpen(true),
+		register: registering ? { facts: sheet.facts, today: sheet.today, invalidRow: sheet.invalidRow } : undefined
+	});
 
 	if (!batch) return null;
+
+	const head = destination.moving.length;
 
 	return (
 		<Dialog
@@ -141,23 +156,29 @@ export default function ActivityTransferDialog({ open, onClose, batch }: Activit
 			PaperProps={{ sx: { borderRadius: 0, bgcolor: 'background.default' } }}
 		>
 			<FullScreenEntryBar
-				title="Transferir entre actividades"
-				subtitle={`Animales de ${batch.name}: la categoría destino y el lote destino de cada uno.`}
-				primaryLabel={`Transferir ${destination.moving.length} animal(es)`}
-				primaryIcon="heroicons-outline:arrows-right-left"
+				title={registering ? 'Registrar transferencia' : 'Transferir animales'}
+				subtitle={
+					registering
+						? `Animales de ${batch.name} que ya se movieron: lote destino, categoría y datos de manga de cada uno.`
+						: `Animales de ${batch.name}: la categoría destino y el lote destino de cada uno.`
+				}
+				primaryLabel={`${registering ? 'Registrar' : 'Transferir'} ${head} animal(es)`}
+				primaryIcon={registering ? 'heroicons-outline:clipboard-document-check' : 'heroicons-outline:arrows-right-left'}
 				busy={submit.busy}
 				onClose={onClose}
-				onPrimary={whenReady(() => setIsConfirmOpen(true))}
+				onPrimary={guards.whenReady(registering ? guards.registerNow : guards.transferNow)}
 				secondaryAction={
-					<Button
-						color="inherit"
-						variant="outlined"
-						disabled={submit.busy}
-						onClick={whenReady(submit.issueOrders)}
-						sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px' }}
-					>
-						Emitir orden
-					</Button>
+					registering ? undefined : (
+						<Button
+							color="inherit"
+							variant="outlined"
+							disabled={submit.busy}
+							onClick={guards.whenReady(submit.issueOrders)}
+							sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px' }}
+						>
+							Emitir orden
+						</Button>
+					)
 				}
 			/>
 
@@ -173,14 +194,15 @@ export default function ActivityTransferDialog({ open, onClose, batch }: Activit
 					alignItems: 'start'
 				}}
 			>
-				<Stack spacing={2.5}>
-					<ActivityTransferSourceCard
-						batch={batch}
-						headCount={rows.length}
-					/>
-					<ActivityTransferCategoryCard categories={categories} />
-					<ActivityTransferDestinationCard totals={destination.totals} />
-				</Stack>
+				<ActivityTransferSideColumn
+					batch={batch}
+					headCount={rows.length}
+					categories={categories}
+					totals={destination.totals}
+					atChute={atChute}
+					onAtChuteChange={registering ? undefined : guards.changeAtChute}
+					facts={registering ? { value: sheet.facts, today: sheet.today, onChange: sheet.changeFacts } : undefined}
+				/>
 
 				<ActivityTransferAnimalsPanel
 					rows={rows}
@@ -198,6 +220,8 @@ export default function ActivityTransferDialog({ open, onClose, batch }: Activit
 					targets={targets}
 					destination={destination}
 					onCreateBatch={setCreateRequest}
+					atChute={atChute}
+					chuteOf={sheet.chuteOf}
 				/>
 			</Box>
 
@@ -213,8 +237,13 @@ export default function ActivityTransferDialog({ open, onClose, batch }: Activit
 				sourceName={batch.name}
 				activities={destination.totals.activities}
 				categoryChanges={submit.categoryChanges}
+				registered={registering ? sheet.confirmSummary : undefined}
 				onClose={() => setIsConfirmOpen(false)}
-				onConfirm={submit.transferNow}
+				onConfirm={async () => {
+					await (registering ? submit.registerNow(sheet.extras) : submit.transferNow());
+					// Refused: back to the grid, where the row says why.
+					setIsConfirmOpen(false);
+				}}
 			/>
 		</Dialog>
 	);

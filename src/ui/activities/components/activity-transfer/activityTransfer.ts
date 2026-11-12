@@ -23,6 +23,8 @@ export interface TransferAnimalRow {
 	teeth: number;
 	weight: number | null;
 	state: string | null;
+	/** Months of the current gestation, when one is recorded: a pregnant female to finishing is warned about. */
+	gestationMonths: number | null;
 	search: string;
 }
 
@@ -58,6 +60,7 @@ export function toTransferRows(caravans: Caravan[], batchId: number): TransferAn
 			teeth: c.teeth,
 			weight: c.current_weight,
 			state: c.physiological_state?.label ?? null,
+			gestationMonths: c.active_gestation?.gestation_months ?? null,
 			search: searchableTag(c)
 		}));
 }

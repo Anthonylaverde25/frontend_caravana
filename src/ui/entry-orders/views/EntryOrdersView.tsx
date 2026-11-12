@@ -10,6 +10,8 @@ import { isDiscardedDraft } from '../components/EntryOrderStatusChip';
 import EntryOrdersTable from '../components/EntryOrdersTable';
 import EntryOrderDetailDrawer from '../components/EntryOrderDetailDrawer';
 import EntryStartActions from '../components/EntryStartActions';
+import { useCan } from '@/features/access/useCan';
+import { Permission } from '@/core/access/permissions';
 import LoadDteDialog from '../components/dte/LoadDteDialog';
 import { breedsOf, normalize, originOf } from '../components/entryOrderFormat';
 
@@ -28,6 +30,7 @@ const searchableOf = (order: EntryOrderSummary): string[] => [
  * the row. `?orderId=` opens an order directly.
  */
 export const EntryOrdersView: React.FC = () => {
+  const canBuy = useCan()(Permission.PURCHASES_WRITE);
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: orders = [], isLoading, isError } = useEntryOrders();
   const [status, setStatus] = useState<EntryOrderStatusFilterValue>('ALL');
@@ -126,7 +129,11 @@ export const EntryOrdersView: React.FC = () => {
               {orders.length === 0 ? 'Todavía no hay órdenes de ingreso' : 'Ninguna orden coincide con el filtro'}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {orders.length === 0 ? 'Empezá con "Nueva orden de ingreso" o "Registrar ingreso".' : 'Probá con otro estado o con otra búsqueda.'}
+              {orders.length > 0
+                ? 'Probá con otro estado o con otra búsqueda.'
+                : canBuy
+                  ? 'Empezá con "Nueva orden de ingreso" o "Registrar ingreso".'
+                  : 'Cuando administración emita una compra, aparece acá para cargar el DTE y recibir la tropa.'}
             </Typography>
           </Box>
         ) : (

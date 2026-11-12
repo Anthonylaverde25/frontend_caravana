@@ -18,6 +18,8 @@ interface ConfirmActivityTransferDialogProps {
 	sourceName: string;
 	activities: ActivityTotals[];
 	categoryChanges: number;
+	/** Registering what already happened: its day, who did it and the chute data it writes. */
+	registered?: { movementDate: string; isToday: boolean; responsable: string | null; chuteSummary: string | null };
 	onClose: () => void;
 	onConfirm: () => void;
 }
@@ -29,10 +31,13 @@ export default function ConfirmActivityTransferDialog({
 	sourceName,
 	activities,
 	categoryChanges,
+	registered,
 	onClose,
 	onConfirm
 }: ConfirmActivityTransferDialogProps) {
 	const head = activities.reduce((sum, a) => sum + a.head, 0);
+	const dateLabel =
+		!registered || registered.isToday ? 'con fecha de hoy' : `con fecha ${registered.movementDate.split('-').reverse().join('/')}`;
 
 	return (
 		<Dialog
@@ -57,7 +62,7 @@ export default function ConfirmActivityTransferDialog({
 					variant="h6"
 					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
 				>
-					Transferir ahora
+					{registered ? 'Registrar transferencia' : 'Transferir ahora'}
 				</Typography>
 				<IconButton
 					onClick={onClose}
@@ -72,7 +77,7 @@ export default function ConfirmActivityTransferDialog({
 			<DialogContent sx={{ p: 3 }}>
 				<Stack spacing={1.5}>
 					<Typography variant="body2">
-						{`${head} animal(es) salen de ${sourceName}, con fecha de hoy:`}
+						{`${head} animal(es) salen de ${sourceName}, ${dateLabel}:`}
 					</Typography>
 					{activities.map((activity) => (
 						<Box key={activity.activityId}>
@@ -121,6 +126,22 @@ export default function ConfirmActivityTransferDialog({
 							? `${categoryChanges} animal(es) cambian de categoría con el movimiento.`
 							: 'Ningún animal cambia de categoría.'}
 					</Typography>
+					{registered?.chuteSummary && (
+						<Typography
+							variant="caption"
+							color="text.secondary"
+						>
+							{`Datos de manga: ${registered.chuteSummary}.`}
+						</Typography>
+					)}
+					{registered?.responsable && (
+						<Typography
+							variant="caption"
+							color="text.secondary"
+						>
+							{`Responsable: ${registered.responsable}.`}
+						</Typography>
+					)}
 				</Stack>
 			</DialogContent>
 
@@ -167,7 +188,11 @@ export default function ConfirmActivityTransferDialog({
 						'&:hover': { bgcolor: 'primary.dark' }
 					}}
 				>
-					{busy ? 'Transfiriendo…' : `Transferir ${head} animal(es)`}
+					{busy
+						? registered
+							? 'Registrando…'
+							: 'Transfiriendo…'
+						: `${registered ? 'Registrar' : 'Transferir'} ${head} animal(es)`}
 				</Button>
 			</DialogActions>
 		</Dialog>

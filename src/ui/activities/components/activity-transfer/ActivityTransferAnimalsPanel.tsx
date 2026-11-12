@@ -9,6 +9,8 @@ import { groupOfRow } from './transferGroups';
 import { useBulkDecisions } from './useBulkDecisions';
 import type { useTransferAssignments } from './useTransferAssignments';
 import type { useTransferTargets } from './useTransferTargets';
+import type { ChuteRowProps } from './ActivityTransferAnimalRow';
+import PasteCaravansField from '@/components/paste-caravans/PasteCaravansField';
 
 interface ActivityTransferAnimalsPanelProps {
 	rows: TransferAnimalRow[];
@@ -28,6 +30,10 @@ interface ActivityTransferAnimalsPanelProps {
 	destination: ReturnType<typeof useTransferAssignments>;
 	/** Opens "Crear lote nuevo" for one animal (its cell) or for the ticked ones on screen. */
 	onCreateBatch: (request: BatchCreateRequest) => void;
+	/** The category is decided at the chute. */
+	atChute: boolean;
+	/** Registering: the chute cells of each row, and a pasted list ticks what moved. */
+	chuteOf?: (row: TransferAnimalRow) => ChuteRowProps;
 }
 
 /**
@@ -49,7 +55,9 @@ export default function ActivityTransferAnimalsPanel({
 	selectableCount,
 	targets,
 	destination,
-	onCreateBatch
+	onCreateBatch,
+	atChute,
+	chuteOf
 }: ActivityTransferAnimalsPanelProps) {
 	const bulk = useBulkDecisions({
 		visible,
@@ -72,7 +80,9 @@ export default function ActivityTransferAnimalsPanel({
 			variant="outlined"
 			sx={{ p: 2, borderRadius: '8px', minWidth: 0 }}
 		>
-			<Typography sx={{ ...sectionTitleSx, mb: 1.5 }}>4. Animales a transferir</Typography>
+			<Typography sx={{ ...sectionTitleSx, mb: 1.5 }}>
+				{chuteOf ? '5. Animales que se movieron' : '4. Animales a transferir'}
+			</Typography>
 			<Stack spacing={1.5}>
 				<ActivityTransferToolbar
 					search={search}
@@ -91,6 +101,14 @@ export default function ActivityTransferAnimalsPanel({
 					onClear={onClearChosen}
 				/>
 
+				{chuteOf && (
+					<PasteCaravansField
+						caravans={rows.filter((r) => r.tagged).map((r) => ({ id: r.id, identification: r.tag }))}
+						selectedIds={[...chosen]}
+						onSelectionChange={(ids) => onSetMany(ids, true)}
+					/>
+				)}
+
 				<ActivityTransferBulkBar
 					count={bulk.count}
 					sex={sex}
@@ -100,6 +118,7 @@ export default function ActivityTransferAnimalsPanel({
 					onCategory={bulk.applyCategory}
 					onBatch={bulk.applyBatch}
 					onCreateBatch={() => onCreateBatch({ caravanIds: bulk.ids, groups: bulk.groups })}
+					atChute={atChute}
 				/>
 
 				{isLoading ? (
@@ -114,12 +133,13 @@ export default function ActivityTransferAnimalsPanel({
 						onSetMany={onSetMany}
 						targetOptions={targets.optionsByRow}
 						targets={targets.targets}
-						targetWarnings={targets.warnings}
 						onTargetChange={targets.setTarget}
 						destinationOptions={destination.optionsByRow}
 						assignments={destination.assignments}
 						onDestinationChange={(id, ref) => destination.assign([id], ref)}
 						onDestinationCreate={createForRow}
+						atChute={atChute}
+						chuteOf={chuteOf}
 						maxHeight={{ xs: 480, lg: 'calc(100vh - 320px)' }}
 					/>
 				)}

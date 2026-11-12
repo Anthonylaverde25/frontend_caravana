@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
@@ -10,6 +11,7 @@ import { EntityDrawerProvider } from './components/entity-drawer/EntityDrawerCon
 import Composer from './components/Composer';
 import MessageList from './components/MessageList';
 import AssistantSimulationMenu from './simulation/AssistantSimulationMenu';
+import SuggestedQueriesDialog from './components/dialogs/SuggestedQueriesDialog';
 
 const ASSISTANT_WORKSPACE_ROUTE = '/assistant';
 
@@ -24,6 +26,7 @@ export interface VirtualAssistantDrawerProps {
  */
 export function VirtualAssistantDrawer({ open, onClose }: VirtualAssistantDrawerProps) {
 	const { turns, pending, ask, simulate, select, reset } = useAssistantConversation();
+	const [suggestedDialogOpen, setSuggestedDialogOpen] = useState<boolean>(false);
 	const navigate = useNavigate();
 
 	const openWorkspace = (answerId?: string) => {
@@ -59,6 +62,16 @@ export function VirtualAssistantDrawer({ open, onClose }: VirtualAssistantDrawer
 							{import.meta.env.DEV && (
 								<AssistantSimulationMenu onPick={(p) => simulate(p.question, p.response)} />
 							)}
+							<Tooltip title="Consultas sugeridas de negocio">
+								<IconButton
+									size="small"
+									onClick={() => setSuggestedDialogOpen(true)}
+									sx={{ color: 'primary.main' }}
+									aria-label="Consultas sugeridas"
+								>
+									<FuseSvgIcon size={20}>lucide:sparkles</FuseSvgIcon>
+								</IconButton>
+							</Tooltip>
 							<Tooltip title="Abrir vista completa">
 								<IconButton
 									size="small"
@@ -79,6 +92,7 @@ export function VirtualAssistantDrawer({ open, onClose }: VirtualAssistantDrawer
 						onPick={ask}
 						onNavigate={onClose}
 						onExpandAnswer={openWorkspace}
+						onOpenAllPrompts={() => setSuggestedDialogOpen(true)}
 					/>
 				</Box>
 				<Composer
@@ -86,6 +100,14 @@ export function VirtualAssistantDrawer({ open, onClose }: VirtualAssistantDrawer
 					onSend={ask}
 				/>
 			</Drawer>
+
+			<SuggestedQueriesDialog
+				open={suggestedDialogOpen}
+				onClose={() => setSuggestedDialogOpen(false)}
+				onPick={ask}
+				onSimulatePreset={import.meta.env.DEV ? (p) => simulate(p.question, p.response) : undefined}
+				disabled={pending}
+			/>
 		</EntityDrawerProvider>
 	);
 }

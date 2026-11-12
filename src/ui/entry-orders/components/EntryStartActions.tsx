@@ -6,6 +6,8 @@ import type { EntryOrderResult } from '@/features/entry-orders/types';
 import CreateExternalBatchDialog, { ExternalBatchDialogMode } from '@/ui/batches/components/external/CreateExternalBatchDialog';
 import CreateExternalBatchDrawer from '@/ui/batches/components/external/CreateExternalBatchDrawer';
 import type { RegisterEntryState } from '../views/RegisterEntryConfirmView';
+import { useCan } from '@/features/access/useCan';
+import { Permission } from '@/core/access/permissions';
 
 interface EntryStartActionsProps {
   onSaved?: (result: EntryOrderResult) => void;
@@ -20,8 +22,14 @@ interface EntryStartActionsProps {
 export const EntryStartActions: React.FC<EntryStartActionsProps> = ({ onSaved }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const can = useCan();
   const [mode, setMode] = useState<ExternalBatchDialogMode | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  // Starting a purchase is the purchases submodule's.
+  if (!can(Permission.PURCHASES_WRITE)) {
+    return null;
+  }
 
   return (
     <>

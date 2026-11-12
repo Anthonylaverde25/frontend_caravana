@@ -1,12 +1,18 @@
 import { useState } from 'react';
 import {
-	useCreateTransferOrder,
+	useCreateTransferOrders,
 	useRegisterTransfer
 } from '@/features/transfer-orders/hooks/useTransferOrderMutations';
-import type { EmitTransferOrderPayload, RegisterTransferPayload } from '@/features/transfer-orders/types';
+import type {
+	EmitTransferOrderPayload,
+	RegisterAnimalFields,
+	RegisterTransferPayload
+} from '@/features/transfer-orders/types';
 import { useSeparationWeaning } from '@/ui/weaning-orders/components/separation/useSeparationWeaning';
 import { localToday } from '@/ui/exit-orders/components/exitOrderFormat';
 import type { ActivityTotals, AssignedBatch, TransferAnimalRow } from './activityTransfer';
+import type { TransferFacts } from './chute/ActivityTransferFactsCard';
+import type { ChuteValidationBody } from './chute/useChuteFieldData';
 import { currentKey } from './targetCategory';
 import { targetPairOf } from './transferGroups';
 
@@ -17,19 +23,30 @@ interface Args {
 	assignments: Record<number, AssignedBatch>;
 	activities: ActivityTotals[];
 	targets: Record<number, string>;
-	onDone: () => void;
+	/** The category is decided at the chute: the orders are issued without it. */
+	atChute: boolean;
+	/** The registered orders, in turn; the issued ones are listed instead. */
+	onDone: (orderIds: number[]) => void;
+}
+
+/** Registering a movement that already happened: its facts, the chute data and where a refusal goes. */
+export interface RegisterExtras {
+	facts: TransferFacts;
+	fieldsOf: (caravanId: number) => RegisterAnimalFields;
+	/** A 422 that names rows: spread over them. Answers how many rows it marked. */
+	onRowErrors: (body: ChuteValidationBody | undefined, sentIds: number[]) => number;
 }
 
 const keyOf = (batchId: number) => `batch-${batchId}`;
 
 /**
  * Turns the decided transfer into transfer orders, one per destination activity (an order goes from
- * one batch to one activity): registered now, or issued to be done at the chute. The category
- * travels only for the animals whose one changes.
+ * one batch to one activity): registered (now, or on the day it happened with the chute data), or
+ * issued to be done at the chute. The category travels only for the animals whose one changes.
  */
-export function useActivityTransferSubmit({ sourceBatchId, moving, assignments, activities, targets, onDone }: Args) {
+export function useActivityTransferSubmit({ sourceBatchId, moving, assignments, activities, targets, atChute, onDone }: Args) {
 	const register = useRegisterTransfer();
-	const create = useCreateTransferOrder();
+	const createMany = useCreateTransferOrders();
 	const askWeaning = useSeparationWeaning();
 	const [busy, setBusy] = useState(false);
 
@@ -40,11 +57,11 @@ export function useActivityTransferSubmit({ sourceBatchId, moving, assignments, 
 		return target && target !== currentKey(row) ? targetPairOf(row, targets) : null;
 	};
 
-	const baseOf = (activity: ActivityTotals) => ({
+	const baseOf = (activity: ActivityTotals, movementDate: string) => ({
 		source_batch_id: sourceBatchId,
 		destination_activity_id: activity.activityId,
 		destination_mode: activity.batches.length === 1 ? ('single' as const) : ('per_animal' as const),
-		movement_date: localToday(),
+		movement_date: movementDate,
 		destinations: activity.batches.map(({ ref }) => ({
 			key: keyOf(ref.batchId),
 			label: ref.batchName,
@@ -58,52 +75,73 @@ export function useActivityTransferSubmit({ sourceBatchId, moving, assignments, 
 	const rowsOf = (activity: ActivityTotals) =>
 		moving.filter((row) => assignments[row.id]?.activityId === activity.activityId);
 
-	/** Runs one order per activity, in turn; stops at the first one that fails. */
-	const runAll = async (send: (activity: ActivityTotals) => Promise<unknown>) => {
+	/**
+	 * Registers one order per activity, in turn; stops at the first one that fails (the ones before
+	 * it stand, and their animals leave the grid). Without extras it is "Transferir": today, no data.
+	 */
+	const registerAll = async (extras?: RegisterExtras) => {
 		setBusy(true);
+		const orderIds: number[] = [];
 
 		try {
-			for (const activity of activities) await send(activity);
+			for (const activity of activities) {
+				const payload: RegisterTransferPayload = {
+					...baseOf(activity, extras?.facts.movementDate ?? localToday()),
+					...(extras
+						? {
+								responsable: extras.facts.responsable.trim() || null,
+								observations: extras.facts.observations.trim() || null
+							}
+						: {}),
+					animals: rowsOf(activity).map((row) => {
+						const pair = changedPair(row);
 
-			onDone();
+						return {
+							caravan_id: row.id,
+							destination_key: keyOf(assignments[row.id].batchId),
+							...(extras?.fieldsOf(row.id) ?? {}),
+							...(pair ? { category_id: pair.categoryId, subcategory_id: pair.subcategoryId } : {})
+						};
+					})
+				};
+
+				const refused = (error: unknown) => {
+					extras?.onRowErrors(
+						(error as { response?: { data?: ChuteValidationBody } })?.response?.data,
+						payload.animals.map((a) => a.caravan_id)
+					);
+					throw error;
+				};
+
+				try {
+					orderIds.push((await register.mutateAsync(payload)).order.id);
+				} catch (error) {
+					// Parting mothers from their calves weans the calves: ask how, and register again.
+					const weaningType = await askWeaning(error);
+
+					if (!weaningType) refused(error);
+
+					try {
+						orderIds.push((await register.mutateAsync({ ...payload, weaning_type: weaningType })).order.id);
+					} catch (retryError) {
+						refused(retryError);
+					}
+				}
+			}
+
+			onDone(orderIds);
 		} catch {
-			// Each mutation already said what failed; the orders sent before it stand.
+			// Each mutation already said what failed; the orders registered before it stand.
 		} finally {
 			setBusy(false);
 		}
 	};
 
-	const transferNow = () =>
-		runAll(async (activity) => {
-			const payload: RegisterTransferPayload = {
-				...baseOf(activity),
-				animals: rowsOf(activity).map((row) => {
-					const pair = changedPair(row);
-
-					return {
-						caravan_id: row.id,
-						destination_key: keyOf(assignments[row.id].batchId),
-						...(pair ? { category_id: pair.categoryId, subcategory_id: pair.subcategoryId } : {})
-					};
-				})
-			};
-
-			try {
-				await register.mutateAsync(payload);
-			} catch (error) {
-				// Parting mothers from their calves weans the calves: ask how, and register again.
-				const weaningType = await askWeaning(error);
-
-				if (!weaningType) throw error;
-
-				await register.mutateAsync({ ...payload, weaning_type: weaningType });
-			}
-		});
-
-	const issueOrders = () =>
-		runAll(async (activity) => {
+	/** One order per destination activity, sent together: the backend creates all of them or none. */
+	const issueOrders = async () => {
+		const payloads: EmitTransferOrderPayload[] = activities.map((activity) => {
 			const animals = rowsOf(activity).map((row) => {
-				const pair = changedPair(row);
+				const pair = atChute ? null : changedPair(row);
 
 				return {
 					caravan_id: row.id,
@@ -111,19 +149,41 @@ export function useActivityTransferSubmit({ sourceBatchId, moving, assignments, 
 					...(pair ? { target_category_id: pair.categoryId, target_subcategory_id: pair.subcategoryId } : {})
 				};
 			});
-			const payload: EmitTransferOrderPayload = {
-				...baseOf(activity),
+
+			return {
+				...baseOf(activity, localToday()),
 				animals,
-				// An order says the category changes only when somebody said so for some animal.
-				...(animals.some((a) => 'target_category_id' in a) ? { category_mode: 'DECLARED' as const } : {}),
+				// An order says the category changes only when somebody said so for some animal, or
+				// that it is decided at the chute.
+				...(atChute
+					? { category_mode: 'AT_CHUTE' as const }
+					: animals.some((a) => 'target_category_id' in a)
+						? { category_mode: 'DECLARED' as const }
+						: {}),
 				issue: true
 			};
-
-			await create.mutateAsync(payload);
 		});
 
-	/** How many ticked animals change category: the confirmation says it. */
-	const categoryChanges = moving.filter((row) => changedPair(row) !== null).length;
+		setBusy(true);
 
-	return { transferNow, issueOrders, categoryChanges, busy };
+		try {
+			await createMany.mutateAsync(payloads);
+			onDone([]);
+		} catch {
+			// The mutation already said what failed; nothing was created.
+		} finally {
+			setBusy(false);
+		}
+	};
+
+	/** How many ticked animals change category: the confirmation says it. */
+	const categoryChanges = atChute ? 0 : moving.filter((row) => changedPair(row) !== null).length;
+
+	return {
+		transferNow: () => registerAll(),
+		registerNow: (extras: RegisterExtras) => registerAll(extras),
+		issueOrders,
+		categoryChanges,
+		busy
+	};
 }

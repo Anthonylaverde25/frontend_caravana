@@ -1,93 +1,93 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Box, Button, Dialog, DialogActions, DialogContent, Divider, IconButton, Typography } from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, IconButton, Typography } from '@mui/material';
+import { useSnackbar } from 'notistack';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useTransferOrders } from '@/features/transfer-orders/hooks/useTransferOrders';
 import type { TransferOrderSummary } from '@/features/transfer-orders/types';
-import {
-  buildTransferPrefillQuery,
-  TransferPrefillDestination
-} from '@/ui/activities/components/transfer/transferPrefill';
+import { transferSheetUrl, type TransferSheetMode } from '@/ui/activities/hooks/useActivityTransferRoute';
 import { useTransferOrderFormOptions } from '../hooks/useTransferOrderFormOptions';
 import TransferOrderSourceFields from './create/TransferOrderSourceFields';
-import TransferOrderDestinationFields from './create/TransferOrderDestinationFields';
 
 interface CreateTransferOrderDialogProps {
   open: boolean;
   onClose: () => void;
+  /** `register`: the sheet opens to record a movement that already happened. */
+  intent?: TransferSheetMode;
 }
 
+const COPY: Record<TransferSheetMode, { title: string; hint: string; action: string }> = {
+  order: {
+    title: 'Nueva orden de transferencia',
+    hint: 'En la transferencia del lote elegís los animales, la categoría destino y el lote destino de cada uno, y emitís la orden.',
+    action: 'Armar la orden'
+  },
+  register: {
+    title: 'Registrar transferencia',
+    hint: 'Un movimiento que ya se hizo en el campo: marcás los animales que se movieron, su lote destino, su categoría y lo que se midió en la manga.',
+    action: 'Elegir los animales'
+  }
+};
+
 /**
- * Pre-builds a transfer order: source activity and batch, destination activity and batch. The
- * animals are still chosen on the transfer screen of the source batch, which opens with this
- * destination already set. It creates nothing.
+ * "Crear orden de transferencia": the source activity and batch only. The animals, their target
+ * category and their destination batch are decided on the production sheet's "Transferir entre
+ * actividades", which this dialog opens. It creates nothing.
  *
- * A batch holds one active order at a time (draft, issued or partial). The backend refuses a
- * second one; this dialog only says so before the user gets that far.
+ * Open orders of the batch do not block a new one (only an animal in two open orders is refused);
+ * they are listed so the user can go to one instead of building it twice.
  */
-export const CreateTransferOrderDialog: React.FC<CreateTransferOrderDialogProps> = ({ open, onClose }) => {
+export const CreateTransferOrderDialog: React.FC<CreateTransferOrderDialogProps> = ({ open, onClose, intent = 'order' }) => {
+  const copy = COPY[intent];
   const navigate = useNavigate();
-  const { sourceActivities, destinationActivities } = useTransferOrderFormOptions();
+  const { enqueueSnackbar } = useSnackbar();
+  const { sourceActivities } = useTransferOrderFormOptions();
 
   const [sourceActivityId, setSourceActivityId] = useState<number | ''>('');
   const [sourceBatchId, setSourceBatchId] = useState<number | ''>('');
-  const [destinationActivityId, setDestinationActivityId] = useState<number | ''>('');
-  const [destination, setDestination] = useState<TransferPrefillDestination | null>(null);
 
   useEffect(() => {
     if (!open) return;
 
     setSourceActivityId('');
     setSourceBatchId('');
-    setDestinationActivityId('');
-    setDestination(null);
   }, [open]);
 
-  const { data: batchOrders = [], isFetching } = useTransferOrders({ sourceBatchId: sourceBatchId || null });
-  const isCheckingOrders = sourceBatchId !== '' && isFetching;
-  const activeOrder =
+  const { data: batchOrders = [] } = useTransferOrders({ sourceBatchId: sourceBatchId || null });
+  const openOrders =
     sourceBatchId === ''
-      ? null
-      : (batchOrders.find(
-          (order) => order.source_batch.id === sourceBatchId && (order.is_open || order.is_editable)
-        ) ?? null);
+      ? []
+      : batchOrders.filter((order) => order.source_batch.id === sourceBatchId && (order.is_open || order.is_editable));
 
   const changeSourceActivity = (activityId: number | '') => {
     setSourceActivityId(activityId);
     setSourceBatchId('');
   };
 
-  const changeSourceBatch = (batchId: number | '') => {
-    setSourceBatchId(batchId);
-
-    // A batch cannot be its own destination.
-    if (destination?.kind === 'existing' && destination.batchId === batchId) setDestination(null);
-  };
-
-  const changeDestinationActivity = (activityId: number | '') => {
-    setDestinationActivityId(activityId);
-    setDestination(null);
-  };
-
   const openActiveOrder = (order: TransferOrderSummary) => {
     onClose();
-    navigate(`/activities/batches/${order.source_batch.id}/transfer?orderId=${order.id}`);
+    navigate(`/transfer-orders?orderId=${order.id}`);
   };
 
-  const canProceed =
-    sourceBatchId !== '' && destinationActivityId !== '' && destination != null && !activeOrder && !isCheckingOrders;
-
+  // Checked on click, never by disabling the button.
   const proceed = () => {
-    if (!canProceed) return;
-
-    const query = buildTransferPrefillQuery({ destinationActivityId, destination });
+    if (sourceBatchId === '') {
+      enqueueSnackbar('Elegí el lote de origen.', { variant: 'warning' });
+      return;
+    }
 
     onClose();
-    navigate(`/activities/batches/${sourceBatchId}/transfer?${query}`);
+    navigate(transferSheetUrl(sourceBatchId, intent));
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+      PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}
+    >
       <Box
         sx={{
           p: 2,
@@ -100,7 +100,7 @@ export const CreateTransferOrderDialog: React.FC<CreateTransferOrderDialogProps>
         }}
       >
         <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
-          Nueva orden de transferencia
+          {copy.title}
         </Typography>
         <IconButton onClick={onClose} size="small" sx={{ color: 'primary.main' }}>
           <FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
@@ -113,41 +113,47 @@ export const CreateTransferOrderDialog: React.FC<CreateTransferOrderDialogProps>
           activityId={sourceActivityId}
           onActivityChange={changeSourceActivity}
           batchId={sourceBatchId}
-          onBatchChange={changeSourceBatch}
-          activeOrder={activeOrder}
-          isCheckingOrders={isCheckingOrders}
-          onOpenActiveOrder={openActiveOrder}
-        />
-
-        <Divider />
-
-        <TransferOrderDestinationFields
-          activities={destinationActivities}
-          activityId={destinationActivityId}
-          onActivityChange={changeDestinationActivity}
-          destination={destination}
-          onDestinationChange={setDestination}
-          sourceBatchId={sourceBatchId}
+          onBatchChange={setSourceBatchId}
+          openOrders={openOrders}
+          onOpenOrder={openActiveOrder}
         />
 
         <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.4 }}>
-          En la transferencia del lote elegís los animales y guardás la orden como borrador o la creás emitida.
+          {copy.hint}
         </Typography>
       </DialogContent>
 
-      <DialogActions sx={{ px: 3, py: 2, borderTop: 1, borderColor: 'divider' }}>
-        <Button onClick={onClose} color="inherit" sx={{ textTransform: 'none', fontWeight: 600 }}>
+      <DialogActions
+        sx={{
+          p: 2,
+          px: 3,
+          bgcolor: 'background.default',
+          borderTop: 1,
+          borderColor: 'divider',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center'
+        }}
+      >
+        <Button onClick={onClose} variant="text" sx={{ fontWeight: 600, color: 'primary.main', textTransform: 'none' }}>
           Cancelar
         </Button>
         <Button
           variant="contained"
-          disableElevation
-          disabled={!canProceed}
           onClick={proceed}
           endIcon={<FuseSvgIcon size={16}>heroicons-outline:arrow-right</FuseSvgIcon>}
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', '&.Mui-disabled': { opacity: 0.45 } }}
+          sx={{
+            bgcolor: 'primary.main',
+            color: 'primary.contrastText',
+            px: 3.5,
+            fontWeight: 700,
+            borderRadius: '6px',
+            textTransform: 'none',
+            boxShadow: 'none',
+            '&:hover': { bgcolor: 'primary.dark' }
+          }}
         >
-          Armar la orden
+          {copy.action}
         </Button>
       </DialogActions>
     </Dialog>

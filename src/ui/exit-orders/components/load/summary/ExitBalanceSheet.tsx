@@ -6,7 +6,7 @@ import type { CategoryBalance } from '../exitPricing';
 
 interface ExitBalanceSheetProps {
 	form: ExitLoadForm;
-	onEditPrice: () => void;
+	onEditPrice?: () => void;
 }
 
 const whole = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
@@ -117,7 +117,7 @@ export const ExitBalanceSheet: React.FC<ExitBalanceSheetProps> = ({ form, onEdit
 						<Box sx={{ ...num, color: group.estimated ? 'text.secondary' : 'text.primary' }}>
 							{kgOf(group.weightKg, group.estimated)}
 						</Box>
-						{asksPrice ? (
+						{asksPrice && onEditPrice ? (
 							<Box
 								sx={{
 									...cell,

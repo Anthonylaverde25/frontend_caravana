@@ -14,6 +14,11 @@ import { getWidgetDefinition } from '../../registry/widgetRegistry';
 import { WidgetRenderer } from './WidgetRenderer';
 import { gridRowSpan, gridSpan } from './gridSpan';
 import { EditableWidgetFrame } from './EditableWidgetFrame';
+import { cascadeEndMs, cascadeSx } from 'src/components/motion/entranceMotion';
+import { useEntranceOnce } from 'src/components/motion/useEntranceOnce';
+
+/** The widgets enter right after the board header, which is block 0 of the dashboard cascade. */
+const WIDGETS_BLOCK = 1;
 
 export interface WidgetResizePayload {
 	colSpan: WidgetColSpan;
@@ -51,6 +56,10 @@ export function BoardGrid({
 }: BoardGridProps) {
 	const [draggedId, setDraggedId] = useState<string | null>(null);
 
+	// The cascade plays once, when the board first appears; editing and later re-renders never replay it.
+	const [entranceEndMs] = useState(() => cascadeEndMs({ block: WIDGETS_BLOCK, cell: widgets.length }));
+	const playEntrance = useEntranceOnce(entranceEndMs) && !isEditing;
+
 	// Throttle swaps to prevent rapid bouncing / jitter between slots
 	const lastSwapRef = useRef<{ time: number; targetId: string | null }>({
 		time: 0,
@@ -72,17 +81,20 @@ export function BoardGrid({
 		// Spatial threshold: only swap when pointer is within central 60% of the target card
 		const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
 		const relativeX = (e.clientX - rect.left) / rect.width;
+
 		if (relativeX < 0.2 || relativeX > 0.8) {
 			return;
 		}
 
 		// Prevent oscillation: minimum 220ms cooldown between swaps of the same target
 		const now = Date.now();
+
 		if (lastSwapRef.current.targetId === targetInstanceId && now - lastSwapRef.current.time < 220) {
 			return;
 		}
 
 		const fromIndex = widgets.findIndex((w) => w.instanceId === draggedId);
+
 		if (fromIndex !== -1 && fromIndex !== targetIndex) {
 			lastSwapRef.current = { time: now, targetId: targetInstanceId };
 			onMove(fromIndex, targetIndex);
@@ -138,7 +150,7 @@ export function BoardGrid({
 										damping: 26,
 										stiffness: 300,
 										mass: 0.7
-								  }
+									}
 								: undefined
 						}
 						sx={{
@@ -147,7 +159,8 @@ export function BoardGrid({
 							minWidth: 0,
 							position: 'relative',
 							zIndex: isThisDragging ? 30 : 1,
-							transition: isThisDragging ? 'none' : 'box-shadow 150ms ease'
+							transition: isThisDragging ? 'none' : 'box-shadow 150ms ease',
+							...(playEntrance ? cascadeSx({ block: WIDGETS_BLOCK, cell: index }) : {})
 						}}
 						onDragOver={isEditing ? (e) => handleDragOver(e, index, instance.instanceId) : undefined}
 						onDrop={isEditing ? handleDrop : undefined}

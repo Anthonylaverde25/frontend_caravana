@@ -3,7 +3,7 @@ import { Navigate } from 'react-router';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
 
 const MovementSheetView = lazy(() => import('src/ui/activities/views/MovementSheetView'));
-const TransferAnimalsView = lazy(() => import('src/ui/activities/views/TransferAnimalsView'));
+const LegacyTransferRedirect = lazy(() => import('src/ui/activities/components/transfer/LegacyTransferRedirect'));
 
 /**
  * The Activities page route.
@@ -19,10 +19,10 @@ const route: FuseRouteItemType[] = [
         element: <MovementSheetView />
     },
     {
-        // The selection of animals lives in a screen of its own, not in a dialog: it is
-        // a long sweep over a list and it deserves a URL you can come back to.
+        // The old transfer page: a transfer is now built on the production sheet
+        // (`/herd?tab=production&transferBatch=:id`) and an order is worked from its drawer.
         path: 'activities/batches/:batchId/transfer',
-        element: <TransferAnimalsView />
+        element: <LegacyTransferRedirect />
     }
 ];
 

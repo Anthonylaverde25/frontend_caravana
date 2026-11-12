@@ -14,6 +14,8 @@ import VoidCastrationDialog from '../castration/VoidCastrationDialog';
 import RegisterAbortionDialog from './abortion/RegisterAbortionDialog';
 import ChangeCategoryDialog from '../category-change/ChangeCategoryDialog';
 import { toChangeAnimal } from '../category-change/changeCategory';
+import { useCan } from '@/features/access/useCan';
+import { Permission } from '@/core/access/permissions';
 
 interface HerdCaravanDialogsProps {
 	dialogs: HerdCaravanDialogsState;
@@ -25,6 +27,8 @@ interface HerdCaravanDialogsProps {
  * form, weighing, transfer; plus the breeding eligibility of one or many caravans.
  */
 export function HerdCaravanDialogs({ dialogs, ownBatches }: HerdCaravanDialogsProps) {
+	// Selling is the sales submodule's (commercial.sales.write).
+	const canSell = useCan()(Permission.SALES_WRITE);
 	const upsert = useUpsertCaravan();
 	const [moving, setMoving] = useState<{ batch: Batch; caravanIds: number[] } | null>(null);
 
@@ -43,7 +47,7 @@ export function HerdCaravanDialogs({ dialogs, ownBatches }: HerdCaravanDialogsPr
 				onRegisterDeath={
 					viewing && !viewing.is_dead && !viewing.exit ? () => dialogs.openDeath([viewing]) : undefined
 				}
-				onSell={viewing && !viewing.is_dead && !viewing.exit ? () => dialogs.openSell([viewing]) : undefined}
+				onSell={canSell && viewing && !viewing.is_dead && !viewing.exit ? () => dialogs.openSell([viewing]) : undefined}
 				// Moving goes from one own batch to another: a caravan in no batch is assigned elsewhere.
 				onMove={
 					viewing && viewingBatch

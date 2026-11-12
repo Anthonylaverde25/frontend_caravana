@@ -14,6 +14,7 @@ import { EmptyBoardState } from '../components/board/EmptyBoardState';
 import { CreateBoardDialog } from '../components/dialogs/create-board/CreateBoardDialog';
 import { AddWidgetDialog } from '../components/dialogs/add-widget/AddWidgetDialog';
 import GestationDashboardView from 'src/ui/gestation/views/GestationDashboardView';
+import { cascadeSx } from 'src/components/motion/entranceMotion';
 
 /**
  * Multi-board dashboard.
@@ -101,20 +102,22 @@ export function DashboardView() {
 				/>
 			)}
 			<Stack sx={{ px: { xs: 2, sm: 3 }, pt: 2.5, pb: 5, gap: 2.5, width: '100%', maxWidth: 1900, mx: 'auto' }}>
-				<BoardHeader
-					board={activeBoard}
-					isEditing={isEditing}
-					isCustomized={api.isCustomized}
-					onEdit={api.startEdit}
-					onReset={() => {
-						api.resetBoard(activeBoard.id);
-						enqueueSnackbar('Diseño original restablecido', { variant: 'info' });
-					}}
-					onDelete={() => {
-						api.deleteBoard(activeBoard.id);
-						enqueueSnackbar(`Tablero “${activeBoard.name}” eliminado`, { variant: 'info' });
-					}}
-				/>
+				<Box sx={cascadeSx({ block: 0 })}>
+					<BoardHeader
+						board={activeBoard}
+						isEditing={isEditing}
+						isCustomized={api.isCustomized}
+						onEdit={api.startEdit}
+						onReset={() => {
+							api.resetBoard(activeBoard.id);
+							enqueueSnackbar('Diseño original restablecido', { variant: 'info' });
+						}}
+						onDelete={() => {
+							api.deleteBoard(activeBoard.id);
+							enqueueSnackbar(`Tablero “${activeBoard.name}” eliminado`, { variant: 'info' });
+						}}
+					/>
+				</Box>
 
 				{/* Render visited boards with keep-alive visibility for instant tab switching */}
 				{api.boards
@@ -129,9 +132,11 @@ export function DashboardView() {
 								sx={{ display: isThisActive ? 'block' : 'none' }}
 							>
 								{currentBoard.id === 'sys_reproductive' ? (
-									<GestationDashboardView embedded />
+									<Box sx={cascadeSx({ block: 1 })}>
+										<GestationDashboardView embedded />
+									</Box>
 								) : currentBoard.widgets.length === 0 && !currentBoard.isSystem ? (
-									<Box sx={{ py: 4 }}>
+									<Box sx={{ py: 4, ...cascadeSx({ block: 1 }) }}>
 										<EmptyBoardState
 											batchTypeCode={currentBoard.scope.batchTypeCode}
 											onOpenLibrary={() => openLibrary(null)}

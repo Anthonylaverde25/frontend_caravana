@@ -73,6 +73,11 @@ a[role=button] {
     z-index: 9999;
 }
 
+/* A notice raised from inside a modal (a check on click) must be seen above it. */
+.notistack-SnackbarContainer {
+    z-index: 10000 !important;
+}
+
 /* Medium Devices, Desktops Only */
 @media only screen and (min-width: 992px) {
     ::-webkit-scrollbar {

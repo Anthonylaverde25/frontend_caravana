@@ -10,6 +10,8 @@ export type FuseNavItemType = {
 	title?: string;
 	translate?: string;
 	auth?: string[] | string;
+	/** Permission code(s) of the active company that open the entry (any of them). */
+	permission?: string | readonly string[];
 	subtitle?: string;
 	icon?: string;
 	iconClass?: string;

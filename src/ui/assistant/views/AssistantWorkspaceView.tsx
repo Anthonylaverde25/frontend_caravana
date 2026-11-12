@@ -13,6 +13,8 @@ import CanvasEmptyState from '../components/workspace/CanvasEmptyState';
 import ChatSidebarHeader from '../components/workspace/ChatSidebarHeader';
 import { EntityDrawerProvider } from '../components/entity-drawer/EntityDrawerContext';
 import AssistantSimulationMenu from '../simulation/AssistantSimulationMenu';
+import type { AssistantSimulationPreset } from '../simulation/assistantSimulationPresets';
+import SuggestedQueriesDialog from '../components/dialogs/SuggestedQueriesDialog';
 
 const SIDEBAR_STORAGE_KEY = 'assistant:workspace:sidebarOpen';
 
@@ -22,6 +24,7 @@ const SIDEBAR_STORAGE_KEY = 'assistant:workspace:sidebarOpen';
  */
 function AssistantWorkspaceView() {
 	const { turns, pending, selectedAnswerId, ask, simulate, select, reset } = useAssistantConversation();
+	const [suggestedDialogOpen, setSuggestedDialogOpen] = useState<boolean>(false);
 
 	const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => {
 		try {
@@ -42,6 +45,32 @@ function AssistantWorkspaceView() {
 			}
 			return next;
 		});
+	};
+
+	const handlePickSuggested = (prompt: string) => {
+		if (!sidebarOpen) {
+			setSidebarOpen(true);
+			try {
+				localStorage.setItem(SIDEBAR_STORAGE_KEY, JSON.stringify(true));
+			} catch {
+				// storage error ignored
+			}
+		}
+
+		ask(prompt);
+	};
+
+	const handleSimulatePreset = (preset: AssistantSimulationPreset) => {
+		if (!sidebarOpen) {
+			setSidebarOpen(true);
+			try {
+				localStorage.setItem(SIDEBAR_STORAGE_KEY, JSON.stringify(true));
+			} catch {
+				// storage error ignored
+			}
+		}
+
+		simulate(preset.question, preset.response);
 	};
 
 	const selection = useMemo(() => {
@@ -65,7 +94,7 @@ function AssistantWorkspaceView() {
 		<ViewLayout
 			showHeader={false}
 			scroll="content"
-			className="p-0 flex flex-col flex-1 h-full min-h-0"
+			className="flex h-full min-h-0 flex-1 flex-col p-0"
 		>
 			<Box
 				sx={{
@@ -106,6 +135,7 @@ function AssistantWorkspaceView() {
 						onReset={reset}
 						canReset={turns.length > 0}
 						pending={pending}
+						onOpenSuggestedQueries={() => setSuggestedDialogOpen(true)}
 						simulationMenu={
 							import.meta.env.DEV && (
 								<AssistantSimulationMenu onPick={(p) => simulate(p.question, p.response)} />
@@ -120,6 +150,7 @@ function AssistantWorkspaceView() {
 							mode="workspace"
 							selectedAnswerId={selectedAnswerId}
 							onSelectAnswer={select}
+							onOpenAllPrompts={() => setSuggestedDialogOpen(true)}
 						/>
 					</Box>
 					<Composer
@@ -161,7 +192,7 @@ function AssistantWorkspaceView() {
 								<IconButton
 									size="small"
 									onClick={toggleSidebar}
-									className="h-7 w-7 border border-divider"
+									className="border-divider h-7 w-7 border"
 									sx={{ borderRadius: '6px' }}
 									aria-label="Expandir chat"
 								>
@@ -181,13 +212,24 @@ function AssistantWorkspaceView() {
 							{import.meta.env.DEV && (
 								<AssistantSimulationMenu onPick={(p) => simulate(p.question, p.response)} />
 							)}
+							<Tooltip title="Consultas sugeridas de negocio">
+								<IconButton
+									size="small"
+									onClick={() => setSuggestedDialogOpen(true)}
+									className="border-divider h-7 w-7 border"
+									sx={{ borderRadius: '6px', color: 'primary.main' }}
+									aria-label="Consultas sugeridas"
+								>
+									<FuseSvgIcon size={16}>lucide:sparkles</FuseSvgIcon>
+								</IconButton>
+							</Tooltip>
 							<Tooltip title="Nueva conversación">
 								<span>
 									<IconButton
 										size="small"
 										onClick={reset}
 										disabled={turns.length === 0 || pending}
-										className="h-7 w-7 border border-divider"
+										className="border-divider h-7 w-7 border"
 										sx={{ borderRadius: '6px' }}
 										aria-label="Nueva conversación"
 									>
@@ -199,6 +241,7 @@ function AssistantWorkspaceView() {
 					)}
 					{selection ? (
 						<AnswerCanvas
+							key={selection.answer.id}
 							question={selection.question}
 							response={selection.answer.response}
 							at={selection.answer.at}
@@ -207,10 +250,18 @@ function AssistantWorkspaceView() {
 						<CanvasEmptyState
 							disabled={pending}
 							onPick={ask}
+							onOpenAll={() => setSuggestedDialogOpen(true)}
 						/>
 					)}
 				</Box>
 			</Box>
+			<SuggestedQueriesDialog
+				open={suggestedDialogOpen}
+				onClose={() => setSuggestedDialogOpen(false)}
+				onPick={handlePickSuggested}
+				onSimulatePreset={import.meta.env.DEV ? handleSimulatePreset : undefined}
+				disabled={pending}
+			/>
 		</ViewLayout>
 	);
 }

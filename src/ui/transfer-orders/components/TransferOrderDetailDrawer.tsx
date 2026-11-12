@@ -12,6 +12,8 @@ import TransferOrderReasonDialog from './TransferOrderReasonDialog';
 import TransferOrderDetailSummary from './detail/TransferOrderDetailSummary';
 import TransferOrderRollTable from './detail/TransferOrderRollTable';
 import TransferOrderHistoryTimeline from './detail/TransferOrderHistoryTimeline';
+import TransferOrderIssueDialog from './TransferOrderIssueDialog';
+import ExecuteTransferOrderContainer from './execute/ExecuteTransferOrderContainer';
 
 interface TransferOrderDetailDrawerProps {
   orderId: number | null;
@@ -33,6 +35,8 @@ export const TransferOrderDetailDrawer: React.FC<TransferOrderDetailDrawerProps>
   const cancel = useCancelTransferOrder();
   const closeIncomplete = useCloseIncompleteTransferOrder();
   const [closing, setClosing] = useState<ClosingAction>(null);
+  const [isIssueOpen, setIsIssueOpen] = useState(false);
+  const [isExecuteOpen, setIsExecuteOpen] = useState(false);
 
   const confirmClosing = (reason: string | null) => {
     if (!order) return;
@@ -101,13 +105,12 @@ export const TransferOrderDetailDrawer: React.FC<TransferOrderDetailDrawerProps>
                   Previsualizar planilla
                 </Button>
                 <Button
-                  variant="outlined"
-                  color="inherit"
-                  startIcon={<FuseSvgIcon size={16}>heroicons-outline:pencil-square</FuseSvgIcon>}
-                  onClick={() => navigate(`/activities/batches/${order.source_batch.id}/transfer?orderId=${order.id}`)}
-                  sx={actionSx}
+                  variant="contained"
+                  startIcon={<FuseSvgIcon size={16}>heroicons-outline:paper-airplane</FuseSvgIcon>}
+                  onClick={() => setIsIssueOpen(true)}
+                  sx={{ ...actionSx, boxShadow: 'none' }}
                 >
-                  Seguir armando
+                  Emitir…
                 </Button>
               </>
             )}
@@ -123,13 +126,12 @@ export const TransferOrderDetailDrawer: React.FC<TransferOrderDetailDrawerProps>
                   {order.printed_at ? 'Reimprimir planilla' : 'Imprimir planilla'}
                 </Button>
                 <Button
-                  variant="outlined"
-                  color="inherit"
+                  variant="contained"
                   startIcon={<FuseSvgIcon size={16}>heroicons-outline:arrows-right-left</FuseSvgIcon>}
-                  onClick={() => navigate(`/activities/batches/${order.source_batch.id}/transfer?orderId=${order.id}`)}
-                  sx={actionSx}
+                  onClick={() => setIsExecuteOpen(true)}
+                  sx={{ ...actionSx, boxShadow: 'none' }}
                 >
-                  Abrir en la transferencia
+                  Ejecutar orden
                 </Button>
               </>
             )}
@@ -145,6 +147,20 @@ export const TransferOrderDetailDrawer: React.FC<TransferOrderDetailDrawerProps>
               </Button>
             )}
           </Box>
+
+          <TransferOrderIssueDialog
+            order={isIssueOpen ? order : null}
+            onClose={() => setIsIssueOpen(false)}
+          />
+
+          {order.is_open && (
+            <ExecuteTransferOrderContainer
+              open={isExecuteOpen}
+              order={order}
+              onClose={() => setIsExecuteOpen(false)}
+              onExecuted={() => setIsExecuteOpen(false)}
+            />
+          )}
 
           <TransferOrderReasonDialog
             open={closing !== null}

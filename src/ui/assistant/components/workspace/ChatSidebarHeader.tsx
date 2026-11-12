@@ -13,19 +13,21 @@ interface ChatSidebarHeaderProps {
 	canReset?: boolean;
 	pending?: boolean;
 	simulationMenu?: ReactNode;
+	onOpenSuggestedQueries?: () => void;
 }
 
 /**
  * Header for the Assistant conversation sidebar in workspace view.
  * Displays "Análisis XIMON", conversation reset action, simulation menu,
- * and the collapse toggle button styled like Layout 1's NavbarToggleButton.
+ * suggested queries catalog button, and the collapse toggle button styled like Layout 1's NavbarToggleButton.
  */
 export function ChatSidebarHeader({
 	onToggle,
 	onReset,
 	canReset = false,
 	pending = false,
-	simulationMenu
+	simulationMenu,
+	onOpenSuggestedQueries
 }: ChatSidebarHeaderProps) {
 	return (
 		<Box
@@ -84,6 +86,20 @@ export function ChatSidebarHeader({
 			>
 				{simulationMenu}
 
+				{onOpenSuggestedQueries && (
+					<Tooltip title="Consultas sugeridas de negocio">
+						<IconButton
+							size="small"
+							onClick={onOpenSuggestedQueries}
+							className="border-divider h-7 w-7 border"
+							sx={{ borderRadius: '6px', color: 'primary.main' }}
+							aria-label="Consultas sugeridas"
+						>
+							<FuseSvgIcon size={16}>lucide:sparkles</FuseSvgIcon>
+						</IconButton>
+					</Tooltip>
+				)}
+
 				{onReset && (
 					<Tooltip title="Nueva conversación">
 						<span>
@@ -91,7 +107,7 @@ export function ChatSidebarHeader({
 								size="small"
 								onClick={onReset}
 								disabled={!canReset || pending}
-								className="h-7 w-7 border border-divider"
+								className="border-divider h-7 w-7 border"
 								sx={{ borderRadius: '6px' }}
 								aria-label="Nueva conversación"
 							>
@@ -105,7 +121,7 @@ export function ChatSidebarHeader({
 					<IconButton
 						size="small"
 						onClick={onToggle}
-						className="h-7 w-7 border border-divider"
+						className="border-divider h-7 w-7 border"
 						sx={{ borderRadius: '6px' }}
 						aria-label="Contraer chat"
 					>

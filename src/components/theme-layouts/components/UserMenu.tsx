@@ -15,6 +15,7 @@ import Tooltip from '@mui/material/Tooltip';
 import clsx from 'clsx';
 import Popover, { PopoverProps } from '@mui/material/Popover';
 import useUser from '@auth/useUser';
+import { useCompany } from '@/contexts/CompanyContext';
 import { useNavigate } from 'react-router';
 import { useMainTheme } from '@fuse/core/FuseSettings/hooks/fuseThemeHooks';
 import useFuseSettings from '@fuse/core/FuseSettings/hooks/useFuseSettings';
@@ -45,6 +46,7 @@ function UserMenu(props: UserMenuProps) {
 		showRoleBadge = false,
 	} = props;
 	const { data: user, signOut, isGuest } = useUser();
+	const { activeCompanyId, companies } = useCompany();
 	const [userMenu, setUserMenu] = useState<HTMLElement | null>(null);
 	const navigate = useNavigate();
 	const mainTheme = useMainTheme();
@@ -73,10 +75,9 @@ function UserMenu(props: UserMenuProps) {
 		return null;
 	}
 
-	const roleLabel =
-		(user as any)?.role?.toString() ||
-		(user as any)?.companies?.[0]?.role ||
-		'Operador';
+	// The role belongs to the membership: it is the one held in the active company.
+	const activeCompany = companies.find((company) => company.id === activeCompanyId);
+	const roleLabel = activeCompany?.role_name || activeCompany?.role || 'Miembro';
 
 	return (
 		<>

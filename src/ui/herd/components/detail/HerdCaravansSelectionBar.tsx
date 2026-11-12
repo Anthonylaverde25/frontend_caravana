@@ -1,5 +1,7 @@
 import { Button, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { useCan } from '@/features/access/useCan';
+import { Permission } from '@/core/access/permissions';
 
 interface HerdCaravansSelectionBarProps {
 	count: number;
@@ -35,10 +37,12 @@ export function HerdCaravansSelectionBar({
 	onCastrate,
 	onChangeCategory
 }: HerdCaravansSelectionBarProps) {
+	// Selling is the sales submodule's (commercial.sales.write).
+	const canSell = useCan()(Permission.SALES_WRITE);
 	const actions = [
 		onWeigh && { label: 'Pesar', icon: 'heroicons-outline:scale', onClick: onWeigh },
 		onTransfer && { label: 'Trasladar', icon: 'heroicons-outline:arrows-right-left', onClick: onTransfer },
-		onSell && { label: 'Vender', icon: 'heroicons-outline:banknotes', onClick: onSell },
+		onSell && canSell && { label: 'Vender', icon: 'heroicons-outline:banknotes', onClick: onSell },
 		onDeath && { label: 'Registrar muerte', icon: 'heroicons-outline:x-circle', onClick: onDeath },
 		onBreeding && { label: 'Aptitud reproductiva', icon: 'heroicons-outline:heart', onClick: onBreeding },
 		onCastrate && { label: 'Castrar', icon: 'heroicons-outline:scissors', onClick: onCastrate },

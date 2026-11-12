@@ -1,6 +1,7 @@
 import React from 'react';
 import { Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import CategoryChangeCell, { CategoryPairValue } from '@/components/caravan/CategoryChangeCell';
+import { weaningCategoryCodes } from '@/core/categories/domain/weaningCategories';
 import type { WeaningOrderAnimal } from '@/features/weaning-orders/types';
 import { useWeaningOrderTableStyles } from '../weaningOrderFormat';
 
@@ -71,6 +72,10 @@ export const ExecuteWeaningRollTable: React.FC<ExecuteWeaningRollTableProps> = (
                     value={draft.category ?? null}
                     onChange={(category) => onChange(animal.caravan_id, { category })}
                     sex={animal.sex === 'M' || animal.sex === 'H' ? animal.sex : null}
+                    allowedCategoryCodes={weaningCategoryCodes(
+                      animal.sex === 'M' || animal.sex === 'H' ? animal.sex : null,
+                      animal.is_castrated ?? null
+                    )}
                   />
                 </TableCell>
               )}

@@ -10,10 +10,9 @@ interface TransferOrderSourceFieldsProps {
   onActivityChange: (activityId: number | '') => void;
   batchId: number | '';
   onBatchChange: (batchId: number | '') => void;
-  /** The draft, issued or partial order the chosen batch already has: it blocks a new one. */
-  activeOrder: TransferOrderSummary | null;
-  isCheckingOrders: boolean;
-  onOpenActiveOrder: (order: TransferOrderSummary) => void;
+  /** The draft, issued or partial orders the chosen batch already has: said, not blocking. */
+  openOrders: TransferOrderSummary[];
+  onOpenOrder: (order: TransferOrderSummary) => void;
 }
 
 /** Where the animals leave from: the activity first, then one of its batches with animals. */
@@ -23,9 +22,8 @@ export const TransferOrderSourceFields: React.FC<TransferOrderSourceFieldsProps>
   onActivityChange,
   batchId,
   onBatchChange,
-  activeOrder,
-  isCheckingOrders,
-  onOpenActiveOrder
+  openOrders,
+  onOpenOrder
 }) => {
   const batches = activities.find((activity) => activity.id === activityId)?.batches ?? [];
 
@@ -59,11 +57,7 @@ export const TransferOrderSourceFields: React.FC<TransferOrderSourceFieldsProps>
         value={batchId}
         onChange={(e) => onBatchChange(e.target.value === '' ? '' : Number(e.target.value))}
         helperText={
-          activityId === ''
-            ? 'Primero elegí la actividad de origen.'
-            : isCheckingOrders
-              ? 'Buscando órdenes del lote…'
-              : 'Sólo aparecen los lotes que tienen animales.'
+          activityId === '' ? 'Primero elegí la actividad de origen.' : 'Sólo aparecen los lotes que tienen animales.'
         }
       >
         {batches.map((batch) => (
@@ -78,23 +72,27 @@ export const TransferOrderSourceFields: React.FC<TransferOrderSourceFieldsProps>
         ))}
       </TextField>
 
-      {activeOrder && (
+      {openOrders.length > 0 && (
         <Alert
-          severity="error"
+          severity="info"
           sx={{ fontSize: '0.78rem', py: 0.5, alignItems: 'center', '& .MuiAlert-message': { lineHeight: 1.35 } }}
-          action={
-            <Button
-              size="small"
-              color="inherit"
-              onClick={() => onOpenActiveOrder(activeOrder)}
-              sx={{ textTransform: 'none', fontWeight: 600, whiteSpace: 'nowrap' }}
-            >
-              Abrir la orden
-            </Button>
-          }
         >
-          Este lote ya tiene la orden <strong>{activeOrder.code}</strong> ({activeOrder.status_label}). Ejecutala,
-          cerrala o anulala antes de crear otra.
+          Este lote tiene {openOrders.length === 1 ? 'una orden abierta' : `${openOrders.length} órdenes abiertas`}:{' '}
+          {openOrders.map((order, index) => (
+            <React.Fragment key={order.id}>
+              {index > 0 && ', '}
+              <Button
+                size="small"
+                color="inherit"
+                onClick={() => onOpenOrder(order)}
+                sx={{ textTransform: 'none', fontWeight: 700, p: 0, minWidth: 0, verticalAlign: 'baseline', textDecoration: 'underline' }}
+              >
+                {order.code}
+              </Button>{' '}
+              ({order.status_label})
+            </React.Fragment>
+          ))}
+          . Podés crear otra; los animales que ya están en una orden emitida no pueden ir en una segunda.
         </Alert>
       )}
     </Stack>

@@ -8,6 +8,7 @@ import {
   RegisterWeaningResult,
   WeaningOrder,
   WeaningResult,
+  ordersByActivityText,
   weaningOrderErrorMessage
 } from '../types';
 import { WEANING_ORDERS_KEY } from './useWeaningOrders';
@@ -40,6 +41,14 @@ export function useCreateWeaningOrder() {
       (await axiosInstance.post<WeaningOrder>('/weaning-orders', payload)).data,
     onSuccess: (order) => {
       invalidate();
+
+      // Calves sent to batches of two activities are one order per activity.
+      if (order.related_orders?.length) {
+        const orders = ordersByActivityText(order, order.related_orders);
+        toast.success(order.status === 'DRAFT' ? `Borradores ${orders} guardados: una orden por actividad` : `Órdenes ${orders} emitidas: una por actividad`, { duration: 10000 });
+        return;
+      }
+
       toast.success(order.status === 'DRAFT' ? `Borrador ${order.code} guardado` : `Orden ${order.code} emitida`);
     },
     onError: (error) => toast.error(weaningOrderErrorMessage(error, 'No se pudo crear la orden de destete'))
@@ -68,9 +77,14 @@ export function useRegisterWeaning() {
   return useMutation({
     mutationFn: async (payload: RegisterWeaningPayload): Promise<RegisterWeaningResult> =>
       (await axiosInstance.post<RegisterWeaningResult>('/weaning-orders/register', payload)).data,
-    onSuccess: ({ order, warnings }) => {
+    onSuccess: ({ order, related_orders: related = [], warnings }) => {
       invalidate(true);
-      toast.success(`Destete ${order.code} registrado: ${order.weaned_head_count} crías destetadas`);
+      toast.success(
+        related.length
+          ? `Destete registrado en ${related.length + 1} órdenes, una por actividad: ${ordersByActivityText(order, related)}`
+          : `Destete ${order.code} registrado: ${order.weaned_head_count} crías destetadas`,
+        related.length ? { duration: 10000 } : undefined
+      );
       warnings.forEach((warning) => toast.warning(warning.message, { duration: 10000 }));
     },
     onError: (error) => toast.error(weaningOrderErrorMessage(error, 'No se pudo registrar el destete'))

@@ -52,7 +52,7 @@ export const WeaningCalvesSection: React.FC<WeaningCalvesSectionProps> = ({ form
         </Typography>
       </Box>
 
-      {declared && <WeaningCategoryBySexBar form={form} sexById={sexById} />}
+      {declared && <WeaningCategoryBySexBar form={form} sexById={sexById} recordsById={recordsById} />}
 
       {form.calfIds.length === 0 ? (
         <Typography variant="body2" color="text.secondary" sx={{ py: 5, textAlign: 'center' }}>

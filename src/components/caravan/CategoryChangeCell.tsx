@@ -24,6 +24,8 @@ interface CategoryChangeCellProps {
   flags?: CategoryChangeFlag[];
   disabled?: boolean;
   ariaLabel?: string;
+  /** Category codes the flow allows (e.g. weaning); every category of the sex when omitted. */
+  allowedCategoryCodes?: readonly string[];
 }
 
 /**
@@ -41,10 +43,17 @@ export const CategoryChangeCell: React.FC<CategoryChangeCellProps> = ({
   sex,
   flags = [],
   disabled = false,
-  ariaLabel = 'C/S nueva'
+  ariaLabel = 'C/S nueva',
+  allowedCategoryCodes
 }) => {
   const { categories } = useAnimalCategories();
-  const options = useMemo(() => categoryOptions(categories, sex), [categories, sex]);
+  const options = useMemo(() => {
+    const allowed = allowedCategoryCodes
+      ? categories.filter((category) => allowedCategoryCodes.includes(category.code))
+      : categories;
+
+    return categoryOptions(allowed, sex);
+  }, [categories, sex, allowedCategoryCodes]);
   const currentKey = current ? optionKey(current.categoryId, current.subcategoryId) : '';
   const currentLabel = current ? labelOfPair(categories, current.categoryId, current.subcategoryId) : null;
   const selectedKey = value ? optionKey(value.categoryId, value.subcategoryId) : '';

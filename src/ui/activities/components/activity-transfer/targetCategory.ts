@@ -6,7 +6,8 @@ import type { TransferAnimalRow } from './activityTransfer';
  * The category an animal may take when it changes activity. Same rule as the backend's
  * CategoryTransitionPolicy for a management decision (not a load correction):
  *  - the category matches the sex;
- *  - a castrated male is never TORITO / TORO, and a whole one stays in the bull line
+ *  - a castrated male is never TORITO / TORO, and a male without a castration on record stays
+ *    in the bull line: it becomes NOVILLITO / NOVILLO only once its castration is registered
  *    (castrating is its own event, not a category change);
  *  - an animal never goes back in age (NOVILLO -> TERNERO, VACA -> VAQUILLONA).
  */
@@ -33,8 +34,6 @@ function goesBack(from: string | null, to: string): boolean {
 	return a !== undefined && b !== undefined && b < a;
 }
 
-export const isSteerCode = (code: string | null | undefined) => STEER_CODES.includes(normalize(code));
-
 /** The target categories offered to one animal, its current one first. */
 export function targetOptions(categories: AnimalCategory[], row: TransferAnimalRow): CategoryOption[] {
 	const codeOf = new Map(categories.map((c) => [c.id, normalize(c.code)]));
@@ -44,7 +43,8 @@ export function targetOptions(categories: AnimalCategory[], row: TransferAnimalR
 
 		if (row.castration === 'CASTRATED' && BULL_CODES.includes(code)) return false;
 
-		if (row.castration === 'INTACT' && STEER_CODES.includes(code)) return false;
+		// INTACT (torito, toro) or NOT_RECORDED (ternero): entire until a castration is registered.
+		if (row.castration != null && row.castration !== 'CASTRATED' && STEER_CODES.includes(code)) return false;
 
 		return !goesBack(row.categoryCode, code);
 	});
@@ -68,20 +68,4 @@ export function suggestedKey(categories: AnimalCategory[], row: TransferAnimalRo
 	const next = nextCode ? categories.find((c) => normalize(c.code) === nextCode) : undefined;
 
 	return next ? optionKey(next.id, null) : current;
-}
-
-/** What the status cell warns about the chosen target, if anything. */
-export function targetWarning(
-	categories: AnimalCategory[],
-	row: TransferAnimalRow,
-	key: string | undefined
-): string | undefined {
-	if (!key || row.castration !== 'NOT_RECORDED') return undefined;
-
-	const categoryId = Number(key.split(':')[0]);
-	const code = categories.find((c) => c.id === categoryId)?.code;
-
-	return isSteerCode(code)
-		? 'Sin castración registrada: pasa a novillito/novillo sólo si está castrado. Registrá la castración primero.'
-		: undefined;
 }

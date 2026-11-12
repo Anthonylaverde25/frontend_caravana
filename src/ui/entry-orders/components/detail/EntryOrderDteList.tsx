@@ -4,6 +4,8 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { ARRIVAL_FINDINGS, type EntryOrder, type EntryOrderDte } from '@/features/entry-orders/types';
 import { dteLabel, formatDate } from '../entryOrderFormat';
 import DteAnimalsTable from './DteAnimalsTable';
+import { useCan } from '@/features/access/useCan';
+import { Permission } from '@/core/access/permissions';
 
 interface EntryOrderDteListProps {
   order: EntryOrder;
@@ -52,6 +54,8 @@ const progressOf = (dte: EntryOrderDte): string =>
  * with "Cargar DTE" in any status: it is recommended, and never too late.
  */
 export const EntryOrderDteList: React.FC<EntryOrderDteListProps> = ({ order, onReceive, onReceiveWithCaravans, onCorrect, onPrintSheet, onAttachDocument }) => {
+  // Every action on a DTE is the field's: receive, correct, print the sheet, attach the paper.
+  const canExecute = useCan()(Permission.HERD_ORDERS_EXECUTE);
   const stop = (action: () => void) => (e: React.MouseEvent) => {
     e.stopPropagation();
     action();
@@ -84,7 +88,7 @@ export const EntryOrderDteList: React.FC<EntryOrderDteListProps> = ({ order, onR
                       {dte.loaded_by?.name ? ` · cargó ${dte.loaded_by.name}` : ''}
                     </Typography>
                   </Box>
-                  {!dte.dte_number && order.status !== 'CANCELLED' && (
+                  {canExecute && !dte.dte_number && order.status !== 'CANCELLED' && (
                     <Button
                       size="small"
                       variant="outlined"
@@ -97,12 +101,12 @@ export const EntryOrderDteList: React.FC<EntryOrderDteListProps> = ({ order, onR
                       Cargar DTE
                     </Button>
                   )}
-                  {order.can_correct_dtes && (
+                  {canExecute && order.can_correct_dtes && (
                     <Button size="small" variant="text" component="span" color="inherit" onClick={stop(() => onCorrect(dte))} sx={buttonSx}>
                       Corregir cabezas
                     </Button>
                   )}
-                  {((dte.pending_count > 0 && order.accepts_reception) || dte.uncaravaned_count > 0) && (
+                  {canExecute && ((dte.pending_count > 0 && order.accepts_reception) || dte.uncaravaned_count > 0) && (
                     <Button
                       size="small"
                       variant="text"
@@ -114,7 +118,7 @@ export const EntryOrderDteList: React.FC<EntryOrderDteListProps> = ({ order, onR
                       Hoja ING-03
                     </Button>
                   )}
-                  {dte.pending_count > 0 && order.accepts_reception && (
+                  {canExecute && dte.pending_count > 0 && order.accepts_reception && (
                     <Button
                       size="small"
                       variant="contained"
@@ -127,7 +131,7 @@ export const EntryOrderDteList: React.FC<EntryOrderDteListProps> = ({ order, onR
                       Recibir y registrar caravanas
                     </Button>
                   )}
-                  {dte.pending_count > 0 && order.accepts_reception && (
+                  {canExecute && dte.pending_count > 0 && order.accepts_reception && (
                     <Button
                       size="small"
                       variant="outlined"
@@ -139,7 +143,7 @@ export const EntryOrderDteList: React.FC<EntryOrderDteListProps> = ({ order, onR
                       Recibir ({dte.pending_count})
                     </Button>
                   )}
-                  {dte.pending_count === 0 && dte.uncaravaned_count > 0 && (
+                  {canExecute && dte.pending_count === 0 && dte.uncaravaned_count > 0 && (
                     <Button
                       size="small"
                       variant="outlined"

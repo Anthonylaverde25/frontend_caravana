@@ -6,6 +6,14 @@ import { stageUi } from '../components/production-sheet/stageUi';
 import type { TransferSourceBatch } from '../components/activity-transfer/ActivityTransferSourceCard';
 
 export const TRANSFER_BATCH_PARAM = 'transferBatch';
+/** `register`: the movement already happened (its day, its chute data). Absent: an order or a move now. */
+export const TRANSFER_MODE_PARAM = 'transferMode';
+
+export type TransferSheetMode = 'order' | 'register';
+
+/** The link that opens the sheet of a batch, from anywhere. */
+export const transferSheetUrl = (batchId: number, mode: TransferSheetMode = 'order'): string =>
+	`/herd?tab=production&${TRANSFER_BATCH_PARAM}=${batchId}${mode === 'register' ? `&${TRANSFER_MODE_PARAM}=register` : ''}`;
 
 /** Marks the history entry the sheet pushed, so closing goes back instead of leaving one behind. */
 const OPENED_FROM_SHEET = 'activityTransferFromSheet';
@@ -22,6 +30,7 @@ export function useActivityTransferRoute(activities: Activity[] | undefined, isL
 	const { enqueueSnackbar } = useSnackbar();
 	const raw = searchParams.get(TRANSFER_BATCH_PARAM);
 	const batchId = raw && /^\d+$/.test(raw) ? Number(raw) : null;
+	const mode: TransferSheetMode = searchParams.get(TRANSFER_MODE_PARAM) === 'register' ? 'register' : 'order';
 
 	const batch = useMemo<TransferSourceBatch | null>(() => {
 		if (batchId === null || !activities) return null;
@@ -45,6 +54,7 @@ export function useActivityTransferRoute(activities: Activity[] | undefined, isL
 	const withoutParam = () => {
 		const next = new URLSearchParams(searchParams);
 		next.delete(TRANSFER_BATCH_PARAM);
+		next.delete(TRANSFER_MODE_PARAM);
 		return next;
 	};
 
@@ -57,9 +67,13 @@ export function useActivityTransferRoute(activities: Activity[] | undefined, isL
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [raw, isLoading, activities, batch]);
 
-	const open = (id: number) => {
+	const open = (id: number, nextMode: TransferSheetMode = 'order') => {
 		const next = new URLSearchParams(searchParams);
 		next.set(TRANSFER_BATCH_PARAM, String(id));
+
+		if (nextMode === 'register') next.set(TRANSFER_MODE_PARAM, 'register');
+		else next.delete(TRANSFER_MODE_PARAM);
+
 		setSearchParams(next, { state: { [OPENED_FROM_SHEET]: true } });
 	};
 
@@ -72,5 +86,5 @@ export function useActivityTransferRoute(activities: Activity[] | undefined, isL
 		setSearchParams(withoutParam(), { replace: true });
 	};
 
-	return { batch, open, close };
+	return { batch, mode, open, close };
 }

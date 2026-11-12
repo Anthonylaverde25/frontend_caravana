@@ -18,6 +18,8 @@ import ExitOrderRollTable from './detail/ExitOrderRollTable';
 import ExitOrderDteList from './detail/ExitOrderDteList';
 import ExitOrderHistoryTimeline from './detail/ExitOrderHistoryTimeline';
 import AddExitDteDialog from './detail/AddExitDteDialog';
+import { useCan } from '@/features/access/useCan';
+import { Permission } from '@/core/access/permissions';
 import ExitLineDeathDialog from './detail/ExitLineDeathDialog';
 
 interface ExitOrderDetailDrawerProps {
@@ -27,7 +29,11 @@ interface ExitOrderDetailDrawerProps {
 
 type ClosingAction = 'cancel' | 'close' | null;
 
-const actionSx = { textTransform: 'none', fontWeight: 600, borderRadius: '6px' } as const;
+const actionSx = {
+	textTransform: 'none',
+	fontWeight: 600,
+	borderRadius: '6px'
+} as const;
 
 const closingCopy = (order: ExitOrder, action: Exclude<ClosingAction, null>) =>
 	action === 'cancel'
@@ -58,8 +64,17 @@ export const ExitOrderDetailDrawer: React.FC<ExitOrderDetailDrawerProps> = ({ or
 	const [addingDte, setAddingDte] = useState(false);
 	const [dying, setDying] = useState<ExitOrderLine | null>(null);
 
+	const can = useCan();
+	// Sales decides the order (edit, void); the field carries it out (load, DTE, death on the line).
+	const canEdit = can(Permission.SALES_WRITE);
+	const canVoid = can(Permission.SALES_VOID);
+	const canExecute = can(Permission.HERD_ORDERS_EXECUTE);
+
 	const isOpen = order?.status === 'ISSUED' || order?.status === 'PARTIAL';
 	const untouched = order?.status === 'ISSUED' && order.exited_count === 0;
+	const canAddDte =
+		canExecute && !!order && order.exited_count > 0 && order.status !== 'CANCELLED' && !order.without_dte;
+	const hasActions = (untouched && (canEdit || canVoid)) || canAddDte;
 
 	const confirmClosing = (reason: string | null) => {
 		if (!order || !closing) return;
@@ -101,7 +116,13 @@ export const ExitOrderDetailDrawer: React.FC<ExitOrderDetailDrawerProps> = ({ or
 						flexWrap="wrap"
 						useFlexGap
 					>
-						<Typography sx={{ fontSize: '1.1rem', fontWeight: 700, fontFamily: 'monospace' }}>
+						<Typography
+							sx={{
+								fontSize: '1.1rem',
+								fontWeight: 700,
+								fontFamily: 'monospace'
+							}}
+						>
 							{order?.code ?? 'Orden de egreso'}
 						</Typography>
 						{order && <ExitOrderStatusChip status={order.status} />}
@@ -136,22 +157,22 @@ export const ExitOrderDetailDrawer: React.FC<ExitOrderDetailDrawerProps> = ({ or
 						<Stack spacing={2.5}>
 							<ExitOrderNextStep
 								order={order}
-								onExecute={() => navigate(`/exit-orders/${order.id}/execute`)}
-								onAddDte={() => setAddingDte(true)}
-								onClose={() => setClosing('close')}
+								onExecute={canExecute ? () => navigate(`/exit-orders/${order.id}/execute`) : undefined}
+								onAddDte={canExecute ? () => setAddingDte(true) : undefined}
+								onClose={canVoid ? () => setClosing('close') : undefined}
 							/>
 							<ExitOrderDetailSummary order={order} />
 							<ExitOrderCategoryBalance order={order} />
 							<Divider />
 							<ExitOrderRollTable
 								order={order}
-								onRegisterDeath={isOpen ? setDying : undefined}
+								onRegisterDeath={isOpen && canExecute ? setDying : undefined}
 							/>
 							<Divider />
 							<ExitOrderDteList
 								order={order}
 								onRemove={
-									order.status !== 'CANCELLED'
+									order.status !== 'CANCELLED' && canExecute
 										? (dte) => removeDte.mutate({ id: order.id, dteId: dte.id })
 										: undefined
 								}
@@ -161,50 +182,52 @@ export const ExitOrderDetailDrawer: React.FC<ExitOrderDetailDrawerProps> = ({ or
 						</Stack>
 					</Box>
 
-					<Box
-						sx={{
-							p: 2,
-							borderTop: '1px solid',
-							borderColor: 'divider',
-							display: 'flex',
-							gap: 1,
-							flexWrap: 'wrap'
-						}}
-					>
-						{untouched && (
-							<Button
-								variant="outlined"
-								color="inherit"
-								startIcon={<FuseSvgIcon size={16}>heroicons-outline:pencil-square</FuseSvgIcon>}
-								onClick={() => navigate(`/exit-orders/${order.id}/edit`)}
-								sx={actionSx}
-							>
-								Editar
-							</Button>
-						)}
-						{order.exited_count > 0 && order.status !== 'CANCELLED' && !order.without_dte && (
-							<Button
-								variant="outlined"
-								color="inherit"
-								startIcon={<FuseSvgIcon size={16}>heroicons-outline:document-plus</FuseSvgIcon>}
-								onClick={() => setAddingDte(true)}
-								sx={actionSx}
-							>
-								Agregar DTE
-							</Button>
-						)}
-						<Box sx={{ flexGrow: 1 }} />
-						{untouched && (
-							<Button
-								variant="outlined"
-								color="error"
-								onClick={() => setClosing('cancel')}
-								sx={actionSx}
-							>
-								Anular…
-							</Button>
-						)}
-					</Box>
+					{hasActions && (
+						<Box
+							sx={{
+								p: 2,
+								borderTop: '1px solid',
+								borderColor: 'divider',
+								display: 'flex',
+								gap: 1,
+								flexWrap: 'wrap'
+							}}
+						>
+							{untouched && canEdit && (
+								<Button
+									variant="outlined"
+									color="inherit"
+									startIcon={<FuseSvgIcon size={16}>heroicons-outline:pencil-square</FuseSvgIcon>}
+									onClick={() => navigate(`/exit-orders/${order.id}/edit`)}
+									sx={actionSx}
+								>
+									Editar
+								</Button>
+							)}
+							{canAddDte && (
+								<Button
+									variant="outlined"
+									color="inherit"
+									startIcon={<FuseSvgIcon size={16}>heroicons-outline:document-plus</FuseSvgIcon>}
+									onClick={() => setAddingDte(true)}
+									sx={actionSx}
+								>
+									Agregar DTE
+								</Button>
+							)}
+							<Box sx={{ flexGrow: 1 }} />
+							{untouched && canVoid && (
+								<Button
+									variant="outlined"
+									color="error"
+									onClick={() => setClosing('cancel')}
+									sx={actionSx}
+								>
+									Anular…
+								</Button>
+							)}
+						</Box>
+					)}
 
 					{closing && (
 						<TransferOrderReasonDialog

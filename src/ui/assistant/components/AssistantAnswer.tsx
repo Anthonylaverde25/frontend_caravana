@@ -6,6 +6,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { AssistantResponse } from '@/core/assistant/domain/AssistantTypes';
 import BlockRenderer from './blocks/BlockRenderer';
 import SourceBadge from './SourceBadge';
+import { riseInSx } from 'src/components/motion/entranceMotion';
 import { canonicalizeBlocks, hasVisualBlocks } from './answerBlocks';
 
 interface AssistantAnswerProps {
@@ -21,7 +22,7 @@ export function AssistantAnswer({ response, at, onNavigate, onExpand }: Assistan
 	const orderedBlocks = useMemo(() => canonicalizeBlocks(response.blocks), [response.blocks]);
 
 	return (
-		<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', width: '100%' }}>
+		<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', width: '100%', ...riseInSx }}>
 			<Box
 				sx={{
 					width: '100%',

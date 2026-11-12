@@ -11,7 +11,12 @@ export interface Company {
   cuit?: string | null;
   location?: string;
   is_active: boolean;
+  /** The member's role code in this company: OWNER, ADMIN, FOREMAN or VETERINARIAN. */
   role: string;
+  /** What the user reads ("Encargado"). */
+  role_name?: string | null;
+  /** Effective permission codes in this company (role ∪ single grants); see useCan. */
+  permissions?: string[];
 }
 
 interface CompanyContextType {

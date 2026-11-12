@@ -5,9 +5,11 @@ import type { ExitOrder } from '@/features/exit-orders/types';
 
 interface ExitOrderNextStepProps {
 	order: ExitOrder;
-	onExecute: () => void;
-	onAddDte: () => void;
-	onClose: () => void;
+	/** Absent when the member cannot load the truck (herd.orders.execute). */
+	onExecute?: () => void;
+	onAddDte?: () => void;
+	/** Absent without the sales void permission. */
+	onClose?: () => void;
 }
 
 const buttonSx = { textTransform: 'none', fontWeight: 700, borderRadius: '6px', whiteSpace: 'nowrap' } as const;
@@ -46,7 +48,7 @@ export const ExitOrderNextStep: React.FC<ExitOrderNextStepProps> = ({ order, onE
 					direction="row"
 					spacing={1}
 				>
-					{open && (
+					{open && onExecute && (
 						<Button
 							size="small"
 							variant="contained"
@@ -57,7 +59,7 @@ export const ExitOrderNextStep: React.FC<ExitOrderNextStepProps> = ({ order, onE
 							Registrar salida
 						</Button>
 					)}
-					{order.without_dte && (
+					{order.without_dte && onAddDte && (
 						<Button
 							size="small"
 							variant="outlined"
@@ -67,7 +69,7 @@ export const ExitOrderNextStep: React.FC<ExitOrderNextStepProps> = ({ order, onE
 							Cargar DTE
 						</Button>
 					)}
-					{order.status === 'PARTIAL' && (
+					{order.status === 'PARTIAL' && onClose && (
 						<Button
 							size="small"
 							variant="outlined"

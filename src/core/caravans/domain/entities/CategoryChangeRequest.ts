@@ -5,7 +5,7 @@ export const MANUAL_CATEGORY_CHANGE_CAUSES: { value: ManualCategoryChangeCause; 
 	{
 		value: 'MANAGEMENT_DECISION',
 		label: 'Decisión de manejo',
-		hint: 'El animal cambió de categoría: torito a toro, ternero a novillito.'
+		hint: 'El animal cambió de categoría: torito a toro, ternero castrado a novillito.'
 	},
 	{
 		value: 'CORRECTION',

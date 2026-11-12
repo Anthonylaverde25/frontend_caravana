@@ -3,6 +3,7 @@ import { FuseNavItemType } from '@fuse/core/FuseNavigation/types/FuseNavItemType
 import ar from './navigation-i18n/ar';
 import en from './navigation-i18n/en';
 import tr from './navigation-i18n/tr';
+import { Permission } from '@/core/access/permissions';
 
 i18n.addResourceBundle('en', 'navigation', en);
 i18n.addResourceBundle('tr', 'navigation', tr);
@@ -48,6 +49,16 @@ const navigationConfig: FuseNavItemType[] = [
 				url: '/herd',
 				end: true
 			},
+			{
+				// The foreman's place of work: what the commercial side issued and the field carries out.
+				id: 'livestock.orders-to-execute',
+				title: 'Órdenes a ejecutar',
+				subtitle: 'Ingresos, egresos y traslados pendientes',
+				type: 'item',
+				icon: 'heroicons-outline:clipboard-document-list',
+				url: '/orders-to-execute',
+				permission: Permission.HERD_ORDERS_VIEW
+			},
 			// Operational orders and administrative batch management
 			{
 				id: 'gestion.batches-collapse',
@@ -58,6 +69,7 @@ const navigationConfig: FuseNavItemType[] = [
 				children: [
 					{
 						id: 'gestion.batches.entry-orders',
+						permission: [Permission.PURCHASES_VIEW, Permission.HERD_ORDERS_VIEW],
 						title: 'Órdenes de Ingreso',
 						subtitle: 'Compras · Sin DTE',
 						type: 'item',
@@ -66,6 +78,7 @@ const navigationConfig: FuseNavItemType[] = [
 					},
 					{
 						id: 'gestion.batches.exit-orders',
+						permission: [Permission.SALES_VIEW, Permission.HERD_ORDERS_VIEW],
 						title: 'Órdenes de Egreso',
 						subtitle: 'Ventas · Sin DTE',
 						type: 'item',
@@ -191,6 +204,7 @@ const navigationConfig: FuseNavItemType[] = [
 			{
 				// A partner sells to us, buys from us or both (egreso plan v5, fase A).
 				id: 'supplies.partners',
+				permission: [Permission.SUPPLIERS_VIEW, Permission.CUSTOMERS_VIEW, Permission.PURCHASES_VIEW, Permission.SALES_VIEW],
 				title: 'Clientes y proveedores',
 				subtitle: 'Quién nos vende y quién nos compra',
 				type: 'item',
@@ -200,6 +214,7 @@ const navigationConfig: FuseNavItemType[] = [
 			{
 				// Provider papers (DS14): their stocked lines enter the warehouse when registered.
 				id: 'supplies.fiscal-documents',
+				permission: Permission.PURCHASES_VIEW,
 				title: 'Comprobantes de proveedores',
 				subtitle: 'Facturas, notas de crédito, tickets y remitos',
 				type: 'item',
@@ -209,6 +224,7 @@ const navigationConfig: FuseNavItemType[] = [
 			{
 				// Delivery C: what arrived with a delivery note and waits for its invoice (DC12).
 				id: 'supplies.delivery-notes',
+				permission: Permission.PURCHASES_VIEW,
 				title: 'Remitos a facturar',
 				subtitle: 'Recibido sin factura',
 				type: 'item',

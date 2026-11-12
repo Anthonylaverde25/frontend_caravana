@@ -1,5 +1,7 @@
 import { lazy } from 'react';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
+import RequirePermission from '@/components/access/RequirePermission';
+import { Permission } from '@/core/access/permissions';
 
 const FiscalDocumentsView = lazy(() => import('src/ui/fiscal-documents/views/FiscalDocumentsView'));
 const FiscalDocumentEntryView = lazy(() => import('src/ui/fiscal-documents/views/FiscalDocumentEntryView'));
@@ -13,10 +15,38 @@ const PendingDeliveryNotesView = lazy(() => import('src/ui/fiscal-documents/view
 const route: FuseRouteItemType = {
 	path: 'fiscal-documents',
 	children: [
-		{ index: true, element: <FiscalDocumentsView /> },
-		{ path: 'new', element: <FiscalDocumentEntryView /> },
-		{ path: 'delivery-notes', element: <PendingDeliveryNotesView /> },
-		{ path: ':documentId', element: <FiscalDocumentDetailView /> }
+		{
+			index: true,
+			element: (
+				<RequirePermission permission={Permission.PURCHASES_VIEW}>
+					<FiscalDocumentsView />
+				</RequirePermission>
+			)
+		},
+		{
+			path: 'new',
+			element: (
+				<RequirePermission permission={Permission.PURCHASES_WRITE}>
+					<FiscalDocumentEntryView />
+				</RequirePermission>
+			)
+		},
+		{
+			path: 'delivery-notes',
+			element: (
+				<RequirePermission permission={Permission.PURCHASES_VIEW}>
+					<PendingDeliveryNotesView />
+				</RequirePermission>
+			)
+		},
+		{
+			path: ':documentId',
+			element: (
+				<RequirePermission permission={Permission.PURCHASES_VIEW}>
+					<FiscalDocumentDetailView />
+				</RequirePermission>
+			)
+		}
 	]
 };
 

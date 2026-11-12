@@ -47,6 +47,9 @@ export const CategoryOptionSelect: React.FC<CategoryOptionSelectProps> = ({
       getOptionLabel={(option) => option.label}
       isOptionEqualToValue={(a, b) => a.key === b.key}
       onChange={(_, next) => onChange(next ? { categoryId: next.categoryId, subcategoryId: next.subcategoryId } : null)}
+      // app-base.css puts every MUI modal at z-index 9999, above the Autocomplete popper (1300):
+      // inside a dialog the list would open behind it.
+      slotProps={{ popper: { sx: { zIndex: 10000 } } }}
       renderInput={(params) => (
         <TextField
           {...params}

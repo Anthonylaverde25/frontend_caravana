@@ -6,6 +6,8 @@ import type { EntryOrder } from '@/features/entry-orders/types';
 import OrderDistributionDialog from '../destinations/OrderDistributionDialog';
 import { isTroopComplete, sheetUrl } from '../entryOrderFormat';
 import WriteOffPendingHeadsDialog from './WriteOffPendingHeadsDialog';
+import { useCan } from '@/features/access/useCan';
+import { Permission } from '@/core/access/permissions';
 
 interface EntryOrderDetailActionsProps {
   order: EntryOrder;
@@ -34,6 +36,11 @@ export const EntryOrderDetailActions: React.FC<EntryOrderDetailActionsProps> = (
   onCloseIncomplete
 }) => {
   const navigate = useNavigate();
+  const can = useCan();
+  // Purchases decides the order (draft, confirm, void); the field receives it (DTE, distribution).
+  const canWrite = can(Permission.PURCHASES_WRITE);
+  const canVoid = can(Permission.PURCHASES_VOID);
+  const canExecute = can(Permission.HERD_ORDERS_EXECUTE);
   const [isDistributing, setIsDistributing] = useState(false);
   const [isWritingOff, setIsWritingOff] = useState(false);
   // Only caravans written down in the transit batch are assigned by hand: the rest entered their own batch.
@@ -43,7 +50,7 @@ export const EntryOrderDetailActions: React.FC<EntryOrderDetailActionsProps> = (
 
   return (
     <Box sx={{ p: 2, borderTop: '1px solid', borderColor: 'divider', display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-      {order.is_editable && (
+      {order.is_editable && canWrite && (
         <>
           <Button
             variant="outlined"
@@ -76,7 +83,7 @@ export const EntryOrderDetailActions: React.FC<EntryOrderDetailActionsProps> = (
           {order.printed_at ? 'Reimprimir ING-02' : 'Imprimir ING-02'}
         </Button>
       )}
-      {order.accepts_dte && (
+      {order.accepts_dte && canExecute && (
         <Button
           variant="contained"
           disableElevation
@@ -87,7 +94,7 @@ export const EntryOrderDetailActions: React.FC<EntryOrderDetailActionsProps> = (
           Cargar DTE
         </Button>
       )}
-      {!order.is_editable && order.can_redistribute && (
+      {!order.is_editable && order.can_redistribute && (canExecute || canWrite) && (
         <Button
           variant="text"
           onClick={() => setIsDistributing(true)}
@@ -107,7 +114,7 @@ export const EntryOrderDetailActions: React.FC<EntryOrderDetailActionsProps> = (
           Asignar a lote propio
         </Button>
       )}
-      {order.can_write_off && (
+      {order.can_write_off && canVoid && (
         <Button
           variant="text"
           color="inherit"
@@ -118,7 +125,7 @@ export const EntryOrderDetailActions: React.FC<EntryOrderDetailActionsProps> = (
         </Button>
       )}
       <Box sx={{ flexGrow: 1 }} />
-      {order.can_cancel && (
+      {order.can_cancel && canVoid && (
         <Button
           variant="outlined"
           color="error"
@@ -128,7 +135,7 @@ export const EntryOrderDetailActions: React.FC<EntryOrderDetailActionsProps> = (
           {order.status === 'DRAFT' ? 'Descartar borrador…' : 'Anular…'}
         </Button>
       )}
-      {order.can_close_incomplete && (
+      {order.can_close_incomplete && canVoid && (
         <Button
           variant="outlined"
           color="warning"

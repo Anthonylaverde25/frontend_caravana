@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Tooltip } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { CaravanSummary } from '@/core/caravans/domain/entities/CaravanSummary';
+import { useCan } from '@/features/access/useCan';
+import { Permission } from '@/core/access/permissions';
 
 type CaravanAction = (caravan: CaravanSummary) => void;
 
@@ -30,6 +32,8 @@ export function HerdCaravanRowActions({
 	onSell,
 	onAbort
 }: HerdCaravanRowActionsProps) {
+	// Selling is the sales submodule's (commercial.sales.write).
+	const canSell = useCan()(Permission.SALES_WRITE);
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 	const gone = caravan.is_dead || caravan.exit != null;
 	const breedable = caravan.reproductive_status !== 'NOT_APPLICABLE';
@@ -48,7 +52,7 @@ export function HerdCaravanRowActions({
 						icon: 'heroicons-outline:exclamation-triangle',
 						run: onAbort
 					},
-				onSell && { label: 'Vender', icon: 'heroicons-outline:banknotes', run: onSell },
+				onSell && canSell && { label: 'Vender', icon: 'heroicons-outline:banknotes', run: onSell },
 				onDeath && { label: 'Registrar muerte', icon: 'heroicons-outline:x-circle', run: onDeath }
 			].filter(Boolean) as { label: string; icon: string; run: CaravanAction }[]);
 

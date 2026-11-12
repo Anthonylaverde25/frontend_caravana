@@ -1,13 +1,13 @@
 import { lazy } from 'react';
+import { Navigate } from 'react-router';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
 
 const TransferOrdersView = lazy(() => import('src/ui/transfer-orders/views/TransferOrdersView'));
-const RegisterTransferView = lazy(() => import('src/ui/transfer-orders/views/RegisterTransferView'));
 
 /**
  * The list of transfer orders, in every state. An order opens in a drawer over the list,
- * addressable with `?orderId=`. "Registrar transferencia" loads a movement that already
- * happened, on a screen of its own.
+ * addressable with `?orderId=`. "Registrar transferencia" is the transfer sheet in its register
+ * mode: the old address opens the source picker that leads to it.
  */
 const route: FuseRouteItemType[] = [
   {
@@ -16,7 +16,7 @@ const route: FuseRouteItemType[] = [
   },
   {
     path: 'transfer-orders/register',
-    element: <RegisterTransferView />
+    element: <Navigate to="/transfer-orders?register=1" replace />
   }
 ];
 
