@@ -12,6 +12,7 @@ import {
   useTheme,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import CaravanTagLink from 'src/components/caravan/CaravanTagLink';
 import { BullHealthEvaluation, VeterinaryDiagnosis } from '@/core/pre-service/domain/BullHealthEvaluation';
 
 interface PreServiceBullRowProps {
@@ -19,8 +20,9 @@ interface PreServiceBullRowProps {
   index: number;
   isSelected: boolean;
   onToggleSelect: (caravanId: number) => void;
-  onEvaluate: (bull: BullHealthEvaluation) => void;
-  onResolveDiagnosis: (diag: VeterinaryDiagnosis) => void;
+  /** Absent without health.evaluations.write: the row offers no evaluation. */
+  onEvaluate?: (bull: BullHealthEvaluation) => void;
+  onResolveDiagnosis?: (diag: VeterinaryDiagnosis) => void;
   onViewDiagnoses: (bull: BullHealthEvaluation) => void;
 }
 
@@ -144,57 +146,12 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
 
       {/* Caravan Tag - Clickable to Clinical History */}
       <TableCell sx={{ ...bodyCellStyle, fontWeight: 700, fontSize: '0.88rem' }}>
-        <Tooltip title="Ver Historia Clínica Veterinaria Completa" arrow>
-          <Box
-            onClick={() => navigate(`/gestation/pre-service/${bull.caravan_id}`)}
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 1,
-              cursor: 'pointer',
-              borderRadius: '6px',
-              p: 0.5,
-              mx: -0.5,
-              '&:hover': {
-                bgcolor: isDark ? 'rgba(59, 130, 246, 0.15)' : '#eff6ff',
-                '& .caravan-tag-text': {
-                  color: isDark ? '#60a5fa' : '#0a6ed1',
-                  textDecoration: 'underline',
-                },
-              },
-              transition: 'all 0.15s ease',
-            }}
-          >
-            <Box
-              sx={{
-                p: 0.5,
-                borderRadius: '6px',
-                bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#f1f5f9',
-                color: isDark ? '#60a5fa' : '#0a6ed1',
-                display: 'flex',
-              }}
-            >
-              <FuseSvgIcon size={16}>heroicons-outline:identification</FuseSvgIcon>
-            </Box>
-            <Box>
-              <Typography
-                className="caravan-tag-text"
-                variant="body2"
-                sx={{
-                  fontWeight: 800,
-                  fontFamily: 'monospace',
-                  lineHeight: 1.2,
-                  color: isDark ? '#ffffff' : '#0f172a',
-                }}
-              >
-                {bull.caravan_number}
-              </Typography>
-              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.7rem' }}>
-                Ver historia clínica →
-              </Typography>
-            </Box>
-          </Box>
-        </Tooltip>
+        <CaravanTagLink
+          label={bull.caravan_number}
+          subtitle="Ver historia clínica →"
+          tooltip="Ver Historia Clínica Veterinaria Completa"
+          onClick={() => navigate(`/gestation/pre-service/${bull.caravan_id}`)}
+        />
       </TableCell>
 
       {/* Aptitude Status */}
@@ -403,6 +360,7 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
             </IconButton>
           </Tooltip>
 
+          {onEvaluate && (
           <Tooltip title="Evaluar en Planilla de Manga">
             <IconButton
               size="small"
@@ -419,6 +377,7 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
               <FuseSvgIcon size={18}>heroicons-outline:table-cells</FuseSvgIcon>
             </IconButton>
           </Tooltip>
+          )}
         </Stack>
       </TableCell>
     </TableRow>

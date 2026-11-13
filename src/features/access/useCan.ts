@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useCompany } from '@/contexts/CompanyContext';
 import { PermissionRequirement, satisfies } from '@/core/access/permissions';
 
-export type CanFn = (required?: PermissionRequirement | null) => boolean;
+export type CanFn = (required?: PermissionRequirement | string | readonly string[] | null) => boolean;
 
 /** The member's effective permission codes in the active company (empty before it resolves). */
 export function useGrantedPermissions(): readonly string[] {

@@ -1,6 +1,8 @@
 import { ReactNode, useState } from 'react';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { useCompany } from '@/contexts/CompanyContext';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 import { formatCuit } from '@/core/shared/domain/cuit';
 import CompanyCuitDialog from '../../CompanyCuitDialog';
 import SettingsSection from '../SettingsSection';
@@ -42,6 +44,7 @@ export default function CompanyGeneralSection() {
   const { activeCompanyId, companies } = useCompany();
   const company = companies.find((c) => c.id === activeCompanyId);
   const [editingCuit, setEditingCuit] = useState(false);
+  const canWrite = useCan()(Permission.SETTINGS_COMPANY_WRITE);
 
   return (
     <SettingsSection id="company">
@@ -55,7 +58,8 @@ export default function CompanyGeneralSection() {
             label="CUIT"
             caption="Receptor fiscal de las facturas; se consulta en ARCA al cambiarlo."
             action={
-              company && (
+              company &&
+              canWrite && (
                 <Button variant="outlined" size="small" onClick={() => setEditingCuit(true)} sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}>
                   {company.cuit ? 'Cambiar CUIT' : 'Cargar CUIT'}
                 </Button>

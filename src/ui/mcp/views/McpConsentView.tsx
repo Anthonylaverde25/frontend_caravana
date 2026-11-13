@@ -4,6 +4,7 @@ import { Alert, Box, CircularProgress, Paper } from '@mui/material';
 import { setSessionRedirectUrl } from '@fuse/core/FuseAuthorization/sessionRedirectUrl';
 import useUser from '@auth/useUser';
 import { useCompany } from '@/contexts/CompanyContext';
+import { Permission, satisfies } from '@/core/access/permissions';
 import type { McpAuthorizationParams } from '@/core/mcp/domain/McpConnection';
 import { useAnswerMcpAuthorization, useMcpAuthorizationRequest } from '@/features/mcp/hooks/useMcpConsent';
 import McpConsentCard from '../components/McpConsentCard';
@@ -29,6 +30,9 @@ export default function McpConsentView() {
 	const loggedIn = !!user && !isGuest;
 	const request = useMcpAuthorizationRequest(params, loggedIn);
 	const answer = useAnswerMcpAuthorization();
+	// Only the companies where the member may connect an AI client (settings.ai.manage); the API
+	// refuses an approval anywhere else.
+	const allowed = useMemo(() => companies.filter((c) => satisfies(c.permissions ?? [], Permission.SETTINGS_AI_MANAGE)), [companies]);
 
 	useEffect(() => {
 		if (!loggedIn) {
@@ -38,8 +42,9 @@ export default function McpConsentView() {
 	}, [loggedIn, navigate, search]);
 
 	useEffect(() => {
-		if (companyId === '' && activeCompanyId) setCompanyId(activeCompanyId);
-	}, [activeCompanyId, companyId]);
+		if (companyId !== '' || allowed.length === 0) return;
+		setCompanyId(allowed.some((c) => c.id === activeCompanyId) ? (activeCompanyId as number) : allowed[0].id);
+	}, [activeCompanyId, allowed, companyId]);
 
 	const respond = async (approve: boolean) => {
 		if (approve && companyId === '') return;
@@ -53,6 +58,7 @@ export default function McpConsentView() {
 
 	const apiError = (e: unknown) =>
 		(e as { response?: { data?: { error_description?: string; message?: string } } })?.response?.data?.error_description ??
+		(e as { response?: { data?: { message?: string } } })?.response?.data?.message ??
 		'No se pudo procesar la solicitud del cliente de IA.';
 
 	return (
@@ -63,7 +69,7 @@ export default function McpConsentView() {
 				{request.data && (
 					<McpConsentCard
 						request={request.data}
-						companies={companies}
+						companies={allowed}
 						companyId={companyId}
 						onCompanyChange={setCompanyId}
 						onApprove={() => respond(true)}

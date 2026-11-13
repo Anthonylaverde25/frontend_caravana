@@ -15,8 +15,6 @@ import ItemBehaviorPicker from './item-form/ItemBehaviorPicker';
 import ItemGeneralFields, { ItemNameField } from './item-form/ItemGeneralFields';
 import ItemUnitField from './item-form/ItemUnitField';
 import ItemCategoryField from './item-form/ItemCategoryField';
-import UnitOfMeasureDialog from '../settings/UnitOfMeasureDialog';
-import ItemCategoryDialog from '../settings/ItemCategoryDialog';
 
 interface ItemFormDialogProps {
 	open: boolean;
@@ -49,10 +47,8 @@ export default function ItemFormDialog({ open, onClose, item, onSaved, initialNa
 	const tree = useMemo(() => flattenTree(buildTree(categories.filter((c) => c.isActive))), [categories]);
 	const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
 	const [domainError, setDomainError] = useState<string | null>(null);
-	const [creatingUnit, setCreatingUnit] = useState(false);
-	const [creatingCategory, setCreatingCategory] = useState(false);
 
-	const { register, control, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<ItemFormValues>({
+	const { register, control, handleSubmit, reset, watch, formState: { errors } } = useForm<ItemFormValues>({
 		resolver: zodResolver(itemFormSchema),
 		defaultValues: EMPTY_ITEM_FORM
 	});
@@ -114,7 +110,7 @@ export default function ItemFormDialog({ open, onClose, item, onSaved, initialNa
 						name="item_category_id"
 						control={control}
 						render={({ field }) => (
-							<ItemCategoryField value={field.value} onChange={field.onChange} onCreate={() => setCreatingCategory(true)} categories={tree} />
+							<ItemCategoryField value={field.value} onChange={field.onChange} categories={tree} />
 						)}
 					/>
 					<Controller
@@ -124,7 +120,6 @@ export default function ItemFormDialog({ open, onClose, item, onSaved, initialNa
 							<ItemUnitField
 								value={field.value}
 								onChange={field.onChange}
-								onCreate={() => setCreatingUnit(true)}
 								units={units}
 								behavior={behavior}
 								locked={!!item?.hasMovements}
@@ -140,17 +135,6 @@ export default function ItemFormDialog({ open, onClose, item, onSaved, initialNa
 					/>
 				</Stack>
 			</CatalogDialogFrame>
-
-			<UnitOfMeasureDialog
-				open={creatingUnit}
-				onClose={() => setCreatingUnit(false)}
-				onSaved={(unit) => setValue('unit_of_measure_id', unit.id, { shouldValidate: true })}
-			/>
-			<ItemCategoryDialog
-				open={creatingCategory}
-				onClose={() => setCreatingCategory(false)}
-				onSaved={(category) => setValue('item_category_id', category.id)}
-			/>
 		</>
 	);
 }

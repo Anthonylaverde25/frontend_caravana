@@ -1,6 +1,8 @@
 import { lazy } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
+import RequirePermission from '@/components/access/RequirePermission';
+import { Permission } from '@/core/access/permissions';
 
 const CalvesHubView = lazy(() => import('src/ui/gestation/views/CalvesHubView'));
 const WeaningOrderFormView = lazy(() => import('src/ui/weaning-orders/views/WeaningOrderFormView'));
@@ -24,23 +26,43 @@ function WeaningOrdersRedirect() {
 const route: FuseRouteItemType[] = [
   {
     path: 'weaning-orders',
-    element: <WeaningOrdersRedirect />
+    element: (
+      <RequirePermission permission={Permission.BREEDING_WEANING_VIEW}>
+        <WeaningOrdersRedirect />
+      </RequirePermission>
+    )
   },
   {
     path: 'weaning-orders/new',
-    element: <CalvesHubView tab="orders" starting="order" />
+    element: (
+      <RequirePermission permission={Permission.BREEDING_WEANING_WRITE}>
+        <CalvesHubView tab="orders" starting="order" />
+      </RequirePermission>
+    )
   },
   {
     path: 'weaning-orders/new/confirm',
-    element: <WeaningOrderFormView mode="order" />
+    element: (
+      <RequirePermission permission={Permission.BREEDING_WEANING_WRITE}>
+        <WeaningOrderFormView mode="order" />
+      </RequirePermission>
+    )
   },
   {
     path: 'weaning-orders/register',
-    element: <CalvesHubView tab="orders" starting="register" />
+    element: (
+      <RequirePermission permission={Permission.BREEDING_WEANING_WRITE}>
+        <CalvesHubView tab="orders" starting="register" />
+      </RequirePermission>
+    )
   },
   {
     path: 'weaning-orders/register/confirm',
-    element: <WeaningOrderFormView mode="register" />
+    element: (
+      <RequirePermission permission={Permission.BREEDING_WEANING_WRITE}>
+        <WeaningOrderFormView mode="register" />
+      </RequirePermission>
+    )
   }
 ];
 

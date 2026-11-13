@@ -12,6 +12,8 @@ import {
 import { PendingLabProtocolsHeader } from './PendingLabProtocolsHeader';
 import { PendingLabProtocolsMetrics } from './PendingLabProtocolsMetrics';
 import { PendingLabProtocolRow } from './PendingLabProtocolRow';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 
 interface PendingLabProtocolsWidgetProps {
 	hideIfEmpty?: boolean;
@@ -22,6 +24,7 @@ export const PendingLabProtocolsWidget: React.FC<PendingLabProtocolsWidgetProps>
 	const isDark = theme.palette.mode === 'dark';
 
 	const { data: protocols = [], isLoading } = useDiagnosticProtocols();
+	const canSee = useCan()(Permission.HEALTH_PROTOCOLS_VIEW);
 
 	const [isExpanded, setIsExpanded] = useState<boolean>(true);
 	const [filterType, setFilterType] = useState<'ALL' | 'IN_SITU' | 'DERIVED' | 'OVERDUE'>('ALL');
@@ -112,6 +115,11 @@ export const PendingLabProtocolsWidget: React.FC<PendingLabProtocolsWidgetProps>
 
 		return pendingItems;
 	}, [pendingItems, filterType]);
+
+	// Lab protocols are Sanidad: without health.protocols.view the widget is not shown at all.
+	if (!canSee) {
+		return null;
+	}
 
 	if (isLoading) {
 		return (

@@ -22,8 +22,9 @@ interface PreServiceBullTableProps {
   selectedBullIds: Set<number>;
   onToggleSelect: (caravanId: number) => void;
   onToggleSelectAll: (currentBatchIds: number[]) => void;
-  onEvaluate: (bull: BullHealthEvaluation) => void;
-  onResolveDiagnosis: (diag: VeterinaryDiagnosis) => void;
+  /** Absent without health.evaluations.write: the row offers no evaluation. */
+  onEvaluate?: (bull: BullHealthEvaluation) => void;
+  onResolveDiagnosis?: (diag: VeterinaryDiagnosis) => void;
   onViewDiagnoses: (bull: BullHealthEvaluation) => void;
 }
 

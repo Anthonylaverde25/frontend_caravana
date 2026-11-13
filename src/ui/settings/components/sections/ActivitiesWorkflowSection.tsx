@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Alert, Box, CircularProgress, Stack, Typography } from '@mui/material';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 import { useCompanyActivitiesDraft } from '@/ui/activities/components/useCompanyActivitiesDraft';
 import SettingsSection from '../SettingsSection';
 import SettingsDraftBar from '../SettingsDraftBar';
@@ -15,6 +17,7 @@ const subTitleSx = { fontSize: '1rem', fontWeight: 700 } as const;
 export default function ActivitiesWorkflowSection() {
   const { items, pipeline, changedIds, isDirty, isLoading, isPending, toggle, setInitial, setFinal, move, save, discard } = useCompanyActivitiesDraft();
   const [missing, setMissing] = useState(false);
+  const readOnly = !useCan()(Permission.SETTINGS_LIVESTOCK_WRITE);
 
   // Validated on click: the company needs at least one activity.
   const handleSave = () => {
@@ -54,9 +57,9 @@ export default function ActivitiesWorkflowSection() {
               <Typography component="h3" id="activities-grid" sx={subTitleSx}>
                 Actividades ({items.length})
               </Typography>
-              <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{pipeline.length} en uso · las flechas cambian el orden</Typography>
+              <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{pipeline.length} en uso{readOnly ? '' : ' · las flechas cambian el orden'}</Typography>
             </Stack>
-            <ActivitiesGrid items={items} changedIds={changedIds} onToggle={toggle} onSetInitial={setInitial} onSetFinal={setFinal} onMove={move} />
+            <ActivitiesGrid readOnly={readOnly} items={items} changedIds={changedIds} onToggle={toggle} onSetInitial={setInitial} onSetFinal={setFinal} onMove={move} />
           </Stack>
 
           {missing && (

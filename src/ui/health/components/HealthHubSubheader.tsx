@@ -6,6 +6,8 @@ export type HealthHubTabKey = 'pre-service' | 'protocols' | 'portal';
 
 interface HealthHubSubheaderProps {
 	activeTab: HealthHubTabKey;
+	/** The tabs the member's permissions open, in order. */
+	tabs: HealthHubTabKey[];
 	onTabChange: (tab: HealthHubTabKey) => void;
 }
 
@@ -21,7 +23,7 @@ interface HealthHubSubheaderProps {
  * - #16a34a vibrant green indicator (3px height, rounded top).
  * - 44px height, clean typography.
  */
-export default function HealthHubSubheader({ activeTab, onTabChange }: HealthHubSubheaderProps) {
+export default function HealthHubSubheader({ activeTab, tabs, onTabChange }: HealthHubSubheaderProps) {
 	const handleChange = (_: React.SyntheticEvent, newValue: string) => {
 		onTabChange(newValue as HealthHubTabKey);
 	};
@@ -96,6 +98,7 @@ export default function HealthHubSubheader({ activeTab, onTabChange }: HealthHub
 				}}
 			>
 				{/* Tab 1: Pre-Servicio & Toros */}
+				{tabs.includes('pre-service') && (
 				<Tab
 					value="pre-service"
 					label={
@@ -110,8 +113,10 @@ export default function HealthHubSubheader({ activeTab, onTabChange }: HealthHub
 						</Box>
 					}
 				/>
+				)}
 
 				{/* Tab 2: Protocolos Diagnósticos */}
+				{tabs.includes('protocols') && (
 				<Tab
 					value="protocols"
 					label={
@@ -126,8 +131,10 @@ export default function HealthHubSubheader({ activeTab, onTabChange }: HealthHub
 						</Box>
 					}
 				/>
+				)}
 
 				{/* Tab 3: Portales Veterinarios */}
+				{tabs.includes('portal') && (
 				<Tab
 					value="portal"
 					label={
@@ -142,6 +149,7 @@ export default function HealthHubSubheader({ activeTab, onTabChange }: HealthHub
 						</Box>
 					}
 				/>
+				)}
 			</Tabs>
 		</Box>
 	);

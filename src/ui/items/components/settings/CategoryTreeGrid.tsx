@@ -15,12 +15,14 @@ interface CategoryTreeGridProps {
 	onAddChild: (category: CategoryNode) => void;
 	onEdit: (category: CategoryNode) => void;
 	onToggleActive: (category: CategoryNode) => void;
+	/** Without settings.supplies.write: no row actions. */
+	readOnly?: boolean;
 }
 
 const COLUMNS = 4;
 
 /** The category tree as grid rows: indentation by level and a chevron to fold a branch. */
-export default function CategoryTreeGrid({ rows, folded, onToggleFold, onAddChild, onEdit, onToggleActive }: CategoryTreeGridProps) {
+export default function CategoryTreeGrid({ rows, folded, onToggleFold, onAddChild, onEdit, onToggleActive, readOnly = false }: CategoryTreeGridProps) {
 	const { headSx, indexSx, textCellSx, cellSx } = useGridCellStyles();
 
 	return (
@@ -63,17 +65,19 @@ export default function CategoryTreeGrid({ rows, folded, onToggleFold, onAddChil
 							</TableCell>
 							<TableCell sx={{ ...textCellSx, ...muted }} align="right">{c.itemsCount}</TableCell>
 							<SheetGridStatusCell info={c.isActive ? undefined : 'Desactivada: no se ofrece para nuevos ítems'}>
-								<RowActionsMenu
-									actions={[
-										{ label: 'Agregar subcategoría', onClick: () => onAddChild(c), disabled: !c.isActive },
-										...(c.isSystem
-											? []
-											: [
-													{ label: 'Editar', onClick: () => onEdit(c) },
-													{ label: c.isActive ? 'Desactivar' : 'Reactivar', onClick: () => onToggleActive(c) }
-												])
-									]}
-								/>
+								{!readOnly && (
+									<RowActionsMenu
+										actions={[
+											{ label: 'Agregar subcategoría', onClick: () => onAddChild(c), disabled: !c.isActive },
+											...(c.isSystem
+												? []
+												: [
+														{ label: 'Editar', onClick: () => onEdit(c) },
+														{ label: c.isActive ? 'Desactivar' : 'Reactivar', onClick: () => onToggleActive(c) }
+													])
+										]}
+									/>
+								)}
 							</SheetGridStatusCell>
 						</TableRow>
 					);

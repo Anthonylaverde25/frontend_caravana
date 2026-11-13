@@ -10,6 +10,8 @@ interface WeighingTypesGridProps {
   types: WeighingType[];
   isPending: boolean;
   onToggle: (type: WeighingType, isActive: boolean) => void;
+  /** Without settings.livestock.write: the state is shown, the switch disabled. */
+  readOnly?: boolean;
 }
 
 const COLUMNS = 7;
@@ -18,7 +20,7 @@ const modality = (type: WeighingType): string =>
   type.allows_individual && type.allows_group ? 'Individual y tropa' : type.allows_individual ? 'Individual' : 'Tropa';
 
 /** The weighing purposes as a sheet: what each one is for, whether it feeds the gain curve and whether it is offered. */
-export default function WeighingTypesGrid({ types, isPending, onToggle }: WeighingTypesGridProps) {
+export default function WeighingTypesGrid({ types, isPending, onToggle, readOnly = false }: WeighingTypesGridProps) {
   const { headSx, indexSx, textCellSx, zebraBg } = useGridCellStyles();
 
   return (
@@ -66,7 +68,7 @@ export default function WeighingTypesGrid({ types, isPending, onToggle }: Weighi
                 <Switch
                   size="small"
                   checked={type.is_active}
-                  disabled={isPending}
+                  disabled={readOnly || isPending}
                   onChange={(e) => onToggle(type, e.target.checked)}
                   inputProps={{ 'aria-label': `Habilitar ${type.name}` }}
                 />

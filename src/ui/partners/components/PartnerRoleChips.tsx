@@ -3,15 +3,16 @@ import { PARTNER_ROLE_LABELS, PartnerRole, sortRoles } from '@/core/partners/dom
 
 interface PartnerRoleChipsProps {
 	roles: PartnerRole[];
+	justifyContent?: 'center' | 'flex-start';
 }
 
 /** "Vende hacienda", "Vende artículos", "Compra hacienda", "Compra artículos": suppliers outlined, customers filled. */
-export default function PartnerRoleChips({ roles }: PartnerRoleChipsProps) {
+export default function PartnerRoleChips({ roles, justifyContent = 'center' }: PartnerRoleChipsProps) {
 	return (
 		<Stack
 			direction="row"
 			spacing={0.5}
-			justifyContent="center"
+			justifyContent={justifyContent}
 			flexWrap="wrap"
 			useFlexGap
 		>

@@ -1,6 +1,8 @@
 import { lazy } from 'react';
 import { Navigate } from 'react-router';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
+import RequirePermission from '@/components/access/RequirePermission';
+import { Permission } from '@/core/access/permissions';
 
 const BullClinicalHistoryView = lazy(() => import('src/ui/gestation/views/BullClinicalHistoryView'));
 
@@ -15,7 +17,11 @@ const routes: FuseRouteItemType[] = [
   },
   {
     path: 'gestation/pre-service/:caravanId',
-    element: <BullClinicalHistoryView />,
+    element: (
+      <RequirePermission permission={Permission.HEALTH_EVALUATIONS_VIEW}>
+        <BullClinicalHistoryView />
+      </RequirePermission>
+    ),
   },
 ];
 

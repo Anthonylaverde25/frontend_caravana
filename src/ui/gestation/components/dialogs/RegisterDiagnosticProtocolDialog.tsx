@@ -27,6 +27,8 @@ import { Step3ProtocolSummary } from './diagnostic-protocol/Step3ProtocolSummary
 import { ProtocolWizardFooter } from './diagnostic-protocol/ProtocolWizardFooter';
 import { QuickCreateVeterinarianDialog } from './QuickCreateVeterinarianDialog';
 import { apiErrorMessage } from '@/core/veterinary/domain/apiErrorMessage';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 
 interface RegisterDiagnosticProtocolDialogProps {
   open: boolean;
@@ -82,6 +84,8 @@ export const RegisterDiagnosticProtocolDialog: React.FC<RegisterDiagnosticProtoc
   const [tubeNumbers, setTubeNumbers] = useState<Record<number, string>>({});
 
   const [quickVetOpen, setQuickVetOpen] = useState(false);
+  // Registering a professional is health.veterinarians.write, not part of transcribing a protocol.
+  const canCreateVeterinarian = useCan()(Permission.HEALTH_VETERINARIANS_WRITE);
 
   /** Only venereal agents belong in a preputial scrape grid. */
   const gridPathogens = useMemo(
@@ -291,7 +295,7 @@ export const RegisterDiagnosticProtocolDialog: React.FC<RegisterDiagnosticProtoc
               attachments={attachments}
               setAttachments={setAttachments}
               veterinarians={veterinarians}
-              onQuickCreateVeterinarian={() => setQuickVetOpen(true)}
+              onQuickCreateVeterinarian={canCreateVeterinarian ? () => setQuickVetOpen(true) : undefined}
             />
           )}
 

@@ -6,13 +6,13 @@ import type { EntryOrder, EntryOrderSummary } from '../types';
 export const ENTRY_ORDERS_KEY = 'entry-orders';
 
 /** The entry orders of the company, newest first, with their DTEs but without caravans. */
-export function useEntryOrders() {
+export function useEntryOrders(enabled = true) {
   const { activeCompanyId } = useCompany();
 
   return useQuery({
     queryKey: [ENTRY_ORDERS_KEY, activeCompanyId, 'list'],
     queryFn: async (): Promise<EntryOrderSummary[]> => (await axiosInstance.get<EntryOrderSummary[]>('/entry-orders')).data,
-    enabled: Boolean(activeCompanyId)
+    enabled: Boolean(activeCompanyId) && enabled
   });
 }
 

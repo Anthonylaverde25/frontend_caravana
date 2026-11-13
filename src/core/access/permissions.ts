@@ -19,9 +19,68 @@ export const Permission = {
 	CUSTOMERS_VIEW: 'commercial.customers.view',
 	CUSTOMERS_WRITE: 'commercial.customers.write',
 
+	HERD_ANIMALS_VIEW: 'herd.animals.view',
+	HERD_ANIMALS_WRITE: 'herd.animals.write',
+	HERD_ANIMALS_VOID: 'herd.animals.void',
+	HERD_BATCHES_VIEW: 'herd.batches.view',
+	HERD_BATCHES_WRITE: 'herd.batches.write',
+	HERD_WEIGHINGS_VIEW: 'herd.weighings.view',
+	HERD_WEIGHINGS_WRITE: 'herd.weighings.write',
+	HERD_TRANSFERS_VIEW: 'herd.transfers.view',
+	HERD_TRANSFERS_WRITE: 'herd.transfers.write',
+	HERD_TRANSFERS_VOID: 'herd.transfers.void',
+
 	HERD_ORDERS_VIEW: 'herd.orders.view',
-	HERD_ORDERS_EXECUTE: 'herd.orders.execute'
+	HERD_ORDERS_EXECUTE: 'herd.orders.execute',
+
+	BREEDING_SERVICES_VIEW: 'breeding.services.view',
+	BREEDING_SERVICES_WRITE: 'breeding.services.write',
+	BREEDING_SERVICES_VOID: 'breeding.services.void',
+	BREEDING_DIAGNOSIS_VIEW: 'breeding.diagnosis.view',
+	BREEDING_DIAGNOSIS_WRITE: 'breeding.diagnosis.write',
+	BREEDING_BIRTHS_VIEW: 'breeding.births.view',
+	BREEDING_BIRTHS_WRITE: 'breeding.births.write',
+	BREEDING_BIRTHS_VOID: 'breeding.births.void',
+	BREEDING_WEANING_VIEW: 'breeding.weaning.view',
+	BREEDING_WEANING_WRITE: 'breeding.weaning.write',
+	BREEDING_WEANING_VOID: 'breeding.weaning.void',
+
+	SETTINGS_COMPANY_VIEW: 'settings.company.view',
+	SETTINGS_COMPANY_WRITE: 'settings.company.write',
+	SETTINGS_USERS_MANAGE: 'settings.users.manage',
+	SETTINGS_STAFF_VIEW: 'settings.staff.view',
+	SETTINGS_STAFF_WRITE: 'settings.staff.write',
+	SETTINGS_LIVESTOCK_VIEW: 'settings.livestock.view',
+	SETTINGS_LIVESTOCK_WRITE: 'settings.livestock.write',
+	SETTINGS_SUPPLIES_VIEW: 'settings.supplies.view',
+	SETTINGS_SUPPLIES_WRITE: 'settings.supplies.write',
+	SETTINGS_AI_MANAGE: 'settings.ai.manage',
+
+	HEALTH_EVALUATIONS_VIEW: 'health.evaluations.view',
+	HEALTH_EVALUATIONS_WRITE: 'health.evaluations.write',
+	HEALTH_PROTOCOLS_VIEW: 'health.protocols.view',
+	HEALTH_PROTOCOLS_WRITE: 'health.protocols.write',
+	HEALTH_PROTOCOLS_VOID: 'health.protocols.void',
+	HEALTH_VETERINARIANS_VIEW: 'health.veterinarians.view',
+	HEALTH_VETERINARIANS_WRITE: 'health.veterinarians.write',
+	HEALTH_PORTAL_VIEW: 'health.portal.view',
+	HEALTH_PORTAL_WRITE: 'health.portal.write'
 } as const;
+
+/** Any of the Sanidad submodules: opens the /health hub and its menu entry. */
+export const HEALTH_ANY_VIEW = [
+	Permission.HEALTH_EVALUATIONS_VIEW,
+	Permission.HEALTH_PROTOCOLS_VIEW,
+	Permission.HEALTH_VETERINARIANS_VIEW,
+	Permission.HEALTH_PORTAL_VIEW
+] as const;
+
+/** The professional selector of the evaluation sheet and of a new protocol needs the list too. */
+export const VETERINARIANS_LIST = [
+	Permission.HEALTH_VETERINARIANS_VIEW,
+	Permission.HEALTH_EVALUATIONS_WRITE,
+	Permission.HEALTH_PROTOCOLS_WRITE
+] as const;
 
 export type PermissionCode = (typeof Permission)[keyof typeof Permission];
 

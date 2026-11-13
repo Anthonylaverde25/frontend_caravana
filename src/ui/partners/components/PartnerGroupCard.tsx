@@ -25,6 +25,7 @@ interface PartnerGroupCardProps {
 	partner: any;
 	isSelected: boolean;
 	onToggleSelect: (id: number) => void;
+	onOpen?: (partner: any) => void;
 	onAddFarm: (partnerId: number) => void;
 	onViewDetails: (partnerId: number) => void;
 	onEdit: (partner: any) => void;
@@ -39,6 +40,7 @@ export function PartnerGroupCard({
 	partner,
 	isSelected,
 	onToggleSelect,
+	onOpen,
 	onAddFarm,
 	onViewDetails,
 	onEdit
@@ -94,9 +96,11 @@ export function PartnerGroupCard({
 				alignItems={{ xs: 'flex-start', md: 'center' }}
 				justifyContent="space-between"
 				spacing={1.5}
+				onClick={() => onOpen?.(partner)}
 				sx={{
 					px: 2.5,
 					py: 1.5,
+					cursor: onOpen ? 'pointer' : undefined,
 					borderBottom: '2px solid',
 					borderColor: isDark ? alpha(active, 0.55) : alpha(active, 0.35),
 					bgcolor: isDark ? alpha(active, 0.16) : alpha('#0a6ed1', 0.07)
@@ -106,6 +110,7 @@ export function PartnerGroupCard({
 					<Checkbox
 						size="small"
 						checked={isSelected}
+						onClick={(e) => e.stopPropagation()}
 						onChange={() => onToggleSelect(partner.id)}
 						sx={{ p: 0.5 }}
 					/>
@@ -146,7 +151,7 @@ export function PartnerGroupCard({
 					</Box>
 				</Stack>
 
-				<Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+				<Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap onClick={(e) => e.stopPropagation()}>
 					<Chip
 						size="small"
 						variant="outlined"
@@ -178,7 +183,7 @@ export function PartnerGroupCard({
 						</IconButton>
 					</Tooltip>
 
-					<Tooltip title="Ver Detalles">
+					<Tooltip title="Ver ficha completa">
 						<IconButton
 							size="small"
 							color="primary"

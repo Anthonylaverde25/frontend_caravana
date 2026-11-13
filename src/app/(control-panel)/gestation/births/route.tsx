@@ -1,5 +1,7 @@
 import { lazy } from 'react';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
+import RequirePermission from '@/components/access/RequirePermission';
+import { Permission } from '@/core/access/permissions';
 
 const CalvesHubView = lazy(() => import('src/ui/gestation/views/CalvesHubView'));
 
@@ -9,7 +11,11 @@ const CalvesHubView = lazy(() => import('src/ui/gestation/views/CalvesHubView'))
  */
 const route: FuseRouteItemType = {
   path: 'gestation/births',
-  element: <CalvesHubView tab="at-foot" />
+  element: (
+      <RequirePermission permission={[Permission.BREEDING_BIRTHS_VIEW, Permission.BREEDING_WEANING_VIEW]}>
+        <CalvesHubView tab="at-foot" />
+      </RequirePermission>
+    )
 };
 
 export default route;

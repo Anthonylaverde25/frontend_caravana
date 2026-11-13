@@ -14,6 +14,7 @@ import SettingsNav from '@/ui/settings/components/navigation/SettingsNav';
 import SettingsHeaderFacts from '@/ui/settings/components/header/SettingsHeaderFacts';
 import {
   isSettingsSection,
+  SETTINGS_SECTIONS,
   settingsGroupOf,
   settingsSection,
   settingsSectionPath,
@@ -21,6 +22,12 @@ import {
 } from '@/ui/settings/config/settingsNavigation';
 import { DENTITION_SCALE } from '@/ui/settings/components/sections/dentitionScale';
 import CompanyGeneralSection from '@/ui/settings/components/sections/CompanyGeneralSection';
+import UsersPermissionsSection from '@/ui/settings/components/sections/UsersPermissionsSection';
+import StaffSection from '@/ui/settings/components/sections/StaffSection';
+import { useCompanyEmployees } from '@/features/employees/hooks/useCompanyEmployees';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
+import { useCompanyMembers } from '@/features/members/hooks/useCompanyMembers';
 import ActivitiesWorkflowSection from '@/ui/settings/components/sections/ActivitiesWorkflowSection';
 import AnimalCategoriesSection from '@/ui/settings/components/sections/AnimalCategoriesSection';
 import BreedsCatalogSection from '@/ui/settings/components/sections/BreedsCatalogSection';
@@ -37,6 +44,8 @@ import { useTemplateData } from '@/ui/work-templates/hooks/useTemplateData';
 
 const SECTIONS: Record<SettingsSectionId, ComponentType> = {
   company: CompanyGeneralSection,
+  users: UsersPermissionsSection,
+  staff: StaffSection,
   activities: ActivitiesWorkflowSection,
   'animal-categories': AnimalCategoriesSection,
   breeds: BreedsCatalogSection,
@@ -58,7 +67,11 @@ const SECTIONS: Record<SettingsSectionId, ComponentType> = {
 export default function GeneralConfig() {
   const [searchParams, setSearchParams] = useSearchParams();
   const raw = searchParams.get('section');
-  const active: SettingsSectionId = isSettingsSection(raw) ? raw : 'company';
+  const can = useCan();
+  // A section the role does not open falls back to the first one it opens, like an unknown one.
+  // Personal sections need no permission, so every member lands somewhere.
+  const fallback = SETTINGS_SECTIONS.find((s) => can(s.permission))?.id ?? 'appearance';
+  const active: SettingsSectionId = isSettingsSection(raw) && can(settingsSection(raw).permission) ? raw : fallback;
   const section = settingsSection(active);
   const Section = SECTIONS[active];
 
@@ -72,6 +85,8 @@ export default function GeneralConfig() {
   const { data: units = [] } = useUnitsOfMeasure();
   const { data: itemCategories = [] } = useItemCategories();
   const { templates = [] } = useTemplateData();
+  const { data: members } = useCompanyMembers(can(Permission.SETTINGS_USERS_MANAGE));
+  const { data: employees } = useCompanyEmployees(can(Permission.SETTINGS_STAFF_VIEW));
 
   const counts = useMemo<Partial<Record<SettingsSectionId, number>>>(
     () => ({
@@ -84,8 +99,10 @@ export default function GeneralConfig() {
       'item-units': units.length,
       'item-categories': itemCategories.length,
       'work-templates': new Set(templates.map((t) => t.code)).size,
+      ...(members ? { users: members.members.length } : {}),
+      ...(employees ? { staff: employees.length } : {}),
     }),
-    [activities, categories.length, breeds.length, weighingTypes.length, warehouses, units.length, itemCategories.length, templates]
+    [activities, categories.length, breeds.length, weighingTypes.length, warehouses, units.length, itemCategories.length, templates, members, employees]
   );
 
   const group = settingsGroupOf(active);

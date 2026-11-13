@@ -3,14 +3,13 @@ import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
 import RequirePermission from '@/components/access/RequirePermission';
 import { Permission } from '@/core/access/permissions';
 
-const FiscalDocumentsView = lazy(() => import('src/ui/fiscal-documents/views/FiscalDocumentsView'));
+const FiscalDocumentsHubView = lazy(() => import('src/ui/fiscal-documents/views/FiscalDocumentsHubView'));
 const FiscalDocumentEntryView = lazy(() => import('src/ui/fiscal-documents/views/FiscalDocumentEntryView'));
 const FiscalDocumentDetailView = lazy(() => import('src/ui/fiscal-documents/views/FiscalDocumentDetailView'));
-const PendingDeliveryNotesView = lazy(() => import('src/ui/fiscal-documents/views/PendingDeliveryNotesView'));
 
 /**
- * The register of provider documents (invoices, credit notes, tickets, delivery notes), its full-screen
- * entry, the delivery notes waiting for their invoice and each document's file.
+ * The register of provider documents (invoices, credit notes, tickets, delivery notes), the delivery
+ * notes waiting for their invoice (consolidated in one tabbed hub), full-screen entry, and each document's file.
  */
 const route: FuseRouteItemType = {
 	path: 'fiscal-documents',
@@ -19,7 +18,7 @@ const route: FuseRouteItemType = {
 			index: true,
 			element: (
 				<RequirePermission permission={Permission.PURCHASES_VIEW}>
-					<FiscalDocumentsView />
+					<FiscalDocumentsHubView tab="documents" />
 				</RequirePermission>
 			)
 		},
@@ -35,7 +34,7 @@ const route: FuseRouteItemType = {
 			path: 'delivery-notes',
 			element: (
 				<RequirePermission permission={Permission.PURCHASES_VIEW}>
-					<PendingDeliveryNotesView />
+					<FiscalDocumentsHubView tab="delivery-notes" />
 				</RequirePermission>
 			)
 		},

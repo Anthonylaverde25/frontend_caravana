@@ -10,14 +10,19 @@ import {
   Veterinarian,
   VeterinaryPortalAccessToken,
 } from '@/core/veterinary/domain/VeterinaryTypes';
+import { Permission, VETERINARIANS_LIST } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 
 /** The catalogues barely change, so they are cached aggressively. */
 const CATALOG_STALE_TIME = 1000 * 60 * 30;
 
 export function useVeterinarians(includeInactive = false) {
+  const allowed = useCan()(VETERINARIANS_LIST);
+
   return useQuery<Veterinarian[]>({
     queryKey: ['veterinarians', includeInactive],
     queryFn: () => veterinaryRepository.getVeterinarians(includeInactive),
+    enabled: allowed,
     staleTime: CATALOG_STALE_TIME,
   });
 }
@@ -52,10 +57,14 @@ export function useCreateVeterinarian() {
 }
 
 
+/** Without health.protocols.view the query never runs: the dashboard alerts simply leave it out. */
 export function useDiagnosticProtocols(filters: DiagnosticProtocolFilters = {}) {
+  const allowed = useCan()(Permission.HEALTH_PROTOCOLS_VIEW);
+
   return useQuery<DiagnosticProtocol[]>({
     queryKey: ['diagnostic-protocols', filters],
     queryFn: () => veterinaryRepository.getProtocols(filters),
+    enabled: allowed,
   });
 }
 
@@ -99,16 +108,22 @@ export function useVoidDiagnosticProtocol() {
 
 /** The establishment's directory of portals, one row per professional. */
 export function usePortalDirectory(activeOnly = true) {
+  const allowed = useCan()(Permission.HEALTH_PORTAL_VIEW);
+
   return useQuery<PortalDirectoryRow[]>({
     queryKey: ['veterinary-portal-directory', activeOnly],
     queryFn: () => veterinaryRepository.getPortalDirectory(activeOnly),
+    enabled: allowed,
   });
 }
 
 export function useVeterinaryPortalTokens(activeOnly = false) {
+  const allowed = useCan()(Permission.HEALTH_PORTAL_VIEW);
+
   return useQuery<VeterinaryPortalAccessToken[]>({
     queryKey: ['veterinary-portal-tokens', activeOnly],
     queryFn: () => veterinaryRepository.getPortalTokens(activeOnly),
+    enabled: allowed,
   });
 }
 

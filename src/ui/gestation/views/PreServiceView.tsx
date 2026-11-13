@@ -14,6 +14,8 @@ import { PreServiceActionsBar } from '../components/pre-service/PreServiceAction
 import { usePreServiceFiltering } from '@/features/gestation/hooks/usePreServiceFiltering';
 import { usePreServiceBulls, usePathogens } from '@/features/gestation/hooks/usePreServiceBulls';
 import { BullHealthEvaluation, VeterinaryDiagnosis } from '@/core/pre-service/domain/BullHealthEvaluation';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 
 /**
  * Pre-service in two stages over a single route.
@@ -33,6 +35,8 @@ export const PreServiceView: React.FC<PreServiceViewProps> = ({ subHeader }) => 
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: bulls = [], isLoading, error } = usePreServiceBulls();
+  // Without health.evaluations.write the list is read-only: no sheet, lab results nor discharge.
+  const canWrite = useCan()(Permission.HEALTH_EVALUATIONS_WRITE);
   const { data: pathogens = [] } = usePathogens();
 
   // Filters state
@@ -126,7 +130,7 @@ export const PreServiceView: React.FC<PreServiceViewProps> = ({ subHeader }) => 
     setResolveDialogOpen(true);
   };
 
-  if (stage === 'sheet') {
+  if (stage === 'sheet' && canWrite) {
     return <BullEvaluationSheetStage selectedIds={idsFromUrl} onExit={handleBackToListing} />;
   }
 
@@ -141,6 +145,7 @@ export const PreServiceView: React.FC<PreServiceViewProps> = ({ subHeader }) => 
           onPrintTemplate={() => navigate('/work-templates/TOR-01')}
           onOpenLabResults={() => setIsLabResultsOpen(true)}
           onOpenSheet={() => handleOpenSheet()}
+          canWrite={canWrite}
         />
       }
     >
@@ -184,7 +189,7 @@ export const PreServiceView: React.FC<PreServiceViewProps> = ({ subHeader }) => 
 
             {/* Floating Selection Banner */}
             <PreServiceSelectionBanner
-              selectedCount={selectedBullIds.size}
+              selectedCount={canWrite ? selectedBullIds.size : 0}
               onStartSerialEvaluation={() => handleOpenSheet()}
               onClearSelection={handleClearSelection}
             />
@@ -195,8 +200,8 @@ export const PreServiceView: React.FC<PreServiceViewProps> = ({ subHeader }) => 
               selectedBullIds={selectedBullIds}
               onToggleSelect={handleToggleSelect}
               onToggleSelectAll={handleToggleSelectAll}
-              onEvaluate={(bull) => handleOpenSheet([bull.caravan_id])}
-              onResolveDiagnosis={handleOpenResolve}
+              onEvaluate={canWrite ? (bull) => handleOpenSheet([bull.caravan_id]) : undefined}
+              onResolveDiagnosis={canWrite ? handleOpenResolve : undefined}
               onViewDiagnoses={(bull) => setSelectedBullForDiagnoses(bull)}
             />
           </Stack>
@@ -208,7 +213,7 @@ export const PreServiceView: React.FC<PreServiceViewProps> = ({ subHeader }) => 
         open={Boolean(selectedBullForDiagnoses)}
         onClose={() => setSelectedBullForDiagnoses(null)}
         bull={selectedBullForDiagnoses}
-        onResolveDiagnosis={handleOpenResolve}
+        onResolveDiagnosis={canWrite ? handleOpenResolve : undefined}
       />
 
       {/* Discharge / Resolve Diagnosis Dialog */}

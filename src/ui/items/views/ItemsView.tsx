@@ -14,7 +14,6 @@ import ItemsCategorySubheader from '../components/header/ItemsCategorySubheader'
 import { useItemsTab } from '../components/header/useItemsTab';
 import { SEMEN_TAB } from '../components/header/itemTabs';
 import SemenInventoryPanel from '@/ui/semen/components/SemenInventoryPanel';
-import { settingsSectionPath } from '@/ui/settings/config/settingsNavigation';
 
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -102,24 +101,14 @@ export default function ItemsView() {
 				/>
 			}
 			actions={
-				<Stack direction="row" spacing={1.5}>
-					<Button
-						variant="text"
-						startIcon={<FuseSvgIcon size={20}>heroicons-outline:adjustments-horizontal</FuseSvgIcon>}
-						onClick={() => navigate(settingsSectionPath('item-units'))}
-						sx={{ fontWeight: 600, color: 'primary.main', textTransform: 'none' }}
-					>
-						Unidades y categorías
-					</Button>
-					<Button
-						variant="contained"
-						startIcon={<FuseSvgIcon size={20}>heroicons-outline:plus-circle</FuseSvgIcon>}
-						onClick={() => (isSemen ? setReceivingSemen(true) : setCreating(true))}
-						sx={{ bgcolor: 'primary.main', borderRadius: '6px', px: 3, fontWeight: 700, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
-					>
-						{isSemen ? 'Ingresar semen' : 'Nuevo ítem'}
-					</Button>
-				</Stack>
+				<Button
+					variant="contained"
+					startIcon={<FuseSvgIcon size={20}>heroicons-outline:plus-circle</FuseSvgIcon>}
+					onClick={() => (isSemen ? setReceivingSemen(true) : setCreating(true))}
+					sx={{ bgcolor: 'primary.main', borderRadius: '6px', px: 3, fontWeight: 700, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
+				>
+					{isSemen ? 'Ingresar semen' : 'Nuevo ítem'}
+				</Button>
 			}
 		>
 			{isSemen ? (

@@ -27,6 +27,8 @@ import {
 } from '@/features/gestation/hooks/useVeterinaryProtocols';
 import { LabSampleStatus } from '@/core/veterinary/domain/VeterinaryTypes';
 import { apiErrorMessage } from '@/core/veterinary/domain/apiErrorMessage';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 
 interface ProtocolDetailDialogProps {
   protocolId: number | null;
@@ -50,6 +52,7 @@ export const ProtocolDetailDialog: React.FC<ProtocolDetailDialogProps> = ({ prot
   const { enqueueSnackbar } = useSnackbar();
   const { data: protocol, isLoading } = useDiagnosticProtocol(protocolId);
   const voidProtocol = useVoidDiagnosticProtocol();
+  const canVoid = useCan()(Permission.HEALTH_PROTOCOLS_VOID);
 
   const [voidMode, setVoidMode] = useState(false);
   const [voidReason, setVoidReason] = useState('');
@@ -226,7 +229,7 @@ export const ProtocolDetailDialog: React.FC<ProtocolDetailDialogProps> = ({ prot
               </TableContainer>
             </Box>
 
-            {protocol.status !== 'VOIDED' && (
+            {protocol.status !== 'VOIDED' && canVoid && (
               <Box>
                 <Divider sx={{ mb: 2 }} />
                 {!voidMode ? (

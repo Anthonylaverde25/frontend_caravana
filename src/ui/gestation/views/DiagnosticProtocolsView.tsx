@@ -19,6 +19,8 @@ import {
   DiagnosticFilterChannel,
 } from '../components/diagnostic-protocols/DiagnosticProtocolsFilterBar';
 import { DiagnosticProtocolsTable } from '../components/diagnostic-protocols/DiagnosticProtocolsTable';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 
 /**
  * Registry of the evidentiary documents backing sanitary certification and bull fertility.
@@ -31,6 +33,9 @@ export interface DiagnosticProtocolsViewProps {
 export const DiagnosticProtocolsView: React.FC<DiagnosticProtocolsViewProps> = ({ subHeader }) => {
   const navigate = useNavigate();
   const { data: protocols = [], isLoading, error } = useDiagnosticProtocols();
+  const can = useCan();
+  const canWrite = can(Permission.HEALTH_PROTOCOLS_WRITE);
+  const canSeePortal = can([Permission.HEALTH_PORTAL_VIEW, Permission.HEALTH_VETERINARIANS_VIEW]);
 
   // Local interactive filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -144,6 +149,7 @@ export const DiagnosticProtocolsView: React.FC<DiagnosticProtocolsViewProps> = (
       subHeader={subHeader}
       actions={
         <Stack direction="row" spacing={1.5}>
+          {canSeePortal && (
           <Button
             variant="outlined"
             onClick={() => navigate('/gestation/veterinary-portal')}
@@ -157,6 +163,8 @@ export const DiagnosticProtocolsView: React.FC<DiagnosticProtocolsViewProps> = (
           >
             Accesos del veterinario
           </Button>
+          )}
+          {canWrite && (
           <Button
             variant="contained"
             onClick={() => setWizardOpen(true)}
@@ -174,6 +182,7 @@ export const DiagnosticProtocolsView: React.FC<DiagnosticProtocolsViewProps> = (
           >
             Digitalizar protocolo
           </Button>
+          )}
         </Stack>
       }
     >

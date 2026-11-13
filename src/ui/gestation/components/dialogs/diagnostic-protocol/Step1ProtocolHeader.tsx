@@ -18,7 +18,8 @@ interface Step1ProtocolHeaderProps {
   attachments: File[];
   setAttachments: (files: File[]) => void;
   veterinarians: Veterinarian[];
-  onQuickCreateVeterinarian: () => void;
+  /** Absent without health.veterinarians.write: the professional must already be registered. */
+  onQuickCreateVeterinarian?: () => void;
   duplicateWarning?: string | null;
 }
 
@@ -112,6 +113,7 @@ export const Step1ProtocolHeader: React.FC<Step1ProtocolHeaderProps> = ({
       </Stack>
 
       {/* Quick create keeps the form alive: a missing catalogue row must not cost the transcription. */}
+      {onQuickCreateVeterinarian && (
       <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
         <Button
           size="small"
@@ -123,6 +125,7 @@ export const Step1ProtocolHeader: React.FC<Step1ProtocolHeaderProps> = ({
           Nuevo profesional
         </Button>
       </Stack>
+      )}
     </Box>
 
     <AttachmentDropzone files={attachments} onChange={setAttachments} />

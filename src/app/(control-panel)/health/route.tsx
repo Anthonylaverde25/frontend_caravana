@@ -1,5 +1,7 @@
 import { lazy } from 'react';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
+import RequirePermission from '@/components/access/RequirePermission';
+import { HEALTH_ANY_VIEW } from '@/core/access/permissions';
 
 const HealthHubView = lazy(() => import('src/ui/health/views/HealthHubView'));
 
@@ -9,7 +11,11 @@ const HealthHubView = lazy(() => import('src/ui/health/views/HealthHubView'));
  */
 const route: FuseRouteItemType = {
 	path: 'health',
-	element: <HealthHubView />
+	element: (
+		<RequirePermission permission={HEALTH_ANY_VIEW}>
+			<HealthHubView />
+		</RequirePermission>
+	)
 };
 
 export default route;

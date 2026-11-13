@@ -22,13 +22,13 @@ export const useFiscalCatalog = () =>
 		staleTime: Infinity
 	});
 
-export const useFiscalDocuments = (filters: FiscalDocumentFilters) => {
+export const useFiscalDocuments = (filters: FiscalDocumentFilters, enabled = true) => {
 	const { activeCompanyId } = useCompany();
 
 	return useQuery({
 		queryKey: stockKeys.fiscalList(activeCompanyId, filters),
 		queryFn: () => new SearchFiscalDocumentsUseCase(repository).execute(filters),
-		enabled: !!activeCompanyId,
+		enabled: !!activeCompanyId && enabled,
 		placeholderData: keepPreviousData
 	});
 };

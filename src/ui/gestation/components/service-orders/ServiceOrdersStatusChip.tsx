@@ -10,6 +10,8 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useUpdateServiceOrderStatus, type ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { toast } from 'sonner';
 import { getServiceOrderPhase } from '../../utils/serviceOrderPhase';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 
 export const getServiceStatusConfig = (status: string) => {
 	switch (status.toUpperCase()) {
@@ -53,6 +55,9 @@ const compactChipSx = {
 };
 
 export function ServiceOrdersStatusChip({ order, disabled = false }: ServiceOrdersStatusChipProps) {
+	// Rejecting or cancelling a service that already started is voiding it (breeding.services.void).
+	const canVoid = useCan()(Permission.BREEDING_SERVICES_VOID);
+	const canCut = canVoid || ['DRAFT', 'PLANNED'].includes(String(order.status).toUpperCase());
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const open = Boolean(anchorEl);
 	const updateStatusMutation = useUpdateServiceOrderStatus();
@@ -135,6 +140,7 @@ export function ServiceOrdersStatusChip({ order, disabled = false }: ServiceOrde
 					En servicio
 				</MenuItem>
 				{/* "Torada retirada" comes from "Retirar torada" and "Diagnosticada" from "Cerrar orden": never by hand. */}
+				{canCut && (
 				<MenuItem
 					onClick={() => handleStatusChange('REJECTED')}
 					selected={order.status === 'REJECTED'}
@@ -142,6 +148,8 @@ export function ServiceOrdersStatusChip({ order, disabled = false }: ServiceOrde
 				>
 					Rechazada
 				</MenuItem>
+				)}
+				{canCut && (
 				<MenuItem
 					onClick={() => handleStatusChange('CANCELLED')}
 					selected={order.status === 'CANCELLED'}
@@ -149,6 +157,7 @@ export function ServiceOrdersStatusChip({ order, disabled = false }: ServiceOrde
 				>
 					Cancelada
 				</MenuItem>
+				)}
 			</Menu>
 		</>
 	);

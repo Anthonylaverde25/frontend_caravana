@@ -1,5 +1,7 @@
 import { Navigate, useLocation } from 'react-router';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
+import RequirePermission from '@/components/access/RequirePermission';
+import { Permission } from '@/core/access/permissions';
 
 /**
  * Legacy route redirect: preserves any query parameters (?orderId=, ?closeOrder=)
@@ -12,7 +14,11 @@ function GestationTactoRedirect() {
 
 const route: FuseRouteItemType = {
   path: 'gestation/tacto',
-  element: <GestationTactoRedirect />
+  element: (
+      <RequirePermission permission={Permission.BREEDING_DIAGNOSIS_VIEW}>
+        <GestationTactoRedirect />
+      </RequirePermission>
+    )
 };
 
 export default route;

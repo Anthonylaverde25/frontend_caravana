@@ -26,4 +26,6 @@ export type User = FuseAuthUser & {
 	settings?: PartialDeep<FuseSettingsConfigType>;
 	loginRedirectUrl?: string; // The URL to redirect to after login.
 	companies?: Company[];
+	/** Created with an initial password not replaced yet (ProvisionalPasswordGate). */
+	must_change_password?: boolean;
 };

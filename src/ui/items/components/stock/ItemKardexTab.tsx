@@ -9,6 +9,7 @@ import { useItemKardex } from '@/features/stock/hooks/useItemStock';
 import { useWarehouses } from '@/features/stock/hooks/useWarehouses';
 import { ItemDetail } from '@/core/items/domain/entities/Item';
 import { formatDate, formatMoney, formatQuantity, formatUnitCost } from '@/core/stock/domain/rules/quantityFormat';
+import ItemSection from '../detail/summary/ItemSection';
 
 /** The Kardex tab: every movement in load order, newest first (D4), with the balance and average after it. */
 export default function ItemKardexTab({ item }: { item: ItemDetail }) {
@@ -33,16 +34,31 @@ export default function ItemKardexTab({ item }: { item: ItemDetail }) {
 	);
 
 	return (
-		<Stack spacing={1.5}>
-			{warehouses.length > 1 && (
-				<ToggleButtonGroup size="small" exclusive value={warehouseId} onChange={(_, v) => { if (v !== null) { setWarehouseId(v); setPage(1); } }}
-					sx={{ flexWrap: 'wrap', '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600, px: 1.5 } }}>
-					<ToggleButton value="ALL">Todos los almacenes</ToggleButton>
-					{warehouses.map((w) => (
-						<ToggleButton key={w.id} value={w.id}>{w.code}</ToggleButton>
-					))}
-				</ToggleButtonGroup>
-			)}
+		<ItemSection
+			title="Kardex de movimientos"
+			actions={
+				warehouses.length > 1 ? (
+					<ToggleButtonGroup
+						size="small"
+						exclusive
+						value={warehouseId}
+						onChange={(_, v) => {
+							if (v !== null) {
+								setWarehouseId(v);
+								setPage(1);
+							}
+						}}
+						sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600, fontSize: '0.78rem', height: 28, px: 1.5 } }}
+					>
+						<ToggleButton value="ALL">Todos los almacenes</ToggleButton>
+						{warehouses.map((w) => (
+							<ToggleButton key={w.id} value={w.id}>{w.code}</ToggleButton>
+						))}
+					</ToggleButtonGroup>
+				) : undefined
+			}
+		>
+			<Stack spacing={1.5}>
 			<SheetGrid
 				minWidth={1100}
 				maxHeight={{ xs: 520, lg: 'calc(100vh - 380px)' }}
@@ -146,6 +162,7 @@ export default function ItemKardexTab({ item }: { item: ItemDetail }) {
 					sx={{ alignSelf: 'center' }}
 				/>
 			)}
-		</Stack>
+			</Stack>
+		</ItemSection>
 	);
 }

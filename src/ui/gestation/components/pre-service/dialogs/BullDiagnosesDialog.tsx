@@ -20,7 +20,8 @@ interface BullDiagnosesDialogProps {
   open: boolean;
   onClose: () => void;
   bull: BullHealthEvaluation | null;
-  onResolveDiagnosis: (diag: VeterinaryDiagnosis) => void;
+  /** Absent without health.evaluations.write: diagnoses are shown without discharge. */
+  onResolveDiagnosis?: (diag: VeterinaryDiagnosis) => void;
 }
 
 export const BullDiagnosesDialog: React.FC<BullDiagnosesDialogProps> = ({
@@ -141,7 +142,7 @@ export const BullDiagnosesDialog: React.FC<BullDiagnosesDialogProps> = ({
                     </Typography>
                   </Box>
 
-                  {!diag.pathogen_is_disqualifying && (
+                  {!diag.pathogen_is_disqualifying && onResolveDiagnosis && (
                     <Button
                       size="small"
                       variant="contained"

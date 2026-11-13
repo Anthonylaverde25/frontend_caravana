@@ -3,7 +3,7 @@ import { FuseNavItemType } from '@fuse/core/FuseNavigation/types/FuseNavItemType
 import ar from './navigation-i18n/ar';
 import en from './navigation-i18n/en';
 import tr from './navigation-i18n/tr';
-import { Permission } from '@/core/access/permissions';
+import { HEALTH_ANY_VIEW, Permission } from '@/core/access/permissions';
 
 i18n.addResourceBundle('en', 'navigation', en);
 i18n.addResourceBundle('tr', 'navigation', tr);
@@ -20,6 +20,15 @@ const navigationConfig: FuseNavItemType[] = [
 		type: 'item',
 		icon: 'heroicons-outline:squares-2x2',
 		url: '/dashboard'
+	},
+	{
+		// The company's to-dos, each optionally scheduled for an employee and a day.
+		id: 'tasks',
+		title: 'Tareas',
+		subtitle: 'Pendientes, responsables y fechas',
+		type: 'item',
+		icon: 'heroicons-outline:clipboard-document-check',
+		url: '/tasks'
 	},
 	{
 		// The Virtual Assistant at full width: charts and tables over the herd's records (read-only).
@@ -47,7 +56,8 @@ const navigationConfig: FuseNavItemType[] = [
 				type: 'item',
 				icon: 'heroicons-outline:rectangle-stack',
 				url: '/herd',
-				end: true
+				end: true,
+				permission: Permission.HERD_BATCHES_VIEW
 			},
 			{
 				// The foreman's place of work: what the commercial side issued and the field carries out.
@@ -90,7 +100,8 @@ const navigationConfig: FuseNavItemType[] = [
 						title: 'Órdenes de Transferencia',
 						type: 'item',
 						icon: 'heroicons-outline:arrows-right-left',
-						url: '/transfer-orders'
+						url: '/transfer-orders',
+						permission: [Permission.HERD_TRANSFERS_VIEW, Permission.HERD_ORDERS_VIEW]
 					},
 					// Internal and administrative system batches consolidated into a tabbed Hub
 					{
@@ -99,7 +110,8 @@ const navigationConfig: FuseNavItemType[] = [
 						subtitle: 'Consumo, Muertes, Egresos, Cuarentena, Reserva y Asignación',
 						type: 'item',
 						icon: 'heroicons-outline:archive-box',
-						url: '/internal-batches'
+						url: '/internal-batches',
+						permission: Permission.HERD_BATCHES_VIEW
 					}
 				]
 			}
@@ -129,7 +141,8 @@ const navigationConfig: FuseNavItemType[] = [
 						subtitle: 'Cola de trabajo e historial',
 						type: 'item',
 						icon: 'heroicons-outline:squares-2x2',
-						url: '/gestation/services/conventional'
+						url: '/gestation/services/conventional',
+						permission: [Permission.BREEDING_SERVICES_VIEW, Permission.BREEDING_DIAGNOSIS_VIEW]
 					}
 				]
 			},
@@ -146,28 +159,32 @@ const navigationConfig: FuseNavItemType[] = [
 						title: 'Monitoreo por Lotes',
 						type: 'item',
 						icon: 'heroicons-outline:queue-list',
-						url: '/gestation/list'
+						url: '/gestation/list',
+						permission: [Permission.BREEDING_DIAGNOSIS_VIEW, Permission.BREEDING_BIRTHS_VIEW]
 					},
 					{
 						id: 'gestation.births',
 						title: 'Crías al Pie y Destete',
 						type: 'item',
 						icon: 'heroicons-outline:sparkles',
-						url: '/gestation/births'
+						url: '/gestation/births',
+						permission: [Permission.BREEDING_BIRTHS_VIEW, Permission.BREEDING_WEANING_VIEW]
 					},
 					{
 						id: 'gestation.birth-orders',
 						title: 'Órdenes de Parición',
 						type: 'item',
 						icon: 'heroicons-outline:clipboard-document-list',
-						url: '/birth-orders'
+						url: '/birth-orders',
+						permission: Permission.BREEDING_BIRTHS_VIEW
 					},
 					{
 						id: 'gestation.pedigree',
 						title: 'Árbol Genealógico',
 						type: 'item',
 						icon: 'heroicons-outline:academic-cap',
-						url: '/gestation/pedigree'
+						url: '/gestation/pedigree',
+						permission: Permission.HERD_ANIMALS_VIEW
 					}
 				]
 			}
@@ -188,7 +205,8 @@ const navigationConfig: FuseNavItemType[] = [
 				subtitle: 'Pre-servicio, protocolos y portal',
 				type: 'item',
 				icon: 'heroicons-outline:shield-check',
-				url: '/health'
+				url: '/health',
+				permission: HEALTH_ANY_VIEW
 			}
 		]
 	},
@@ -212,24 +230,14 @@ const navigationConfig: FuseNavItemType[] = [
 				url: '/partners'
 			},
 			{
-				// Provider papers (DS14): their stocked lines enter the warehouse when registered.
+				// Provider papers (DS14) and delivery notes awaiting invoice (DC12) unified in one tabbed hub.
 				id: 'supplies.fiscal-documents',
 				permission: Permission.PURCHASES_VIEW,
 				title: 'Comprobantes de proveedores',
-				subtitle: 'Facturas, notas de crédito, tickets y remitos',
+				subtitle: 'Facturas, notas de crédito, tickets y remitos a facturar',
 				type: 'item',
 				icon: 'heroicons-outline:receipt-percent',
 				url: '/fiscal-documents'
-			},
-			{
-				// Delivery C: what arrived with a delivery note and waits for its invoice (DC12).
-				id: 'supplies.delivery-notes',
-				permission: Permission.PURCHASES_VIEW,
-				title: 'Remitos a facturar',
-				subtitle: 'Recibido sin factura',
-				type: 'item',
-				icon: 'heroicons-outline:truck',
-				url: '/fiscal-documents/delivery-notes'
 			},
 			{
 				id: 'supplies.items',

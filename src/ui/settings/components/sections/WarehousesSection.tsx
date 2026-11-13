@@ -4,6 +4,8 @@ import { Alert, Button, Stack } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
 import { Warehouse } from '@/core/stock/domain/entities/ItemStock';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 import { useSetDefaultWarehouse, useSetWarehouseActive, useWarehouses } from '@/features/stock/hooks/useWarehouses';
 import { readApiErrors } from '@/ui/items/components/apiErrors';
 import TransferDialog from '@/ui/stock/components/transfer/TransferDialog';
@@ -19,9 +21,10 @@ export default function WarehousesSection() {
 	const { enqueueSnackbar } = useSnackbar();
 	const [params, setParams] = useSearchParams();
 	const { data: warehouses = [], isLoading } = useWarehouses();
+	const canWrite = useCan()(Permission.SETTINGS_SUPPLIES_WRITE);
 	const { mutateAsync: makeDefault } = useSetDefaultWarehouse();
 	const { mutateAsync: setActive } = useSetWarehouseActive();
-	const [editing, setEditing] = useState<Warehouse | null | undefined>(params.get('new') ? null : undefined);
+	const [editing, setEditing] = useState<Warehouse | null | undefined>(canWrite && params.get('new') ? null : undefined);
 	const [deactivating, setDeactivating] = useState<Warehouse | null>(null);
 	const [transferFrom, setTransferFrom] = useState<number | null | undefined>(undefined);
 
@@ -39,6 +42,7 @@ export default function WarehousesSection() {
 
 		if (params.get('new')) {
 			params.delete('new');
+			params.delete('kind');
 			setParams(params, { replace: true });
 		}
 	};
@@ -51,6 +55,7 @@ export default function WarehousesSection() {
 					<Button variant="text" onClick={() => setTransferFrom(null)} startIcon={<FuseSvgIcon size={20}>heroicons-outline:arrows-right-left</FuseSvgIcon>} sx={TEXT_BUTTON}>
 						Transferir
 					</Button>
+					{canWrite && (
 					<Button
 						variant="contained"
 						onClick={() => setEditing(null)}
@@ -59,6 +64,7 @@ export default function WarehousesSection() {
 					>
 						Nuevo almacén
 					</Button>
+					)}
 				</Stack>
 			}
 		>
@@ -67,6 +73,7 @@ export default function WarehousesSection() {
 			</Alert>
 			{!isLoading && (
 				<WarehousesGrid
+					readOnly={!canWrite}
 					warehouses={warehouses}
 					onEdit={setEditing}
 					onDeactivate={setDeactivating}
@@ -75,7 +82,7 @@ export default function WarehousesSection() {
 					onReactivate={(w) => run(() => setActive({ id: w.id, active: true }), `Almacén ${w.code} reactivado.`)}
 				/>
 			)}
-			<WarehouseFormDialog open={editing !== undefined} warehouse={editing ?? undefined} onClose={closeForm} />
+			<WarehouseFormDialog open={editing !== undefined} warehouse={editing ?? undefined} defaultKind={params.get('kind') === 'CRYO_TANK' ? 'CRYO_TANK' : undefined} onClose={closeForm} />
 			<DeactivateWarehouseDialog warehouse={deactivating} onClose={() => setDeactivating(null)} />
 			{transferFrom !== undefined && <TransferDialog fromWarehouseId={transferFrom} onClose={() => setTransferFrom(undefined)} />}
 		</SettingsSection>

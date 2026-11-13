@@ -12,6 +12,7 @@ import PartnerFlatTable from './PartnerFlatTable';
 import AddFarmDialog from './AddFarmDialog';
 import PartnerRolesDialog, { PartnerRolesTarget } from './PartnerRolesDialog';
 import EditPartnerDialog from './EditPartnerDialog';
+import PartnerDetailDrawer from './PartnerDetailDrawer';
 import { Partner } from '@/core/partners/domain/entities/Partner';
 import { usePartnerListFilters } from './usePartnerListFilters';
 import { downloadPartnersCsv } from './partnersCsv';
@@ -29,7 +30,7 @@ export function PartnersTable() {
 	const { enqueueSnackbar } = useSnackbar();
 
 	// View & Filter States
-	const [viewMode, setViewMode] = useState<'hierarchy' | 'flat'>('hierarchy');
+	const [viewMode, setViewMode] = useState<'hierarchy' | 'flat'>('flat');
 	const filters = usePartnerListFilters(partners);
 	const { searchTerm, selectedStatus, selectedGroup, filteredPartners } = filters;
 	const [selectedPartnerIds, setSelectedPartnerIds] = useState<number[]>([]);
@@ -43,6 +44,7 @@ export function PartnersTable() {
 	// By id: the dialog shows the partner from the refreshed list, so contact changes appear at once.
 	const [editTargetId, setEditTargetId] = useState<number | null>(null);
 	const editTarget = partners.find((p) => p.id === editTargetId) ?? null;
+	const [drawerPartner, setDrawerPartner] = useState<Partner | null>(null);
 
 	// Reset pagination on filter change
 	useEffect(() => {
@@ -106,7 +108,7 @@ export function PartnersTable() {
 
 	const handleViewDetails = useCallback(
 		(partnerId: number) => {
-			navigate(`/batches/external-assignment?supplierId=${partnerId}`);
+			navigate(`/partners/${partnerId}`);
 		},
 		[navigate]
 	);
@@ -182,6 +184,7 @@ export function PartnersTable() {
 								partner={partner}
 								isSelected={selectedPartnerIds.includes(partner.id)}
 								onToggleSelect={handleTogglePartner}
+								onOpen={setDrawerPartner}
 								onAddFarm={handleOpenAddFarm}
 								onViewDetails={handleViewDetails}
 								onEdit={(p: Partner) => setEditTargetId(p.id)}
@@ -199,12 +202,23 @@ export function PartnersTable() {
 					onRowsPerPageChange={setRowsPerPage}
 					onTogglePartner={handleTogglePartner}
 					onToggleAllPage={handleToggleAllPage}
+					onOpen={setDrawerPartner}
 					onAddFarm={handleOpenAddFarm}
 					onViewDetails={handleViewDetails}
 					onEditRoles={setRolesTarget}
 					onEdit={(p: Partner) => setEditTargetId(p.id)}
 				/>
 			)}
+
+			<PartnerDetailDrawer
+				open={drawerPartner !== null}
+				onClose={() => setDrawerPartner(null)}
+				partnerId={drawerPartner?.id}
+				initialPartner={drawerPartner}
+				onEdit={(p) => setEditTargetId(p.id)}
+				onEditRoles={setRolesTarget}
+				onAddFarm={handleOpenAddFarm}
+			/>
 
 			{/* Dialog to Add Farm */}
 			<AddFarmDialog

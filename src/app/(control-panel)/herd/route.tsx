@@ -1,6 +1,8 @@
 import { lazy } from 'react';
 import { Navigate } from 'react-router';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
+import RequirePermission from '@/components/access/RequirePermission';
+import { Permission } from '@/core/access/permissions';
 
 const HerdHubView = lazy(() => import('src/ui/herd/views/HerdHubView'));
 const HerdBatchView = lazy(() => import('src/ui/herd/views/HerdBatchView'));
@@ -16,7 +18,11 @@ const route: FuseRouteItemType = {
 	children: [
 		{
 			index: true,
-			element: <HerdHubView />
+			element: (
+				<RequirePermission permission={Permission.HERD_BATCHES_VIEW}>
+					<HerdHubView />
+				</RequirePermission>
+			)
 		},
 		{
 			path: 'movements',
@@ -25,16 +31,28 @@ const route: FuseRouteItemType = {
 		{
 			// A batch id, or "unassigned" for the caravans in no batch.
 			path: 'batches/:batchId',
-			element: <HerdBatchView />
+			element: (
+				<RequirePermission permission={Permission.HERD_BATCHES_VIEW}>
+					<HerdBatchView />
+				</RequirePermission>
+			)
 		},
 		{
 			path: 'batches/:batchId/bulk-weight',
-			element: <BulkWeightView />
+			element: (
+				<RequirePermission permission={Permission.HERD_WEIGHINGS_WRITE}>
+					<BulkWeightView />
+				</RequirePermission>
+			)
 		},
 		{
 			// One batch id, or several separated by commas (one sheet per batch).
 			path: 'batches/:batchId/weight-sheet',
-			element: <WeightControlSheetView />
+			element: (
+				<RequirePermission permission={Permission.HERD_WEIGHINGS_VIEW}>
+					<WeightControlSheetView />
+				</RequirePermission>
+			)
 		}
 	]
 };

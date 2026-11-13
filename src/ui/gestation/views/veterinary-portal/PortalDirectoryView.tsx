@@ -12,6 +12,8 @@ import {
   PortalDirectoryFilterBar,
 } from "../../components/veterinary-portal/directory/PortalDirectoryFilterBar";
 import { PortalDirectoryTable } from "../../components/veterinary-portal/directory/PortalDirectoryTable";
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 
 /**
  * Control Panel Directory of Veterinary Portals (Pedigree Design Pattern Standard).
@@ -28,6 +30,9 @@ export const PortalDirectoryView: React.FC<PortalDirectoryViewProps> = ({ subHea
   const isDark = theme.palette.mode === "dark";
 
   const { data: rows = [], isLoading, error } = usePortalDirectory(true);
+  const can = useCan();
+  const canIssueLinks = can(Permission.HEALTH_PORTAL_WRITE);
+  const canSeeProtocols = can(Permission.HEALTH_PROTOCOLS_VIEW);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<DirectoryFilterStatus>("ALL");
@@ -92,6 +97,7 @@ export const PortalDirectoryView: React.FC<PortalDirectoryViewProps> = ({ subHea
       subHeader={subHeader}
       actions={
         <Stack direction="row" spacing={1.5}>
+          {canSeeProtocols && (
           <Button
             variant="outlined"
             onClick={() => navigate("/gestation/diagnostic-protocols")}
@@ -105,6 +111,7 @@ export const PortalDirectoryView: React.FC<PortalDirectoryViewProps> = ({ subHea
           >
             Protocolos Diagnósticos
           </Button>
+          )}
         </Stack>
       }
     >
@@ -133,7 +140,7 @@ export const PortalDirectoryView: React.FC<PortalDirectoryViewProps> = ({ subHea
           rows={filteredRows}
           isLoading={false}
           onInspect={handleInspect}
-          onOpenLinkDialog={handleOpenLinkDialog}
+          onOpenLinkDialog={canIssueLinks ? handleOpenLinkDialog : undefined}
         />
       </Stack>
 

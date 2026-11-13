@@ -13,6 +13,8 @@ import WeaningOrderIssueDialog from './WeaningOrderIssueDialog';
 import ExecuteWeaningOrderDialog from './execute/ExecuteWeaningOrderDialog';
 import { sheetUrl } from './weaningOrderFormat';
 import { startFromDraft } from '../hooks/useWeaningOrderForm';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 
 interface WeaningOrderDetailDrawerProps {
   orderId: number | null;
@@ -31,6 +33,9 @@ const actionSx = { textTransform: 'none', fontWeight: 600, borderRadius: '6px' }
 export const WeaningOrderDetailDrawer: React.FC<WeaningOrderDetailDrawerProps> = ({ orderId, onClose }) => {
   const navigate = useNavigate();
   const { data: order, isLoading } = useWeaningOrder(orderId);
+  const can = useCan();
+  // Discarding a draft is preparing it; cancelling an issued order is voiding it (not the foreman).
+  const canDiscard = order?.status === 'DRAFT' ? can(Permission.BREEDING_WEANING_WRITE) : can(Permission.BREEDING_WEANING_VOID);
   const cancel = useCancelWeaningOrder();
   const closeIncomplete = useCloseIncompleteWeaningOrder();
   const [closing, setClosing] = useState<ClosingAction>(null);
@@ -141,7 +146,7 @@ export const WeaningOrderDetailDrawer: React.FC<WeaningOrderDetailDrawerProps> =
               </>
             )}
             <Box sx={{ flexGrow: 1 }} />
-            {(order.status === 'ISSUED' || order.status === 'DRAFT') && (
+            {(order.status === 'ISSUED' || order.status === 'DRAFT') && canDiscard && (
               <Button variant="outlined" color="error" onClick={() => setClosing('cancel')} sx={actionSx}>
                 {order.status === 'DRAFT' ? 'Descartar borrador…' : 'Anular…'}
               </Button>

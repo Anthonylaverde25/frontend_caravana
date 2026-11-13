@@ -16,12 +16,14 @@ interface WarehousesGridProps {
 	onTransfer: (w: Warehouse) => void;
 	onDeactivate: (w: Warehouse) => void;
 	onReactivate: (w: Warehouse) => void;
+	/** Without settings.supplies.write: only the stock transfer stays in the row menu. */
+	readOnly?: boolean;
 }
 
 const COLUMNS = 9;
 
 /** One row per warehouse with what it holds; an inactive one shows in grey and only gives stock out. */
-export default function WarehousesGrid({ warehouses, onEdit, onMakeDefault, onTransfer, onDeactivate, onReactivate }: WarehousesGridProps) {
+export default function WarehousesGrid({ warehouses, onEdit, onMakeDefault, onTransfer, onDeactivate, onReactivate, readOnly = false }: WarehousesGridProps) {
 	const { headSx, indexSx, textCellSx } = useGridCellStyles();
 
 	return (
@@ -62,12 +64,16 @@ export default function WarehousesGrid({ warehouses, onEdit, onMakeDefault, onTr
 							{/* The row action stays reachable on an inactive row: "Reactivar" lives in it. */}
 							<SheetGridStatusCell>
 								<RowActionsMenu
-									actions={[
-										{ label: 'Editar', onClick: () => onEdit(w) },
-										...(w.isActive && !w.isDefault ? [{ label: 'Hacer predeterminado', onClick: () => onMakeDefault(w) }] : []),
-										{ label: 'Transferir desde aquí', onClick: () => onTransfer(w) },
-										w.isActive ? { label: 'Desactivar', onClick: () => onDeactivate(w) } : { label: 'Reactivar', onClick: () => onReactivate(w) }
-									]}
+									actions={
+										readOnly
+											? [{ label: 'Transferir desde aquí', onClick: () => onTransfer(w) }]
+											: [
+													{ label: 'Editar', onClick: () => onEdit(w) },
+													...(w.isActive && !w.isDefault ? [{ label: 'Hacer predeterminado', onClick: () => onMakeDefault(w) }] : []),
+													{ label: 'Transferir desde aquí', onClick: () => onTransfer(w) },
+													w.isActive ? { label: 'Desactivar', onClick: () => onDeactivate(w) } : { label: 'Reactivar', onClick: () => onReactivate(w) }
+												]
+									}
 								/>
 							</SheetGridStatusCell>
 						</TableRow>

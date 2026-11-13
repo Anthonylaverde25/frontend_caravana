@@ -9,14 +9,14 @@ export const EXIT_ORDERS_KEY = 'exit-orders';
  * Every exit order of the company, newest first, without its roll. Filtering happens on screen:
  * the counts on the status pills need the whole list.
  */
-export function useExitOrders() {
+export function useExitOrders(enabled = true) {
 	const { activeCompanyId } = useCompany();
 
 	return useQuery({
 		queryKey: [EXIT_ORDERS_KEY, activeCompanyId, 'list'],
 		queryFn: async (): Promise<ExitOrderSummary[]> =>
 			(await axiosInstance.get<ExitOrderSummary[]>('/exit-orders')).data,
-		enabled: Boolean(activeCompanyId)
+		enabled: Boolean(activeCompanyId) && enabled
 	});
 }
 

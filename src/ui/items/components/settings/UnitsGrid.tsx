@@ -16,12 +16,14 @@ interface UnitsGridProps {
 	allUnits: UnitOfMeasure[];
 	onEdit: (unit: UnitOfMeasure) => void;
 	onToggleActive: (unit: UnitOfMeasure) => void;
+	/** Without settings.supplies.write: no row actions. */
+	readOnly?: boolean;
 }
 
 const COLUMNS = 7;
 
 /** Units grouped by dimension; a base has no "Desactivar" (DB2). */
-export default function UnitsGrid({ units, allUnits, onEdit, onToggleActive }: UnitsGridProps) {
+export default function UnitsGrid({ units, allUnits, onEdit, onToggleActive, readOnly = false }: UnitsGridProps) {
 	const { headSx, indexSx, textCellSx } = useGridCellStyles();
 	const groups = UNIT_DIMENSIONS.map((d) => ({ ...d, units: units.filter((u) => u.dimension === d.value) })).filter((g) => g.units.length);
 	let row = 0;
@@ -56,12 +58,14 @@ export default function UnitsGrid({ units, allUnits, onEdit, onToggleActive }: U
 									<TableCell sx={{ ...textCellSx, ...muted }}>{describeFactor(u, baseOf(allUnits, u.dimension))}</TableCell>
 									<TableCell sx={{ ...textCellSx, ...muted }} align="right">{u.itemsCount}</TableCell>
 									<SheetGridStatusCell info={u.isActive ? undefined : 'Desactivada'}>
-										<RowActionsMenu
-											actions={[
-												{ label: 'Editar', onClick: () => onEdit(u) },
-												...(u.isBase ? [] : [{ label: u.isActive ? 'Desactivar' : 'Reactivar', onClick: () => onToggleActive(u) }])
-											]}
-										/>
+										{!readOnly && (
+											<RowActionsMenu
+												actions={[
+													{ label: 'Editar', onClick: () => onEdit(u) },
+													...(u.isBase ? [] : [{ label: u.isActive ? 'Desactivar' : 'Reactivar', onClick: () => onToggleActive(u) }])
+												]}
+											/>
+										)}
 									</SheetGridStatusCell>
 								</TableRow>
 							);

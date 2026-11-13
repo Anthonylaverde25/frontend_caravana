@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Divider, MenuItem, Stack, TextField } from '@mui/material';
+import { Divider, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { Warehouse } from '@/core/stock/domain/entities/ItemStock';
 import { defaultSuffix, warehouseLabel } from '@/core/stock/domain/rules/warehouseRules';
 import { usePartners } from '@/features/partners/hooks/usePartners';
 import { Partner } from '@/core/partners/domain/entities/Partner';
 import { filledInputProps } from '@/ui/weaning-orders/components/form/formStyles';
 import CreatePartnerDialog from '@/ui/partners/components/CreatePartnerDialog';
-import WarehouseFormDialog from '@/ui/warehouses/components/WarehouseFormDialog';
+import MissingWarehouseNotice from '@/ui/warehouses/components/MissingWarehouseNotice';
 import { SemenReceiptHeader } from './receiptState';
 import { ITEM_SELLERS } from '@/core/partners/domain/entities/PartnerRole';
 
@@ -21,27 +21,32 @@ const NEW = '__new';
 const today = (): string => new Date().toISOString().slice(0, 10);
 
 /**
- * Date, tank (active tanks only, "+ Nuevo termo" when there is none or another is needed, SW3) and the
- * provider the semen came from: existing or created right here, only as origin (no document).
+ * Date, tank (active tanks only) and the provider the semen came from: existing or created right
+ * here, only as origin (no document). A tank is created only in Configuración → Almacenes
+ * (settings.supplies.write); with none, a notice says where or whom to ask.
  */
 export default function SemenReceiptHeaderFields({ header, tanks, errors, onChange }: SemenReceiptHeaderFieldsProps) {
 	const { data: providers = [] } = usePartners(ITEM_SELLERS);
-	const [creatingTank, setCreatingTank] = useState(false);
 	const [creatingProvider, setCreatingProvider] = useState(false);
 
 	return (
 		<Stack spacing={2}>
 			<TextField label="Fecha" type="date" variant="filled" fullWidth value={header.occurredAt} InputProps={filledInputProps} InputLabelProps={{ shrink: true }}
 				inputProps={{ max: today() }} onChange={(e) => onChange({ occurredAt: e.target.value })} error={!!errors.occurred_at} helperText={errors.occurred_at} />
-			<TextField select label="Termo" variant="filled" fullWidth value={header.warehouseId ?? ''} InputProps={filledInputProps}
-				onChange={(e) => (e.target.value === NEW ? setCreatingTank(true) : onChange({ warehouseId: Number(e.target.value) }))}
-				error={!!errors.warehouse_id} helperText={errors.warehouse_id ?? (tanks.length === 0 ? 'Todavía no hay termos: creá el primero.' : undefined)}>
-				{tanks.map((t) => (
-					<MenuItem key={t.id} value={t.id}>{warehouseLabel(t)}{defaultSuffix(t)}</MenuItem>
-				))}
-				{tanks.length > 0 && <Divider />}
-				<MenuItem value={NEW} sx={{ fontWeight: 700, color: 'primary.main' }}>+ Nuevo termo…</MenuItem>
-			</TextField>
+			{tanks.length === 0 ? (
+				<MissingWarehouseNotice message="Todavía no hay termos activos." kind="CRYO_TANK" />
+			) : (
+				<TextField select label="Termo" variant="filled" fullWidth value={header.warehouseId ?? ''} InputProps={filledInputProps}
+					onChange={(e) => onChange({ warehouseId: Number(e.target.value) })}
+					error={!!errors.warehouse_id} helperText={errors.warehouse_id}>
+					{tanks.map((t) => (
+						<MenuItem key={t.id} value={t.id}>{warehouseLabel(t)}{defaultSuffix(t)}</MenuItem>
+					))}
+				</TextField>
+			)}
+			{tanks.length === 0 && errors.warehouse_id && (
+				<Typography sx={{ fontSize: '0.75rem', color: 'error.main', mt: '-8px !important' }}>{errors.warehouse_id}</Typography>
+			)}
 			<TextField select label="Proveedor (opcional)" variant="filled" fullWidth value={header.providerId ?? ''} InputProps={filledInputProps}
 				SelectProps={{ displayEmpty: true }} InputLabelProps={{ shrink: true }}
 				onChange={(e) => (e.target.value === NEW ? setCreatingProvider(true) : onChange({ providerId: e.target.value === '' ? null : Number(e.target.value) }))}
@@ -55,7 +60,6 @@ export default function SemenReceiptHeaderFields({ header, tanks, errors, onChan
 			</TextField>
 			<TextField label="Notas" variant="filled" fullWidth multiline value={header.notes} InputProps={filledInputProps} onChange={(e) => onChange({ notes: e.target.value })} />
 
-			<WarehouseFormDialog open={creatingTank} defaultKind="CRYO_TANK" onClose={() => setCreatingTank(false)} onSaved={(w) => onChange({ warehouseId: w.id })} />
 			<CreatePartnerDialog open={creatingProvider} onClose={() => setCreatingProvider(false)} defaultRoles={['SUPPLIER_ITEMS']}
 				onSuccess={(created?: Partner) => created?.id && onChange({ providerId: created.id })} />
 		</Stack>

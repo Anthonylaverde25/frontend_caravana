@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { Button, FormControlLabel, InputAdornment, Stack, Switch, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { UNIT_DIMENSIONS, UnitDimension, UnitOfMeasure } from '@/core/items/domain/entities/UnitOfMeasure';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 import { useSetUnitOfMeasureActive, useUnitsOfMeasure } from '@/features/items/hooks/useUnitsOfMeasure';
 import UnitsGrid from './UnitsGrid';
 import UnitOfMeasureDialog from './UnitOfMeasureDialog';
@@ -12,6 +14,7 @@ export default function UnitsTab() {
 	const [includeInactive, setIncludeInactive] = useState(false);
 	const { data: all = [] } = useUnitsOfMeasure(true);
 	const { mutateAsync: setActive } = useSetUnitOfMeasureActive();
+	const canWrite = useCan()(Permission.SETTINGS_SUPPLIES_WRITE);
 	const [search, setSearch] = useState('');
 	const [dimension, setDimension] = useState<UnitDimension | 'ALL'>('ALL');
 	const [editing, setEditing] = useState<UnitOfMeasure | null | undefined>(undefined);
@@ -40,13 +43,15 @@ export default function UnitsTab() {
 				<FormControlLabel control={<Switch size="small" checked={includeInactive} onChange={(e) => setIncludeInactive(e.target.checked)} />}
 					label="Desactivadas" sx={{ '& .MuiFormControlLabel-label': { fontSize: '0.85rem' } }} />
 				<Stack sx={{ flexGrow: 1 }} />
-				<Button variant="contained" startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus-circle</FuseSvgIcon>} onClick={() => setEditing(null)}
-					sx={{ borderRadius: '6px', fontWeight: 700, textTransform: 'none', boxShadow: 'none' }}>
-					Nueva unidad
-				</Button>
+				{canWrite && (
+					<Button variant="contained" startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus-circle</FuseSvgIcon>} onClick={() => setEditing(null)}
+						sx={{ borderRadius: '6px', fontWeight: 700, textTransform: 'none', boxShadow: 'none' }}>
+						Nueva unidad
+					</Button>
+				)}
 			</Stack>
 
-			<UnitsGrid units={visible} allUnits={all} onEdit={setEditing} onToggleActive={setToggling} />
+			<UnitsGrid readOnly={!canWrite} units={visible} allUnits={all} onEdit={setEditing} onToggleActive={setToggling} />
 
 			<UnitOfMeasureDialog open={editing !== undefined} unit={editing ?? undefined} onClose={() => setEditing(undefined)} />
 			<SetActiveDialog

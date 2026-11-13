@@ -25,7 +25,7 @@ interface InseminationEntrySheetProps {
   options: SemenOption[];
   byId: Map<number, SemenOption>;
   tanks: { id: number; code: string; name: string }[];
-  onVoid: (inseminationId: number) => void;
+  onVoid?: (inseminationId: number) => void;
   maxHeight?: SheetGridHeight;
 }
 

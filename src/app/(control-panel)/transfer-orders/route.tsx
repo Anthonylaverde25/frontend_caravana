@@ -1,6 +1,8 @@
 import { lazy } from 'react';
 import { Navigate } from 'react-router';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
+import RequirePermission from '@/components/access/RequirePermission';
+import { Permission } from '@/core/access/permissions';
 
 const TransferOrdersView = lazy(() => import('src/ui/transfer-orders/views/TransferOrdersView'));
 
@@ -12,7 +14,11 @@ const TransferOrdersView = lazy(() => import('src/ui/transfer-orders/views/Trans
 const route: FuseRouteItemType[] = [
   {
     path: 'transfer-orders',
-    element: <TransferOrdersView />
+    element: (
+      <RequirePermission permission={[Permission.HERD_TRANSFERS_VIEW, Permission.HERD_ORDERS_VIEW]}>
+        <TransferOrdersView />
+      </RequirePermission>
+    )
   },
   {
     path: 'transfer-orders/register',

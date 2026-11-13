@@ -1,79 +1,126 @@
 import { useState } from 'react';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
-import { Box, Button, CircularProgress, Stack, Tab, Tabs, Typography } from '@mui/material';
+import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import ViewLayout from 'src/components/ViewLayout';
 import { useItem } from '@/features/items/hooks/useItems';
 import { useSetItemActive } from '@/features/items/hooks/useItemMutations';
-import ItemDetailHeader from '../components/detail/ItemDetailHeader';
-import ItemGeneralTab from '../components/detail/ItemGeneralTab';
+import ItemHeaderActions from '../components/detail/ItemHeaderActions';
+import ItemDetailTabs, { type ItemDetailTab } from '../components/detail/ItemDetailTabs';
+import ItemSummaryTab from '../components/detail/summary/ItemSummaryTab';
 import ItemPresentationsTab from '../components/detail/ItemPresentationsTab';
 import ItemProvidersTab from '../components/detail/ItemProvidersTab';
 import ItemStockTab from '../components/stock/ItemStockTab';
 import ItemKardexTab from '../components/stock/ItemKardexTab';
 import ItemFormDialog from '../components/dialogs/ItemFormDialog';
+import ItemPresentationDialog from '../components/dialogs/ItemPresentationDialog';
+import ItemProvidersDialog from '../components/dialogs/ItemProvidersDialog';
 import SetActiveDialog from '../components/dialogs/SetActiveDialog';
 
-type DetailTab = 'general' | 'presentations' | 'providers' | 'stock' | 'kardex';
-const TABS: DetailTab[] = ['general', 'presentations', 'providers', 'stock', 'kardex'];
+const TABS: ItemDetailTab[] = ['general', 'presentations', 'providers', 'stock', 'kardex'];
 
 /**
- * The item's file: general data, presentations, providers and, for stock-tracked articles, Stock and
- * Kardex. An item of another company answers 404 and is shown as not found.
+ * `/items/:itemId`: dedicated item sheet (mirrors PartnerDetailView) with tabs for General,
+ * Presentations, Providers, and Stock/Kardex for stock-tracked items.
  */
 export default function ItemDetailView() {
 	const { itemId } = useParams();
 	const id = /^\d+$/.test(itemId ?? '') ? Number(itemId) : null;
 	const [searchParams, setSearchParams] = useSearchParams();
-	const tab = (TABS.find((t) => t === searchParams.get('tab')) ?? 'general') as DetailTab;
+	const tab = (TABS.find((t) => t === searchParams.get('tab')) ?? 'general') as ItemDetailTab;
 	const { data: item, isLoading, isError } = useItem(id);
 	const { mutateAsync: setActive } = useSetItemActive();
 	const [editing, setEditing] = useState(false);
 	const [toggling, setToggling] = useState(false);
+	const [addingPresentation, setAddingPresentation] = useState(false);
+	const [editingProviders, setEditingProviders] = useState(false);
+
+	const changeTab = (next: ItemDetailTab) =>
+		setSearchParams(
+			(params) => {
+				params.set('tab', next);
+				return params;
+			},
+			{ replace: true }
+		);
 
 	if (isLoading) {
 		return (
-			<ViewLayout title="Artículo o servicio">
-				<Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-					<CircularProgress />
-				</Box>
-			</ViewLayout>
+			<Box sx={{ display: 'flex', justifyContent: 'center', p: 8 }}>
+				<CircularProgress />
+			</Box>
 		);
 	}
 
 	if (!id || isError || !item) {
 		return (
-			<ViewLayout title="Ítem no encontrado" backUrl="/items" showBackButton backTitle="Artículos y servicios">
-				<Stack spacing={2} alignItems="flex-start">
-					<Typography color="text.secondary">El ítem no existe en esta empresa.</Typography>
-					<Button component={RouterLink} to="/items" variant="outlined" sx={{ textTransform: 'none' }}>
-						Volver al catálogo
-					</Button>
-				</Stack>
-			</ViewLayout>
+			<Stack alignItems="center" spacing={2} sx={{ p: 8 }}>
+				<Typography variant="h6">No se encontró el artículo o servicio.</Typography>
+				<Button component={RouterLink} to="/items" variant="contained" sx={{ textTransform: 'none' }}>
+					Volver a Artículos y servicios
+				</Button>
+			</Stack>
 		);
 	}
 
+	const subtitleParts = [
+		item.code,
+		item.category?.path ?? null,
+		item.isActive ? null : 'Desactivado'
+	].filter(Boolean);
+
 	return (
-		<ViewLayout title="Artículo o servicio" backUrl="/items" showBackButton backTitle="Artículos y servicios">
-			<Stack spacing={2.5}>
-				<ItemDetailHeader item={item} onEdit={() => setEditing(true)} onToggleActive={() => setToggling(true)} />
-				<Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-					<Tabs value={tab} onChange={(_, value: DetailTab) => setSearchParams({ tab: value }, { replace: true })}>
-						<Tab value="general" label="General" sx={{ textTransform: 'none', fontWeight: 600 }} />
-						<Tab value="presentations" label={`Presentaciones ${item.presentations.length}`} sx={{ textTransform: 'none', fontWeight: 600 }} />
-						<Tab value="providers" label={`Proveedores ${item.providers.length}`} sx={{ textTransform: 'none', fontWeight: 600 }} />
-						{item.trackStock && <Tab value="stock" label="Stock" sx={{ textTransform: 'none', fontWeight: 600 }} />}
-						{item.trackStock && <Tab value="kardex" label="Kardex" sx={{ textTransform: 'none', fontWeight: 600 }} />}
-					</Tabs>
-				</Box>
-				{tab === 'general' && <ItemGeneralTab item={item} />}
-				{tab === 'presentations' && <ItemPresentationsTab item={item} />}
-				{tab === 'providers' && <ItemProvidersTab item={item} />}
-				{tab === 'stock' && item.trackStock && <ItemStockTab item={item} />}
-				{tab === 'kardex' && item.trackStock && <ItemKardexTab item={item} />}
-			</Stack>
+		<ViewLayout
+			title={item.name}
+			subtitle={subtitleParts.join(' · ')}
+			className=""
+			breadcrumbs={[
+				{ title: 'Artículos y servicios', url: '/items' },
+				{ title: item.name, url: `/items/${item.id}` }
+			]}
+			actions={
+				<ItemHeaderActions
+					isActive={item.isActive}
+					onEdit={() => setEditing(true)}
+					onToggleActive={() => setToggling(true)}
+					onAddPresentation={() => setAddingPresentation(true)}
+					onEditProviders={() => setEditingProviders(true)}
+				/>
+			}
+			subHeader={
+				<ItemDetailTabs
+					value={tab}
+					presentationsCount={item.presentations.length}
+					providersCount={item.providers.length}
+					trackStock={item.trackStock}
+					onChange={changeTab}
+				/>
+			}
+		>
+			{tab === 'general' && (
+				<ItemSummaryTab
+					item={item}
+					onAddPresentation={() => setAddingPresentation(true)}
+					onEditProviders={() => setEditingProviders(true)}
+					onShowPresentations={() => changeTab('presentations')}
+					onShowProviders={() => changeTab('providers')}
+				/>
+			)}
+			{tab === 'presentations' && <ItemPresentationsTab item={item} />}
+			{tab === 'providers' && <ItemProvidersTab item={item} />}
+			{tab === 'stock' && item.trackStock && <ItemStockTab item={item} />}
+			{tab === 'kardex' && item.trackStock && <ItemKardexTab item={item} />}
 
 			<ItemFormDialog open={editing} item={item} onClose={() => setEditing(false)} />
+			<ItemPresentationDialog
+				open={addingPresentation}
+				item={item}
+				onClose={() => setAddingPresentation(false)}
+			/>
+			<ItemProvidersDialog
+				open={editingProviders}
+				item={item}
+				onClose={() => setEditingProviders(false)}
+			/>
 			<SetActiveDialog
 				open={toggling}
 				onClose={() => setToggling(false)}

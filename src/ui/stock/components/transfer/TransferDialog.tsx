@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import { Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, IconButton, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
@@ -14,7 +13,7 @@ import { readApiErrors } from '@/ui/items/components/apiErrors';
 import { buildTransferPayload, emptyTransferLine, isBlankTransfer, TransferHeader, TransferLine, withTrailingTransfer } from './transferState';
 import TransferHeaderFields from './TransferHeaderFields';
 import TransferLineRow from './TransferLineRow';
-import { settingsSectionPath } from '@/ui/settings/config/settingsNavigation';
+import MissingWarehouseNotice from '@/ui/warehouses/components/MissingWarehouseNotice';
 
 interface TransferDialogProps {
 	onClose: () => void;
@@ -33,7 +32,6 @@ type Errors = { header: Record<string, string>; cells: Record<string, Record<str
  * with the balances locked and answers per cell, on click.
  */
 export default function TransferDialog({ onClose, fromWarehouseId, item }: TransferDialogProps) {
-	const navigate = useNavigate();
 	const { headSx, indexSx } = useGridCellStyles();
 	const { enqueueSnackbar } = useSnackbar();
 	const { data: warehouses = [] } = useWarehouses();
@@ -79,9 +77,7 @@ export default function TransferDialog({ onClose, fromWarehouseId, item }: Trans
 			</Box>
 			<DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '20px !important' }}>
 				{!enough ? (
-					<Alert severity="info" action={<Button size="small" onClick={() => navigate(`${settingsSectionPath('warehouses')}&new=1`)} sx={{ textTransform: 'none', fontWeight: 700 }}>Nuevo almacén</Button>}>
-						Necesitás al menos dos almacenes activos para transferir.
-					</Alert>
+					<MissingWarehouseNotice message="Necesitás al menos dos almacenes activos para transferir." />
 				) : (
 					<>
 						<TransferHeaderFields header={{ ...header, fromWarehouseId: from }} onChange={(patch) => setHeader((h) => ({ ...h, ...patch }))} errors={errors.header} />

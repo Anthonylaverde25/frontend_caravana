@@ -3,6 +3,8 @@ import { Alert, Box, CircularProgress, Typography } from '@mui/material';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ApiWeighingTypeRepository } from '@/core/weighing/infrastructure/repositories/ApiWeighingTypeRepository';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 import { useWeighingTypes } from '@/features/weighing/hooks/useWeighingTypes';
 import SettingsSection from '../SettingsSection';
 import WeighingTypesGrid from './weighing/WeighingTypesGrid';
@@ -22,6 +24,7 @@ export default function WeighingTypesSection() {
   const { data: weighingTypes = [], isLoading, isError } = useWeighingTypes(false);
   const [filter, setFilter] = useState<WeighingTypesFilter>('all');
   const [query, setQuery] = useState('');
+  const readOnly = !useCan()(Permission.SETTINGS_LIVESTOCK_WRITE);
 
   const { mutate: toggleActive, isPending } = useMutation({
     mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) => repository.setActive(id, isActive),
@@ -62,7 +65,7 @@ export default function WeighingTypesSection() {
       ) : (
         <>
           <WeighingTypesToolbar filter={filter} onFilterChange={setFilter} query={query} onQueryChange={setQuery} counts={counts} />
-          <WeighingTypesGrid types={visible} isPending={isPending} onToggle={(type, isActive) => toggleActive({ id: type.id, isActive })} />
+          <WeighingTypesGrid readOnly={readOnly} types={visible} isPending={isPending} onToggle={(type, isActive) => toggleActive({ id: type.id, isActive })} />
           <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
             Los tipos de pesaje son del sistema: se habilitan o deshabilitan, no se borran. Uno deshabilitado deja de ofrecerse al pesar.
           </Typography>

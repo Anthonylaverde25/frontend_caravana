@@ -7,6 +7,8 @@ interface Props {
   onPrintTemplate: () => void;
   onOpenLabResults: () => void;
   onOpenSheet: () => void;
+  /** Without health.evaluations.write only the printable TOR-01 stays. */
+  canWrite?: boolean;
 }
 
 /**
@@ -20,6 +22,7 @@ export const PreServiceActionsBar: React.FC<Props> = ({
   onPrintTemplate,
   onOpenLabResults,
   onOpenSheet,
+  canWrite = true,
 }) => (
   <Stack direction="row" spacing={1.5}>
     <Button
@@ -31,6 +34,7 @@ export const PreServiceActionsBar: React.FC<Props> = ({
       Imprimir Hoja TOR-01
     </Button>
 
+    {canWrite && (
     <Button
       variant="outlined"
       color="primary"
@@ -40,7 +44,9 @@ export const PreServiceActionsBar: React.FC<Props> = ({
     >
       Cargar Resultados Lab
     </Button>
+    )}
 
+    {canWrite && (
     <Button
       variant="contained"
       onClick={onOpenSheet}
@@ -58,5 +64,6 @@ export const PreServiceActionsBar: React.FC<Props> = ({
     >
       {selectedCount > 0 ? `Abrir Planilla de Manga (${selectedCount})` : 'Seleccione toros para la manga'}
     </Button>
+    )}
   </Stack>
 );

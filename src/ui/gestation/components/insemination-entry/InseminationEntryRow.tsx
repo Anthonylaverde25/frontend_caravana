@@ -20,7 +20,7 @@ interface InseminationEntryRowProps {
   onToggle: () => void;
   onChange: (patch: Partial<InseminationDraft>) => void;
   onAddAnother: () => void;
-  onVoid: (inseminationId: number) => void;
+  onVoid?: (inseminationId: number) => void;
 }
 
 /**

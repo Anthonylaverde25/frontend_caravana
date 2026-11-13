@@ -1,5 +1,7 @@
 import { lazy } from 'react';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
+import RequirePermission from '@/components/access/RequirePermission';
+import { Permission } from '@/core/access/permissions';
 
 const RegisterBirthsView = lazy(() => import('src/ui/gestation/views/RegisterBirthsView'));
 
@@ -9,7 +11,11 @@ const RegisterBirthsView = lazy(() => import('src/ui/gestation/views/RegisterBir
  */
 const route: FuseRouteItemType = {
   path: 'gestation/list/:batchId/register-births',
-  element: <RegisterBirthsView />
+  element: (
+      <RequirePermission permission={Permission.BREEDING_BIRTHS_WRITE}>
+        <RegisterBirthsView />
+      </RequirePermission>
+    )
 };
 
 export default route;

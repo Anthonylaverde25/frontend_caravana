@@ -12,13 +12,15 @@ interface InseminationRowStatusProps {
   live: Insemination[];
   canAddAnother: boolean;
   onAddAnother: () => void;
-  onVoid: (inseminationId: number) => void;
+  /** Absent without breeding.services.void: inseminations are shown, not voided. */
+  onVoid?: (inseminationId: number) => void;
 }
 
 /** Last cell of a row: the server's objection, the "without lot" notice, or the row's actions. */
 export default function InseminationRowStatus({ error, unidentified, live, canAddAnother, onAddAnother, onVoid }: InseminationRowStatusProps) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const hasActions = live.length > 0;
+  const voidable = onVoid ? live : [];
+  const hasActions = voidable.length > 0 || canAddAnother;
 
   return (
     <SheetGridStatusCell error={error} warning={unidentified ? 'Sin partida: la inseminación se registra y queda la novedad "Identificar partida".' : undefined}>
@@ -34,8 +36,8 @@ export default function InseminationRowStatus({ error, unidentified, live, canAd
                 <ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>Agregar otra inseminación</ListItemText>
               </MenuItem>
             )}
-            {live.map((insemination) => (
-              <MenuItem key={insemination.id} onClick={() => { setAnchor(null); onVoid(insemination.id); }}>
+            {voidable.map((insemination) => (
+              <MenuItem key={insemination.id} onClick={() => { setAnchor(null); onVoid?.(insemination.id); }}>
                 <ListItemIcon><FuseSvgIcon size={16} color="error">heroicons-outline:x-circle</FuseSvgIcon></ListItemIcon>
                 <ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>Anular la del {formatDay(insemination.inseminated_on)}</ListItemText>
               </MenuItem>

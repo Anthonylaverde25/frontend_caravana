@@ -1,13 +1,17 @@
-import { useMemo, useState } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, Stack } from '@mui/material';
+import { Box, Button, Stack } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
 import ViewLayout from 'src/components/ViewLayout';
+import { cascadeEndMs, cascadeSx } from 'src/components/motion/entranceMotion';
+import { useEntranceOnce } from 'src/components/motion/useEntranceOnce';
 import { usePendingDeliveryNotes } from '@/features/fiscal/hooks/useDeliveryNotes';
 import { PendingDeliveryNote } from '@/core/fiscal/domain/entities/DeliveryNote';
 import PendingDeliveryNotesToolbar, { PendingFilter } from '../components/delivery-notes/PendingDeliveryNotesToolbar';
 import PendingDeliveryNotesGrid from '../components/delivery-notes/PendingDeliveryNotesGrid';
+
+const ENTRANCE_END_MS = cascadeEndMs({ block: 1 });
 
 const PRIMARY_BUTTON = {
 	bgcolor: 'primary.main',
@@ -22,17 +26,22 @@ const PRIMARY_BUTTON = {
 const matches = (note: PendingDeliveryNote, filter: PendingFilter): boolean =>
 	filter === 'ALL' || (filter === 'UNPRICED' ? !note.isValued : note.linesWithIssues > 0);
 
+interface PendingDeliveryNotesViewProps {
+	subHeader?: ReactNode;
+}
+
 /**
  * `/fiscal-documents/delivery-notes`: what arrived with a delivery note and has no invoice yet (DC12).
  * Marked notes of one provider are converted together into their invoice (DC5); validated on click.
  */
-export default function PendingDeliveryNotesView() {
+export default function PendingDeliveryNotesView({ subHeader }: PendingDeliveryNotesViewProps = {}) {
 	const navigate = useNavigate();
 	const { enqueueSnackbar } = useSnackbar();
 	const { data: notes = [], isLoading } = usePendingDeliveryNotes();
 	const [search, setSearch] = useState('');
 	const [filter, setFilter] = useState<PendingFilter>('ALL');
 	const [selected, setSelected] = useState<number[]>([]);
+	const entering = useEntranceOnce(ENTRANCE_END_MS);
 
 	const counts = useMemo(
 		() => ({
@@ -71,9 +80,10 @@ export default function PendingDeliveryNotesView() {
 		<ViewLayout
 			title="Remitos a facturar"
 			subtitle="Lo recibido con remito que todavía no tiene factura. Marcá los de un proveedor y convertilos en su factura."
-			backUrl="/fiscal-documents"
-			showBackButton
-			backTitle="Comprobantes"
+			subHeader={subHeader}
+			backUrl={!subHeader ? '/fiscal-documents' : undefined}
+			showBackButton={!subHeader}
+			backTitle={!subHeader ? 'Comprobantes' : undefined}
 			actions={
 				<Stack
 					direction="row"
@@ -101,20 +111,24 @@ export default function PendingDeliveryNotesView() {
 				spacing={2}
 				component="main"
 			>
-				<PendingDeliveryNotesToolbar
-					search={search}
-					onSearch={setSearch}
-					filter={filter}
-					onFilter={setFilter}
-					counts={counts}
-				/>
-				<PendingDeliveryNotesGrid
-					notes={shown}
-					loading={isLoading}
-					selected={selected}
-					onSelect={setSelected}
-					onOpen={(note) => navigate(`/fiscal-documents/${note.id}`)}
-				/>
+				<Box sx={entering ? cascadeSx({ block: 0 }) : undefined}>
+					<PendingDeliveryNotesToolbar
+						search={search}
+						onSearch={setSearch}
+						filter={filter}
+						onFilter={setFilter}
+						counts={counts}
+					/>
+				</Box>
+				<Box sx={entering ? cascadeSx({ block: 1 }) : undefined}>
+					<PendingDeliveryNotesGrid
+						notes={shown}
+						loading={isLoading}
+						selected={selected}
+						onSelect={setSelected}
+						onOpen={(note) => navigate(`/fiscal-documents/${note.id}`)}
+					/>
+				</Box>
 			</Stack>
 		</ViewLayout>
 	);

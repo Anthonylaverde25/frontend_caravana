@@ -15,6 +15,8 @@ import VoidInseminationDialog from './VoidInseminationDialog';
 import { femalesOf } from './inseminationEntryModel';
 import { useInseminationEntryState } from './useInseminationEntryState';
 import { useInseminationSubmit } from './useInseminationSubmit';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 
 const SlideUp = forwardRef(function SlideUp(props: TransitionProps & { children: React.ReactElement }, ref: React.Ref<unknown>) {
   return <Slide direction="up" ref={ref} {...props} />;
@@ -39,6 +41,8 @@ export default function InseminationEntryDialog({ orderId, onClose }: Inseminati
   const tanks = useMemo(() => warehouses.filter((w) => w.kind === 'CRYO_TANK' && w.isActive), [warehouses]);
   const defaultTankId = tanks.find((t) => t.isDefault)?.id ?? tanks[0]?.id ?? null;
   const [voiding, setVoiding] = useState<number | null>(null);
+  // Voiding an insemination is breeding.services.void: not the foreman.
+  const canVoid = useCan()(Permission.BREEDING_SERVICES_VOID);
 
   const tags = useMemo(() => new Map((diagnosis?.females ?? []).map((f) => [f.female_caravan_id, f.identification])), [diagnosis]);
   const females = useMemo(() => (order ? femalesOf(order, inseminations, tags) : []), [order, inseminations, tags]);
@@ -115,7 +119,7 @@ export default function InseminationEntryDialog({ orderId, onClose }: Inseminati
               options={semen.options}
               byId={semen.byId}
               tanks={tanks}
-              onVoid={setVoiding}
+              onVoid={canVoid ? setVoiding : undefined}
               maxHeight={{ xs: 520, lg: 'calc(100vh - 260px)' }}
             />
           </Paper>

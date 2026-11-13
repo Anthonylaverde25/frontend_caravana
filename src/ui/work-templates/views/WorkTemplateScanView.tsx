@@ -1632,7 +1632,7 @@ export const WorkTemplateScanView: React.FC<WorkTemplateScanViewProps> = ({ subH
       title="Escanear y Procesar Planilla de Campo"
       subtitle="Carga una fotografía o escaneo de la planilla para extracción automática con AI y persistencia transaccional."
       subHeader={subHeader}
-      backUrl="/settings?section=work-templates"
+      backUrl="/work-templates"
       backTitle="Lista de Plantillas"
       actions={
         <Stack

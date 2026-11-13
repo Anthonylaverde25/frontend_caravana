@@ -14,6 +14,8 @@ import TransferOrderRollTable from './detail/TransferOrderRollTable';
 import TransferOrderHistoryTimeline from './detail/TransferOrderHistoryTimeline';
 import TransferOrderIssueDialog from './TransferOrderIssueDialog';
 import ExecuteTransferOrderContainer from './execute/ExecuteTransferOrderContainer';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 
 interface TransferOrderDetailDrawerProps {
   orderId: number | null;
@@ -33,6 +35,9 @@ export const TransferOrderDetailDrawer: React.FC<TransferOrderDetailDrawerProps>
   const navigate = useNavigate();
   const { data: order, isLoading } = useTransferOrder(orderId);
   const cancel = useCancelTransferOrder();
+  const can = useCan();
+  // Discarding a draft is preparing it; cancelling an issued order is voiding it (not the foreman).
+  const canDiscard = order?.status === 'DRAFT' ? can(Permission.HERD_TRANSFERS_WRITE) : can(Permission.HERD_TRANSFERS_VOID);
   const closeIncomplete = useCloseIncompleteTransferOrder();
   const [closing, setClosing] = useState<ClosingAction>(null);
   const [isIssueOpen, setIsIssueOpen] = useState(false);
@@ -136,7 +141,7 @@ export const TransferOrderDetailDrawer: React.FC<TransferOrderDetailDrawerProps>
               </>
             )}
             <Box sx={{ flexGrow: 1 }} />
-            {(order.status === 'ISSUED' || order.status === 'DRAFT') && (
+            {(order.status === 'ISSUED' || order.status === 'DRAFT') && canDiscard && (
               <Button variant="outlined" color="error" onClick={() => setClosing('cancel')} sx={actionSx}>
                 {order.status === 'DRAFT' ? 'Descartar borrador…' : 'Anular…'}
               </Button>

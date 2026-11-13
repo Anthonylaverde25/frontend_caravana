@@ -1,4 +1,5 @@
-import { Checkbox, Chip, TableCell, TableRow, Typography } from '@mui/material';
+import { Box, Checkbox, Chip, TableCell, TableRow, Typography } from '@mui/material';
+import CaravanTagLink from 'src/components/caravan/CaravanTagLink';
 import type { CaravanSummary } from '@/core/caravans/domain/entities/CaravanSummary';
 import { formatDate, formatKg, gestationLabel, sexLabel } from '../../utils/herdFormat';
 import BreedingEligibilityChip from './breeding-eligibility/BreedingEligibilityChip';
@@ -64,52 +65,52 @@ export function HerdCaravanTableRow({
 				</TableCell>
 			)}
 			<TableCell sx={cellSx}>
-				<Typography
-					variant="body2"
+				<CaravanTagLink
+					label={caravan.is_tagged ? `#${caravan.identification}` : caravan.label}
+					subtitle="Ver detalle →"
+					tooltip="Ver detalle de la caravana"
 					onClick={() => onView(caravan)}
-					sx={{
-						fontWeight: 800,
-						fontFamily: 'monospace',
-						cursor: 'pointer',
-						color: 'primary.main',
-						'&:hover': { textDecoration: 'underline' }
-					}}
-				>
-					{caravan.is_tagged ? `#${caravan.identification}` : caravan.label}
-				</Typography>
-				{caravan.is_dead && caravan.death && (
-					<Chip
-						size="small"
-						label={`Muerto · ${formatDate(caravan.death.date)}${caravan.death.cause ? ` · ${caravan.death.cause}` : ''}`}
-						variant="outlined"
-						sx={{ ...compactChipSx, mt: 0.25, color: 'text.secondary' }}
-					/>
-				)}
-				{caravan.exit && (
-					<Chip
-						size="small"
-						label={`Vendida · ${formatDate(caravan.exit.date)}${caravan.exit.order_code ? ` · ${caravan.exit.order_code}` : ''}`}
-						variant="outlined"
-						sx={{ ...compactChipSx, mt: 0.25, color: 'text.secondary' }}
-					/>
-				)}
-				{caravan.service_order_code_on_stay && !gone && (
-					<Chip
-						size="small"
-						label={`En servicio · ${caravan.service_order_code_on_stay}`}
-						color="info"
-						variant="outlined"
-						sx={{ ...compactChipSx, mt: 0.25 }}
-					/>
-				)}
-				{!caravan.is_tagged && !gone && (
-					<Chip
-						size="small"
-						label="Sin caravana"
-						color="warning"
-						variant="outlined"
-						sx={{ ...compactChipSx, mt: 0.25 }}
-					/>
+				/>
+				{(caravan.is_dead ||
+					caravan.exit ||
+					(caravan.service_order_code_on_stay && !gone) ||
+					(!caravan.is_tagged && !gone)) && (
+					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
+						{caravan.is_dead && caravan.death && (
+							<Chip
+								size="small"
+								label={`Muerto · ${formatDate(caravan.death.date)}${caravan.death.cause ? ` · ${caravan.death.cause}` : ''}`}
+								variant="outlined"
+								sx={{ ...compactChipSx, color: 'text.secondary' }}
+							/>
+						)}
+						{caravan.exit && (
+							<Chip
+								size="small"
+								label={`Vendida · ${formatDate(caravan.exit.date)}${caravan.exit.order_code ? ` · ${caravan.exit.order_code}` : ''}`}
+								variant="outlined"
+								sx={{ ...compactChipSx, color: 'text.secondary' }}
+							/>
+						)}
+						{caravan.service_order_code_on_stay && !gone && (
+							<Chip
+								size="small"
+								label={`En servicio · ${caravan.service_order_code_on_stay}`}
+								color="info"
+								variant="outlined"
+								sx={compactChipSx}
+							/>
+						)}
+						{!caravan.is_tagged && !gone && (
+							<Chip
+								size="small"
+								label="Sin caravana"
+								color="warning"
+								variant="outlined"
+								sx={compactChipSx}
+							/>
+						)}
+					</Box>
 				)}
 			</TableCell>
 			<TableCell sx={cellSx}>

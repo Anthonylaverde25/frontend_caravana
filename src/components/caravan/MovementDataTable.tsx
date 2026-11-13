@@ -15,6 +15,7 @@ import {
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import CaravanTagLink from 'src/components/caravan/CaravanTagLink';
 import { CaravanMovement } from '@/core/caravans/domain/entities/CaravanMovement';
 import MovementToolbar from './MovementToolbar';
 
@@ -287,25 +288,26 @@ export default function MovementDataTable({
 
                     {/* Caravana */}
                     <TableCell sx={bodyCellStyle}>
-                      <Typography
-                        component="span"
-                        onClick={() => movement.identification && onCaravanClick?.(movement.identification)}
-                        sx={{
-                          fontFamily: 'monospace',
-                          fontWeight: 800,
-                          color: 'primary.main',
-                          fontSize: '0.85rem',
-                          cursor: movement.identification ? 'pointer' : 'default',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 0.5,
-                          '&:hover': movement.identification
-                            ? { textDecoration: 'underline' }
-                            : undefined,
-                        }}
-                      >
-                        #{movement.identification || 'N/A'}
-                      </Typography>
+                      {movement.identification ? (
+                        <CaravanTagLink
+                          label={`#${movement.identification}`}
+                          subtitle="Ver detalle →"
+                          tooltip="Ver detalle de la caravana"
+                          onClick={() => onCaravanClick?.(movement.identification)}
+                        />
+                      ) : (
+                        <Typography
+                          component="span"
+                          sx={{
+                            fontFamily: 'monospace',
+                            fontWeight: 800,
+                            color: 'text.disabled',
+                            fontSize: '0.85rem',
+                          }}
+                        >
+                          #N/A
+                        </Typography>
+                      )}
                     </TableCell>
 
                     {/* Tipo Evento */}

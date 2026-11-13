@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, Pagination, Stack } from '@mui/material';
+import { Box, Button, Pagination, Stack } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ViewLayout from 'src/components/ViewLayout';
+import { cascadeEndMs, cascadeSx } from 'src/components/motion/entranceMotion';
+import { useEntranceOnce } from 'src/components/motion/useEntranceOnce';
 import { useFiscalDocuments } from '@/features/fiscal/hooks/useFiscalDocuments';
-import { usePendingDeliveryNotes } from '@/features/fiscal/hooks/useDeliveryNotes';
 import FiscalDocumentsToolbar, { KindFilter } from '../components/list/FiscalDocumentsToolbar';
 import FiscalDocumentsGrid from '../components/list/FiscalDocumentsGrid';
+
+const ENTRANCE_END_MS = cascadeEndMs({ block: 2 });
 
 const PRIMARY_BUTTON = {
 	bgcolor: 'primary.main',
@@ -18,8 +21,12 @@ const PRIMARY_BUTTON = {
 	'&:hover': { bgcolor: 'primary.dark' }
 } as const;
 
+interface FiscalDocumentsViewProps {
+	subHeader?: ReactNode;
+}
+
 /** `/fiscal-documents`: the register of the providers' invoices, credit notes, tickets and delivery notes (DS14). */
-export default function FiscalDocumentsView() {
+export default function FiscalDocumentsView({ subHeader }: FiscalDocumentsViewProps = {}) {
 	const navigate = useNavigate();
 	const [search, setSearch] = useState('');
 	const [kind, setKind] = useState<KindFilter>('ALL');
@@ -36,86 +43,75 @@ export default function FiscalDocumentsView() {
 		page
 	});
 	const pages = data ? Math.max(1, Math.ceil(data.total / data.perPage)) : 1;
-	const { data: pending = [] } = usePendingDeliveryNotes();
+	const entering = useEntranceOnce(ENTRANCE_END_MS);
 
 	return (
 		<ViewLayout
 			title="Comprobantes de proveedores"
 			subtitle="Facturas, notas de crédito, tickets y remitos. Lo que lleva stock entra al almacén al registrarlos."
+			subHeader={subHeader}
 			actions={
-				<Stack
-					direction="row"
-					spacing={1}
+				<Button
+					variant="contained"
+					startIcon={<FuseSvgIcon size={20}>heroicons-outline:plus-circle</FuseSvgIcon>}
+					onClick={() => navigate('/fiscal-documents/new')}
+					sx={PRIMARY_BUTTON}
 				>
-					<Button
-						onClick={() => navigate('/fiscal-documents/delivery-notes')}
-						startIcon={<FuseSvgIcon size={18}>heroicons-outline:truck</FuseSvgIcon>}
-						sx={{
-							fontWeight: 600,
-							textTransform: 'none',
-							color: pending.length > 0 ? 'warning.dark' : undefined
-						}}
-					>
-						Remitos a facturar ({pending.length})
-					</Button>
-					<Button
-						variant="contained"
-						startIcon={<FuseSvgIcon size={20}>heroicons-outline:plus-circle</FuseSvgIcon>}
-						onClick={() => navigate('/fiscal-documents/new')}
-						sx={PRIMARY_BUTTON}
-					>
-						Cargar comprobante
-					</Button>
-				</Stack>
+					Cargar comprobante
+				</Button>
 			}
 		>
 			<Stack
 				spacing={2}
 				component="main"
 			>
-				<FiscalDocumentsToolbar
-					search={search}
-					onSearch={(v) => {
-						setSearch(v);
-						setPage(1);
-					}}
-					kind={kind}
-					onKind={(v) => {
-						setKind(v);
-						setPage(1);
-					}}
-					status={status}
-					onStatus={(v) => {
-						setStatus(v);
-						setPage(1);
-					}}
-					from={dates.from}
-					to={dates.to}
-					onDates={(from, to) => {
-						setDates({ from, to });
-						setPage(1);
-					}}
-					summary={data?.summary ?? null}
-				/>
-				<FiscalDocumentsGrid
-					documents={data?.data ?? []}
-					loading={isLoading}
-					emptyMessage={
-						status === 'VOIDED'
-							? 'No hay comprobantes anulados.'
-							: 'Todavía no hay comprobantes con estos filtros.'
-					}
-					summary={data?.summary ?? null}
-					listsDeliveryNotes={kind === 'DELIVERY_NOTE'}
-					onOpen={(d) => navigate(`/fiscal-documents/${d.id}`)}
-					onOpenOperation={(id) => navigate(`/item-documents/${id}`)}
-				/>
+				<Box sx={entering ? cascadeSx({ block: 0 }) : undefined}>
+					<FiscalDocumentsToolbar
+						search={search}
+						onSearch={(v) => {
+							setSearch(v);
+							setPage(1);
+						}}
+						kind={kind}
+						onKind={(v) => {
+							setKind(v);
+							setPage(1);
+						}}
+						status={status}
+						onStatus={(v) => {
+							setStatus(v);
+							setPage(1);
+						}}
+						from={dates.from}
+						to={dates.to}
+						onDates={(from, to) => {
+							setDates({ from, to });
+							setPage(1);
+						}}
+						summary={data?.summary ?? null}
+					/>
+				</Box>
+				<Box sx={entering ? cascadeSx({ block: 1 }) : undefined}>
+					<FiscalDocumentsGrid
+						documents={data?.data ?? []}
+						loading={isLoading}
+						emptyMessage={
+							status === 'VOIDED'
+								? 'No hay comprobantes anulados.'
+								: 'Todavía no hay comprobantes con estos filtros.'
+						}
+						summary={data?.summary ?? null}
+						listsDeliveryNotes={kind === 'DELIVERY_NOTE'}
+						onOpen={(d) => navigate(`/fiscal-documents/${d.id}`)}
+						onOpenOperation={(id) => navigate(`/item-documents/${id}`)}
+					/>
+				</Box>
 				{pages > 1 && (
 					<Pagination
 						count={pages}
 						page={page}
 						onChange={(_, p) => setPage(p)}
-						sx={{ alignSelf: 'center' }}
+						sx={{ alignSelf: 'center', ...(entering ? cascadeSx({ block: 2 }) : {}) }}
 					/>
 				)}
 			</Stack>

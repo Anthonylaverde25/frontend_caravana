@@ -1,9 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { Alert, Box, Button, CircularProgress, Paper, Stack, TextField, Typography } from '@mui/material';
+import MemberPersonFields, { EMPTY_MEMBER_PERSON, MemberPerson } from './MemberPersonFields';
 import axiosInstance from '@/utils/axios';
 
 interface InvitationSummary {
+  /** A veterinarian's (portal) or a member's (a role in the company). */
+  kind?: 'veterinarian' | 'member';
+  company_name?: string | null;
+  role_name?: string | null;
   email: string;
   veterinarian_name: string | null;
   license_number: string | null;
@@ -19,12 +24,14 @@ interface InvitationSummary {
  */
 export const InvitationAcceptView: React.FC = () => {
   const { token } = useParams<{ token: string }>();
+  const navigate = useNavigate();
 
   const [invitation, setInvitation] = useState<InvitationSummary | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const [name, setName] = useState('');
+  const [person, setPerson] = useState<MemberPerson>(EMPTY_MEMBER_PERSON);
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -65,7 +72,7 @@ export const InvitationAcceptView: React.FC = () => {
 
     try {
       await axiosInstance.post(`/invitations/${token}/accept`, {
-        name,
+        ...(invitation?.kind === 'member' ? person : { name }),
         password,
         password_confirmation: confirmation,
       });
@@ -111,11 +118,27 @@ export const InvitationAcceptView: React.FC = () => {
             <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
               Acceso activado
             </Typography>
-            <Alert severity="success" sx={{ borderRadius: '6px' }}>
-              Ya puede entrar con <strong>{invitation?.email}</strong> y la contraseña que acaba de
-              elegir. Desde el portal firma sus actas, registra los envíos de muestras y carga los
-              informes.
-            </Alert>
+            {invitation?.kind === 'member' ? (
+              <>
+                <Alert severity="success" sx={{ borderRadius: '6px' }}>
+                  Ya podés entrar a <strong>{invitation.company_name}</strong> con{' '}
+                  <strong>{invitation.email}</strong>. Si ya tenías cuenta, usá tu clave de siempre.
+                </Alert>
+                <Button
+                  variant="contained"
+                  onClick={() => navigate('/sign-in')}
+                  sx={{ fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', py: 1 }}
+                >
+                  Iniciar sesión
+                </Button>
+              </>
+            ) : (
+              <Alert severity="success" sx={{ borderRadius: '6px' }}>
+                Ya puede entrar con <strong>{invitation?.email}</strong> y la contraseña que acaba de
+                elegir. Desde el portal firma sus actas, registra los envíos de muestras y carga los
+                informes.
+              </Alert>
+            )}
           </Stack>
         )}
 
@@ -123,28 +146,35 @@ export const InvitationAcceptView: React.FC = () => {
           <Stack spacing={2.5}>
             <Box>
               <Typography variant="h6" sx={{ fontSize: '1.15rem', fontWeight: 600 }}>
-                Active su acceso al portal
+                {invitation.kind === 'member' ? `Sumate a ${invitation.company_name ?? 'la empresa'}` : 'Active su acceso al portal'}
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                {invitation.veterinarian_name}
-                {invitation.license_number ? ` — M.P. ${invitation.license_number}` : ''}
+                {invitation.kind === 'member'
+                  ? `Con el rol ${invitation.role_name ?? ''}`
+                  : `${invitation.veterinarian_name ?? ''}${invitation.license_number ? ` — M.P. ${invitation.license_number}` : ''}`}
               </Typography>
             </Box>
 
             <Alert severity="info" sx={{ borderRadius: '6px' }}>
-              La contraseña la elige usted y no la conoce el establecimiento. La invitación vence
-              el <strong>{invitation.expires_at}</strong>.
+              {invitation.kind === 'member'
+                ? 'La clave la elegís vos y no la conoce el establecimiento. Si ya tenés cuenta con este correo, se suma la empresa a tu acceso y seguís con tu clave de siempre. '
+                : 'La contraseña la elige usted y no la conoce el establecimiento. '}
+              La invitación vence el <strong>{invitation.expires_at}</strong>.
             </Alert>
 
-            <TextField
-              label="Nombre"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              variant="filled"
-              size="small"
-              fullWidth
-              sx={{ bgcolor: 'action.hover' }}
-            />
+            {invitation.kind === 'member' ? (
+              <MemberPersonFields value={person} onChange={setPerson} />
+            ) : (
+              <TextField
+                label="Nombre"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                variant="filled"
+                size="small"
+                fullWidth
+                sx={{ bgcolor: 'action.hover' }}
+              />
+            )}
 
             <TextField
               label="Correo"

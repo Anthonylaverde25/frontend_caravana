@@ -1,6 +1,8 @@
 import { lazy } from 'react';
 import { Navigate } from 'react-router';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
+import RequirePermission from '@/components/access/RequirePermission';
+import { Permission } from '@/core/access/permissions';
 
 const ServicesHubView = lazy(() => import('src/ui/gestation/views/ServicesHubView'));
 
@@ -18,7 +20,11 @@ const route: FuseRouteItemType = {
   path: 'gestation/services',
   children: [
     { index: true, element: <Navigate to="/gestation/services/conventional" replace /> },
-    { path: ':tab', element: <ServicesHubView /> }
+    { path: ':tab', element: (
+      <RequirePermission permission={[Permission.BREEDING_SERVICES_VIEW, Permission.BREEDING_DIAGNOSIS_VIEW]}>
+        <ServicesHubView />
+      </RequirePermission>
+    ) }
   ]
 };
 

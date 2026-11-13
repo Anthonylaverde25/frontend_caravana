@@ -13,6 +13,8 @@ interface CatalogDialogFrameProps {
 	/** A rule the backend refused (errors.domain), above the footer. */
 	error?: string | null;
 	maxWidth?: 'xs' | 'sm' | 'md';
+	/** False for a step the user cannot skip (a provisional password): no close mark, no "Cancelar". */
+	dismissible?: boolean;
 	children: ReactNode;
 }
 
@@ -29,12 +31,13 @@ export default function CatalogDialogFrame({
 	pending = false,
 	error,
 	maxWidth = 'sm',
+	dismissible = true,
 	children
 }: CatalogDialogFrameProps) {
 	return (
 		<Dialog
 			open={open}
-			onClose={onClose}
+			onClose={dismissible ? onClose : undefined}
 			fullWidth
 			maxWidth={maxWidth}
 			PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}
@@ -43,9 +46,11 @@ export default function CatalogDialogFrame({
 				<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
 					{title}
 				</Typography>
-				<IconButton onClick={onClose} size="small" sx={{ color: 'primary.main' }}>
-					<FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
-				</IconButton>
+				{dismissible && (
+					<IconButton onClick={onClose} size="small" sx={{ color: 'primary.main' }}>
+						<FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
+					</IconButton>
+				)}
 			</Box>
 
 			<Box
@@ -68,9 +73,13 @@ export default function CatalogDialogFrame({
 				<DialogActions
 					sx={{ p: 2, px: 3, bgcolor: 'background.default', borderTop: 1, borderColor: 'divider', display: 'flex', justifyContent: 'space-between' }}
 				>
-					<Button onClick={onClose} variant="text" sx={{ fontWeight: 600, color: 'primary.main', textTransform: 'none' }}>
-						Cancelar
-					</Button>
+					{dismissible ? (
+						<Button onClick={onClose} variant="text" sx={{ fontWeight: 600, color: 'primary.main', textTransform: 'none' }}>
+							Cancelar
+						</Button>
+					) : (
+						<span />
+					)}
 					<Button
 						type="submit"
 						variant="contained"

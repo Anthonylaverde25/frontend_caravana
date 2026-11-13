@@ -12,6 +12,7 @@ import WarehouseStockCard from './WarehouseStockCard';
 import IdentifySemenLotDialog, { IdentifyTarget } from '@/ui/semen/components/identify/IdentifySemenLotDialog';
 import CountStockDialog from './CountStockDialog';
 import TransferDialog from '@/ui/stock/components/transfer/TransferDialog';
+import ItemSection from '../detail/summary/ItemSection';
 
 /** The Stock tab: one card per warehouse with "Transferir" and "Contar", and the item's open notices with "Resolver". */
 export default function ItemStockTab({ item }: { item: ItemDetail }) {
@@ -25,7 +26,11 @@ export default function ItemStockTab({ item }: { item: ItemDetail }) {
 	const [resolveError, setResolveError] = useState<string | null>(null);
 
 	if (isLoading || !data) {
-		return <CircularProgress size={24} />;
+		return (
+			<ItemSection title="Existencia por almacén">
+				<CircularProgress size={24} />
+			</ItemSection>
+		);
 	}
 
 	const confirmResolve = async (resolution: string) => {
@@ -40,7 +45,8 @@ export default function ItemStockTab({ item }: { item: ItemDetail }) {
 	};
 
 	return (
-		<Stack spacing={2} sx={{ maxWidth: 960 }}>
+		<ItemSection title="Existencia por almacén">
+			<Stack spacing={2}>
 			{data.warehouses.length === 0 ? (
 				<Alert severity="info">Todavía no tuvo movimientos. Entra al almacén con un comprobante de compra o con el stock inicial.</Alert>
 			) : (
@@ -94,6 +100,7 @@ export default function ItemStockTab({ item }: { item: ItemDetail }) {
 				onClose={() => setResolving(null)}
 				onConfirm={confirmResolve}
 			/>
-		</Stack>
+			</Stack>
+		</ItemSection>
 	);
 }

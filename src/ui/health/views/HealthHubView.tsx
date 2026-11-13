@@ -4,6 +4,8 @@ import HealthHubSubheader, { HealthHubTabKey } from '../components/HealthHubSubh
 import { PreServiceView } from '@/ui/gestation/views/PreServiceView';
 import { DiagnosticProtocolsView } from '@/ui/gestation/views/DiagnosticProtocolsView';
 import { PortalDirectoryView } from '@/ui/gestation/views/veterinary-portal/PortalDirectoryView';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 
 /**
  * HealthHubView Component
@@ -11,16 +13,27 @@ import { PortalDirectoryView } from '@/ui/gestation/views/veterinary-portal/Port
  * Hosts "Pre-Servicio & Toros", "Protocolos Diagnósticos", and "Portales Veterinarios"
  * under canonical subHeader tabs, synchronizing state with the URL (?tab=...).
  */
+/** What opens each tab: the portal tab lists professionals and their keys. */
+const TAB_PERMISSIONS: Record<HealthHubTabKey, readonly string[]> = {
+	'pre-service': [Permission.HEALTH_EVALUATIONS_VIEW],
+	protocols: [Permission.HEALTH_PROTOCOLS_VIEW],
+	portal: [Permission.HEALTH_PORTAL_VIEW, Permission.HEALTH_VETERINARIANS_VIEW]
+};
+const TAB_ORDER: HealthHubTabKey[] = ['pre-service', 'protocols', 'portal'];
+
 export default function HealthHubView() {
 	const [searchParams, setSearchParams] = useSearchParams();
+	const can = useCan();
+	// The route already demands one of them, so at least one tab is always allowed.
+	const allowedTabs = useMemo(() => TAB_ORDER.filter((tab) => can(TAB_PERMISSIONS[tab])), [can]);
 
 	const activeTab: HealthHubTabKey = useMemo(() => {
-		const rawTab = searchParams.get('tab');
-		if (rawTab === 'protocols' || rawTab === 'portal' || rawTab === 'pre-service') {
+		const rawTab = searchParams.get('tab') as HealthHubTabKey | null;
+		if (rawTab && allowedTabs.includes(rawTab)) {
 			return rawTab;
 		}
-		return 'pre-service';
-	}, [searchParams]);
+		return allowedTabs[0] ?? 'pre-service';
+	}, [searchParams, allowedTabs]);
 
 	const handleTabChange = (nextTab: HealthHubTabKey) => {
 		const next = new URLSearchParams(searchParams);
@@ -32,7 +45,7 @@ export default function HealthHubView() {
 		setSearchParams(next, { replace: true });
 	};
 
-	const subHeader = <HealthHubSubheader activeTab={activeTab} onTabChange={handleTabChange} />;
+	const subHeader = <HealthHubSubheader activeTab={activeTab} tabs={allowedTabs} onTabChange={handleTabChange} />;
 
 	if (activeTab === 'protocols') {
 		return <DiagnosticProtocolsView subHeader={subHeader} />;

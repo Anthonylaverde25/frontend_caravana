@@ -25,7 +25,8 @@ interface Props {
   rows: PortalDirectoryRow[];
   isLoading: boolean;
   onInspect: (row: PortalDirectoryRow) => void;
-  onOpenLinkDialog: (row: PortalDirectoryRow) => void;
+  /** Absent without health.portal.write: no link is issued from the directory. */
+  onOpenLinkDialog?: (row: PortalDirectoryRow) => void;
 }
 
 export const PortalDirectoryTable: React.FC<Props> = ({
@@ -260,6 +261,7 @@ export const PortalDirectoryTable: React.FC<Props> = ({
                             Inspeccionar
                           </Button>
                         </Tooltip>
+                        {onOpenLinkDialog && (
                         <Tooltip title="Generar enlace temporal o enviarlo por correo">
                           <Button
                             size="small"
@@ -279,6 +281,7 @@ export const PortalDirectoryTable: React.FC<Props> = ({
                             Enlace
                           </Button>
                         </Tooltip>
+                        )}
                       </Stack>
                     </TableCell>
                   </TableRow>

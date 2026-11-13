@@ -6,6 +6,8 @@ import { useItemCategories, useSetItemCategoryActive } from '@/features/items/ho
 import CategoryTreeGrid from './CategoryTreeGrid';
 import ItemCategoryDialog from './ItemCategoryDialog';
 import SetActiveDialog from '../dialogs/SetActiveDialog';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 
 interface Editing {
 	category?: CategoryNode;
@@ -30,6 +32,7 @@ export default function CategoriesTab() {
 	const [includeInactive, setIncludeInactive] = useState(false);
 	const { data: categories = [] } = useItemCategories(includeInactive);
 	const { mutateAsync: setActive } = useSetItemCategoryActive();
+	const canWrite = useCan()(Permission.SETTINGS_SUPPLIES_WRITE);
 	const [search, setSearch] = useState('');
 	const [folded, setFolded] = useState<Set<number>>(new Set());
 	const [editing, setEditing] = useState<Editing | null>(null);
@@ -52,13 +55,16 @@ export default function CategoriesTab() {
 				<FormControlLabel control={<Switch size="small" checked={includeInactive} onChange={(e) => setIncludeInactive(e.target.checked)} />}
 					label="Desactivadas" sx={{ '& .MuiFormControlLabel-label': { fontSize: '0.85rem' } }} />
 				<Stack sx={{ flexGrow: 1 }} />
-				<Button variant="contained" startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus-circle</FuseSvgIcon>} onClick={() => setEditing({ parentId: null })}
-					sx={{ borderRadius: '6px', fontWeight: 700, textTransform: 'none', boxShadow: 'none' }}>
-					Nueva categoría
-				</Button>
+				{canWrite && (
+					<Button variant="contained" startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus-circle</FuseSvgIcon>} onClick={() => setEditing({ parentId: null })}
+						sx={{ borderRadius: '6px', fontWeight: 700, textTransform: 'none', boxShadow: 'none' }}>
+						Nueva categoría
+					</Button>
+				)}
 			</Stack>
 
 			<CategoryTreeGrid
+				readOnly={!canWrite}
 				rows={rows}
 				folded={folded}
 				onToggleFold={toggleFold}

@@ -1,10 +1,11 @@
-import { Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { Company } from '@/contexts/CompanyContext';
 import type { McpAuthorizationRequest } from '@/core/mcp/domain/McpConnection';
 
 interface McpConsentCardProps {
 	request: McpAuthorizationRequest;
+	/** Companies where the member may connect an AI client; empty = only denying is possible. */
 	companies: Company[];
 	companyId: number | '';
 	onCompanyChange: (id: number) => void;
@@ -33,12 +34,18 @@ export default function McpConsentCard(props: McpConsentCardProps) {
 					Al autorizar, volverás a {request.redirectHost}.
 				</Typography>
 			</Box>
-			<TextField select label="Empresa" variant="filled" fullWidth value={companyId} onChange={(e) => onCompanyChange(Number(e.target.value))}
-				sx={{ bgcolor: 'action.hover' }} helperText="La conexión queda fija a esta empresa.">
-				{companies.map((c) => (
-					<MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>
-				))}
-			</TextField>
+			{companies.length === 0 ? (
+				<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+					Tu rol no permite conectar clientes de IA en ninguna de tus empresas. Pedíselo al dueño o al administrador.
+				</Alert>
+			) : (
+				<TextField select label="Empresa" variant="filled" fullWidth value={companyId} onChange={(e) => onCompanyChange(Number(e.target.value))}
+					sx={{ bgcolor: 'action.hover' }} helperText="La conexión queda fija a esta empresa.">
+					{companies.map((c) => (
+						<MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>
+					))}
+				</TextField>
+			)}
 			<PermissionList icon="heroicons-outline:check-circle" color="success.main" items={ALLOWED} />
 			<PermissionList icon="heroicons-outline:no-symbol" color="text.secondary" items={NEVER} />
 			{error && <Typography sx={{ color: 'error.main', fontSize: '0.85rem' }}>{error}</Typography>}
@@ -46,10 +53,12 @@ export default function McpConsentCard(props: McpConsentCardProps) {
 				<Button variant="text" onClick={onDeny} disabled={pending} sx={{ fontWeight: 600, color: 'primary.main', textTransform: 'none' }}>
 					Cancelar
 				</Button>
+				{companies.length > 0 && (
 				<Button variant="contained" onClick={onApprove} disabled={pending}
 					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}>
 					Autorizar acceso
 				</Button>
+				)}
 			</Stack>
 		</Stack>
 	);

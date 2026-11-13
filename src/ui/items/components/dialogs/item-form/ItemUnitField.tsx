@@ -1,14 +1,10 @@
 import { Alert, ListSubheader, MenuItem, Stack, TextField } from '@mui/material';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { UNIT_DIMENSIONS, UnitOfMeasure } from '@/core/items/domain/entities/UnitOfMeasure';
 import { ItemBehavior, behaviorInfo } from '@/core/items/domain/rules/itemBehavior';
-
-const CREATE = -1;
 
 interface ItemUnitFieldProps {
 	value: number;
 	onChange: (unitId: number) => void;
-	onCreate: () => void;
 	units: UnitOfMeasure[];
 	behavior: ItemBehavior;
 	error?: string;
@@ -16,8 +12,11 @@ interface ItemUnitFieldProps {
 	locked?: boolean;
 }
 
-/** Active units grouped by dimension, the D17 warning, and "Crear unidad…" at the end. */
-export default function ItemUnitField({ value, onChange, onCreate, units, behavior, error, locked = false }: ItemUnitFieldProps) {
+/**
+ * Active units grouped by dimension and the D17 warning. Units are created only in Configuración →
+ * Unidades de medida (settings.supplies.write), never from here.
+ */
+export default function ItemUnitField({ value, onChange, units, behavior, error, locked = false }: ItemUnitFieldProps) {
 	const groups = UNIT_DIMENSIONS.map((d) => ({ ...d, units: units.filter((u) => u.dimension === d.value && u.isActive) })).filter(
 		(g) => g.units.length > 0
 	);
@@ -30,7 +29,7 @@ export default function ItemUnitField({ value, onChange, onCreate, units, behavi
 				variant="filled"
 				fullWidth
 				value={value || ''}
-				onChange={(e) => (Number(e.target.value) === CREATE ? onCreate() : onChange(Number(e.target.value)))}
+				onChange={(e) => onChange(Number(e.target.value))}
 				error={!!error}
 				helperText={error}
 				disabled={locked}
@@ -44,12 +43,6 @@ export default function ItemUnitField({ value, onChange, onCreate, units, behavi
 						</MenuItem>
 					))
 				])}
-				<MenuItem value={CREATE} sx={{ color: 'primary.main', fontWeight: 600, borderTop: 1, borderColor: 'divider' }}>
-					<FuseSvgIcon size={16} sx={{ mr: 1 }}>
-						heroicons-outline:plus
-					</FuseSvgIcon>
-					Crear unidad…
-				</MenuItem>
 			</TextField>
 			<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
 				{locked

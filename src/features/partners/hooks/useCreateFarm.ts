@@ -15,9 +15,9 @@ export const useCreateFarm = () => {
   return useMutation({
     mutationFn: (farmData: Partial<Farm>) => createFarmUseCase.execute(farmData),
     onSuccess: () => {
-      // Invalidate both partners and farms lists to ensure UI consistency
-      queryClient.invalidateQueries({ queryKey: ['partners', 'list'] });
-      queryClient.invalidateQueries({ queryKey: ['farms', 'list'] });
+      // Invalidate both partners (list + detail) and farms lists to ensure UI consistency
+      queryClient.invalidateQueries({ queryKey: ['partners'] });
+      queryClient.invalidateQueries({ queryKey: ['farms'] });
     },
   });
 };

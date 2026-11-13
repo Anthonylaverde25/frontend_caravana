@@ -1,5 +1,7 @@
 import { lazy } from 'react';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
+import RequirePermission from '@/components/access/RequirePermission';
+import { Permission } from '@/core/access/permissions';
 
 const GestationPedigreeView = lazy(() => import('src/ui/gestation/views/GestationPedigreeView'));
 const PedigreeGraphView = lazy(() => import('src/ui/gestation/views/PedigreeGraphView'));
@@ -11,15 +13,27 @@ const CaravanPedigreeDetailView = lazy(() => import('src/ui/gestation/views/Cara
 const routes: FuseRouteItemType[] = [
   {
     path: 'gestation/pedigree',
-    element: <GestationPedigreeView />
+    element: (
+      <RequirePermission permission={Permission.HERD_ANIMALS_VIEW}>
+        <GestationPedigreeView />
+      </RequirePermission>
+    )
   },
   {
     path: 'gestation/pedigree/grafo',
-    element: <PedigreeGraphView />
+    element: (
+      <RequirePermission permission={Permission.HERD_ANIMALS_VIEW}>
+        <PedigreeGraphView />
+      </RequirePermission>
+    )
   },
   {
     path: 'gestation/pedigree/:caravanId',
-    element: <CaravanPedigreeDetailView />
+    element: (
+      <RequirePermission permission={Permission.HERD_ANIMALS_VIEW}>
+        <CaravanPedigreeDetailView />
+      </RequirePermission>
+    )
   }
 ];
 

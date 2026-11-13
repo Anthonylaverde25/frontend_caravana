@@ -21,6 +21,7 @@ import RootThemeProvider from "@/contexts/RootThemeProvider";
 import { NavigationContextProvider } from "@/components/theme-layouts/components/navigation/contexts/NavigationContextProvider";
 import { ContrastThemeProvider } from "@/contexts/ContrastThemeContext";
 import { CompanyProvider } from "@/contexts/CompanyContext";
+import ProvisionalPasswordGate from "@/components/access/ProvisionalPasswordGate";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -70,6 +71,7 @@ function App() {
                                 >
                                   <QuickPanelProvider>
                                     <FuseLayout layouts={themeLayouts} />
+                                    <ProvisionalPasswordGate />
                                   </QuickPanelProvider>
                                 </SnackbarProvider>
                               </FuseDialogContextProvider>

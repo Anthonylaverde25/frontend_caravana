@@ -1,4 +1,5 @@
 import { Box, Chip, TableBody, TableCell, TableHead, TableRow, Tooltip } from '@mui/material';
+import { alpha, type Theme } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { SheetGrid } from 'src/components/sheet-grid/SheetGrid';
 import { SheetGridTagCell } from 'src/components/sheet-grid/SheetGridTagCell';
@@ -59,6 +60,14 @@ export default function ItemsGrid({ items, loading, emptyMessage, onOpen }: Item
 				{loading && <SheetGridEmptyRow colSpan={COLUMNS}>Cargando catálogo…</SheetGridEmptyRow>}
 				{items.map((item, index) => {
 					const muted = !item.isActive ? { color: 'text.disabled' } : {};
+					const critical = Boolean(item.stock?.hasCritical);
+					const negative = Boolean(item.stock?.hasNegative);
+					const indexAlertSx = negative
+						? { color: 'error.main', fontWeight: 700, bgcolor: (t: Theme) => alpha(t.palette.error.main, 0.1) }
+						: critical
+							? { color: 'warning.dark', fontWeight: 700, bgcolor: (t: Theme) => alpha(t.palette.warning.main, 0.14) }
+							: {};
+
 					return (
 						<TableRow
 							key={item.id}
@@ -66,7 +75,7 @@ export default function ItemsGrid({ items, loading, emptyMessage, onOpen }: Item
 							onClick={() => onOpen(item)}
 							sx={{ cursor: 'pointer', bgcolor: index % 2 === 1 ? zebraBg : undefined }}
 						>
-							<TableCell sx={indexSx}>{index + 1}</TableCell>
+							<TableCell sx={{ ...indexSx, ...indexAlertSx }}>{index + 1}</TableCell>
 							<SheetGridTagCell tag={item.code} caption={behaviorInfo(item.behavior).caption} />
 							<TableCell sx={{ ...textCellSx, fontWeight: 600, ...muted }}>{item.name}</TableCell>
 							<TableCell sx={{ ...textCellSx, ...muted }}>

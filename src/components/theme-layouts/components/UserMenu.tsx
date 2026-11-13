@@ -16,6 +16,7 @@ import clsx from 'clsx';
 import Popover, { PopoverProps } from '@mui/material/Popover';
 import useUser from '@auth/useUser';
 import { useCompany } from '@/contexts/CompanyContext';
+import ChangePasswordDialog from '@/components/access/ChangePasswordDialog';
 import { useNavigate } from 'react-router';
 import { useMainTheme } from '@fuse/core/FuseSettings/hooks/fuseThemeHooks';
 import useFuseSettings from '@fuse/core/FuseSettings/hooks/useFuseSettings';
@@ -47,6 +48,7 @@ function UserMenu(props: UserMenuProps) {
 	} = props;
 	const { data: user, signOut, isGuest } = useUser();
 	const { activeCompanyId, companies } = useCompany();
+	const [changingPassword, setChangingPassword] = useState(false);
 	const [userMenu, setUserMenu] = useState<HTMLElement | null>(null);
 	const navigate = useNavigate();
 	const mainTheme = useMainTheme();
@@ -241,6 +243,18 @@ function UserMenu(props: UserMenuProps) {
 
 						<MenuItem
 							onClick={() => {
+								userMenuClose();
+								setChangingPassword(true);
+							}}
+						>
+							<ListItemIcon>
+								<FuseSvgIcon size={18}>heroicons-outline:key</FuseSvgIcon>
+							</ListItemIcon>
+							<ListItemText primary="Cambiar clave" />
+						</MenuItem>
+
+						<MenuItem
+							onClick={() => {
 								handleThemeToggle();
 							}}
 						>
@@ -278,6 +292,10 @@ function UserMenu(props: UserMenuProps) {
 					</>
 				)}
 			</Popover>
+			<ChangePasswordDialog
+				open={changingPassword}
+				onClose={() => setChangingPassword(false)}
+			/>
 		</>
 	);
 }

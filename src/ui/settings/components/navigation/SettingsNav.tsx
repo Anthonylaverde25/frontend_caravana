@@ -3,6 +3,7 @@ import { Box, InputAdornment, MenuItem, TextField, Typography } from '@mui/mater
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { SETTINGS_NAVIGATION_GROUPS, SettingsSectionId } from '../../config/settingsNavigation';
 import SettingsNavItem from './SettingsNavItem';
+import { useCan } from '@/features/access/useCan';
 
 interface SettingsNavProps {
   activeSection: SettingsSectionId;
@@ -23,17 +24,22 @@ const normalize = (value: string): string =>
  */
 export default function SettingsNav({ activeSection, onSelectSection, counts = {} }: SettingsNavProps) {
   const [query, setQuery] = useState('');
+  const can = useCan();
 
   // The filter matches the section title, its description or its group.
   const groups = useMemo(() => {
     const needle = normalize(query.trim());
-    if (!needle) return SETTINGS_NAVIGATION_GROUPS;
+    // A section the role does not open is not offered, nor a group left without sections.
+    const allowed = SETTINGS_NAVIGATION_GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => can(item.permission)) })).filter(
+      (group) => group.items.length > 0
+    );
+    if (!needle) return allowed;
 
-    return SETTINGS_NAVIGATION_GROUPS.map((group) => ({
+    return allowed.map((group) => ({
       ...group,
       items: group.items.filter((item) => normalize(`${group.groupTitle} ${item.title} ${item.description}`).includes(needle)),
     })).filter((group) => group.items.length > 0);
-  }, [query]);
+  }, [query, can]);
 
   return (
     <>
@@ -48,7 +54,7 @@ export default function SettingsNav({ activeSection, onSelectSection, counts = {
           InputProps={{ disableUnderline: true, sx: { borderRadius: '6px', bgcolor: 'action.hover' } }}
         >
           {SETTINGS_NAVIGATION_GROUPS.flatMap((group) =>
-            group.items.map((item) => (
+            group.items.filter((item) => can(item.permission)).map((item) => (
               <MenuItem key={item.id} value={item.id}>
                 {group.groupTitle} · {item.title}
               </MenuItem>
