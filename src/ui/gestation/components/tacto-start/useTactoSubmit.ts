@@ -10,6 +10,7 @@ import {
 import { type DiagnosisEntryState, entryOf, isPendingOn, toPayload } from '../diagnosis-entry/diagnosisEntryModel';
 import type { DiagnosisEntryController } from '../diagnosis-entry/useDiagnosisEntryState';
 import { formatDay } from '../../utils/reproductiveVerdict';
+import { conceptionWarningsOf, notifyConceptionWarnings } from '../../utils/conceptionWarnings';
 import { tactoRowErrors } from './tactoErrors';
 import type { TactoMode } from './tactoStart';
 
@@ -72,13 +73,16 @@ export function useTactoSubmit({ order, mode, roundDate, returnTo, females, entr
     if (!rows || !order) return;
     const { diagnoses, notDiagnosed } = toPayload(rows);
     try {
+      let warnings: string[] = [];
       if (diagnoses.length > 0) {
-        await register.mutateAsync(diagnoses.map((d) => ({ ...d, service_order_id: order.id, diagnosis_date: roundDate })));
+        const recorded = await register.mutateAsync(diagnoses.map((d) => ({ ...d, service_order_id: order.id, diagnosis_date: roundDate })));
+        warnings = conceptionWarningsOf(recorded);
       }
       if (notDiagnosed.length > 0) {
         await markNotDiagnosed.mutateAsync({ id: order.id, roundDate, females: notDiagnosed });
       }
       enqueueSnackbar(`${Object.keys(rows).length} vientre(s) registrados en la ronda del ${formatDay(roundDate)}.`, { variant: 'success' });
+      notifyConceptionWarnings(enqueueSnackbar, warnings);
       navigate(returnTo);
     } catch (error) {
       const { byFemale, general } = tactoRowErrors(error, diagnoses.map((d) => d.caravan_id), females);

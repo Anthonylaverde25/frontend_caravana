@@ -3,6 +3,7 @@ import { useSnackbar } from 'notistack';
 import { ServiceOrder, useCloseServiceOrderDiagnosis } from '@/features/gestation/hooks/useServiceOrders';
 import { todayIso } from '@/ui/gestation/utils/reproductiveVerdict';
 import { apiErrorData } from '@/ui/gestation/utils/apiError';
+import { notifyConceptionWarnings } from '@/ui/gestation/utils/conceptionWarnings';
 import type { DiagnosisEntryState } from '../../diagnosis-entry/diagnosisEntryModel';
 import { useDiagnosisRoundContext } from '../../diagnosis-entry/useDiagnosisRoundContext';
 import { useNotInseminated } from '../../insemination-entry/useNotInseminated';
@@ -72,6 +73,7 @@ export function useCloseDiagnosisFlow(order: ServiceOrder, { entries = NO_ENTRIE
       enqueueSnackbar(`Orden ${order.code} cerrada con su diagnóstico${extras.length ? `: ${extras.join(', ')}` : ''}.`, {
         variant: 'success',
       });
+      notifyConceptionWarnings(enqueueSnackbar, result.conception_warnings ?? []);
       onDone();
     } catch (error) {
       const data = apiErrorData(error);

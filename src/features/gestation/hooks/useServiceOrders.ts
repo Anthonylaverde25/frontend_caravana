@@ -489,6 +489,8 @@ export interface CloseServiceOrderDiagnosisResult {
   continuation_order: { id: number; code: string } | null;
   transfer_order: { id: number; code: string } | null;
   moved_female_ids: number[];
+  /** Tacto rows whose months place the conception outside the service (recorded, left as an incident). */
+  conception_warnings?: string[];
 }
 
 /**
