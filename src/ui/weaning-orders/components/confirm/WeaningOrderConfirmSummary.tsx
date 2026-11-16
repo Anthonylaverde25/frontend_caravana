@@ -27,6 +27,8 @@ interface WeaningOrderConfirmSummaryProps {
   sourceCode: string | null;
   /** Calves of that order still pending after these. */
   remainingCount: number;
+  /** A weaning that already happened: calves that take a new category. */
+  categoryChanges: number;
 }
 
 const CATEGORY_TEXT = { KEEP: 'No cambia', DECLARED: 'Se declara ahora', AT_CHUTE: 'Se decide en la manga' } as const;
@@ -70,7 +72,8 @@ export const WeaningOrderConfirmSummary: React.FC<WeaningOrderConfirmSummaryProp
   atChuteCount,
   weighedCount,
   sourceCode,
-  remainingCount
+  remainingCount,
+  categoryChanges
 }) => {
   const register = form.mode === 'register';
   const single = form.destinationMode === 'single';
@@ -91,7 +94,10 @@ export const WeaningOrderConfirmSummary: React.FC<WeaningOrderConfirmSummaryProp
           label="Tipo de destete"
           value={form.header.weaningType ? WEANING_TYPE_LABELS[form.header.weaningType] : register ? 'Sin declarar' : 'Se marca en la manga'}
         />
-        <Fact label="Categoría" value={CATEGORY_TEXT[form.categoryMode]} />
+        <Fact
+          label="Categoría"
+          value={register ? (categoryChanges === 0 ? 'No cambia' : `${categoryChanges} cría(s) cambian`) : CATEGORY_TEXT[form.categoryMode]}
+        />
         <Fact label="Destino" value={single ? (destinations[0]?.label ?? '—') : 'Un lote por cría'} />
       </Box>
 

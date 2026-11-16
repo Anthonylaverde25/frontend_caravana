@@ -6,6 +6,7 @@ import SheetGridGroupRow from '@/components/sheet-grid/SheetGridGroupRow';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import WeaningCalfSelectRow, { CalfDestinationCell, CalfMeasureCells } from './WeaningCalfSelectRow';
 import type { CalfBatchGroup } from './useCalvesByBatch';
+import type { CalfCategories } from './useCalfCategories';
 
 type Height = number | string | Partial<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl', number | string>>;
 
@@ -22,19 +23,21 @@ interface WeaningCalvesGridProps {
   destination?: CalfDestinationCell;
   /** The "Peso (kg)" and "Observaciones" columns, when the weaning already happened. */
   measures?: CalfMeasureCells;
+  /** "Categoría" and "Categoría nueva", when the weaning already happened. */
+  categories?: CalfCategories;
 }
 
 const committedCount = (group: CalfBatchGroup) => group.committed.reduce((sum, c) => sum + c.count, 0);
 
 /** The calves at foot shown by the selector, by batch, with the batch and header checkboxes. */
-export const WeaningCalvesGrid: React.FC<WeaningCalvesGridProps> = ({ groups, chosen, searching, isOpen, onToggleFolded, onSetMany, maxHeight, destination, measures }) => {
+export const WeaningCalvesGrid: React.FC<WeaningCalvesGridProps> = ({ groups, chosen, searching, isOpen, onToggleFolded, onSetMany, maxHeight, destination, measures, categories }) => {
   const { headSx } = useGridCellStyles();
-  const columns = 5 + (destination ? 1 : 0) + (measures ? 2 : 0);
+  const columns = 5 + (categories ? 2 : 0) + (destination ? 1 : 0) + (measures ? 2 : 0);
   const shownIds = groups.flatMap((g) => g.calves.map((c) => c.calf_id));
   const shownChosen = shownIds.filter((id) => chosen.has(id)).length;
 
   return (
-    <SheetGrid minWidth={560 + (destination ? 220 : 0) + (measures ? 330 : 0)} maxHeight={maxHeight}>
+    <SheetGrid minWidth={560 + (categories ? 360 : 0) + (destination ? 220 : 0) + (measures ? 330 : 0)} maxHeight={maxHeight}>
       <TableHead>
         <TableRow>
           <TableCell align="center" sx={{ ...headSx, width: 44, px: 0 }}>
@@ -54,6 +57,8 @@ export const WeaningCalvesGrid: React.FC<WeaningCalvesGridProps> = ({ groups, ch
           <TableCell sx={{ ...headSx, minWidth: 160 }}>Caravana madre</TableCell>
           <TableCell sx={{ ...headSx, width: 110 }}>Sexo</TableCell>
           <TableCell sx={{ ...headSx, width: 130 }}>Nacimiento</TableCell>
+          {categories && <TableCell sx={{ ...headSx, minWidth: 140 }}>Categoría</TableCell>}
+          {categories && <TableCell sx={{ ...headSx, width: 220 }}>Categoría nueva</TableCell>}
           {destination && <TableCell sx={{ ...headSx, width: 220 }}>Lote destino</TableCell>}
           {measures && <TableCell sx={{ ...headSx, width: 110 }}>Peso (kg)</TableCell>}
           {measures && <TableCell sx={{ ...headSx, width: 220 }}>Observaciones</TableCell>}
@@ -106,6 +111,7 @@ export const WeaningCalvesGrid: React.FC<WeaningCalvesGridProps> = ({ groups, ch
                       onToggle={() => onSetMany([calf.calf_id], !chosen.has(calf.calf_id))}
                       destination={destination}
                       measures={measures}
+                      categories={categories}
                     />
                   ))}
               </React.Fragment>

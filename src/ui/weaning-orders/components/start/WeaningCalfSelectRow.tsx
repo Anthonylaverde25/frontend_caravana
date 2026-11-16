@@ -4,6 +4,8 @@ import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { BirthHistoryRecord } from '@/features/gestation/hooks/useBirthHistory';
 import type { DestinationChoice } from './useCalfDestinations';
 import type { CalfMeasure } from './useCalfMeasures';
+import type { CalfCategories } from './useCalfCategories';
+import WeaningCalfCategoryCells from './WeaningCalfCategoryCells';
 
 /** The "Lote destino" cell, when the order sends each calf to its own batch. */
 export interface CalfDestinationCell {
@@ -26,6 +28,8 @@ interface WeaningCalfSelectRowProps {
   onToggle: () => void;
   destination?: CalfDestinationCell;
   measures?: CalfMeasureCells;
+  /** "Categoría" and "Categoría nueva", when the weaning already happened. */
+  categories?: CalfCategories;
 }
 
 const sexLabel = (sex: string | null) => (sex === 'M' ? 'Macho' : sex === 'H' ? 'Hembra' : '—');
@@ -34,9 +38,9 @@ const sexLabel = (sex: string | null) => (sex === 'M' ? 'Macho' : sex === 'H' ? 
  * One calf at foot of the selector: a click anywhere on the row picks it or drops it. With a batch
  * per calf, its "Lote destino" is chosen in its own cell once the calf is picked; a weaning that
  * already happened also takes its weight and notes. Until the calf is picked those cells stay
- * visible, disabled.
+ * visible, disabled. Registering also shows its category and the new one it takes, if any.
  */
-export const WeaningCalfSelectRow: React.FC<WeaningCalfSelectRowProps> = ({ calf, chosen, onToggle, destination, measures }) => {
+export const WeaningCalfSelectRow: React.FC<WeaningCalfSelectRowProps> = ({ calf, chosen, onToggle, destination, measures, categories }) => {
   const { cellSx, inputSx, indexSx, textCellSx, zebraBg, selectedBg } = useGridCellStyles();
   const measure = measures && chosen ? measures.valueOf(calf.calf_id) : { weight: '', observations: '' };
   // Typing in a cell must not drop the calf: the row toggles on click.
@@ -55,6 +59,7 @@ export const WeaningCalfSelectRow: React.FC<WeaningCalfSelectRowProps> = ({ calf
       <TableCell sx={{ ...textCellSx, fontFamily: 'monospace' }}>{calf.mother_identification}</TableCell>
       <TableCell sx={textCellSx}>{sexLabel(calf.calf_sex)}</TableCell>
       <TableCell sx={{ ...textCellSx, color: 'text.secondary', whiteSpace: 'nowrap' }}>{calf.birth_date}</TableCell>
+      {categories && <WeaningCalfCategoryCells calf={calf} chosen={chosen} categories={categories} onCellClick={keepRow} />}
       {destination && (
         <TableCell sx={{ ...cellSx, ...inputSx }} onClick={keepRow}>
           <TextField

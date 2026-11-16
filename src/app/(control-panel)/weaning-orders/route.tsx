@@ -19,9 +19,10 @@ function WeaningOrdersRedirect() {
  * Weaning orders in both directions: the list is the second tab of "Crías al pie y destete"
  * (`/weaning-orders` redirects there; an order opens in a drawer, `?orderId=`), a new order issued
  * before the chute and a weaning registered after it. Each one starts in a full-screen dialog over
- * that view (`/new`, `/register`: calves, batch, type). A new order — or a draft, reopened there —
- * is confirmed in a modal over the dialog; a registration, or an order that declares the C/S of each
- * calf, still ends in its confirmation (`/new/confirm`, `/register/confirm`).
+ * that view (`/new`, `/register`: calves, batch, type). A registration — which declares the new
+ * category of each calf on its grid — and a new order or a draft are confirmed in a modal over the
+ * dialog; only an order that declares the C/S of each calf still ends in `/new/confirm`.
+ * `/register/confirm` is gone: an old link lands back on the registration.
  */
 const route: FuseRouteItemType[] = [
   {
@@ -59,9 +60,7 @@ const route: FuseRouteItemType[] = [
   {
     path: 'weaning-orders/register/confirm',
     element: (
-      <RequirePermission permission={Permission.BREEDING_WEANING_WRITE}>
-        <WeaningOrderFormView mode="register" />
-      </RequirePermission>
+      <Navigate to="/weaning-orders/register" replace />
     )
   }
 ];

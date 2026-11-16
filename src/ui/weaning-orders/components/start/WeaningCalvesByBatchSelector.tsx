@@ -6,6 +6,7 @@ import { calfGroupKey, useCalvesByBatch } from './useCalvesByBatch';
 import WeaningCalvesGrid from './WeaningCalvesGrid';
 import type { CalfDestinationCell, CalfMeasureCells } from './WeaningCalfSelectRow';
 import WeaningUntaggedCalvesNotice from './WeaningUntaggedCalvesNotice';
+import type { CalfCategories } from './useCalfCategories';
 
 type Height = number | string | Partial<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl', number | string>>;
 
@@ -25,6 +26,8 @@ interface WeaningCalvesByBatchSelectorProps {
   destination?: CalfDestinationCell;
   /** The "Peso (kg)" and "Observaciones" columns, when the weaning already happened. */
   measures?: CalfMeasureCells;
+  /** The "Categoría" and "Categoría nueva" columns, when the weaning already happened. */
+  categories?: CalfCategories;
   /** Shown right above the grid, e.g. the bar that gives a batch to several calves at once. */
   toolbar?: React.ReactNode;
 }
@@ -47,6 +50,7 @@ export const WeaningCalvesByBatchSelector: React.FC<WeaningCalvesByBatchSelector
   maxHeight = 380,
   destination,
   measures,
+  categories,
   toolbar
 }) => {
   const groups = useCalvesByBatch(births, excludeIds, heldBy);
@@ -258,6 +262,7 @@ export const WeaningCalvesByBatchSelector: React.FC<WeaningCalvesByBatchSelector
         maxHeight={maxHeight}
         destination={destination}
         measures={measures}
+        categories={categories}
       />
     </Stack>
   );

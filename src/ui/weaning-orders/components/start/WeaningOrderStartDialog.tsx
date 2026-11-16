@@ -18,13 +18,7 @@ import { useSnackbar } from 'notistack';
 import FullScreenEntryBar from '@/components/FullScreenEntryBar';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import { useBirthHistory } from '@/features/gestation/hooks/useBirthHistory';
-import {
-  WEANING_TYPES,
-  WEANING_TYPE_LABELS,
-  WeaningDestinationMode,
-  WeaningOrderCategoryMode,
-  WeaningType
-} from '@/features/weaning-orders/types';
+import { WeaningDestinationMode, WeaningOrderCategoryMode } from '@/features/weaning-orders/types';
 import {
   DestinationDraft,
   destinationSignature,
@@ -40,6 +34,9 @@ import { STAY_IN_PLACE_ID, STAY_IN_PLACE_LABEL, weaningDestinationOptions } from
 import { DestinationChoice, refOfBatch, refOfDraft, useCalfDestinations } from './useCalfDestinations';
 import WeaningDestinationAssignBar from './WeaningDestinationAssignBar';
 import { useCalfMeasures } from './useCalfMeasures';
+import { useCalfCategories } from './useCalfCategories';
+import WeaningCategoryAssignBar from './WeaningCategoryAssignBar';
+import WeaningHowSection from './WeaningHowSection';
 import WeaningOrderConfirmDialog from '../confirm/WeaningOrderConfirmDialog';
 
 /** The slide-up of the Material UI full-screen dialog. */
@@ -66,8 +63,9 @@ const emptyHeader = (): WeaningFormHeader => ({ weaningDate: today(), weaningTyp
  * "Nueva orden de destete" / "Registrar destete" (`/weaning-orders/new`, `/weaning-orders/register`):
  * everything the order says as a whole — the calves (chosen by batch), where they go, how and when
  * they are weaned — and, on the grid, the batch of each calf when there is one per calf and, when the
- * weaning already happened, its weight and notes. It is confirmed in a modal over this dialog; only
- * an order that declares the C/S of each calf still goes to `…/confirm`.
+ * weaning already happened, its weight, notes and new category ("Categoría nueva", equal to the
+ * current one unless it changes). It is confirmed in a modal over this dialog; only an order that
+ * declares the C/S of each calf still goes to `/weaning-orders/new/confirm`.
  */
 export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = ({ open, mode, initial, onClose, onExited }) => {
   const navigate = useNavigate();
@@ -105,6 +103,10 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
   const calfDestinations = useCalfDestinations(choices);
   // A weaning that already happened takes what the chute measured of each calf.
   const calfMeasures = useCalfMeasures();
+  // ...and its new category, equal to the current one unless it changes (registers only).
+  const calfCategories = useCalfCategories();
+  const recordsById = useMemo(() => new Map(allBirths.map((b) => [b.calf_id, b])), [allBirths]);
+  const pickedCalves = useMemo(() => calfIds.map((id) => recordsById.get(id)).filter((b) => b !== undefined), [calfIds, recordsById]);
 
   useEffect(() => {
     if (!open) return;
@@ -122,6 +124,7 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
     setLotsAtChute(mode === 'order' && initial?.destinationMode === 'per_animal' && destinations.length === 0);
     calfDestinations.reset(initial);
     calfMeasures.reset(initial);
+    calfCategories.reset(initial);
   }, [open]);
 
   const setField = <K extends keyof WeaningFormHeader>(field: K, value: WeaningFormHeader[K]) =>
@@ -170,7 +173,9 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
     deviations.push('el tipo de destete');
   }
 
-  const withMeasures = (calves: WeaningOrderStart['calves']) => (mode === 'register' ? calfMeasures.apply(calfIds, calves ?? {}) : calves);
+  // A weaning that already happened carries what the chute measured and the category each calf took.
+  const withChuteData = (calves: WeaningOrderStart['calves']) =>
+    mode === 'register' ? calfCategories.apply(calfIds, calfMeasures.apply(calfIds, calves ?? {}), recordsById) : calves;
 
   const proceed = () => {
     if (problems.length > 0) {
@@ -179,6 +184,10 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
     }
 
     const declared = destinations();
+    const calves = withChuteData(perCalf ? calfDestinations.toCalves(calfIds, declared, initial?.calves) : initial?.calves);
+    // Registering, the category is declared on the grid: it changes when any calf takes a new one.
+    const effectiveCategoryMode: WeaningOrderCategoryMode =
+      mode === 'register' ? (Object.values(calves ?? {}).some((c) => c.category) ? 'DECLARED' : 'KEEP') : categoryMode;
     const start: WeaningOrderStart = {
       orderId: initial?.orderId ?? null,
       orderCode: initial?.orderCode ?? null,
@@ -186,13 +195,13 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
       destinationMode,
       destinations: declared,
       header,
-      categoryMode,
-      calves: withMeasures(perCalf ? calfDestinations.toCalves(calfIds, declared, initial?.calves) : initial?.calves),
+      categoryMode: effectiveCategoryMode,
+      calves,
       sourceOrder: initial?.sourceOrder ?? null,
       returnTo: initial?.returnTo
     };
 
-    if (categoryMode !== 'DECLARED') {
+    if (mode === 'register' || categoryMode !== 'DECLARED') {
       setConfirming(start);
       return;
     }
@@ -330,64 +339,13 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
             </Stack>
           </Paper>
 
-          <Paper variant="outlined" sx={{ p: 2, borderRadius: '8px' }}>
-            <Typography sx={sectionTitleSx}>2. Cómo se desteta</Typography>
-            <Stack spacing={1.5} sx={{ mt: 1.5 }}>
-              <TextField
-                select
-                fullWidth
-                variant="filled"
-                label="Tipo de destete"
-                value={header.weaningType}
-                onChange={(e) => setField('weaningType', e.target.value as WeaningType | '')}
-                InputProps={filledInputProps}
-                helperText={
-                  header.weaningType === 'TRADITIONAL'
-                    ? 'Destete convencional al pie de la madre (6 a 8 meses).'
-                    : header.weaningType === 'ANTICIPATED'
-                    ? 'Destete anticipado para alivio nutricional del vientre (4 a 5 meses).'
-                    : header.weaningType === 'EARLY'
-                    ? 'Destete precoz intensivo para recuperación rápida de la madre (60 a 90 días).'
-                    : mode === 'register'
-                    ? 'El tipo de destete no fue declarado.'
-                    : 'La planilla DEST-01 se emitirá con el casillero en blanco para marcar a campo.'
-                }
-              >
-                <MenuItem value="">
-                  <em>{mode === 'register' ? 'Sin declarar' : 'Se marca en la manga'}</em>
-                </MenuItem>
-                {WEANING_TYPES.map((type) => (
-                  <MenuItem key={type} value={type}>
-                    {WEANING_TYPE_LABELS[type]}
-                    {type === 'TRADITIONAL' ? ' (6 a 8 meses)' : type === 'ANTICIPATED' ? ' (4 a 5 meses)' : ' (60 a 90 días)'}
-                  </MenuItem>
-                ))}
-              </TextField>
-
-              <TextField
-                select
-                fullWidth
-                variant="filled"
-                label="Categoría (C/S)"
-                value={categoryMode}
-                onChange={(e) => setCategoryMode(e.target.value as WeaningOrderCategoryMode)}
-                InputProps={filledInputProps}
-                helperText={
-                  categoryMode === 'KEEP'
-                    ? 'Las crías conservan su categoría actual.'
-                    : categoryMode === 'DECLARED'
-                    ? 'La nueva C/S se asignará en el paso de confirmación (por sexo o por animal).'
-                    : 'La planilla DEST-01 saldrá con la columna C/S en blanco para anotar en la manga.'
-                }
-              >
-                <MenuItem value="KEEP">No cambia (conserva categoría actual)</MenuItem>
-                <MenuItem value="DECLARED">Se declara ahora (asignar nueva C/S)</MenuItem>
-                {mode === 'order' && (
-                  <MenuItem value="AT_CHUTE">En la manga (se decide e imprime en blanco)</MenuItem>
-                )}
-              </TextField>
-            </Stack>
-          </Paper>
+          <WeaningHowSection
+            mode={mode}
+            weaningType={header.weaningType}
+            onWeaningType={(type) => setField('weaningType', type)}
+            categoryMode={categoryMode}
+            onCategoryMode={setCategoryMode}
+          />
 
           <Paper variant="outlined" sx={{ p: 2, borderRadius: '8px' }}>
             <Typography sx={sectionTitleSx}>3. Cuándo y quién</Typography>
@@ -454,16 +412,22 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
                 perCalf ? { choices, emptyLabel, refOf: calfDestinations.refOf, onChange: (id, ref) => calfDestinations.assign([id], ref) } : undefined
               }
               measures={mode === 'register' ? { valueOf: calfMeasures.valueOf, onChange: calfMeasures.set } : undefined}
+              categories={mode === 'register' ? calfCategories : undefined}
               toolbar={
-                perCalf && (
-                  <WeaningDestinationAssignBar
-                    calves={births.filter((b) => calfIds.includes(b.calf_id))}
-                    choices={choices}
-                    emptyLabel={emptyLabel}
-                    required={mode === 'register'}
-                    refOf={calfDestinations.refOf}
-                    onAssign={calfDestinations.assign}
-                  />
+                (perCalf || mode === 'register') && (
+                  <Stack spacing={1}>
+                    {perCalf && (
+                      <WeaningDestinationAssignBar
+                        calves={pickedCalves}
+                        choices={choices}
+                        emptyLabel={emptyLabel}
+                        required={mode === 'register'}
+                        refOf={calfDestinations.refOf}
+                        onAssign={calfDestinations.assign}
+                      />
+                    )}
+                    {mode === 'register' && <WeaningCategoryAssignBar calves={pickedCalves} categories={calfCategories} />}
+                  </Stack>
                 )
               }
             />

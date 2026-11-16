@@ -71,6 +71,12 @@ export const WeaningOrderConfirmDialog: React.FC<WeaningOrderConfirmDialogProps>
   // "Registrar destetadas": the calves of the order left pending after these.
   const remainingCount = source ? births.filter((b) => b.open_order_code === source.code && !form.calfIds.includes(b.calf_id)).length : 0;
   const weighedCount = form.calfIds.filter((id) => (form.calves[id]?.weight.trim() ?? '') !== '').length;
+  // A pair equal to the current one only confirms it (kept against an order's plan): not a change.
+  const categoryChanges = records.filter((r) => {
+    const target = form.calves[r.calf_id]?.category;
+
+    return target != null && (target.categoryId !== r.calf_category_id || (target.subcategoryId ?? null) !== (r.calf_subcategory_id ?? null));
+  }).length;
 
   const title = source
     ? `Registrar destetadas · ${source.code}`
@@ -119,6 +125,7 @@ export const WeaningOrderConfirmDialog: React.FC<WeaningOrderConfirmDialogProps>
           weighedCount={weighedCount}
           sourceCode={source?.code ?? null}
           remainingCount={remainingCount}
+          categoryChanges={categoryChanges}
         />
 
         {submit.errorText && (
