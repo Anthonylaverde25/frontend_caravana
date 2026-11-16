@@ -10,8 +10,6 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useUpdateServiceOrderStatus, type ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { toast } from 'sonner';
 import { getServiceOrderPhase } from '../../utils/serviceOrderPhase';
-import { Permission } from '@/core/access/permissions';
-import { useCan } from '@/features/access/useCan';
 
 export const getServiceStatusConfig = (status: string) => {
 	switch (status.toUpperCase()) {
@@ -55,9 +53,9 @@ const compactChipSx = {
 };
 
 export function ServiceOrdersStatusChip({ order, disabled = false }: ServiceOrdersStatusChipProps) {
-	// Rejecting or cancelling a service that already started is voiding it (breeding.services.void).
-	const canVoid = useCan()(Permission.BREEDING_SERVICES_VOID);
-	const canCut = canVoid || ['DRAFT', 'PLANNED'].includes(String(order.status).toUpperCase());
+	// A started order is undone with "Anular orden…" (Servicios), which asks for the reason: the chip
+	// only cuts an order that never started.
+	const canCut = ['DRAFT', 'PLANNED'].includes(String(order.status).toUpperCase());
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const open = Boolean(anchorEl);
 	const updateStatusMutation = useUpdateServiceOrderStatus();

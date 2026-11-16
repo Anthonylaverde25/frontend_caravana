@@ -9,6 +9,9 @@ import { INSEMINATE_ICON, useAiWorkCardActions } from '../../service-order-work-
 import { pendingToClose } from '../../tacto-start/tactoStart';
 import { usePlannedOrderActions } from '../../service-orders/dialogs/planned/usePlannedOrderActions';
 import { getNextStep, type NextStep } from '../../../utils/servicesQueue';
+import VoidServiceOrderDialog from '../../service-orders/dialogs/void/VoidServiceOrderDialog';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 
 /** What the queue can do with an order: the tray's actions plus the approval of an emitted one. */
 export interface QueueOrderHandlers extends TrayOrderHandlers {
@@ -50,6 +53,9 @@ const menuTextProps = { primaryTypographyProps: { fontSize: '0.82rem' } } as con
 export default function ServicesNextStepActions({ order, batchName, caravans, isApproving = false, variant = 'row', ...handlers }: ServicesNextStepActionsProps) {
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [femalesOpen, setFemalesOpen] = useState(false);
+  const [voidOpen, setVoidOpen] = useState(false);
+  // Undoing a started order is the owner's or the admin's (breeding.services.void).
+  const canVoid = useCan()(Permission.BREEDING_SERVICES_VOID);
   const ai = useAiWorkCardActions(order);
   const step = getNextStep(order);
   const isDraft = step === 'APPROVE';
@@ -156,8 +162,11 @@ export default function ServicesNextStepActions({ order, batchName, caravans, is
         {isPlanned && item('Cancelar orden', 'heroicons-outline:x-circle', planned.cancel)}
         {isDraft && <Divider />}
         {isDraft && item('Rechazar orden', 'heroicons-outline:x-circle', () => handlers.onReject(order))}
+        {!notStarted && canVoid && <Divider />}
+        {!notStarted && canVoid && item('Anular orden…', 'heroicons-outline:no-symbol', () => setVoidOpen(true))}
       </Menu>
       {femalesOpen && <FemalesVerdictDialog open onClose={() => setFemalesOpen(false)} order={order} batchName={batchName} caravans={caravans} />}
+      {voidOpen && <VoidServiceOrderDialog open order={order} batchName={batchName} onClose={() => setVoidOpen(false)} />}
       {ai.dialogs}
       {planned.dialogs}
     </Box>

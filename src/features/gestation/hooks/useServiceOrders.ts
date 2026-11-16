@@ -233,6 +233,25 @@ export function useUpdateServiceOrderStatus() {
 }
 
 /**
+ * "Anular orden": a started order loaded by mistake is undone as if it never happened; its bulls
+ * get their trip back (breeding.services.void).
+ */
+export function useVoidServiceOrder() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, reason }: { id: number; reason: string }) => {
+      const response = await axiosInstance.post(`/service-orders/${id}/void`, { reason });
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['service-orders'] });
+      queryClient.invalidateQueries({ queryKey: ['batches'] });
+      queryClient.invalidateQueries({ queryKey: ['caravans'] });
+    }
+  });
+}
+
+/**
  * Hook to record gestation diagnosis for a caravan.
  */
 export function useRegisterGestationDiagnosis() {
