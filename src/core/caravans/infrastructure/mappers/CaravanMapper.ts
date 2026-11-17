@@ -108,6 +108,20 @@ export class CaravanMapper {
           id: Number(raw.castration.registered_by.id),
           name: raw.castration.registered_by.name,
         } : null,
+      } : null,
+      dehorning_status: raw.dehorning_status ?? null,
+      dehorning_status_label: raw.dehorning_status_label ?? null,
+      dehorning: raw.dehorning ? {
+        id: Number(raw.dehorning.id),
+        dehorned_on: raw.dehorning.dehorned_on,
+        method: raw.dehorning.method ?? null,
+        method_label: raw.dehorning.method_label ?? null,
+        notes: raw.dehorning.notes ?? null,
+        category_id: raw.dehorning.category_id != null ? Number(raw.dehorning.category_id) : null,
+        category_code: raw.dehorning.category_code ?? null,
+        category_name: raw.dehorning.category_name ?? null,
+        voided_at: raw.dehorning.voided_at ?? null,
+        void_reason: raw.dehorning.void_reason ?? null,
       } : null
     };
 

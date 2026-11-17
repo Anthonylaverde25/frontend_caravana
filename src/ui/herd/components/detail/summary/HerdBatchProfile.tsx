@@ -12,6 +12,7 @@ interface HerdBatchProfileProps {
 	onChangeManagement: () => void;
 	onTagCalves: () => void;
 	onCastrate?: () => void;
+	onDehorn?: () => void;
 }
 
 const linkSx = { p: 0, minWidth: 0, fontSize: '0.8125rem', fontWeight: 500, textTransform: 'none' } as const;
@@ -25,7 +26,8 @@ export function HerdBatchProfile({
 	overview,
 	onChangeManagement,
 	onTagCalves,
-	onCastrate
+	onCastrate,
+	onDehorn
 }: HerdBatchProfileProps) {
 	const isConfined = batch.is_confined ?? null;
 
@@ -80,6 +82,7 @@ export function HerdBatchProfile({
 				overview={overview}
 				onTagCalves={onTagCalves}
 				onCastrate={onCastrate}
+				onDehorn={onDehorn}
 			/>
 		</Box>
 	);

@@ -1,10 +1,16 @@
 import { CaravanWeightRecord, RecordCaravanWeightPayload } from '@/core/weighing/domain/entities/Weighing';
 import axiosInstance from '@/utils/axios';
 import { Caravan, CreateCaravanRequest, RegisterBirthDTO } from '../../domain/entities/Caravan';
+import type { CaravanDatasheet } from '../../domain/entities/CaravanDatasheet';
 import { CaravanSummaryPage, CaravanSummaryQuery } from '../../domain/entities/CaravanSummary';
 import { TagCalvesPayload, UntaggedCalf } from '../../domain/entities/UntaggedCalf';
 import { DeathBatchOption, DeathCause, RegisterDeathPayload } from '../../domain/entities/Death';
 import { CastrationCandidates, CategoryChange, RegisterCastrationPayload } from '../../domain/entities/Castration';
+import {
+  DehorningCandidate,
+  DehorningCandidates,
+  RegisterDehorningPayload,
+} from '../../domain/entities/Dehorning';
 import type {
   CaravanCategoryOptions,
   ChangeCaravanCategoryPayload,
@@ -82,6 +88,11 @@ export class ApiCaravanRepository implements ICaravanRepository {
     return CaravanMapper.toDomain(response.data.data);
   }
 
+  async getDatasheet(caravanId: number | string): Promise<CaravanDatasheet> {
+    const response = await axiosInstance.get<{ data: CaravanDatasheet }>(`/caravans/${caravanId}/datasheet`);
+    return response.data.data;
+  }
+
   async findSummary(params: CaravanSummaryQuery): Promise<CaravanSummaryPage> {
     const headers: Record<string, string> = {};
     if (params.companyId) {
@@ -152,6 +163,23 @@ export class ApiCaravanRepository implements ICaravanRepository {
 
   async voidCastration(id: number, reason?: string | null): Promise<void> {
     await axiosInstance.post(`/caravans/castrations/${id}/void`, { reason });
+  }
+
+  async listDehorningCandidates(batchId: number): Promise<DehorningCandidates> {
+    const response = await axiosInstance.get<{ data?: DehorningCandidate[]; candidates?: DehorningCandidate[] }>(
+      `/batches/${batchId}/dehorning-candidates`
+    );
+    return {
+      candidates: response.data.data ?? response.data.candidates ?? [],
+    };
+  }
+
+  async registerDehorning(payload: RegisterDehorningPayload): Promise<void> {
+    await axiosInstance.post('/caravans/dehornings', payload);
+  }
+
+  async voidDehorning(id: number, reason?: string | null): Promise<void> {
+    await axiosInstance.post(`/caravans/dehornings/${id}/void`, { reason });
   }
 
   async listCategoryChanges(caravanId: number): Promise<CategoryChange[]> {

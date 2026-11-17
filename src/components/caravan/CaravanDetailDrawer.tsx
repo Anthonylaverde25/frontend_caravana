@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Box, CircularProgress, Drawer, Typography } from '@mui/material';
 import { useCaravanDetail } from '@/features/caravans/hooks/useCaravanDetail';
+import { useCaravanDatasheet } from '@/features/caravans/hooks/useCaravanDatasheet';
 import { useCaravanWeights } from '@/features/caravans/hooks/useCaravanWeights';
 import CaravanDrawerHeader, {
 	type CaravanDrawerActions,
@@ -10,6 +11,7 @@ import CaravanSummaryTab from './detail-drawer/CaravanSummaryTab';
 import CaravanWeightsTab from './detail-drawer/CaravanWeightsTab';
 import CaravanHistoryTab from './detail-drawer/CaravanHistoryTab';
 import VoidCastrationDialog from '@/ui/herd/components/castration/VoidCastrationDialog';
+import VoidDehorningDialog from '@/ui/herd/components/dehorning/VoidDehorningDialog';
 import ChangeCategoryDialog from '@/ui/herd/components/category-change/ChangeCategoryDialog';
 import { toChangeAnimal } from '@/ui/herd/components/category-change/changeCategory';
 
@@ -37,16 +39,19 @@ export function CaravanDetailDrawer({
 }: CaravanDetailDrawerProps) {
 	const [tab, setTab] = useState<CaravanDrawerTab>('summary');
 	const [voiding, setVoiding] = useState(false);
+	const [voidingDehorning, setVoidingDehorning] = useState(false);
 	const [recategorizing, setRecategorizing] = useState(false);
 	const { data: caravan, isLoading } = useCaravanDetail(open ? caravanId : null);
 	// Light and shared by every tab: the summary needs it for the daily gain.
 	const { data: weights = [] } = useCaravanWeights(open && caravanId ? caravanId : undefined);
+	const { exportDatasheet, isExporting, exportingFormat } = useCaravanDatasheet();
 
 	useEffect(() => {
 		setTab('summary');
 	}, [caravanId]);
 
-	const displayId = caravan?.identification || caravan?.label || caravanIdentification || (caravanId ? `${caravanId}` : '—');
+	const displayId =
+		caravan?.identification || caravan?.label || caravanIdentification || (caravanId ? `${caravanId}` : '—');
 
 	return (
 		<Drawer
@@ -79,6 +84,9 @@ export function CaravanDetailDrawer({
 					onEdit={onEdit}
 					onRegisterDeath={onRegisterDeath}
 					onSell={onSell}
+					onExport={caravan ? (format) => exportDatasheet(caravan.id, format) : undefined}
+					isExporting={isExporting}
+					exportingFormat={exportingFormat}
 				/>
 
 				<Box sx={{ p: 2.5, flexGrow: 1, overflowY: 'auto' }}>
@@ -105,7 +113,10 @@ export function CaravanDetailDrawer({
 							caravan={caravan}
 							weights={weights}
 							onVoidCastration={caravan.castration ? () => setVoiding(true) : undefined}
-							onChangeCategory={!caravan.isDead() && !caravan.hasLeft() ? () => setRecategorizing(true) : undefined}
+							onVoidDehorning={caravan.dehorning ? () => setVoidingDehorning(true) : undefined}
+							onChangeCategory={
+								!caravan.isDead() && !caravan.hasLeft() ? () => setRecategorizing(true) : undefined
+							}
 						/>
 					) : tab === 'weights' ? (
 						<CaravanWeightsTab
@@ -131,6 +142,13 @@ export function CaravanDetailDrawer({
 				<VoidCastrationDialog
 					open
 					onClose={() => setVoiding(false)}
+					caravan={caravan}
+				/>
+			)}
+			{voidingDehorning && caravan && (
+				<VoidDehorningDialog
+					open
+					onClose={() => setVoidingDehorning(false)}
 					caravan={caravan}
 				/>
 			)}

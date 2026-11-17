@@ -11,6 +11,8 @@ import RegisterDeathDialog from '../death/RegisterDeathDialog';
 import SellCaravansDialog from '@/ui/exit-orders/components/sell/SellCaravansDialog';
 import CastrationDialog from '../castration/CastrationDialog';
 import VoidCastrationDialog from '../castration/VoidCastrationDialog';
+import DehorningDialog from '../dehorning/DehorningDialog';
+import VoidDehorningDialog from '../dehorning/VoidDehorningDialog';
 import RegisterAbortionDialog from './abortion/RegisterAbortionDialog';
 import ChangeCategoryDialog from '../category-change/ChangeCategoryDialog';
 import { toChangeAnimal } from '../category-change/changeCategory';
@@ -123,6 +125,23 @@ export function HerdCaravanDialogs({ dialogs, ownBatches }: HerdCaravanDialogsPr
 					open
 					onClose={dialogs.closeVoidCastration}
 					caravan={dialogs.voidingCastration}
+				/>
+			)}
+
+			{dialogs.dehorning && (
+				<DehorningDialog
+					open
+					onClose={dialogs.closeDehorn}
+					selectedCaravans={dialogs.dehorning.caravans}
+					onDone={dialogs.dehorning.onDone}
+				/>
+			)}
+
+			{dialogs.voidingDehorning && (
+				<VoidDehorningDialog
+					open
+					onClose={dialogs.closeVoidDehorning}
+					caravan={dialogs.voidingDehorning}
 				/>
 			)}
 

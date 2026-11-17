@@ -7,9 +7,10 @@ import ConsumptionDialog from '@/ui/stock/components/consumption/ConsumptionDial
 import ChangeBatchManagementDialog from '@/ui/activities/dialogs/ChangeBatchManagementDialog';
 import TagCalvesDialog from '../tag-calves/TagCalvesDialog';
 import CastrationDialog from '../castration/CastrationDialog';
+import DehorningDialog from '../dehorning/DehorningDialog';
 
 export type HerdBatchDialog =
-	| { kind: 'add' | 'weigh' | 'service' | 'consume' | 'tag' | 'management' | 'castrate' }
+	| { kind: 'add' | 'weigh' | 'service' | 'consume' | 'tag' | 'management' | 'castrate' | 'dehorn' }
 	/** Without ids the transfer opens with nothing ticked; with them, those caravans ticked. */
 	| { kind: 'transfer'; caravanIds: number[] | undefined }
 	| null;
@@ -70,6 +71,14 @@ export function HerdBatchDialogs({ batch, dialog, onClose }: HerdBatchDialogsPro
 		case 'castrate':
 			return (
 				<CastrationDialog
+					open
+					onClose={onClose}
+					batch={{ id: batch.id as number, name: batch.name }}
+				/>
+			);
+		case 'dehorn':
+			return (
+				<DehorningDialog
 					open
 					onClose={onClose}
 					batch={{ id: batch.id as number, name: batch.name }}

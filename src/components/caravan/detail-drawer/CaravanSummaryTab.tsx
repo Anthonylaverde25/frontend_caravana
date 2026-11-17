@@ -11,6 +11,7 @@ interface CaravanSummaryTabProps {
 	caravan: Caravan;
 	weights: CaravanWeightRecord[];
 	onVoidCastration?: () => void;
+	onVoidDehorning?: () => void;
 	/** Only for an animal that is alive and still on the establishment. */
 	onChangeCategory?: () => void;
 }
@@ -76,7 +77,13 @@ const SectionTitle = ({ children }: { children: ReactNode }) => (
 );
 
 /** Weight KPIs, reproduction (females), the caravan's data and its lineage. */
-export function CaravanSummaryTab({ caravan, weights, onVoidCastration, onChangeCategory }: CaravanSummaryTabProps) {
+export function CaravanSummaryTab({
+	caravan,
+	weights,
+	onVoidCastration,
+	onVoidDehorning,
+	onChangeCategory
+}: CaravanSummaryTabProps) {
 	const gain = weightGain(caravan, weights);
 	const lastWeighing = weights.find((w) => w.current) ?? null;
 	const renspa = caravan.renspa && caravan.renspa !== 'NO_DEFINIDO' ? caravan.renspa : null;
@@ -207,6 +214,43 @@ export function CaravanSummaryTab({ caravan, weights, onVoidCastration, onChange
 								'Entero'
 							) : (
 								'Sin castración registrada'
+							)}
+						</Field>
+					)}
+					{caravan.sex === 'M' && (
+						<Field label="Descorne">
+							{caravan.dehorning ? (
+								<Stack
+									direction="row"
+									alignItems="center"
+									spacing={1}
+									flexWrap="wrap"
+								>
+									<span>
+										{`Descornado el ${formatDate(caravan.dehorning.dehorned_on)}`}
+										{caravan.dehorning.method_label ? ` · ${caravan.dehorning.method_label}` : ''}
+										{caravan.dehorning.category_name ? ` · ${caravan.dehorning.category_name}` : ''}
+									</span>
+									{onVoidDehorning && (
+										<Button
+											size="small"
+											variant="text"
+											onClick={onVoidDehorning}
+											sx={{
+												p: 0,
+												minWidth: 0,
+												fontSize: '0.75rem',
+												fontWeight: 600,
+												color: 'error.main',
+												textTransform: 'none'
+											}}
+										>
+											Anular
+										</Button>
+									)}
+								</Stack>
+							) : (
+								caravan.dehorning_status_label || 'Sin descorne registrado'
 							)}
 						</Field>
 					)}

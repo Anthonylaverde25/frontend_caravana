@@ -2,9 +2,11 @@ import { Box, Chip, IconButton, Stack, Typography } from '@mui/material';
 import { alpha, type Theme } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { Caravan } from '@/core/caravans/domain/entities/Caravan';
+import type { DatasheetExportFormat } from '@/core/caravans/domain/entities/CaravanDatasheet';
 import { statusChips, type ChipTone } from './caravanDrawerModel';
 import CaravanDrawerActions from './CaravanDrawerActions';
 import CaravanDrawerTabs, { type CaravanDrawerTab } from './CaravanDrawerTabs';
+import CaravanExportMenu from './CaravanExportMenu';
 
 export type { CaravanDrawerTab } from './CaravanDrawerTabs';
 
@@ -22,6 +24,9 @@ interface CaravanDrawerHeaderProps extends CaravanDrawerActions {
 	tab: CaravanDrawerTab;
 	onTabChange: (tab: CaravanDrawerTab) => void;
 	onClose: () => void;
+	onExport?: (format: DatasheetExportFormat) => void;
+	isExporting?: boolean;
+	exportingFormat?: DatasheetExportFormat | null;
 }
 
 const toneSx = (tone: ChipTone) => (theme: Theme) => {
@@ -66,7 +71,10 @@ export function CaravanDrawerHeader({
 	onEdit: onEditAlive,
 	onWeigh: onWeighAlive,
 	onRegisterDeath,
-	onSell: onSellAlive
+	onSell: onSellAlive,
+	onExport,
+	isExporting = false,
+	exportingFormat = null
 }: CaravanDrawerHeaderProps) {
 	const chips = caravan ? statusChips(caravan) : [];
 	// A dead or sold animal is not weighed, moved, edited or sold.
@@ -137,13 +145,27 @@ export function CaravanDrawerHeader({
 						</Stack>
 					)}
 				</Box>
-				<IconButton
-					aria-label="Cerrar"
-					onClick={onClose}
-					sx={{ color: 'primary.main' }}
+				<Stack
+					direction="row"
+					spacing={0.75}
+					alignItems="center"
+					sx={{ flexShrink: 0 }}
 				>
-					<FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
-				</IconButton>
+					{caravan && onExport && (
+						<CaravanExportMenu
+							isExporting={isExporting}
+							exportingFormat={exportingFormat}
+							onExport={onExport}
+						/>
+					)}
+					<IconButton
+						aria-label="Cerrar"
+						onClick={onClose}
+						sx={{ color: 'primary.main' }}
+					>
+						<FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
+					</IconButton>
+				</Stack>
 			</Stack>
 
 			{chips.length > 0 && (

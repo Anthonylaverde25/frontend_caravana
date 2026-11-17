@@ -13,6 +13,7 @@ interface HerdCaravansSelectionBarProps {
 	onDeath?: () => void;
 	onBreeding?: () => void;
 	onCastrate?: () => void;
+	onDehorn?: () => void;
 	onChangeCategory?: () => void;
 }
 
@@ -35,6 +36,7 @@ export function HerdCaravansSelectionBar({
 	onDeath,
 	onBreeding,
 	onCastrate,
+	onDehorn,
 	onChangeCategory
 }: HerdCaravansSelectionBarProps) {
 	// Selling is the sales submodule's (commercial.sales.write).
@@ -46,6 +48,7 @@ export function HerdCaravansSelectionBar({
 		onDeath && { label: 'Registrar muerte', icon: 'heroicons-outline:x-circle', onClick: onDeath },
 		onBreeding && { label: 'Aptitud reproductiva', icon: 'heroicons-outline:heart', onClick: onBreeding },
 		onCastrate && { label: 'Castrar', icon: 'heroicons-outline:scissors', onClick: onCastrate },
+		onDehorn && { label: 'Descornar', icon: 'heroicons-outline:shield-check', onClick: onDehorn },
 		onChangeCategory && { label: 'Cambiar categoría', icon: 'heroicons-outline:tag', onClick: onChangeCategory }
 	].filter(Boolean) as { label: string; icon: string; onClick: () => void }[];
 

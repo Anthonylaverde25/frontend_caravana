@@ -11,6 +11,7 @@ interface HerdBatchCompositionProps {
 	overview: BatchOverview | undefined;
 	onTagCalves: () => void;
 	onCastrate?: () => void;
+	onDehorn?: () => void;
 }
 
 // Neutral on purpose: colour on this page means a category, and sex is not one.
@@ -20,7 +21,7 @@ const MALE_COLOR = 'action.disabled';
 const actionSx = { alignSelf: 'flex-start', p: 0, minWidth: 0, fontWeight: 600, textTransform: 'none' } as const;
 
 /** Who is in the batch: the sex split, each category with its head and its weight, and the bulls passing through. */
-export function HerdBatchComposition({ batch, overview, onTagCalves, onCastrate }: HerdBatchCompositionProps) {
+export function HerdBatchComposition({ batch, overview, onTagCalves, onCastrate, onDehorn }: HerdBatchCompositionProps) {
 	const sex = overview?.sex_composition;
 	const sexTotal = sex ? sex.M + sex.H : 0;
 	const categories = overview?.category_composition ?? [];
@@ -28,11 +29,12 @@ export function HerdBatchComposition({ batch, overview, onTagCalves, onCastrate 
 	const untagged = batch.untagged_calf_count ?? 0;
 	const nursing = batch.nursing_count ?? 0;
 	const castrable = overview?.castration_candidate_count ?? 0;
+	const dehornable = overview?.dehorning_candidate_count ?? 0;
 	const range =
 		batch.min_weight != null && batch.max_weight != null
 			? `${batch.min_weight.toLocaleString('es-AR', { maximumFractionDigits: 1 })} – ${batch.max_weight.toLocaleString('es-AR', { maximumFractionDigits: 1 })} kg`
 			: EMPTY_VALUE;
-	const hasNotes = pending > 0 || untagged > 0 || nursing > 0 || castrable > 0;
+	const hasNotes = pending > 0 || untagged > 0 || nursing > 0 || castrable > 0 || dehornable > 0;
 
 	return (
 		<Box component="section">
@@ -122,6 +124,17 @@ export function HerdBatchComposition({ batch, overview, onTagCalves, onCastrate 
 							sx={{ ...actionSx, color: 'primary.main' }}
 						>
 							{`Castrar machos (${castrable})`}
+						</Button>
+					)}
+					{dehornable > 0 && (
+						<Button
+							variant="text"
+							size="small"
+							onClick={onDehorn}
+							startIcon={<FuseSvgIcon size={16}>heroicons-outline:shield-check</FuseSvgIcon>}
+							sx={{ ...actionSx, color: 'primary.main' }}
+						>
+							{`Descornar machos (${dehornable})`}
 						</Button>
 					)}
 				</Stack>

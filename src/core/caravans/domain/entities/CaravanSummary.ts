@@ -2,6 +2,7 @@ import type { ReproductiveStatus } from '../rules/isBreedingCandidate';
 import type { BreedingExclusionReasonCode } from './BreedingExclusionReason';
 import type { DeathInfo, ExitInfo } from './Death';
 import type { CastrationRecord, CastrationStatus } from './Castration';
+import type { DehorningRecord, DehorningStatus } from './Dehorning';
 
 /**
  * Light caravan row returned by GET /caravans/summary, for paginated inventory tables.
@@ -38,6 +39,8 @@ export interface CaravanSummary {
 	batch_assigned_at: string | null;
 	/** PREGNANT: carries a current gestation. NONE: does not (empty or never diagnosed). Null for males and calves. */
 	gestation_status: 'PREGNANT' | 'NONE' | null;
+	/** A cow of her first calving, derived from her records; false for a cow whose history is unknown here. */
+	is_primiparous?: boolean;
 	/** The owner's breeding decision; independent from the veterinary verdict. */
 	is_breeding_eligible: boolean;
 	breeding_exclusion_reason: BreedingExclusionReasonCode | null;
@@ -49,6 +52,9 @@ export interface CaravanSummary {
 	castration_status?: CastrationStatus | null;
 	castration_status_label?: string | null;
 	castration?: CastrationRecord | null;
+	dehorning_status?: DehorningStatus | null;
+	dehorning_status_label?: string | null;
+	dehorning?: DehorningRecord | null;
 	/** The running service that keeps this bull in the batch for now; null for everyone else. */
 	service_order_code_on_stay?: string | null;
 }

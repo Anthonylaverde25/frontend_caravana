@@ -95,6 +95,7 @@ export function HerdBatchCaravansTable({
 						)
 					}
 					onCastrate={() => dialogs.openCastrate(selectedOperable, clearSelection)}
+					onDehorn={() => dialogs.openDehorn(selectedOperable, clearSelection)}
 					onChangeCategory={
 						selectedOperable.length > 0
 							? () => dialogs.openRecategorize(selectedOperable, clearSelection)

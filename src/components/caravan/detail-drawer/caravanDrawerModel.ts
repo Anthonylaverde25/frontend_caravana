@@ -260,6 +260,20 @@ export function timeline(
 			tone: 'neutral' as const
 		});
 	}
+	if (caravan.dehorning) {
+		const detailParts = [
+			caravan.dehorning.method_label,
+			caravan.dehorning.category_name,
+			caravan.dehorning.notes
+		].filter(Boolean);
+		events.push({
+			key: `dehorn-${caravan.dehorning.id}`,
+			date: caravan.dehorning.dehorned_on,
+			title: 'Descorne',
+			detail: detailParts.length > 0 ? detailParts.join(' · ') : 'Registrado',
+			tone: 'neutral' as const
+		});
+	}
 
 	const gestation = caravan.active_gestation;
 

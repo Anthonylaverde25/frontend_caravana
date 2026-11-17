@@ -12,6 +12,7 @@ export interface HerdBatchSummaryActions {
 	onChangeManagement: () => void;
 	onTagCalves: () => void;
 	onCastrate?: () => void;
+	onDehorn?: () => void;
 	onWeighBatch: () => void;
 	onWeighByCaravan: () => void;
 	onOpenService: () => void;
@@ -43,6 +44,7 @@ export function HerdBatchSummaryTab({ batch, overview, actions }: HerdBatchSumma
 				onChangeManagement={actions.onChangeManagement}
 				onTagCalves={actions.onTagCalves}
 				onCastrate={actions.onCastrate}
+				onDehorn={actions.onDehorn}
 			/>
 
 			<Box sx={{ flex: '999 1 560px', minWidth: 0, '& > * + *': { borderTop: 1, borderColor: 'divider' } }}>

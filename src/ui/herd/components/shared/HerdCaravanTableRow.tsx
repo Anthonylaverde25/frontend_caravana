@@ -129,6 +129,16 @@ export function HerdCaravanTableRow({
 				>
 					{caravan.category_name ?? '—'}
 				</Typography>
+				{caravan.is_primiparous && (
+					<Chip
+						label="Primípara"
+						size="small"
+						color="secondary"
+						variant="outlined"
+						title="Vaca de primer parto: parió una vez y todavía no volvió a parir"
+						sx={{ ...compactChipSx, mt: 0.25 }}
+					/>
+				)}
 			</TableCell>
 			<TableCell sx={cellSx}>
 				{gestation ? (

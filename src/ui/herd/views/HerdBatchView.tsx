@@ -153,6 +153,7 @@ function HerdBatchView() {
 						onChangeManagement: open('management'),
 						onTagCalves: open('tag'),
 						onCastrate: open('castrate'),
+						onDehorn: open('dehorn'),
 						onWeighBatch: open('weigh'),
 						onWeighByCaravan: () => navigate(`/herd/batches/${batch.id}/bulk-weight`),
 						onOpenService: () => serviceLink && navigate(serviceLink),

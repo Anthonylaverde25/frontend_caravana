@@ -83,6 +83,8 @@ export interface BatchOverview {
 	alerts: BatchAlert[];
 	/** Uncastrated males eligible for castration in this batch. */
 	castration_candidate_count: number;
+	/** Male cattle without recorded dehorning in this batch. */
+	dehorning_candidate_count?: number;
 	/** Physically in the batch, but out of its composition and weights above. */
 	bulls_on_service: BatchBullOnService[];
 }

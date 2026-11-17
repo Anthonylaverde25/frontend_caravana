@@ -1,6 +1,7 @@
 import type { BreedingExclusionReasonCode } from './BreedingExclusionReason';
 import type { DeathInfo, ExitInfo } from './Death';
 import type { CastrationRecord, CastrationStatus } from './Castration';
+import type { DehorningRecord, DehorningStatus } from './Dehorning';
 
 export interface SireDTO {
   id: number;
@@ -125,6 +126,9 @@ export interface CaravanDTO {
   castration_status?: CastrationStatus | null;
   castration_status_label?: string | null;
   castration?: CastrationRecord | null;
+  dehorning_status?: DehorningStatus | null;
+  dehorning_status_label?: string | null;
+  dehorning?: DehorningRecord | null;
 }
 
 /**
@@ -197,6 +201,9 @@ export class Caravan {
     public readonly castration_status: CastrationStatus | null = null,
     public readonly castration_status_label: string | null = null,
     public readonly castration: CastrationRecord | null = null,
+    public readonly dehorning_status: DehorningStatus | null = null,
+    public readonly dehorning_status_label: string | null = null,
+    public readonly dehorning: DehorningRecord | null = null,
   ) {}
 
   public static create(dto: CaravanDTO): Caravan {
@@ -251,6 +258,9 @@ export class Caravan {
       dto.castration_status ?? null,
       dto.castration_status_label ?? null,
       dto.castration ?? null,
+      dto.dehorning_status ?? null,
+      dto.dehorning_status_label ?? null,
+      dto.dehorning ?? null,
     );
   }
 

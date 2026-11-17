@@ -1,9 +1,11 @@
 import { CaravanWeightRecord, RecordCaravanWeightPayload } from '@/core/weighing/domain/entities/Weighing';
 import { Caravan, CreateCaravanRequest, RegisterBirthDTO } from '../entities/Caravan';
+import type { CaravanDatasheet } from '../entities/CaravanDatasheet';
 import { CaravanSummaryPage, CaravanSummaryQuery } from '../entities/CaravanSummary';
 import { TagCalvesPayload, UntaggedCalf } from '../entities/UntaggedCalf';
 import { DeathBatchOption, DeathCause, RegisterDeathPayload } from '../entities/Death';
 import { CastrationCandidates, CategoryChange, RegisterCastrationPayload } from '../entities/Castration';
+import { DehorningCandidates, RegisterDehorningPayload } from '../entities/Dehorning';
 import type {
   CaravanCategoryOptions,
   ChangeCaravanCategoryPayload,
@@ -20,6 +22,9 @@ export interface ICaravanRepository {
 
   /** Retrieves a single caravan by ID with full relational details. */
   findById(id: number): Promise<Caravan>;
+
+  /** Retrieves the complete technical datasheet payload for export/printing. */
+  getDatasheet(caravanId: number | string): Promise<CaravanDatasheet>;
 
   /** Retrieves paginated lightweight caravan summary for fast inventory display. */
   findSummary(params: CaravanSummaryQuery): Promise<CaravanSummaryPage>;
@@ -76,6 +81,15 @@ export interface ICaravanRepository {
 
   /** Voids an active castration record. */
   voidCastration(id: number, reason?: string | null): Promise<void>;
+
+  /** Dehorning candidates in a batch. */
+  listDehorningCandidates(batchId: number): Promise<DehorningCandidates>;
+
+  /** Registers dehorning for a troop of male animals. Rejects with a 422 keyed by row on any error. */
+  registerDehorning(payload: RegisterDehorningPayload): Promise<void>;
+
+  /** Voids an active dehorning record without reverting animal category. */
+  voidDehorning(id: number, reason?: string | null): Promise<void>;
 
   /** Lists historical category change events for a caravan. */
   listCategoryChanges(caravanId: number): Promise<CategoryChange[]>;
