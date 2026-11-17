@@ -39,6 +39,7 @@ import ItemCategoriesSection from '@/ui/settings/components/sections/ItemCategor
 import AppearanceSection from '@/ui/settings/components/sections/AppearanceSection';
 import ThemeSettingsSection from '@/ui/settings/components/sections/ThemeSettingsSection';
 import AiConnectionsSection from '@/ui/settings/components/sections/AiConnectionsSection';
+import AiActivitySection from '@/ui/settings/components/sections/AiActivitySection';
 import WorkTemplatesSection from '@/ui/settings/components/sections/WorkTemplatesSection';
 import { useTemplateData } from '@/ui/work-templates/hooks/useTemplateData';
 
@@ -57,6 +58,7 @@ const SECTIONS: Record<SettingsSectionId, ComponentType> = {
   appearance: AppearanceSection,
   theme: ThemeSettingsSection,
   'ai-connections': AiConnectionsSection,
+  'ai-activity': AiActivitySection,
   'work-templates': WorkTemplatesSection,
 };
 

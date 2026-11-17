@@ -15,6 +15,7 @@ export type SettingsSectionId =
   | 'appearance'
   | 'theme'
   | 'ai-connections'
+  | 'ai-activity'
   | 'work-templates';
 
 export interface SettingsNavItemConfig {
@@ -99,6 +100,13 @@ export const SETTINGS_NAVIGATION_GROUPS: SettingsNavGroupConfig[] = [
         description: 'Consultá tu rodeo y registrá pesajes y consumos desde Claude o Gemini.',
         // Connecting an AI client acts on the company's data on the member's behalf: not a preference.
         permission: Permission.SETTINGS_AI_MANAGE,
+      },
+      {
+        id: 'ai-activity',
+        icon: 'heroicons-outline:finger-print',
+        title: 'Registros de IA',
+        description: 'Qué registró la IA en la empresa, por qué canal y a pedido de quién.',
+        permission: Permission.SETTINGS_AI_ACTIVITY_VIEW,
       },
     ],
   },

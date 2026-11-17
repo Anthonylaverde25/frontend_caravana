@@ -55,6 +55,7 @@ export const Permission = {
 	SETTINGS_SUPPLIES_VIEW: 'settings.supplies.view',
 	SETTINGS_SUPPLIES_WRITE: 'settings.supplies.write',
 	SETTINGS_AI_MANAGE: 'settings.ai.manage',
+	SETTINGS_AI_ACTIVITY_VIEW: 'settings.ai_activity.view',
 
 	HEALTH_EVALUATIONS_VIEW: 'health.evaluations.view',
 	HEALTH_EVALUATIONS_WRITE: 'health.evaluations.write',
