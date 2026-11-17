@@ -12,9 +12,42 @@ import type { ReceptionTroopContext } from '../components/reception/useReception
 import { formatDate, yesNo } from '../components/entryOrderFormat';
 import { LIVESTOCK_SELLERS } from '@/core/partners/domain/entities/PartnerRole';
 
+export interface TroopDetailSection {
+  title: string;
+  items: TroopSummaryItem[];
+}
+
+export interface DeclaredTroopSummary {
+  headline: string;
+  headCount: number;
+  providerName: string;
+  destinationLabel: string;
+  sections: TroopDetailSection[];
+  observations?: string;
+}
+
+function buildWeightItem(values: ExternalBatchFormValues): TroopSummaryItem {
+  const rangeText =
+    values.min_weight != null || values.max_weight != null ? `${values.min_weight ?? '—'}–${values.max_weight ?? '—'}` : null;
+
+  if (values.estimated_weight == null) {
+    return {
+      // Registering, the weight is taken at the chute, on the caravan grid.
+      label: 'Rango de peso',
+      value: rangeText ? `${rangeText} kg` : 'Se pesa en la manga'
+    };
+  }
+
+  return {
+    label: 'Peso',
+    value: `${values.estimated_weight} kg${rangeText ? ` (${rangeText})` : ''}`
+  };
+}
+
 /**
  * A troop declared in the form but not saved yet, as the confirmation shows it: the ids resolved
- * to names, and what the reception grid needs. Names still loading show as "…"; nothing is guessed.
+ * to names, essential strip fields (provider and destination batch), full sectioned details for
+ * the drawer, and what the reception grid needs. Names still loading show as "…"; nothing is guessed.
  */
 export function useDeclaredTroop(values: ExternalBatchFormValues | null) {
   const { data: suppliers = [] } = usePartners(LIVESTOCK_SELLERS);
@@ -50,7 +83,7 @@ export function useDeclaredTroop(values: ExternalBatchFormValues | null) {
       values.sex_composition === 'MIXED'
         ? `Ambos (${values.male_count} M / ${values.female_count} H)`
         : SEX_COMPOSITION_LABELS[values.sex_composition];
-    const name = values.batch_name_mode === 'AUTO' ? `${values.auction_number}-(N° de orden)` : values.batch_name;
+    const transitName = values.batch_name_mode === 'AUTO' ? `${values.auction_number}-(N° de orden)` : values.batch_name;
     const batchName = (id: number) => ownBatches.find((b) => b.id === id)?.name ?? '…';
     const destination =
       values.destination_mode === 'SAME' && values.same_batch_id != null
@@ -66,30 +99,70 @@ export function useDeclaredTroop(values: ExternalBatchFormValues | null) {
               .join(' · ')
           : null;
 
-    const items: TroopSummaryItem[] = [
-      { label: 'Proveedor', value: provider?.name ?? '…' },
-      { label: 'Establecimiento', value: farm ? `${farm.name}${farm.renspa ? ` · ${farm.renspa}` : ''}` : '…' },
-      { label: 'Subasta', value: values.auction_number || 'No' },
+    const totalHeads = headCountOf(values.categories);
+    const troopHeadline = `${categoryLines.length > 1 ? `${totalHeads} cab. (${bought})` : bought} · ${sexes}`;
+    const providerLabel = provider?.name ?? '…';
+    const farmLabel = farm ? `${farm.name}${farm.renspa ? ` · ${farm.renspa}` : ''}` : '…';
+    const destinationItems: TroopSummaryItem[] = [
       ...(destination ? [{ label: 'Destino', value: destination }] : []),
       ...(values.needs_transit_batch
-        ? [{ label: destination ? 'Sin destino → lote de tránsito' : 'Lote de tránsito', value: name }]
-        : []),
-      {
-        label: 'Tropa',
-        value: `${categoryLines.length > 1 ? `${headCountOf(values.categories)} cab. (${bought})` : bought} · ${sexes}`
-      },
-      { label: 'Razas', value: breedLines.map((b) => `${b.letter} · ${b.label}`).join(', ') },
-      { label: 'Estado', value: TROOP_CONDITION_LABELS[values.condition] },
-      { label: 'Edad', value: values.age_min_months != null ? `${values.age_min_months}/${values.age_max_months} meses` : 'Sin declarar' },
-      {
-        label: 'Peso',
-        value: `${values.estimated_weight} kg${values.min_weight != null || values.max_weight != null ? ` (${values.min_weight ?? '—'}–${values.max_weight ?? '—'})` : ''}`
-      },
-      { label: 'Desbaste', value: values.shrink_percent != null ? `${values.shrink_percent} %` : 'Sin declarar' },
-      { label: 'Sabe comer', value: yesNo(values.knows_to_eat) },
-      { label: 'Garrapata (vacunado)', value: yesNo(values.tick_vaccinated) },
-      { label: 'Fecha de compra', value: formatDate(values.purchase_date) }
+        ? [{ label: destination ? 'Sin destino → lote de tránsito' : 'Lote de tránsito', value: transitName }]
+        : [])
     ];
+
+    const destinationLabel =
+      destination && values.needs_transit_batch
+        ? `${destination} · Tránsito: ${transitName}`
+        : destination ?? (values.needs_transit_batch ? `${transitName} (tránsito)` : 'Sin definir');
+
+    const sections: TroopDetailSection[] = [
+      {
+        title: 'Origen y compra',
+        items: [
+          { label: 'Proveedor', value: providerLabel },
+          { label: 'Establecimiento', value: farmLabel },
+          { label: 'Subasta', value: values.auction_number || 'No' },
+          { label: 'Fecha de compra', value: formatDate(values.purchase_date) },
+          { label: 'Responsable', value: values.responsable.trim() || 'Sin declarar' }
+        ]
+      },
+      {
+        title: 'Composición y razas',
+        items: [
+          { label: 'Tropa', value: troopHeadline },
+          { label: 'Razas', value: breedLines.map((b) => `${b.letter} · ${b.label}`).join(', ') },
+          { label: 'Edad', value: values.age_min_months != null ? `${values.age_min_months}/${values.age_max_months} meses` : 'Sin declarar' }
+        ]
+      },
+      {
+        title: 'Pesos y condición',
+        items: [
+          { label: 'Estado', value: TROOP_CONDITION_LABELS[values.condition] },
+          buildWeightItem(values),
+          { label: 'Desbaste', value: values.shrink_percent != null ? `${values.shrink_percent} %` : 'Sin declarar' }
+        ]
+      },
+      {
+        title: 'Manejo sanitario y alimenticio',
+        items: [
+          { label: 'Sabe comer', value: yesNo(values.knows_to_eat) },
+          { label: 'Garrapata (vacunado)', value: yesNo(values.tick_vaccinated) }
+        ]
+      },
+      {
+        title: 'Destino',
+        items: destinationItems.length > 0 ? destinationItems : [{ label: 'Destino', value: 'Sin definir' }]
+      }
+    ];
+
+    const summary: DeclaredTroopSummary = {
+      headline: troopHeadline,
+      headCount: totalHeads,
+      providerName: providerLabel,
+      destinationLabel,
+      sections,
+      observations: values.observations.trim() || undefined
+    };
 
     const context: ReceptionTroopContext = {
       isMixed: values.sex_composition === 'MIXED',
@@ -102,6 +175,6 @@ export function useDeclaredTroop(values: ExternalBatchFormValues | null) {
       maxWeight: values.max_weight
     };
 
-    return { items, context, subtitle: values.observations || undefined };
+    return { summary, context };
   }, [values, suppliers, farms, categories, breeds, ownBatches]);
 }

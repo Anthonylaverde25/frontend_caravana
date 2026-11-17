@@ -71,8 +71,13 @@ export const CreateExternalBatchDialog: React.FC<CreateExternalBatchDialogProps>
   const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (open) reset(draft ? formFromOrder(draft) : (initialValues ?? emptyExternalBatchForm()));
-  }, [open, draft, initialValues, reset]);
+    if (!open) return;
+
+    const base = draft ? formFromOrder(draft) : (initialValues ?? emptyExternalBatchForm());
+
+    // Registering: the animals are weighed at the chute, so the estimated weight is not asked.
+    reset({ ...base, weighed_at_reception: mode === 'register', ...(mode === 'register' ? { estimated_weight: null } : {}) });
+  }, [open, draft, initialValues, mode, reset]);
 
   /** Server errors back onto their fields: form validation, domain errors with a field, or a toast. */
   const showServerError = (error: unknown) => {

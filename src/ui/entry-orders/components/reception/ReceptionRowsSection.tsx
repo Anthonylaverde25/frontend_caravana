@@ -4,7 +4,7 @@ import { admitsSex } from '@/features/entry-orders/categoryLines';
 import FullReceptionGrid from './FullReceptionGrid';
 import ReceptionCaravansGrid from './ReceptionCaravansGrid';
 import TroopDefaultsStrip from './TroopDefaultsStrip';
-import type { ReceptionRows, ReceptionTroopContext } from './useReceptionRows';
+import type { ReceptionRow, ReceptionRows, ReceptionTroopContext } from './useReceptionRows';
 
 interface ReceptionRowsSectionProps {
   draft: ReceptionRows;
@@ -17,6 +17,8 @@ interface ReceptionRowsSectionProps {
   excessIsError?: boolean;
   /** The full screen: a spreadsheet with a row per head and every datum of the animal in its column. */
   sheet?: boolean;
+  /** The category average a row without its own weight takes (sheet only), shown in grey. */
+  averageOf?: (row: ReceptionRow) => number | null;
 }
 
 const linkSx = { textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', minWidth: 0, px: 1, py: 0.25 } as const;
@@ -27,7 +29,7 @@ const linkSx = { textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', mi
  * or breeds assignable in bulk, by name. A category only goes to the caravans whose sex it admits.
  * More animals than expected are not an error: the server receives them and raises an incident.
  */
-export const ReceptionRowsSection: React.FC<ReceptionRowsSectionProps> = ({ draft, troop, expected, expectedLabel = 'en tránsito', excessIsError = false, sheet = false }) => {
+export const ReceptionRowsSection: React.FC<ReceptionRowsSectionProps> = ({ draft, troop, expected, expectedLabel = 'en tránsito', excessIsError = false, sheet = false, averageOf }) => {
   const over = draft.counts.total - expected;
 
   return (
@@ -85,7 +87,7 @@ export const ReceptionRowsSection: React.FC<ReceptionRowsSectionProps> = ({ draf
             </Button>
           ))}
       </Box>
-      {sheet ? <FullReceptionGrid draft={draft} troop={troop} /> : <ReceptionCaravansGrid draft={draft} troop={troop} />}
+      {sheet ? <FullReceptionGrid draft={draft} troop={troop} averageOf={averageOf} /> : <ReceptionCaravansGrid draft={draft} troop={troop} />}
     </Box>
   );
 };

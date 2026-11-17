@@ -3,11 +3,13 @@ import { TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import SheetGrid from '@/components/sheet-grid/SheetGrid';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import FullReceptionRow from './FullReceptionRow';
-import type { ReceptionRows, ReceptionTroopContext } from './useReceptionRows';
+import type { ReceptionRow, ReceptionRows, ReceptionTroopContext } from './useReceptionRows';
 
 interface FullReceptionGridProps {
   draft: ReceptionRows;
   troop: ReceptionTroopContext;
+  /** The category average a row without its own weight takes, shown in grey. */
+  averageOf?: (row: ReceptionRow) => number | null;
 }
 
 // Every column but the caravan has its width: the caravan takes the rest.
@@ -29,7 +31,7 @@ const HEADERS: { label: string; width?: number; center?: boolean }[] = [
  * per head expected from the start — like the blank lines of the ING-03 — every cell visible, the
  * data the order fixes filled in grey. Writing or pasting caravans fills the rows in order.
  */
-export const FullReceptionGrid: React.FC<FullReceptionGridProps> = ({ draft, troop }) => {
+export const FullReceptionGrid: React.FC<FullReceptionGridProps> = ({ draft, troop, averageOf }) => {
   const { headSx: head } = useGridCellStyles();
 
   return (
@@ -49,7 +51,7 @@ export const FullReceptionGrid: React.FC<FullReceptionGridProps> = ({ draft, tro
         </TableHead>
         <TableBody>
           {draft.rows.map((row, index) => (
-            <FullReceptionRow key={row.key} row={row} index={index} draft={draft} troop={troop} />
+            <FullReceptionRow key={row.key} row={row} index={index} draft={draft} troop={troop} averageOf={averageOf} />
           ))}
         </TableBody>
     </SheetGrid>

@@ -455,6 +455,8 @@ export interface ReceivedAnimalPayload {
   color_text?: string | null;
   category_text?: string | null;
   weight: number | null;
+  /** The weight is its category's average, not a weighing of the animal. */
+  weight_is_average?: boolean;
   body_condition: number | null;
   arrival_findings?: ArrivalFindingCode[];
 }

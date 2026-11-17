@@ -11,6 +11,8 @@ interface DteEntryFormProps {
   withArrival?: boolean;
   /** The number can be left blank: the DTE is recommended, not required. */
   optional?: boolean;
+  /** One field under the other, for a narrow side column. */
+  stacked?: boolean;
 }
 
 const filledSx = { '& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRadius: '6px' } } as const;
@@ -22,7 +24,7 @@ const linkSx = { textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', mi
  * than expected is not an error: it is warned before confirming and recorded as an incident to
  * settle with the provider.
  */
-export const DteEntryForm: React.FC<DteEntryFormProps> = ({ draft, pending, withArrival = false, optional = false }) => {
+export const DteEntryForm: React.FC<DteEntryFormProps> = ({ draft, pending, withArrival = false, optional = false, stacked = false }) => {
   const [showObservations, setShowObservations] = useState(draft.observations !== '');
   const today = new Date().toISOString().slice(0, 10);
   const headerError = (field: string) => draft.headerErrors.find((e) => e.field === field)?.message;
@@ -31,7 +33,7 @@ export const DteEntryForm: React.FC<DteEntryFormProps> = ({ draft, pending, with
 
   return (
     <Stack spacing={2.5}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+      <Stack direction={stacked ? 'column' : { xs: 'column', sm: 'row' }} spacing={stacked ? 1.5 : 2}>
         <TextField
           label="N° de DTE"
           required={!optional}

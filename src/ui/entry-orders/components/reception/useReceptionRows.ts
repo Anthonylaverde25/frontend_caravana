@@ -221,16 +221,26 @@ export function useReceptionRows() {
     [filled, rows]
   );
 
-  const animals = (): ReceivedAnimalPayload[] =>
-    filled.map((row) => ({
-      caravana: row.caravana.trim(),
-      sex: row.sex || null,
-      breed_position: row.breed_position === '' ? null : Number(row.breed_position),
-      category_position: row.category_position === '' ? null : Number(row.category_position),
-      weight: numberOrNull(row.weight),
-      body_condition: numberOrNull(row.body_condition),
-      arrival_findings: row.arrival_findings
-    }));
+  /**
+   * The rows to send. `averageOf` gives a row its category's average when it was not weighed one by
+   * one: it is sent marked as an average, never as a weighing of the animal.
+   */
+  const animals = (averageOf?: (row: ReceptionRow) => number | null): ReceivedAnimalPayload[] =>
+    filled.map((row) => {
+      const own = numberOrNull(row.weight);
+      const average = own === null ? (averageOf?.(row) ?? null) : null;
+
+      return {
+        caravana: row.caravana.trim(),
+        sex: row.sex || null,
+        breed_position: row.breed_position === '' ? null : Number(row.breed_position),
+        category_position: row.category_position === '' ? null : Number(row.category_position),
+        weight: own ?? average,
+        ...(average !== null ? { weight_is_average: true } : {}),
+        body_condition: numberOrNull(row.body_condition),
+        arrival_findings: row.arrival_findings
+      };
+    });
 
   return {
     rows,

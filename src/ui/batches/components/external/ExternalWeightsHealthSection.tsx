@@ -12,32 +12,37 @@ import {
 } from './externalFormParts';
 
 /**
- * Weights and health of the troop as purchased: approximate weight (required), and the optional
- * weight range and shrink (desbaste), which stay hidden until asked for. Whether it knows how to eat
- * from a feeder and whether it is vaccinated against ticks start unanswered and must be answered.
+ * Weights and health of the troop as purchased: approximate weight (required for an order), and the
+ * optional weight range and shrink (desbaste), which stay hidden until asked for. Registering an
+ * entry asks no approximate weight: the animals are weighed at the chute, one by one or by
+ * category, on the next step. Whether it knows how to eat from a feeder and whether it is
+ * vaccinated against ticks start unanswered and must be answered.
  */
 export const ExternalWeightsHealthSection: React.FC<{
   form: ExternalBatchForm;
 }> = ({ form }) => {
   const { register, watch, setValue, formState } = form;
   const { errors } = formState;
+  const weighedAtReception = watch('weighed_at_reception') === true;
   const weightRangeFilled =
     hasValue(watch('min_weight'), watch('max_weight')) || !!errors.min_weight || !!errors.max_weight;
   const shrinkFilled = hasValue(watch('shrink_percent')) || !!errors.shrink_percent;
 
   return (
-    <ExternalFormSection title="Peso y sanidad">
-      <TextField
-        {...register('estimated_weight')}
-        label="Peso aproximado"
-        type="number"
-        variant="filled"
-        required
-        error={!!errors.estimated_weight}
-        helperText={errors.estimated_weight?.message ?? 'Promedio por cabeza'}
-        InputProps={{ endAdornment: kgAdornment }}
-        sx={filledSx}
-      />
+    <ExternalFormSection title={weighedAtReception ? 'Sanidad' : 'Peso y sanidad'}>
+      {!weighedAtReception && (
+        <TextField
+          {...register('estimated_weight')}
+          label="Peso aproximado"
+          type="number"
+          variant="filled"
+          required
+          error={!!errors.estimated_weight}
+          helperText={errors.estimated_weight?.message ?? 'Promedio por cabeza'}
+          InputProps={{ endAdornment: kgAdornment }}
+          sx={filledSx}
+        />
+      )}
 
       <OptionalGroup
         addLabel="+ Rango de peso"

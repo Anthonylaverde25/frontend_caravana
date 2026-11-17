@@ -78,7 +78,9 @@ export const externalBatchSchema = z
       invalid_type_error: 'Indicá si está vacunada'
     }),
     shrink_percent: optionalNumber,
-    estimated_weight: requiredNumber('Indicá el peso aproximado').pipe(z.number().positive('Mayor a cero')),
+    /** "Registrar ingreso": the animals are weighed at the chute, so no estimated weight is asked. */
+    weighed_at_reception: z.boolean().optional(),
+    estimated_weight: optionalNumber,
     min_weight: optionalNumber,
     max_weight: optionalNumber,
     purchase_date: z.string().min(1, 'Indicá la fecha de compra'),
@@ -139,11 +141,21 @@ export const externalBatchSchema = z
       issue('age_max_months', 'La máxima no puede ser menor que la mínima');
     }
 
-    if (data.min_weight != null && data.min_weight > data.estimated_weight) {
+    if (data.estimated_weight == null) {
+      if (!data.weighed_at_reception) issue('estimated_weight', 'Indicá el peso aproximado');
+    } else if (data.estimated_weight <= 0) {
+      issue('estimated_weight', 'Mayor a cero');
+    }
+
+    if (data.min_weight != null && data.max_weight != null && data.min_weight > data.max_weight) {
+      issue('max_weight', 'No puede ser menor que el mínimo');
+    }
+
+    if (data.min_weight != null && data.estimated_weight != null && data.min_weight > data.estimated_weight) {
       issue('min_weight', 'No puede superar al aproximado');
     }
 
-    if (data.max_weight != null && data.max_weight < data.estimated_weight) {
+    if (data.max_weight != null && data.estimated_weight != null && data.max_weight < data.estimated_weight) {
       issue('max_weight', 'No puede ser menor que el aproximado');
     }
 
@@ -202,7 +214,8 @@ export const emptyExternalBatchForm = (): ExternalBatchFormInput => ({
   knows_to_eat: undefined as unknown as boolean,
   tick_vaccinated: undefined as unknown as boolean,
   shrink_percent: null,
-  estimated_weight: undefined,
+  weighed_at_reception: false,
+  estimated_weight: null,
   min_weight: null,
   max_weight: null,
   purchase_date: today(),
@@ -243,7 +256,8 @@ export const formFromOrder = (order: EntryOrder): ExternalBatchFormInput => {
     knows_to_eat: order.knows_to_eat ?? (undefined as unknown as boolean),
     tick_vaccinated: order.tick_vaccinated ?? (undefined as unknown as boolean),
     shrink_percent: order.shrink_percent,
-    estimated_weight: order.estimated_weight ?? undefined,
+    weighed_at_reception: false,
+    estimated_weight: order.estimated_weight,
     min_weight: order.min_weight,
     max_weight: order.max_weight,
     purchase_date: order.purchase_date,

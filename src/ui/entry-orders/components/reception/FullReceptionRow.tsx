@@ -12,13 +12,24 @@ interface FullReceptionRowProps {
   index: number;
   draft: ReceptionRows;
   troop: ReceptionTroopContext;
+  /** The category average a row takes when it has no weight of its own: shown in grey. */
+  averageOf?: (row: ReceptionRow) => number | null;
 }
 
 type Choice = { fixed: string } | { options: { value: string | number; label: string }[] };
 
-/** Moves the cursor to the caravan cell of another row, the way Enter does in a spreadsheet. */
-const focusTagOf = (index: number) =>
-  window.setTimeout(() => document.querySelector<HTMLInputElement>(`[data-full-reception-tag="${index}"]`)?.focus(), 0);
+/**
+ * Moves the cursor to the caravan cell of another row, the way Enter does in a spreadsheet. The
+ * next row is usually there already, so it moves at once: a reader that types like a keyboard
+ * sends the next caravan right after Enter, and waiting a tick would write it into this cell. Only
+ * a row still being created waits for the render.
+ */
+const focusTagOf = (index: number) => {
+  const next = document.querySelector<HTMLInputElement>(`[data-full-reception-tag="${index}"]`);
+
+  if (next) next.focus();
+  else window.setTimeout(() => document.querySelector<HTMLInputElement>(`[data-full-reception-tag="${index}"]`)?.focus(), 0);
+};
 
 /**
  * One animal of the full-screen reception, a row of a spreadsheet like the PAR-01 review: its
@@ -26,7 +37,8 @@ const focusTagOf = (index: number) =>
  * truck with. What the order fixes is shown grey and read-only; what it leaves open is chosen here.
  * The server's objections are drawn on the cell and told in the last column.
  */
-export const FullReceptionRow: React.FC<FullReceptionRowProps> = ({ row, index, draft, troop }) => {
+export const FullReceptionRow: React.FC<FullReceptionRowProps> = ({ row, index, draft, troop, averageOf }) => {
+  const average = row.weight === '' ? (averageOf?.(row) ?? null) : null;
   const { theme, cellSx, inputSx, indexSx, zebraBg } = useGridCellStyles();
   const choices = troopChoicesOf(row, troop);
   const sent = draft.sentIndexOf(row.key);
@@ -73,6 +85,9 @@ export const FullReceptionRow: React.FC<FullReceptionRowProps> = ({ row, index, 
       variant="outlined"
       type="number"
       value={row[field]}
+      // Not weighed one by one: the category average it will take, in grey.
+      placeholder={field === 'weight' && average !== null ? `≈ ${average}` : undefined}
+      title={field === 'weight' && average !== null ? 'Promedio de la categoría: se guarda como promedio, no como pesada' : undefined}
       error={marked(field)}
       onChange={(e) => update({ [field]: e.target.value })}
       inputProps={props}
