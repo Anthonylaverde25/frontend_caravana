@@ -124,7 +124,8 @@ export default function ConfirmActivityTransferDialog({
 					>
 						{categoryChanges > 0
 							? `${categoryChanges} animal(es) cambian de categoría con el movimiento.`
-							: 'Ningún animal cambia de categoría.'}
+							: // Only what was declared: a replacement heifer going to Invernada is asked right after.
+								'Ningún cambio de categoría declarado.'}
 					</Typography>
 					{registered?.chuteSummary && (
 						<Typography

@@ -1,4 +1,10 @@
 import axios from "axios";
+import {
+  askReplacementRelease,
+  isReplacementReleaseAnswer,
+  REPLACEMENT_RELEASE_CANCELLED_CODE,
+  REPLACEMENT_RELEASE_HEADER,
+} from "@/components/replacement-release/replacementReleaseConfirmation";
 
 const baseURL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api";
@@ -54,7 +60,30 @@ axiosInstance.interceptors.response.use(
   (response) => {
     return response;
   },
-  (error) => {
+  async (error) => {
+    // A movement that takes replacement heifers to Invernada: the user confirms it and the same
+    // request goes again, confirmed; cancelled, nothing moved and the screen gets the reason.
+    const config = error.config;
+    if (
+      error.response?.status === 409 &&
+      config &&
+      isReplacementReleaseAnswer(error.response.data) &&
+      config.headers?.[REPLACEMENT_RELEASE_HEADER] !== "1"
+    ) {
+      const confirmed = await askReplacementRelease(error.response.data);
+
+      if (confirmed) {
+        config.headers[REPLACEMENT_RELEASE_HEADER] = "1";
+        return axiosInstance.request(config);
+      }
+
+      error.response.data = {
+        code: REPLACEMENT_RELEASE_CANCELLED_CODE,
+        message: "Movimiento cancelado: no se movió ningún animal.",
+      };
+      return Promise.reject(error);
+    }
+
     // Handle global errors here (e.g. 401 unauthorized)
     if (error.response) {
       console.error(
