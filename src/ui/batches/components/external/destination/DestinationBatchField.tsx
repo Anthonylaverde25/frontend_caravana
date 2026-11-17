@@ -20,6 +20,8 @@ interface DestinationBatchFieldProps {
   helperText?: string;
   /** The name of a batch not in `batches` (closed since, or just created). */
   fallbackName?: string | null;
+  /** Marks the field as mandatory; it is still checked on click, never live. */
+  required?: boolean;
 }
 
 /**
@@ -36,7 +38,8 @@ export const DestinationBatchField: React.FC<DestinationBatchFieldProps> = ({
   emptyLabel = 'Asignar después',
   error,
   helperText,
-  fallbackName
+  fallbackName,
+  required = false
 }) => {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -53,6 +56,7 @@ export const DestinationBatchField: React.FC<DestinationBatchFieldProps> = ({
         value={name ?? emptyLabel}
         variant="filled"
         fullWidth
+        required={required}
         error={!!error}
         helperText={error ?? helperText}
         onClick={() => setIsPickerOpen(true)}

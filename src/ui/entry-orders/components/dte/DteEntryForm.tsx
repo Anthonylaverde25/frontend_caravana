@@ -30,6 +30,24 @@ export const DteEntryForm: React.FC<DteEntryFormProps> = ({ draft, pending, with
   const headerError = (field: string) => draft.headerErrors.find((e) => e.field === field)?.message;
   const over = draft.heads - pending;
   const otherErrors = draft.headerErrors.filter((e) => !['dte_number', 'dte_date', 'head_count', 'entered_at', 'received_at'].includes(e.field));
+  // Without a number there is no document, so no date of it: shown empty until the number is typed.
+  const hasDocument = !optional || draft.dteNumber.trim() !== '';
+  // The animals cannot arrive before their DTE was issued.
+  const latestDteDate = withArrival && draft.enteredAt < today ? draft.enteredAt : today;
+
+  const changeDteNumber = (value: string) => {
+    if (draft.dteNumber.trim() === '' && value.trim() !== '' && draft.dteDate > latestDteDate) {
+      draft.setDteDate(latestDteDate);
+    }
+    draft.setDteNumber(value.toUpperCase());
+  };
+
+  const changeEnteredAt = (value: string) => {
+    if (hasDocument && value !== '' && draft.dteDate > value) {
+      draft.setDteDate(value);
+    }
+    draft.setEnteredAt(value);
+  };
 
   return (
     <Stack spacing={2.5}>
@@ -40,7 +58,7 @@ export const DteEntryForm: React.FC<DteEntryFormProps> = ({ draft, pending, with
           fullWidth
           variant="filled"
           value={draft.dteNumber}
-          onChange={(e) => draft.setDteNumber(e.target.value.toUpperCase())}
+          onChange={(e) => changeDteNumber(e.target.value)}
           error={!!headerError('dte_number')}
           helperText={headerError('dte_number')}
           InputProps={{ disableUnderline: true }}
@@ -53,13 +71,14 @@ export const DteEntryForm: React.FC<DteEntryFormProps> = ({ draft, pending, with
           required={!optional}
           fullWidth
           variant="filled"
-          value={draft.dteDate}
+          disabled={!hasDocument}
+          value={hasDocument ? draft.dteDate : ''}
           onChange={(e) => draft.setDteDate(e.target.value)}
           InputLabelProps={{ shrink: true }}
           InputProps={{ disableUnderline: true }}
-          inputProps={{ max: today }}
+          inputProps={{ max: latestDteDate }}
           error={!!headerError('dte_date')}
-          helperText={headerError('dte_date')}
+          helperText={headerError('dte_date') ?? (hasDocument ? undefined : 'Se completa con el N° de DTE')}
           sx={filledSx}
         />
         <TextField
@@ -84,7 +103,7 @@ export const DteEntryForm: React.FC<DteEntryFormProps> = ({ draft, pending, with
             fullWidth
             variant="filled"
             value={draft.enteredAt}
-            onChange={(e) => draft.setEnteredAt(e.target.value)}
+            onChange={(e) => changeEnteredAt(e.target.value)}
             InputLabelProps={{ shrink: true }}
             InputProps={{ disableUnderline: true }}
             inputProps={{ max: today }}

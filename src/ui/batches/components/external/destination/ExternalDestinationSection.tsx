@@ -4,7 +4,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { toast } from 'sonner';
 import { useOwnActiveBatches } from '@/features/batches/hooks/useOwnActiveBatches';
 import { ExternalBatchForm, ExternalFormSection, filledSx } from '../externalFormParts';
-import { DestinationRule, adjustRules, needsTransitBatch, ruleLabel, rulesForSameBatch, uncovered } from './coverage';
+import { DestinationRule, adjustRules, needsTransitBatch, ruleLabel, uncovered } from './coverage';
 import DestinationBatchField from './DestinationBatchField';
 import DistributeDestinationsDialog from './DistributeDestinationsDialog';
 import { useDistributionLines } from './useDistributionLines';
@@ -92,6 +92,7 @@ export const ExternalDestinationSection: React.FC<{ form: ExternalBatchForm }> =
       {mode === 'SAME' && (
         <DestinationBatchField
           label="Lote propio de destino"
+          required
           value={sameBatchId ?? null}
           batches={batches}
           subtitle="Toda la tropa"
