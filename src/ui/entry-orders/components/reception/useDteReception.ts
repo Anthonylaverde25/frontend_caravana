@@ -19,8 +19,8 @@ interface DteReceptionOptions {
 }
 
 /**
- * The reception of one DTE by hand, shared by "Recibir" (the head that arrived, caravans optional)
- * and "Recibir y registrar caravanas" (the same, with the caravans on a full screen): the date, the
+ * The reception of one DTE by hand, shared by "Recibir" (only the head that arrived) and "Recibir
+ * y registrar caravanas" (the same, with the caravans on a full screen): the date, the
  * head confirmed against the DTE — which closes it —, the caravans, the TRI they were read from, and
  * the click that checks and sends it all. On a DTE already received by count it only identifies the
  * head left without caravan.
@@ -35,7 +35,6 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
   const [receivedAt, setReceivedAt] = useState(today());
   const [heads, setHeadsValue] = useState('');
   const [note, setNote] = useState('');
-  const [withCaravans, setWithCaravans] = useState(withCaravansAlways);
   const [triNumber, setTriNumber] = useState<string | null>(null);
   const [headsError, setHeadsError] = useState<string | null>(null);
   const [headerError, setHeaderError] = useState<string | null>(null);
@@ -46,7 +45,7 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
   const identifying = dte != null && dte.pending_count === 0 && dte.uncaravaned_count > 0;
   const expected = identifying ? (dte?.uncaravaned_count ?? 0) : (dte?.pending_count ?? 0);
   const received = receivedHeadsOf(heads);
-  const loadsCaravans = identifying || withCaravans || withCaravansAlways;
+  const loadsCaravans = identifying || withCaravansAlways;
   const caravans = loadsCaravans ? rows.counts.total : 0;
   const isDirty = rows.counts.total > 0 || heads !== '' || note.trim() !== '';
   // Head counted that can go to several batches are split by the person who received them.
@@ -63,7 +62,6 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
     );
     setHeadsValue('');
     setNote('');
-    setWithCaravans(withCaravansAlways);
     setTriNumber(null);
     setHeadsError(null);
     setHeaderError(null);
@@ -189,8 +187,6 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
     setHeads,
     note,
     setNote,
-    withCaravans,
-    setWithCaravans,
     setTriNumber,
     identifying,
     expected,

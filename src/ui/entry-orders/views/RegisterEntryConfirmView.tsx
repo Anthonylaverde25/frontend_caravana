@@ -180,7 +180,6 @@ export const RegisterEntryConfirmView: React.FC = () => {
               troop={declared.context}
               expected={expectedHeads}
               expectedLabel="declaradas"
-              sheet
               averageOf={weights.averageOf}
             />
           </Paper>

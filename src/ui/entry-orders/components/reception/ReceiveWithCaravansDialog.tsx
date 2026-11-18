@@ -100,7 +100,6 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
                 expected={reception.caravansExpected}
                 expectedLabel={reception.caravansExpectedLabel}
                 excessIsError
-                sheet
                 averageOf={weights.averageOf}
               />
             </Paper>
