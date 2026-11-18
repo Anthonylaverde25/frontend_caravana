@@ -430,12 +430,10 @@ export interface WriteOffPendingPayload {
   reason: string;
 }
 
-/** A DTE as loaded: the head it declares. No caravans: they are written down on arrival. */
+/** A DTE as loaded: its number and date (required) and the head it declares. No caravans: they are written down on arrival. */
 export interface LoadDtePayload {
-  /** The paper is not in hand: only the head that move are sent. */
-  without_dte?: boolean;
-  dte_number?: string | null;
-  dte_date?: string | null;
+  dte_number: string;
+  dte_date: string;
   head_count: number;
   observations: string | null;
 }

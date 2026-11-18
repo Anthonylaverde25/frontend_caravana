@@ -120,17 +120,18 @@ export const EntryOrderDetailDrawer: React.FC<EntryOrderDetailDrawerProps> = ({ 
                   {order.batch
                     ? `La compra está confirmada y el lote de tránsito ${order.batch_name} existe, vacío.`
                     : 'La compra está confirmada: sus animales entran directo a sus lotes de destino cuando se reciben.'}{' '}
-                  Se recomienda cargar el DTE, que declara cuántas cabezas vienen. Si todavía no lo tenés, podés continuar sin él: la orden queda
-                  marcada «Sin DTE» y sigue su curso.
+                  Cargá el DTE, que declara cuántas cabezas vienen: es obligatorio para recibirlas. Si no lo tenés a mano, buscalo en SIGSA o
+                  pedíselo al vendedor.
                 </Alert>
               )}
               {order.without_dte && (
                 <Alert severity="warning" sx={{ borderRadius: '6px' }}>
-                  {headsOf(order.without_dte_head_count)} sin DTE. La operación sigue su curso, pero es recomendable cargarlo apenas lo tengas: es el
-                  documento oficial del movimiento.
+                  {headsOf(order.without_dte_head_count)} sin DTE. El DTE es obligatorio: cargalo con «Cargar DTE» para poder recibirlas o cargar
+                  sus caravanas.
                 </Alert>
               )}
-              {order.in_transit_count > 0 && (
+              {/* Head without their paper are told above: they cannot be received yet. */}
+              {order.in_transit_count > 0 && !order.without_dte && (
                 <Alert severity="warning" sx={{ borderRadius: '6px' }}>
                   Hay {headsOf(order.in_transit_count)} en tránsito: todavía no son stock. Recibilas abajo cuando llegue la hacienda, anotando la
                   caravana de cada animal.

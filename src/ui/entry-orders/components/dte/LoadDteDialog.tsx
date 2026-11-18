@@ -24,8 +24,9 @@ interface LoadDteDialogProps {
  * from now on; their caravans are written down when they arrive. What is missing is marked when
  * "Cargar DTE" is pressed, never by a silently disabled button.
  *
- * The DTE is recommended, not required: "Continuar sin DTE" only asks the head that move, and the
- * order goes on marked "Sin DTE". With `withoutDocument` the dialog loads the paper of those head.
+ * The DTE is required: every movement of bovines is covered by its DT-e (Res. SENASA 841/2025), and
+ * the buyer finds it in SIGSA or gets it from the seller. With `withoutDocument` the dialog loads the
+ * paper of head loaded "Sin DTE" before the rule, so they can be received.
  */
 export const LoadDteDialog: React.FC<LoadDteDialogProps> = ({ orderId, withoutDocument = null, onClose }) => {
   const { data: order, isLoading } = useEntryOrder(orderId);
@@ -43,20 +44,16 @@ export const LoadDteDialog: React.FC<LoadDteDialogProps> = ({ orderId, withoutDo
     else onClose();
   };
 
-  useEffect(() => {
-    if (orderId != null) draft.reset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orderId]);
-
   // The likely answer, offered once the order is read: those head, or the ones nothing declares yet.
   const offered = withoutDocument ? withoutDocument.head_count : (order?.undeclared_head_count ?? 0);
   // Against the purchase: what nothing else declares, these head included.
   const expected = (order?.undeclared_head_count ?? 0) + (withoutDocument?.head_count ?? 0);
 
+  // Every opening starts clean with the head offered: one reset, so a second DTE is offered the rest.
   useEffect(() => {
-    if (order && orderId != null && draft.headCount === '' && offered > 0) draft.setHeadCount(String(offered));
+    if (orderId != null && order) draft.reset(offered);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order?.id, orderId, withoutDocument?.id]);
+  }, [orderId, order?.id, withoutDocument?.id]);
 
   const handlers = {
     onSuccess: () => onClose(),
@@ -74,12 +71,6 @@ export const LoadDteDialog: React.FC<LoadDteDialogProps> = ({ orderId, withoutDo
 
     if (withoutDocument) attach.mutate({ id: order.id, dteId: withoutDocument.id, payload: draft.payload() }, handlers);
     else loadDte.mutate({ id: order.id, payload: draft.payload() }, handlers);
-  };
-
-  const continueWithoutDte = () => {
-    if (!order || !draft.validate(0, true)) return;
-
-    loadDte.mutate({ id: order.id, payload: draft.payload(true) }, handlers);
   };
 
   return (
@@ -130,8 +121,8 @@ export const LoadDteDialog: React.FC<LoadDteDialogProps> = ({ orderId, withoutDo
             </Alert>
             {!withoutDocument && (
               <Typography variant="body2" color="text.secondary">
-                Es recomendable cargar el DTE: es el documento oficial del movimiento. Si todavía no lo tenés, podés continuar sin él: indicá las
-                cabezas que vienen y la orden queda marcada «Sin DTE» para cargarlo después.
+                El DTE es obligatorio: ampara el movimiento de la hacienda. Si no lo tenés a mano, buscalo en SIGSA (Movimientos, por tu RENSPA de
+                destino) o pedíselo al vendedor o al consignatario.
               </Typography>
             )}
             <DteEntryForm draft={draft} pending={expected} />
@@ -143,16 +134,6 @@ export const LoadDteDialog: React.FC<LoadDteDialogProps> = ({ orderId, withoutDo
         <Button onClick={requestClose} disabled={isPending} variant="text" sx={{ fontWeight: 600, color: 'primary.main', textTransform: 'none', mr: 'auto' }}>
           Cancelar
         </Button>
-        {!withoutDocument && (
-          <Button
-            variant="outlined"
-            disabled={!order || isPending}
-            onClick={continueWithoutDte}
-            sx={{ fontWeight: 600, borderRadius: '6px', textTransform: 'none' }}
-          >
-            Continuar sin DTE
-          </Button>
-        )}
         <Button
           variant="contained"
           disableElevation

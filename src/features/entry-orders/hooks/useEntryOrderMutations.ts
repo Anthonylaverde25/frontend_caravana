@@ -146,10 +146,8 @@ export function useLoadEntryOrderDte() {
       const pending = result.order.pending_dte_count;
       const moving = heads(variables.payload.head_count, 'cabeza en tránsito', 'cabezas en tránsito');
       toast.success(
-        variables.payload.without_dte
-          ? `Sin DTE: ${moving}. La orden queda marcada para cargarlo después.`
-          : `DTE ${variables.payload.dte_number} cargado: ${moving}` +
-              (pending > 0 ? `. ${pending === 1 ? 'Falta DTE para 1 cabeza' : `Falta DTE para ${pending} cabezas`}.` : '.')
+        `DTE ${variables.payload.dte_number} cargado: ${moving}` +
+          (pending > 0 ? `. ${pending === 1 ? 'Falta DTE para 1 cabeza' : `Falta DTE para ${pending} cabezas`}.` : '.')
       );
       showWarnings(result);
     }

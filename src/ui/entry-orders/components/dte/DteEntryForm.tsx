@@ -9,8 +9,6 @@ interface DteEntryFormProps {
   pending: number;
   /** "Registrar ingreso": the animals already arrived, so it asks the day they entered. */
   withArrival?: boolean;
-  /** The number can be left blank: the DTE is recommended, not required. */
-  optional?: boolean;
   /** One field under the other, for a narrow side column. */
   stacked?: boolean;
 }
@@ -24,14 +22,12 @@ const linkSx = { textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', mi
  * than expected is not an error: it is warned before confirming and recorded as an incident to
  * settle with the provider.
  */
-export const DteEntryForm: React.FC<DteEntryFormProps> = ({ draft, pending, withArrival = false, optional = false, stacked = false }) => {
+export const DteEntryForm: React.FC<DteEntryFormProps> = ({ draft, pending, withArrival = false, stacked = false }) => {
   const [showObservations, setShowObservations] = useState(draft.observations !== '');
   const today = new Date().toISOString().slice(0, 10);
   const headerError = (field: string) => draft.headerErrors.find((e) => e.field === field)?.message;
   const over = draft.heads - pending;
   const otherErrors = draft.headerErrors.filter((e) => !['dte_number', 'dte_date', 'head_count', 'entered_at', 'received_at'].includes(e.field));
-  // Without a number there is no document, so no date of it: shown empty until the number is typed.
-  const hasDocument = !optional || draft.dteNumber.trim() !== '';
   // The animals cannot arrive before their DTE was issued.
   const latestDteDate = withArrival && draft.enteredAt < today ? draft.enteredAt : today;
 
@@ -43,7 +39,7 @@ export const DteEntryForm: React.FC<DteEntryFormProps> = ({ draft, pending, with
   };
 
   const changeEnteredAt = (value: string) => {
-    if (hasDocument && value !== '' && draft.dteDate > value) {
+    if (value !== '' && draft.dteDate > value) {
       draft.setDteDate(value);
     }
     draft.setEnteredAt(value);
@@ -54,7 +50,7 @@ export const DteEntryForm: React.FC<DteEntryFormProps> = ({ draft, pending, with
       <Stack direction={stacked ? 'column' : { xs: 'column', sm: 'row' }} spacing={stacked ? 1.5 : 2}>
         <TextField
           label="N° de DTE"
-          required={!optional}
+          required
           fullWidth
           variant="filled"
           value={draft.dteNumber}
@@ -68,21 +64,20 @@ export const DteEntryForm: React.FC<DteEntryFormProps> = ({ draft, pending, with
         <TextField
           label="Fecha del DTE"
           type="date"
-          required={!optional}
+          required
           fullWidth
           variant="filled"
-          disabled={!hasDocument}
-          value={hasDocument ? draft.dteDate : ''}
+          value={draft.dteDate}
           onChange={(e) => draft.setDteDate(e.target.value)}
           InputLabelProps={{ shrink: true }}
           InputProps={{ disableUnderline: true }}
           inputProps={{ max: latestDteDate }}
           error={!!headerError('dte_date')}
-          helperText={headerError('dte_date') ?? (hasDocument ? undefined : 'Se completa con el N° de DTE')}
+          helperText={headerError('dte_date')}
           sx={filledSx}
         />
         <TextField
-          label={optional ? 'Cabezas' : 'Cabezas del DTE'}
+          label="Cabezas del DTE"
           type="number"
           required
           fullWidth
@@ -116,7 +111,7 @@ export const DteEntryForm: React.FC<DteEntryFormProps> = ({ draft, pending, with
 
       {over > 0 && (
         <Alert severity="warning" sx={{ borderRadius: '6px', py: 0 }}>
-          {draft.dteNumber.trim() ? 'Este DTE declara' : 'Se declaran'} {over} {over === 1 ? 'cabeza más' : 'cabezas más'} que las compradas; se registrará una novedad para revisar con el
+          Este DTE declara {over} {over === 1 ? 'cabeza más' : 'cabezas más'} que las compradas; se registrará una novedad para revisar con el
           proveedor. La carga no se bloquea.
         </Alert>
       )}

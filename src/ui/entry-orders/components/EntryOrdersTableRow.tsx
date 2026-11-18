@@ -148,8 +148,13 @@ export const EntryOrdersTableRow: React.FC<EntryOrdersTableRowProps> = ({ order,
           </Box>
         ) : order.accepts_reception ? (
           <Box>
-            <Link component="button" onClick={stop(onOpen)} sx={{ fontWeight: 600, fontSize: '0.82rem', lineHeight: 1.3 }}>
-              Recibir
+            {/* Head loaded "Sin DTE" are not received until their paper is attached: that is the step. */}
+            <Link
+              component="button"
+              onClick={stop(onOpen)}
+              sx={{ fontWeight: 600, fontSize: '0.82rem', lineHeight: 1.3, ...(order.without_dte ? { color: 'warning.dark' } : {}) }}
+            >
+              {order.without_dte ? 'Cargar DTE' : 'Recibir'}
             </Link>
             {order.dte_count > 0 && (
               <Typography sx={CAPTION_SX} noWrap title={dteNumbers}>

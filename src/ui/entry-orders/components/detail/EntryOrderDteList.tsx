@@ -53,8 +53,9 @@ const progressOf = (dte: EntryOrderDte): string =>
  * Each DTE loaded against the order: the head it declares, how many arrived, are on their way or
  * will not arrive, and the caravans received on it. "Recibir" stays while the DTE has head in
  * transit; "Cargar caravanas" while head were received without caravan; the ING-03 while either;
- * "Corregir cabezas" while the order is open. Head that moved without the paper show as "Sin DTE",
- * with "Cargar DTE" in any status: it is recommended, and never too late.
+ * "Corregir cabezas" while the order is open. Head loaded without the paper (before the DT-e became
+ * required) show as "Sin DTE" with "Cargar DTE" in any status: nothing is received, identified nor
+ * printed on them until it is attached.
  */
 export const EntryOrderDteList: React.FC<EntryOrderDteListProps> = ({ order, onReceive, onReceiveWithCaravans, onCorrect, onPrintSheet, onAttachDocument }) => {
   // Every action on a DTE is the field's: receive, correct, print the sheet, attach the paper.
@@ -74,7 +75,7 @@ export const EntryOrderDteList: React.FC<EntryOrderDteListProps> = ({ order, onR
           {order.status === 'DRAFT'
             ? 'Los DTE se cargan una vez confirmada la compra.'
             : order.accepts_dte
-              ? 'Todavía no se cargó ningún DTE. Es recomendable cargarlo: declara cuántas cabezas vienen. Si no lo tenés, podés continuar sin él. Las caravanas se anotan cuando llegan.'
+              ? 'Todavía no se cargó ningún DTE. Es obligatorio: declara cuántas cabezas vienen y sin él no se recibe la hacienda. Las caravanas se anotan cuando llegan.'
               : 'Se anuló antes de cargar un DTE.'}
         </Typography>
       ) : (
@@ -94,7 +95,9 @@ export const EntryOrderDteList: React.FC<EntryOrderDteListProps> = ({ order, onR
                   {canExecute && !dte.dte_number && order.status !== 'CANCELLED' && (
                     <Button
                       size="small"
-                      variant="outlined"
+                      // While head wait on it, it is the next step: nothing is received without it.
+                      variant={dte.pending_count > 0 || dte.uncaravaned_count > 0 ? 'contained' : 'outlined'}
+                      disableElevation
                       color="warning"
                       component="span"
                       onClick={stop(() => onAttachDocument(dte))}
@@ -109,7 +112,7 @@ export const EntryOrderDteList: React.FC<EntryOrderDteListProps> = ({ order, onR
                       Corregir cabezas
                     </Button>
                   )}
-                  {canExecute && ((dte.pending_count > 0 && order.accepts_reception) || dte.uncaravaned_count > 0) && (
+                  {canExecute && dte.dte_number && ((dte.pending_count > 0 && order.accepts_reception) || dte.uncaravaned_count > 0) && (
                     <Button
                       size="small"
                       variant="text"
@@ -121,7 +124,7 @@ export const EntryOrderDteList: React.FC<EntryOrderDteListProps> = ({ order, onR
                       Hoja ING-03
                     </Button>
                   )}
-                  {canExecute && dte.pending_count > 0 && order.accepts_reception && (
+                  {canExecute && dte.dte_number && dte.pending_count > 0 && order.accepts_reception && (
                     <Button
                       size="small"
                       variant="contained"
@@ -134,7 +137,7 @@ export const EntryOrderDteList: React.FC<EntryOrderDteListProps> = ({ order, onR
                       Recibir y registrar caravanas
                     </Button>
                   )}
-                  {canExecute && dte.pending_count > 0 && order.accepts_reception && (
+                  {canExecute && dte.dte_number && dte.pending_count > 0 && order.accepts_reception && (
                     <Button
                       size="small"
                       variant="outlined"
@@ -146,7 +149,7 @@ export const EntryOrderDteList: React.FC<EntryOrderDteListProps> = ({ order, onR
                       Recibir ({dte.pending_count})
                     </Button>
                   )}
-                  {canExecute && dte.pending_count === 0 && dte.uncaravaned_count > 0 && (
+                  {canExecute && dte.dte_number && dte.pending_count === 0 && dte.uncaravaned_count > 0 && (
                     <Button
                       size="small"
                       variant="outlined"

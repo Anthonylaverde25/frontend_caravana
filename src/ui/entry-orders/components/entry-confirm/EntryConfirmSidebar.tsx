@@ -30,22 +30,21 @@ const Figure: React.FC<{ label: string; value: number; tone?: 'warning' | 'succe
 );
 
 /**
- * The side column of the "Registrar ingreso" confirmation: the DTE (recommended, never required)
+ * The side column of the "Registrar ingreso" confirmation: the DTE (required)
  * with its fields one under the other, how the animals were weighed, and the count summary.
  * The troop context sits in a strip above, and the caravan grid takes the rest of the screen.
  */
 export const EntryConfirmSidebar: React.FC<EntryConfirmSidebarProps> = ({ draft, pending, declared, received, injured, weighing, children }) => {
-  const withoutDte = draft.dteNumber.trim() === '';
   const missing = Math.max(0, declared - received);
 
   return (
     <Stack spacing={2.5}>
       <Paper variant="outlined" sx={{ p: 2, borderRadius: '8px' }}>
-        <Typography sx={sectionTitleSx}>{withoutDte ? 'Recepción sin DTE' : 'Recepción del DTE'}</Typography>
+        <Typography sx={sectionTitleSx}>Recepción del DTE</Typography>
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5, mb: 1.5 }}>
-          Recomendado: sin DTE el ingreso se registra igual y la orden queda marcada para cargarlo después.
+          Obligatorio: ampara el movimiento. Si no lo tenés a mano, buscalo en SIGSA o pedíselo al vendedor.
         </Typography>
-        <DteEntryForm draft={draft} pending={pending} withArrival optional stacked />
+        <DteEntryForm draft={draft} pending={pending} withArrival stacked />
       </Paper>
 
       {weighing}

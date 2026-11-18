@@ -61,7 +61,7 @@ export const WithoutDteChip: React.FC = () => {
   const color = theme.palette.warning.main;
 
   return (
-    <Tooltip title="Es recomendable cargar el DTE. La orden sigue su curso sin él.">
+    <Tooltip title="Falta el DTE: es obligatorio. Cargalo para poder recibir sus cabezas.">
       <Chip
         size="small"
         label="Sin DTE"

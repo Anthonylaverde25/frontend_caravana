@@ -40,8 +40,8 @@ export interface RegisterEntryState {
 /**
  * Second step of "Registrar ingreso", laid out like "Recibir y registrar caravanas": a side column
  * with the troop declared in the dialog, read-only (with "Editar" to go back to it), the DTE —
- * recommended, never required: with its number left blank the entry is saved all the same and the
- * order stays marked "Sin DTE" — and the count; and the caravan grid, a row per head, taking the
+ * required: every movement of bovines is covered by its DT-e — and the count; and the caravan
+ * grid, a row per head, taking the
  * rest of the screen. At least one caravan is required. Everything is created in one transaction;
  * if a caravan is rejected, nothing is.
  */
@@ -79,20 +79,19 @@ export const RegisterEntryConfirmView: React.FC = () => {
 
   const values = parsed.data;
   const received = rows.counts.total;
-  const withoutDte = draft.dteNumber.trim() === '';
   const dteHeads = draft.headCount === '' ? received : draft.heads;
   // Fewer head with DTE than bought wait for another DTE; fewer animals than the DTE, for a later reception.
   const short = received > 0 && (dteHeads < bought || received < dteHeads);
   const shortMessage =
     dteHeads < bought
-      ? `${withoutDte ? 'Se declaran' : 'El DTE declara'} ${dteHeads} de ${bought} cabezas compradas. La orden queda "En espera de DTE" por las otras ${bought - dteHeads}.`
+      ? `El DTE declara ${dteHeads} de ${bought} cabezas compradas. La orden queda "En espera de DTE" por las otras ${bought - dteHeads}.`
       : `Ingresan ${received} de las ${dteHeads} cabezas declaradas. Las otras ${dteHeads - received} quedan en tránsito.`;
 
   const submit = () => {
     const closeReasonOk = !(short && closeNow) || closeReason.trim().length >= 3;
 
     setCloseReasonMissing(!closeReasonOk);
-    if (!draft.validate(received, withoutDte) || !closeReasonOk) return;
+    if (!draft.validate(received) || !closeReasonOk) return;
     if (received === 0) {
       toast.error('Cargá la caravana de al menos un animal que ingresó.');
       return;
@@ -101,7 +100,7 @@ export const RegisterEntryConfirmView: React.FC = () => {
     register.mutate(
       {
         ...toEntryOrderPayload(values),
-        dte: { ...draft.payload(withoutDte), head_count: dteHeads, entered_at: draft.enteredAt, animals: rows.animals(weights.averageOf) },
+        dte: { ...draft.payload(), head_count: dteHeads, entered_at: draft.enteredAt, animals: rows.animals(weights.averageOf) },
         close_incomplete_reason: short && closeNow ? closeReason.trim() || null : null
       },
       {
@@ -140,7 +139,7 @@ export const RegisterEntryConfirmView: React.FC = () => {
             startIcon={<FuseSvgIcon size={18}>heroicons-outline:check</FuseSvgIcon>}
             sx={{ px: 3, fontWeight: 700, borderRadius: '6px', textTransform: 'none' }}
           >
-            {register.isPending ? 'Registrando…' : `Registrar ingreso${withoutDte ? ' sin DTE' : ''} · ${received} caravana(s)`}
+            {register.isPending ? 'Registrando…' : `Registrar ingreso · ${received} caravana(s)`}
           </Button>
         </Stack>
       }
