@@ -44,6 +44,11 @@ export const EntryOrderIncidentList: React.FC<EntryOrderIncidentListProps> = ({ 
                     />
                   </Stack>
                   <Typography variant="body2">{incident.detail}</Typography>
+                  {isOpen && incident.no_longer_differs && (
+                    <Typography variant="caption" sx={{ display: 'block', mt: 0.5, fontWeight: 600, color: open }}>
+                      Una corrección posterior cambió esta diferencia: estas cifras ya no valen. Resolvela con lo que se acordó con el proveedor.
+                    </Typography>
+                  )}
                   {incident.resolution && (
                     <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
                       Resuelta{incident.resolved_by?.name ? ` por ${incident.resolved_by.name}` : ''}

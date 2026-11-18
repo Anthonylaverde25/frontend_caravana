@@ -258,6 +258,8 @@ export interface EntryOrderIncident {
   dte_id: number | null;
   dte_number: string | null;
   resolution: string | null;
+  /** Open, but a later correction changed its difference (or left none): its figures no longer hold. */
+  no_longer_differs: boolean;
   raised_by: { id: number; name: string | null } | null;
   resolved_by: { id: number; name: string | null } | null;
   resolved_at: string | null;

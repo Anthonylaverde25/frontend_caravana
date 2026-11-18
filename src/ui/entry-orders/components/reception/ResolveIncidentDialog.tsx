@@ -57,6 +57,11 @@ export const ResolveIncidentDialog: React.FC<ResolveIncidentDialogProps> = ({ or
               {incident?.type_label}
             </Typography>
             <Typography variant="body2">{incident?.detail}</Typography>
+            {incident?.no_longer_differs && (
+              <Typography variant="caption" sx={{ display: 'block', mt: 0.5, fontWeight: 600 }}>
+                Una corrección posterior cambió esta diferencia: estas cifras ya no valen.
+              </Typography>
+            )}
           </Alert>
           <TextField
             autoFocus
