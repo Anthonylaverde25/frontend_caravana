@@ -120,8 +120,15 @@ export const resolveIng03 = (
   if (sheet.status === 'REPLACED') {
     headerWarnings.push(`La hoja ${sheet.label} había sido reemplazada por una más nueva. Se puede cargar igual: lo que dice el papel pasó.`);
   }
-  if (metadata.dte && !sheet.dte_number && !/^sin\s*dte$/i.test(metadata.dte.trim())) {
-    headerWarnings.push(`La hoja dice DTE ${metadata.dte} y esta orden todavía no lo tiene: cargalo desde la orden.`);
+  // The DT-e is required: a sheet of head loaded without it is not received until it is attached.
+  if (!dte.dte_number) {
+    headerErrors.push(
+      metadata.dte && !/^sin\s*dte$/i.test(metadata.dte.trim())
+        ? `La hoja dice DTE ${metadata.dte} y esta orden todavía no lo tiene: cargalo con «Cargar DTE» en la orden y volvé a registrar la hoja.`
+        : `Falta el DT-e de este ingreso: cargalo con «Cargar DTE» en la orden ${order.code} y volvé a registrar la hoja. El DT-e es obligatorio.`
+    );
+
+    return empty();
   } else if (metadata.dte && sheet.dte_number && metadata.dte.toUpperCase() !== sheet.dte_number.toUpperCase()) {
     headerWarnings.push(`La hoja dice DTE ${metadata.dte} y la ${sheet.label} es del DTE ${sheet.dte_number}: vale el de la orden.`);
   }

@@ -110,8 +110,8 @@ export const ING03_SHEET_CASES: SimulationPreset[] = [
     [{"id": "1", "caravana": "ING-T-121", "sexo": "M", "cat": "", "raza": "", "pelaje": "", "ec": "3", "peso": "200", "lesion_ojo": "", "lesion_oreja": "", "lesion_aplomo": ""}, {"id": "2", "caravana": "ING-T-122", "sexo": "M", "cat": "", "raza": "", "pelaje": "", "ec": "3", "peso": "200", "lesion_ojo": "", "lesion_oreja": "", "lesion_aplomo": ""}, {"id": "3", "caravana": "ING-T-123", "sexo": "M", "cat": "", "raza": "", "pelaje": "", "ec": "3", "peso": "200", "lesion_ojo": "", "lesion_oreja": "", "lesion_aplomo": ""}, {"id": "4", "caravana": "ING-T-124", "sexo": "M", "cat": "", "raza": "", "pelaje": "", "ec": "3", "peso": "200", "lesion_ojo": "", "lesion_oreja": "", "lesion_aplomo": ""}]
   ),
   sheetCase(
-    "🟡 Sin DTE: la hacienda llega sin el documento",
-    "EN-20260928-0018 R1: seis machos que se movieron sin DTE (la hoja dice SIN DTE). Se reciben como siempre y la orden sigue marcada «Sin DTE» hasta cargarlo desde la orden, también si ya quedó completa.",
+    "🔴 Sin DTE: la hoja se frena hasta cargar el DT-e",
+    "EN-20260928-0018 R1: seis machos cargados «Sin DTE» antes de que el DT-e fuera obligatorio (la hoja dice SIN DTE). La revisión marca «Falta el DT-e» y no se registra nada; se repara con «Cargar DTE» en la orden y se vuelve a registrar la hoja.",
     {"orden_ingreso": "EN-20260928-0018", "hoja_recepcion": "R1", "dte": "SIN DTE", "fecha_recepcion": "04/10/2026", "observaciones": "", "hoja_numero": 1, "hoja_total": 1},
     [{"id": "1", "caravana": "ING-T-131", "sexo": "", "raza": "", "ec": "3", "peso": "178"}, {"id": "2", "caravana": "ING-T-132", "sexo": "", "raza": "", "ec": "3", "peso": "180"}, {"id": "3", "caravana": "ING-T-133", "sexo": "", "raza": "", "ec": "3", "peso": "182"}, {"id": "4", "caravana": "ING-T-134", "sexo": "", "raza": "", "ec": "3", "peso": "184"}, {"id": "5", "caravana": "ING-T-135", "sexo": "", "raza": "", "ec": "3", "peso": "186"}, {"id": "6", "caravana": "ING-T-136", "sexo": "", "raza": "", "ec": "3", "peso": "188"}]
   ),

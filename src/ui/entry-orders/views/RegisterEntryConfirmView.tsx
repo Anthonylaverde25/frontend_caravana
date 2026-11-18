@@ -82,10 +82,14 @@ export const RegisterEntryConfirmView: React.FC = () => {
   const dteHeads = draft.headCount === '' ? received : draft.heads;
   // Fewer head with DTE than bought wait for another DTE; fewer animals than the DTE, for a later reception.
   const short = received > 0 && (dteHeads < bought || received < dteHeads);
-  const shortMessage =
-    dteHeads < bought
-      ? `El DTE declara ${dteHeads} de ${bought} cabezas compradas. La orden queda "En espera de DTE" por las otras ${bought - dteHeads}.`
-      : `Ingresan ${received} de las ${dteHeads} cabezas declaradas. Las otras ${dteHeads - received} quedan en tránsito.`;
+  const heads = (n: number) => (n === 1 ? '1 cabeza' : `${n} cabezas`);
+  // Both can happen at once: head the DTE does not declare, and declared head still on their way.
+  const shortMessage = [
+    dteHeads < bought ? `El DTE declara ${dteHeads} de ${bought} cabezas compradas: la orden queda "En espera de DTE" por ${heads(bought - dteHeads)}.` : null,
+    received < dteHeads ? `Ingresan ${received} de las ${dteHeads} declaradas: ${heads(dteHeads - received)} ${dteHeads - received === 1 ? 'queda' : 'quedan'} en tránsito.` : null
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   const submit = () => {
     const closeReasonOk = !(short && closeNow) || closeReason.trim().length >= 3;
