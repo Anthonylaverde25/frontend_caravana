@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Stack, Typography } from '@mui/material';
 import { ENTRY_ORDER_INCIDENT_LABELS, ENTRY_ORDER_STATUS_LABELS, EntryOrderHistoryEntry } from '@/features/entry-orders/types';
 import { useEntryOrderStatusColor } from '../EntryOrderStatusChip';
-import { formatDateTime } from '../entryOrderFormat';
+import { formatDate, formatDateTime } from '../entryOrderFormat';
 
 const describe = (entry: EntryOrderHistoryEntry): string => {
   const to = ENTRY_ORDER_STATUS_LABELS[entry.to_status];
@@ -15,6 +15,9 @@ const describe = (entry: EntryOrderHistoryEntry): string => {
     reception?: boolean;
     method?: 'CHUTE' | 'MANUAL' | 'SHEET';
     received?: number;
+    received_head_count?: number | null;
+    received_at?: string | null;
+    caravans?: number;
     missing?: number;
     receipt_sheet?: string | null;
     pages?: number[] | null;
@@ -66,8 +69,18 @@ const describe = (entry: EntryOrderHistoryEntry): string => {
             ? `del DTE ${meta.dte_number}`
             : 'sin DTE';
     const missing = meta.missing ? ` · ${meta.missing} no llegarán` : '';
+    // The day the head arrived, when it was not the day it was loaded (a past date, or identified later).
+    const arrived =
+      meta.received_at && formatDate(meta.received_at) !== formatDate(entry.created_at) ? ` · llegaron el ${formatDate(meta.received_at)}` : '';
 
-    return `Recepción ${where}: ${meta.received ?? 0} recibida(s)${missing} → ${to}`;
+    // By hand without a head count: the caravans of head already received, not another reception.
+    if (meta.method === 'MANUAL' && meta.received_head_count == null) {
+      const caravans = meta.caravans ?? meta.received ?? 0;
+
+      return `Identificación ${meta.dte_number ? `del DTE ${meta.dte_number}` : 'sin DTE'}: ${caravans === 1 ? '1 caravana cargada' : `${caravans} caravanas cargadas`}${arrived} → ${to}`;
+    }
+
+    return `Recepción ${where}: ${meta.received ?? 0} recibida(s)${missing}${arrived} → ${to}`;
   }
 
   if (meta?.incident_resolved) {

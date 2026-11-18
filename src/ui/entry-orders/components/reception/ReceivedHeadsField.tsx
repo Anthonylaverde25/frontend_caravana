@@ -61,14 +61,14 @@ export const HeadsComparison: React.FC<HeadsComparisonProps> = ({ expected, rece
   return (
     <Alert
       severity={difference === 0 ? 'success' : 'warning'}
-      sx={{ py: 0, borderRadius: '6px', alignItems: 'center', '& .MuiAlert-message': { width: '100%', py: 0.75 } }}
+      sx={{ py: 0, borderRadius: '6px', alignItems: 'center', '& .MuiAlert-message': { width: '100%', minWidth: 0, overflow: 'visible', py: 0.75 } }}
     >
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={1} alignItems={{ md: 'center' }}>
-        <Typography variant="body2" sx={{ fontWeight: 600, flexShrink: 0 }}>
+      <Stack spacing={1}>
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>
           {difference === 0
             ? 'Coincide con lo declarado: se da por recibido.'
             : difference < 0
-              ? `Faltan ${heads(-difference)}: se cierra con una novedad.`
+              ? `${difference === -1 ? 'Falta' : 'Faltan'} ${heads(-difference)}: se cierra con una novedad.`
               : `${heads(difference)} de más: se reciben con una novedad.`}
         </Typography>
         {difference !== 0 && (

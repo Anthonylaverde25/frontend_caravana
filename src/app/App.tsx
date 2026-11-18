@@ -86,7 +86,8 @@ function App() {
                 </FuseSettingsProvider>
               </CompanyProvider>
             </Authentication>
-            <Toaster position="bottom-right" richColors closeButton />
+            {/* Raised over the action bar at the foot of drawers and full-screen entries. */}
+            <Toaster position="bottom-right" offset={{ bottom: 80, right: 24 }} richColors closeButton />
             {/* <ReactQueryDevtools initialIsOpen={false} /> */}
           </QueryClientProvider>
         </LocalizationProvider>
