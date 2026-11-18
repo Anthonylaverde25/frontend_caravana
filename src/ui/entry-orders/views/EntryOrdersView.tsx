@@ -1,17 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Alert, Box, CircularProgress, InputAdornment, Stack, TextField, Typography } from '@mui/material';
+import { Alert, InputAdornment, Stack, TextField } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ViewLayout from '@/components/ViewLayout';
 import { useEntryOrders } from '@/features/entry-orders/hooks/useEntryOrders';
 import type { EntryOrderSummary } from '@/features/entry-orders/types';
 import EntryOrdersStatusFilter, { EntryOrderStatusFilterValue } from '../components/EntryOrdersStatusFilter';
 import { isDiscardedDraft } from '../components/EntryOrderStatusChip';
+import EntryOrdersKpiStrip from '../components/EntryOrdersKpiStrip';
 import EntryOrdersTable from '../components/EntryOrdersTable';
 import EntryOrderDetailDrawer from '../components/EntryOrderDetailDrawer';
 import EntryStartActions from '../components/EntryStartActions';
-import { useCan } from '@/features/access/useCan';
-import { Permission } from '@/core/access/permissions';
 import LoadDteDialog from '../components/dte/LoadDteDialog';
 import { breedsOf, normalize, originOf } from '../components/entryOrderFormat';
 
@@ -30,7 +29,6 @@ const searchableOf = (order: EntryOrderSummary): string[] => [
  * the row. `?orderId=` opens an order directly.
  */
 export const EntryOrdersView: React.FC = () => {
-  const canBuy = useCan()(Permission.PURCHASES_WRITE);
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: orders = [], isLoading, isError } = useEntryOrders();
   const [status, setStatus] = useState<EntryOrderStatusFilterValue>('ALL');
@@ -92,6 +90,8 @@ export const EntryOrdersView: React.FC = () => {
       actions={<EntryStartActions onSaved={(result) => setOpened(result.order.id)} />}
     >
       <Stack spacing={2}>
+        <EntryOrdersKpiStrip orders={orders} selected={status} onSelect={setStatus} />
+
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ xs: 'stretch', md: 'center' }} justifyContent="space-between">
           <TextField
             size="small"
@@ -112,32 +112,22 @@ export const EntryOrdersView: React.FC = () => {
           <EntryOrdersStatusFilter value={status} onChange={setStatus} counts={counts} />
         </Stack>
 
-        {isLoading ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-            <CircularProgress size={28} />
-          </Box>
-        ) : isError ? (
+        {isError ? (
           <Alert severity="error" sx={{ borderRadius: '6px' }}>
             No se pudieron cargar las órdenes de ingreso.
           </Alert>
-        ) : visible.length === 0 ? (
-          <Box sx={{ py: 8, textAlign: 'center' }}>
-            <FuseSvgIcon size={36} color="disabled">
-              heroicons-outline:truck
-            </FuseSvgIcon>
-            <Typography variant="body1" sx={{ fontWeight: 700, mt: 1 }}>
-              {orders.length === 0 ? 'Todavía no hay órdenes de ingreso' : 'Ninguna orden coincide con el filtro'}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {orders.length > 0
-                ? 'Probá con otro estado o con otra búsqueda.'
-                : canBuy
-                  ? 'Empezá con "Nueva orden de ingreso" o "Registrar ingreso".'
-                  : 'Cuando administración emita una compra, aparece acá para cargar el DTE y recibir la tropa.'}
-            </Typography>
-          </Box>
         ) : (
-          <EntryOrdersTable orders={visible} onOpen={(order) => setOpened(order.id)} onLoadDte={(order) => setDteOrderId(order.id)} />
+          <EntryOrdersTable
+            orders={visible}
+            loading={isLoading}
+            emptyMessage={
+              orders.length === 0
+                ? 'Todavía no hay órdenes de ingreso.'
+                : 'Ninguna orden coincide con el filtro.'
+            }
+            onOpen={(order) => setOpened(order.id)}
+            onLoadDte={(order) => setDteOrderId(order.id)}
+          />
         )}
       </Stack>
 

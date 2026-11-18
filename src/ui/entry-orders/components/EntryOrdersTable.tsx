@@ -1,98 +1,90 @@
-import React, { useEffect, useState } from 'react';
-import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, alpha, useTheme } from '@mui/material';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Pagination, Stack, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import { SheetGrid } from 'src/components/sheet-grid/SheetGrid';
+import { SheetGridEmptyRow } from 'src/components/sheet-grid/SheetGridEmptyRow';
+import { useGridCellStyles } from 'src/components/sheet-grid/useGridCellStyles';
 import type { EntryOrderSummary } from '@/features/entry-orders/types';
 import EntryOrdersTableRow from './EntryOrdersTableRow';
-import { useEntryOrderTableStyles } from './entryOrderFormat';
 
 interface EntryOrdersTableProps {
   orders: EntryOrderSummary[];
+  loading: boolean;
+  emptyMessage: string;
   onOpen: (order: EntryOrderSummary) => void;
   onLoadDte: (order: EntryOrderSummary) => void;
 }
 
-const GROUP_ROW_HEIGHT = 33;
+const COLUMNS = 11;
+const ROWS_PER_PAGE = 25;
 
 /**
- * The entry orders in the canonical grouped datatable, read left to right as a purchase goes:
- * what was bought and from whom, where the document stands, and how many head entered with DTEs.
+ * The entry orders register in the canonical SheetGrid style: single-row sentence-case headers,
+ * uniform two-line cells and status column.
  */
-export const EntryOrdersTable: React.FC<EntryOrdersTableProps> = ({ orders, onOpen, onLoadDte }) => {
-  const theme = useTheme();
-  const { headerCell, groupCell, border, isDark } = useEntryOrderTableStyles();
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(15);
+export const EntryOrdersTable: React.FC<EntryOrdersTableProps> = ({ orders, loading, emptyMessage, onOpen, onLoadDte }) => {
+  const { headSx, indexSx } = useGridCellStyles();
+  const [page, setPage] = useState(1);
 
-  useEffect(() => setPage(0), [orders.length]);
+  const sorted = useMemo(
+    () =>
+      [...orders].sort((a, b) => {
+        const byDate = (b.purchase_date ?? '').localeCompare(a.purchase_date ?? '');
+        return byDate !== 0 ? byDate : b.id - a.id;
+      }),
+    [orders]
+  );
 
-  const visible = orders.slice(page * rowsPerPage, (page + 1) * rowsPerPage);
-  const column = { ...headerCell, top: GROUP_ROW_HEIGHT };
+  const pages = Math.max(1, Math.ceil(sorted.length / ROWS_PER_PAGE));
+
+  useEffect(() => {
+    setPage(1);
+  }, [orders.length]);
+
+  const visible = sorted.slice((page - 1) * ROWS_PER_PAGE, page * ROWS_PER_PAGE);
+  const pageOffset = (page - 1) * ROWS_PER_PAGE;
 
   return (
-    <Paper
-      elevation={0}
-      sx={{ border: 1, borderColor: theme.palette.divider, borderRadius: '4px', overflow: 'hidden', bgcolor: 'background.paper' }}
-    >
-      <TableContainer sx={{ maxHeight: 'calc(100vh - 330px)' }}>
-        <Table stickyHeader size="small" sx={{ minWidth: 1200, borderCollapse: 'collapse' }}>
-          <TableHead>
-            <TableRow>
-              <TableCell colSpan={5} align="center" sx={{ ...groupCell, height: GROUP_ROW_HEIGHT }}>
-                Compra
-              </TableCell>
-              <TableCell
-                colSpan={3}
-                align="center"
-                sx={{ ...groupCell, color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, isDark ? 0.09 : 0.06) }}
-              >
-                Estado / Documento
-              </TableCell>
-              <TableCell colSpan={2} align="center" sx={{ ...groupCell, borderRight: 0 }}>
-                Ingreso
-              </TableCell>
-            </TableRow>
-            <TableRow>
-              <TableCell sx={{ ...column, width: 44, textAlign: 'center' }}>#</TableCell>
-              <TableCell sx={{ ...column, minWidth: 180 }}>Orden</TableCell>
-              <TableCell sx={{ ...column, minWidth: 200 }}>Origen</TableCell>
-              <TableCell sx={{ ...column, minWidth: 210 }}>Tropa</TableCell>
-              <TableCell sx={{ ...column, minWidth: 160 }}>Lote</TableCell>
-              <TableCell sx={{ ...column, minWidth: 170 }}>Estado</TableCell>
-              <TableCell sx={{ ...column, width: 96, textAlign: 'center' }}>Planilla</TableCell>
-              <TableCell sx={{ ...column, minWidth: 140 }}>DTE</TableCell>
-              <TableCell sx={{ ...column, minWidth: 150 }}>Avance</TableCell>
-              <TableCell sx={{ ...column, minWidth: 100, borderRight: 0 }}>Compra</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {visible.map((order, index) => (
+    <Stack spacing={2}>
+      <SheetGrid minWidth={1180} maxHeight={{ xs: 560, lg: 'calc(100vh - 330px)' }}>
+        <TableHead>
+          <TableRow>
+            <TableCell sx={indexSx}>#</TableCell>
+            <TableCell sx={{ ...headSx, width: 100 }}>Fecha</TableCell>
+            <TableCell sx={{ ...headSx, width: 175 }}>Orden</TableCell>
+            <TableCell sx={headSx}>Origen</TableCell>
+            <TableCell sx={headSx}>Tropa</TableCell>
+            <TableCell sx={{ ...headSx, width: 170 }}>Destino</TableCell>
+            <TableCell sx={{ ...headSx, width: 185 }}>Estado</TableCell>
+            <TableCell sx={{ ...headSx, width: 140 }} align="right">
+              Avance
+            </TableCell>
+            <TableCell sx={{ ...headSx, width: 140 }}>DTE</TableCell>
+            <TableCell sx={{ ...headSx, width: 84 }} align="center">
+              Planillas
+            </TableCell>
+            <TableCell sx={{ ...headSx, width: 48 }} />
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {loading && <SheetGridEmptyRow colSpan={COLUMNS}>Cargando órdenes de ingreso…</SheetGridEmptyRow>}
+          {!loading && orders.length === 0 && <SheetGridEmptyRow colSpan={COLUMNS}>{emptyMessage}</SheetGridEmptyRow>}
+          {!loading &&
+            visible.map((order, index) => (
               <EntryOrdersTableRow
                 key={order.id}
                 order={order}
-                position={page * rowsPerPage + index + 1}
-                isZebra={index % 2 === 1}
-                onOpen={onOpen}
-                onLoadDte={onLoadDte}
+                index={pageOffset + index}
+                onOpen={() => onOpen(order)}
+                onLoadDte={() => onLoadDte(order)}
               />
             ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-      <TablePagination
-        component="div"
-        count={orders.length}
-        page={page}
-        onPageChange={(_, next) => setPage(next)}
-        rowsPerPage={rowsPerPage}
-        onRowsPerPageChange={(e) => {
-          setRowsPerPage(Number(e.target.value));
-          setPage(0);
-        }}
-        rowsPerPageOptions={[10, 15, 25, 50]}
-        labelRowsPerPage="Filas por página:"
-        labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
-        sx={{ borderTop: 1, borderColor: border, bgcolor: isDark ? 'rgba(255, 255, 255, 0.01)' : '#fafafa' }}
-      />
-    </Paper>
+        </TableBody>
+      </SheetGrid>
+
+      {pages > 1 && (
+        <Pagination count={pages} page={page} onChange={(_, p) => setPage(p)} sx={{ alignSelf: 'center' }} />
+      )}
+    </Stack>
   );
 };
 

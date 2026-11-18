@@ -84,12 +84,13 @@ interface EntryOrderStatusChipProps {
   status: EntryOrderStatus;
   size?: 'small' | 'medium';
   progress?: EntryOrderProgress;
+  hideIncidents?: boolean;
 }
 
-export const EntryOrderStatusChip: React.FC<EntryOrderStatusChipProps> = ({ status, size = 'small', progress }) => {
+export const EntryOrderStatusChip: React.FC<EntryOrderStatusChipProps> = ({ status, size = 'small', progress, hideIncidents = false }) => {
   const colors = useEntryOrderStatusColor();
   const color = colors[status];
-  const incidents = progress?.open_incidents_count ?? 0;
+  const incidents = hideIncidents ? 0 : (progress?.open_incidents_count ?? 0);
   const warn = colors.CLOSED_INCOMPLETE;
 
   const chip = (
