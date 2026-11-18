@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { useReceiveEntryOrder } from '@/features/entry-orders/hooks/useEntryOrderMutations';
 import { entryOrderApiError, entryOrderErrorMessage, type EntryOrder, type EntryOrderDte } from '@/features/entry-orders/types';
 import { receivedHeadsOf } from './ReceivedHeadsField';
-import { useReceptionRows } from './useReceptionRows';
+import { useReceptionRows, type ReceptionRow } from './useReceptionRows';
 
 /** The calendar day where the user is: the reception happened that day there, not in UTC. */
 const today = (): string => {
@@ -137,7 +137,8 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
     return false;
   };
 
-  const submit = () => {
+  /** `averageOf`: the category average a caravan without weight of its own takes ("Pesos"). */
+  const submit = (averageOf?: (row: ReceptionRow) => number | null) => {
     if (!dte || !checkBeforeSending()) return;
 
     rows.setRowErrors([]);
@@ -146,9 +147,10 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
         id: order.id,
         payload: {
           method: 'MANUAL',
-          received_at: receivedAt,
+          // Caravans of head already received enter the day those head arrived: not editable then.
+          received_at: arrivalDate ?? receivedAt,
           dte_id: dte.id,
-          animals: caravans > 0 ? rows.animals() : [],
+          animals: caravans > 0 ? rows.animals(averageOf) : [],
           received_head_count: identifying ? null : received,
           missing_head_count: 0,
           reason: identifying || note.trim() === '' ? null : note.trim(),

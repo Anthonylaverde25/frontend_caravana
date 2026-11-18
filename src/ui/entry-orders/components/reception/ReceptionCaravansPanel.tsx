@@ -8,8 +8,6 @@ import { troopContextOf, type ReceptionRows } from './useReceptionRows';
 interface ReceptionCaravansPanelProps {
   order: EntryOrder;
   rows: ReceptionRows;
-  /** "Cargar caravanas": the panel is the whole point, so it is always open. */
-  identifying: boolean;
   /** Whether the caravans are loaded now; a reception by head usually has none. */
   enabled: boolean;
   onEnabled: (enabled: boolean) => void;
@@ -27,19 +25,15 @@ interface ReceptionCaravansPanelProps {
 export const ReceptionCaravansPanel: React.FC<ReceptionCaravansPanelProps> = ({
   order,
   rows,
-  identifying,
   enabled,
   onEnabled,
   expected,
   expectedLabel,
   onTriNumber
 }) => {
-  const open = identifying || enabled;
-
   return (
-    <Box sx={{ border: 1, borderColor: 'divider', borderRadius: '6px', px: 1.5, py: open ? 1.25 : 0.5 }}>
-      {!identifying && (
-        <Stack direction="row" alignItems="center" spacing={1}>
+    <Box sx={{ border: 1, borderColor: 'divider', borderRadius: '6px', px: 1.5, py: enabled ? 1.25 : 0.5 }}>
+      <Stack direction="row" alignItems="center" spacing={1}>
           <FormControlLabel
             control={
               <Checkbox
@@ -62,10 +56,9 @@ export const ReceptionCaravansPanel: React.FC<ReceptionCaravansPanelProps> = ({
               Opcional: si no, quedan sin caravana y se cargan después (a mano o con la hoja ING-03).
             </Typography>
           )}
-        </Stack>
-      )}
-      <Collapse in={open} unmountOnExit>
-        <Stack spacing={1.25} sx={{ pt: identifying ? 0 : 0.5 }}>
+      </Stack>
+      <Collapse in={enabled} unmountOnExit>
+        <Stack spacing={1.25} sx={{ pt: 0.5 }}>
           <TriAttachment orderId={order.id} onCaravans={rows.appendTags} onTriNumber={onTriNumber} />
           <ReceptionRowsSection
             draft={rows}

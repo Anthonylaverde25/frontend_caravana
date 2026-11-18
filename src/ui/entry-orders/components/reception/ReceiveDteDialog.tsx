@@ -24,14 +24,12 @@ const filledSx = { '& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRa
  * in transit raises an incident instead of blocking. Caravans are usually unknown at that point:
  * they are optional, behind "Cargar caravanas ahora", written, pasted or read from the SENASA TRI.
  * The head left without one are written later. "Recibir y registrar caravanas" does the same on a
- * full screen, with the caravans at the center.
- *
- * "Cargar caravanas" opens the same dialog on a DTE already received by count: only the caravans of
- * the head received without one, which they identify.
+ * full screen, with the caravans at the center and the weights; "Cargar caravanas" identifies the
+ * head received without caravan on that same screen.
  */
 export const ReceiveDteDialog: React.FC<ReceiveDteDialogProps> = ({ order, dte, onClose }) => {
   const reception = useDteReception(order, dte, onClose);
-  const { rows, identifying, expected, received, caravans } = reception;
+  const { rows, expected, received, caravans } = reception;
   const [confirmingClose, setConfirmingClose] = useState(false);
 
   const requestClose = () => {
@@ -45,11 +43,10 @@ export const ReceiveDteDialog: React.FC<ReceiveDteDialogProps> = ({ order, dte, 
       <Box sx={{ py: 1.5, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
         <Box>
           <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
-            {identifying ? 'Cargar caravanas' : 'Recibir'} · {dte ? dteLabel(dte) : ''}
+            Recibir · {dte ? dteLabel(dte) : ''}
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            {order.code} · {dte?.head_count} declaradas · {dte?.received_count} recibidas ·{' '}
-            {identifying ? `${expected} sin caravana` : `${expected} en tránsito`}
+            {order.code} · {dte?.head_count} declaradas · {dte?.received_count} recibidas · {expected} en tránsito
           </Typography>
         </Box>
         <IconButton onClick={requestClose} size="small" disabled={reception.isPending} sx={{ color: 'primary.main' }}>
@@ -71,16 +68,11 @@ export const ReceiveDteDialog: React.FC<ReceiveDteDialogProps> = ({ order, dte, 
               InputLabelProps={{ shrink: true }}
               InputProps={{ disableUnderline: true }}
               inputProps={{ max: reception.maxDate, min: reception.minDate }}
-              helperText={
-                reception.arrivalDate
-                  ? 'Las caravanas entran con la fecha en que llegaron sus cabezas.'
-                  : undefined
-              }
               sx={{ ...filledSx, width: 200 }}
             />
-            {!identifying && <ReceivedHeadsField expected={expected} value={reception.heads} onChange={reception.setHeads} error={reception.headsError} />}
+            <ReceivedHeadsField expected={expected} value={reception.heads} onChange={reception.setHeads} error={reception.headsError} />
           </Stack>
-          {!identifying && received != null && (
+          {received != null && (
             <HeadsComparison
               expected={expected}
               received={received}
@@ -105,7 +97,6 @@ export const ReceiveDteDialog: React.FC<ReceiveDteDialogProps> = ({ order, dte, 
           <ReceptionCaravansPanel
             order={order}
             rows={rows}
-            identifying={identifying}
             enabled={reception.withCaravans}
             onEnabled={reception.setWithCaravans}
             expected={reception.caravansExpected}
@@ -116,7 +107,7 @@ export const ReceiveDteDialog: React.FC<ReceiveDteDialogProps> = ({ order, dte, 
       </DialogContent>
 
       <DialogActions sx={{ py: 1.5, px: 3, bgcolor: 'background.default', borderTop: 1, borderColor: 'divider', gap: 1.5 }}>
-        {!identifying && received != null && (
+        {received != null && (
           <Typography variant="body2" color="text.secondary" sx={{ mr: 'auto' }}>
             {received} recibidas · {caravans} con caravana · {Math.max(0, received - caravans)} sin caravana
           </Typography>
@@ -128,10 +119,10 @@ export const ReceiveDteDialog: React.FC<ReceiveDteDialogProps> = ({ order, dte, 
           variant="contained"
           disableElevation
           disabled={reception.isPending}
-          onClick={reception.submit}
+          onClick={() => reception.submit()}
           sx={{ px: 4, fontWeight: 700, borderRadius: '6px', textTransform: 'none' }}
         >
-          {reception.isPending ? 'Registrando…' : identifying ? 'Cargar caravanas' : 'Registrar recepción'}
+          {reception.isPending ? 'Registrando…' : 'Registrar recepción'}
         </Button>
       </DialogActions>
 

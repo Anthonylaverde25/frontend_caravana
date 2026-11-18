@@ -72,7 +72,12 @@ export function useCategoryWeights(troop: ReceptionTroopContext) {
     groups,
     valueOf: (key: string) => values[key] ?? '',
     setValue: (key: string, value: string) => setValues((current) => ({ ...current, [key]: value })),
-    averageOf
+    averageOf,
+    /** Back to weighing one by one, with no averages: a new reception. */
+    reset: () => {
+      setChoice('INDIVIDUAL');
+      setValues({});
+    }
   };
 }
 

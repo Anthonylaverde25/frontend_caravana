@@ -10,7 +10,10 @@ import { Permission } from '@/core/access/permissions';
 interface EntryOrderDteListProps {
   order: EntryOrder;
   onReceive: (dte: EntryOrderDte) => void;
-  /** Receives it and identifies its animals at once, on a full screen. */
+  /**
+   * The full-screen reception with caravans: receives the DTE and identifies its animals at once,
+   * or identifies the head already received without caravan ("Cargar caravanas").
+   */
   onReceiveWithCaravans: (dte: EntryOrderDte) => void;
   /** "Corregir cabezas": the head of the DTE were loaded wrong. */
   onCorrect: (dte: EntryOrderDte) => void;
@@ -148,7 +151,7 @@ export const EntryOrderDteList: React.FC<EntryOrderDteListProps> = ({ order, onR
                       size="small"
                       variant="outlined"
                       component="span"
-                      onClick={stop(() => onReceive(dte))}
+                      onClick={stop(() => onReceiveWithCaravans(dte))}
                       startIcon={<FuseSvgIcon size={15}>heroicons-outline:tag</FuseSvgIcon>}
                       sx={buttonSx}
                     >
