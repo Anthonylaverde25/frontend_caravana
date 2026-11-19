@@ -3,11 +3,14 @@ import { useAnimalCategories } from '@/features/categories/hooks/useAnimalCatego
 import type { SexComposition } from '@/features/entry-orders/types';
 import type { ExternalBatchForm } from './externalFormParts';
 
+/** What the calves are: all males, all females, or mixed (how many of each, optional). */
+export type CalfSex = 'M' | 'H' | 'MIXED';
+
 /**
  * The sexes of the troop, out of its category lines: a heifer is a female and a steer a male, so
- * only a category of both sexes (Ternero) may say — on its own line, and only if the buyer knows —
- * how many of its head are males and how many females. Left empty, the troop may bring both sexes
- * and each caravan says its own when it is received. The troop's composition and its males and
+ * only a category of both sexes (Ternero) says on its own line what was bought: all males, all
+ * females, or mixed ("Mixto", the default) — and of a mixed troop, if the buyer knows, how many of
+ * each. Mixed without counts, each caravan says its sex when it is received. The troop's composition and its males and
  * females (what the order stores and the server checks) follow from the lines and are never asked
  * apart.
  *
@@ -41,7 +44,9 @@ export function useTroopSexes(form: ExternalBatchForm) {
     return null;
   };
 
-  // Null: the split of the calves is not declared. The females are the rest of the line's head.
+  // "Mixto" unless said otherwise: the sex of each calf is then written at the reception.
+  const [calfSex, setCalfSexState] = useState<CalfSex>('MIXED');
+  // Of a mixed troop, how many are males (null: not declared). The females are the rest.
   const [calfMales, setCalfMalesState] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -49,7 +54,14 @@ export function useTroopSexes(form: ExternalBatchForm) {
   useEffect(() => {
     if (loaded || !allKnown || calfIndex == null) return;
 
-    setCalfMalesState(declaredMales());
+    const males = declaredMales();
+
+    if (males != null && calves > 0 && males === calves) setCalfSexState('M');
+    else if (males === 0 && calves > 0) setCalfSexState('H');
+    else {
+      setCalfSexState('MIXED');
+      setCalfMalesState(males);
+    }
     setLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allKnown, calfIndex, composition]);
@@ -64,7 +76,7 @@ export function useTroopSexes(form: ExternalBatchForm) {
   useEffect(() => {
     if (!allKnown || calfIndexes.length > 1 || (calfIndex != null && !loaded)) return;
 
-    const calfM = calfMales == null ? null : Math.min(calfMales, calves);
+    const calfM = calfSex === 'M' ? calves : calfSex === 'H' ? 0 : calfMales == null ? null : Math.min(calfMales, calves);
     const males = fixedMales + (calfM ?? 0);
     const females = fixedFemales + (calfM == null ? 0 : calves - calfM);
 
@@ -74,7 +86,7 @@ export function useTroopSexes(form: ExternalBatchForm) {
     else if (males > 0) write('MALE', null, null);
     else if (females > 0) write('FEMALE', null, null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allKnown, loaded, calfIndex, calfIndexes.length, calfMales, calves, fixedMales, fixedFemales]);
+  }, [allKnown, loaded, calfIndex, calfIndexes.length, calfSex, calfMales, calves, fixedMales, fixedFemales]);
 
   const clamp = (value: number | null) => (value == null ? null : Math.max(0, Math.min(calves, Math.round(value))));
 
@@ -82,6 +94,8 @@ export function useTroopSexes(form: ExternalBatchForm) {
     /** The line of the calves (Ternero), which may split its head by sex; null when there is none. */
     calfIndex,
     calves,
+    calfSex,
+    setCalfSex: (sex: CalfSex) => setCalfSexState(sex),
     calfMales,
     calfFemales: calfMales == null ? null : calves - Math.min(calfMales, calves),
     /** Typing the males fills the females with the rest; empty, the split is not declared. */
