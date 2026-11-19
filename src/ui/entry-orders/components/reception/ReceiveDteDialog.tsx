@@ -6,6 +6,7 @@ import DiscardChangesDialog from '../DiscardChangesDialog';
 import { dteLabel } from '../entryOrderFormat';
 import ReceivedHeadsField, { HeadsComparison } from './ReceivedHeadsField';
 import HeadsByBatchField from './HeadsByBatchField';
+import ReceptionDestinationBlock from './ReceptionDestinationBlock';
 import { useDteReception } from './useDteReception';
 
 interface ReceiveDteDialogProps {
@@ -77,12 +78,14 @@ export const ReceiveDteDialog: React.FC<ReceiveDteDialogProps> = ({ order, dte, 
               onNote={reception.setNote}
             />
           )}
+          <ReceptionDestinationBlock order={order} destination={reception.destination} byCountOnly />
           {reception.splitBatches.length > 0 && (
             <HeadsByBatchField
               batches={reception.splitBatches}
               values={reception.headsByBatch}
               onChange={reception.setBatchHeads}
-              received={received}
+              heads={reception.headsToSplit}
+              withCaravans={false}
               error={reception.splitError}
             />
           )}

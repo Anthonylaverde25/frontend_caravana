@@ -3,6 +3,8 @@ import { toast } from 'sonner';
 import { useReceiveEntryOrder } from '@/features/entry-orders/hooks/useEntryOrderMutations';
 import { entryOrderApiError, entryOrderErrorMessage, type EntryOrder, type EntryOrderDte } from '@/features/entry-orders/types';
 import { receivedHeadsOf } from './ReceivedHeadsField';
+import { type BatchKey, batchIdOfKey } from './receptionDestinations';
+import { useReceptionDestination } from './useReceptionDestination';
 import { useReceptionRows, type ReceptionRow } from './useReceptionRows';
 
 /** The calendar day where the user is: the reception happened that day there, not in UTC. */
@@ -25,9 +27,11 @@ interface DteReceptionOptions {
  * the click that checks and sends it all. On a DTE already received by count it only identifies the
  * head left without caravan.
  *
- * Head confirmed by count that can go to more than one batch (the order's destinations, and its
- * transit batch) say how many went to each: they are pending identification there. Caravans
- * written for head already received enter with the day those head arrived, so the date starts there.
+ * Where the head go is decided here too ("Destino"): the order's distribution, or a new one that
+ * becomes the order's from then on. A caravan written goes to the batch of its line and sex; the
+ * head left without caravan that can go to more than one batch say how many went to each — they are
+ * pending identification there. Caravans written for head already received enter with the day those
+ * head arrived, so the date starts there.
  */
 export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, onDone: () => void, { withCaravansAlways = false }: DteReceptionOptions = {}) {
   const receive = useReceiveEntryOrder();
@@ -38,18 +42,35 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
   const [triNumber, setTriNumber] = useState<string | null>(null);
   const [headsError, setHeadsError] = useState<string | null>(null);
   const [headerError, setHeaderError] = useState<string | null>(null);
-  const [headsByBatch, setHeadsByBatch] = useState<Record<number, string>>({});
+  const [headsByBatch, setHeadsByBatch] = useState<Record<string, string>>({});
   const [splitError, setSplitError] = useState<string | null>(null);
 
   // A DTE with head in transit is received by count; one already received, only gets its caravans.
   const identifying = dte != null && dte.pending_count === 0 && dte.uncaravaned_count > 0;
+  const destination = useReceptionDestination(order, dte, identifying);
   const expected = identifying ? (dte?.uncaravaned_count ?? 0) : (dte?.pending_count ?? 0);
   const received = receivedHeadsOf(heads);
   const loadsCaravans = identifying || withCaravansAlways;
   const caravans = loadsCaravans ? rows.counts.total : 0;
-  const isDirty = rows.counts.total > 0 || heads !== '' || note.trim() !== '';
-  // Head counted that can go to several batches are split by the person who received them.
-  const splitBatches = !identifying && order.possible_batches.length > 1 ? order.possible_batches : [];
+  const isDirty = rows.counts.total > 0 || heads !== '' || note.trim() !== '' || destination.changed;
+  // The caravans of a first reception go to their batch by themselves: only the head without one are split.
+  const derivesFromCaravans = loadsCaravans && !identifying && (dte?.uncaravaned_count ?? 0) === 0;
+  // "Recibir y registrar caravanas": every head received there comes with its caravan.
+  const caravanPerHead = withCaravansAlways && derivesFromCaravans;
+  const caravansByBatch = new Map<BatchKey, number>();
+  if (derivesFromCaravans) {
+    rows.rows
+      .filter((row) => row.caravana.trim() !== '')
+      .forEach((row) => {
+        const key = destination.keyOfRow(row);
+        if (key != null) caravansByBatch.set(key, (caravansByBatch.get(key) ?? 0) + 1);
+      });
+  }
+  const headsToSplit = received == null ? null : Math.max(0, received - (derivesFromCaravans ? caravans : 0));
+  const receptionBatches = identifying ? [] : destination.batches;
+  // Head counted that can go to several batches are split by the person who received them ("Recibir").
+  const splitBatches = !caravanPerHead && receptionBatches.length > 1 && headsToSplit !== 0 ? receptionBatches : [];
+  const sendsSplit = receptionBatches.length > 1 || (caravanPerHead && destination.byAnimal);
   const arrivalDate = identifying ? (dte?.heads_received_at ?? null) : null;
 
   useEffect(() => {
@@ -70,28 +91,46 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dte?.id]);
 
-  const setBatchHeads = (batchId: number, value: string) => {
-    setHeadsByBatch((prev) => ({ ...prev, [batchId]: value }));
+  const setBatchHeads = (key: BatchKey, value: string) => {
+    setHeadsByBatch((prev) => ({ ...prev, [String(key)]: value }));
     setSplitError(null);
   };
 
-  /** The split as sent, or an error when it does not add up to the head received. */
-  const splitOf = (): { batch_id: number; head_count: number }[] | string => {
-    const split = splitBatches.map((b) => ({ batch_id: b.id, head_count: Number(headsByBatch[b.id] || 0) }));
+  /**
+   * The split as sent — the caravans' batches plus the head without caravan as declared —, or an
+   * error when the declared part does not add up. The transit batch goes without id.
+   */
+  const splitOf = (): { batch_id: number | null; head_count: number }[] | string => {
+    const declared = splitBatches.map((b) => ({ key: b.key, head_count: Number(headsByBatch[String(b.key)] || 0) }));
 
-    if (split.some((p) => !Number.isInteger(p.head_count) || p.head_count < 0))
+    if (declared.some((p) => !Number.isInteger(p.head_count) || p.head_count < 0))
       return 'Las cabezas por lote son números enteros.';
 
-    const sum = split.reduce((total, p) => total + p.head_count, 0);
+    const sum = declared.reduce((total, p) => total + p.head_count, 0);
 
-    return sum === received
-      ? split.filter((p) => p.head_count > 0)
-      : `Las cabezas por lote suman ${sum}, pero llegaron ${received}.`;
+    if (splitBatches.length > 0 && sum !== headsToSplit)
+      return derivesFromCaravans && caravans > 0
+        ? `Las cabezas sin caravana por lote suman ${sum}, pero son ${headsToSplit}.`
+        : `Las cabezas por lote suman ${sum}, pero llegaron ${received}.`;
+
+    const total = new Map<BatchKey, number>(caravansByBatch);
+    declared.forEach((p) => total.set(p.key, (total.get(p.key) ?? 0) + p.head_count));
+
+    return [...total.entries()]
+      .filter(([, count]) => count > 0)
+      .map(([key, count]) => ({ batch_id: batchIdOfKey(key), head_count: count }));
   };
 
   const setHeads = (value: string) => {
     setHeadsValue(value);
     setHeadsError(null);
+  };
+
+  /** Each caravan with its batch, when the batch is chosen row by row (same order as the rows sent). */
+  const withBatches = (animals: ReturnType<typeof rows.animals>) => {
+    const filled = rows.rows.filter((row) => row.caravana.trim() !== '');
+
+    return animals.map((animal, i) => ({ ...animal, ...(filled[i] ? destination.payloadOf(filled[i]) : {}) }));
   };
 
   /** Told on click, not by a disabled button: the theme paints a disabled button like an active one. */
@@ -124,11 +163,15 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
     }
 
     if (received == null) setHeadsError('Indicá cuántas cabezas llegaron.');
+    else if (caravanPerHead && caravans < received)
+      setHeaderError(
+        `Llegaron ${received} cabezas y cargaste ${caravans} ${caravans === 1 ? 'caravana' : 'caravanas'}: acá cada cabeza lleva su caravana. Cargá ${received - caravans === 1 ? 'la que falta' : `las ${received - caravans} que faltan`}, o usá «Recibir» para confirmar sólo las cabezas.`
+      );
     else if (caravans > room)
       setHeadsError(
         `Hay ${caravans} caravanas para ${received} cabezas: no puede haber más caravanas que cabezas.`
       );
-    else if (splitBatches.length > 0 && received > 0 && typeof splitOf() === 'string')
+    else if (sendsSplit && received > 0 && typeof splitOf() === 'string')
       setSplitError(splitOf() as string);
     else return true;
 
@@ -148,15 +191,17 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
           // Caravans of head already received enter the day those head arrived: not editable then.
           received_at: arrivalDate ?? receivedAt,
           dte_id: dte.id,
-          animals: caravans > 0 ? rows.animals(averageOf) : [],
+          animals: caravans > 0 ? withBatches(rows.animals(averageOf)) : [],
           received_head_count: identifying ? null : received,
           missing_head_count: 0,
           reason: identifying || note.trim() === '' ? null : note.trim(),
           tri_number: caravans > 0 ? triNumber : null,
           heads_by_batch:
-            splitBatches.length > 0 && received != null && received > 0
-              ? (splitOf() as { batch_id: number; head_count: number }[])
-              : []
+            sendsSplit && received != null && received > 0
+              ? (splitOf() as { batch_id: number | null; head_count: number }[])
+              : [],
+          // Decided at this reception: the order's distribution from now on.
+          ...(destination.changed ? { destinations: destination.rules } : {})
         }
       },
       {
@@ -198,6 +243,13 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
     headsError,
     headerError,
     splitBatches,
+    headsToSplit,
+    /** Some head came with their caravan: they went to their batch by themselves. */
+    splitWithCaravans: derivesFromCaravans && caravans > 0,
+    caravansByBatch,
+    destination,
+    /** "Destino" is decided only while receiving head in transit, not when identifying them. */
+    decidesDestination: !identifying,
     headsByBatch,
     setBatchHeads,
     splitError,

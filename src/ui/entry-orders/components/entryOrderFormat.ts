@@ -87,15 +87,16 @@ export const destinationOf = (order: EntryOrderSummary): string => {
   if (own.length > 1 && !order.needs_transit_batch) return `${own.length} lotes propios`;
 
   if (own.length > 0)
-    return `${own.length === 1 ? own[0] : `${own.length} lotes`} + ${order.batch_name ?? 'tránsito'}`;
+    return `${own.length === 1 ? own[0] : `${own.length} lotes`} + ${order.batch?.name ?? order.batch_name ?? 'tránsito'}`;
 
-  return order.batch_name ?? '—';
+  // Without destination nor transit batch yet, the reception decides.
+  return order.batch?.name ?? order.batch_name ?? 'Se define al recibir';
 };
 
 export const destinationCaptionOf = (order: EntryOrderSummary): string => {
-  if (order.destinations.length === 0) return order.batch ? 'Lote de tránsito' : 'Se crea al confirmar';
+  if (order.destinations.length === 0) return order.batch ? 'Lote de tránsito' : order.status === 'DRAFT' ? 'Borrador' : 'En la recepción';
 
   if (!order.needs_transit_batch) return 'Destino propio';
 
-  return order.batch ? 'Propio + tránsito' : 'Propio + tránsito al confirmar';
+  return order.batch ? 'Propio + tránsito' : 'Propio + el resto al recibir';
 };

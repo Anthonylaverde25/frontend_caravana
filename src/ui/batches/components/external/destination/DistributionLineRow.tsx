@@ -14,6 +14,8 @@ interface DistributionLineRowProps {
   /** Names of the batches the rules point to, for one that is not in `batches`. */
   batchNames: Record<number, string>;
   onChange: (rules: DestinationRule[]) => void;
+  /** What an empty field says: "Asignar después" on the order, the transit batch at the reception. */
+  emptyLabel?: string;
 }
 
 /**
@@ -27,7 +29,8 @@ export const DistributionLineRow: React.FC<DistributionLineRowProps> = ({
   rules,
   batches,
   batchNames,
-  onChange
+  onChange,
+  emptyLabel
 }) => {
   const canSplit = splittable(line, composition);
   // Kept apart from the rules: a line can be split before any batch is chosen for its sexes.
@@ -66,6 +69,7 @@ export const DistributionLineRow: React.FC<DistributionLineRowProps> = ({
 
   const field = (scope: DestinationSexScope, label: string) => (
     <DestinationBatchField
+      emptyLabel={emptyLabel}
       label={label}
       value={batchOf(scope)}
       batches={batches}

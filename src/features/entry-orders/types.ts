@@ -459,6 +459,10 @@ export interface ReceivedAnimalPayload {
   weight_is_average?: boolean;
   body_condition: number | null;
   arrival_findings?: ArrivalFindingCode[];
+  /** Distributed by animal at the chute: the batch it goes to… */
+  batch_id?: number;
+  /** …or the order's transit batch. */
+  to_transit?: boolean;
 }
 
 /** "Registrar ingreso": the DTE arrives with its animals, so it carries their entry day. */
@@ -478,8 +482,10 @@ export interface RegisterEntryPayload extends Omit<StoreEntryOrderPayload, 'conf
  */
 export interface ReceivePayload {
   received_head_count?: number | null;
-  /** The head counted that went to each batch, when they went to more than one. */
-  heads_by_batch?: { batch_id: number; head_count: number }[];
+  /** The head counted that went to each batch, when they went to more than one. Without id: the transit batch. */
+  heads_by_batch?: { batch_id: number | null; head_count: number }[];
+  /** Where the animals go, decided at the reception: the order's distribution from now on. */
+  destinations?: EntryOrderDestinationPayload[];
   /** The SENASA TRI its caravans were read from, if one was attached. */
   tri_number?: string | null;
   method: 'MANUAL' | 'SHEET';

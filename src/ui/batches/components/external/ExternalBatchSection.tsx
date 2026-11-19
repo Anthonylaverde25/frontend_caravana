@@ -109,13 +109,15 @@ export const ExternalBatchSection: React.FC<ExternalBatchSectionProps> = ({ form
       ) : (
         <TextField
           {...register('batch_name')}
-          label="Nombre del lote"
+          label="Nombre del lote (opcional)"
           variant="filled"
           fullWidth
-          required
           InputLabelProps={{ shrink: (watch('batch_name') ?? '') !== '' || undefined }}
           error={!!errors.batch_name}
-          helperText={errors.batch_name?.message ?? (auction === '' ? 'Sin subasta no hay nombre sugerido: escribilo.' : undefined)}
+          helperText={
+            errors.batch_name?.message ??
+            'Vacío: si algo queda sin destino, al recibir se nombra con el código de la orden («Tránsito EN-…»).'
+          }
           sx={filledSx}
         />
       )}
@@ -124,7 +126,7 @@ export const ExternalBatchSection: React.FC<ExternalBatchSectionProps> = ({ form
         severity="info"
         sx={{ fontSize: '0.75rem', py: 0.5, '& .MuiAlert-message': { width: '100%', lineHeight: 1.3 } }}
       >
-        <strong>Nota:</strong> recibe los animales que no tienen destino. Es un lote de tránsito, sin
+        <strong>Nota:</strong> recibe los animales que quedan sin destino. Es un lote de tránsito, sin
         actividad ni tipo de lote: se clasifican cuando sus animales pasan a un lote propio. {dteNote}
       </Alert>
     </ExternalFormSection>

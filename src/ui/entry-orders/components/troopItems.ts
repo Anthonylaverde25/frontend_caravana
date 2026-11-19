@@ -32,10 +32,12 @@ const destinationItemsOf = (order: EntryOrderSummary | EntryOrder): TroopSummary
     });
   }
 
-  if (order.needs_transit_batch || order.batch) {
+  if (order.destinations.length === 0 && !order.batch) {
+    items.push({ label: 'Destino', value: 'Se define al recibir' });
+  } else if (order.needs_transit_batch || order.batch) {
     items.push({
       label: order.destinations.length > 0 && order.needs_transit_batch ? 'Sin destino → lote de tránsito' : 'Lote de tránsito',
-      value: order.batch_name ?? 'Sin nombre todavía'
+      value: order.batch?.name ?? order.batch_name ?? 'Se crea al recibir, si hace falta'
     });
   }
 

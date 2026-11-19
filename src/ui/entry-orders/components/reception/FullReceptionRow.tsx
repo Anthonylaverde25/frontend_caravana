@@ -5,6 +5,7 @@ import SheetGridStatusCell from '@/components/sheet-grid/SheetGridStatusCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import { ARRIVAL_FINDINGS, type ArrivalFindingCode } from '@/features/entry-orders/types';
 import { breedPatchOf, troopChoicesOf } from './troopChoices';
+import type { ReceptionDestination } from './useReceptionDestination';
 import type { ReceptionRow, ReceptionRows, ReceptionTroopContext } from './useReceptionRows';
 
 interface FullReceptionRowProps {
@@ -14,6 +15,8 @@ interface FullReceptionRowProps {
   troop: ReceptionTroopContext;
   /** The category average a row takes when it has no weight of its own: shown in grey. */
   averageOf?: (row: ReceptionRow) => number | null;
+  /** Where the caravan goes: the "Lote" cell, chosen here when distributing by animal. */
+  lot?: ReceptionDestination;
 }
 
 type Choice = { fixed: string } | { options: { value: string | number; label: string }[] };
@@ -37,7 +40,7 @@ const focusTagOf = (index: number) => {
  * truck with. What the order fixes is shown grey and read-only; what it leaves open is chosen here.
  * The server's objections are drawn on the cell and told in the last column.
  */
-export const FullReceptionRow: React.FC<FullReceptionRowProps> = ({ row, index, draft, troop, averageOf }) => {
+export const FullReceptionRow: React.FC<FullReceptionRowProps> = ({ row, index, draft, troop, averageOf, lot }) => {
   const average = row.weight === '' ? (averageOf?.(row) ?? null) : null;
   const { theme, cellSx, inputSx, indexSx, zebraBg } = useGridCellStyles();
   const choices = troopChoicesOf(row, troop);
@@ -131,6 +134,17 @@ export const FullReceptionRow: React.FC<FullReceptionRowProps> = ({ row, index, 
       <TableCell sx={cellSx}>
         {choiceCell(choices.category, row.category_position, 'category_position', (value) => update({ category_position: value === '' ? '' : Number(value) }), 'Elegí')}
       </TableCell>
+      {lot && (
+        <TableCell sx={cellSx}>
+          {lot.rowsPickLot && row.caravana.trim() !== '' ? (
+            choiceCell({ options: lot.lotOptions }, String(lot.keyOfRow(row) ?? ''), 'batch_id', (value) => value !== '' && lot.setRowLot(row, value), 'Elegí')
+          ) : (
+            <Tooltip title={lot.rowsPickLot ? 'Escribí la caravana para elegir su lote' : 'Sale del destino según la categoría y el sexo'} disableInteractive>
+              <TextField fullWidth variant="outlined" disabled value={row.caravana.trim() === '' ? '' : (lot.lotOf(row) ?? '—')} sx={inputSx} />
+            </Tooltip>
+          )}
+        </TableCell>
+      )}
       <TableCell sx={cellSx}>
         {choiceCell(choices.breed, 'value' in choices.breed ? choices.breed.value : '', 'breed_position', (value) => update(breedPatchOf(troop, value)), 'Sin declarar')}
       </TableCell>

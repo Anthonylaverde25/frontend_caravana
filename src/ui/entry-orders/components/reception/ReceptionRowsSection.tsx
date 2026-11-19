@@ -2,6 +2,8 @@ import React from 'react';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { admitsSex } from '@/features/entry-orders/categoryLines';
 import FullReceptionGrid from './FullReceptionGrid';
+import { TRANSIT } from './receptionDestinations';
+import type { ReceptionDestination } from './useReceptionDestination';
 import TroopDefaultsStrip from './TroopDefaultsStrip';
 import type { ReceptionRow, ReceptionRows, ReceptionTroopContext } from './useReceptionRows';
 
@@ -16,6 +18,8 @@ interface ReceptionRowsSectionProps {
   excessIsError?: boolean;
   /** The category average a row without its own weight takes, shown in grey. */
   averageOf?: (row: ReceptionRow) => number | null;
+  /** Where each caravan goes: shows the "Lote" column, chosen row by row when distributing. */
+  lot?: ReceptionDestination;
 }
 
 const linkSx = { textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', minWidth: 0, px: 1, py: 0.25 } as const;
@@ -26,8 +30,10 @@ const linkSx = { textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', mi
  * or breeds assignable in bulk, by name. A category only goes to the caravans whose sex it admits.
  * More animals than expected are not an error: the server receives them and raises an incident.
  */
-export const ReceptionRowsSection: React.FC<ReceptionRowsSectionProps> = ({ draft, troop, expected, expectedLabel = 'en tránsito', excessIsError = false, averageOf }) => {
+export const ReceptionRowsSection: React.FC<ReceptionRowsSectionProps> = ({ draft, troop, expected, expectedLabel = 'en tránsito', excessIsError = false, averageOf, lot }) => {
   const over = draft.counts.total - expected;
+  // Distributing by animal, the caravans still going to transit can go to a batch at once.
+  const inTransit = lot?.rowsPickLot ? draft.rows.filter((row) => row.caravana.trim() !== '' && lot.keyOfRow(row) === TRANSIT).length : 0;
 
   return (
     <Box>
@@ -76,6 +82,13 @@ export const ReceptionRowsSection: React.FC<ReceptionRowsSectionProps> = ({ draf
               Sin categoría → {line.name}
             </Button>
           ))}
+        {lot &&
+          inTransit > 0 &&
+          lot.lots.map((id) => (
+            <Button key={id} size="small" onClick={() => lot.assignTransitRows(draft.rows, id)} sx={linkSx}>
+              Tránsito → {lot.nameOf(id)}
+            </Button>
+          ))}
         {troop.breeds.length > 1 &&
           draft.counts.blankBreed > 0 &&
           troop.breeds.map((breed) => (
@@ -84,7 +97,7 @@ export const ReceptionRowsSection: React.FC<ReceptionRowsSectionProps> = ({ draf
             </Button>
           ))}
       </Box>
-      <FullReceptionGrid draft={draft} troop={troop} averageOf={averageOf} />
+      <FullReceptionGrid draft={draft} troop={troop} averageOf={averageOf} lot={lot} />
     </Box>
   );
 };

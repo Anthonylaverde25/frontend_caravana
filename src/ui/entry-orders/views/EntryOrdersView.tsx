@@ -86,7 +86,7 @@ export const EntryOrdersView: React.FC = () => {
   return (
     <ViewLayout
       title="Órdenes de Ingreso"
-      subtitle="Compras de hacienda externa (ING-02): la orden nace sin caravanas, se recomienda cargar su DTE y después llega la hacienda."
+      subtitle="Compras de hacienda externa (ING-02): la orden nace sin caravanas; con su DTE (obligatorio) se recibe la hacienda y se decide a qué lote va."
       actions={<EntryStartActions onSaved={(result) => setOpened(result.order.id)} />}
     >
       <Stack spacing={2}>

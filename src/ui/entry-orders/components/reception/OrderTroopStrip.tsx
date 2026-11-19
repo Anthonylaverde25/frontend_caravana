@@ -6,6 +6,8 @@ import { destinationOf, troopOf } from '../entryOrderFormat';
 
 interface OrderTroopStripProps {
   order: EntryOrder;
+  /** The destination being decided on screen, shown instead of the order's until it is saved. */
+  destinationLabel?: string;
 }
 
 const StripField: React.FC<{ label: string; value: string }> = ({ label, value }) => (
@@ -33,7 +35,7 @@ export const declaredWeightOf = (order: Pick<EntryOrder, 'estimated_weight' | 'm
  * who sold it, what was bought, where it goes and the weight the seller declared — read-only, as a
  * reference for the weighing at the chute, never taken as the animals' weight.
  */
-export const OrderTroopStrip: React.FC<OrderTroopStripProps> = ({ order }) => {
+export const OrderTroopStrip: React.FC<OrderTroopStripProps> = ({ order, destinationLabel }) => {
   const declaredWeight = declaredWeightOf(order);
 
   return (
@@ -44,7 +46,7 @@ export const OrderTroopStrip: React.FC<OrderTroopStripProps> = ({ order }) => {
         <StripField label="Proveedor" value={order.provider.name ?? '—'} />
         <StripField label="Tropa" value={troopOf(order)} />
         <StripField label="Peso declarado" value={declaredWeight ? `${declaredWeight} · referencia` : 'Sin declarar'} />
-        <StripField label="Lote destino" value={destinationOf(order)} />
+        <StripField label="Lote destino" value={destinationLabel ?? destinationOf(order)} />
       </Stack>
     </Paper>
   );

@@ -1,13 +1,15 @@
 import React from 'react';
 import { Alert, Box, Paper, Stack, TextField, Typography } from '@mui/material';
-import type { EntryOrderDte } from '@/features/entry-orders/types';
+import type { EntryOrder, EntryOrderDte } from '@/features/entry-orders/types';
 import { filledInputProps, sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import { formatDate } from '../entryOrderFormat';
 import ReceivedHeadsField, { HeadsComparison } from './ReceivedHeadsField';
 import HeadsByBatchField from './HeadsByBatchField';
+import ReceptionDestinationBlock from './ReceptionDestinationBlock';
 import type { DteReception } from './useDteReception';
 
 interface FullReceptionSidebarProps {
+  order: EntryOrder;
   dte: EntryOrderDte;
   reception: DteReception;
   /** "Pesos": how the animals were weighed, between the reception and the summary. */
@@ -29,7 +31,7 @@ const Figure: React.FC<{ label: string; value: number; tone?: 'warning' | 'succe
  * arrived and how many — which closes the DTE —; identifying head already received ("Cargar
  * caravanas") that day and count are fixed: the caravans enter with the day their head arrived.
  */
-export const FullReceptionSidebar: React.FC<FullReceptionSidebarProps> = ({ dte, reception, weighing }) => {
+export const FullReceptionSidebar: React.FC<FullReceptionSidebarProps> = ({ order, dte, reception, weighing }) => {
   const { expected, received, caravans, rows, identifying } = reception;
   const withoutCaravan = Math.max(0, (identifying ? expected : (received ?? 0)) - caravans);
 
@@ -62,12 +64,18 @@ export const FullReceptionSidebar: React.FC<FullReceptionSidebarProps> = ({ dte,
             />
             <ReceivedHeadsField expected={expected} value={reception.heads} onChange={reception.setHeads} error={reception.headsError} />
             {received != null && <HeadsComparison expected={expected} received={received} note={reception.note} onNote={reception.setNote} />}
+            <ReceptionDestinationBlock
+              order={order}
+              destination={reception.destination}
+              countOf={(key) => reception.caravansByBatch.get(key) ?? 0}
+            />
             {reception.splitBatches.length > 0 && (
               <HeadsByBatchField
                 batches={reception.splitBatches}
                 values={reception.headsByBatch}
                 onChange={reception.setBatchHeads}
-                received={received}
+                heads={reception.headsToSplit}
+                withCaravans={reception.splitWithCaravans}
                 error={reception.splitError}
               />
             )}

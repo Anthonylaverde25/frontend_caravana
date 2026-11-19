@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { TextField } from '@mui/material';
 import { toast } from 'sonner';
-import { useOwnActiveBatches } from '@/features/batches/hooks/useOwnActiveBatches';
+import { usePurchaseDestinationBatches } from '@/features/batches/hooks/usePurchaseDestinationBatches';
 import { useRedistributeEntryOrder } from '@/features/entry-orders/hooks/useEntryOrderMutations';
 import { EntryOrder, entryOrderApiError, entryOrderErrorMessage } from '@/features/entry-orders/types';
 import DistributeDestinationsDialog from '@/ui/batches/components/external/destination/DistributeDestinationsDialog';
@@ -17,11 +17,11 @@ interface OrderDistributionDialogProps {
 
 /**
  * "Editar distribución" of an order in course: where its animals go from now on. What was already
- * received stays where it is. Leaving something without a destination on an order that has no
- * transit batch asks the name of the one that is created.
+ * received stays where it is. What is left without a destination goes to a transit batch: it may be
+ * named here, and otherwise the reception that needs it names it after the order.
  */
 export const OrderDistributionDialog: React.FC<OrderDistributionDialogProps> = ({ order, open, onClose }) => {
-  const { batches } = useOwnActiveBatches();
+  const { batches } = usePurchaseDestinationBatches();
   const redistribute = useRedistributeEntryOrder();
   const [transitName, setTransitName] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
@@ -47,25 +47,19 @@ export const OrderDistributionDialog: React.FC<OrderDistributionDialogProps> = (
       footer={(rules) =>
         asksName(rules) && (
           <TextField
-            label="Nombre del lote de tránsito"
+            label="Nombre del lote de tránsito (opcional)"
             value={transitName}
             onChange={(e) => setTransitName(e.target.value)}
             variant="filled"
             fullWidth
-            required
             error={!!nameError}
-            helperText={nameError ?? 'Recibe los animales que quedan sin destino.'}
+            helperText={nameError ?? `Recibe lo que queda sin destino. Vacío: se llama «Tránsito ${order.code}» al recibir.`}
             sx={filledSx}
           />
         )
       }
       onClose={onClose}
       onApply={(rules) => {
-        if (asksName(rules) && transitName.trim() === '') {
-          setNameError('Escribí el nombre del lote de tránsito');
-          return;
-        }
-
         setNameError(null);
         redistribute.mutate(
           { id: order.id, payload: { destinations: rules, transit_batch_name: transitName.trim() || null } },

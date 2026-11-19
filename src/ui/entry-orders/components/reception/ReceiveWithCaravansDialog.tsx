@@ -78,10 +78,18 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
 
       {dte && (
         <Stack spacing={2.5} sx={{ flex: 1, minHeight: 0, overflow: 'auto', p: { xs: 2, md: 3 } }}>
-          <OrderTroopStrip order={order} />
+          <OrderTroopStrip
+            order={order}
+            destinationLabel={
+              reception.destination.changed || (reception.decidesDestination && reception.destination.choice === 'BY_ANIMAL')
+                ? `${reception.destination.summary} · al registrar`
+                : undefined
+            }
+          />
 
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '360px minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
             <FullReceptionSidebar
+              order={order}
               dte={dte}
               reception={reception}
               weighing={<EntryWeightsCard weights={weights} rows={reception.rows.rows} troop={troop} />}
@@ -101,6 +109,7 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
                 expectedLabel={reception.caravansExpectedLabel}
                 excessIsError
                 averageOf={weights.averageOf}
+                lot={reception.destination}
               />
             </Paper>
           </Box>

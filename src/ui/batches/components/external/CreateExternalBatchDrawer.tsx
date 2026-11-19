@@ -81,7 +81,7 @@ export const CreateExternalBatchDrawer: React.FC<CreateExternalBatchDrawerProps>
 
   useEffect(() => {
     if (open) {
-      reset(draft ? formFromOrder(draft) : (initialValues ?? emptyExternalBatchForm()));
+      reset(draft ? formFromOrder(draft) : (initialValues ?? emptyExternalBatchForm(mode === 'register' ? 'SAME' : 'LATER')));
     }
   }, [open, draft, initialValues, reset]);
 
@@ -158,7 +158,7 @@ export const CreateExternalBatchDrawer: React.FC<CreateExternalBatchDrawerProps>
   const dteNote =
     mode === 'register'
       ? 'El DTE ya está en mano: después de la tropa se cargan sus caravanas.'
-      : 'La orden nace sin caravanas: queda en espera del DTE.';
+      : 'La orden nace sin caravanas: queda en espera del DTE, obligatorio para recibir.';
 
   return (
     <Drawer
@@ -289,7 +289,7 @@ export const CreateExternalBatchDrawer: React.FC<CreateExternalBatchDrawerProps>
 
           {/* 4. Destino de los Animales y Lote */}
           <Box>
-            <ExternalDestinationSection form={form} />
+            <ExternalDestinationSection form={form} atReception={mode === 'register'} />
             <Box sx={{ mt: 2.5 }}>
               <ExternalBatchSection form={form} open={open} orderNumber={draft?.number} dteNote={dteNote} />
             </Box>

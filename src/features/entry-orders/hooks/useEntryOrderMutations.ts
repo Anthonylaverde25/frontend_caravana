@@ -49,7 +49,7 @@ const useOpenOrderAction = () => {
 
 /**
  * Where a confirmed purchase leaves its animals: the transit batch waiting for the DTE, its own
- * destinations, or both.
+ * destinations, both, or nothing yet (decided at the reception).
  */
 const awaitingNote = (order: EntryOrder): string => {
   const destinations = [...new Set(order.destinations.map((d) => d.batch.name).filter(Boolean))];
@@ -57,6 +57,9 @@ const awaitingNote = (order: EntryOrder): string => {
     destinations.length === 1
       ? `entran directo a ${destinations[0]}`
       : `entran directo a ${destinations.length} lotes propios`;
+
+  // "Definir al recibir": where they go is decided at the reception of each DTE.
+  if (order.batch == null && destinations.length === 0) return 'En espera del DTE: el destino de los animales se define al recibir.';
 
   if (order.batch == null) return `En espera del DTE: los animales ${own}.`;
 

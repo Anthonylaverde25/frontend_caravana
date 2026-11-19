@@ -73,7 +73,7 @@ export const CreateExternalBatchDialog: React.FC<CreateExternalBatchDialogProps>
   useEffect(() => {
     if (!open) return;
 
-    const base = draft ? formFromOrder(draft) : (initialValues ?? emptyExternalBatchForm());
+    const base = draft ? formFromOrder(draft) : (initialValues ?? emptyExternalBatchForm(mode === 'register' ? 'SAME' : 'LATER'));
 
     // Registering: the animals are weighed at the chute, so the estimated weight is not asked.
     reset({ ...base, weighed_at_reception: mode === 'register', ...(mode === 'register' ? { estimated_weight: null } : {}) });
@@ -148,8 +148,8 @@ export const CreateExternalBatchDialog: React.FC<CreateExternalBatchDialogProps>
 
   const dteNote =
     mode === 'register'
-      ? 'La hacienda ya llegó: después de la tropa se cargan el DTE (recomendado) y sus caravanas.'
-      : 'La orden nace sin caravanas: se recomienda cargar el DTE, pero se puede continuar sin él.';
+      ? 'La hacienda ya llegó: después de la tropa se cargan el DTE (obligatorio) y sus caravanas.'
+      : 'La orden nace sin caravanas: queda en espera del DTE, obligatorio para recibir.';
 
   return (
     <Dialog
@@ -198,7 +198,7 @@ export const CreateExternalBatchDialog: React.FC<CreateExternalBatchDialogProps>
 
           {/* 4. Destino de los Animales y Lote de Tránsito */}
           <Stack spacing={2.5}>
-            <ExternalDestinationSection form={form} />
+            <ExternalDestinationSection form={form} atReception={mode === 'register'} />
             <ExternalBatchSection form={form} open={open} orderNumber={draft?.number} dteNote={dteNote} />
           </Stack>
 

@@ -3,6 +3,7 @@ import { TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import SheetGrid from '@/components/sheet-grid/SheetGrid';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import FullReceptionRow from './FullReceptionRow';
+import type { ReceptionDestination } from './useReceptionDestination';
 import type { ReceptionRow, ReceptionRows, ReceptionTroopContext } from './useReceptionRows';
 
 interface FullReceptionGridProps {
@@ -10,6 +11,8 @@ interface FullReceptionGridProps {
   troop: ReceptionTroopContext;
   /** The category average a row without its own weight takes, shown in grey. */
   averageOf?: (row: ReceptionRow) => number | null;
+  /** Where each caravan goes: adds the "Lote" column, chosen row by row when distributing. */
+  lot?: ReceptionDestination;
 }
 
 // Every column but the caravan has its width: the caravan takes the rest.
@@ -31,17 +34,19 @@ const HEADERS: { label: string; width?: number; center?: boolean }[] = [
  * per head expected from the start — like the blank lines of the ING-03 — every cell visible, the
  * data the order fixes filled in grey. Writing or pasting caravans fills the rows in order.
  */
-export const FullReceptionGrid: React.FC<FullReceptionGridProps> = ({ draft, troop, averageOf }) => {
+export const FullReceptionGrid: React.FC<FullReceptionGridProps> = ({ draft, troop, averageOf, lot }) => {
   const { headSx: head } = useGridCellStyles();
+  // The batch goes right after the category, which decides it.
+  const headers = lot ? [...HEADERS.slice(0, 3), { label: 'Lote', width: 170 }, ...HEADERS.slice(3)] : HEADERS;
 
   return (
-    <SheetGrid minWidth={1100} maxHeight={{ xs: 480, lg: 'calc(100vh - 260px)' }}>
+    <SheetGrid minWidth={lot ? 1270 : 1100} maxHeight={{ xs: 480, lg: 'calc(100vh - 260px)' }}>
         <TableHead>
           <TableRow>
             <TableCell align="center" sx={{ ...head, width: 40 }}>
               #
             </TableCell>
-            {HEADERS.map((h) => (
+            {headers.map((h) => (
               <TableCell key={h.label} align={h.center ? 'center' : 'left'} sx={{ ...head, ...(h.width ? { width: h.width } : { minWidth: 200 }) }}>
                 {h.label}
               </TableCell>
@@ -51,7 +56,7 @@ export const FullReceptionGrid: React.FC<FullReceptionGridProps> = ({ draft, tro
         </TableHead>
         <TableBody>
           {draft.rows.map((row, index) => (
-            <FullReceptionRow key={row.key} row={row} index={index} draft={draft} troop={troop} averageOf={averageOf} />
+            <FullReceptionRow key={row.key} row={row} index={index} draft={draft} troop={troop} averageOf={averageOf} lot={lot} />
           ))}
         </TableBody>
     </SheetGrid>

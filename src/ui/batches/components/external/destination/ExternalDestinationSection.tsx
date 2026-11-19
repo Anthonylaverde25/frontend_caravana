@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { toast } from 'sonner';
-import { useOwnActiveBatches } from '@/features/batches/hooks/useOwnActiveBatches';
-import { ExternalBatchForm, ExternalFormSection, filledSx } from '../externalFormParts';
+import { usePurchaseDestinationBatches } from '@/features/batches/hooks/usePurchaseDestinationBatches';
+import { ExternalBatchForm, ExternalFormSection } from '../externalFormParts';
 import { DestinationRule, adjustRules, needsTransitBatch, ruleLabel, uncovered } from './coverage';
 import DestinationBatchField from './DestinationBatchField';
 import DistributeDestinationsDialog from './DistributeDestinationsDialog';
@@ -11,21 +11,35 @@ import { useDistributionLines } from './useDistributionLines';
 
 type DestinationMode = 'SAME' | 'DISTRIBUTE' | 'LATER';
 
-const MODES: { value: DestinationMode; label: string }[] = [
-  { value: 'SAME', label: 'Asignar a lote propio' },
-  { value: 'DISTRIBUTE', label: 'Distribuir' },
-  { value: 'LATER', label: 'Asignar después' }
-];
+/** A planned order may leave the destination to the reception; "Registrar ingreso" is the reception. */
+const modesOf = (atReception: boolean): { value: DestinationMode; label: string }[] =>
+  atReception
+    ? [
+        { value: 'SAME', label: 'Lote único' },
+        { value: 'DISTRIBUTE', label: 'Por categoría' },
+        { value: 'LATER', label: 'Asignar después' }
+      ]
+    : [
+        { value: 'LATER', label: 'Definir al recibir' },
+        { value: 'SAME', label: 'Lote único' },
+        { value: 'DISTRIBUTE', label: 'Por categoría' }
+      ];
+
+interface ExternalDestinationSectionProps {
+  form: ExternalBatchForm;
+  /** "Registrar ingreso": the animals are received with this same form. */
+  atReception?: boolean;
+}
 
 /**
- * Where the animals of the purchase go when they are received: all to one own batch, distributed
- * by category and sex, or to a transit batch to assign later. Keeps `needs_transit_batch` in the
- * form, which is what decides whether the transit batch's name is asked, and drops the rules a
- * change of the troop leaves without meaning.
+ * Where the animals of the purchase go: decided at the reception of each DTE ("Definir al recibir"),
+ * all to one own batch, or distributed by category and sex. What is left without a destination goes
+ * to a transit batch. Keeps `needs_transit_batch` in the form, which is what shows the transit
+ * batch's (optional) name, and drops the rules a change of the troop leaves without meaning.
  */
-export const ExternalDestinationSection: React.FC<{ form: ExternalBatchForm }> = ({ form }) => {
+export const ExternalDestinationSection: React.FC<ExternalDestinationSectionProps> = ({ form, atReception = false }) => {
   const { watch, setValue, formState } = form;
-  const { batches } = useOwnActiveBatches();
+  const { batches } = usePurchaseDestinationBatches();
   const [isDistributing, setIsDistributing] = useState(false);
   const mode = watch('destination_mode');
   const sameBatchId = watch('same_batch_id');
@@ -71,27 +85,31 @@ export const ExternalDestinationSection: React.FC<{ form: ExternalBatchForm }> =
 
   return (
     <ExternalFormSection title="Destino de los animales">
-      <TextField
-        select
+      {/* The same choice the reception offers: one batch first, distributed when the troop asks for it. */}
+      <ToggleButtonGroup
+        exclusive
         fullWidth
-        label="Destino de los animales"
-        variant="filled"
-        value={mode ?? 'SAME'}
-        onChange={(e) =>
-          setValue('destination_mode', e.target.value as DestinationMode, { shouldValidate: formState.isSubmitted })
+        size="small"
+        value={mode ?? (atReception ? 'SAME' : 'LATER')}
+        onChange={(_, next: DestinationMode | null) =>
+          next && setValue('destination_mode', next, { shouldValidate: formState.isSubmitted })
         }
-        sx={filledSx}
+        aria-label="Destino de los animales"
+        sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600 } }}
       >
-        {MODES.map((option) => (
-          <MenuItem key={option.value} value={option.value}>
+        {modesOf(atReception).map((option) => (
+          <ToggleButton
+            key={option.value}
+            value={option.value}
+          >
             {option.label}
-          </MenuItem>
+          </ToggleButton>
         ))}
-      </TextField>
+      </ToggleButtonGroup>
 
       {mode === 'SAME' && (
         <DestinationBatchField
-          label="Lote propio de destino"
+          label="Lote destino"
           required
           value={sameBatchId ?? null}
           batches={batches}
@@ -142,7 +160,7 @@ export const ExternalDestinationSection: React.FC<{ form: ExternalBatchForm }> =
                   lines.find((l) => l.position === pair.position),
                   pair.sex
                 )}{' '}
-                → asignar después
+                → {atReception ? 'asignar después' : 'se define al recibir'}
               </Typography>
             ))}
           </Stack>
@@ -162,7 +180,9 @@ export const ExternalDestinationSection: React.FC<{ form: ExternalBatchForm }> =
           variant="caption"
           color="text.secondary"
         >
-          Los animales entran a un lote de tránsito y se asignan a un lote propio después.
+          {atReception
+            ? 'Los animales entran a un lote de tránsito y se asignan a un lote propio después.'
+            : 'Se elige al recibir cada DTE, en la misma pantalla de recepción: a qué lote va cada categoría y sexo. Lo que quede sin destino entra a un lote de tránsito.'}
         </Typography>
       )}
 

@@ -25,10 +25,11 @@ export const headCountOf = (lines: { head_count?: unknown }[] | undefined): numb
  * Whether the categories admit the declared sexes is enforced by the form itself, which fixes the
  * composition when the categories leave a single one, and by the server.
  *
- * Where the animals go: all to one own batch (SAME), distributed by category and sex (DISTRIBUTE),
- * or to a transit batch to assign later (LATER). The transit batch's name is only demanded when
- * something goes there (`needs_transit_batch`, kept by the destination section, which knows the
- * categories' sexes).
+ * Where the animals go: decided at the reception (LATER, "Definir al recibir", the default of a
+ * planned order), all to one own batch (SAME) or distributed by category and sex (DISTRIBUTE).
+ * Whatever is left without a destination goes to a transit batch whose name is optional: the
+ * section shows only when something may go there (`needs_transit_batch`, kept by the destination
+ * section, which knows the categories' sexes).
  */
 export const externalBatchSchema = z
   .object({
@@ -102,14 +103,8 @@ export const externalBatchSchema = z
       issue('same_batch_id', 'Elegí el lote propio de destino');
     }
 
-    // Only a transit batch needs a name: when every animal has a destination there is none.
-    if (data.needs_transit_batch && data.batch_name_mode === 'AUTO' && data.auction_number === '') {
-      issue('auction_number', 'El nombre automático necesita la terminación de subasta');
-    }
-
-    if (data.needs_transit_batch && data.batch_name_mode === 'CUSTOM' && data.batch_name === '') {
-      issue('batch_name', 'Escribí el nombre del lote');
-    }
+    // The transit batch's name is never demanded: without one, the reception that needs the batch
+    // names it after the order ("Tránsito EN-…").
 
     const categoryIds = new Set<number>();
 
@@ -194,16 +189,20 @@ export type ExternalBatchFormValues = z.output<typeof externalBatchSchema>;
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 
-export const emptyExternalBatchForm = (): ExternalBatchFormInput => ({
+/**
+ * A blank form. A planned order leaves the destination to the reception; "Registrar ingreso"
+ * receives at once, so it starts on one own batch.
+ */
+export const emptyExternalBatchForm = (destinationMode: 'SAME' | 'LATER' = 'LATER'): ExternalBatchFormInput => ({
   provider_id: undefined,
   farm_id: undefined,
   auction_number: '',
   batch_name_mode: 'AUTO',
   batch_name: '',
-  destination_mode: 'SAME',
+  destination_mode: destinationMode,
   same_batch_id: null,
   destinations: [],
-  needs_transit_batch: false,
+  needs_transit_batch: destinationMode === 'LATER',
   categories: [{ category_id: null, head_count: null }],
   sex_composition: undefined as unknown as 'MALE',
   male_count: null,
