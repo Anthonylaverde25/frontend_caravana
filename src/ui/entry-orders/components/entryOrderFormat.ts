@@ -14,16 +14,18 @@ export const categoriesOf = (order: Pick<EntryOrderSummary, 'categories'>): stri
   order.categories.map((c) => c.label).join(' + ');
 
 /**
- * "40 Ternero · Ambos (25 M / 15 H)", or with several categories "15 cab. (6 Novillito + 4 Torito +
- * 5 Vaquillona) · Ambos (10 M / 5 H)"; what a draft has declared so far, or "Sin declarar".
+ * "40 Ternero · 25 machos y 15 hembras", or with several categories "15 cab. (6 Novillito + 4 Torito +
+ * 5 Vaquillona) · 10 machos y 5 hembras"; what a draft has declared so far, or "Sin declarar".
  */
 export const troopOf = (order: EntryOrderSummary): string => {
   if (order.categories.length === 0 && order.sex_composition == null) return 'Sin declarar';
 
   const sexes =
     order.sex_composition === 'MIXED' && order.male_count != null && order.female_count != null
-      ? `Ambos (${order.male_count} M / ${order.female_count} H)`
-      : order.sex_composition_label;
+      ? `${order.male_count} ${order.male_count === 1 ? 'macho' : 'machos'} y ${order.female_count} ${order.female_count === 1 ? 'hembra' : 'hembras'}`
+      : order.sex_composition === 'MIXED'
+        ? 'machos y hembras se ven al recibir'
+        : order.sex_composition_label;
   const bought =
     order.categories.length > 1 && order.head_count != null ? `${order.head_count} cab. (${categoriesOf(order)})` : categoriesOf(order);
 

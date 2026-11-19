@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box, FormControlLabel, Stack, Switch, Typography } from '@mui/material';
+import { Box, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import type { DestinationSexScope, SexComposition } from '@/features/entry-orders/types';
 import { DestinationRule, DistributionLine, ruleLabel, splittable } from './coverage';
@@ -20,7 +20,8 @@ interface DistributionLineRowProps {
 
 /**
  * One category line of the troop: where its animals go. A line that admits both sexes in a troop
- * of both can send the males and the females to different batches ("Separar machos y hembras").
+ * of both can send the males and the females to different batches ("Por sexo"),
+ * each field with the head of its sex when the purchase declared them.
  * Its head per sex are not known until the animals arrive, so only the line's head are shown.
  */
 export const DistributionLineRow: React.FC<DistributionLineRowProps> = ({
@@ -117,32 +118,31 @@ export const DistributionLineRow: React.FC<DistributionLineRowProps> = ({
               color="text.secondary"
             >
               {line.headCount} cab.
+              {line.males != null && line.females != null ? ` · ${line.males} machos y ${line.females} hembras` : ''}
             </Typography>
           )}
         </Stack>
-        {canSplit && (
-          <FormControlLabel
-            control={
-              <Switch
-                size="small"
-                checked={isSplit}
-                onChange={(e) => toggleSplit(e.target.checked)}
-              />
-            }
-            label={
-              <Typography sx={{ fontSize: '0.75rem', fontWeight: 600 }}>
-                Separar machos y hembras
-              </Typography>
-            }
-            sx={{ mr: 0 }}
-          />
-        )}
       </Stack>
+
+      {canSplit && (
+        <ToggleButtonGroup
+          exclusive
+          fullWidth
+          size="small"
+          value={isSplit ? 'SPLIT' : 'TOGETHER'}
+          onChange={(_, next: 'SPLIT' | 'TOGETHER' | null) => next && toggleSplit(next === 'SPLIT')}
+          aria-label={`Destino de ${line.categoryName}`}
+          sx={{ mb: 1.25, '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600, py: 0.4, fontSize: '0.78rem' } }}
+        >
+          <ToggleButton value="TOGETHER">Todos juntos</ToggleButton>
+          <ToggleButton value="SPLIT">Por sexo</ToggleButton>
+        </ToggleButtonGroup>
+      )}
 
       {isSplit ? (
         <Stack spacing={1.5}>
-          {field('M', 'Machos')}
-          {field('H', 'Hembras')}
+          {field('M', line.males != null ? `Machos · ${line.males} cab.` : 'Machos')}
+          {field('H', line.females != null ? `Hembras · ${line.females} cab.` : 'Hembras')}
         </Stack>
       ) : (
         field('ALL', 'Destino')

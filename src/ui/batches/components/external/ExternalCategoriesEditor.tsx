@@ -3,15 +3,18 @@ import { useFieldArray } from 'react-hook-form';
 import { Button, FormHelperText, IconButton, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useAnimalCategories } from '@/features/categories/hooks/useAnimalCategories';
+import ExternalCalfSexField from './ExternalCalfSexField';
 import { ExternalBatchForm, filledSx } from './externalFormParts';
 import { headCountOf } from './externalBatchSchema';
+import { useTroopSexes } from './useTroopSexes';
 
 const MAX_CATEGORIES = 10;
 
 /**
  * One line per category bought, each with its head ("6 Novillito", "5 Vaquillona"); the head of
  * the troop is their sum. The number of each line is what a received caravan refers to (CAT) when
- * its sex admits more than one of the categories.
+ * its sex admits more than one of the categories. The sexes of the troop come from the lines: only
+ * the calves' line may declare whether they are males, females or both.
  */
 export const ExternalCategoriesEditor: React.FC<{ form: ExternalBatchForm }> = ({ form }) => {
   const { control, watch, setValue, register, formState } = form;
@@ -20,6 +23,8 @@ export const ExternalCategoriesEditor: React.FC<{ form: ExternalBatchForm }> = (
   const { data: categories = [], isLoading } = useAnimalCategories();
   const lines = watch('categories') ?? [];
   const total = headCountOf(lines);
+  const sexes = useTroopSexes(form);
+  const sexError = errors.male_count?.message ?? errors.female_count?.message;
 
   return (
     <Stack spacing={1.25}>
@@ -28,7 +33,8 @@ export const ExternalCategoriesEditor: React.FC<{ form: ExternalBatchForm }> = (
         const taken = new Set(lines.filter((_, i) => i !== index).map((line) => line.category_id));
 
         return (
-          <Stack key={field.id} direction="row" spacing={1.5} alignItems="flex-start">
+          <Stack key={field.id} spacing={0.75}>
+          <Stack direction="row" spacing={1.5} alignItems="flex-start">
             <TextField
               select
               fullWidth
@@ -66,6 +72,8 @@ export const ExternalCategoriesEditor: React.FC<{ form: ExternalBatchForm }> = (
               </span>
             </Tooltip>
           </Stack>
+          {sexes.calfIndex === index && <ExternalCalfSexField sexes={sexes} error={sexError} />}
+          </Stack>
         );
       })}
 
@@ -83,6 +91,7 @@ export const ExternalCategoriesEditor: React.FC<{ form: ExternalBatchForm }> = (
         </Button>
         <Typography variant="body2" sx={{ fontWeight: 700 }}>
           Total: {total} {total === 1 ? 'cabeza' : 'cabezas'}
+          {sexes.summary ? ` · ${sexes.summary}` : ''}
         </Typography>
       </Stack>
     </Stack>

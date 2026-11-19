@@ -132,9 +132,10 @@ export function ing02ScanToForm(reading: Ing02ScanReading, catalogs: Ing02Catalo
   const sexes = marked(c('sexo'), { MACHOS: 'MALE', HEMBRAS: 'FEMALE', AMBOS: 'MIXED' });
   if (sexes.length === 1) {
     values.sex_composition = ({ MACHOS: 'MALE', HEMBRAS: 'FEMALE', AMBOS: 'MIXED' } as const)[sexes[0] as 'MACHOS'];
-  } else {
-    note('sex_composition', 'error', sexes.length === 0 ? 'No hay sexo marcado.' : `Hay más de un sexo marcado (${sexes.join(', ')}).`);
+  } else if (sexes.length > 1) {
+    note('sex_composition', 'error', `Hay más de un sexo marcado (${sexes.join(', ')}).`);
   }
+  // No sex marked: the categories carry theirs, and the calves' is not declared.
 
   values.male_count = numberOf(c('machos'));
   values.female_count = numberOf(c('hembras'));

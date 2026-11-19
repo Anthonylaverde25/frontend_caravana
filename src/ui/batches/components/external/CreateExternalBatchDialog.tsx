@@ -1,8 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { forwardRef, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Box, Button, Dialog, DialogActions, DialogContent, IconButton, Stack, Typography } from '@mui/material';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { Box, Button, Dialog, Slide } from '@mui/material';
+import type { TransitionProps } from '@mui/material/transitions';
+import FullScreenEntryBar from '@/components/FullScreenEntryBar';
 import { toast } from 'sonner';
 import { useCreateEntryOrder, useUpdateEntryOrderDraft } from '@/features/entry-orders/hooks/useEntryOrderMutations';
 import { EntryOrder, EntryOrderResult, StoreEntryOrderPayload, entryOrderApiError, entryOrderErrorMessage } from '@/features/entry-orders/types';
@@ -17,13 +18,12 @@ import {
   toEntryOrderPayload
 } from './externalBatchSchema';
 import { ExternalBatchForm } from './externalFormParts';
-import ExternalOriginSection from './ExternalOriginSection';
-import ExternalPurchaseSection from './ExternalPurchaseSection';
-import ExternalTroopSection from './ExternalTroopSection';
-import ExternalBreedsEditor from './ExternalBreedsEditor';
-import ExternalDestinationSection from './destination/ExternalDestinationSection';
-import ExternalBatchSection from './ExternalBatchSection';
-import ExternalWeightsHealthSection from './ExternalWeightsHealthSection';
+import ExternalOrderFormBody from './ExternalOrderFormBody';
+
+/** The slide-up of the Material UI full-screen dialog. */
+const SlideUp = forwardRef(function SlideUp(props: TransitionProps & { children: React.ReactElement }, ref: React.Ref<unknown>) {
+  return <Slide direction="up" ref={ref} {...props} />;
+});
 
 export type ExternalBatchDialogMode = 'order' | 'register';
 
@@ -66,7 +66,7 @@ export const CreateExternalBatchDialog: React.FC<CreateExternalBatchDialogProps>
     resolver: zodResolver(externalBatchSchema),
     defaultValues: emptyExternalBatchForm()
   }) as ExternalBatchForm;
-  const { register, handleSubmit, reset, setError, clearErrors, formState } = form;
+  const { handleSubmit, reset, setError, clearErrors } = form;
   const isPending = create.isPending || update.isPending;
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -153,110 +153,38 @@ export const CreateExternalBatchDialog: React.FC<CreateExternalBatchDialogProps>
 
   return (
     <Dialog
+      fullScreen
       open={open}
       onClose={isPending ? undefined : onClose}
-      fullWidth
-      maxWidth="sm"
-      PaperProps={{
-        sx: {
-          borderRadius: '8px',
-          boxShadow: 1,
-          bgcolor: 'background.paper'
-        }
-      }}
+      TransitionComponent={SlideUp}
+      PaperProps={{ sx: { borderRadius: 0, bgcolor: 'background.default' } }}
     >
-      <Box
-        sx={{
-          p: 2,
-          px: 3,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          borderBottom: 1,
-          borderColor: 'divider',
-          bgcolor: 'background.paper'
-        }}
-      >
-        <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
-          {title}
-        </Typography>
-        <IconButton onClick={onClose} size="small" disabled={isPending} sx={{ color: 'primary.main' }}>
-          <FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
-        </IconButton>
+      <FullScreenEntryBar
+        title={title}
+        subtitle={dteNote}
+        primaryLabel={isPending ? 'Guardando…' : mode === 'register' ? 'Continuar con el DTE' : 'Confirmar compra'}
+        primaryIcon={mode === 'register' ? 'heroicons-outline:arrow-right' : 'heroicons-outline:check'}
+        busy={isPending}
+        onClose={onClose}
+        onPrimary={save(true)}
+        secondaryAction={
+          mode === 'order' && (
+            <Button
+              color="inherit"
+              variant="outlined"
+              onClick={saveDraft}
+              disabled={isPending}
+              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', borderColor: 'currentColor' }}
+            >
+              {draft ? 'Guardar cambios' : 'Guardar borrador'}
+            </Button>
+          )
+        }
+      />
+
+      <Box ref={contentRef} sx={{ flex: 1, minHeight: 0, overflow: 'auto', p: { xs: 2, md: 3 } }}>
+        <ExternalOrderFormBody form={form} open={open} atReception={mode === 'register'} orderNumber={draft?.number} dteNote={dteNote} />
       </Box>
-
-      <DialogContent ref={contentRef} sx={{ p: 3, bgcolor: 'background.paper' }}>
-        <Stack spacing={3}>
-          {/* 1. Origen */}
-          <ExternalOriginSection form={form} />
-
-          {/* 2. Tropa y Categorías */}
-          <ExternalTroopSection form={form} />
-
-          {/* 3. Razas y Pelajes */}
-          <ExternalBreedsEditor form={form} />
-
-          {/* 4. Destino de los Animales y Lote de Tránsito */}
-          <Stack spacing={2.5}>
-            <ExternalDestinationSection form={form} atReception={mode === 'register'} />
-            <ExternalBatchSection form={form} open={open} orderNumber={draft?.number} dteNote={dteNote} />
-          </Stack>
-
-          {/* 5. Peso y Sanidad */}
-          <ExternalWeightsHealthSection form={form} />
-
-          {/* 6. Datos de Compra */}
-          <ExternalPurchaseSection form={form} />
-        </Stack>
-      </DialogContent>
-
-      <DialogActions
-        sx={{
-          p: 2,
-          px: 3,
-          bgcolor: 'background.default',
-          borderTop: 1,
-          borderColor: 'divider',
-          gap: 1.5
-        }}
-      >
-        <Button
-          onClick={onClose}
-          disabled={isPending}
-          variant="text"
-          sx={{ fontWeight: 600, color: 'primary.main', textTransform: 'none' }}
-        >
-          Cancelar
-        </Button>
-        {mode === 'order' && (
-          <Button
-            onClick={saveDraft}
-            disabled={isPending}
-            variant="outlined"
-            sx={{ fontWeight: 600, borderRadius: '6px', textTransform: 'none' }}
-          >
-            {draft ? 'Guardar cambios' : 'Guardar borrador'}
-          </Button>
-        )}
-        <Button
-          onClick={save(true)}
-          disabled={isPending}
-          variant="contained"
-          endIcon={mode === 'register' ? <FuseSvgIcon size={16}>heroicons-outline:arrow-right</FuseSvgIcon> : undefined}
-          sx={{
-            bgcolor: 'primary.main',
-            color: 'primary.contrastText',
-            px: 4,
-            fontWeight: 700,
-            borderRadius: '6px',
-            textTransform: 'none',
-            boxShadow: 'none',
-            '&:hover': { bgcolor: 'primary.dark' }
-          }}
-        >
-          {isPending ? 'Guardando...' : mode === 'register' ? 'Continuar' : 'Confirmar compra'}
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 };

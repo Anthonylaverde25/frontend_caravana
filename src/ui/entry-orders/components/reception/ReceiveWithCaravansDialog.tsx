@@ -10,6 +10,8 @@ import { useCategoryWeights } from '../entry-confirm/useCategoryWeights';
 import FullReceptionSidebar from './FullReceptionSidebar';
 import OrderTroopStrip from './OrderTroopStrip';
 import ReceptionRowsSection from './ReceptionRowsSection';
+import SexMismatchDialog from './SexMismatchDialog';
+import { type SexCheck, sexCheckOf } from './sexCheck';
 import TriAttachment from './TriAttachment';
 import { useDteReception } from './useDteReception';
 import { troopContextOf } from './useReceptionRows';
@@ -63,6 +65,15 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
   };
 
   const action = identifying ? 'Cargar caravanas' : 'Registrar recepción';
+  // The sexes being loaded against the ones the purchase declared (when it did).
+  const sexCheck = sexCheckOf(order, reception.rows.counts.male, reception.rows.counts.female);
+  const [sexWarning, setSexWarning] = useState<SexCheck | null>(null);
+
+  /** Asked on click, never live: more of a sex than declared is a typo, or what really came. */
+  const register = () => {
+    if (sexCheck?.exceeds) setSexWarning(sexCheck);
+    else reception.submit(weights.averageOf);
+  };
 
   return (
     <Dialog fullScreen open={dte != null} onClose={requestClose} TransitionComponent={SlideUp} PaperProps={{ sx: { borderRadius: 0, bgcolor: 'background.default' } }}>
@@ -73,7 +84,7 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
         primaryIcon="heroicons-outline:check"
         busy={reception.isPending}
         onClose={requestClose}
-        onPrimary={() => reception.submit(weights.averageOf)}
+        onPrimary={register}
       />
 
       {dte && (
@@ -110,11 +121,21 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
                 excessIsError
                 averageOf={weights.averageOf}
                 lot={reception.destination}
+                sexCheck={sexCheck}
               />
             </Paper>
           </Box>
         </Stack>
       )}
+
+      <SexMismatchDialog
+        check={sexWarning}
+        onReview={() => setSexWarning(null)}
+        onRegister={() => {
+          setSexWarning(null);
+          reception.submit(weights.averageOf);
+        }}
+      />
 
       <DiscardChangesDialog
         open={confirmingClose}

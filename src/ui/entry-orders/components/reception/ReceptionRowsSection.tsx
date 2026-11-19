@@ -4,6 +4,7 @@ import { admitsSex } from '@/features/entry-orders/categoryLines';
 import FullReceptionGrid from './FullReceptionGrid';
 import { TRANSIT } from './receptionDestinations';
 import type { ReceptionDestination } from './useReceptionDestination';
+import { type SexCheck, malesAndFemales } from './sexCheck';
 import TroopDefaultsStrip from './TroopDefaultsStrip';
 import type { ReceptionRow, ReceptionRows, ReceptionTroopContext } from './useReceptionRows';
 
@@ -20,6 +21,8 @@ interface ReceptionRowsSectionProps {
   averageOf?: (row: ReceptionRow) => number | null;
   /** Where each caravan goes: shows the "Lote" column, chosen row by row when distributing. */
   lot?: ReceptionDestination;
+  /** The sexes the purchase declared, against the ones loaded (with earlier receptions). */
+  sexCheck?: SexCheck | null;
 }
 
 const linkSx = { textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', minWidth: 0, px: 1, py: 0.25 } as const;
@@ -30,7 +33,7 @@ const linkSx = { textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', mi
  * or breeds assignable in bulk, by name. A category only goes to the caravans whose sex it admits.
  * More animals than expected are not an error: the server receives them and raises an incident.
  */
-export const ReceptionRowsSection: React.FC<ReceptionRowsSectionProps> = ({ draft, troop, expected, expectedLabel = 'en tránsito', excessIsError = false, averageOf, lot }) => {
+export const ReceptionRowsSection: React.FC<ReceptionRowsSectionProps> = ({ draft, troop, expected, expectedLabel = 'en tránsito', excessIsError = false, averageOf, lot, sexCheck }) => {
   const over = draft.counts.total - expected;
   // Distributing by animal, the caravans still going to transit can go to a batch at once.
   const inTransit = lot?.rowsPickLot ? draft.rows.filter((row) => row.caravana.trim() !== '' && lot.keyOfRow(row) === TRANSIT).length : 0;
@@ -52,6 +55,16 @@ export const ReceptionRowsSection: React.FC<ReceptionRowsSectionProps> = ({ draf
           {draft.counts.injured > 0 ? ` · ${draft.counts.injured} con lesión` : ''}
           {over > 0 ? ` · ${over} de más${excessIsError ? ': no puede haber más caravanas que cabezas' : ': se registrará una novedad'}` : ''}
         </Typography>
+        {sexCheck && (
+          <Typography
+            variant="caption"
+            sx={{ fontWeight: 600, color: sexCheck.exceeds ? 'warning.main' : 'text.secondary' }}
+            title="Lo que declaró la compra, contando lo recibido antes"
+          >
+            · se compraron {malesAndFemales(sexCheck.declaredMales, sexCheck.declaredFemales)}
+            {sexCheck.exceeds ? ` (con esta recepción: ${malesAndFemales(sexCheck.males, sexCheck.females)})` : ''}
+          </Typography>
+        )}
         <Box sx={{ flexGrow: 1 }} />
         {troop.isMixed && draft.counts.blankSex > 0 && (
           <Stack direction="row">

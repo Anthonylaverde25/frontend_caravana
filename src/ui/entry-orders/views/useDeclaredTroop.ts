@@ -81,7 +81,9 @@ export function useDeclaredTroop(values: ExternalBatchFormValues | null) {
     });
     const sexes =
       values.sex_composition === 'MIXED'
-        ? `Ambos (${values.male_count} M / ${values.female_count} H)`
+        ? values.male_count != null && values.female_count != null
+          ? `${values.male_count} machos y ${values.female_count} hembras`
+          : 'Machos y hembras se ven al recibir'
         : SEX_COMPOSITION_LABELS[values.sex_composition];
     const transitName = values.batch_name_mode === 'AUTO' ? `${values.auction_number}-(N° de orden)` : values.batch_name;
     const batchName = (id: number) => ownBatches.find((b) => b.id === id)?.name ?? '…';

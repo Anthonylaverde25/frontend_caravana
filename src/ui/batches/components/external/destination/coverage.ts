@@ -18,6 +18,9 @@ export interface DistributionLine {
   /** Null while the catalogue is loading. */
   categorySex: CategorySex | null;
   headCount: number | null;
+  /** Of a line of both sexes, how many males and females the purchase declared; null when it did not. */
+  males?: number | null;
+  females?: number | null;
 }
 
 export type DestinationRule = EntryOrderDestinationPayload;

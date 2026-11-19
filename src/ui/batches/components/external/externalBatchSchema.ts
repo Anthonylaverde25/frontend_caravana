@@ -122,7 +122,8 @@ export const externalBatchSchema = z
 
     const headCount = headCountOf(data.categories);
 
-    if (data.sex_composition === 'MIXED') {
+    // Both sexes may come without how many of each (calves whose sex was not declared).
+    if (data.sex_composition === 'MIXED' && (data.male_count != null || data.female_count != null)) {
       if (!data.male_count || !data.female_count) {
         issue('male_count', 'Indicá cuántos machos y cuántas hembras');
       } else if (data.male_count + data.female_count !== headCount) {
