@@ -21,6 +21,12 @@ export interface DistributionLine {
   /** Of a line of both sexes, how many males and females the purchase declared; null when it did not. */
   males?: number | null;
   females?: number | null;
+  /**
+   * At a reception: what this DTE brings of the line ("2 cab. en este DTE"), in place of the
+   * purchase's head, and the purchase as a reference ("Compra: 4 terneros · 2 machos y 2 hembras").
+   */
+  headLabel?: string | null;
+  purchaseLabel?: string | null;
 }
 
 export type DestinationRule = EntryOrderDestinationPayload;

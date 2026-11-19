@@ -21,10 +21,11 @@ interface DteReceptionOptions {
 }
 
 /**
- * The reception of one DTE by hand, shared by "Recibir" (only the head that arrived) and "Recibir
- * y registrar caravanas" (the same, with the caravans on a full screen): the date, the
- * head confirmed against the DTE — which closes it —, the caravans, the TRI they were read from, and
- * the click that checks and sends it all. On a DTE already received by count it only identifies the
+ * The reception of one DTE by hand, shared by "Recibir" (only the head that arrived, which closes
+ * the DTE) and "Recibir y registrar caravanas" (a caravan per head, on a full screen: the head that
+ * arrived are the caravans loaded, compared against the DTE; what is missing stays in transit
+ * unless declared as not arriving): the date, the caravans, the TRI they were read from, and the
+ * click that checks and sends it all. On a DTE already received by count it only identifies the
  * head left without caravan.
  *
  * Where the head go is decided here too ("Destino"): the order's distribution, or a new one that
@@ -44,19 +45,28 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
   const [headerError, setHeaderError] = useState<string | null>(null);
   const [headsByBatch, setHeadsByBatch] = useState<Record<string, string>>({});
   const [splitError, setSplitError] = useState<string | null>(null);
+  /** "Recibir y registrar caravanas", head of the DTE with no caravan loaded: still on their way, or lost. */
+  const [missingFate, setMissingFate] = useState<'TRANSIT' | 'NOT_ARRIVING'>('TRANSIT');
+  const [missingReason, setMissingReason] = useState('');
 
   // A DTE with head in transit is received by count; one already received, only gets its caravans.
   const identifying = dte != null && dte.pending_count === 0 && dte.uncaravaned_count > 0;
   const destination = useReceptionDestination(order, dte, identifying);
   const expected = identifying ? (dte?.uncaravaned_count ?? 0) : (dte?.pending_count ?? 0);
-  const received = receivedHeadsOf(heads);
   const loadsCaravans = identifying || withCaravansAlways;
   const caravans = loadsCaravans ? rows.counts.total : 0;
+  // "Recibir y registrar caravanas": every head received comes with its caravan, so the head that
+  // arrived are the caravans loaded — compared against the DTE, never typed again. Caravans first
+  // identify head of the DTE already received without one; the rest are new head.
+  const byCaravans = withCaravansAlways && !identifying;
+  const newHeads = Math.max(0, caravans - (dte?.uncaravaned_count ?? 0));
+  const missing = byCaravans ? Math.max(0, expected - newHeads) : 0;
+  const excess = byCaravans ? Math.max(0, newHeads - expected) : 0;
+  const received = byCaravans ? newHeads : receivedHeadsOf(heads);
   const isDirty = rows.counts.total > 0 || heads !== '' || note.trim() !== '' || destination.changed;
   // The caravans of a first reception go to their batch by themselves: only the head without one are split.
   const derivesFromCaravans = loadsCaravans && !identifying && (dte?.uncaravaned_count ?? 0) === 0;
-  // "Recibir y registrar caravanas": every head received there comes with its caravan.
-  const caravanPerHead = withCaravansAlways && derivesFromCaravans;
+  const caravanPerHead = byCaravans;
   const caravansByBatch = new Map<BatchKey, number>();
   if (derivesFromCaravans) {
     rows.rows
@@ -70,7 +80,8 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
   const receptionBatches = identifying ? [] : destination.batches;
   // Head counted that can go to several batches are split by the person who received them ("Recibir").
   const splitBatches = !caravanPerHead && receptionBatches.length > 1 && headsToSplit !== 0 ? receptionBatches : [];
-  const sendsSplit = receptionBatches.length > 1 || (caravanPerHead && destination.byAnimal);
+  // Received by caravan, each one already says its batch: there is no count to split.
+  const sendsSplit = !byCaravans && receptionBatches.length > 1;
   const arrivalDate = identifying ? (dte?.heads_received_at ?? null) : null;
 
   useEffect(() => {
@@ -88,6 +99,8 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
     setHeaderError(null);
     setHeadsByBatch({});
     setSplitError(null);
+    setMissingFate('TRANSIT');
+    setMissingReason('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dte?.id]);
 
@@ -160,13 +173,18 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
 
         return false;
       }
+
+      // By caravan: what is missing stays in transit, unless declared as not arriving — with why.
+      if (missing > 0 && missingFate === 'NOT_ARRIVING' && missingReason.trim() === '') {
+        setHeaderError(`Indicá por qué ${missing === 1 ? 'la cabeza que falta no va' : `las ${missing} cabezas que faltan no van`} a llegar.`);
+
+        return false;
+      }
+
+      return true;
     }
 
     if (received == null) setHeadsError('Indicá cuántas cabezas llegaron.');
-    else if (caravanPerHead && caravans < received)
-      setHeaderError(
-        `Llegaron ${received} cabezas y cargaste ${caravans} ${caravans === 1 ? 'caravana' : 'caravanas'}: acá cada cabeza lleva su caravana. Cargá ${received - caravans === 1 ? 'la que falta' : `las ${received - caravans} que faltan`}, o usá «Recibir» para confirmar sólo las cabezas.`
-      );
     else if (caravans > room)
       setHeadsError(
         `Hay ${caravans} caravanas para ${received} cabezas: no puede haber más caravanas que cabezas.`
@@ -192,9 +210,16 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
           received_at: arrivalDate ?? receivedAt,
           dte_id: dte.id,
           animals: caravans > 0 ? withBatches(rows.animals(averageOf)) : [],
-          received_head_count: identifying ? null : received,
-          missing_head_count: 0,
-          reason: identifying || note.trim() === '' ? null : note.trim(),
+          // By caravan the DTE is not closed by a count: what did not come stays in transit.
+          received_head_count: identifying || byCaravans ? null : received,
+          missing_head_count: byCaravans && missingFate === 'NOT_ARRIVING' ? missing : 0,
+          reason: byCaravans
+            ? missing > 0 && missingFate === 'NOT_ARRIVING'
+              ? missingReason.trim()
+              : null
+            : identifying || note.trim() === ''
+              ? null
+              : note.trim(),
           tri_number: caravans > 0 ? triNumber : null,
           heads_by_batch:
             sendsSplit && received != null && received > 0
@@ -238,8 +263,17 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
     received,
     caravans,
     /** Head the caravans are counted against, and what they are. */
-    caravansExpected: identifying ? expected : (received ?? expected) + (dte?.uncaravaned_count ?? 0),
-    caravansExpectedLabel: identifying ? 'sin caravana' : received == null ? 'en tránsito' : 'recibidas',
+    caravansExpected: identifying || byCaravans ? expected + (byCaravans ? (dte?.uncaravaned_count ?? 0) : 0) : (received ?? expected) + (dte?.uncaravaned_count ?? 0),
+    caravansExpectedLabel: identifying ? 'sin caravana' : byCaravans || received == null ? 'en tránsito' : 'recibidas',
+    /** Received by caravan: the head that arrived are the caravans loaded, against the DTE. */
+    byCaravans,
+    /** Head of the DTE with no caravan loaded, and caravans over what the DTE declares. */
+    missing,
+    excess,
+    missingFate,
+    setMissingFate,
+    missingReason,
+    setMissingReason,
     headsError,
     headerError,
     splitBatches,

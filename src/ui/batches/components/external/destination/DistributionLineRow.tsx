@@ -112,17 +112,28 @@ export const DistributionLineRow: React.FC<DistributionLineRowProps> = ({
             {line.position}
           </Box>
           <Typography sx={{ fontWeight: 700, fontSize: '0.9rem' }}>{line.categoryName}</Typography>
-          {line.headCount != null && (
-            <Typography
-              variant="caption"
-              color="text.secondary"
-            >
-              {line.headCount} cab.
-              {line.males != null && line.females != null ? ` · ${line.males} machos y ${line.females} hembras` : ''}
+          {line.headLabel ? (
+            <Typography variant="caption" sx={{ fontWeight: 700 }}>
+              {line.headLabel}
             </Typography>
+          ) : (
+            line.headCount != null && (
+              <Typography
+                variant="caption"
+                color="text.secondary"
+              >
+                {line.headCount} cab.
+                {line.males != null && line.females != null ? ` · ${line.males} machos y ${line.females} hembras` : ''}
+              </Typography>
+            )
           )}
         </Stack>
       </Stack>
+      {line.purchaseLabel && (
+        <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: -0.5, mb: 1, lineHeight: 1.3 }}>
+          {line.purchaseLabel}
+        </Typography>
+      )}
 
       {canSplit && (
         <ToggleButtonGroup

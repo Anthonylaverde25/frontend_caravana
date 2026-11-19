@@ -43,7 +43,24 @@ export function useReceptionDestination(order: EntryOrder, dte: EntryOrderDte | 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dte?.id]);
 
-  const lines = useMemo(() => linesOfOrder(order), [order]);
+  /**
+   * The lines as the reception shows them: what this DTE brings (the DTE declares head, not
+   * categories nor sexes: only an order of one line can tell its head here) and the purchase as a
+   * reference. The sexes per field are the purchase's, not this truck's, so they are not shown.
+   */
+  const lines = useMemo(() => {
+    const ofOrder = linesOfOrder(order);
+
+    return ofOrder.map((line) => ({
+      ...line,
+      males: undefined,
+      females: undefined,
+      headLabel: ofOrder.length === 1 && dte ? `${dte.head_count} cab. en este DTE` : null,
+      purchaseLabel: `Compra: ${line.headCount ?? '—'} cab.${
+        line.males != null && line.females != null ? ` · ${line.males} machos y ${line.females} hembras` : ''
+      }`
+    }));
+  }, [order, dte]);
   const troop = useMemo(() => troopContextOf(order), [order]);
   const savedNames = useMemo(() => batchNamesOfOrder(order), [order]);
   const transitId = order.batch?.id ?? null;
@@ -54,6 +71,8 @@ export function useReceptionDestination(order: EntryOrder, dte: EntryOrderDte | 
   const pickLot = identifying && pendingIds.length > 1;
   /** Several lines, or one of both sexes: only then is "Por categoría" other than "Lote único". */
   const categorizable = lines.length > 1 || lines.some((line) => splittable(line, order.sex_composition));
+  /** Only calves of both sexes: "Por categoría" is only "Por sexo" — the males to one batch, the females to another. */
+  const bySexOnly = lines.length === 1 && splittable(lines[0], order.sex_composition);
   const effectiveChoice: DestinationChoice = choice === 'BY_CATEGORY' && !categorizable ? 'SINGLE' : choice;
   const byAnimal = !identifying && effectiveChoice === 'BY_ANIMAL';
 
@@ -115,12 +134,36 @@ export function useReceptionDestination(order: EntryOrder, dte: EntryOrderDte | 
     }
 
     if (next === 'BY_ANIMAL') setLots((prev) => [...new Set([...prev, ...uniqueBatchIds(rules)])]);
+
+    // "Por sexo" starts both sexes where the whole troop was going.
+    if (next === 'BY_CATEGORY' && bySexOnly && rules.length === 1 && rules[0].sex_scope === 'ALL') {
+      const { category_position, destination_batch_id } = rules[0];
+      setRules([
+        { category_position, sex_scope: 'M', destination_batch_id },
+        { category_position, sex_scope: 'H', destination_batch_id }
+      ]);
+    }
   };
 
   return {
     choice: effectiveChoice,
     setChoice,
     categorizable,
+    bySexOnly,
+    /** "Por sexo": the batch of the males or the females of the only line, or of the whole line. */
+    batchOfSex: (sex: 'M' | 'H'): number | null =>
+      rules.find((r) => r.sex_scope === sex)?.destination_batch_id ?? rules.find((r) => r.sex_scope === 'ALL')?.destination_batch_id ?? null,
+    setBatchOfSex: (sex: 'M' | 'H', batchId: number | null) => {
+      const position = lines[0]?.position ?? 1;
+      const other = sex === 'M' ? 'H' : 'M';
+      // A rule for the whole line becomes one per sex as soon as one sex changes.
+      const otherBatch = rules.find((r) => r.sex_scope === other)?.destination_batch_id ?? rules.find((r) => r.sex_scope === 'ALL')?.destination_batch_id ?? null;
+      const next = [
+        ...(batchId != null ? [{ category_position: position, sex_scope: sex, destination_batch_id: batchId }] : []),
+        ...(otherBatch != null ? [{ category_position: position, sex_scope: other, destination_batch_id: otherBatch }] : [])
+      ] as DestinationRule[];
+      setRules(next);
+    },
     lines,
     composition: order.sex_composition,
     rules,
@@ -182,7 +225,11 @@ export function useReceptionDestination(order: EntryOrder, dte: EntryOrderDte | 
         ? `${nameOf(TRANSIT)} (tránsito)`
         : singleBatchId != null
           ? nameOf(singleBatchId)
-          : `${uniqueBatchIds(rules).length} lotes por categoría`,
+          : (() => {
+              const n = uniqueBatchIds(rules).length;
+
+              return `${n} ${n === 1 ? 'lote' : 'lotes'} ${bySexOnly ? 'por sexo' : 'por categoría'}`;
+            })(),
     /** The name of the batch a caravan goes to, for the grid. */
     lotOf: (row: ReceptionRow): string | null => {
       const key = keyOfRow(row);

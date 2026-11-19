@@ -4,6 +4,7 @@ import type { EntryOrder, EntryOrderDte } from '@/features/entry-orders/types';
 import { filledInputProps, sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import { formatDate } from '../entryOrderFormat';
 import ReceivedHeadsField, { HeadsComparison } from './ReceivedHeadsField';
+import DteCaravanCount from './DteCaravanCount';
 import HeadsByBatchField from './HeadsByBatchField';
 import ReceptionDestinationBlock from './ReceptionDestinationBlock';
 import type { DteReception } from './useDteReception';
@@ -62,8 +63,14 @@ export const FullReceptionSidebar: React.FC<FullReceptionSidebarProps> = ({ orde
               InputProps={filledInputProps}
               inputProps={{ max: reception.maxDate, min: reception.minDate }}
             />
-            <ReceivedHeadsField expected={expected} value={reception.heads} onChange={reception.setHeads} error={reception.headsError} />
-            {received != null && <HeadsComparison expected={expected} received={received} note={reception.note} onNote={reception.setNote} />}
+            {reception.byCaravans ? (
+              <DteCaravanCount reception={reception} />
+            ) : (
+              <>
+                <ReceivedHeadsField expected={expected} value={reception.heads} onChange={reception.setHeads} error={reception.headsError} />
+                {received != null && <HeadsComparison expected={expected} received={received} note={reception.note} onNote={reception.setNote} />}
+              </>
+            )}
             <ReceptionDestinationBlock
               order={order}
               destination={reception.destination}

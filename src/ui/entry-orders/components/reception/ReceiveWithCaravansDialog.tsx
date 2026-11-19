@@ -10,6 +10,7 @@ import { useCategoryWeights } from '../entry-confirm/useCategoryWeights';
 import FullReceptionSidebar from './FullReceptionSidebar';
 import OrderTroopStrip from './OrderTroopStrip';
 import ReceptionRowsSection from './ReceptionRowsSection';
+import ExcessHeadsDialog from './ExcessHeadsDialog';
 import SexMismatchDialog from './SexMismatchDialog';
 import { type SexCheck, sexCheckOf } from './sexCheck';
 import TriAttachment from './TriAttachment';
@@ -68,11 +69,18 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
   // The sexes being loaded against the ones the purchase declared (when it did).
   const sexCheck = sexCheckOf(order, reception.rows.counts.male, reception.rows.counts.female);
   const [sexWarning, setSexWarning] = useState<SexCheck | null>(null);
+  const [excessWarning, setExcessWarning] = useState<{ declared: number; caravans: number } | null>(null);
 
-  /** Asked on click, never live: more of a sex than declared is a typo, or what really came. */
-  const register = () => {
+  /** After the caravans count: more of a sex than declared is a typo, or what really came. */
+  const checkSexesThenSubmit = () => {
     if (sexCheck?.exceeds) setSexWarning(sexCheck);
     else reception.submit(weights.averageOf);
+  };
+
+  /** Asked on click, never live: more caravans than the DTE declares, then the sexes. */
+  const register = () => {
+    if (reception.byCaravans && reception.excess > 0) setExcessWarning({ declared: reception.caravansExpected, caravans: reception.caravans });
+    else checkSexesThenSubmit();
   };
 
   return (
@@ -118,7 +126,7 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
                 troop={troop}
                 expected={reception.caravansExpected}
                 expectedLabel={reception.caravansExpectedLabel}
-                excessIsError
+                excessIsError={!reception.byCaravans}
                 averageOf={weights.averageOf}
                 lot={reception.destination}
                 sexCheck={sexCheck}
@@ -127,6 +135,15 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
           </Box>
         </Stack>
       )}
+
+      <ExcessHeadsDialog
+        excess={excessWarning}
+        onReview={() => setExcessWarning(null)}
+        onRegister={() => {
+          setExcessWarning(null);
+          checkSexesThenSubmit();
+        }}
+      />
 
       <SexMismatchDialog
         check={sexWarning}

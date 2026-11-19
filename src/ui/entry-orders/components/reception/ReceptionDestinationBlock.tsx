@@ -62,11 +62,40 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
         sx={{ mb: 1.25, '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600 } }}
       >
         <ToggleButton value="SINGLE">Lote único</ToggleButton>
-        {destination.categorizable && <ToggleButton value="BY_CATEGORY">Por categoría</ToggleButton>}
+        {destination.categorizable && (
+          <ToggleButton value="BY_CATEGORY">{destination.bySexOnly ? 'Por sexo' : 'Por categoría'}</ToggleButton>
+        )}
         <ToggleButton value="BY_ANIMAL">Por animal</ToggleButton>
       </ToggleButtonGroup>
 
-      {destination.choice === 'BY_CATEGORY' ? (
+      {destination.choice === 'BY_CATEGORY' && destination.bySexOnly ? (
+        <Stack spacing={1.25}>
+          {destination.lines[0]?.purchaseLabel && (
+            <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.3 }}>
+              {destination.lines[0].purchaseLabel}
+            </Typography>
+          )}
+          {(['M', 'H'] as const).map((sex) => (
+            <DestinationBatchField
+              key={sex}
+              label={sex === 'M' ? 'Machos' : 'Hembras'}
+              value={destination.batchOfSex(sex)}
+              batches={destination.ownBatches}
+              subtitle={`${destination.lines[0]?.categoryName ?? 'Ternero'} · ${sex === 'M' ? 'machos' : 'hembras'}`}
+              emptyLabel="Sin lote (tránsito)"
+              fallbackName={(() => {
+                const id = destination.batchOfSex(sex);
+
+                return id != null ? destination.savedNames[id] : null;
+              })()}
+              onChange={(batchId) => destination.setBatchOfSex(sex, batchId)}
+            />
+          ))}
+          <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.3 }}>
+            {byCountOnly ? 'Indicá abajo cuántas cabezas fueron a cada lote.' : 'Cada caravana va al lote de su sexo. Sin lote, va a tránsito.'}
+          </Typography>
+        </Stack>
+      ) : destination.choice === 'BY_CATEGORY' ? (
         <Stack spacing={1.25} sx={{ border: 1, borderColor: 'divider', borderRadius: '6px', p: 1.25 }}>
           {destination.lines.map((line, index) => (
             <React.Fragment key={line.position}>
@@ -125,7 +154,7 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
         </Stack>
       )}
 
-      {destination.changed && (
+      {destination.changed && destination.rules.length > 0 && (
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.75, lineHeight: 1.3 }}>
           Al registrar, queda como destino de la orden para lo que se reciba desde ahora.
         </Typography>

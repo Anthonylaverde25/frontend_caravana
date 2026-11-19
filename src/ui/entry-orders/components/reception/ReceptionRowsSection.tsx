@@ -61,7 +61,7 @@ export const ReceptionRowsSection: React.FC<ReceptionRowsSectionProps> = ({ draf
             sx={{ fontWeight: 600, color: sexCheck.exceeds ? 'warning.main' : 'text.secondary' }}
             title="Lo que declaró la compra, contando lo recibido antes"
           >
-            · se compraron {malesAndFemales(sexCheck.declaredMales, sexCheck.declaredFemales)}
+            · en toda la compra: {malesAndFemales(sexCheck.declaredMales, sexCheck.declaredFemales)}
             {sexCheck.exceeds ? ` (con esta recepción: ${malesAndFemales(sexCheck.males, sexCheck.females)})` : ''}
           </Typography>
         )}
