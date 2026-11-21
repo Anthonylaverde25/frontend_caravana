@@ -16,7 +16,11 @@ export interface SexCheck {
  * may come in several DTE). Null when the purchase did not say how many of each: then each caravan
  * says its sex and there is nothing to compare.
  */
-export const sexCheckOf = (order: EntryOrder, loadingMales: number, loadingFemales: number): SexCheck | null => {
+/** What the check reads of a purchase: an order saved, or the troop of "Registrar ingreso" (nothing received yet). */
+export type SexCheckPurchase = Pick<EntryOrder, 'sex_composition' | 'male_count' | 'female_count'> &
+  Partial<Pick<EntryOrder, 'received_male_count' | 'received_female_count'>>;
+
+export const sexCheckOf = (order: SexCheckPurchase, loadingMales: number, loadingFemales: number): SexCheck | null => {
   if (order.sex_composition !== 'MIXED' || order.male_count == null || order.female_count == null) return null;
 
   const males = (order.received_male_count ?? 0) + loadingMales;

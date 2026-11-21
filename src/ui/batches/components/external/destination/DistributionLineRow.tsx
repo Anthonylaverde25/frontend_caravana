@@ -16,6 +16,8 @@ interface DistributionLineRowProps {
   onChange: (rules: DestinationRule[]) => void;
   /** What an empty field says: "Asignar después" on the order, the transit batch at the reception. */
   emptyLabel?: string;
+  /** A narrow column (the reception aside): the line and its batch on one row. */
+  compact?: boolean;
 }
 
 /**
@@ -31,7 +33,8 @@ export const DistributionLineRow: React.FC<DistributionLineRowProps> = ({
   batches,
   batchNames,
   onChange,
-  emptyLabel
+  emptyLabel,
+  compact = false
 }) => {
   const canSplit = splittable(line, composition);
   // Kept apart from the rules: a line can be split before any batch is chosen for its sexes.
@@ -70,6 +73,7 @@ export const DistributionLineRow: React.FC<DistributionLineRowProps> = ({
 
   const field = (scope: DestinationSexScope, label: string) => (
     <DestinationBatchField
+      variant={compact ? 'button' : 'field'}
       emptyLabel={emptyLabel}
       label={label}
       value={batchOf(scope)}
@@ -79,6 +83,57 @@ export const DistributionLineRow: React.FC<DistributionLineRowProps> = ({
       onChange={(batchId) => set(scope, batchId)}
     />
   );
+
+  if (compact) {
+    const sexes = line.males != null && line.females != null ? ` · ${line.males} M y ${line.females} H` : '';
+    const caption = line.headLabel ?? (line.headCount != null ? `${line.headCount} cab. compradas${sexes}` : null);
+
+    return (
+      <Box>
+        <Box sx={{ display: 'grid', gridTemplateColumns: isSplit ? '1fr' : '108px minmax(0, 1fr)', gap: 1.5, alignItems: 'center' }}>
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography noWrap sx={{ fontWeight: 700, fontSize: '0.86rem', lineHeight: 1.2 }}>
+                {line.categoryName}
+              </Typography>
+              {caption && (
+                <Typography variant="caption" color="text.secondary" noWrap component="div" title={line.purchaseLabel ?? undefined} sx={{ lineHeight: 1.3 }}>
+                  {caption}
+                </Typography>
+              )}
+            </Box>
+          </Stack>
+          {!isSplit && field('ALL', 'Lote')}
+        </Box>
+        {canSplit && (
+          <ToggleButtonGroup
+            exclusive
+            fullWidth
+            size="small"
+            value={isSplit ? 'SPLIT' : 'TOGETHER'}
+            onChange={(_, next: 'SPLIT' | 'TOGETHER' | null) => next && toggleSplit(next === 'SPLIT')}
+            aria-label={`Destino de ${line.categoryName}`}
+            sx={{ mt: 1, '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600, py: 0.3, fontSize: '0.78rem' } }}
+          >
+            <ToggleButton value="TOGETHER">Todos juntos</ToggleButton>
+            <ToggleButton value="SPLIT">Por sexo</ToggleButton>
+          </ToggleButtonGroup>
+        )}
+        {isSplit && (
+          <Stack spacing={1} sx={{ mt: 1 }}>
+            {(['M', 'H'] as const).map((sex) => (
+              <Box key={sex} sx={{ display: 'grid', gridTemplateColumns: '108px minmax(0, 1fr)', gap: 1.5, alignItems: 'center' }}>
+                <Typography variant="body2" sx={{ fontSize: '0.82rem', pl: 1.5 }}>
+                  {sex === 'M' ? 'Machos' : 'Hembras'}
+                </Typography>
+                {field(sex, sex === 'M' ? 'Machos' : 'Hembras')}
+              </Box>
+            ))}
+          </Stack>
+        )}
+      </Box>
+    );
+  }
 
   return (
     <Box>

@@ -8,6 +8,8 @@ interface EntryWeightsCardProps {
   weights: CategoryWeights;
   rows: ReceptionRow[];
   troop: ReceptionTroopContext;
+  /** Inside a step of the reception aside: no card nor title, and the explanation is the step's. */
+  flat?: boolean;
 }
 
 const filledSx = { '& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRadius: '6px' } } as const;
@@ -19,7 +21,7 @@ const filledSx = { '& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRa
  * of their own and recorded as an average, not as a weighing. Weighing is optional: the caravans
  * left without weight and an average outside the declared range are told, never blocking.
  */
-export const EntryWeightsCard: React.FC<EntryWeightsCardProps> = ({ weights, rows, troop }) => {
+export const EntryWeightsCard: React.FC<EntryWeightsCardProps> = ({ weights, rows, troop, flat = false }) => {
   const tagged = rows.filter((row) => row.caravana.trim() !== '');
   const countOf = (key: string) => {
     const inGroup = tagged.filter((row) => groupKeyOf(row, troop) === key);
@@ -37,9 +39,8 @@ export const EntryWeightsCard: React.FC<EntryWeightsCardProps> = ({ weights, row
   };
   const rangeText = `${troop.minWeight ?? '—'}–${troop.maxWeight ?? '—'} kg`;
 
-  return (
-    <Paper variant="outlined" sx={{ p: 2, borderRadius: '8px' }}>
-      <Typography sx={{ ...sectionTitleSx, mb: 1.5 }}>Pesos</Typography>
+  const body = (
+    <>
       <ToggleButtonGroup
         exclusive
         fullWidth
@@ -53,9 +54,11 @@ export const EntryWeightsCard: React.FC<EntryWeightsCardProps> = ({ weights, row
       </ToggleButtonGroup>
 
       {weights.choice === 'INDIVIDUAL' ? (
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-          Cargá el peso de cada animal en la columna Peso (kg) de la planilla. Sin balanza, se puede dejar vacío.
-        </Typography>
+        !flat && (
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+            Cargá el peso de cada animal en la columna Peso (kg) de la planilla. Sin balanza, se puede dejar vacío.
+          </Typography>
+        )
       ) : (
         <Stack spacing={1.5}>
           {weights.groups.map((group) => {
@@ -63,8 +66,8 @@ export const EntryWeightsCard: React.FC<EntryWeightsCardProps> = ({ weights, row
             const value = weights.valueOf(group.key);
 
             return (
-              <Box key={group.key} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Box key={group.key} sx={{ display: 'flex', alignItems: flat ? 'center' : 'flex-start', gap: 1.5 }}>
+                <Box sx={flat ? { width: 108, flexShrink: 0, minWidth: 0 } : { flex: 1, minWidth: 0 }}>
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     {group.label}
                   </Typography>
@@ -83,21 +86,32 @@ export const EntryWeightsCard: React.FC<EntryWeightsCardProps> = ({ weights, row
                   InputProps={{ disableUnderline: true, endAdornment: <InputAdornment position="end">kg</InputAdornment> }}
                   helperText={outOfRange(value) ? `Fuera de ${rangeText}` : undefined}
                   FormHelperTextProps={{ sx: { color: 'warning.dark', mx: 0, lineHeight: 1.2 } }}
-                  sx={{ ...filledSx, width: 130 }}
+                  sx={{ ...filledSx, width: flat ? 'auto' : 130, flex: flat ? 1 : undefined, flexShrink: 0 }}
                 />
               </Box>
             );
           })}
-          <Typography variant="caption" color="text.secondary">
-            Va a las caravanas sin peso propio y se guarda como promedio, no como pesada del animal. Un peso escrito en la planilla manda sobre el promedio.
-          </Typography>
+          {!flat && (
+            <Typography variant="caption" color="text.secondary">
+              Va a las caravanas sin peso propio y se guarda como promedio, no como pesada del animal. Un peso escrito en la planilla manda sobre el promedio.
+            </Typography>
+          )}
         </Stack>
       )}
       {unweighed > 0 && (
-        <Typography variant="caption" sx={{ display: 'block', mt: 1, fontWeight: 600, color: 'warning.dark' }}>
+        <Typography variant="caption" sx={{ display: 'block', mt: flat ? 0 : 1, fontWeight: 600, color: 'warning.dark' }}>
           {unweighed === 1 ? '1 caravana queda sin peso.' : `${unweighed} caravanas quedan sin peso.`} Se registra igual.
         </Typography>
       )}
+    </>
+  );
+
+  if (flat) return <Box>{body}</Box>;
+
+  return (
+    <Paper variant="outlined" sx={{ p: 2, borderRadius: '8px' }}>
+      <Typography sx={{ ...sectionTitleSx, mb: 1.5 }}>Pesos</Typography>
+      {body}
     </Paper>
   );
 };

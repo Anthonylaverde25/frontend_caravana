@@ -104,7 +104,8 @@ export const ReceptionRowsSection: React.FC<ReceptionRowsSectionProps> = ({ draf
           ))}
         {troop.breeds.length > 1 &&
           draft.counts.blankBreed > 0 &&
-          troop.breeds.map((breed) => (
+          // A breed of one category comes by itself to its caravans: only the whole troop's are assigned in bulk.
+          troop.breeds.filter((breed) => breed.categoryPosition == null).map((breed) => (
             <Button key={breed.position} size="small" onClick={() => draft.assignBlank('breed_position', breed.position)} sx={linkSx}>
               Sin raza → {breed.label}
             </Button>

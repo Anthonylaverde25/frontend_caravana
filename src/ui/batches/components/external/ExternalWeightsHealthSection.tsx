@@ -1,83 +1,41 @@
 import React from 'react';
-import { InputAdornment, Stack, TextField } from '@mui/material';
-import {
-  ExternalBatchForm,
-  ExternalFormSection,
-  OptionalGroup,
-  YesNoField,
-  clearFields,
-  filledSx,
-  hasValue,
-  kgAdornment
-} from './externalFormParts';
+import { Box, InputAdornment, TextField } from '@mui/material';
+import { ExternalBatchForm, ExternalFormSection, filledSx, kgAdornment } from './externalFormParts';
+import { headCountOf } from './externalBatchSchema';
+
+const kg = (value: number) => value.toLocaleString('es-AR', { maximumFractionDigits: 1 });
 
 /**
- * Weights and health of the troop as purchased: approximate weight (required for an order), and the
- * optional weight range and shrink (desbaste), which stay hidden until asked for. Registering an
- * entry asks no approximate weight: the animals are weighed at the chute, one by one or by
- * category, on the next step. Whether it knows how to eat from a feeder and whether it is
- * vaccinated against ticks start unanswered and must be answered.
+ * Weight of the troop as purchased: approximate weight per head (required for an order), with the
+ * kilos on the hoof it makes, and the optional shrink (desbaste). Registering an entry asks no
+ * approximate weight: the animals are weighed at the chute, on the next step.
  */
-export const ExternalWeightsHealthSection: React.FC<{
-  form: ExternalBatchForm;
-}> = ({ form }) => {
-  const { register, watch, setValue, formState } = form;
+export const ExternalWeightsHealthSection: React.FC<{ form: ExternalBatchForm }> = ({ form }) => {
+  const { register, watch, formState } = form;
   const { errors } = formState;
   const weighedAtReception = watch('weighed_at_reception') === true;
-  const weightRangeFilled =
-    hasValue(watch('min_weight'), watch('max_weight')) || !!errors.min_weight || !!errors.max_weight;
-  const shrinkFilled = hasValue(watch('shrink_percent')) || !!errors.shrink_percent;
+  const weight = Number(watch('estimated_weight')) || null;
+  const heads = headCountOf(watch('categories'));
 
   return (
-    <ExternalFormSection title={weighedAtReception ? 'Sanidad' : 'Peso y sanidad'}>
-      {!weighedAtReception && (
-        <TextField
-          {...register('estimated_weight')}
-          label="Peso aproximado"
-          type="number"
-          variant="filled"
-          required
-          error={!!errors.estimated_weight}
-          helperText={errors.estimated_weight?.message ?? 'Promedio por cabeza'}
-          InputProps={{ endAdornment: kgAdornment }}
-          sx={filledSx}
-        />
-      )}
-
-      <OptionalGroup
-        addLabel="+ Rango de peso"
-        filled={weightRangeFilled}
-        onClear={() => clearFields(form, ['min_weight', 'max_weight'])}
-      >
-        <Stack direction="row" spacing={2}>
+    <ExternalFormSection id="weight" title="Peso" fill>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: weighedAtReception ? '1fr' : '1fr 1fr' }, gap: 2 }}>
+        {!weighedAtReception && (
           <TextField
-            {...register('min_weight')}
-            label="Peso mínimo (opcional)"
+            {...register('estimated_weight')}
+            label="Peso aproximado (kg/cab.)"
             type="number"
             variant="filled"
-            error={!!errors.min_weight}
-            helperText={errors.min_weight?.message}
+            required
+            error={!!errors.estimated_weight}
+            helperText={
+              errors.estimated_weight?.message ??
+              (weight != null && heads > 0 ? `≈ ${kg(weight * heads)} kg en pie` : 'Promedio por cabeza')
+            }
             InputProps={{ endAdornment: kgAdornment }}
-            sx={{ ...filledSx, flex: 1 }}
+            sx={filledSx}
           />
-          <TextField
-            {...register('max_weight')}
-            label="Peso máximo (opcional)"
-            type="number"
-            variant="filled"
-            error={!!errors.max_weight}
-            helperText={errors.max_weight?.message}
-            InputProps={{ endAdornment: kgAdornment }}
-            sx={{ ...filledSx, flex: 1 }}
-          />
-        </Stack>
-      </OptionalGroup>
-
-      <OptionalGroup
-        addLabel="+ Desbaste"
-        filled={shrinkFilled}
-        onClear={() => clearFields(form, ['shrink_percent'])}
-      >
+        )}
         <TextField
           {...register('shrink_percent')}
           label="Desbaste (opcional)"
@@ -85,32 +43,14 @@ export const ExternalWeightsHealthSection: React.FC<{
           variant="filled"
           inputProps={{ min: 0, max: 99.99, step: 0.1 }}
           error={!!errors.shrink_percent}
-          helperText={errors.shrink_percent?.message}
-          InputProps={{
-            endAdornment: <InputAdornment position="end">%</InputAdornment>
-          }}
+          helperText={
+            errors.shrink_percent?.message ??
+            (weighedAtReception ? 'Los animales se pesan en la manga, en el paso siguiente' : 'Descuento pactado sobre el peso')
+          }
+          InputProps={{ endAdornment: <InputAdornment position="end">%</InputAdornment> }}
           sx={filledSx}
         />
-      </OptionalGroup>
-
-      <Stack direction="row" spacing={2}>
-        <YesNoField
-          label="Sabe comer"
-          hint="¿Come de comedero?"
-          value={watch('knows_to_eat')}
-          onChange={(value) => setValue('knows_to_eat', value, { shouldValidate: true })}
-          error={errors.knows_to_eat?.message}
-          sx={{ flex: 1 }}
-        />
-        <YesNoField
-          label="Garrapata"
-          hint="Sí = vacunada contra la garrapata"
-          value={watch('tick_vaccinated')}
-          onChange={(value) => setValue('tick_vaccinated', value, { shouldValidate: true })}
-          error={errors.tick_vaccinated?.message}
-          sx={{ flex: 1 }}
-        />
-      </Stack>
+      </Box>
     </ExternalFormSection>
   );
 };

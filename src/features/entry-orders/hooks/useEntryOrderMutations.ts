@@ -19,6 +19,9 @@ import {
 } from '../types';
 import { ENTRY_ORDERS_KEY } from './useEntryOrders';
 
+/** "En espera de DTE" → "en espera de DTE": only the first letter, so acronyms keep their case. */
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
 /** Every change to an order can change the list and the detail; confirming or loading a DTE also the batches and the herd. */
 const useInvalidateOrders = () => {
   const queryClient = useQueryClient();
@@ -190,7 +193,7 @@ export function useReceiveEntryOrder() {
         missing > 0 ? heads(missing, 'cabeza no llegará', 'cabezas no llegarán') : null
       ].filter(Boolean);
       toast.success(
-        `${parts.join(' · ')}. Orden ${result.order.code}: ${result.order.status_label.toLowerCase()}.`
+        `${parts.join(' · ')}. Orden ${result.order.code}: ${lowerFirst(result.order.status_label)}.`
       );
       showWarnings(result);
     }
@@ -227,7 +230,7 @@ export function useWriteOffPendingHeads() {
     onSuccess: (order, variables) => {
       invalidate(true);
       toast.success(
-        `${heads(variables.payload.head_count, 'cabeza dada de baja', 'cabezas dadas de baja')}. Orden ${order.code}: ${order.status_label.toLowerCase()}.`
+        `${heads(variables.payload.head_count, 'cabeza dada de baja', 'cabezas dadas de baja')}. Orden ${order.code}: ${lowerFirst(order.status_label)}.`
       );
     }
   });
@@ -242,7 +245,7 @@ export function useCorrectDteHeadCount() {
       (await axiosInstance.patch<EntryOrderResult>(`/entry-orders/${id}/dtes/${dteId}`, payload)).data,
     onSuccess: (result, variables) => {
       invalidate(true);
-      toast.success(`Cabezas corregidas: declara ${heads(variables.payload.head_count, 'cabeza', 'cabezas')}. Orden ${result.order.code}: ${result.order.status_label.toLowerCase()}.`);
+      toast.success(`Cabezas corregidas: declara ${heads(variables.payload.head_count, 'cabeza', 'cabezas')}. Orden ${result.order.code}: ${lowerFirst(result.order.status_label)}.`);
       showWarnings(result);
     }
   });

@@ -1,12 +1,12 @@
 import React from 'react';
-import { Box, Paper, Stack } from '@mui/material';
+import { Alert, Box, Chip, Stack, Typography } from '@mui/material';
 import ExternalBatchSection from './ExternalBatchSection';
-import ExternalBreedsEditor from './ExternalBreedsEditor';
 import ExternalOriginSection from './ExternalOriginSection';
 import ExternalPurchaseSection from './ExternalPurchaseSection';
 import ExternalTroopSection from './ExternalTroopSection';
 import ExternalWeightsHealthSection from './ExternalWeightsHealthSection';
 import ExternalDestinationSection from './destination/ExternalDestinationSection';
+import { useNextEntryOrderNumber } from '@/features/entry-orders/hooks/useEntryOrders';
 import type { ExternalBatchForm } from './externalFormParts';
 
 interface ExternalOrderFormBodyProps {
@@ -14,49 +14,60 @@ interface ExternalOrderFormBodyProps {
   open: boolean;
   /** "Registrar ingreso": the animals are received with this same form. */
   atReception: boolean;
-  /** The number an existing draft already has; a new order previews the next one. */
+  /** The number and code an existing draft already has; a new order previews the next number. */
   orderNumber?: number;
-  dteNote: string;
+  orderCode?: string;
+  /** What happens with the order once saved, told at the top like the detail's notice. */
+  notice: string;
 }
 
-const cardSx = { p: { xs: 2, md: 3 }, borderRadius: '8px' } as const;
-
 /**
- * The sections of the purchase on a full screen, in two columns on a wide screen: what was bought
- * (origin, troop, breeds) on the left, and where it goes and how it came (destination, transit
- * batch, weight and health, purchase) on the right. One column on a narrow one.
+ * The purchase laid out like the order's detail, so what is typed sits where the saved order will
+ * show it: a document header (code, status, number) and its notice, then "Compra", the troop one
+ * card per category, weight and destination side by side, and the remarks.
  */
-export const ExternalOrderFormBody: React.FC<ExternalOrderFormBodyProps> = ({ form, open, atReception, orderNumber, dteNote }) => (
-  <Box
-    sx={{
-      display: 'grid',
-      gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' },
-      gap: 2.5,
-      alignItems: 'start',
-      maxWidth: 1360,
-      mx: 'auto',
-      width: '100%'
-    }}
-  >
-    <Paper variant="outlined" sx={cardSx}>
-      <Stack spacing={3}>
-        <ExternalOriginSection form={form} />
-        <ExternalTroopSection form={form} />
-        <ExternalBreedsEditor form={form} />
-      </Stack>
-    </Paper>
+export const ExternalOrderFormBody: React.FC<ExternalOrderFormBodyProps> = ({ form, open, atReception, orderNumber, orderCode, notice }) => {
+  const { data: nextNumber } = useNextEntryOrderNumber(open && orderNumber == null);
+  const number = orderNumber ?? nextNumber;
+  const status = orderCode ? 'Borrador' : atReception ? 'Registro de ingreso' : 'Nueva · sin confirmar';
 
-    <Paper variant="outlined" sx={cardSx}>
-      <Stack spacing={3}>
-        <Stack spacing={2.5}>
-          <ExternalDestinationSection form={form} atReception={atReception} />
-          <ExternalBatchSection form={form} open={open} orderNumber={orderNumber} dteNote={dteNote} />
+  return (
+    <Stack spacing={3.5} sx={{ maxWidth: 1040, mx: 'auto', width: '100%' }}>
+      <Stack spacing={1.75}>
+        <Stack spacing={0.5}>
+          <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
+            <Typography sx={{ fontFamily: orderCode ? 'monospace' : undefined, fontSize: '1.25rem', fontWeight: 700, color: 'text.primary' }}>
+              {orderCode ?? (number != null ? `Orden N° ${number}` : 'Orden nueva')}
+            </Typography>
+            <Chip
+              label={status}
+              size="small"
+              variant="outlined"
+              sx={{ height: 22, fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', borderRadius: '4px' }}
+            />
+          </Stack>
+          <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
+            {orderNumber != null ? `N° ${orderNumber}` : 'El código de la orden se asigna al guardar; el número puede cambiar si otra se guarda antes.'}
+          </Typography>
         </Stack>
-        <ExternalWeightsHealthSection form={form} />
-        <ExternalPurchaseSection form={form} />
+        <Alert severity="info" sx={{ py: 0.5, fontSize: '0.82rem' }}>
+          {notice}
+        </Alert>
       </Stack>
-    </Paper>
-  </Box>
-);
+
+      <ExternalOriginSection form={form} />
+      <ExternalTroopSection form={form} />
+
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 2.5, alignItems: 'stretch' }}>
+        <ExternalWeightsHealthSection form={form} />
+        <ExternalDestinationSection form={form} atReception={atReception}>
+          <ExternalBatchSection form={form} open={open} orderNumber={orderNumber} orderCode={orderCode} />
+        </ExternalDestinationSection>
+      </Box>
+
+      <ExternalPurchaseSection form={form} />
+    </Stack>
+  );
+};
 
 export default ExternalOrderFormBody;

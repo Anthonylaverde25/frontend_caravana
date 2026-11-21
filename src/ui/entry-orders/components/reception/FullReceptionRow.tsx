@@ -4,6 +4,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import SheetGridStatusCell from '@/components/sheet-grid/SheetGridStatusCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import { ARRIVAL_FINDINGS, type ArrivalFindingCode } from '@/features/entry-orders/types';
+import { lineOfRow } from './receptionDestinations';
 import { breedPatchOf, troopChoicesOf } from './troopChoices';
 import type { ReceptionDestination } from './useReceptionDestination';
 import type { ReceptionRow, ReceptionRows, ReceptionTroopContext } from './useReceptionRows';
@@ -20,6 +21,24 @@ interface FullReceptionRowProps {
 }
 
 type Choice = { fixed: string } | { options: { value: string | number; label: string }[] };
+
+/** What a weight cannot be: the server refuses it too (more than 2000 kg, or nothing). */
+const MAX_WEIGHT_KG = 2000;
+const impossibleWeight = (value: string) => value.trim() !== '' && (Number(value) <= 0 || Number(value) > MAX_WEIGHT_KG);
+
+/**
+ * Moves the cursor to the same number cell of another row (weight, body condition), the way Enter
+ * and the arrows do in a spreadsheet: a number is never stepped by the arrows, and the next weight
+ * is never written after the last one.
+ */
+const focusNumberOf = (field: 'weight' | 'body_condition', index: number) => {
+  const target = document.querySelector<HTMLInputElement>(`[data-full-reception-${field}="${index}"]`);
+
+  if (target) {
+    target.focus();
+    target.select();
+  }
+};
 
 /**
  * Moves the cursor to the caravan cell of another row, the way Enter does in a spreadsheet. The
@@ -48,9 +67,19 @@ export const FullReceptionRow: React.FC<FullReceptionRowProps> = ({ row, index, 
   const errors = sent < 0 ? [] : draft.rowErrors.filter((e) => e.row === sent);
   const warning = sent < 0 ? undefined : draft.warnings.find((w) => w.row === sent);
   const marked = (field: string) => errors.some((e) => e.field === field);
+  const weightImpossible = impossibleWeight(row.weight);
   const outOfRange =
-    row.weight !== '' && ((troop.minWeight != null && Number(row.weight) < troop.minWeight) || (troop.maxWeight != null && Number(row.weight) > troop.maxWeight));
+    !weightImpossible &&
+    row.weight !== '' &&
+    ((troop.minWeight != null && Number(row.weight) < troop.minWeight) || (troop.maxWeight != null && Number(row.weight) > troop.maxWeight));
   const update = (patch: Partial<ReceptionRow>) => draft.updateRow(row.key, patch);
+  // A tag line said a sex the order does not admit ("0331 M" on an order of females): told here,
+  // never hidden behind the order's fixed sex. Rewriting the tag clears it.
+  const saidAgainst = troop.inheritedSex != null && row.said_sex !== '' && row.said_sex !== troop.inheritedSex ? row.said_sex : null;
+  const saidAgainstMessage = saidAgainst
+    ? `Se escribió «${saidAgainst}», pero la orden es de ${troop.inheritedSex === 'H' ? 'hembras' : 'machos'}: así no se registra. ` +
+      `Si fue un error, volvé a escribir la caravana; si llegó ${saidAgainst === 'M' ? 'un macho' : 'una hembra'}, quitá la fila y revisalo con el proveedor.`
+    : undefined;
 
   const choiceCell = (choice: Choice, value: string | number, field: string, onPick: (value: string) => void, empty: string) =>
     'fixed' in choice ? (
@@ -93,8 +122,16 @@ export const FullReceptionRow: React.FC<FullReceptionRowProps> = ({ row, index, 
       title={field === 'weight' && average !== null ? 'Promedio de la categoría: se guarda como promedio, no como pesada' : undefined}
       error={marked(field)}
       onChange={(e) => update({ [field]: e.target.value })}
-      inputProps={props}
-      sx={{ ...inputSx, ...(field === 'weight' && outOfRange ? { '& .MuiInputBase-root': { ...inputSx['& .MuiInputBase-root'], boxShadow: `inset 0 0 0 2px ${theme.palette.warning.main}` } } : {}) }}
+      onKeyDown={(e) => {
+        const step = e.key === 'Enter' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+
+        if (step !== 0) {
+          e.preventDefault();
+          focusNumberOf(field, index + step);
+        }
+      }}
+      inputProps={{ ...props, [`data-full-reception-${field}`]: index }}
+      sx={{ ...inputSx, ...(field === 'weight' && (outOfRange || weightImpossible) ? { '& .MuiInputBase-root': { ...inputSx['& .MuiInputBase-root'], boxShadow: `inset 0 0 0 2px ${theme.palette.warning.main}` } } : {}) }}
     />
   );
 
@@ -130,7 +167,27 @@ export const FullReceptionRow: React.FC<FullReceptionRowProps> = ({ row, index, 
           sx={inputSx}
         />
       </TableCell>
-      <TableCell sx={cellSx}>{choiceCell(choices.sex, row.sex, 'sex', (value) => update({ sex: value as ReceptionRow['sex'] }), '—')}</TableCell>
+      <TableCell sx={cellSx}>
+        {saidAgainst ? (
+          <Tooltip title={saidAgainstMessage} disableInteractive>
+            <TextField
+              fullWidth
+              variant="outlined"
+              disabled
+              value={saidAgainst === 'M' ? 'Macho' : 'Hembra'}
+              sx={{
+                ...inputSx,
+                '& .MuiInputBase-root': {
+                  ...inputSx['& .MuiInputBase-root'],
+                  boxShadow: `inset 0 0 0 2px ${marked('sex') ? theme.palette.error.main : theme.palette.warning.main}`
+                }
+              }}
+            />
+          </Tooltip>
+        ) : (
+          choiceCell(choices.sex, row.sex, 'sex', (value) => update({ sex: value as ReceptionRow['sex'] }), '—')
+        )}
+      </TableCell>
       <TableCell sx={cellSx}>
         {choiceCell(choices.category, row.category_position, 'category_position', (value) => update({ category_position: value === '' ? '' : Number(value) }), 'Elegí')}
       </TableCell>
@@ -146,7 +203,7 @@ export const FullReceptionRow: React.FC<FullReceptionRowProps> = ({ row, index, 
         </TableCell>
       )}
       <TableCell sx={cellSx}>
-        {choiceCell(choices.breed, 'value' in choices.breed ? choices.breed.value : '', 'breed_position', (value) => update(breedPatchOf(troop, value)), 'Sin declarar')}
+        {choiceCell(choices.breed, 'value' in choices.breed ? choices.breed.value : '', 'breed_position', (value) => update(breedPatchOf(troop, value, lineOfRow(row, troop)?.position)), 'Sin declarar')}
       </TableCell>
       <TableCell sx={cellSx}>
         {choiceCell(choices.coat, row.breed_position, 'breed_position', (value) => update({ breed_position: value === '' ? '' : Number(value) }), 'Elegí')}
@@ -165,7 +222,12 @@ export const FullReceptionRow: React.FC<FullReceptionRowProps> = ({ row, index, 
       ))}
       <SheetGridStatusCell
         error={errors.length > 0 ? errors.map((e) => e.message).join(' ') : undefined}
-        warning={warning?.message ?? (outOfRange ? 'Peso fuera del rango de la compra' : undefined)}
+        warning={
+          saidAgainstMessage ??
+          warning?.message ??
+          (weightImpossible ? `Peso imposible: tiene que ser mayor a 0 y hasta ${MAX_WEIGHT_KG} kg. Revisá si se juntaron dos pesos.` : undefined) ??
+          (outOfRange ? 'Peso fuera del rango de la compra' : undefined)
+        }
       >
         <Tooltip title="Quitar fila">
           <IconButton size="small" onClick={() => draft.removeRow(row.key)} sx={{ color: 'text.disabled', '&:hover': { color: theme.palette.error.main } }}>

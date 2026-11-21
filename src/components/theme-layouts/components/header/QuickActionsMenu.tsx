@@ -40,7 +40,8 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = 
   // Keyboard shortcut listener (Alt + A) to toggle menu
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.altKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+      // Alt+A only, by the physical key (on a Mac, Alt+A types "å"): Cmd+A stays "select all".
+      if (e.altKey && !e.metaKey && !e.ctrlKey && e.code === 'KeyA') {
         e.preventDefault();
         setAnchorEl((prev) =>
           prev ? null : (document.getElementById('header-quick-actions-trigger') as HTMLElement)

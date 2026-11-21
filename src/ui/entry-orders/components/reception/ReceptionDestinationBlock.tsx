@@ -14,11 +14,37 @@ interface ReceptionDestinationBlockProps {
   countOf?: (key: BatchKey) => number;
   /** "Recibir": no caravans, so distributing is only by count. */
   byCountOnly?: boolean;
+  /** Inside a step of the reception aside: the step says the title and the explanation. */
+  inStep?: boolean;
 }
 
-const LotLine: React.FC<{ name: string; count: number; muted?: boolean; onRemove?: () => void }> = ({ name, count, muted, onRemove }) => (
+/** What the chosen destination does, said once (the aside puts it behind an (i)). */
+export const destinationHint = (destination: ReceptionDestination): string =>
+  ({
+    SINGLE: 'Toda la tropa de este DTE va al mismo lote. Sin lote, entra al lote de tránsito de la orden.',
+    BY_CATEGORY: destination.bySexOnly
+      ? 'Cada caravana va al lote de su sexo. Sin lote, va a tránsito.'
+      : 'Cada caravana va al lote de su categoría y sexo. Una categoría sin lote va a tránsito.',
+    BY_ANIMAL: 'Elegí los lotes de esta recepción: cada caravana elige el suyo en la columna «Lote». Sin lote, va a tránsito.'
+  })[destination.choice];
+
+const LotLine: React.FC<{
+  name: string;
+  count: number;
+  muted?: boolean;
+  onRemove?: () => void;
+}> = ({ name, count, muted, onRemove }) => (
   <Stack direction="row" alignItems="center" spacing={0.5} sx={{ minWidth: 0 }}>
-    <Typography sx={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: '0.85rem', color: muted ? 'text.secondary' : 'text.primary' }} noWrap>
+    <Typography
+      sx={{
+        flex: 1,
+        minWidth: 0,
+        fontWeight: 700,
+        fontSize: '0.85rem',
+        color: muted ? 'text.secondary' : 'text.primary'
+      }}
+      noWrap
+    >
       {name}
       {count > 0 && (
         <Typography component="span" variant="caption" color="text.secondary" sx={{ fontWeight: 400 }}>
@@ -43,15 +69,26 @@ const LotLine: React.FC<{ name: string; count: number; muted?: boolean; onRemove
  * troop has more than one; or "Por animal": the batches of this reception, and each caravan picks
  * its own in the grid ("Lote"). Without a batch the animals go to the order's transit batch.
  */
-export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps> = ({ order, destination, countOf, byCountOnly = false }) => {
+export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps> = ({
+  order,
+  destination,
+  countOf,
+  byCountOnly = false,
+  inStep = false
+}) => {
   const transitName = destination.nameOf(TRANSIT);
+  // In the aside the explanation is the step's (i); counting by batch is still asked here.
+  const showHint = !inStep || byCountOnly;
+  const boxSx = inStep ? {} : { border: 1, borderColor: 'divider', borderRadius: '6px', p: 1.25 };
   const subtitle = order.head_count != null ? `Toda la tropa · ${order.head_count} cab.` : 'Toda la tropa';
 
   return (
     <Box>
-      <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.8rem', mb: 1 }}>
-        Destino
-      </Typography>
+      {!inStep && (
+        <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.8rem', mb: 1 }}>
+          Destino
+        </Typography>
+      )}
 
       <ToggleButtonGroup
         exclusive
@@ -59,7 +96,14 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
         size="small"
         value={destination.choice}
         onChange={(_, next: DestinationChoice | null) => next && destination.setChoice(next)}
-        sx={{ mb: 1.25, '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600 } }}
+        sx={{
+          mb: inStep ? 1.5 : 1.25,
+          '& .MuiToggleButton-root': {
+            textTransform: 'none',
+            fontWeight: 600,
+            ...(inStep && { px: 0.5, fontSize: '0.8rem' })
+          }
+        }}
       >
         <ToggleButton value="SINGLE">Lote único</ToggleButton>
         {destination.categorizable && (
@@ -76,27 +120,46 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
             </Typography>
           )}
           {(['M', 'H'] as const).map((sex) => (
-            <DestinationBatchField
+            <Box
               key={sex}
-              label={sex === 'M' ? 'Machos' : 'Hembras'}
-              value={destination.batchOfSex(sex)}
-              batches={destination.ownBatches}
-              subtitle={`${destination.lines[0]?.categoryName ?? 'Ternero'} · ${sex === 'M' ? 'machos' : 'hembras'}`}
-              emptyLabel="Sin lote (tránsito)"
-              fallbackName={(() => {
-                const id = destination.batchOfSex(sex);
+              sx={
+                inStep
+                  ? {
+                      display: 'grid',
+                      gridTemplateColumns: '108px minmax(0, 1fr)',
+                      gap: 1.5,
+                      alignItems: 'center'
+                    }
+                  : undefined
+              }
+            >
+              {inStep && <Typography sx={{ fontWeight: 700, fontSize: '0.86rem' }}>{sex === 'M' ? 'Machos' : 'Hembras'}</Typography>}
+              <DestinationBatchField
+                variant={inStep ? 'button' : 'field'}
+                label={sex === 'M' ? 'Machos' : 'Hembras'}
+                value={destination.batchOfSex(sex)}
+                batches={destination.ownBatches}
+                subtitle={`${destination.lines[0]?.categoryName ?? 'Ternero'} · ${sex === 'M' ? 'machos' : 'hembras'}`}
+                emptyLabel="Sin lote (tránsito)"
+                fallbackName={(() => {
+                  const id = destination.batchOfSex(sex);
 
-                return id != null ? destination.savedNames[id] : null;
-              })()}
-              onChange={(batchId) => destination.setBatchOfSex(sex, batchId)}
-            />
+                  return id != null ? destination.savedNames[id] : null;
+                })()}
+                onChange={(batchId) => destination.setBatchOfSex(sex, batchId)}
+              />
+            </Box>
           ))}
-          <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.3 }}>
-            {byCountOnly ? 'Indicá abajo cuántas cabezas fueron a cada lote.' : 'Cada caravana va al lote de su sexo. Sin lote, va a tránsito.'}
-          </Typography>
+          {showHint && (
+            <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.3 }}>
+              {byCountOnly
+                ? 'Indicá abajo cuántas cabezas fueron a cada lote.'
+                : 'Cada caravana va al lote de su sexo. Sin lote, va a tránsito.'}
+            </Typography>
+          )}
         </Stack>
       ) : destination.choice === 'BY_CATEGORY' ? (
-        <Stack spacing={1.25} sx={{ border: 1, borderColor: 'divider', borderRadius: '6px', p: 1.25 }}>
+        <Stack spacing={1.25} sx={boxSx}>
           {destination.lines.map((line, index) => (
             <React.Fragment key={line.position}>
               {index > 0 && <Divider />}
@@ -107,23 +170,27 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
                 batches={destination.ownBatches}
                 batchNames={destination.savedNames}
                 onChange={(lineRules) => destination.setLineRules(line.position, lineRules)}
-                emptyLabel="Sin lote (tránsito)"
+                emptyLabel={inStep ? 'Tránsito' : 'Sin lote (tránsito)'}
+                compact={inStep}
               />
             </React.Fragment>
           ))}
-          <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.3 }}>
-            {byCountOnly
-              ? 'Indicá abajo cuántas cabezas fueron a cada lote.'
-              : 'Cada caravana va al lote de su categoría y sexo. Una categoría sin lote va a tránsito.'}
-          </Typography>
+          {showHint && (
+            <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.3 }}>
+              {byCountOnly
+                ? 'Indicá abajo cuántas cabezas fueron a cada lote.'
+                : 'Cada caravana va al lote de su categoría y sexo. Una categoría sin lote va a tránsito.'}
+            </Typography>
+          )}
         </Stack>
       ) : destination.choice === 'SINGLE' ? (
         <DestinationBatchField
+          variant={inStep ? 'button' : 'field'}
           label="Lote destino"
           value={destination.singleBatchId}
           batches={destination.ownBatches}
           subtitle={subtitle}
-          emptyLabel="Elegí un lote"
+          emptyLabel={inStep ? 'Elegir lote destino' : 'Elegí un lote'}
           fallbackName={destination.singleBatchId != null ? destination.savedNames[destination.singleBatchId] : null}
           helperText={destination.singleBatchId == null ? `Sin lote, entra a ${transitName}.` : undefined}
           onChange={destination.pickSingle}
@@ -131,7 +198,7 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
       ) : (
         <Stack spacing={1}>
           {destination.lots.length > 0 && (
-            <Stack spacing={0.5} sx={{ border: 1, borderColor: 'divider', borderRadius: '6px', p: 1.25 }}>
+            <Stack spacing={0.5} sx={inStep ? { pb: 0.5 } : boxSx}>
               {destination.lots.map((id) => (
                 <LotLine key={id} name={destination.nameOf(id)} count={countOf?.(id) ?? 0} onRemove={() => destination.removeLot(id)} />
               ))}
@@ -139,18 +206,29 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
             </Stack>
           )}
           <DestinationBatchField
+            variant={inStep ? 'button' : 'field'}
             label="Agregar lote"
             value={null}
             batches={destination.ownBatches.filter((b) => !destination.lots.includes(b.id))}
             subtitle="Un lote más para esta recepción"
-            emptyLabel={destination.lots.length === 0 ? 'Elegí el primer lote' : 'Elegí otro lote'}
+            emptyLabel={
+              inStep
+                ? destination.lots.length === 0
+                  ? 'Agregar el primer lote'
+                  : 'Agregar otro lote'
+                : destination.lots.length === 0
+                  ? 'Elegí el primer lote'
+                  : 'Elegí otro lote'
+            }
             onChange={destination.addLot}
           />
-          <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.3 }}>
-            {byCountOnly
-              ? 'Indicá abajo cuántas cabezas fueron a cada lote.'
-              : 'Cada caravana elige su lote en la columna «Lote». Sin lote, va a tránsito.'}
-          </Typography>
+          {showHint && (
+            <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.3 }}>
+              {byCountOnly
+                ? 'Indicá abajo cuántas cabezas fueron a cada lote.'
+                : 'Cada caravana elige su lote en la columna «Lote». Sin lote, va a tránsito.'}
+            </Typography>
+          )}
         </Stack>
       )}
 

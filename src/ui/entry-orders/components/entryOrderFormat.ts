@@ -34,7 +34,17 @@ export const troopOf = (order: EntryOrderSummary): string => {
 
 /** "A · Braford Colorado, B · Brangus Negro". */
 export const breedsOf = (order: EntryOrderSummary): string =>
-  order.breeds.map((b) => `${b.letter} · ${b.label}`).join(', ') || '—';
+  order.breeds
+    .map((b) => {
+      // With a single category every breed is of it: naming it says nothing.
+      const of =
+        b.category_position != null && order.categories.length > 1
+          ? order.categories.find((c) => c.position === b.category_position)?.name
+          : null;
+
+      return `${b.letter} · ${b.head_count != null ? `${b.head_count} ` : ''}${b.label}${of ? ` (${of})` : ''}`;
+    })
+    .join(', ') || '—';
 
 /** "9/10 meses", or null. */
 export const ageOf = (order: EntryOrderSummary): string | null => (order.age_range ? `${order.age_range} meses` : null);
@@ -54,9 +64,6 @@ export const isTroopComplete = (order: EntryOrderSummary): boolean =>
   order.head_count != null &&
   order.categories.length > 0 &&
   order.sex_composition != null &&
-  order.condition != null &&
-  order.knows_to_eat != null &&
-  order.tick_vaccinated != null &&
   order.estimated_weight != null &&
   order.breeds.length > 0;
 

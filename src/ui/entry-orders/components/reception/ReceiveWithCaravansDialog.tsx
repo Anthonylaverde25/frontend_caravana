@@ -11,12 +11,13 @@ import FullReceptionSidebar from './FullReceptionSidebar';
 import OrderTroopStrip from './OrderTroopStrip';
 import ReceptionRowsSection from './ReceptionRowsSection';
 import ExcessHeadsDialog from './ExcessHeadsDialog';
-import SexMismatchDialog from './SexMismatchDialog';
-import { type SexCheck, sexCheckOf } from './sexCheck';
+import PurchaseMismatchDialog, { type PurchaseMismatch, purchaseMismatchOf } from './PurchaseMismatchDialog';
+import { lineExcessesOf } from './purchaseLineCheck';
+import { sexCheckOf } from './sexCheck';
 import TriAttachment from './TriAttachment';
 import { useDteReception } from './useDteReception';
 import { troopContextOf } from './useReceptionRows';
-import { destinationOf, dteLabel } from '../entryOrderFormat';
+import { dteLabel } from '../entryOrderFormat';
 
 /** The slide-up of the Material UI full-screen dialog. */
 const SlideUp = forwardRef(function SlideUp(props: TransitionProps & { children: React.ReactElement }, ref: React.Ref<unknown>) {
@@ -68,26 +69,35 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
   const action = identifying ? 'Cargar caravanas' : 'Registrar recepción';
   // The sexes being loaded against the ones the purchase declared (when it did).
   const sexCheck = sexCheckOf(order, reception.rows.counts.male, reception.rows.counts.female);
-  const [sexWarning, setSexWarning] = useState<SexCheck | null>(null);
+  const [mismatch, setMismatch] = useState<PurchaseMismatch | null>(null);
   const [excessWarning, setExcessWarning] = useState<{ declared: number; caravans: number } | null>(null);
 
-  /** After the caravans count: more of a sex than declared is a typo, or what really came. */
-  const checkSexesThenSubmit = () => {
-    if (sexCheck?.exceeds) setSexWarning(sexCheck);
+  /** After the caravans count: more of a sex, a category or a breed than bought is a typo, or what really came. */
+  const checkPurchaseThenSubmit = () => {
+    const found = purchaseMismatchOf(
+      sexCheck,
+      lineExcessesOf(
+        { categories: order.categories, breeds: order.breeds, receivedByCategory: order.received_by_category, receivedByBreed: order.received_by_breed },
+        reception.rows.rows,
+        troop
+      )
+    );
+
+    if (found) setMismatch(found);
     else reception.submit(weights.averageOf);
   };
 
-  /** Asked on click, never live: more caravans than the DTE declares, then the sexes. */
+  /** Asked on click, never live: more caravans than the DTE declares, then what the purchase bought. */
   const register = () => {
     if (reception.byCaravans && reception.excess > 0) setExcessWarning({ declared: reception.caravansExpected, caravans: reception.caravans });
-    else checkSexesThenSubmit();
+    else checkPurchaseThenSubmit();
   };
 
   return (
     <Dialog fullScreen open={dte != null} onClose={requestClose} TransitionComponent={SlideUp} PaperProps={{ sx: { borderRadius: 0, bgcolor: 'background.default' } }}>
       <FullScreenEntryBar
         title={`${identifying ? 'Cargar caravanas' : 'Recibir y registrar caravanas'} · ${dte ? dteLabel(dte) : ''}`}
-        subtitle={`${order.code} · ${destinationOf(order)} · ${identifying ? 'cargá la caravana de cada animal que llegó sin ella.' : 'confirmá las cabezas que llegaron y cargá la caravana de cada animal.'}`}
+        subtitle={identifying ? 'Cargá la caravana de cada animal que llegó sin ella.' : 'Confirmá las cabezas que llegaron y cargá la caravana de cada animal.'}
         primaryLabel={reception.isPending ? 'Registrando…' : `${action} · ${reception.caravans} caravana(s)`}
         primaryIcon="heroicons-outline:check"
         busy={reception.isPending}
@@ -96,22 +106,25 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
       />
 
       {dte && (
-        <Stack spacing={2.5} sx={{ flex: 1, minHeight: 0, overflow: 'auto', p: { xs: 2, md: 3 } }}>
-          <OrderTroopStrip
-            order={order}
-            destinationLabel={
-              reception.destination.changed || (reception.decidesDestination && reception.destination.choice === 'BY_ANIMAL')
-                ? `${reception.destination.summary} · al registrar`
-                : undefined
-            }
-          />
+        <OrderTroopStrip
+          order={order}
+          destinationLabel={
+            reception.destination.changed || (reception.decidesDestination && reception.destination.choice === 'BY_ANIMAL')
+              ? `${reception.destination.summary} · al registrar`
+              : undefined
+          }
+        />
+      )}
 
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '360px minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
+      {dte && (
+        <Stack spacing={2.5} sx={{ flex: 1, minHeight: 0, overflow: 'auto', p: { xs: 2, md: 3 } }}>
+
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '390px minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
             <FullReceptionSidebar
               order={order}
               dte={dte}
               reception={reception}
-              weighing={<EntryWeightsCard weights={weights} rows={reception.rows.rows} troop={troop} />}
+              weighing={<EntryWeightsCard weights={weights} rows={reception.rows.rows} troop={troop} flat />}
             />
 
             <Paper variant="outlined" sx={{ p: 2, borderRadius: '8px', minWidth: 0 }}>
@@ -141,15 +154,15 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
         onReview={() => setExcessWarning(null)}
         onRegister={() => {
           setExcessWarning(null);
-          checkSexesThenSubmit();
+          checkPurchaseThenSubmit();
         }}
       />
 
-      <SexMismatchDialog
-        check={sexWarning}
-        onReview={() => setSexWarning(null)}
+      <PurchaseMismatchDialog
+        mismatch={mismatch}
+        onReview={() => setMismatch(null)}
         onRegister={() => {
-          setSexWarning(null);
+          setMismatch(null);
           reception.submit(weights.averageOf);
         }}
       />

@@ -7,11 +7,8 @@ const optionalNumber = z.preprocess(
   z.number({ invalid_type_error: 'Tiene que ser un número' }).nullable()
 );
 
-const requiredNumber = (message: string) =>
-  z.preprocess(
-    (val) => (val === '' || val === null || val === undefined ? undefined : Number(val)),
-    z.number({ required_error: message, invalid_type_error: message })
-  );
+/** A choice still to make: null until made. Demanded in the refinement, so it never hides the other errors. */
+const pickedNumber = z.preprocess((val) => (val === '' || val === null || val === undefined ? null : Number(val)), z.number().nullable());
 
 /** Head of the troop: the sum of its categories' head (0 while none is declared). */
 export const headCountOf = (lines: { head_count?: unknown }[] | undefined): number =>
@@ -33,8 +30,10 @@ export const headCountOf = (lines: { head_count?: unknown }[] | undefined): numb
  */
 export const externalBatchSchema = z
   .object({
-    provider_id: requiredNumber('Elegí el proveedor'),
-    farm_id: requiredNumber('Elegí el establecimiento'),
+    // What is required is demanded in superRefine(): a field failing here would skip it, and the
+    // troop and the destination would not be marked until the provider was chosen.
+    provider_id: pickedNumber,
+    farm_id: pickedNumber,
     auction_number: z
       .string()
       .trim()
@@ -58,26 +57,19 @@ export const externalBatchSchema = z
           category_id: z.number().nullable(),
           head_count: optionalNumber
         })
-      )
-      .min(1, 'Declará al menos una categoría'),
-    sex_composition: z.enum(['MALE', 'FEMALE', 'MIXED'], {
-      required_error: 'Indicá el sexo'
-    }),
+      ),
+    sex_composition: z.enum(['MALE', 'FEMALE', 'MIXED']).nullable().optional(),
     male_count: optionalNumber,
     female_count: optionalNumber,
-    condition: z.enum(['REGULAR', 'GOOD', 'VERY_GOOD', 'EXCELLENT'], {
-      required_error: 'Indicá el estado'
-    }),
+    /**
+     * No longer asked on screen: kept so an older draft or a scanned ING-02 sheet keeps what it
+     * declared. The server still checks the ranges.
+     */
+    condition: z.enum(['REGULAR', 'GOOD', 'VERY_GOOD', 'EXCELLENT']).nullable().optional(),
     age_min_months: optionalNumber,
     age_max_months: optionalNumber,
-    knows_to_eat: z.boolean({
-      required_error: 'Indicá si sabe comer',
-      invalid_type_error: 'Indicá si sabe comer'
-    }),
-    tick_vaccinated: z.boolean({
-      required_error: 'Indicá si está vacunada',
-      invalid_type_error: 'Indicá si está vacunada'
-    }),
+    knows_to_eat: z.boolean().nullable().optional(),
+    tick_vaccinated: z.boolean().nullable().optional(),
     shrink_percent: optionalNumber,
     /** "Registrar ingreso": the animals are weighed at the chute, so no estimated weight is asked. */
     weighed_at_reception: z.boolean().optional(),
@@ -91,13 +83,25 @@ export const externalBatchSchema = z
       .array(
         z.object({
           breed_id: z.number().nullable(),
-          color_id: z.number().nullable()
+          color_id: z.number().nullable(),
+          /** The category line it belongs to; null, the whole troop. */
+          category_position: z.number().nullable().optional(),
+          /** Head of its line of this breed, optional ("3 Angus" of 5 heifers). */
+          head_count: optionalNumber.optional()
         })
       )
-      .min(1, 'Declará al menos una raza')
   })
   .superRefine((data, ctx) => {
     const issue = (path: string, message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
+
+    if (data.provider_id == null) issue('provider_id', 'Elegí el proveedor');
+    if (data.farm_id == null) issue('farm_id', 'Elegí el establecimiento');
+    if (data.categories.length === 0) issue('categories', 'Declará al menos una categoría');
+    if (data.breeds.length === 0) issue('breeds', 'Declará al menos una raza');
+    // The sex follows from the categories: asked only once they are all chosen.
+    if (data.sex_composition == null && data.categories.length > 0 && data.categories.every((line) => line.category_id != null)) {
+      issue('sex_composition', 'Indicá el sexo');
+    }
 
     if (data.destination_mode === 'SAME' && data.same_batch_id == null) {
       issue('same_batch_id', 'Elegí el lote propio de destino');
@@ -131,33 +135,33 @@ export const externalBatchSchema = z
       }
     }
 
-    if ((data.age_min_months == null) !== (data.age_max_months == null)) {
-      issue('age_max_months', 'Cargá los dos extremos del rango, o ninguno');
-    } else if (data.age_min_months != null && data.age_max_months != null && data.age_min_months > data.age_max_months) {
-      issue('age_max_months', 'La máxima no puede ser menor que la mínima');
-    }
-
     if (data.estimated_weight == null) {
       if (!data.weighed_at_reception) issue('estimated_weight', 'Indicá el peso aproximado');
     } else if (data.estimated_weight <= 0) {
       issue('estimated_weight', 'Mayor a cero');
     }
 
-    if (data.min_weight != null && data.max_weight != null && data.min_weight > data.max_weight) {
-      issue('max_weight', 'No puede ser menor que el mínimo');
-    }
-
-    if (data.min_weight != null && data.estimated_weight != null && data.min_weight > data.estimated_weight) {
-      issue('min_weight', 'No puede superar al aproximado');
-    }
-
-    if (data.max_weight != null && data.estimated_weight != null && data.max_weight < data.estimated_weight) {
-      issue('max_weight', 'No puede ser menor que el aproximado');
-    }
-
     if (data.shrink_percent != null && (data.shrink_percent < 0 || data.shrink_percent >= 100)) {
       issue('shrink_percent', 'Entre 0 y 100');
     }
+
+    // Head by breed, line by line, when said: every breed of the line counted, adding up to the line.
+    data.categories.forEach((line, lineIndex) => {
+      const position = lineIndex + 1;
+      const own = data.breeds.map((b, i) => ({ b, i })).filter(({ b }) => b.category_position === position);
+      const counted = own.filter(({ b }) => b.head_count != null);
+
+      if (own.length < 2 || counted.length === 0 || line.head_count == null) return;
+
+      const breedIssue = (i: number, message: string) =>
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['breeds', i, 'head_count'], message });
+      const sum = counted.reduce((total, { b }) => total + (b.head_count as number), 0);
+
+      own.filter(({ b }) => b.head_count == null).forEach(({ i }) => breedIssue(i, 'Indicá las cabezas, o borrá las de las otras razas'));
+      own.filter(({ b }) => b.head_count != null && (!Number.isInteger(b.head_count) || (b.head_count as number) < 1)).forEach(({ i }) => breedIssue(i, 'Al menos una'));
+
+      if (counted.length === own.length && sum !== line.head_count) breedIssue(own[own.length - 1].i, `Suman ${sum} de ${line.head_count}`);
+    });
 
     const pairs = new Set<string>();
 
@@ -171,7 +175,8 @@ export const externalBatchSchema = z
         return;
       }
 
-      const pair = `${line.breed_id}:${line.color_id ?? '-'}`;
+      // The same breed and coat may go for two categories, never twice for the same one.
+      const pair = `${line.breed_id}:${line.color_id ?? '-'}:${line.category_position ?? '*'}`;
 
       if (pairs.has(pair)) {
         ctx.addIssue({
@@ -183,7 +188,14 @@ export const externalBatchSchema = z
 
       pairs.add(pair);
     });
-  });
+  })
+  // Past the refinement the choices are made.
+  .transform((data) => ({
+    ...data,
+    provider_id: data.provider_id as number,
+    farm_id: data.farm_id as number,
+    sex_composition: data.sex_composition as 'MALE' | 'FEMALE' | 'MIXED'
+  }));
 
 export type ExternalBatchFormInput = z.input<typeof externalBatchSchema>;
 export type ExternalBatchFormValues = z.output<typeof externalBatchSchema>;
@@ -208,11 +220,11 @@ export const emptyExternalBatchForm = (destinationMode: 'SAME' | 'LATER' = 'LATE
   sex_composition: undefined as unknown as 'MALE',
   male_count: null,
   female_count: null,
-  condition: undefined as unknown as 'GOOD',
+  condition: null,
   age_min_months: null,
   age_max_months: null,
-  knows_to_eat: undefined as unknown as boolean,
-  tick_vaccinated: undefined as unknown as boolean,
+  knows_to_eat: null,
+  tick_vaccinated: null,
   shrink_percent: null,
   weighed_at_reception: false,
   estimated_weight: null,
@@ -250,11 +262,11 @@ export const formFromOrder = (order: EntryOrder): ExternalBatchFormInput => {
     sex_composition: order.sex_composition ?? (undefined as unknown as 'MALE'),
     male_count: order.male_count,
     female_count: order.female_count,
-    condition: order.condition ?? (undefined as unknown as 'GOOD'),
+    condition: order.condition,
     age_min_months: order.age_min_months,
     age_max_months: order.age_max_months,
-    knows_to_eat: order.knows_to_eat ?? (undefined as unknown as boolean),
-    tick_vaccinated: order.tick_vaccinated ?? (undefined as unknown as boolean),
+    knows_to_eat: order.knows_to_eat,
+    tick_vaccinated: order.tick_vaccinated,
     shrink_percent: order.shrink_percent,
     weighed_at_reception: false,
     estimated_weight: order.estimated_weight,
@@ -265,7 +277,12 @@ export const formFromOrder = (order: EntryOrder): ExternalBatchFormInput => {
     observations: order.observations ?? '',
     breeds:
       order.breeds.length > 0
-        ? order.breeds.map((b) => ({ breed_id: b.breed_id, color_id: b.color_id }))
+        ? order.breeds.map((b) => ({
+            breed_id: b.breed_id,
+            color_id: b.color_id,
+            category_position: b.category_position ?? null,
+            head_count: b.head_count ?? null
+          }))
         : [{ breed_id: null, color_id: null }]
   };
 };
@@ -274,14 +291,21 @@ export const formFromOrder = (order: EntryOrder): ExternalBatchFormInput => {
  * The destinations as the server takes them, for the lines that are sent: a line's position is
  * its place among the categories sent, which a blank line of a draft does not take.
  */
+/** A line's position among the categories sent (a blank line of a draft is not sent), by its place in the form. */
+const sentPositions = (categories: { category_id?: number | null }[]): Map<number, number> => {
+  const positions = new Map<number, number>();
+
+  categories.forEach((line, index) => {
+    if (line.category_id != null) positions.set(index + 1, positions.size + 1);
+  });
+
+  return positions;
+};
+
 const destinationsOf = (
   input: Pick<ExternalBatchFormInput, 'destination_mode' | 'same_batch_id' | 'destinations' | 'categories'>
 ): EntryOrderDestinationPayload[] => {
-  const positions = new Map<number, number>();
-
-  input.categories.forEach((line, index) => {
-    if (line.category_id != null) positions.set(index + 1, positions.size + 1);
-  });
+  const positions = sentPositions(input.categories);
 
   const rules: EntryOrderDestinationPayload[] =
     input.destination_mode === 'SAME' && input.same_batch_id != null
@@ -338,9 +362,15 @@ export const toDraftPayload = (input: ExternalBatchFormInput): Omit<StoreEntryOr
     purchase_date: input.purchase_date,
     responsable: text(input.responsable),
     observations: text(input.observations),
+    // A breed of a blank line has no category to point to: it goes to the whole troop.
     breeds: input.breeds
       .filter((b) => b.breed_id != null)
-      .map((b) => ({ breed_id: b.breed_id as number, color_id: b.color_id })),
+      .map((b) => ({
+        breed_id: b.breed_id as number,
+        color_id: b.color_id,
+        category_position: b.category_position == null ? null : (sentPositions(input.categories).get(b.category_position) ?? null),
+        head_count: num(b.head_count)
+      })),
     destinations: destinationsOf(input)
   };
 };
@@ -359,11 +389,11 @@ export const toEntryOrderPayload = (values: ExternalBatchFormValues): Omit<Store
     sex_composition: values.sex_composition,
     male_count: mixed ? values.male_count : null,
     female_count: mixed ? values.female_count : null,
-    condition: values.condition,
+    condition: values.condition ?? null,
     age_min_months: values.age_min_months,
     age_max_months: values.age_max_months,
-    knows_to_eat: values.knows_to_eat,
-    tick_vaccinated: values.tick_vaccinated,
+    knows_to_eat: values.knows_to_eat ?? null,
+    tick_vaccinated: values.tick_vaccinated ?? null,
     shrink_percent: values.shrink_percent,
     estimated_weight: values.estimated_weight,
     min_weight: values.min_weight,
@@ -373,7 +403,9 @@ export const toEntryOrderPayload = (values: ExternalBatchFormValues): Omit<Store
     observations: text(values.observations),
     breeds: values.breeds.map((b) => ({
       breed_id: b.breed_id as number,
-      color_id: b.color_id
+      color_id: b.color_id,
+      category_position: b.category_position ?? null,
+      head_count: b.head_count ?? null
     })),
     destinations: destinationsOf(values)
   };

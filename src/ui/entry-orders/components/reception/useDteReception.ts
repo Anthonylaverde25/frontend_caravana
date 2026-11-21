@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useReceiveEntryOrder } from '@/features/entry-orders/hooks/useEntryOrderMutations';
-import { entryOrderApiError, entryOrderErrorMessage, type EntryOrder, type EntryOrderDte } from '@/features/entry-orders/types';
+import { entryOrderApiError, entryOrderErrorMessage, type EntryOrder, type EntryOrderDte, rowErrorsOf } from '@/features/entry-orders/types';
 import { receivedHeadsOf } from './ReceivedHeadsField';
 import { type BatchKey, batchIdOfKey } from './receptionDestinations';
 import { useReceptionDestination } from './useReceptionDestination';
@@ -36,7 +36,8 @@ interface DteReceptionOptions {
  */
 export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, onDone: () => void, { withCaravansAlways = false }: DteReceptionOptions = {}) {
   const receive = useReceiveEntryOrder();
-  const rows = useReceptionRows();
+  // An order of one sex fixes the sex of every caravan: a sex a tag line carries is kept apart.
+  const rows = useReceptionRows({ asksSex: order.sex_composition === 'MIXED' });
   const [receivedAt, setReceivedAt] = useState(today());
   const [heads, setHeadsValue] = useState('');
   const [note, setNote] = useState('');
@@ -235,7 +236,7 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
           const body = entryOrderApiError(error);
           const first = body?.header_errors?.[0];
 
-          rows.setRowErrors(body?.row_errors ?? []);
+          rows.setRowErrors(rowErrorsOf(body));
 
           if (first?.field === 'received_head_count') setHeadsError(first.message);
           else if (first?.field === 'heads_by_batch') setSplitError(first.message);

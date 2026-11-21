@@ -87,7 +87,11 @@ export const DteEntryForm: React.FC<DteEntryFormProps> = ({ draft, pending, with
           InputProps={{ disableUnderline: true }}
           inputProps={{ min: 1 }}
           error={!!headerError('head_count')}
-          helperText={headerError('head_count') ?? `${pending} ${pending === 1 ? 'cabeza espera' : 'cabezas esperan'} DTE`}
+          // Registering, the whole troop comes with this DTE: the head bought are the reference, nothing waits.
+          helperText={
+            headerError('head_count') ??
+            (withArrival ? `Se compraron ${pending} ${pending === 1 ? 'cabeza' : 'cabezas'}` : `${pending} ${pending === 1 ? 'cabeza espera' : 'cabezas esperan'} DTE`)
+          }
           sx={filledSx}
         />
         {withArrival && (

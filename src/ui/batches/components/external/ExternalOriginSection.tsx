@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Autocomplete, IconButton, MenuItem, Stack, TextField, Tooltip } from '@mui/material';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { Autocomplete, Box, Divider, MenuItem, TextField, createFilterOptions } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePartners } from '@/features/partners/hooks/usePartners';
@@ -8,18 +7,32 @@ import { useFarms } from '@/features/partners/hooks/useFarms';
 import { useCreateFarm } from '@/features/partners/hooks/useCreateFarm';
 import CreatePartnerDialog from '@/ui/partners/components/CreatePartnerDialog';
 import AddFarmDialog from '@/ui/partners/components/AddFarmDialog';
-import { ExternalBatchForm, ExternalFormSection, filledSx } from './externalFormParts';
-
 import { formatCuit } from '@/core/shared/domain/cuit';
 import { LIVESTOCK_SELLERS } from '@/core/partners/domain/entities/PartnerRole';
+import { ExternalBatchForm, ExternalFormSection, filledSx } from './externalFormParts';
+
+interface SupplierOption {
+  id: number;
+  name: string;
+  cuit?: string | null;
+}
+
+/** The last option of the providers' list: not a provider, it opens the one that creates it. */
+const NEW_PROVIDER: SupplierOption = { id: -1, name: '+ Nuevo proveedor…' };
+const NEW_FARM = '__new';
+const filter = createFilterOptions<SupplierOption>();
+
 /**
- * Who sells and from where: the provider and one of its establishments (with its RENSPA,
- * read-only). Both can be created here without leaving the form.
+ * "Compra", the purchase as the order's detail shows it: who sells, from which of its
+ * establishments (with its RENSPA), when, and who follows it. The auction number is no longer
+ * asked: an older order keeps the one it has. A provider
+ * or an establishment missing is created from the last option of its own list, as in the rest of
+ * the app, and comes back selected.
  */
 export const ExternalOriginSection: React.FC<{ form: ExternalBatchForm }> = ({ form }) => {
   const { enqueueSnackbar } = useSnackbar();
   const queryClient = useQueryClient();
-  const { watch, setValue, formState } = form;
+  const { watch, setValue, register, formState } = form;
   const { errors } = formState;
   const providerId = watch('provider_id') as number | undefined;
   const farmId = watch('farm_id') as number | undefined;
@@ -29,8 +42,8 @@ export const ExternalOriginSection: React.FC<{ form: ExternalBatchForm }> = ({ f
   const [isSupplierOpen, setIsSupplierOpen] = useState(false);
   const [isFarmOpen, setIsFarmOpen] = useState(false);
 
-  const activeSuppliers = suppliers.filter((s) => s.is_active);
-  const provider = activeSuppliers.find((s) => s.id === providerId) ?? null;
+  const options: SupplierOption[] = suppliers.filter((s) => s.is_active).map((s) => ({ id: s.id as number, name: s.name, cuit: s.cuit }));
+  const provider = options.find((s) => s.id === providerId) ?? null;
   const providerFarms = farms.filter((f) => f.provider_id === providerId);
   const farm = providerFarms.find((f) => f.id === farmId);
 
@@ -40,29 +53,47 @@ export const ExternalOriginSection: React.FC<{ form: ExternalBatchForm }> = ({ f
   };
 
   return (
-    <ExternalFormSection title="Origen">
-      <Stack direction="row" spacing={0.5} alignItems="flex-start">
+    <ExternalFormSection id="origin" title="Compra">
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(4, minmax(0, 1fr))' }, gap: 2, mt: '0 !important' }}>
         <Autocomplete
-          fullWidth
-          options={activeSuppliers}
+          sx={{ gridColumn: { md: 'span 2' } }}
+          options={options}
           loading={isLoadingSuppliers}
           value={provider}
+          filterOptions={(list, state) => [...filter(list, state), NEW_PROVIDER]}
           getOptionLabel={(option) => option.name}
           isOptionEqualToValue={(option, value) => option.id === value.id}
-          onChange={(_, option) => chooseProvider(option?.id)}
+          onChange={(_, option) => {
+            if (option?.id === NEW_PROVIDER.id) {
+              setIsSupplierOpen(true);
+              return;
+            }
+
+            chooseProvider(option?.id);
+          }}
           // app-base.css puts every MUI modal at z-index 9999, above the Autocomplete popper
           // (1300): without this the list opens behind the dialog and looks empty.
           slotProps={{ popper: { sx: { zIndex: 10000 } } }}
-          renderOption={(props, option) => (
-            <li {...props} key={option.id}>
-              {option.name}
-              {option.cuit ? ` · ${formatCuit(option.cuit)}` : ''}
-            </li>
-          )}
+          renderOption={({ key, ...props }, option) =>
+            option.id === NEW_PROVIDER.id ? (
+              <Box component="li" key={key} {...props} sx={{ borderTop: 1, borderColor: 'divider', color: 'primary.main', fontWeight: 700 }}>
+                {option.name}
+              </Box>
+            ) : (
+              <Box component="li" key={key} {...props} sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                <span>{option.name}</span>
+                {option.cuit && (
+                  <Box component="span" sx={{ ml: 'auto', pl: 2, fontSize: '0.75rem', color: 'text.secondary' }}>
+                    {formatCuit(option.cuit)}
+                  </Box>
+                )}
+              </Box>
+            )
+          }
           renderInput={(params) => (
             <TextField
               {...params}
-              label="Proveedor / Vendedor"
+              label="Proveedor / vendedor"
               variant="filled"
               required
               error={!!errors.provider_id}
@@ -77,53 +108,67 @@ export const ExternalOriginSection: React.FC<{ form: ExternalBatchForm }> = ({ f
             />
           )}
         />
-        <Tooltip title="Nuevo proveedor">
-          <IconButton size="small" onClick={() => setIsSupplierOpen(true)}>
-            <FuseSvgIcon size={20}>heroicons-outline:plus-circle</FuseSvgIcon>
-          </IconButton>
-        </Tooltip>
-      </Stack>
 
-      <Stack direction="row" spacing={0.5} alignItems="flex-start">
         <TextField
           select
-          fullWidth
           label="Establecimiento"
           variant="filled"
           required
           disabled={!providerId}
           value={farmId ?? ''}
-          onChange={(e) =>
-            setValue('farm_id', Number(e.target.value), {
-              shouldValidate: true
-            })
-          }
+          onChange={(e) => {
+            if (e.target.value === NEW_FARM) {
+              setIsFarmOpen(true);
+              return;
+            }
+
+            setValue('farm_id', Number(e.target.value), { shouldValidate: true });
+          }}
           error={!!errors.farm_id}
           helperText={
             errors.farm_id?.message ??
-            (farm ? `RENSPA ${farm.renspa || 'sin declarar'}` : isLoadingFarms && providerId ? 'Cargando establecimientos…' : undefined)
+            (farm
+              ? `RENSPA ${farm.renspa || 'sin declarar'}`
+              : providerId
+                ? isLoadingFarms
+                  ? 'Cargando establecimientos…'
+                  : undefined
+                : 'Elegí primero el proveedor')
           }
-          sx={filledSx}
+          sx={{ ...filledSx, gridColumn: { md: 'span 2' } }}
         >
-          {providerFarms.length === 0 && (
-            <MenuItem disabled value="">
-              El proveedor no tiene establecimientos: crealo con +
-            </MenuItem>
-          )}
           {providerFarms.map((option) => (
             <MenuItem key={option.id} value={option.id}>
               {option.name}
             </MenuItem>
           ))}
+          {providerFarms.length > 0 && <Divider />}
+          <MenuItem value={NEW_FARM} sx={{ fontWeight: 700, color: 'primary.main' }}>
+            + Nuevo establecimiento…
+          </MenuItem>
         </TextField>
-        <Tooltip title={providerId ? 'Nuevo establecimiento del proveedor' : 'Elegí primero el proveedor'}>
-          <span>
-            <IconButton size="small" disabled={!providerId} onClick={() => setIsFarmOpen(true)}>
-              <FuseSvgIcon size={20}>heroicons-outline:plus-circle</FuseSvgIcon>
-            </IconButton>
-          </span>
-        </Tooltip>
-      </Stack>
+
+        <TextField
+          {...register('purchase_date')}
+          label="Fecha de compra"
+          type="date"
+          variant="filled"
+          required
+          InputLabelProps={{ shrink: true }}
+          inputProps={{ max: new Date().toISOString().slice(0, 10) }}
+          error={!!errors.purchase_date}
+          helperText={errors.purchase_date?.message}
+          sx={filledSx}
+        />
+        <TextField
+          {...register('responsable')}
+          label="Responsable (opcional)"
+          variant="filled"
+          error={!!errors.responsable}
+          helperText={errors.responsable?.message}
+          sx={{ ...filledSx, gridColumn: { md: 'span 3' } }}
+        />
+      </Box>
 
       <CreatePartnerDialog
         open={isSupplierOpen}

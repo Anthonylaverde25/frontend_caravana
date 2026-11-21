@@ -35,11 +35,28 @@ export function useTroopSexes(form: ExternalBatchForm) {
   const calves = calfIndex != null ? Number(lines[calfIndex]?.head_count) || 0 : 0;
   const allKnown = catalogue.length > 0 && lines.length > 0 && lines.every((line) => line.category_id == null || sexOf(line.category_id) != null);
 
-  /** How many calves are males, as the saved composition says (a draft, a scanned sheet). */
+  /**
+   * How many calves are males, as the values the form was loaded with say (a draft, a scanned sheet).
+   * Only those values are read: the composition in the form is also written by this hook out of the
+   * other lines (a heifer line makes it FEMALE), and reading it would turn calves added after them
+   * into "0 machos". A new form, or one loaded without a single calf line, declares nothing.
+   */
   const declaredMales = (): number | null => {
-    if (composition === 'MALE') return calves;
-    if (composition === 'FEMALE') return 0;
-    if (composition === 'MIXED' && maleCount != null) return Math.max(0, Number(maleCount) - fixedMales);
+    const loadedLines = (form.formState.defaultValues?.categories ?? []).filter((line) => line != null);
+    const loadedCalfLines = loadedLines.filter((line) => sexOf(line.category_id ?? null) === 'BOTH');
+
+    if (loadedCalfLines.length !== 1) return null;
+
+    const loadedCalves = Number(loadedCalfLines[0].head_count) || 0;
+    const loadedFixedMales = loadedLines
+      .filter((line) => sexOf(line.category_id ?? null) === 'M')
+      .reduce((sum, line) => sum + (Number(line.head_count) || 0), 0);
+    const loadedComposition = form.formState.defaultValues?.sex_composition;
+    const loadedMaleCount = form.formState.defaultValues?.male_count;
+
+    if (loadedComposition === 'MALE') return loadedCalves;
+    if (loadedComposition === 'FEMALE') return 0;
+    if (loadedComposition === 'MIXED' && loadedMaleCount != null) return Math.max(0, Number(loadedMaleCount) - loadedFixedMales);
 
     return null;
   };
@@ -64,7 +81,7 @@ export function useTroopSexes(form: ExternalBatchForm) {
     }
     setLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allKnown, calfIndex, composition]);
+  }, [allKnown, calfIndex]);
 
   const write = (next: SexComposition | null, males: number | null, females: number | null) => {
     if (composition !== next) setValue('sex_composition', next as never, { shouldValidate: form.formState.isSubmitted });
@@ -96,7 +113,8 @@ export function useTroopSexes(form: ExternalBatchForm) {
     calves,
     calfSex,
     setCalfSex: (sex: CalfSex) => setCalfSexState(sex),
-    calfMales,
+    // Never more males than calves: lowering the calves shows (and sends) at most that many.
+    calfMales: calfMales == null ? null : Math.min(calfMales, calves),
     calfFemales: calfMales == null ? null : calves - Math.min(calfMales, calves),
     /** Typing the males fills the females with the rest; empty, the split is not declared. */
     setCalfMales: (value: number | null) => setCalfMalesState(clamp(value)),

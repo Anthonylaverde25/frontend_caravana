@@ -149,7 +149,7 @@ export const CreateExternalBatchDialog: React.FC<CreateExternalBatchDialogProps>
   const dteNote =
     mode === 'register'
       ? 'La hacienda ya llegó: después de la tropa se cargan el DTE (obligatorio) y sus caravanas.'
-      : 'La orden nace sin caravanas: queda en espera del DTE, obligatorio para recibir.';
+      : 'La orden nace sin caravanas: al confirmarla queda en espera del DTE, obligatorio para recibir. Si todavía falta algo, guardala como borrador.';
 
   return (
     <Dialog
@@ -157,11 +157,11 @@ export const CreateExternalBatchDialog: React.FC<CreateExternalBatchDialogProps>
       open={open}
       onClose={isPending ? undefined : onClose}
       TransitionComponent={SlideUp}
-      PaperProps={{ sx: { borderRadius: 0, bgcolor: 'background.default' } }}
+      PaperProps={{ sx: { borderRadius: 0, bgcolor: 'background.paper' } }}
     >
       <FullScreenEntryBar
         title={title}
-        subtitle={dteNote}
+        subtitle=""
         primaryLabel={isPending ? 'Guardando…' : mode === 'register' ? 'Continuar con el DTE' : 'Confirmar compra'}
         primaryIcon={mode === 'register' ? 'heroicons-outline:arrow-right' : 'heroicons-outline:check'}
         busy={isPending}
@@ -182,8 +182,15 @@ export const CreateExternalBatchDialog: React.FC<CreateExternalBatchDialogProps>
         }
       />
 
-      <Box ref={contentRef} sx={{ flex: 1, minHeight: 0, overflow: 'auto', p: { xs: 2, md: 3 } }}>
-        <ExternalOrderFormBody form={form} open={open} atReception={mode === 'register'} orderNumber={draft?.number} dteNote={dteNote} />
+      <Box ref={contentRef} sx={{ flex: 1, minHeight: 0, overflow: 'auto', px: { xs: 2, md: 4 }, pt: { xs: 2.5, md: 3.5 }, pb: 7 }}>
+        <ExternalOrderFormBody
+          form={form}
+          open={open}
+          atReception={mode === 'register'}
+          orderNumber={draft?.number}
+          orderCode={draft?.code}
+          notice={dteNote}
+        />
       </Box>
     </Dialog>
   );

@@ -4,12 +4,12 @@ import { useFarms } from '@/features/partners/hooks/useFarms';
 import { useAnimalCategories } from '@/features/categories/hooks/useAnimalCategories';
 import { useBreeds } from '@/features/breeds/hooks/useBreeds';
 import { useOwnActiveBatches } from '@/features/batches/hooks/useOwnActiveBatches';
-import { SEX_COMPOSITION_LABELS, TROOP_CONDITION_LABELS } from '@/features/entry-orders/types';
+import { SEX_COMPOSITION_LABELS } from '@/features/entry-orders/types';
 import { inheritedSexOf, needsCategoryPerAnimal } from '@/features/entry-orders/categoryLines';
 import { headCountOf, type ExternalBatchFormValues } from '@/ui/batches/components/external/externalBatchSchema';
 import type { TroopSummaryItem } from '../components/EntryTroopSummaryCard';
 import type { ReceptionTroopContext } from '../components/reception/useReceptionRows';
-import { formatDate, yesNo } from '../components/entryOrderFormat';
+import { formatDate } from '../components/entryOrderFormat';
 import { LIVESTOCK_SELLERS } from '@/core/partners/domain/entities/PartnerRole';
 
 export interface TroopDetailSection {
@@ -33,7 +33,7 @@ function buildWeightItem(values: ExternalBatchFormValues): TroopSummaryItem {
   if (values.estimated_weight == null) {
     return {
       // Registering, the weight is taken at the chute, on the caravan grid.
-      label: 'Rango de peso',
+      label: 'Peso',
       value: rangeText ? `${rangeText} kg` : 'Se pesa en la manga'
     };
   }
@@ -76,7 +76,9 @@ export function useDeclaredTroop(values: ExternalBatchFormValues | null) {
         letter: String.fromCharCode(65 + index),
         label: [breed?.name ?? '…', color?.name].filter(Boolean).join(' '),
         breedName: breed?.name ?? '…',
-        colorName: color?.name ?? null
+        colorName: color?.name ?? null,
+        // The category line it was bought for (null: the whole troop): its breeds come first.
+        categoryPosition: line.category_position ?? null
       };
     });
     const sexes =
@@ -132,23 +134,14 @@ export function useDeclaredTroop(values: ExternalBatchFormValues | null) {
         title: 'Composición y razas',
         items: [
           { label: 'Tropa', value: troopHeadline },
-          { label: 'Razas', value: breedLines.map((b) => `${b.letter} · ${b.label}`).join(', ') },
-          { label: 'Edad', value: values.age_min_months != null ? `${values.age_min_months}/${values.age_max_months} meses` : 'Sin declarar' }
+          { label: 'Razas', value: breedLines.map((b) => `${b.letter} · ${b.label}`).join(', ') }
         ]
       },
       {
-        title: 'Pesos y condición',
+        title: 'Peso',
         items: [
-          { label: 'Estado', value: TROOP_CONDITION_LABELS[values.condition] },
           buildWeightItem(values),
           { label: 'Desbaste', value: values.shrink_percent != null ? `${values.shrink_percent} %` : 'Sin declarar' }
-        ]
-      },
-      {
-        title: 'Manejo sanitario y alimenticio',
-        items: [
-          { label: 'Sabe comer', value: yesNo(values.knows_to_eat) },
-          { label: 'Garrapata (vacunado)', value: yesNo(values.tick_vaccinated) }
         ]
       },
       {

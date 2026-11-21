@@ -1,7 +1,6 @@
 import React from 'react';
-import { Box, Divider, Paper, Stack, Typography } from '@mui/material';
+import { Box, Divider, Stack, Typography } from '@mui/material';
 import type { EntryOrder } from '@/features/entry-orders/types';
-import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import { destinationOf, troopOf } from '../entryOrderFormat';
 
 interface OrderTroopStripProps {
@@ -10,12 +9,18 @@ interface OrderTroopStripProps {
   destinationLabel?: string;
 }
 
-const StripField: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <Box sx={{ minWidth: 0 }}>
-    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontWeight: 600, lineHeight: 1.2 }}>
+const StripField: React.FC<{ label: string; value: string; mono?: boolean }> = ({ label, value, mono }) => (
+  <Box sx={{ minWidth: 0, flex: '0 1 auto', px: { sm: 2.5 }, '&:first-of-type': { pl: 0 } }}>
+    <Typography
+      sx={{ display: 'block', fontSize: '0.66rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'text.secondary', lineHeight: 1.4 }}
+    >
       {label}
     </Typography>
-    <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.84rem', overflowWrap: 'anywhere' }}>
+    <Typography
+      noWrap
+      title={value}
+      sx={{ fontWeight: 600, fontSize: '0.86rem', lineHeight: 1.35, ...(mono && { fontFamily: 'monospace', fontWeight: 800 }) }}
+    >
       {value}
     </Typography>
   </Box>
@@ -31,7 +36,8 @@ export const declaredWeightOf = (order: Pick<EntryOrder, 'estimated_weight' | 'm
 };
 
 /**
- * "Tropa comprada" strip over the reception of an order, like the one over "Registrar ingreso":
+ * Sub-header of the reception of an order, attached under the screen's bar: the order, who sold
+ * it, what was bought, the weight the seller declared and where it goes, like the one over "Registrar ingreso":
  * who sold it, what was bought, where it goes and the weight the seller declared — read-only, as a
  * reference for the weighing at the chute, never taken as the animals' weight.
  */
@@ -39,16 +45,20 @@ export const OrderTroopStrip: React.FC<OrderTroopStripProps> = ({ order, destina
   const declaredWeight = declaredWeightOf(order);
 
   return (
-    <Paper variant="outlined" sx={{ px: 2, py: 1.25, borderRadius: '8px' }}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={{ xs: 1, sm: 2.5 }} flexWrap="wrap" useFlexGap>
-        <Typography sx={{ ...sectionTitleSx, flexShrink: 0 }}>Tropa comprada</Typography>
-        <Divider orientation="vertical" flexItem sx={{ display: { xs: 'none', sm: 'block' } }} />
+    <Box sx={{ px: { xs: 2, md: 3 }, py: 1.25, bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider' }}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        alignItems={{ xs: 'flex-start', sm: 'center' }}
+        divider={<Divider orientation="vertical" flexItem sx={{ display: { xs: 'none', sm: 'block' } }} />}
+        spacing={{ xs: 1, sm: 0 }}
+      >
+        <StripField label="Orden" value={order.code} mono />
         <StripField label="Proveedor" value={order.provider.name ?? '—'} />
-        <StripField label="Tropa" value={troopOf(order)} />
+        <StripField label="Tropa comprada" value={troopOf(order)} />
         <StripField label="Peso declarado" value={declaredWeight ? `${declaredWeight} · referencia` : 'Sin declarar'} />
-        <StripField label="Lote destino" value={destinationLabel ?? destinationOf(order)} />
+        <StripField label="Destino" value={destinationLabel ?? destinationOf(order)} />
       </Stack>
-    </Paper>
+    </Box>
   );
 };
 

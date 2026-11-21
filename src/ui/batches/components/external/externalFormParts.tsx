@@ -1,22 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import React from 'react';
+import { Box, Stack, Typography } from '@mui/material';
+import type { SxProps, Theme } from '@mui/material';
 import type { UseFormReturn } from 'react-hook-form';
 import type { ExternalBatchFormInput, ExternalBatchFormValues } from './externalBatchSchema';
 
 export type ExternalBatchForm = UseFormReturn<ExternalBatchFormInput, unknown, ExternalBatchFormValues>;
 
-/** Whether any of these values is filled in, so an optional group that holds one stays open. */
+/** Whether any of these values is filled in. */
 export const hasValue = (...values: unknown[]): boolean => values.some((value) => value !== '' && value != null);
-
-/**
- * Empties optional fields when their group is hidden. A hidden field must not keep a value, or a
- * wrong one would block the purchase without the user seeing it.
- */
-export const clearFields = (form: ExternalBatchForm, names: (keyof ExternalBatchFormInput)[]) => {
-  names.forEach((name) => form.setValue(name, null as never));
-  form.clearErrors(names);
-};
 
 /**
  * The filled input of "Alta Rápida de Lote" (CreateBatchDialog). The tint goes on the input itself,
@@ -30,113 +21,69 @@ export const kgAdornment = (
   </Typography>
 );
 
-interface ExternalFormSectionProps {
-  title: string;
-  /** Something to place at the right of the title, such as a mode toggle. */
-  action?: React.ReactNode;
-  children: React.ReactNode;
-}
+/** Anchors of the form's sections. */
+export type ExternalSectionId = 'origin' | 'troop' | 'weight' | 'destination' | 'notes';
 
-/**
- * A group of fields under a short label. The quick batch dialog is one plain column; this form is
- * longer, so its groups are only named, without changing the column.
- */
-export const ExternalFormSection: React.FC<ExternalFormSectionProps> = ({ title, action, children }) => (
-  <Box component="section">
-    <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2} sx={{ mb: 1.5, minHeight: 28 }}>
-      <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: 'text.secondary' }}>{title}</Typography>
-      {action}
-    </Stack>
-    <Stack spacing={2.5}>{children}</Stack>
-  </Box>
+export const sectionAnchor = (id: ExternalSectionId) => `entry-order-${id}`;
+
+/** The bordered card of the order's detail ("Tropa comprada", each DTE): the same frame here. */
+export const cardSx = {
+  border: 1,
+  borderColor: 'divider',
+  borderRadius: '8px',
+  bgcolor: 'background.paper',
+  p: 2
+} as const;
+
+/** The small uppercase title of the detail's sections ("DTE CARGADOS"). */
+export const Kicker: React.FC<{ children: React.ReactNode; sx?: SxProps<Theme>; component?: React.ElementType }> = ({
+  children,
+  sx,
+  component = 'h2'
+}) => (
+  <Typography
+    component={component}
+    sx={[
+      { m: 0, fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'text.secondary' },
+      ...(Array.isArray(sx) ? sx : [sx])
+    ]}
+  >
+    {children}
+  </Typography>
 );
 
-interface OptionalGroupProps {
-  /** The link that shows the group, such as "+ Rango de edad". */
-  addLabel: string;
-  /** Whether the group holds a value or an error. It opens by itself when it does. */
-  filled: boolean;
-  /** Empties the group's fields when it is hidden again. */
-  onClear: () => void;
+interface ExternalFormSectionProps {
+  title: React.ReactNode;
+  /** At the right of the title, such as the troop's total. */
+  aside?: React.ReactNode;
+  id?: ExternalSectionId;
+  /** Inside the detail's bordered card (default); `false` for content that brings its own cards. */
+  card?: boolean;
+  /** Stretches the card to the row's height, for two sections side by side. */
+  fill?: boolean;
   children: React.ReactNode;
 }
 
 /**
- * An optional group of fields, hidden until the user asks for it. Opens by itself when it already
- * holds a value (a draft being edited) or an error, so nothing filled in is ever out of sight.
+ * A section of the form the way the order's detail shows it: a small uppercase title and, under it,
+ * its fields in a bordered card. What is typed here sits where the saved order will show it.
  */
-export const OptionalGroup: React.FC<OptionalGroupProps> = ({ addLabel, filled, onClear, children }) => {
-  const [open, setOpen] = useState(filled);
-
-  useEffect(() => {
-    if (filled) setOpen(true);
-  }, [filled]);
-
-  if (!open) {
-    return (
-      <Button
-        size="small"
-        onClick={() => setOpen(true)}
-        startIcon={<FuseSvgIcon size={16}>heroicons-outline:plus</FuseSvgIcon>}
-        sx={{ alignSelf: 'flex-start', textTransform: 'none', fontWeight: 600 }}
-      >
-        {addLabel}
-      </Button>
-    );
-  }
-
-  return (
-    <Stack spacing={2.5}>
-      {children}
-      <Button
-        size="small"
-        color="inherit"
-        onClick={() => {
-          onClear();
-          setOpen(false);
-        }}
-        startIcon={<FuseSvgIcon size={16}>heroicons-outline:x-mark</FuseSvgIcon>}
-        sx={{ alignSelf: 'flex-end', textTransform: 'none', fontWeight: 600, color: 'text.secondary' }}
-      >
-        Quitar
-      </Button>
-    </Stack>
-  );
-};
-
-interface YesNoFieldProps {
-  label: string;
-  hint?: string;
-  value: boolean | null | undefined;
-  onChange: (value: boolean) => void;
-  error?: string;
-  sx?: object;
-}
-
-/**
- * A yes/no select field with filled styling and helper text hint.
- */
-export const YesNoField: React.FC<YesNoFieldProps> = ({ label, hint, value, onChange, error, sx }) => (
-  <TextField
-    select
-    fullWidth
-    label={label}
-    variant="filled"
-    required
-    value={value === true ? 'true' : value === false ? 'false' : ''}
-    onChange={(e) => {
-      const val = e.target.value;
-      if (val === 'true') onChange(true);
-      else if (val === 'false') onChange(false);
-    }}
-    error={!!error}
-    helperText={error ?? hint}
-    sx={{ ...filledSx, ...sx }}
+export const ExternalFormSection: React.FC<ExternalFormSectionProps> = ({ title, aside, id, card = true, fill = false, children }) => (
+  <Box
+    component="section"
+    id={id ? sectionAnchor(id) : undefined}
+    sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, scrollMarginTop: 24, minWidth: 0 }}
   >
-    <MenuItem value="" disabled>
-      <em>Seleccionar…</em>
-    </MenuItem>
-    <MenuItem value="true">Sí</MenuItem>
-    <MenuItem value="false">No</MenuItem>
-  </TextField>
+    <Stack direction="row" alignItems="baseline" justifyContent="space-between" spacing={2}>
+      <Kicker>{title}</Kicker>
+      {aside}
+    </Stack>
+    {card ? (
+      <Stack spacing={2} sx={{ ...cardSx, ...(fill ? { flex: 1 } : {}) }}>
+        {children}
+      </Stack>
+    ) : (
+      <Stack spacing={1.5}>{children}</Stack>
+    )}
+  </Box>
 );

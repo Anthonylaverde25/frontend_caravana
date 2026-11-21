@@ -45,6 +45,10 @@ export interface EntryOrderBreed {
   color_id: number | null;
   color_name: string | null;
   label: string;
+  /** The category line it belongs to ("Angus Negro, the heifers"); null, the whole troop. */
+  category_position?: number | null;
+  /** Head of its line of this breed ("3 Angus" of 5 heifers); null when the purchase does not say it. */
+  head_count?: number | null;
 }
 
 /**
@@ -178,6 +182,8 @@ export type EntryOrderIncidentType =
   | 'EXCESS_HEAD'
   | 'EXCESS_MALES'
   | 'EXCESS_FEMALES'
+  | 'EXCESS_CATEGORY'
+  | 'EXCESS_BREED'
   | 'MISSING_HEAD'
   | 'MISSING_DTE'
   | 'ARRIVAL_EXCESS'
@@ -188,6 +194,8 @@ export const ENTRY_ORDER_INCIDENT_LABELS: Record<EntryOrderIncidentType, string>
   EXCESS_HEAD: 'Cabezas de más',
   EXCESS_MALES: 'Machos de más',
   EXCESS_FEMALES: 'Hembras de más',
+  EXCESS_CATEGORY: 'Categoría de más',
+  EXCESS_BREED: 'Raza de más',
   MISSING_HEAD: 'Cabezas que no llegarán',
   MISSING_DTE: 'Cabezas sin DTE',
   ARRIVAL_EXCESS: 'Cabezas de más en la llegada',
@@ -372,6 +380,8 @@ export interface EntryOrder extends EntryOrderSummary {
   received_female_count?: number;
   /** Only on an order of several categories: head received per category line. */
   received_by_category?: { position: number; received_count: number }[];
+  /** Only when the purchase said how many head of a breed: caravans received of each such breed. */
+  received_by_breed?: { position: number; received_count: number }[];
   incidents: EntryOrderIncident[];
   history: EntryOrderHistoryEntry[];
 }
@@ -413,7 +423,7 @@ export interface StoreEntryOrderPayload {
   purchase_date: string;
   responsable: string | null;
   observations: string | null;
-  breeds: { breed_id: number; color_id: number | null }[];
+  breeds: { breed_id: number; color_id: number | null; category_position?: number | null; head_count?: number | null }[];
   /** Where the animals go; empty: everything goes to the transit batch. */
   destinations: EntryOrderDestinationPayload[];
 }
@@ -545,10 +555,31 @@ export interface EntryOrderApiError {
 export const entryOrderApiError = (error: unknown): EntryOrderApiError | null =>
   (error as { response?: { data?: EntryOrderApiError } })?.response?.data ?? null;
 
+/** A form error on a received animal ("animals.3.weight", "dte.animals.3.weight"): its row and field. */
+const ANIMAL_FIELD = /^(?:dte\.)?animals\.(\d+)\.(\w+)$/;
+
+/**
+ * The row errors of a 422: those the domain reports, plus the form errors on a received animal
+ * (a weight over the limit), so both are drawn on their cell.
+ */
+export const rowErrorsOf = (body: EntryOrderApiError | null): DteRowError[] => [
+  ...(body?.row_errors ?? []),
+  ...Object.entries(body?.errors ?? {}).flatMap(([key, messages]) => {
+    const match = ANIMAL_FIELD.exec(key);
+
+    return match ? [{ row: Number(match[1]), field: match[2], code: 'INVALID', message: messages[0] }] : [];
+  })
+];
+
 export const entryOrderErrorMessage = (error: unknown, fallback: string): string => {
   const body = entryOrderApiError(error);
 
-  if (body?.errors) return Object.values(body.errors)[0]?.[0] ?? fallback;
+  if (body?.errors) {
+    const [key, messages] = Object.entries(body.errors)[0] ?? [];
+    const animal = key ? ANIMAL_FIELD.exec(key) : null;
+
+    return messages?.[0] ? (animal ? `Fila ${Number(animal[1]) + 1}: ${messages[0]}` : messages[0]) : fallback;
+  }
   if (body?.header_errors?.[0]) return body.header_errors[0].message;
   if (body?.row_errors?.[0]) return `Fila ${body.row_errors[0].row + 1}: ${body.row_errors[0].message}`;
 

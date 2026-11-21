@@ -29,6 +29,8 @@ interface ExternalDestinationSectionProps {
   form: ExternalBatchForm;
   /** "Registrar ingreso": the animals are received with this same form. */
   atReception?: boolean;
+  /** Shown under the choice, inside the section: the transit batch, when something may go there. */
+  children?: React.ReactNode;
 }
 
 /**
@@ -37,7 +39,7 @@ interface ExternalDestinationSectionProps {
  * to a transit batch. Keeps `needs_transit_batch` in the form, which is what shows the transit
  * batch's (optional) name, and drops the rules a change of the troop leaves without meaning.
  */
-export const ExternalDestinationSection: React.FC<ExternalDestinationSectionProps> = ({ form, atReception = false }) => {
+export const ExternalDestinationSection: React.FC<ExternalDestinationSectionProps> = ({ form, atReception = false, children }) => {
   const { watch, setValue, formState } = form;
   const { batches } = usePurchaseDestinationBatches();
   const [isDistributing, setIsDistributing] = useState(false);
@@ -84,7 +86,7 @@ export const ExternalDestinationSection: React.FC<ExternalDestinationSectionProp
   const left = uncovered(lines, composition, rules);
 
   return (
-    <ExternalFormSection title="Destino de los animales">
+    <ExternalFormSection id="destination" title="Destino" fill>
       {/* The same choice the reception offers: one batch first, distributed when the troop asks for it. */}
       <ToggleButtonGroup
         exclusive
@@ -124,7 +126,7 @@ export const ExternalDestinationSection: React.FC<ExternalDestinationSectionProp
       )}
 
       {mode === 'DISTRIBUTE' && (
-        <Box sx={{ border: 1, borderColor: 'divider', borderRadius: '6px', p: 1.5 }}>
+        <Box sx={{ bgcolor: 'action.hover', borderRadius: '6px', p: 1.5 }}>
           <Stack spacing={0.5}>
             {rules.length === 0 && (
               <Typography
@@ -176,15 +178,14 @@ export const ExternalDestinationSection: React.FC<ExternalDestinationSectionProp
       )}
 
       {mode === 'LATER' && (
-        <Typography
-          variant="caption"
-          color="text.secondary"
-        >
+        <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
           {atReception
             ? 'Los animales entran a un lote de tránsito y se asignan a un lote propio después.'
-            : 'Se elige al recibir cada DTE, en la misma pantalla de recepción: a qué lote va cada categoría y sexo. Lo que quede sin destino entra a un lote de tránsito.'}
+            : 'Se elige al recibir cada DTE: a qué lote va cada categoría y sexo.'}
         </Typography>
       )}
+
+      {children}
 
       <DistributeDestinationsDialog
         open={isDistributing}

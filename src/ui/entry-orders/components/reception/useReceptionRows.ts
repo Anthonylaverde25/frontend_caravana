@@ -6,6 +6,12 @@ export interface ReceptionRow {
   key: number;
   caravana: string;
   sex: 'M' | 'H' | '';
+  /**
+   * The sex a tag line carried ("0331 M") when the order fixes the sex of every caravan: it is not
+   * the row's sex (the order's is), it is kept apart to be shown and sent, so a sex the order does
+   * not admit is told on the row instead of hiding behind the fixed one. Rewriting the tag clears it.
+   */
+  said_sex: 'M' | 'H' | '';
   breed_position: number | '';
   category_position: number | '';
   /** The breed chosen while its coat is still to choose (an order with that breed in several coats). */
@@ -21,7 +27,7 @@ export interface ReceptionTroopContext {
   /** Only a troop of both sexes asks the sex of each caravan. */
   isMixed: boolean;
   /** Only several breeds ask the breed of each caravan. A line is a breed and its coat. */
-  breeds: { position: number; letter: string; label: string; breedName: string; colorName: string | null }[];
+  breeds: { position: number; letter: string; label: string; breedName: string; colorName: string | null; categoryPosition?: number | null }[];
   /** The order's categories; a caravan declares its line only when its sex admits several. */
   categories: CategoryLine[];
   /** Some animal's sex admits several categories: the grid shows the CAT column. */
@@ -40,7 +46,14 @@ export const troopContextOf = (
 
   return {
     isMixed: order.sex_composition === 'MIXED',
-    breeds: order.breeds.map((b) => ({ position: b.position, letter: b.letter, label: b.label, breedName: b.breed_name ?? b.label, colorName: b.color_name })),
+    breeds: order.breeds.map((b) => ({
+      position: b.position,
+      letter: b.letter,
+      label: b.label,
+      breedName: b.breed_name ?? b.label,
+      colorName: b.color_name,
+      categoryPosition: b.category_position ?? null
+    })),
     categories,
     needsCategory: needsCategoryPerAnimal(categories, order.sex_composition),
     inheritedSex: inheritedSexOf(order.sex_composition),
@@ -55,6 +68,7 @@ const emptyRow = (caravana = ''): ReceptionRow => ({
   key: nextKey++,
   caravana,
   sex: '',
+  said_sex: '',
   breed_position: '',
   category_position: '',
   breed_name: '',
@@ -66,6 +80,7 @@ const emptyRow = (caravana = ''): ReceptionRow => ({
 const isBlank = (row: ReceptionRow) =>
   row.caravana.trim() === '' &&
   row.sex === '' &&
+  row.said_sex === '' &&
   row.breed_position === '' &&
   row.category_position === '' &&
   row.breed_name === '' &&
@@ -98,11 +113,12 @@ const numberOrNull = (value: string): number | null => (value.trim() === '' ? nu
 
 /**
  * The animals that arrived, one row per caravan written down, entered like a spreadsheet — cell by
- * cell, or by pasting a list into any cell, which spreads it over as many rows. Sex, breed and
+ * cell, or by pasting a list into any cell, which spreads it over as many rows. A tag may carry
+ * its sex ("0331 M"); `asksSex` false (an order of one sex) keeps that apart as `said_sex`. Sex, breed and
  * category can then be assigned in bulk, and each row marks what the animal came off the truck
  * with. Blank rows are ignored.
  */
-export function useReceptionRows() {
+export function useReceptionRows({ asksSex = true }: { asksSex?: boolean } = {}) {
   const [rows, setRows] = useState<ReceptionRow[]>(() => [emptyRow()]);
   const [rowErrors, setRowErrors] = useState<DteRowError[]>([]);
   const [warnings, setWarnings] = useState<EntryOrderWarning[]>([]);
@@ -126,24 +142,28 @@ export function useReceptionRows() {
 
       const tags = patch.caravana !== undefined ? parseTags(patch.caravana) : [];
       const next = [...current];
+      // The sex a tag carries: the row's own when the order asks it, apart when the order fixes it.
+      const sexOfTag = (sex: ReceptionRow['sex'], keep: ReceptionRow['sex']) =>
+        asksSex ? { sex: sex || keep, said_sex: '' as const } : { sex: '' as const, said_sex: sex };
 
       if (tags.length > 1 || tags[0]?.sex) {
         const known = new Set(current.filter((row) => row.key !== key).map((row) => row.caravana.trim().toUpperCase()));
         const fresh = tags.filter((tag) => !known.has(tag.caravana.toUpperCase()) && known.add(tag.caravana.toUpperCase()));
         const [first, ...rest] = fresh;
-        next[index] = { ...current[index], ...patch, caravana: first?.caravana ?? '', sex: first?.sex || current[index].sex };
+        next[index] = { ...current[index], ...patch, caravana: first?.caravana ?? '', ...sexOfTag(first?.sex ?? '', current[index].sex) };
         // The rest fill the blank rows below first (a grid laid out with a row per head), then new ones.
         let at = index + 1;
         rest.forEach((tag) => {
           while (at < next.length && !isBlank(next[at])) at += 1;
-          const row = { ...emptyRow(tag.caravana), sex: tag.sex };
+          const row = { ...emptyRow(tag.caravana), ...sexOfTag(tag.sex, '') };
 
           if (at < next.length) next[at] = { ...row, key: next[at].key };
           else next.push(row);
           at += 1;
         });
       } else {
-        next[index] = { ...current[index], ...patch };
+        // A tag rewritten without a sex drops the one a previous line said.
+        next[index] = { ...current[index], ...patch, ...(patch.caravana !== undefined ? { said_sex: '' as const } : {}) };
       }
 
       return withTrailingBlank(next);
@@ -232,7 +252,8 @@ export function useReceptionRows() {
 
       return {
         caravana: row.caravana.trim(),
-        sex: row.sex || null,
+        // A sex said against the order's is sent as said: the server refuses it on that row.
+        sex: row.sex || row.said_sex || null,
         breed_position: row.breed_position === '' ? null : Number(row.breed_position),
         category_position: row.category_position === '' ? null : Number(row.category_position),
         weight: own ?? average,
