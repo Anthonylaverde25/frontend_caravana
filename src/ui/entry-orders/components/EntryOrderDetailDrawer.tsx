@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Alert, Box, CircularProgress, Divider, Drawer, IconButton, Stack, Typography } from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { Box, CircularProgress, Drawer, IconButton, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useEntryOrder } from '@/features/entry-orders/hooks/useEntryOrders';
 import { useCancelEntryOrder, useCloseIncompleteEntryOrder, useConfirmEntryOrder } from '@/features/entry-orders/hooks/useEntryOrderMutations';
@@ -7,20 +7,17 @@ import TransferOrderReasonDialog from '@/ui/transfer-orders/components/TransferO
 import CreateExternalBatchDialog from '@/ui/batches/components/external/CreateExternalBatchDialog';
 import type { EntryOrderDte, EntryOrderIncident, EntryOrderSummary } from '@/features/entry-orders/types';
 import EntryOrderStatusChip, { WithoutDteChip } from './EntryOrderStatusChip';
-import EntryTroopSummaryCard from './EntryTroopSummaryCard';
 import EntryOrderDetailActions from './detail/EntryOrderDetailActions';
-import EntryOrderDteList from './detail/EntryOrderDteList';
-import EntryOrderHistoryTimeline from './detail/EntryOrderHistoryTimeline';
-import EntryOrderIncidentList from './detail/EntryOrderIncidentList';
-import EntryOrderReceiptSheetList from './detail/EntryOrderReceiptSheetList';
+import EntryOrderDrawerTabs, { type EntryOrderDrawerTab } from './detail/EntryOrderDrawerTabs';
+import EntryOrderHistoryTab from './detail/EntryOrderHistoryTab';
+import EntryOrderOverviewTab from './detail/EntryOrderOverviewTab';
 import CorrectDteHeadCountDialog from './dte/CorrectDteHeadCountDialog';
 import LoadDteDialog from './dte/LoadDteDialog';
 import ReceiveDteDialog from './reception/ReceiveDteDialog';
 import ReceiveWithCaravansDialog from './reception/ReceiveWithCaravansDialog';
 import ResolveIncidentDialog from './reception/ResolveIncidentDialog';
-import { troopItemsOf } from './troopItems';
 import { useReceiptSheetPrint } from './useReceiptSheetPrint';
-import { headsOf, isTroopComplete, tracksReception } from './entryOrderFormat';
+import { tracksReception } from './entryOrderFormat';
 
 interface EntryOrderDetailDrawerProps {
   orderId: number | null;
@@ -54,6 +51,7 @@ export const EntryOrderDetailDrawer: React.FC<EntryOrderDetailDrawerProps> = ({ 
   const closeIncomplete = useCloseIncompleteEntryOrder();
   const receiptSheet = useReceiptSheetPrint();
   const [closing, setClosing] = useState<ClosingAction>(null);
+  const [tab, setTab] = useState<EntryOrderDrawerTab>('overview');
   const [isEditing, setIsEditing] = useState(false);
   const [dteOrderId, setDteOrderId] = useState<number | null>(null);
   const [attaching, setAttaching] = useState<EntryOrderDte | null>(null);
@@ -61,6 +59,10 @@ export const EntryOrderDetailDrawer: React.FC<EntryOrderDetailDrawerProps> = ({ 
   const [receivingWithCaravans, setReceivingWithCaravans] = useState<EntryOrderDte | null>(null);
   const [correcting, setCorrecting] = useState<EntryOrderDte | null>(null);
   const [resolving, setResolving] = useState<EntryOrderIncident | null>(null);
+
+  useEffect(() => {
+    setTab('overview');
+  }, [orderId]);
 
   const printSheet = (dte: EntryOrderDte) => {
     if (order) receiptSheet.open(order, dte);
@@ -78,9 +80,9 @@ export const EntryOrderDetailDrawer: React.FC<EntryOrderDetailDrawerProps> = ({ 
       anchor="right"
       open={orderId != null}
       onClose={onClose}
-      PaperProps={{ sx: { width: { xs: '100%', md: 760 }, boxSizing: 'border-box', display: 'flex', flexDirection: 'column' } }}
+      PaperProps={{ sx: { width: { xs: '100%', md: 760 }, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' } }}
     >
-      <Box sx={{ p: 2.5, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5 }}>
+      <Box sx={{ p: 2.5, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, flexShrink: 0 }}>
         <FuseSvgIcon size={22}>heroicons-outline:truck</FuseSvgIcon>
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
           <Stack direction="row" spacing={1} alignItems="center">
@@ -105,58 +107,22 @@ export const EntryOrderDetailDrawer: React.FC<EntryOrderDetailDrawerProps> = ({ 
         </Box>
       ) : (
         <>
-          <Box sx={{ p: 2.5, overflowY: 'auto', flexGrow: 1 }}>
-            <Stack spacing={2.5}>
-              {order.is_editable && !isTroopComplete(order) && (
-                <Alert severity="info" sx={{ borderRadius: '6px' }}>
-                  Borrador incompleto: para confirmar la compra faltan datos de la tropa. "Confirmar compra" abre el formulario para completarlos.
-                </Alert>
-              )}
-              {order.status === 'AWAITING_DTE' && order.dtes.length === 0 && (
-                <Alert
-                  severity="info"
-                  sx={{ borderRadius: '6px' }}
-                >
-                  {order.batch
-                    ? `La compra está confirmada y el lote de tránsito ${order.batch_name} existe, vacío.`
-                    : 'La compra está confirmada: sus animales entran directo a sus lotes de destino cuando se reciben.'}{' '}
-                  Cargá el DTE, que declara cuántas cabezas vienen: es obligatorio para recibirlas. Si no lo tenés a mano, buscalo en SIGSA o
-                  pedíselo al vendedor.
-                </Alert>
-              )}
-              {order.without_dte && (
-                <Alert severity="warning" sx={{ borderRadius: '6px' }}>
-                  {headsOf(order.without_dte_head_count)} sin DTE. El DTE es obligatorio: cargalo con «Cargar DTE» para poder recibirlas o cargar
-                  sus caravanas.
-                </Alert>
-              )}
-              {/* Head without their paper are told above: they cannot be received yet. */}
-              {order.in_transit_count > 0 && !order.without_dte && (
-                <Alert severity="warning" sx={{ borderRadius: '6px' }}>
-                  Hay {headsOf(order.in_transit_count)} en tránsito: todavía no son stock. Recibilas abajo cuando llegue la hacienda, anotando la
-                  caravana de cada animal.
-                </Alert>
-              )}
-              {order.closing_reason && (
-                <Alert severity={order.status === 'CANCELLED' ? 'warning' : 'info'} sx={{ borderRadius: '6px' }}>
-                  {order.closing_reason}
-                </Alert>
-              )}
-              <EntryTroopSummaryCard title="Tropa comprada" subtitle={order.observations ?? undefined} items={troopItemsOf(order)} />
-              <Divider />
-              <EntryOrderDteList
+          <EntryOrderDrawerTabs tab={tab} onChange={setTab} historyCount={order.history.length} />
+
+          <Box sx={{ flex: '1 1 auto', overflowY: 'auto', minHeight: 0 }}>
+            {tab === 'overview' ? (
+              <EntryOrderOverviewTab
                 order={order}
                 onReceive={setReceiving}
                 onReceiveWithCaravans={setReceivingWithCaravans}
                 onCorrect={setCorrecting}
                 onPrintSheet={printSheet}
                 onAttachDocument={setAttaching}
+                onResolveIncident={setResolving}
               />
-              <EntryOrderReceiptSheetList order={order} />
-              <EntryOrderIncidentList incidents={order.incidents} onResolve={setResolving} />
-              <Divider />
-              <EntryOrderHistoryTimeline history={order.history} />
-            </Stack>
+            ) : (
+              <EntryOrderHistoryTab history={order.history} />
+            )}
           </Box>
 
           <EntryOrderDetailActions

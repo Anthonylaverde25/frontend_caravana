@@ -100,21 +100,34 @@ const describe = (entry: EntryOrderHistoryEntry): string => {
   return entry.from_status === entry.to_status ? to : `${ENTRY_ORDER_STATUS_LABELS[entry.from_status]} → ${to}`;
 };
 
-/** What happened to the order, oldest first: the purchase, each DTE, each reception, the incidents resolved and how it ended. */
-export const EntryOrderHistoryTimeline: React.FC<{ history: EntryOrderHistoryEntry[] }> = ({ history }) => {
+export interface EntryOrderHistoryTimelineProps {
+  history: EntryOrderHistoryEntry[];
+  showTitle?: boolean;
+  newestFirst?: boolean;
+}
+
+/** What happened to the order: the purchase, each DTE, each reception, the incidents resolved and how it ended. */
+export const EntryOrderHistoryTimeline: React.FC<EntryOrderHistoryTimelineProps> = ({
+  history,
+  showTitle = true,
+  newestFirst = false
+}) => {
   const colors = useEntryOrderStatusColor();
+  const entries = newestFirst ? [...history].reverse() : history;
 
   return (
     <Box>
-      <Typography variant="overline" sx={{ fontWeight: 800, color: 'text.secondary' }}>
-        Historial
-      </Typography>
-      <Stack spacing={0} sx={{ mt: 0.5 }}>
-        {history.map((entry, index) => (
+      {showTitle && (
+        <Typography variant="overline" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+          Historial
+        </Typography>
+      )}
+      <Stack spacing={0} sx={{ mt: showTitle ? 0.5 : 0 }}>
+        {entries.map((entry, index) => (
           <Box key={entry.id} sx={{ display: 'flex', gap: 1.5 }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', pt: 0.6 }}>
               <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: colors[entry.to_status] }} />
-              {index < history.length - 1 && <Box sx={{ width: 2, flexGrow: 1, bgcolor: 'divider', my: 0.5 }} />}
+              {index < entries.length - 1 && <Box sx={{ width: 2, flexGrow: 1, bgcolor: 'divider', my: 0.5 }} />}
             </Box>
             <Box sx={{ pb: 1.5 }}>
               <Typography variant="body2" sx={{ fontWeight: 700 }}>
