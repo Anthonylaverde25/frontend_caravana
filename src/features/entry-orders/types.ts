@@ -49,6 +49,9 @@ export interface EntryOrderBreed {
   category_position?: number | null;
   /** Head of its line of this breed ("3 Angus" of 5 heifers); null when the purchase does not say it. */
   head_count?: number | null;
+  /** Of a category of both sexes (Ternero): how many of this breed are males and females; null, not said. */
+  male_count?: number | null;
+  female_count?: number | null;
 }
 
 /**
@@ -453,7 +456,14 @@ export interface StoreEntryOrderPayload {
   purchase_date: string;
   responsable: string | null;
   observations: string | null;
-  breeds: { breed_id: number; color_id: number | null; category_position?: number | null; head_count?: number | null }[];
+  breeds: {
+    breed_id: number;
+    color_id: number | null;
+    category_position?: number | null;
+    head_count?: number | null;
+    male_count?: number | null;
+    female_count?: number | null;
+  }[];
   /** Where the animals go; empty: everything goes to the transit batch. */
   destinations: EntryOrderDestinationPayload[];
 }

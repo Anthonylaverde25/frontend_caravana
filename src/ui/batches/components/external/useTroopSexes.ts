@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAnimalCategories } from '@/features/categories/hooks/useAnimalCategories';
 import type { SexComposition } from '@/features/entry-orders/types';
 import type { ExternalBatchForm } from './externalFormParts';
+import type { BreedEntry } from './troop/useTroopBreeds';
 
 /** What the calves are: all males, all females, or mixed (how many of each, optional). */
 export type CalfSex = 'M' | 'H' | 'MIXED';
@@ -14,6 +15,9 @@ export type CalfSex = 'M' | 'H' | 'MIXED';
  * females (what the order stores and the server checks) follow from the lines and are never asked
  * apart.
  *
+ * Calves of several breeds, mixed, say the split breed by breed ("5 Angus: 2 machos y 3 hembras";
+ * `breedSplit`): the troop's males and females are then the sum of its breeds.
+ *
  * With more than one line of both sexes the split could not be told: the composition is then left
  * as declared (not expected with today's catalogue, where only Ternero is of both sexes).
  */
@@ -24,6 +28,7 @@ export function useTroopSexes(form: ExternalBatchForm) {
   const composition = watch('sex_composition');
   const maleCount = watch('male_count');
   const femaleCount = watch('female_count');
+  const breeds = (watch('breeds') ?? []) as BreedEntry[];
 
   const sexOf = (categoryId: number | null) => catalogue.find((c) => c.id === categoryId)?.sex ?? null;
   const headOf = (sex: string) =>
@@ -33,6 +38,7 @@ export function useTroopSexes(form: ExternalBatchForm) {
   const fixedMales = headOf('M');
   const fixedFemales = headOf('H');
   const calves = calfIndex != null ? Number(lines[calfIndex]?.head_count) || 0 : 0;
+  const calfBreeds = calfIndex == null ? [] : breeds.filter((b) => (b.category_position ?? null) === calfIndex + 1);
   const allKnown = catalogue.length > 0 && lines.length > 0 && lines.every((line) => line.category_id == null || sexOf(line.category_id) != null);
 
   /**
@@ -67,6 +73,13 @@ export function useTroopSexes(form: ExternalBatchForm) {
   const [calfMales, setCalfMalesState] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
 
+  // Mixed calves of several breeds: the split is declared breed by breed, and the totals add them up.
+  const breedSplit = calfSex === 'MIXED' && calfBreeds.length > 1;
+  const breedsSplitWhole = breedSplit && calfBreeds.every((b) => b.male_count != null && b.female_count != null);
+  const breedMales = breedsSplitWhole ? calfBreeds.reduce((sum, b) => sum + (b.male_count ?? 0), 0) : null;
+  const breedFemales = breedsSplitWhole ? calfBreeds.reduce((sum, b) => sum + (b.female_count ?? 0), 0) : null;
+  const breedSexKey = calfBreeds.map((b) => `${b.male_count ?? '-'}/${b.female_count ?? '-'}`).join(',');
+
   // A draft or a scanned sheet brings its composition once the catalogue tells the categories' sexes.
   useEffect(() => {
     if (loaded || !allKnown || calfIndex == null) return;
@@ -89,13 +102,29 @@ export function useTroopSexes(form: ExternalBatchForm) {
     if ((watch('female_count') ?? null) !== females) setValue('female_count', females as never, { shouldDirty: true });
   };
 
+  // A split by breed only holds for mixed calves of several breeds: otherwise it is dropped.
+  useEffect(() => {
+    if (!loaded || breedSplit) return;
+
+    if (breeds.some((b) => b.male_count != null || b.female_count != null)) {
+      setValue(
+        'breeds',
+        breeds.map((b) => ({ ...b, male_count: null, female_count: null })) as never,
+        { shouldDirty: true }
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, breedSplit]);
+
   // The composition the lines say, kept in the form as the order stores it.
   useEffect(() => {
     if (!allKnown || calfIndexes.length > 1 || (calfIndex != null && !loaded)) return;
 
-    const calfM = calfSex === 'M' ? calves : calfSex === 'H' ? 0 : calfMales == null ? null : Math.min(calfMales, calves);
+    const lineMales = calfMales == null ? null : Math.min(calfMales, calves);
+    const calfM = calfSex === 'M' ? calves : calfSex === 'H' ? 0 : breedSplit ? breedMales : lineMales;
+    const calfF = calfSex === 'M' ? 0 : calfSex === 'H' ? calves : breedSplit ? breedFemales : lineMales == null ? null : calves - lineMales;
     const males = fixedMales + (calfM ?? 0);
-    const females = fixedFemales + (calfM == null ? 0 : calves - calfM);
+    const females = fixedFemales + (calfF ?? 0);
 
     // Calves not split: both sexes may come, how many of each is seen at the chute.
     if (calfIndex != null && calfM == null) write('MIXED', null, null);
@@ -103,7 +132,7 @@ export function useTroopSexes(form: ExternalBatchForm) {
     else if (males > 0) write('MALE', null, null);
     else if (females > 0) write('FEMALE', null, null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allKnown, loaded, calfIndex, calfIndexes.length, calfSex, calfMales, calves, fixedMales, fixedFemales]);
+  }, [allKnown, loaded, calfIndex, calfIndexes.length, calfSex, calfMales, calves, fixedMales, fixedFemales, breedSplit, breedSexKey]);
 
   const clamp = (value: number | null) => (value == null ? null : Math.max(0, Math.min(calves, Math.round(value))));
 
@@ -113,6 +142,8 @@ export function useTroopSexes(form: ExternalBatchForm) {
     calves,
     calfSex,
     setCalfSex: (sex: CalfSex) => setCalfSexState(sex),
+    /** Mixed calves of several breeds: Machos and Hembras are typed on each breed's row. */
+    breedSplit,
     // Never more males than calves: lowering the calves shows (and sends) at most that many.
     calfMales: calfMales == null ? null : Math.min(calfMales, calves),
     calfFemales: calfMales == null ? null : calves - Math.min(calfMales, calves),

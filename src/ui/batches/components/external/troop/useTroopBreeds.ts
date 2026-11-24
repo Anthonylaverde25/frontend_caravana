@@ -8,6 +8,9 @@ export interface BreedEntry {
   category_position?: number | null;
   /** Head of its line of this breed, optional; only asked when the line has more than one breed. */
   head_count?: number | null;
+  /** Calves of several breeds: how many of this breed are males and females, optional (both or neither). */
+  male_count?: number | null;
+  female_count?: number | null;
 }
 
 /** A breed entry and its index in the form's `breeds` (its letter, and where its errors are). */
@@ -22,7 +25,14 @@ const positionOf = (entry: BreedEntry) => entry.category_position ?? null;
 const byLine = (entries: BreedEntry[]) =>
   [...entries].sort((a, b) => (positionOf(a) ?? Number.MAX_SAFE_INTEGER) - (positionOf(b) ?? Number.MAX_SAFE_INTEGER));
 
-const blank = (position: number): BreedEntry => ({ breed_id: null, color_id: null, category_position: position, head_count: null });
+const blank = (position: number): BreedEntry => ({
+  breed_id: null,
+  color_id: null,
+  category_position: position,
+  head_count: null,
+  male_count: null,
+  female_count: null
+});
 
 /** A line left with one breed: that breed is the whole line, so its count says nothing. */
 const clearLoneCounts = (entries: BreedEntry[]) =>
@@ -70,6 +80,41 @@ export function useTroopBreeds(form: ExternalBatchForm) {
     of,
     add: (position: number) => write([...breeds, blank(position)]),
     update: (index: number, patch: Partial<BreedEntry>) => write(breeds.map((b, i) => (i === index ? { ...b, ...patch } : b))),
+    /**
+     * Males or females of a breed of calves. With its head known the other sex is the rest ("5 Angus":
+     * 2 machos makes 3 hembras); without it both are typed and the head is their sum. Clearing one
+     * clears both: the split is declared whole or not at all.
+     */
+    setSex: (index: number, sex: 'M' | 'H', value: number | null) => {
+      const entry = breeds[index];
+
+      if (!entry) return;
+
+      if (value == null) {
+        write(breeds.map((b, i) => (i === index ? { ...b, male_count: null, female_count: null } : b)));
+        return;
+      }
+
+      const head = entry.head_count ?? null;
+      const typed = Math.max(0, Math.round(value));
+      let males = sex === 'M' ? typed : (entry.male_count ?? null);
+      let females = sex === 'H' ? typed : (entry.female_count ?? null);
+
+      if (head != null) {
+        const clamped = Math.min(head, typed);
+        males = sex === 'M' ? clamped : head - clamped;
+        females = sex === 'H' ? clamped : head - clamped;
+      }
+
+      const nextHead = head == null && males != null && females != null ? males + females : head;
+      write(breeds.map((b, i) => (i === index ? { ...b, male_count: males, female_count: females, head_count: nextHead } : b)));
+    },
+    /** Drops every split by sex of the breeds: the calves are no longer mixed, or keep a single breed. */
+    clearSexes: () => {
+      if (breeds.some((b) => b.male_count != null || b.female_count != null)) {
+        write(breeds.map((b) => ({ ...b, male_count: null, female_count: null })), false);
+      }
+    },
     remove: (index: number) => write(clearLoneCounts(breeds.filter((_, i) => i !== index))),
     /** A category line removed: its breeds go with it, and the lines after it move up one place. */
     removeLine: (position: number) =>

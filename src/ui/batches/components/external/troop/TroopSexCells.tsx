@@ -17,6 +17,8 @@ interface TroopSexCellsProps {
 	showMixedSplit: boolean;
 	/** Validation error on `male_count` or `female_count`. */
 	sexError?: string;
+	/** Mixed calves of several breeds: the split cells of the row's breed, shown instead of the line's. */
+	breedSplitCells?: React.ReactNode;
 }
 
 const CALF_SEX_OPTIONS: { value: CalfSex; label: string }[] = [
@@ -36,7 +38,8 @@ export const TroopSexCells: React.FC<TroopSexCellsProps> = ({
 	isCalfRow,
 	sexes,
 	showMixedSplit,
-	sexError
+	sexError,
+	breedSplitCells
 }) => {
 	const { cellSx, inputSx } = useGridCellStyles();
 
@@ -68,7 +71,10 @@ export const TroopSexCells: React.FC<TroopSexCellsProps> = ({
 					</TextField>
 				</TableCell>
 
+				{showMixedSplit && breedSplitCells}
+
 				{showMixedSplit &&
+					!breedSplitCells &&
 					(splitDisabled ? (
 						<>
 							<TroopDisabledCell

@@ -9,6 +9,7 @@ export interface BreedFieldErrors {
 	breed_id?: { message?: string };
 	color_id?: { message?: string };
 	head_count?: { message?: string };
+	male_count?: { message?: string };
 }
 
 export interface CategoryOption {

@@ -6,6 +6,7 @@ import type { ExternalBatchForm } from '../externalFormParts';
 import type { TroopSexes } from '../useTroopSexes';
 import TroopBreedCells from './TroopBreedCells';
 import TroopRowActionCell from './TroopRowActionCell';
+import TroopBreedSexCells from './TroopBreedSexCells';
 import TroopSexCells from './TroopSexCells';
 import TroopSubBreedRow from './TroopSubBreedRow';
 import type { TroopBreeds } from './useTroopBreeds';
@@ -76,13 +77,16 @@ export const TroopCategoryRows: React.FC<TroopCategoryRowsProps> = ({
 	const rowBg = index % 2 === 1 ? zebraBg : 'transparent';
 
 	const firstBreedErrors = firstBreed ? breedErrors[firstBreed.index] : undefined;
+	// Mixed calves of several breeds: this row's Machos / Hembras are those of its first breed.
+	const breedSplit = isCalfRow && sexes.breedSplit;
 	const primaryRowError = joinUniqueMessages([
 		lineErrors?.category_id?.message,
 		lineErrors?.head_count?.message,
 		isCalfRow && showMixedSplit ? sexError : undefined,
 		firstBreedErrors?.breed_id?.message,
 		firstBreedErrors?.color_id?.message,
-		firstBreedErrors?.head_count?.message
+		firstBreedErrors?.head_count?.message,
+		firstBreedErrors?.male_count?.message
 	]);
 	const primaryRowWarning = breedCountWarning(lineBreeds, lineHead);
 
@@ -163,6 +167,15 @@ export const TroopCategoryRows: React.FC<TroopCategoryRowsProps> = ({
 					sexes={sexes}
 					showMixedSplit={showMixedSplit}
 					sexError={sexError}
+					breedSplitCells={
+						breedSplit ? (
+							<TroopBreedSexCells
+								breed={firstBreed}
+								troopBreeds={troopBreeds}
+								error={firstBreedErrors?.male_count?.message}
+							/>
+						) : undefined
+					}
 				/>
 
 				<TroopBreedCells
@@ -199,6 +212,7 @@ export const TroopCategoryRows: React.FC<TroopCategoryRowsProps> = ({
 					errors={breedErrors[breed.index]}
 					showMixedSplit={showMixedSplit}
 					hasMultiBreed={hasMultiBreed}
+					breedSplit={breedSplit}
 				/>
 			))}
 		</>

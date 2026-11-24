@@ -32,7 +32,16 @@ export const troopOf = (order: EntryOrderSummary): string => {
   return [bought, sexes].filter(Boolean).join(' · ');
 };
 
-/** "A · Braford Colorado, B · Brangus Negro". */
+/** Of calves of several breeds: "2 machos y 3 hembras", "machos", "hembras"; null when not said. */
+const breedSexOf = (male: number | null | undefined, female: number | null | undefined): string | null => {
+  if (male == null || female == null) return null;
+  if (female === 0) return 'machos';
+  if (male === 0) return 'hembras';
+
+  return `${male} ${male === 1 ? 'macho' : 'machos'} y ${female} ${female === 1 ? 'hembra' : 'hembras'}`;
+};
+
+/** "A · Braford Colorado, B · Brangus Negro"; calves split by breed: "A · 5 Angus: 2 machos y 3 hembras". */
 export const breedsOf = (order: EntryOrderSummary): string =>
   order.breeds
     .map((b) => {
@@ -41,8 +50,9 @@ export const breedsOf = (order: EntryOrderSummary): string =>
         b.category_position != null && order.categories.length > 1
           ? order.categories.find((c) => c.position === b.category_position)?.name
           : null;
+      const sexes = breedSexOf(b.male_count, b.female_count);
 
-      return `${b.letter} · ${b.head_count != null ? `${b.head_count} ` : ''}${b.label}${of ? ` (${of})` : ''}`;
+      return `${b.letter} · ${b.head_count != null ? `${b.head_count} ` : ''}${b.label}${of ? ` (${of})` : ''}${sexes ? `: ${sexes}` : ''}`;
     })
     .join(', ') || '—';
 

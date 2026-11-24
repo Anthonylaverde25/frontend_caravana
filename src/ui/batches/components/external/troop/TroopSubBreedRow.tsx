@@ -5,6 +5,7 @@ import SheetGridStatusCell from '@/components/sheet-grid/SheetGridStatusCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { Breed } from '@/core/breeds/domain/entities/Breed';
 import TroopBreedCells from './TroopBreedCells';
+import TroopBreedSexCells from './TroopBreedSexCells';
 import TroopDisabledCell from './TroopDisabledCell';
 import type { IndexedBreed, TroopBreeds } from './useTroopBreeds';
 import { type BreedFieldErrors, joinUniqueMessages, letterOf } from './troopGridHelpers';
@@ -20,6 +21,8 @@ interface TroopSubBreedRowProps {
 	errors?: BreedFieldErrors;
 	showMixedSplit: boolean;
 	hasMultiBreed: boolean;
+	/** Mixed calves of several breeds: this breed says its own Machos / Hembras. */
+	breedSplit?: boolean;
 }
 
 /**
@@ -36,14 +39,16 @@ export const TroopSubBreedRow: React.FC<TroopSubBreedRowProps> = ({
 	troopBreeds,
 	errors,
 	showMixedSplit,
-	hasMultiBreed
+	hasMultiBreed,
+	breedSplit = false
 }) => {
 	const { theme, indexSx } = useGridCellStyles();
 	const letter = letterOf(breed.index);
 	const rowError = joinUniqueMessages([
 		errors?.breed_id?.message,
 		errors?.color_id?.message,
-		errors?.head_count?.message
+		errors?.head_count?.message,
+		errors?.male_count?.message
 	]);
 	const parentTooltip = `Pertenece a la línea ${parentPosition}${parentCategoryName ? ` (${parentCategoryName})` : ''}`;
 
@@ -69,20 +74,27 @@ export const TroopSubBreedRow: React.FC<TroopSubBreedRowProps> = ({
 				width={106}
 				value="—"
 			/>
-			{showMixedSplit && (
-				<>
-					<TroopDisabledCell
-						width={84}
-						align="right"
-						value="—"
+			{showMixedSplit &&
+				(breedSplit ? (
+					<TroopBreedSexCells
+						breed={breed}
+						troopBreeds={troopBreeds}
+						error={errors?.male_count?.message}
 					/>
-					<TroopDisabledCell
-						width={84}
-						align="right"
-						value="—"
-					/>
-				</>
-			)}
+				) : (
+					<>
+						<TroopDisabledCell
+							width={84}
+							align="right"
+							value="—"
+						/>
+						<TroopDisabledCell
+							width={84}
+							align="right"
+							value="—"
+						/>
+					</>
+				))}
 
 			<TroopBreedCells
 				breed={breed}

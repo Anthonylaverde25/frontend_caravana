@@ -88,7 +88,10 @@ export const externalBatchSchema = z
           /** The category line it belongs to; null, the whole troop. */
           category_position: z.number().nullable().optional(),
           /** Head of its line of this breed, optional ("3 Angus" of 5 heifers). */
-          head_count: optionalNumber.optional()
+          head_count: optionalNumber.optional(),
+          /** Calves of several breeds: how many of this breed are males and females, optional. */
+          male_count: optionalNumber.optional(),
+          female_count: optionalNumber.optional()
         })
       )
   })
@@ -162,6 +165,25 @@ export const externalBatchSchema = z
       own.filter(({ b }) => b.head_count != null && (!Number.isInteger(b.head_count) || (b.head_count as number) < 1)).forEach(({ i }) => breedIssue(i, 'Al menos una'));
 
       if (counted.length === own.length && sum !== line.head_count) breedIssue(own[own.length - 1].i, `Suman ${sum} de ${line.head_count}`);
+    });
+
+    // Males and females by breed (calves of several breeds), when said: every breed of the line, both counts.
+    data.categories.forEach((_, lineIndex) => {
+      const position = lineIndex + 1;
+      const own = data.breeds.map((b, i) => ({ b, i })).filter(({ b }) => b.category_position === position);
+      const split = own.filter(({ b }) => b.male_count != null || b.female_count != null);
+
+      if (split.length === 0) return;
+
+      const sexIssue = (i: number, message: string) =>
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['breeds', i, 'male_count'], message });
+
+      own
+        .filter(({ b }) => b.male_count == null || b.female_count == null)
+        .forEach(({ i }) => sexIssue(i, 'Indicá machos y hembras de cada raza, o de ninguna'));
+      split
+        .filter(({ b }) => b.head_count != null && b.male_count != null && b.female_count != null && b.male_count + b.female_count !== b.head_count)
+        .forEach(({ b, i }) => sexIssue(i, `Machos y hembras suman ${(b.male_count ?? 0) + (b.female_count ?? 0)} de ${b.head_count}`));
     });
 
     const pairs = new Set<string>();
@@ -283,7 +305,9 @@ export const formFromOrder = (order: EntryOrder): ExternalBatchFormInput => {
             breed_id: b.breed_id,
             color_id: b.color_id,
             category_position: b.category_position ?? null,
-            head_count: b.head_count ?? null
+            head_count: b.head_count ?? null,
+            male_count: b.male_count ?? null,
+            female_count: b.female_count ?? null
           }))
         : [{ breed_id: null, color_id: null }]
   };
@@ -387,7 +411,9 @@ export const toDraftPayload = (input: ExternalBatchFormInput): Omit<StoreEntryOr
         breed_id: b.breed_id as number,
         color_id: b.color_id,
         category_position: b.category_position == null ? null : (sentPositions(input.categories).get(b.category_position) ?? null),
-        head_count: num(b.head_count)
+        head_count: num(b.head_count),
+        male_count: mixed ? num(b.male_count) : null,
+        female_count: mixed ? num(b.female_count) : null
       })),
     destinations: destinationsOf(input)
   };
@@ -423,7 +449,9 @@ export const toEntryOrderPayload = (values: ExternalBatchFormValues): Omit<Store
       breed_id: b.breed_id as number,
       color_id: b.color_id,
       category_position: b.category_position ?? null,
-      head_count: b.head_count ?? null
+      head_count: b.head_count ?? null,
+      male_count: mixed ? (b.male_count ?? null) : null,
+      female_count: mixed ? (b.female_count ?? null) : null
     })),
     destinations: destinationsOf(values)
   };
