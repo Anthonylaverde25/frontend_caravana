@@ -106,9 +106,16 @@ export const EntryOrdersTableRow: React.FC<EntryOrdersTableRowProps> = ({ order,
         <Typography sx={{ ...PRIMARY_SX, fontFamily: 'monospace' }} noWrap title={destinationOf(order)}>
           {destinationOf(order)}
         </Typography>
-        <Typography sx={CAPTION_SX} noWrap>
-          {destinationCaptionOf(order)}
-        </Typography>
+        {(order.open_deviations_count ?? 0) > 0 ? (
+          // Something entered elsewhere than planned, or the plan changed: told where the destination is.
+          <Typography sx={{ ...CAPTION_SX, color: 'warning.main', fontWeight: 700 }} noWrap title="Revisalo en el detalle de la orden">
+            {order.open_deviations_count === 1 ? '1 desvío por revisar' : `${order.open_deviations_count} desvíos por revisar`}
+          </Typography>
+        ) : (
+          <Typography sx={CAPTION_SX} noWrap>
+            {destinationCaptionOf(order)}
+          </Typography>
+        )}
       </TableCell>
 
       <TableCell sx={textCellSx}>

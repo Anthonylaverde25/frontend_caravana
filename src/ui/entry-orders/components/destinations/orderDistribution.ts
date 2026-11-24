@@ -2,7 +2,8 @@ import type { EntryOrderSummary } from '@/features/entry-orders/types';
 import type { DestinationRule, DistributionLine } from '@/ui/batches/components/external/destination/coverage';
 
 /**
- * The category lines of a saved order, as the distribution needs them. The calves' line (the only
+ * The category lines of a saved order, as the distribution needs them, each with the breeds its
+ * animals may be of. The calves' line (the only
  * one of both sexes) carries how many males and females the purchase declared, when it did: the
  * troop's males and females minus those of the lines of one sex.
  */
@@ -16,6 +17,9 @@ export const linesOfOrder = (order: EntryOrderSummary): DistributionLine[] => {
     categoryName: c.name ?? `Categoría ${c.position}`,
     categorySex: c.sex,
     headCount: c.head_count,
+    breeds: order.breeds
+      .filter((b) => b.category_position == null || b.category_position === c.position)
+      .map((b) => ({ position: b.position, label: b.label, headCount: b.category_position != null ? (b.head_count ?? null) : null })),
     ...(c.sex === 'BOTH' && declared
       ? { males: (order.male_count as number) - headOf('M'), females: (order.female_count as number) - headOf('H') }
       : {})
@@ -25,6 +29,7 @@ export const linesOfOrder = (order: EntryOrderSummary): DistributionLine[] => {
 export const rulesOfOrder = (order: EntryOrderSummary): DestinationRule[] =>
   order.destinations.map((d) => ({
     category_position: d.category_position,
+    breed_position: d.breed_position ?? null,
     sex_scope: d.sex_scope,
     destination_batch_id: d.batch.id
   }));

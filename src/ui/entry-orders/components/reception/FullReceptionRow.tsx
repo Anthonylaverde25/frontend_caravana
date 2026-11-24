@@ -1,5 +1,5 @@
 import React from 'react';
-import { Checkbox, IconButton, MenuItem, TableCell, TableRow, TextField, Tooltip } from '@mui/material';
+import { Box, Checkbox, IconButton, MenuItem, TableCell, TableRow, TextField, Tooltip } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import SheetGridStatusCell from '@/components/sheet-grid/SheetGridStatusCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
@@ -75,6 +75,7 @@ export const FullReceptionRow: React.FC<FullReceptionRowProps> = ({ row, index, 
   const update = (patch: Partial<ReceptionRow>) => draft.updateRow(row.key, patch);
   // A tag line said a sex the order does not admit ("0331 M" on an order of females): told here,
   // never hidden behind the order's fixed sex. Rewriting the tag clears it.
+  const plannedLot = lot?.plannedLotOf(row) ?? null;
   const saidAgainst = troop.inheritedSex != null && row.said_sex !== '' && row.said_sex !== troop.inheritedSex ? row.said_sex : null;
   const saidAgainstMessage = saidAgainst
     ? `Se escribió «${saidAgainst}», pero la orden es de ${troop.inheritedSex === 'H' ? 'hembras' : 'machos'}: así no se registra. ` +
@@ -192,14 +193,27 @@ export const FullReceptionRow: React.FC<FullReceptionRowProps> = ({ row, index, 
         {choiceCell(choices.category, row.category_position, 'category_position', (value) => update({ category_position: value === '' ? '' : Number(value) }), 'Elegí')}
       </TableCell>
       {lot && (
+        // Elsewhere than the plan: an amber ring, and the plan's batch in the tooltip.
         <TableCell sx={cellSx}>
-          {lot.rowsPickLot && row.caravana.trim() !== '' ? (
-            choiceCell({ options: lot.lotOptions }, String(lot.keyOfRow(row) ?? ''), 'batch_id', (value) => value !== '' && lot.setRowLot(row, value), 'Elegí')
-          ) : (
-            <Tooltip title={lot.rowsPickLot ? 'Escribí la caravana para elegir su lote' : 'Sale del destino según la categoría y el sexo'} disableInteractive>
-              <TextField fullWidth variant="outlined" disabled value={row.caravana.trim() === '' ? '' : (lot.lotOf(row) ?? '—')} sx={inputSx} />
-            </Tooltip>
-          )}
+          <Tooltip title={plannedLot ? `Planificado: ${plannedLot}. Queda como desvío.` : ''} disableInteractive>
+            <Box
+              sx={{
+                position: 'relative',
+                // Drawn over the field, which would cover a ring of the cell.
+                ...(plannedLot && {
+                  '&::after': { content: '""', position: 'absolute', inset: 0, pointerEvents: 'none', boxShadow: `inset 0 0 0 2px ${theme.palette.warning.main}` }
+                })
+              }}
+            >
+              {lot.rowsPickLot && row.caravana.trim() !== '' ? (
+                choiceCell({ options: lot.lotOptions }, String(lot.keyOfRow(row) ?? ''), 'batch_id', (value) => value !== '' && lot.setRowLot(row, value), 'Elegí')
+              ) : (
+                <Tooltip title={plannedLot ? '' : lot.rowsPickLot ? 'Escribí la caravana para elegir su lote' : 'Sale del destino según la categoría, la raza y el sexo'} disableInteractive>
+                  <TextField fullWidth variant="outlined" disabled value={row.caravana.trim() === '' ? '' : (lot.lotOf(row) ?? '—')} sx={inputSx} />
+                </Tooltip>
+              )}
+            </Box>
+          </Tooltip>
         </TableCell>
       )}
       <TableCell sx={cellSx}>

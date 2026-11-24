@@ -35,7 +35,8 @@ const destinationItemsOf = (order: EntryOrderSummary | EntryOrder): TroopSummary
   if (order.destinations.length > 0) {
     items.push({
       label: 'Destino',
-      value: order.destinations.map((d) => `${d.label} → ${d.batch.name ?? `Lote #${d.batch.id}`}`).join(' · ')
+      // "·" already separates a rule's category, breed and sex: rules are separated by ";".
+      value: order.destinations.map((d) => `${d.label} → ${d.batch.name ?? `Lote #${d.batch.id}`}`).join('; ')
     });
   }
 

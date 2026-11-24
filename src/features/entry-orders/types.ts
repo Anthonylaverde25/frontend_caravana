@@ -71,19 +71,24 @@ export type DestinationSexScope = 'ALL' | 'M' | 'H';
 
 /**
  * Where the animals of a category line go: an own batch they enter directly when received. A line
- * that admits both sexes in a troop of both can send each sex to its own batch.
+ * that admits both sexes in a troop of both can send each sex to its own batch, and a line of
+ * several breeds each breed to its own.
  */
 export interface EntryOrderDestination {
   category_position: number;
+  /** The breed line it takes (A = 1); null for every breed of the line. */
+  breed_position?: number | null;
   sex_scope: DestinationSexScope;
   batch: { id: number; name: string | null };
-  /** "Ternero · machos", or the category alone for the whole line. */
+  /** "Vaquillona · Angus Negro · machos", or the category alone for the whole line. */
   label: string;
 }
 
 /** A destination as the form sends it. */
 export interface EntryOrderDestinationPayload {
   category_position: number;
+  /** The breed line it takes; null (or absent) for every breed of the line. */
+  breed_position?: number | null;
   sex_scope: DestinationSexScope;
   destination_batch_id: number;
 }
@@ -255,6 +260,28 @@ export interface EntryOrderReceiptSheet {
 }
 
 /** Something to settle with the provider. Never blocks the order nor changes its status. */
+/**
+ * What an order did differently from its plan: caravans that entered another batch than the plan
+ * in force said (DESTINATION), or the distribution changed after the purchase (PLAN). Internal and
+ * never blocking: reviewed by whoever planned.
+ */
+export interface EntryOrderDeviation {
+  id: number;
+  kind: 'DESTINATION' | 'PLAN';
+  kind_label: string;
+  planned: string | null;
+  actual: string | null;
+  head_count: number;
+  caravans: string[];
+  reason: string | null;
+  dte_number: string | null;
+  recorded_by: { id: number; name: string | null } | null;
+  created_at: string | null;
+  reviewed_at: string | null;
+  reviewed_by: { id: number; name: string | null } | null;
+  review_note: string | null;
+}
+
 export interface EntryOrderIncident {
   id: number;
   type: EntryOrderIncidentType;
@@ -313,7 +340,7 @@ export interface EntryOrderSummary {
   /** Some animal has no destination: it goes to the transit batch (`batch`). */
   needs_transit_batch: boolean;
   /** The line and sex pairs without destination. */
-  uncovered: { category_position: number; sex: 'M' | 'H' }[];
+  uncovered: { category_position: number; breed_position?: number | null; sex: 'M' | 'H' }[];
   possible_batches: EntryOrderPossibleBatch[];
   can_redistribute: boolean;
   /** Sum of its categories' head. The troop fields below are null only on a draft that has not declared them yet. */
@@ -361,6 +388,8 @@ export interface EntryOrderSummary {
   /** Head declared as never arriving. */
   missing_count: number;
   open_incidents_count: number;
+  /** Deviations from the plan not reviewed yet. */
+  open_deviations_count?: number;
   dte_count: number;
   dtes: EntryOrderDte[];
   requested_by: { id: number; name: string | null } | null;
@@ -383,6 +412,7 @@ export interface EntryOrder extends EntryOrderSummary {
   /** Only when the purchase said how many head of a breed: caravans received of each such breed. */
   received_by_breed?: { position: number; received_count: number }[];
   incidents: EntryOrderIncident[];
+  deviations?: EntryOrderDeviation[];
   history: EntryOrderHistoryEntry[];
 }
 
@@ -432,6 +462,8 @@ export interface StoreEntryOrderPayload {
 export interface RedistributePayload {
   destinations: EntryOrderDestinationPayload[];
   transit_batch_name: string | null;
+  /** Why a confirmed purchase changes its plan (optional): written on its deviation. */
+  reason?: string | null;
 }
 
 /** "Dar de baja pendientes": head received without caravan that will never get one. */
@@ -496,6 +528,8 @@ export interface ReceivePayload {
   heads_by_batch?: { batch_id: number | null; head_count: number }[];
   /** Where the animals go, decided at the reception: the order's distribution from now on. */
   destinations?: EntryOrderDestinationPayload[];
+  /** Why the animals go elsewhere than planned (optional): written on the deviation. */
+  destination_reason?: string | null;
   /** The SENASA TRI its caravans were read from, if one was attached. */
   tri_number?: string | null;
   method: 'MANUAL' | 'SHEET';

@@ -96,11 +96,12 @@ export function useDeclaredTroop(values: ExternalBatchFormValues | null) {
           ? values.destinations
               .map((d) => {
                 const line = categoryLines.find((c) => c.position === d.category_position);
+                const breed = d.breed_position != null ? ` · ${breedLines[d.breed_position - 1]?.label ?? '…'}` : '';
                 const sex = d.sex_scope === 'M' ? ' · machos' : d.sex_scope === 'H' ? ' · hembras' : '';
 
-                return `${line?.name ?? '…'}${sex} → ${batchName(d.destination_batch_id)}`;
+                return `${line?.name ?? '…'}${breed}${sex} → ${batchName(d.destination_batch_id)}`;
               })
-              .join(' · ')
+              .join('; ')
           : null;
 
     const totalHeads = headCountOf(values.categories);

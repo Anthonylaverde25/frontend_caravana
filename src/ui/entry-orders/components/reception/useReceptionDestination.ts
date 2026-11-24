@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePurchaseDestinationBatches } from '@/features/batches/hooks/usePurchaseDestinationBatches';
 import type { EntryOrder, EntryOrderDte, ReceivedAnimalPayload } from '@/features/entry-orders/types';
-import { type DestinationRule, modeOf, rulesForSameBatch, splittable } from '@/ui/batches/components/external/destination/coverage';
+import { type DestinationRule, breedSplittable, modeOf, rulesForSameBatch, splittable } from '@/ui/batches/components/external/destination/coverage';
 import { batchNamesOfOrder, linesOfOrder, rulesOfOrder } from '../destinations/orderDistribution';
 import { type BatchKey, type ReceptionBatch, TRANSIT, batchKeyOfRow, receptionBatchesOf } from './receptionDestinations';
+import { usePlanDeviation } from './usePlanDeviation';
 import { troopContextOf, type ReceptionRow } from './useReceptionRows';
 
 export type DestinationChoice = 'SINGLE' | 'BY_CATEGORY' | 'BY_ANIMAL';
@@ -69,10 +70,13 @@ export function useReceptionDestination(order: EntryOrder, dte: EntryOrderDte | 
   /** Identifying: the batches the head of this DTE are pending in. */
   const pendingIds = useMemo(() => (dte?.pending_by_batch ?? []).map((p) => p.batch.id), [dte]);
   const pickLot = identifying && pendingIds.length > 1;
-  /** Several lines, or one of both sexes: only then is "Por categoría" other than "Lote único". */
-  const categorizable = lines.length > 1 || lines.some((line) => splittable(line, order.sex_composition));
-  /** Only calves of both sexes: "Por categoría" is only "Por sexo" — the males to one batch, the females to another. */
-  const bySexOnly = lines.length === 1 && splittable(lines[0], order.sex_composition);
+  /** Several lines, or one of both sexes or of several breeds: only then is "Por categoría" other than "Lote único". */
+  const categorizable =
+    lines.length > 1 || lines.some((line) => splittable(line, order.sex_composition) || breedSplittable(line));
+  /** Only calves of both sexes, of one breed: "Por categoría" is only "Por sexo" — the males to one batch, the females to another. */
+  const bySexOnly = lines.length === 1 && splittable(lines[0], order.sex_composition) && !breedSplittable(lines[0]);
+  /** One line of several breeds: "Por categoría" is "Por raza" (and sex, if it has both). */
+  const byBreedOnly = lines.length === 1 && breedSplittable(lines[0]);
   const effectiveChoice: DestinationChoice = choice === 'BY_CATEGORY' && !categorizable ? 'SINGLE' : choice;
   const byAnimal = !identifying && effectiveChoice === 'BY_ANIMAL';
 
@@ -105,6 +109,27 @@ export function useReceptionDestination(order: EntryOrder, dte: EntryOrderDte | 
 
     return byRule;
   };
+
+  const deviation = usePlanDeviation({
+    order,
+    dteId: dte?.id ?? null,
+    identifying,
+    byAnimal,
+    changed,
+    rules,
+    lines,
+    troop,
+    nameOf,
+    keyOfRow,
+    restore: (planned) => {
+      setRulesState(planned);
+      setChanged(false);
+      setChoiceState(choiceOf(planned, order.categories.length));
+      setLots(uniqueBatchIds(planned));
+      setRowLots({});
+    }
+  });
+  const { oneOff } = deviation;
 
   /** The batches the head of this reception can go to, for the split of the head without caravan. */
   const batches: ReceptionBatch[] = useMemo(() => {
@@ -150,6 +175,7 @@ export function useReceptionDestination(order: EntryOrder, dte: EntryOrderDte | 
     setChoice,
     categorizable,
     bySexOnly,
+    byBreedOnly,
     /** "Por sexo": the batch of the males or the females of the only line, or of the whole line. */
     batchOfSex: (sex: 'M' | 'H'): number | null =>
       rules.find((r) => r.sex_scope === sex)?.destination_batch_id ?? rules.find((r) => r.sex_scope === 'ALL')?.destination_batch_id ?? null,
@@ -171,6 +197,7 @@ export function useReceptionDestination(order: EntryOrder, dte: EntryOrderDte | 
     setLineRules: (position: number, lineRules: DestinationRule[]) =>
       setRules([...rules.filter((r) => r.category_position !== position), ...lineRules]),
     changed: changed && !byAnimal,
+    ...deviation,
     batches,
     ownBatches,
     savedNames,
@@ -208,9 +235,9 @@ export function useReceptionDestination(order: EntryOrder, dte: EntryOrderDte | 
 
         return next;
       }),
-    /** What each caravan sends about its batch: only when the batch is chosen row by row. */
+    /** What each caravan sends about its batch: when chosen row by row, or for this reception only. */
     payloadOf: (row: ReceptionRow): Pick<ReceivedAnimalPayload, 'batch_id' | 'to_transit'> => {
-      if (!byAnimal && !pickLot) return {};
+      if (!byAnimal && !pickLot && !oneOff) return {};
 
       const key = keyOfRow(row);
 
@@ -228,7 +255,7 @@ export function useReceptionDestination(order: EntryOrder, dte: EntryOrderDte | 
           : (() => {
               const n = uniqueBatchIds(rules).length;
 
-              return `${n} ${n === 1 ? 'lote' : 'lotes'} ${bySexOnly ? 'por sexo' : 'por categoría'}`;
+              return `${n} ${n === 1 ? 'lote' : 'lotes'} ${bySexOnly ? 'por sexo' : byBreedOnly ? 'por raza' : 'por categoría'}`;
             })(),
     /** The name of the batch a caravan goes to, for the grid. */
     lotOf: (row: ReceptionRow): string | null => {

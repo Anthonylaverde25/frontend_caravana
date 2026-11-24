@@ -1,12 +1,14 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Box, Button, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { toast } from 'sonner';
 import { usePurchaseDestinationBatches } from '@/features/batches/hooks/usePurchaseDestinationBatches';
 import { ExternalBatchForm, ExternalFormSection } from '../externalFormParts';
-import { DestinationRule, adjustRules, needsTransitBatch, ruleLabel, uncovered } from './coverage';
+import { DestinationRule, adjustRules, needsTransitBatch } from './coverage';
 import DestinationBatchField from './DestinationBatchField';
 import DistributeDestinationsDialog from './DistributeDestinationsDialog';
+import DistributionSummary from './DistributionSummary';
+import { summaryOf } from './lineSplit';
 import { useDistributionLines } from './useDistributionLines';
 
 type DestinationMode = 'SAME' | 'DISTRIBUTE' | 'LATER';
@@ -35,7 +37,7 @@ interface ExternalDestinationSectionProps {
 
 /**
  * Where the animals of the purchase go: decided at the reception of each DTE ("Definir al recibir"),
- * all to one own batch, or distributed by category and sex. What is left without a destination goes
+ * all to one own batch, or distributed by category (and within it by sex or breed). What is left without a destination goes
  * to a transit batch. Keeps `needs_transit_batch` in the form, which is what shows the transit
  * batch's (optional) name, and drops the rules a change of the troop leaves without meaning.
  */
@@ -49,7 +51,9 @@ export const ExternalDestinationSection: React.FC<ExternalDestinationSectionProp
   const watchedRules = watch('destinations');
   const rules = useMemo(() => (watchedRules ?? []) as DestinationRule[], [watchedRules]);
   const composition = watch('sex_composition');
-  const lines = useDistributionLines(watch('categories'));
+  const lines = useDistributionLines(watch('categories'), watch('breeds'));
+  // The lines the rules were made for: a line or breed removed shifts the ones after it.
+  const linesBefore = useRef(lines);
   const sameError = formState.errors.same_batch_id?.message;
 
   const needsTransit = useMemo(() => {
@@ -62,16 +66,23 @@ export const ExternalDestinationSection: React.FC<ExternalDestinationSectionProp
     if (watch('needs_transit_batch') !== needsTransit) setValue('needs_transit_batch', needsTransit);
   }, [needsTransit, setValue, watch]);
 
-  // A line removed or a troop that is no longer of both sexes leaves some rules without meaning.
+  // A line or breed removed, or a troop no longer of both sexes, leaves some rules without meaning.
   useEffect(() => {
-    if (mode !== 'DISTRIBUTE' || lines.length === 0) return;
+    // Until the catalogue tells each category's sex, a split by sex cannot be judged.
+    if (lines.some((line) => line.categorySex == null)) return;
 
-    const adjusted = adjustRules(rules, lines, composition);
+    if (mode !== 'DISTRIBUTE' || lines.length === 0) {
+      linesBefore.current = lines;
+      return;
+    }
+
+    const adjusted = adjustRules(rules, lines, composition, linesBefore.current);
+    linesBefore.current = lines;
 
     if (
       adjusted.dropped > 0 ||
       adjusted.rules.length !== rules.length ||
-      adjusted.rules.some((r, i) => r.sex_scope !== rules[i]?.sex_scope)
+      adjusted.rules.some((r, i) => r.sex_scope !== rules[i]?.sex_scope || (r.breed_position ?? null) !== (rules[i]?.breed_position ?? null))
     ) {
       setValue('destinations', adjusted.rules);
 
@@ -83,8 +94,6 @@ export const ExternalDestinationSection: React.FC<ExternalDestinationSectionProp
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lines, composition]);
 
-  const left = uncovered(lines, composition, rules);
-
   return (
     <ExternalFormSection id="destination" title="Destino" fill>
       {/* The same choice the reception offers: one batch first, distributed when the troop asks for it. */}
@@ -93,9 +102,10 @@ export const ExternalDestinationSection: React.FC<ExternalDestinationSectionProp
         fullWidth
         size="small"
         value={mode ?? (atReception ? 'SAME' : 'LATER')}
-        onChange={(_, next: DestinationMode | null) =>
-          next && setValue('destination_mode', next, { shouldValidate: formState.isSubmitted })
-        }
+        onChange={(_, next: DestinationMode | null) => {
+          if (next) setValue('destination_mode', next, { shouldValidate: formState.isSubmitted });
+          if (next === 'DISTRIBUTE' || (next === null && mode === 'DISTRIBUTE')) setIsDistributing(true);
+        }}
         aria-label="Destino de los animales"
         sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600 } }}
       >
@@ -127,45 +137,17 @@ export const ExternalDestinationSection: React.FC<ExternalDestinationSectionProp
 
       {mode === 'DISTRIBUTE' && (
         <Box sx={{ bgcolor: 'action.hover', borderRadius: '6px', p: 1.5 }}>
-          <Stack spacing={0.5}>
-            {rules.length === 0 && (
-              <Typography
-                variant="body2"
-                color="text.secondary"
-              >
-                Ninguna categoría tiene destino todavía.
-              </Typography>
-            )}
-            {rules.map((rule) => (
-              <Typography
-                key={`${rule.category_position}-${rule.sex_scope}`}
-                variant="body2"
-              >
-                {ruleLabel(
-                  lines.find((l) => l.position === rule.category_position),
-                  rule.sex_scope
-                )}{' '}
-                →{' '}
-                <strong>
-                  {batches.find((b) => b.id === rule.destination_batch_id)?.name ??
-                    `Lote #${rule.destination_batch_id}`}
-                </strong>
-              </Typography>
-            ))}
-            {left.map((pair) => (
-              <Typography
-                key={`${pair.position}-${pair.sex}`}
-                variant="body2"
-                color="text.secondary"
-              >
-                {ruleLabel(
-                  lines.find((l) => l.position === pair.position),
-                  pair.sex
-                )}{' '}
-                → {atReception ? 'asignar después' : 'se define al recibir'}
-              </Typography>
-            ))}
-          </Stack>
+          {rules.length === 0 ? (
+            <Typography variant="body2" color="text.secondary">
+              Ninguna categoría tiene destino todavía.
+            </Typography>
+          ) : (
+            <DistributionSummary
+              entries={summaryOf(lines, rules)}
+              nameOf={(id) => batches.find((b) => b.id === id)?.name ?? `Lote #${id}`}
+              transitLabel={atReception ? 'Asignar después' : 'Se define al recibir'}
+            />
+          )}
           <Button
             size="small"
             onClick={() => setIsDistributing(true)}
@@ -181,7 +163,7 @@ export const ExternalDestinationSection: React.FC<ExternalDestinationSectionProp
         <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
           {atReception
             ? 'Los animales entran a un lote de tránsito y se asignan a un lote propio después.'
-            : 'Se elige al recibir cada DTE: a qué lote va cada categoría y sexo.'}
+            : 'Se elige al recibir cada DTE: a qué lote va cada categoría, raza y sexo.'}
         </Typography>
       )}
 

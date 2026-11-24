@@ -31,6 +31,8 @@ export interface EntryOrderProgress {
   /** Head received by count whose caravan is still to write. */
   uncaravaned_count?: number;
   open_incidents_count: number;
+  /** Deviations from the plan not reviewed yet. */
+  open_deviations_count?: number;
   /** Null on a draft never confirmed: cancelled, it was discarded, not a purchase that fell through. */
   confirmed_at?: string | null;
 }
@@ -91,6 +93,7 @@ export const EntryOrderStatusChip: React.FC<EntryOrderStatusChipProps> = ({ stat
   const colors = useEntryOrderStatusColor();
   const color = colors[status];
   const incidents = hideIncidents ? 0 : (progress?.open_incidents_count ?? 0);
+  const deviations = hideIncidents ? 0 : (progress?.open_deviations_count ?? 0);
   const warn = colors.CLOSED_INCOMPLETE;
 
   const chip = (
@@ -110,25 +113,30 @@ export const EntryOrderStatusChip: React.FC<EntryOrderStatusChipProps> = ({ stat
     />
   );
 
-  if (incidents === 0) return chip;
+  if (incidents === 0 && deviations === 0) return chip;
+
+  const tagSx = {
+    fontWeight: 700,
+    fontSize: '0.68rem',
+    color: warn,
+    bgcolor: alpha(warn, 0.1),
+    border: `1px dashed ${alpha(warn, 0.5)}`,
+    borderRadius: '6px'
+  };
 
   return (
     <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap' }}>
       {chip}
-      <Tooltip title="Hay que revisarlas con el proveedor; no frenan la orden.">
-        <Chip
-          size="small"
-          label={incidents === 1 ? '1 novedad' : `${incidents} novedades`}
-          sx={{
-            fontWeight: 700,
-            fontSize: '0.68rem',
-            color: warn,
-            bgcolor: alpha(warn, 0.1),
-            border: `1px dashed ${alpha(warn, 0.5)}`,
-            borderRadius: '6px'
-          }}
-        />
-      </Tooltip>
+      {deviations > 0 && (
+        <Tooltip title="Entraron animales a otro lote que el planificado, o cambió el plan: revisalo en el detalle.">
+          <Chip size="small" label={deviations === 1 ? '1 desvío' : `${deviations} desvíos`} sx={tagSx} />
+        </Tooltip>
+      )}
+      {incidents > 0 && (
+        <Tooltip title="Hay que revisarlas con el proveedor; no frenan la orden.">
+          <Chip size="small" label={incidents === 1 ? '1 novedad' : `${incidents} novedades`} sx={tagSx} />
+        </Tooltip>
+      )}
     </Box>
   );
 };

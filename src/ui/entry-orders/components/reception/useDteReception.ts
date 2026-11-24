@@ -83,6 +83,8 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
   const splitBatches = !caravanPerHead && receptionBatches.length > 1 && headsToSplit !== 0 ? receptionBatches : [];
   // Received by caravan, each one already says its batch: there is no count to split.
   const sendsSplit = !byCaravans && receptionBatches.length > 1;
+  // Counted, to one batch other than the plan's for this reception only: the count says where.
+  const oneOffByCount = destination.oneOff && !byCaravans && !identifying && receptionBatches.length === 1 && (received ?? 0) > 0;
   const arrivalDate = identifying ? (dte?.heads_received_at ?? null) : null;
 
   useEffect(() => {
@@ -225,9 +227,13 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
           heads_by_batch:
             sendsSplit && received != null && received > 0
               ? (splitOf() as { batch_id: number | null; head_count: number }[])
-              : [],
-          // Decided at this reception: the order's distribution from now on.
-          ...(destination.changed ? { destinations: destination.rules } : {})
+              : oneOffByCount
+                ? [{ batch_id: batchIdOfKey(receptionBatches[0].key), head_count: received as number }]
+                : [],
+          // Decided at this reception "from now on": the order's distribution. Only this reception:
+          // each caravan (or the count) carries its batch and the plan stays.
+          ...(destination.sendsPlan ? { destinations: destination.rules } : {}),
+          destination_reason: destination.reason.trim() || null
         }
       },
       {
@@ -282,6 +288,8 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
     /** Some head came with their caravan: they went to their batch by themselves. */
     splitWithCaravans: derivesFromCaravans && caravans > 0,
     caravansByBatch,
+    /** Caravans loaded that go elsewhere than the order's plan says. */
+    deviatedCaravans: rows.rows.filter((row) => destination.plannedLotOf(row) != null).length,
     destination,
     /** "Destino" is decided only while receiving head in transit, not when identifying them. */
     decidesDestination: !identifying,

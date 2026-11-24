@@ -27,6 +27,12 @@ const describe = (entry: EntryOrderHistoryEntry): string => {
     weighing_mode_label?: string;
     reference_mode_label?: string;
     incident_resolved?: string;
+    deviation_reviewed?: string;
+    /** "2 cab. a Invernada en lugar de Rodeo Cría Norte", from the reception. */
+    deviations?: string[];
+    destinations_changed?: boolean;
+    /** Caravans of head already received by count (sent since 21/11/2026; before, told by the method). */
+    identifying?: boolean;
   } | null;
 
   if (meta?.action === 'receipt_sheet_issued') {
@@ -73,15 +79,23 @@ const describe = (entry: EntryOrderHistoryEntry): string => {
     const arrived =
       meta.received_at && formatDate(meta.received_at) !== formatDate(entry.created_at) ? ` · llegaron el ${formatDate(meta.received_at)}` : '';
 
-    // By hand without a head count: the caravans of head already received, not another reception.
-    if (meta.method === 'MANUAL' && meta.received_head_count == null) {
+    const deviated = meta.deviations?.length ? ` · desvío: ${meta.deviations.join('; ')}` : '';
+    const replanned = meta.destinations_changed ? ' · cambió el destino de la orden' : '';
+
+    // The caravans of head already received, not another reception.
+    if (meta.identifying ?? (meta.method === 'MANUAL' && meta.received_head_count == null)) {
       const caravans = meta.caravans ?? meta.received ?? 0;
 
       return `Identificación ${meta.dte_number ? `del DTE ${meta.dte_number}` : 'sin DTE'}: ${caravans === 1 ? '1 caravana cargada' : `${caravans} caravanas cargadas`}${arrived} → ${to}`;
     }
 
-    return `Recepción ${where}: ${meta.received ?? 0} recibida(s)${missing}${arrived} → ${to}`;
+    return `Recepción ${where}: ${meta.received ?? 0} recibida(s)${missing}${arrived}${deviated}${replanned} → ${to}`;
   }
+
+  // Its note is the entry's reason, shown under it.
+  if (meta?.deviation_reviewed) return 'Desvío revisado';
+
+  if (meta?.action === 'destinations_changed') return 'Distribución de la hacienda cambiada';
 
   if (meta?.incident_resolved) {
     return `Novedad resuelta (${ENTRY_ORDER_INCIDENT_LABELS[meta.incident_resolved as keyof typeof ENTRY_ORDER_INCIDENT_LABELS] ?? meta.incident_resolved})`;

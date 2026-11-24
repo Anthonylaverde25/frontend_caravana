@@ -7,6 +7,7 @@ import { EntryOrder, entryOrderApiError, entryOrderErrorMessage } from '@/featur
 import DistributeDestinationsDialog from '@/ui/batches/components/external/destination/DistributeDestinationsDialog';
 import { needsTransitBatch } from '@/ui/batches/components/external/destination/coverage';
 import { filledSx } from '@/ui/batches/components/external/externalFormParts';
+import { sameRules } from '../reception/planDeviation';
 import { batchNamesOfOrder, linesOfOrder, rulesOfOrder } from './orderDistribution';
 
 interface OrderDistributionDialogProps {
@@ -25,6 +26,9 @@ export const OrderDistributionDialog: React.FC<OrderDistributionDialogProps> = (
   const redistribute = useRedistributeEntryOrder();
   const [transitName, setTransitName] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
+  const [reason, setReason] = useState('');
+  // A confirmed purchase that changes its plan leaves a deviation: it may say why.
+  const asksReason = (rules: ReturnType<typeof rulesOfOrder>) => order.status !== 'DRAFT' && !sameRules(rules, rulesOfOrder(order));
   const lines = linesOfOrder(order);
   const asksName = (rules: ReturnType<typeof rulesOfOrder>) =>
     order.batch == null && needsTransitBatch(lines, order.sex_composition, rules);
@@ -44,27 +48,44 @@ export const OrderDistributionDialog: React.FC<OrderDistributionDialogProps> = (
       }
       applyLabel="Guardar distribución"
       isPending={redistribute.isPending}
-      footer={(rules) =>
-        asksName(rules) && (
-          <TextField
-            label="Nombre del lote de tránsito (opcional)"
-            value={transitName}
-            onChange={(e) => setTransitName(e.target.value)}
-            variant="filled"
-            fullWidth
-            error={!!nameError}
-            helperText={nameError ?? `Recibe lo que queda sin destino. Vacío: se llama «Tránsito ${order.code}» al recibir.`}
-            sx={filledSx}
-          />
-        )
-      }
+      footer={(rules) => (
+        <>
+          {asksReason(rules) && (
+            <TextField
+              label="Motivo del cambio (opcional)"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              variant="filled"
+              fullWidth
+              inputProps={{ maxLength: 255 }}
+              helperText="Queda registrado como desvío del plan, para revisar."
+              sx={filledSx}
+            />
+          )}
+          {asksName(rules) && (
+            <TextField
+              label="Nombre del lote de tránsito (opcional)"
+              value={transitName}
+              onChange={(e) => setTransitName(e.target.value)}
+              variant="filled"
+              fullWidth
+              error={!!nameError}
+              helperText={nameError ?? `Recibe lo que queda sin destino. Vacío: se llama «Tránsito ${order.code}» al recibir.`}
+              sx={filledSx}
+            />
+          )}
+        </>
+      )}
       onClose={onClose}
       onApply={(rules) => {
         setNameError(null);
         redistribute.mutate(
-          { id: order.id, payload: { destinations: rules, transit_batch_name: transitName.trim() || null } },
+          { id: order.id, payload: { destinations: rules, transit_batch_name: transitName.trim() || null, reason: reason.trim() || null } },
           {
-            onSuccess: onClose,
+            onSuccess: () => {
+              setReason('');
+              onClose();
+            },
             onError: (error) => {
               const body = entryOrderApiError(error);
 

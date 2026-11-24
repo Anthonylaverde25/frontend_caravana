@@ -46,6 +46,7 @@ export const externalBatchSchema = z
     destinations: z.array(
       z.object({
         category_position: z.number(),
+        breed_position: z.number().nullable().optional(),
         sex_scope: z.enum(['ALL', 'M', 'H']),
         destination_batch_id: z.number()
       })
@@ -240,6 +241,7 @@ export const emptyExternalBatchForm = (destinationMode: 'SAME' | 'LATER' = 'LATE
 export const formFromOrder = (order: EntryOrder): ExternalBatchFormInput => {
   const rules: EntryOrderDestinationPayload[] = order.destinations.map((d) => ({
     category_position: d.category_position,
+    breed_position: d.breed_position ?? null,
     sex_scope: d.sex_scope,
     destination_batch_id: d.batch.id
   }));
@@ -302,10 +304,22 @@ const sentPositions = (categories: { category_id?: number | null }[]): Map<numbe
   return positions;
 };
 
+/** A breed line's position among the breeds sent (one without its breed is not sent), by its place in the form. */
+const sentBreedPositions = (breeds: { breed_id?: number | null }[]): Map<number, number> => {
+  const positions = new Map<number, number>();
+
+  breeds.forEach((line, index) => {
+    if (line.breed_id != null) positions.set(index + 1, positions.size + 1);
+  });
+
+  return positions;
+};
+
 const destinationsOf = (
-  input: Pick<ExternalBatchFormInput, 'destination_mode' | 'same_batch_id' | 'destinations' | 'categories'>
+  input: Pick<ExternalBatchFormInput, 'destination_mode' | 'same_batch_id' | 'destinations' | 'categories' | 'breeds'>
 ): EntryOrderDestinationPayload[] => {
   const positions = sentPositions(input.categories);
+  const breedPositions = sentBreedPositions(input.breeds);
 
   const rules: EntryOrderDestinationPayload[] =
     input.destination_mode === 'SAME' && input.same_batch_id != null
@@ -319,8 +333,12 @@ const destinationsOf = (
         : [];
 
   return rules
-    .filter((rule) => positions.has(rule.category_position))
-    .map((rule) => ({ ...rule, category_position: positions.get(rule.category_position) as number }));
+    .filter((rule) => positions.has(rule.category_position) && (rule.breed_position == null || breedPositions.has(rule.breed_position)))
+    .map((rule) => ({
+      ...rule,
+      category_position: positions.get(rule.category_position) as number,
+      breed_position: rule.breed_position == null ? null : (breedPositions.get(rule.breed_position) as number)
+    }));
 };
 
 /**

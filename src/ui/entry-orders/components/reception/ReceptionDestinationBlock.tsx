@@ -4,6 +4,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { EntryOrder } from '@/features/entry-orders/types';
 import DestinationBatchField from '@/ui/batches/components/external/destination/DestinationBatchField';
 import DistributionLineRow from '@/ui/batches/components/external/destination/DistributionLineRow';
+import PlanDeviationNotice from './PlanDeviationNotice';
 import { type BatchKey, TRANSIT } from './receptionDestinations';
 import type { DestinationChoice, ReceptionDestination } from './useReceptionDestination';
 
@@ -16,6 +17,8 @@ interface ReceptionDestinationBlockProps {
   byCountOnly?: boolean;
   /** Inside a step of the reception aside: the step says the title and the explanation. */
   inStep?: boolean;
+  /** Caravans loaded that go elsewhere than the plan says. */
+  deviatedCount?: number;
 }
 
 /** What the chosen destination does, said once (the aside puts it behind an (i)). */
@@ -24,7 +27,7 @@ export const destinationHint = (destination: ReceptionDestination): string =>
     SINGLE: 'Toda la tropa de este DTE va al mismo lote. Sin lote, entra al lote de tránsito de la orden.',
     BY_CATEGORY: destination.bySexOnly
       ? 'Cada caravana va al lote de su sexo. Sin lote, va a tránsito.'
-      : 'Cada caravana va al lote de su categoría y sexo. Una categoría sin lote va a tránsito.',
+      : 'Cada caravana va al lote de su categoría, raza y sexo. Lo que queda sin lote va a tránsito.',
     BY_ANIMAL: 'Elegí los lotes de esta recepción: cada caravana elige el suyo en la columna «Lote». Sin lote, va a tránsito.'
   })[destination.choice];
 
@@ -74,7 +77,8 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
   destination,
   countOf,
   byCountOnly = false,
-  inStep = false
+  inStep = false,
+  deviatedCount = 0
 }) => {
   const transitName = destination.nameOf(TRANSIT);
   // In the aside the explanation is the step's (i); counting by batch is still asked here.
@@ -107,7 +111,7 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
       >
         <ToggleButton value="SINGLE">Lote único</ToggleButton>
         {destination.categorizable && (
-          <ToggleButton value="BY_CATEGORY">{destination.bySexOnly ? 'Por sexo' : 'Por categoría'}</ToggleButton>
+          <ToggleButton value="BY_CATEGORY">{destination.bySexOnly ? 'Por sexo' : destination.byBreedOnly ? 'Por raza' : 'Por categoría'}</ToggleButton>
         )}
         <ToggleButton value="BY_ANIMAL">Por animal</ToggleButton>
       </ToggleButtonGroup>
@@ -179,7 +183,7 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
             <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.3 }}>
               {byCountOnly
                 ? 'Indicá abajo cuántas cabezas fueron a cada lote.'
-                : 'Cada caravana va al lote de su categoría y sexo. Una categoría sin lote va a tránsito.'}
+                : 'Cada caravana va al lote de su categoría, raza y sexo. Lo que queda sin lote va a tránsito.'}
             </Typography>
           )}
         </Stack>
@@ -232,10 +236,16 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
         </Stack>
       )}
 
-      {destination.changed && destination.rules.length > 0 && (
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.75, lineHeight: 1.3 }}>
-          Al registrar, queda como destino de la orden para lo que se reciba desde ahora.
-        </Typography>
+      {destination.hasPlan ? (
+        <PlanDeviationNotice destination={destination} deviatedCount={deviatedCount} />
+      ) : (
+        destination.changed &&
+        destination.rules.length > 0 && (
+          // Without a plan ("Definir al recibir") there is nothing to deviate from: it becomes the plan.
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.75, lineHeight: 1.3 }}>
+            Al registrar, queda como destino de la orden para lo que se reciba desde ahora.
+          </Typography>
+        )
       )}
     </Box>
   );

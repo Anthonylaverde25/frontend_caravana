@@ -265,6 +265,20 @@ export function useResolveEntryOrderIncident() {
   });
 }
 
+/** Marks a deviation from the plan as seen, with an optional note. Nothing moves. */
+export function useReviewEntryOrderDeviation() {
+  const invalidate = useInvalidateOrders();
+
+  return useMutation({
+    mutationFn: async ({ id, deviationId, note }: { id: number; deviationId: number; note: string | null }): Promise<EntryOrder> =>
+      (await axiosInstance.post<EntryOrder>(`/entry-orders/${id}/deviations/${deviationId}/review`, { note })).data,
+    onSuccess: () => {
+      invalidate();
+      toast.success('Desvío revisado');
+    }
+  });
+}
+
 /** "Registrar ingreso": the order, its batch and its DTE in one step. */
 export function useRegisterEntry() {
   const invalidate = useInvalidateOrders();

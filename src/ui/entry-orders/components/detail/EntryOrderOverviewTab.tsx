@@ -4,6 +4,7 @@ import type { EntryOrder, EntryOrderDte, EntryOrderIncident } from '@/features/e
 import EntryTroopSummaryCard from '../EntryTroopSummaryCard';
 import { headsOf, isTroopComplete } from '../entryOrderFormat';
 import { troopItemsOf } from '../troopItems';
+import EntryOrderDeviationList from './EntryOrderDeviationList';
 import EntryOrderDteList from './EntryOrderDteList';
 import EntryOrderIncidentList from './EntryOrderIncidentList';
 import EntryOrderReceiptSheetList from './EntryOrderReceiptSheetList';
@@ -20,7 +21,7 @@ export interface EntryOrderOverviewTabProps {
 
 /**
  * Primary tab of the entry order detail drawer: status banners, declared troop summary, DTEs with
- * their receptions, ING-03 receipt sheets, and provider incidents.
+ * their receptions, ING-03 receipt sheets, provider incidents and deviations from the plan.
  */
 export const EntryOrderOverviewTab: React.FC<EntryOrderOverviewTabProps> = ({
   order,
@@ -79,6 +80,7 @@ export const EntryOrderOverviewTab: React.FC<EntryOrderOverviewTabProps> = ({
       />
       <EntryOrderReceiptSheetList order={order} />
       <EntryOrderIncidentList incidents={order.incidents} onResolve={onResolveIncident} />
+      <EntryOrderDeviationList orderId={order.id} deviations={order.deviations ?? []} />
     </Stack>
   </Box>
 );

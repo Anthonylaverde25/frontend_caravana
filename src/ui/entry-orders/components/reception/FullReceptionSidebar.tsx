@@ -102,6 +102,7 @@ export const FullReceptionSidebar: React.FC<FullReceptionSidebarProps> = ({ orde
             order={order}
             destination={reception.destination}
             countOf={(key) => reception.caravansByBatch.get(key) ?? 0}
+            deviatedCount={reception.deviatedCaravans}
             inStep
           />
           {reception.splitBatches.length > 0 && (

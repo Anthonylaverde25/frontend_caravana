@@ -6,7 +6,8 @@ import {
   type DistributionLine,
   batchFor,
   possibleSexes,
-  ruleLabel
+  ruleLabel,
+  splitsByBreed
 } from '@/ui/batches/components/external/destination/coverage';
 import type { ReceptionRow, ReceptionTroopContext } from './useReceptionRows';
 
@@ -24,14 +25,14 @@ export interface ReceptionBatch {
   rules: string[];
 }
 
-/** Where an animal of this line and sex goes under these rules: its batch, or the transit batch. */
-export const batchKeyFor = (rules: DestinationRule[], position: number, sex: AnimalSexCode): BatchKey =>
-  batchFor(rules, position, sex) ?? TRANSIT;
+/** Where an animal of this line, breed and sex goes under these rules: its batch, or the transit batch. */
+export const batchKeyFor = (rules: DestinationRule[], position: number, breed: number | null, sex: AnimalSexCode): BatchKey =>
+  batchFor(rules, position, breed, sex) ?? TRANSIT;
 
 /**
  * The batches the head of this troop can go to under these rules, in the order of the lines: the
  * same the server allows (EntryOrderEntity::possibleBatchIds), with the transit batch when some
- * line and sex has no destination.
+ * group of a line has no destination.
  */
 export const receptionBatchesOf = (
   lines: DistributionLine[],
@@ -43,17 +44,21 @@ export const receptionBatchesOf = (
 
   lines.forEach((line) => {
     const sexes = possibleSexes(line, composition);
-    const keys = sexes.map((sex) => batchKeyFor(rules, line.position, sex));
-    // A line whose sexes go to different batches is named by sex ("Ternero · machos").
-    const bySex = new Set(keys).size > 1;
+    const breeds = splitsByBreed(rules, line.position) ? (line.breeds ?? []).map((b) => b.position) : [null];
 
-    sexes.forEach((sex, i) => {
-      const key = keys[i];
-      const label = ruleLabel(line, bySex ? sex : 'ALL');
-      const batch = byKey.get(key) ?? { key, name: nameOf(key), isTransit: key === TRANSIT, rules: [] };
+    breeds.forEach((breed) => {
+      const keys = sexes.map((sex) => batchKeyFor(rules, line.position, breed, sex));
+      // A group whose sexes go to different batches is named by sex ("Ternero · machos").
+      const bySex = new Set(keys).size > 1;
 
-      if (!batch.rules.includes(label)) batch.rules.push(label);
-      byKey.set(key, batch);
+      sexes.forEach((sex, i) => {
+        const key = keys[i];
+        const label = ruleLabel(line, bySex ? sex : 'ALL', breed);
+        const batch = byKey.get(key) ?? { key, name: nameOf(key), isTransit: key === TRANSIT, rules: [] };
+
+        if (!batch.rules.includes(label)) batch.rules.push(label);
+        byKey.set(key, batch);
+      });
     });
   });
 
@@ -76,11 +81,11 @@ export const lineOfRow = (row: ReceptionRow, troop: ReceptionTroopContext): { po
   return admitting.length === 1 ? { position: admitting[0].position, sex } : null;
 };
 
-/** The batch a caravan goes to, or null while its line cannot be told. */
+/** The batch a caravan goes to (by its line, breed and sex), or null while its line cannot be told. */
 export const batchKeyOfRow = (row: ReceptionRow, troop: ReceptionTroopContext, rules: DestinationRule[]): BatchKey | null => {
   const line = lineOfRow(row, troop);
 
-  return line ? batchKeyFor(rules, line.position, line.sex) : null;
+  return line ? batchKeyFor(rules, line.position, row.breed_position === '' ? null : Number(row.breed_position), line.sex) : null;
 };
 
 /** The key as the server takes it: the transit batch goes without id (the reception creates it if needed). */
