@@ -71,8 +71,8 @@ export function Composer({ disabled, onSend }: ComposerProps) {
 			<Typography
 				sx={{ display: 'block', textAlign: 'center', color: 'text.secondary', fontSize: '0.65rem', mt: 1 }}
 			>
-				XIMON responde con los registros del establecimiento; consulta datos y sólo registra tareas, pesajes y
-				consumos de lotes.
+				XIMON responde con los registros del establecimiento; consulta datos y registra sólo lo que le pedís,
+				con tu confirmación.
 			</Typography>
 		</Box>
 	);
