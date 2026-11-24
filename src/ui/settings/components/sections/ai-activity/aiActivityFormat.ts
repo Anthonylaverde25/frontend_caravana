@@ -16,6 +16,9 @@ export const ACTIONS: { value: AiWriteActionCode; label: string }[] = [
 	{ value: 'death.record', label: 'Muerte' },
 	{ value: 'tacto.diagnose', label: 'Tacto' },
 	{ value: 'service_order.close', label: 'Cierre de orden de servicio' },
+	{ value: 'entry_dte.load', label: 'DTE de ingreso' },
+	{ value: 'entry_dte.correct', label: 'Corrección de cabezas del DTE' },
+	{ value: 'entry.receive', label: 'Recepción de hacienda' },
 	{ value: 'consumption.record', label: 'Consumo en lote' },
 	{ value: 'task.create', label: 'Tarea creada' },
 	{ value: 'task.update', label: 'Tarea editada' }
@@ -25,6 +28,7 @@ export const SUBJECT_TYPE_LABELS: Record<AiWriteSubjectType, string> = {
 	caravan: 'Caravana',
 	item_document: 'Comprobante de stock',
 	service_order: 'Orden de servicio',
+	entry_order: 'Orden de ingreso',
 	task: 'Tarea'
 };
 
@@ -76,7 +80,18 @@ const DETAIL_LABELS: Record<string, string> = {
 	description: 'Texto',
 	urgency: 'Urgencia',
 	assignee: 'Responsable',
-	scheduled_for: 'Programada para'
+	scheduled_for: 'Programada para',
+	dte_number: 'DTE',
+	dte_date: 'Fecha del DTE',
+	head_count: 'Cabezas',
+	from_head_count: 'Cabezas antes',
+	excess_reason: 'Motivo del sobrante',
+	reason: 'Motivo',
+	received_at: 'Fecha de recepción',
+	received_head_count: 'Cabezas recibidas',
+	declared_head_count: 'Cabezas del DTE',
+	heads_by_batch: 'Cabezas por lote',
+	destination_reason: 'Motivo del desvío'
 };
 
 /** Ids and internal codes stay out of the detail: the record is already linked. */

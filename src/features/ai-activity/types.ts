@@ -9,10 +9,13 @@ export type AiWriteActionCode =
 	| 'task.create'
 	| 'task.update'
 	| 'tacto.diagnose'
-	| 'service_order.close';
+	| 'service_order.close'
+	| 'entry_dte.load'
+	| 'entry_dte.correct'
+	| 'entry.receive';
 
 /** The record an AI write touched, as a person finds it. */
-export type AiWriteSubjectType = 'caravan' | 'item_document' | 'service_order' | 'task';
+export type AiWriteSubjectType = 'caravan' | 'item_document' | 'service_order' | 'entry_order' | 'task';
 
 /** One record created or changed by an AI channel (GET /ai-activity). */
 export interface AiClientWrite {
