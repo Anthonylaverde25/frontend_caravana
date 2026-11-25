@@ -7,13 +7,15 @@ import axiosInstance from '@/utils/axios';
 import { useReceiveEntryOrder } from '@/features/entry-orders/hooks/useEntryOrderMutations';
 import { EntryOrder, EntryOrderApiError, EntryOrderResult, entryOrderApiError, entryOrderErrorMessage } from '@/features/entry-orders/types';
 import EntryOrderStatusChip from '@/ui/entry-orders/components/EntryOrderStatusChip';
-import MissingHeadPanel, { missingCountOf, type MissingFate } from '@/ui/entry-orders/components/reception/MissingHeadPanel';
+import MissingHeadPanel from '@/ui/entry-orders/components/reception/MissingHeadPanel';
 import type { Ing03PagesState } from '../../hooks/useIng03Pages';
 import Ing03ReviewTable, { OUTCOME_CHIP } from './ing03/Ing03ReviewTable';
 import { Ing03Outcome, resolveIng03, withServerRowErrors } from './ing03/ing03Resolution';
 import { ing03LayoutOf } from '../../templates/ing03/ing03Columns';
 import { fromEntryOrderErrors, fromLocalChecks, fromRowNotes, type ScanIssue } from './issues';
 import ScanDestinationStep, { type ScanDestination, scanDecidesDestination } from './ing03/ScanDestinationStep';
+import { ing03FooterOf, ing03FooterProposalOf } from './ing03/ing03Footer';
+import useIng03MissingHead from './ing03/useIng03MissingHead';
 
 const ACCEPTED_FILE_TYPES = '.png,.jpg,.jpeg,.webp,.pdf';
 
@@ -28,7 +30,8 @@ interface ScanIng03WorkspaceProps {
  * Review of a scanned ING-03, the receipt sheet of a DTE. The sheet only names the order, the DTE
  * and its R-number: the purchase comes from the order. Each line written is an animal that arrived,
  * its caravan created on registering. When the lines are fewer than the head in transit, the
- * reviewer says whether the rest arrive later or never ("Faltan N"): the paper does not say it. A
+ * reviewer says whether the rest arrive later or never ("Faltan N"); the dead written at the foot
+ * are proposed as never arriving, and the foot's totals are checked against the lines. A
  * person supervises it all before it is registered as one reception, with the sheet's pages marked
  * as scanned. A sheet weighed with one average shows its PESO PROMEDIO in the header and no weight
  * per line, as the paper does.
@@ -40,9 +43,6 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
   const [done, setDone] = useState<EntryOrderResult | null>(null);
   const [serverError, setServerError] = useState<string[]>([]);
   const [serverBody, setServerBody] = useState<EntryOrderApiError | null>(null);
-  const [fate, setFate] = useState<MissingFate>('LATER');
-  const [missingCount, setMissingCount] = useState('');
-  const [reason, setReason] = useState('');
   const [showMissingErrors, setShowMissingErrors] = useState(false);
   const [destination, setDestination] = useState<ScanDestination | null>(null);
   const { pages, rows, metadata, missingPages, isIdentifying, pageError } = state;
@@ -57,8 +57,15 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
   });
 
   // "Faltan N" counts the head left after the lines written, so it is resolved twice: first to know them.
-  const left = useMemo(() => resolveIng03(order ?? null, pages, rows, metadata, { count: 0, reason: '' }, today).left, [order, pages, rows, metadata, today]);
-  const missing = { count: missingCountOf(fate, missingCount, left), reason };
+  const base = useMemo(() => resolveIng03(order ?? null, pages, rows, metadata, { count: 0, reason: '' }, today), [order, pages, rows, metadata, today]);
+  const left = base.left;
+  // The dead written at the foot open the panel as "No van a llegar", for the reviewer to confirm.
+  const proposal = useMemo(
+    () => ing03FooterProposalOf(ing03FooterOf(metadata), left, base.sheet?.destination_mode === 'IDENTIFY'),
+    [metadata, left, base.sheet]
+  );
+  const missingHead = useIng03MissingHead(left, proposal, `${metadata.orden_ingreso}|${metadata.hoja_recepcion}`);
+  const { missing } = missingHead;
   const live = useMemo(
     () => resolveIng03(order ?? null, pages, rows, metadata, missing, today),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -318,16 +325,14 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
       {done === null && (
         <MissingHeadPanel
           left={left}
-          fate={fate}
-          onFate={(next) => {
-            setFate(next);
-            if (next === 'MISSING' && missingCount === '') setMissingCount(String(left));
-          }}
-          count={missingCount}
-          onCount={setMissingCount}
-          reason={reason}
-          onReason={setReason}
+          fate={missingHead.fate}
+          onFate={missingHead.setFate}
+          count={missingHead.count}
+          onCount={missingHead.setCount}
+          reason={missingHead.reason}
+          onReason={missingHead.setReason}
           showErrors={showMissingErrors}
+          hint={missingHead.hint}
         />
       )}
 

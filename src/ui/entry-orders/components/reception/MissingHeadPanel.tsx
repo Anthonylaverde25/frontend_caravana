@@ -17,6 +17,8 @@ interface MissingHeadPanelProps {
   onReason: (reason: string) => void;
   /** Marked on click: the reason or the count are missing. */
   showErrors: boolean;
+  /** Where the choice comes from when the review proposed it (the foot of a scanned sheet). */
+  hint?: string | null;
 }
 
 const filledSx = { '& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRadius: '6px' } } as const;
@@ -30,7 +32,7 @@ export const missingCountOf = (fate: MissingFate, count: string, left: number): 
  * raises an incident to settle with the provider. Shared by the manual reception and the review
  * of a scanned ING-03.
  */
-export const MissingHeadPanel: React.FC<MissingHeadPanelProps> = ({ left, fate, onFate, count, onCount, reason, onReason, showErrors }) => {
+export const MissingHeadPanel: React.FC<MissingHeadPanelProps> = ({ left, fate, onFate, count, onCount, reason, onReason, showErrors, hint }) => {
   if (left <= 0) return null;
 
   const missing = missingCountOf(fate, count, left);
@@ -53,6 +55,11 @@ export const MissingHeadPanel: React.FC<MissingHeadPanelProps> = ({ left, fate, 
             onChange={(value) => onFate((value || 'LATER') as MissingFate)}
           />
         </Stack>
+        {hint && (
+          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, mt: -0.5 }}>
+            {hint}
+          </Typography>
+        )}
         {fate === 'MISSING' && (
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
             <TextField

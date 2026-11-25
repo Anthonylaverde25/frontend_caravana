@@ -7,6 +7,7 @@ import type {
 } from '@/features/entry-orders/types';
 import { inheritedSexOf } from '@/features/entry-orders/categoryLines';
 import type { Ing03Metadata, Ing03Page, Ing03Row } from '../../../hooks/useIng03Pages';
+import { ing03FooterOf, ing03FooterWarnings } from './ing03Footer';
 import { ing03LayoutOf } from '../../../templates/ing03/ing03Columns';
 import { findingsOf, lineReferencesOf, parseBodyCondition, parseWeight } from './ing03LineChecks';
 
@@ -288,6 +289,8 @@ export const resolveIng03 = (
 
 	if (missing.count > 0 && missing.reason.trim().length < 3)
 		headerErrors.push('Indicá por qué no van a llegar las cabezas que faltan.');
+
+	headerWarnings.push(...ing03FooterWarnings(ing03FooterOf(metadata), pages, rows, left, sheet.destination_mode === 'IDENTIFY'));
 
 	if (averaged && average === null && counts.received > 0) {
 		headerWarnings.push(

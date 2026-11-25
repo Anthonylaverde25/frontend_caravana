@@ -15,6 +15,10 @@ export interface Ing03Metadata {
 	observaciones: string;
 	/** Only on a sheet weighed with one average: the PESO PROMEDIO cell of the header. */
 	peso_promedio: string;
+	/** The foot of the last page: TOTAL RECIBIDAS (or IDENTIFICADAS), as written. */
+	cabezas_recibidas: string;
+	/** The foot of the last page: MUERTOS / CAÍDOS EN VIAJE, as written. */
+	muertos_viaje: string;
 }
 
 /**
@@ -61,6 +65,8 @@ export interface Ing03Page {
 	previewUrl: string | null;
 	hojaNumero: number | null;
 	hojaTotal: number | null;
+	/** "Caravanas en esta página", written at the foot of a page that is not the last one. */
+	cabezasPagina: number | null;
 	metadata: Ing03Metadata;
 	rows: Ing03Row[];
 }
@@ -173,13 +179,16 @@ export const ing03PageFromIdentifyResponse = (
 		previewUrl,
 		hojaNumero,
 		hojaTotal: toNumberOrNull(cellText(context.hoja_total)),
+		cabezasPagina: toNumberOrNull(cellText(context.cabezas_pagina)),
 		metadata: {
 			orden_ingreso: cellText(context.orden_ingreso).toUpperCase(),
 			hoja_recepcion: normalizeSheetLabel(cellText(context.hoja_recepcion)),
 			dte: cellText(context.dte),
 			fecha_recepcion: normalizeSheetDate(cellText(context.fecha_recepcion)),
 			observaciones: cellText(context.observaciones),
-			peso_promedio: cleanWeight(cellText(context.peso_promedio))
+			peso_promedio: cleanWeight(cellText(context.peso_promedio)),
+			cabezas_recibidas: cellText(context.cabezas_recibidas),
+			muertos_viaje: cellText(context.muertos_viaje)
 		},
 		rows: mappedRows
 			.map((r, idx) => ({
@@ -223,7 +232,9 @@ const EMPTY_METADATA: Ing03Metadata = {
 	dte: '',
 	fecha_recepcion: '',
 	observaciones: '',
-	peso_promedio: ''
+	peso_promedio: '',
+	cabezas_recibidas: '',
+	muertos_viaje: ''
 };
 
 /**
@@ -250,12 +261,15 @@ export function useIng03Pages() {
 			if (!first) {
 				setMetadata(page.metadata);
 			} else {
-				// The date, the observations and the average may be written on any page: the first one written counts.
+				// The date, the observations, the average and the foot may be written on any page (the foot,
+				// on the last one, which may come in second): the first one written counts.
 				setMetadata((prev) => ({
 					...prev,
 					fecha_recepcion: prev.fecha_recepcion || page.metadata.fecha_recepcion,
 					observaciones: prev.observaciones || page.metadata.observaciones,
-					peso_promedio: prev.peso_promedio || page.metadata.peso_promedio
+					peso_promedio: prev.peso_promedio || page.metadata.peso_promedio,
+					cabezas_recibidas: prev.cabezas_recibidas || page.metadata.cabezas_recibidas,
+					muertos_viaje: prev.muertos_viaje || page.metadata.muertos_viaje
 				}));
 			}
 
