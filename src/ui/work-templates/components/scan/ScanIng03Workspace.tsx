@@ -68,6 +68,9 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
   // A written breed or category the server could not resolve marks its own line.
   const resolution = registered ?? withServerRowErrors(live, serverBody?.row_errors);
   const sheet = resolution.sheet;
+  // A sheet that identifies head already received: their arrival day is printed, not written.
+  const arrivedOn =
+    sheet?.destination_mode === 'IDENTIFY' ? (resolution.dte?.heads_received_at?.slice(0, 10) ?? null) : null;
   const averaged = sheet?.weighing_mode === 'AVERAGE';
   const rowErrors = resolution.counts.error;
 
@@ -202,20 +205,33 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
 
       {/* What the header of the paper says, editable. */}
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-        <TextField
-          label="Fecha de recepción"
-          type="date"
-          size="small"
-          required
-          value={metadata.fecha_recepcion}
-          disabled={done !== null}
-          onChange={(e) => state.setMetadataField('fecha_recepcion', e.target.value)}
-          InputLabelProps={{ shrink: true }}
-          inputProps={{ max: today }}
-          error={!metadata.fecha_recepcion}
-          helperText={!metadata.fecha_recepcion ? 'No se leyó: escribila.' : undefined}
-          sx={{ width: 220 }}
-        />
+        {arrivedOn ? (
+          <TextField
+            label="Llegaron el"
+            type="date"
+            size="small"
+            value={arrivedOn}
+            disabled
+            InputLabelProps={{ shrink: true }}
+            helperText="Ya registrada: las caravanas entran con ese día."
+            sx={{ width: 220 }}
+          />
+        ) : (
+          <TextField
+            label="Fecha de recepción"
+            type="date"
+            size="small"
+            required
+            value={metadata.fecha_recepcion}
+            disabled={done !== null}
+            onChange={(e) => state.setMetadataField('fecha_recepcion', e.target.value)}
+            InputLabelProps={{ shrink: true }}
+            inputProps={{ max: today }}
+            error={!metadata.fecha_recepcion}
+            helperText={!metadata.fecha_recepcion ? 'No se leyó: escribila.' : undefined}
+            sx={{ width: 220 }}
+          />
+        )}
         {averaged && (
           <TextField
             label="Peso promedio (kg)"
@@ -278,6 +294,7 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
             ? ing03LayoutOf(order, sheet)
             : { mixed: false, needsCategory: false, severalBreeds: false, averaged, written: true }
         }
+        lots={sheet?.lot_legend.map((l) => l.code) ?? []}
         locked={done !== null}
         onChange={state.updateRow}
         onDelete={state.deleteRow}

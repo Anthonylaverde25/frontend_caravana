@@ -317,17 +317,20 @@ export function generateSimulationSvg(preset: SimulationPreset, pageNumber: numb
       break;
 
     case 'ING-03':
-      secondaryContextText = `ORDEN: ${context.orden_ingreso || '—'} | HOJA: ${context.hoja_recepcion || '—'} | DTE: ${context.dte || '—'} | RECEPCIÓN: ${context.fecha_recepcion || '—'}${context.peso_promedio ? ` | PESO PROMEDIO: ${context.peso_promedio} kg` : ''}`;
-      // One blank line per head in transit: the chute writes the caravan of each animal that arrives,
-      // and marks an X on the boxes of what it came off the truck with.
+      secondaryContextText = `ORDEN: ${context.orden_ingreso || '—'} | HOJA: ${context.hoja_recepcion || '—'} | DTE: ${context.dte || '—'} | RECEPCIÓN: ${context.fecha_recepcion || '—'}${context.peso_promedio ? ` | PESO PROMEDIO: ${context.peso_promedio} kg` : ''}${context.cabezas_recibidas ? ` | TOTAL: ${context.cabezas_recibidas}` : ''}`;
+      // One ~8 mm line per head: the chute writes the caravan (10 digits), marks an X on SEXO M or H
+      // and on the boxes of what it came off the truck with, and writes the lot code (L1, L2) when
+      // the sheet prints one.
       columns = [
         { label: '#', width: 35, align: 'center' },
-        { label: 'CARAVANA', width: 140, align: 'left' },
-        { label: 'SEXO', width: 45, align: 'center' },
-        { label: 'CATEGORÍA', width: 90, align: 'left' },
-        { label: 'RAZA', width: 80, align: 'left' },
-        { label: 'PELAJE', width: 75, align: 'left' },
-        { label: 'EC', width: 40, align: 'center' },
+        { label: 'CARAVANA', width: 130, align: 'left' },
+        { label: 'CAT.', width: 70, align: 'left' },
+        { label: 'M', width: 28, align: 'center' },
+        { label: 'H', width: 28, align: 'center' },
+        { label: 'RAZA', width: 70, align: 'left' },
+        { label: 'PELAJE', width: 65, align: 'left' },
+        { label: 'LOTE', width: 40, align: 'center' },
+        { label: 'EST. CORP.', width: 45, align: 'center' },
         { label: 'PESO', width: 60, align: 'right' },
         { label: 'OJO', width: 45, align: 'center' },
         { label: 'OREJA', width: 55, align: 'center' },
@@ -336,10 +339,12 @@ export function generateSimulationSvg(preset: SimulationPreset, pageNumber: numb
       formatRowCells = (r, idx) => [
         String(idx + 1),
         r.caravana || '',
-        r.sexo || '',
         r.cat || '',
+        r.sexo_m || '',
+        r.sexo_h || '',
         r.raza || '',
         r.pelaje || '',
+        r.lote || '',
         r.ec || '',
         r.peso || '',
         r.lesion_ojo || '',

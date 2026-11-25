@@ -1,136 +1,210 @@
 import type { EntryOrder, EntryOrderReceiptSheet } from '@/features/entry-orders/types';
-import { troopDefaultsOf } from '@/features/entry-orders/troopDefaults';
-
-export type Ing03ColumnKey = 'n' | 'caravana' | 'sexo' | 'cat' | 'raza' | 'pelaje' | 'ec' | 'peso' | 'ojo' | 'oreja' | 'aplomo';
-
-export interface Ing03Column {
-  key: Ing03ColumnKey;
-  label: string;
-  /** Share of the grid, in percent. The caravan has none: it takes the rest. */
-  width?: number;
-  center?: boolean;
-  /** A box to mark with an X, printed empty. */
-  box?: boolean;
-}
-
-/** The three boxes of what the animal came off the truck with, under one heading. */
-export const ING03_FINDING_KEYS: Ing03ColumnKey[] = ['ojo', 'oreja', 'aplomo'];
-
-/** Usable width of an A4 page with the sheet's margins, in mm. */
-const PRINTABLE_MM = { portrait: 192, landscape: 281 } as const;
-
-/** What a handwritten caravan of about fifteen characters needs, in mm. */
-const CARAVAN_MIN_MM = 55;
+import type { Ing03SheetModel } from './ing03SheetModel';
 
 /**
- * What the order leaves to each line — the sex on a troop of both sexes, the category when a sex
- * admits several of the order's, the breed on one of several — and how the sheet asks for it.
+ * What the order leaves to each line, as the scan reads it — the sex on a troop of both sexes, the
+ * category when a sex admits several of the order's, the breed on one of several — and how the sheet
+ * asks for it.
  */
 export const ing03LayoutOf = (
-  order: Pick<EntryOrder, 'sex_composition' | 'breeds' | 'needs_category_per_animal'>,
-  sheet: Pick<EntryOrderReceiptSheet, 'weighing_mode' | 'reference_mode'>
+	order: Pick<EntryOrder, 'sex_composition' | 'breeds' | 'needs_category_per_animal'>,
+	sheet: Pick<EntryOrderReceiptSheet, 'weighing_mode' | 'reference_mode'>
 ) => ({
-  mixed: order.sex_composition === 'MIXED',
-  needsCategory: order.needs_category_per_animal,
-  severalBreeds: order.breeds.length > 1,
-  averaged: sheet.weighing_mode === 'AVERAGE',
-  written: sheet.reference_mode !== 'CODE'
+	mixed: order.sex_composition === 'MIXED',
+	needsCategory: order.needs_category_per_animal,
+	severalBreeds: order.breeds.length > 1,
+	averaged: sheet.weighing_mode === 'AVERAGE',
+	written: sheet.reference_mode !== 'CODE'
 });
 
 export type Ing03Layout = ReturnType<typeof ing03LayoutOf>;
 
-/**
- * The grid of the sheet, the same in both orientations: one blank line per animal that arrives,
- * where the chute writes its caravan, the body condition, the weight on a sheet weighed per animal,
- * and marks the boxes of an injured eye, ear or limb. Sex, category and breed only get a column
- * when the order leaves them to each animal — category and breed written in words (with the coat
- * in its own column) or by the header's number and letter. Whatever the order fixes is printed
- * once, in the TROPA band.
- */
-export const ing03ColumnsOf = ({ mixed, needsCategory, severalBreeds, averaged, written }: Ing03Layout): Ing03Column[] => [
-  { key: 'n', label: '#', width: 5, center: true },
-  // The caravan takes whatever the other columns leave.
-  { key: 'caravana', label: 'Caravana' },
-  ...(mixed ? [{ key: 'sexo' as const, label: 'Sexo', width: 6, center: true }] : []),
-  ...(needsCategory ? [{ key: 'cat' as const, label: written ? 'Categoría' : 'Cat.', width: written ? 12 : 6, center: !written }] : []),
-  ...(severalBreeds
-    ? written
-      ? [
-          { key: 'raza' as const, label: 'Raza', width: 12 },
-          { key: 'pelaje' as const, label: 'Pelaje', width: 10 }
-        ]
-      : [{ key: 'raza' as const, label: 'Raza', width: 6, center: true }]
-    : []),
-  { key: 'ec', label: 'EC', width: 6, center: true },
-  ...(averaged ? [] : [{ key: 'peso' as const, label: 'Peso (kg)', width: 11 }]),
-  { key: 'ojo', label: 'Ojo', width: 5, center: true, box: true },
-  { key: 'oreja', label: 'Oreja', width: 6, center: true, box: true },
-  { key: 'aplomo', label: 'Aplomo', width: 7, center: true, box: true }
-];
+export type Ing03ColumnKey =
+	| 'n'
+	| 'caravana'
+	| 'cat'
+	| 'sexo_m'
+	| 'sexo_h'
+	| 'raza'
+	| 'pelaje'
+	| 'lote'
+	| 'ec'
+	| 'peso'
+	| 'ojo'
+	| 'oreja'
+	| 'aplomo';
 
-/** Share of the grid left to the caravan, in percent. */
-export const ing03CaravanShare = (columns: Ing03Column[]): number => 100 - columns.reduce((sum, column) => sum + (column.width ?? 0), 0);
+export interface Ing03Column {
+	key: Ing03ColumnKey;
+	label: string;
+	/** Second line of the heading ("10 dígitos", "1 a 5 (opc.)"). */
+	sub?: string;
+	center?: boolean;
+	/** A box to mark with an X. */
+	box?: boolean;
+	/** Boxes that share one heading: SEXO (X) or LESIÓN AL ARRIBO (X). */
+	group?: 'sex' | 'finding';
+	/** Share of the grid, in percent, once solved. */
+	width: number;
+}
 
-/**
- * Whether the caravan still has room for a handwritten tag on a portrait page. When it does not —
- * breed, coat and category written in words on top of every other column — the sheet goes out in
- * landscape only.
- */
-export const ing03FitsPortrait = (columns: Ing03Column[]): boolean => (ing03CaravanShare(columns) / 100) * PRINTABLE_MM.portrait >= CARAVAN_MIN_MM;
+interface ColumnSpec extends Omit<Ing03Column, 'width'> {
+	minMm: number;
+	maxMm: number;
+	/** How much of the room left it takes, relative to the others. */
+	grow: number;
+}
 
-/** The strip of instructions above the grid. */
-export const ing03InstructionsOf = ({ mixed, needsCategory, severalBreeds, averaged, written }: Ing03Layout): string =>
-  [
-    'UN RENGLÓN POR ANIMAL QUE LLEGA: escribir su CARAVANA',
-    'Renglón vacío = todavía no llegó',
-    mixed ? 'Sexo: M o H' : null,
-    needsCategory ? (written ? 'Categoría: escribir el nombre' : 'Cat.: el número de la referencia de TROPA') : null,
-    severalBreeds ? (written ? 'Raza y pelaje: escribir lo que se ve (ej. BRAFORD · COLORADO)' : 'Raza: la letra de la referencia de TROPA') : null,
-    'EC: estado corporal de 1 a 5, de 0,5 en 0,5 (opcional)',
-    averaged ? 'Peso: un único PESO PROMEDIO arriba, para todas las que llegan' : 'Peso opcional',
-    'OJO / OREJA / APLOMO: marcar X si llega con lesión (renguera o golpe en patas = APLOMO)',
-    'Renglones grises: libres, para animales de más'
-  ]
-    .filter(Boolean)
-    .join(' • ');
+/** Usable width of an A4 page with the sheet's margins, in mm. */
+const PRINTABLE_MM = { portrait: 192, landscape: 281 } as const;
 
-/**
- * The TROPA band of the header: each datum once when the order fixes it, or what each line can
- * say — the expected breeds and categories, or their letters and numbers on a sheet by code.
- */
-export const ing03TroopBandOf = (
-  order: Pick<EntryOrder, 'sex_composition' | 'sex_composition_label' | 'breeds' | 'categories' | 'needs_category_per_animal'>,
-  written: boolean
-): { label: string; value: string; perLine: boolean }[] => {
-  const defaults = troopDefaultsOf(order);
-  const cell = (label: string, field: (typeof defaults)['sex'], column: string) =>
-    field.mode === 'GLOBAL'
-      ? { label, value: field.value, perLine: false }
-      : { label, value: `Por renglón (${column}) — ${(written ? field.expected : field.codes).join(' · ')}`, perLine: true };
+/** Ten handwritten digits: ~3.5 mm each plus margins. */
+const CARAVAN_MIN_MM = 42;
 
-  return [
-    cell('Sexo', defaults.sex, 'SEXO'),
-    cell('Categoría', defaults.category, written ? 'CATEGORÍA' : 'CAT.'),
-    cell('Raza / pelaje', defaults.breed, written ? 'RAZA y PELAJE' : 'RAZA')
-  ];
+const specsOf = (model: Ing03SheetModel): ColumnSpec[] => {
+	const { needsCategory, mixed, needsBreed, written, lots, averaged } = model;
+	const letters = model.categories
+		.flatMap((c) => c.breeds.map((b) => b.letter))
+		.filter((l): l is string => l != null);
+	const specs: ColumnSpec[] = [
+		{ key: 'n', label: '#', minMm: 8, maxMm: 10, grow: 0, center: true },
+		{ key: 'caravana', label: 'Caravana', sub: '10 dígitos', minMm: CARAVAN_MIN_MM, maxMm: 52, grow: 0.6 }
+	];
+
+	if (needsCategory) {
+		specs.push(
+			written
+				? { key: 'cat', label: 'Categoría', minMm: 24, maxMm: 44, grow: 1.4 }
+				: {
+						key: 'cat',
+						label: 'Cat.',
+						sub: model.categories.map((c) => c.position).join(' / '),
+						minMm: 12,
+						maxMm: 16,
+						grow: 0.15,
+						center: true
+					}
+		);
+	}
+
+	if (mixed) {
+		specs.push(
+			{ key: 'sexo_m', label: 'M', minMm: 9.5, maxMm: 12, grow: 0.1, center: true, box: true, group: 'sex' },
+			{ key: 'sexo_h', label: 'H', minMm: 9.5, maxMm: 12, grow: 0.1, center: true, box: true, group: 'sex' }
+		);
+	}
+
+	if (needsBreed) {
+		specs.push(
+			...(written
+				? [
+						{ key: 'raza' as const, label: 'Raza', minMm: 22, maxMm: 38, grow: 1.2 },
+						{ key: 'pelaje' as const, label: 'Pelaje', minMm: 18, maxMm: 34, grow: 1 }
+					]
+				: [
+						{
+							key: 'raza' as const,
+							label: 'Raza',
+							sub: letters.length > 0 ? `${letters[0]}–${letters[letters.length - 1]}` : undefined,
+							minMm: 12,
+							maxMm: 16,
+							grow: 0.15,
+							center: true
+						}
+					])
+		);
+	}
+
+	if (lots.length > 0) {
+		specs.push({
+			key: 'lote',
+			label: 'Lote',
+			sub: `L1–L${lots.length}`,
+			minMm: 15,
+			maxMm: 22,
+			grow: 0.35,
+			center: true
+		});
+	}
+
+	specs.push({ key: 'ec', label: 'Est. Corp.', sub: '1 a 5 (opc.)', minMm: 14, maxMm: 20, grow: 0.35, center: true });
+
+	if (!averaged) specs.push({ key: 'peso', label: 'Peso', sub: 'kg (opc.)', minMm: 19, maxMm: 30, grow: 0.7 });
+
+	specs.push(
+		{ key: 'ojo', label: 'Ojo', minMm: 10, maxMm: 13, grow: 0.1, center: true, box: true, group: 'finding' },
+		{ key: 'oreja', label: 'Oreja', minMm: 11, maxMm: 14, grow: 0.1, center: true, box: true, group: 'finding' },
+		{ key: 'aplomo', label: 'Aplomo', minMm: 12, maxMm: 15, grow: 0.1, center: true, box: true, group: 'finding' }
+	);
+
+	return specs;
 };
 
 /**
- * Where the animals go, for the TROPA band: "1 Ternero M → Recría Macho · 1 Ternero H → Reposición ·
- * resto → 338-16". Printed only when the order declares destinations; nobody writes it and the AI
- * does not read it: it tells the chute which pen each animal goes to.
+ * The grid's columns with their widths: every column starts at what a handwritten value needs and
+ * the room left goes to the fields people write (never to a column the system does not keep).
  */
-export const ing03DestinationLineOf = (
-  order: Pick<EntryOrder, 'destinations' | 'needs_transit_batch' | 'batch_name'>
-): string | null => {
-  if (!order.destinations || order.destinations.length === 0) return null;
+const solve = (specs: ColumnSpec[], printableMm: number): { columns: Ing03Column[]; fits: boolean } => {
+	const sized = specs.map((spec) => ({ ...spec, mm: spec.minMm }));
+	const base = sized.reduce((sum, c) => sum + c.mm, 0);
+	let extra = Math.max(0, printableMm - base);
 
-  const rules = order.destinations.map(
-    (d) =>
-      `${d.category_position} ${d.label.replace(' · machos', ' M').replace(' · hembras', ' H')} → ${d.batch.name ?? `Lote #${d.batch.id}`}`
-  );
+	for (let pass = 0; pass < 5 && extra > 0.5; pass++) {
+		const growing = sized.filter((c) => c.grow > 0 && c.mm < c.maxMm - 0.1);
+		const weight = growing.reduce((sum, c) => sum + c.grow, 0);
 
-  return [...rules, ...(order.needs_transit_batch ? [`resto → ${order.batch_name ?? 'lote de tránsito'}`] : [])].join(
-    ' · '
-  );
+		if (weight <= 0) break;
+
+		let used = 0;
+		growing.forEach((c) => {
+			const add = Math.min(extra * (c.grow / weight), c.maxMm - c.mm);
+			c.mm += add;
+			used += add;
+		});
+		extra -= used;
+
+		if (used < 0.1) break;
+	}
+
+	if (extra > 0.2) {
+		const targets = sized.filter((c) => c.key !== 'n');
+		const weights = targets.map((c) => (c.box ? 0.5 : c.key === 'caravana' ? 1.2 : 1.5));
+		const total = weights.reduce((a, b) => a + b, 0);
+		targets.forEach((c, i) => (c.mm += extra * (weights[i] / total)));
+	}
+
+	const totalMm = sized.reduce((sum, c) => sum + c.mm, 0);
+
+	return {
+		columns: sized.map(({ minMm: _min, maxMm: _max, grow: _grow, mm, ...column }) => ({
+			...column,
+			width: (mm / totalMm) * 100
+		})),
+		fits: base <= printableMm
+	};
 };
+
+/** The grid of the sheet for its orientation. */
+export const ing03ColumnsOf = (model: Ing03SheetModel, landscape: boolean): Ing03Column[] =>
+	solve(specsOf(model), landscape ? PRINTABLE_MM.landscape : PRINTABLE_MM.portrait).columns;
+
+/**
+ * Whether the sheet goes out portrait — the comfortable one on a clipboard at the chute: every column
+ * keeps the room a handwritten value needs. Only when it does not, landscape.
+ */
+export const ing03FitsPortrait = (model: Ing03SheetModel): boolean => solve(specsOf(model), PRINTABLE_MM.portrait).fits;
+
+/** The one line of instructions above the grid. */
+export const ing03InstructionsOf = (model: Ing03SheetModel): string =>
+	[
+		model.identifying
+			? 'Escribir 10 dígitos de CARAVANA de cada animal ya ingresado'
+			: 'Escribir 10 dígitos de CARAVANA',
+		'Completar sólo columnas habilitadas arriba',
+		model.averaged ? 'Anotar el PESO PROMEDIO arriba' : null,
+		'Marcar X en lesiones',
+		// Identifying head already received there are none of more: a grey line is just spare.
+		model.identifying ? 'Vacío = queda sin identificar • Grises = libres.' : 'Vacío = no llegó • Grises = de más.'
+	]
+		.filter(Boolean)
+		.join(' • ');

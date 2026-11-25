@@ -213,6 +213,16 @@ export const ENTRY_ORDER_INCIDENT_LABELS: Record<EntryOrderIncidentType, string>
 
 export type ReceiptSheetStatus = 'ISSUED' | 'PARTIAL' | 'PROCESSED' | 'REPLACED';
 
+export type ReceiptSheetDestinationMode = 'RULE' | 'BY_ANIMAL' | 'IDENTIFY';
+
+/** A lot code printed on an ING-03: "L1" is this batch. */
+export interface ReceiptSheetLot {
+  code: string;
+  batch_id: number;
+  name: string | null;
+  head_count: number;
+}
+
 /** How an ING-03 is weighed: a weight per line, or one average in the header. */
 export type WeighingMode = 'INDIVIDUAL' | 'AVERAGE';
 
@@ -244,6 +254,13 @@ export interface EntryOrderReceiptSheet {
   /** Part of the paper too: breed, coat and category written in words or by code. */
   reference_mode: ReferenceMode;
   reference_mode_label: string;
+  /**
+   * Frozen when issued: by the order's rules, a lot per animal, or identifying head already received
+   * by count (in the batches they are in).
+   */
+  destination_mode: ReceiptSheetDestinationMode;
+  /** The lot codes printed on the paper (L1, L2…), as they were when it was issued. */
+  lot_legend: ReceiptSheetLot[];
   /** Head the DTE declared when it was issued. */
   dte_head_count: number;
   /** Head in transit when it was issued: its blank lines. */

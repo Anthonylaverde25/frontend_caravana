@@ -1,103 +1,168 @@
 import React from 'react';
-import { Box, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
-import { ING03_FINDING_KEYS, type Ing03Column } from './ing03Columns';
+import type { Ing03Column } from './ing03Columns';
+import { FREE_ROW_BG, markBox, tableSx } from './ing03Styles';
 
 interface Ing03GridProps {
-  columns: Ing03Column[];
-  /** Line numbers of this page. */
-  lines: number[];
-  /** Lines up to this number are the head expected; the rest are free, for animals of more. */
-  expected: number;
-  landscape: boolean;
+	columns: Ing03Column[];
+	/** Line numbers of this page. */
+	lines: number[];
+	/** Lines up to this number are the head expected; the rest are free, for animals of more. */
+	expected: number;
+	landscape: boolean;
 }
 
-const headRowSx = (landscape: boolean) => ({
-  backgroundColor: landscape ? '#e2e8f0' : '#fafafa',
-  '& .MuiTableCell-root': { fontWeight: 800, textTransform: 'uppercase', fontSize: '0.56rem', ...(landscape ? { borderBottom: '2px solid #000' } : {}) }
-});
+const th: React.CSSProperties = {
+	border: '1px solid #000',
+	padding: '2px 4px',
+	background: '#e5e7eb',
+	fontWeight: 900,
+	textTransform: 'uppercase',
+	fontSize: 8,
+	lineHeight: 1.15,
+	verticalAlign: 'middle'
+};
 
-/** The empty square the chute marks with an X. */
-const MarkBox: React.FC = () => <Box sx={{ width: 10, height: 10, border: '1px solid #000', mx: 'auto', bgcolor: '#fff' }} />;
+const sub: React.CSSProperties = {
+	display: 'block',
+	fontSize: 6.9,
+	fontWeight: 700,
+	textTransform: 'none',
+	color: '#374151',
+	marginTop: 1
+};
+
+/** Ten soft ticks along the bottom of the caravan cell: one per digit, never boxes that hide a stroke. */
+const DigitTicks: React.FC = () => (
+	<div
+		style={{
+			position: 'absolute',
+			left: 3,
+			right: 3,
+			bottom: 0,
+			height: 5,
+			display: 'grid',
+			gridTemplateColumns: 'repeat(10, 1fr)',
+			pointerEvents: 'none'
+		}}
+	>
+		{Array.from({ length: 10 }, (_, i) => (
+			<span
+				key={i}
+				style={{ borderRight: i < 9 ? '1px solid #cbd5e1' : 'none', height: '100%' }}
+			/>
+		))}
+	</div>
+);
 
 /**
- * The blank grid of an ING-03 page: one numbered line per animal, the free ones after the head
- * expected shaded so the chute counts against the DTE at a glance. The boxes of what the animal
- * came off the truck with share one heading, LESIÓN AL ARRIBO, in the grid's own header — the
- * lines below keep one pattern.
+ * The blank grid of an ING-03 page: one numbered line (~8 mm) per animal. The caravan has ten digit
+ * guides; sex and the findings at arrival are boxes to mark with an X, each group under one heading;
+ * the free lines after the head expected are shaded so the chute counts against the DTE at a glance.
  */
 export const Ing03Grid: React.FC<Ing03GridProps> = ({ columns, lines, expected, landscape }) => {
-  const findings = columns.filter((column) => ING03_FINDING_KEYS.includes(column.key));
-  const firstFinding = columns.findIndex((column) => ING03_FINDING_KEYS.includes(column.key));
-  const widthOf = (column: Ing03Column) => (column.width != null ? `${column.width}%` : undefined);
+	const sexColumns = columns.filter((c) => c.group === 'sex');
+	const findings = columns.filter((c) => c.group === 'finding');
+	const firstOf = (group: Ing03Column['group']) => columns.findIndex((c) => c.group === group);
+	const groupLabel = { sex: 'Sexo (X)', finding: 'Lesión al arribo (X)' } as const;
+	const td: React.CSSProperties = {
+		border: '1px solid #000',
+		padding: '2px 4px',
+		fontSize: 9.8,
+		height: landscape ? 23.5 : 28,
+		verticalAlign: 'middle',
+		overflow: 'hidden',
+		boxSizing: 'border-box'
+	};
 
-  return (
-    <Table
-      sx={{
-        borderCollapse: 'collapse',
-        width: '100%',
-        tableLayout: 'fixed',
-        '& .MuiTableCell-root': {
-          border: landscape ? '1px solid #64748b' : '1px solid #000',
-          padding: '2px 5px',
-          fontSize: '0.66rem',
-          color: '#000',
-          height: landscape ? 22 : 25,
-          boxSizing: 'border-box'
-        }
-      }}
-    >
-      {/* A fixed layout takes widths from the first row, where the boxes share one cell. */}
-      <colgroup>
-        {columns.map((column) => (
-          <col key={column.key} style={{ width: widthOf(column) }} />
-        ))}
-      </colgroup>
-      <TableHead>
-        <TableRow sx={headRowSx(landscape)}>
-          {columns.map((column, index) => {
-            if (ING03_FINDING_KEYS.includes(column.key)) {
-              return index === firstFinding ? (
-                <TableCell key="findings" colSpan={findings.length} sx={{ textAlign: 'center', height: '14px !important', py: '1px !important' }}>
-                  Lesión al arribo (X)
-                </TableCell>
-              ) : null;
-            }
+	return (
+		<table style={{ ...tableSx, border: '1.5px solid #000' }}>
+			<colgroup>
+				{columns.map((column) => (
+					<col
+						key={column.key}
+						style={{ width: `${column.width.toFixed(2)}%` }}
+					/>
+				))}
+			</colgroup>
+			<thead>
+				<tr>
+					{columns.map((column, index) => {
+						if (column.group) {
+							const group = column.group === 'sex' ? sexColumns : findings;
 
-            return (
-              <TableCell key={column.key} rowSpan={2} sx={column.center ? { textAlign: 'center' } : undefined}>
-                {column.label}
-              </TableCell>
-            );
-          })}
-        </TableRow>
-        <TableRow sx={headRowSx(landscape)}>
-          {findings.map((column) => (
-            <TableCell key={column.key} sx={{ textAlign: 'center', fontSize: '0.5rem !important', height: '14px !important', py: '1px !important' }}>
-              {column.label}
-            </TableCell>
-          ))}
-        </TableRow>
-      </TableHead>
-      <TableBody>
-        {lines.map((line) => (
-          <TableRow key={line} sx={line > expected ? { backgroundColor: '#eef1f5' } : undefined}>
-            {columns.map((column) => (
-              <TableCell
-                key={column.key}
-                sx={
-                  column.key === 'n'
-                    ? { textAlign: 'center', fontWeight: 700, fontSize: '0.62rem', ...(landscape ? { bgcolor: '#eef1f5', color: '#475569' } : {}) }
-                    : undefined
-                }
-              >
-                {column.key === 'n' ? line : column.box ? <MarkBox /> : ''}
-              </TableCell>
-            ))}
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  );
+							return index === firstOf(column.group) ? (
+								<th
+									key={column.group}
+									colSpan={group.length}
+									style={{ ...th, textAlign: 'center', padding: '2px 3px' }}
+								>
+									{groupLabel[column.group]}
+								</th>
+							) : null;
+						}
+
+						return (
+							<th
+								key={column.key}
+								rowSpan={2}
+								style={{
+									...th,
+									textAlign: column.center || column.key === 'caravana' ? 'center' : 'left',
+									...(column.key === 'lote'
+										? { background: '#d1d5db', borderBottom: '2px solid #000' }
+										: {})
+								}}
+							>
+								{column.label}
+								{column.sub && <span style={sub}>{column.sub}</span>}
+							</th>
+						);
+					})}
+				</tr>
+				<tr>
+					{[...sexColumns, ...findings].map((column) => (
+						<th
+							key={column.key}
+							style={{ ...th, textAlign: 'center', fontSize: 7.5, padding: '1px 2px' }}
+						>
+							{column.label}
+						</th>
+					))}
+				</tr>
+			</thead>
+			<tbody>
+				{lines.map((n) => (
+					<tr
+						key={n}
+						style={n > expected ? { background: FREE_ROW_BG } : undefined}
+					>
+						{columns.map((column) => {
+							if (column.key === 'n') {
+								return (
+									<td
+										key={column.key}
+										style={{ ...td, textAlign: 'center', fontWeight: 800, color: '#374151' }}
+									>
+										{n}
+									</td>
+								);
+							}
+
+							return (
+								<td
+									key={column.key}
+									style={{ ...td, ...(column.key === 'caravana' ? { position: 'relative' } : {}) }}
+								>
+									{column.box && <div style={markBox} />}
+									{column.key === 'caravana' && <DigitTicks />}
+								</td>
+							);
+						})}
+					</tr>
+				))}
+			</tbody>
+		</table>
+	);
 };
 
 export default Ing03Grid;
