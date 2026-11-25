@@ -15,6 +15,8 @@ import EntryTroopDetailDrawer from '../components/entry-confirm/EntryTroopDetail
 import EntryWeightsCard from '../components/entry-confirm/EntryWeightsCard';
 import { useCategoryWeights } from '../components/entry-confirm/useCategoryWeights';
 import IncompleteEntryAlert from '../components/entry-confirm/IncompleteEntryAlert';
+import MissingCaravansPanel from '../components/entry-confirm/MissingCaravansPanel';
+import { useEntryShortfall } from '../components/entry-confirm/useEntryShortfall';
 import { useDteDraft } from '../components/dte/useDteDraft';
 import ReceptionRowsSection from '../components/reception/ReceptionRowsSection';
 import PurchaseMismatchDialog, { type PurchaseMismatch, purchaseMismatchOf } from '../components/reception/PurchaseMismatchDialog';
@@ -56,9 +58,6 @@ export const RegisterEntryConfirmView: React.FC = () => {
   const draft = useDteDraft();
   const [isEditing, setIsEditing] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
-  const [closeNow, setCloseNow] = useState(false);
-  const [closeReason, setCloseReason] = useState('');
-  const [closeReasonMissing, setCloseReasonMissing] = useState(false);
   const [mismatch, setMismatch] = useState<PurchaseMismatch | null>(null);
   const parsed = useMemo(() => (state?.troop ? externalBatchSchema.safeParse(state.troop) : null), [state]);
   const declared = useDeclaredTroop(parsed?.success ? parsed.data : null);
@@ -68,6 +67,9 @@ export const RegisterEntryConfirmView: React.FC = () => {
   const bought = parsed?.success ? headCountOf(parsed.data.categories) : 0;
   // Head the caravans are written for: the DTE count once written, the troop bought until then.
   const expectedHeads = draft.headCount === '' ? bought : draft.heads;
+  const received = rows.counts.total;
+  const dteHeads = draft.headCount === '' ? received : draft.heads;
+  const shortfall = useEntryShortfall(received, dteHeads, bought);
   const { ensureRows } = rows;
 
   // A row per head expected from the start, like the blank lines of the ING-03.
@@ -89,25 +91,9 @@ export const RegisterEntryConfirmView: React.FC = () => {
     rows.counts.male,
     rows.counts.female
   );
-  const received = rows.counts.total;
-  const dteHeads = draft.headCount === '' ? received : draft.heads;
-  // Fewer head with DTE than bought wait for another DTE; fewer animals than the DTE, for a later reception.
-  const short = received > 0 && (dteHeads < bought || received < dteHeads);
-  const heads = (n: number) => (n === 1 ? '1 cabeza' : `${n} cabezas`);
-  // Both can happen at once: head the DTE does not declare, and declared head still on their way.
-  const shortMessage = [
-    dteHeads < bought ? `El DTE declara ${dteHeads} de ${bought} cabezas compradas: la orden queda "En espera de DTE" por ${heads(bought - dteHeads)}.` : null,
-    received < dteHeads ? `Ingresan ${received} de las ${dteHeads} declaradas: ${heads(dteHeads - received)} ${dteHeads - received === 1 ? 'queda' : 'quedan'} en tránsito.` : null
-  ]
-    .filter(Boolean)
-    .join(' ');
-
   /** `purchaseChecked`: "Registrar igual" was answered, or the caravans fit what was bought. */
   const submit = (purchaseChecked = false) => {
-    const closeReasonOk = !(short && closeNow) || closeReason.trim().length >= 3;
-
-    setCloseReasonMissing(!closeReasonOk);
-    if (!draft.validate(received) || !closeReasonOk) return;
+    if (!draft.validate(received) || !shortfall.check()) return;
     if (received === 0) {
       toast.error('Cargá la caravana de al menos un animal que ingresó.');
       return;
@@ -125,8 +111,15 @@ export const RegisterEntryConfirmView: React.FC = () => {
     register.mutate(
       {
         ...toEntryOrderPayload(values),
-        dte: { ...draft.payload(), head_count: dteHeads, entered_at: draft.enteredAt, animals: rows.animals(weights.averageOf) },
-        close_incomplete_reason: short && closeNow ? closeReason.trim() || null : null
+        dte: {
+          ...draft.payload(),
+          head_count: dteHeads,
+          entered_at: draft.enteredAt,
+          animals: rows.animals(weights.averageOf),
+          missing_head_count: shortfall.missingHeadCount,
+          missing_reason: shortfall.missingReason
+        },
+        close_incomplete_reason: shortfall.closeIncompleteReason
       },
       {
         onSuccess: (result) => navigate(`/entry-orders?orderId=${result.order.id}`, { replace: true }),
@@ -186,16 +179,8 @@ export const RegisterEntryConfirmView: React.FC = () => {
             injured={rows.counts.injured}
             weighing={<EntryWeightsCard weights={weights} rows={rows.rows} troop={declared.context} />}
           >
-            {short && (
-              <IncompleteEntryAlert
-                message={shortMessage}
-                closeNow={closeNow}
-                onCloseNow={setCloseNow}
-                reason={closeReason}
-                onReason={setCloseReason}
-                reasonMissing={closeReasonMissing}
-              />
-            )}
+            <MissingCaravansPanel {...shortfall.missing} />
+            {shortfall.incomplete && <IncompleteEntryAlert {...shortfall.incomplete} />}
           </EntryConfirmSidebar>
 
           <Paper variant="outlined" sx={{ p: 2, borderRadius: '8px', minWidth: 0 }}>

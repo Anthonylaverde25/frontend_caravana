@@ -6,6 +6,7 @@ import ExternalPurchaseSection from './ExternalPurchaseSection';
 import ExternalTroopSection from './ExternalTroopSection';
 import ExternalWeightsHealthSection from './ExternalWeightsHealthSection';
 import ExternalDestinationSection from './destination/ExternalDestinationSection';
+import OpenPurchaseNotice, { type TripChoice } from './OpenPurchaseNotice';
 import { useNextEntryOrderNumber } from '@/features/entry-orders/hooks/useEntryOrders';
 import type { ExternalBatchForm } from './externalFormParts';
 
@@ -19,6 +20,8 @@ interface ExternalOrderFormBodyProps {
   orderCode?: string;
   /** What happens with the order once saved, told at the top like the detail's notice. */
   notice: string;
+  /** "Registrar ingreso": the provider's purchase waiting for livestock takes this truck as a trip. */
+  onTrip?: (choice: TripChoice) => void;
 }
 
 /**
@@ -26,7 +29,7 @@ interface ExternalOrderFormBodyProps {
  * show it: a document header (code, status, number) and its notice, then "Compra", the troop one
  * card per category, weight and destination side by side, and the remarks.
  */
-export const ExternalOrderFormBody: React.FC<ExternalOrderFormBodyProps> = ({ form, open, atReception, orderNumber, orderCode, notice }) => {
+export const ExternalOrderFormBody: React.FC<ExternalOrderFormBodyProps> = ({ form, open, atReception, orderNumber, orderCode, notice, onTrip }) => {
   const { data: nextNumber } = useNextEntryOrderNumber(open && orderNumber == null);
   const number = orderNumber ?? nextNumber;
   const status = orderCode ? 'Borrador' : atReception ? 'Registro de ingreso' : 'Nueva · sin confirmar';
@@ -56,6 +59,7 @@ export const ExternalOrderFormBody: React.FC<ExternalOrderFormBodyProps> = ({ fo
       </Stack>
 
       <ExternalOriginSection form={form} />
+      {atReception && onTrip && <OpenPurchaseNotice providerId={form.watch('provider_id') as number | undefined} onTrip={onTrip} />}
       <ExternalTroopSection form={form} />
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 2.5, alignItems: 'stretch' }}>

@@ -19,6 +19,7 @@ import {
 } from './externalBatchSchema';
 import { ExternalBatchForm } from './externalFormParts';
 import ExternalOrderFormBody from './ExternalOrderFormBody';
+import type { TripChoice } from './OpenPurchaseNotice';
 
 /** The slide-up of the Material UI full-screen dialog. */
 const SlideUp = forwardRef(function SlideUp(props: TransitionProps & { children: React.ReactElement }, ref: React.Ref<unknown>) {
@@ -42,6 +43,8 @@ interface CreateExternalBatchDialogProps {
   initialValues?: ExternalBatchFormInput | null;
   onSaved?: (result: EntryOrderResult) => void;
   onContinue?: (values: ExternalBatchFormInput) => void;
+  /** "Registrar ingreso": this truck is another trip of a purchase on record. */
+  onTrip?: (choice: TripChoice) => void;
 }
 
 /**
@@ -58,7 +61,8 @@ export const CreateExternalBatchDialog: React.FC<CreateExternalBatchDialogProps>
   draft,
   initialValues,
   onSaved,
-  onContinue
+  onContinue,
+  onTrip
 }) => {
   const create = useCreateEntryOrder();
   const update = useUpdateEntryOrderDraft();
@@ -190,6 +194,7 @@ export const CreateExternalBatchDialog: React.FC<CreateExternalBatchDialogProps>
           orderNumber={draft?.number}
           orderCode={draft?.code}
           notice={dteNote}
+          onTrip={onTrip}
         />
       </Box>
     </Dialog>

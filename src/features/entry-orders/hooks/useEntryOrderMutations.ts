@@ -10,6 +10,7 @@ import {
   ReceivePayload,
   RedistributePayload,
   RegisterEntryPayload,
+  RegisterTripPayload,
   WriteOffPendingPayload,
   StoreEntryOrderPayload,
   TriReading,
@@ -303,6 +304,28 @@ export function useRegisterEntry() {
             : result.order.batch_name
               ? ` en ${result.order.batch_name}`
               : '')
+      );
+      showWarnings(result);
+    }
+  });
+}
+
+/**
+ * "Registrar viaje": another truck of a purchase on record, with its DTE and every caravan.
+ */
+export function useRegisterEntryTrip() {
+  const invalidate = useInvalidateOrders();
+
+  return useMutation({
+    mutationFn: async ({ id, payload }: { id: number; payload: RegisterTripPayload }): Promise<EntryOrderResult> =>
+      (await axiosInstance.post<EntryOrderResult>(`/entry-orders/${id}/trips`, payload)).data,
+    onSuccess: (result, variables) => {
+      invalidate(true);
+      const missing = variables.payload.missing_head_count;
+      toast.success(
+        `Viaje registrado en ${result.order.code}: ${heads(variables.payload.animals.length, 'caravana', 'caravanas')}` +
+          (missing > 0 ? ` · ${heads(missing, 'cabeza no bajó', 'cabezas no bajaron')}` : '') +
+          `. Orden ${lowerFirst(result.order.status_label)}.`
       );
       showWarnings(result);
     }

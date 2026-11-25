@@ -210,14 +210,19 @@ export function useReceptionRows({ asksSex = true }: { asksSex?: boolean } = {})
   };
 
   /**
-   * At least `count` rows to write in, laid out from the start like the sheet's blank lines, plus
-   * the trailing blank one. What was written is kept.
+   * `count` rows to write in, laid out from the start like the sheet's blank lines, plus the
+   * trailing blank one: blank rows past them go when the count drops. What was written is kept.
    */
   const ensureRows = (count: number) =>
     setRows((current) => {
       const missing = count + 1 - current.length;
 
-      return missing > 0 ? [...current, ...Array.from({ length: missing }, () => emptyRow())] : current;
+      if (missing > 0) return [...current, ...Array.from({ length: missing }, () => emptyRow())];
+
+      let end = current.length;
+      while (end > count + 1 && isBlank(current[end - 1])) end--;
+
+      return end < current.length ? current.slice(0, end) : current;
     });
 
   const reset = () => {

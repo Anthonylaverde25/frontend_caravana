@@ -16,6 +16,8 @@ interface FullReceptionSidebarProps {
   reception: DteReception;
   /** "Pesos": how the animals were weighed, the last step. */
   weighing: React.ReactNode;
+  /** "Registrar viaje": the DTE of the trip, written first when it was not loaded before. */
+  dteForm?: React.ReactNode;
 }
 
 const WEIGHING_INFO =
@@ -28,19 +30,27 @@ const WEIGHING_INFO =
  * arrived; identifying head already received ("Cargar caravanas") that day and count are fixed:
  * the caravans enter with the day their head arrived. Sticky, so it stays beside a long grid.
  */
-export const FullReceptionSidebar: React.FC<FullReceptionSidebarProps> = ({ order, dte, reception, weighing }) => {
+export const FullReceptionSidebar: React.FC<FullReceptionSidebarProps> = ({ order, dte, reception, weighing, dteForm }) => {
   const { expected, received, caravans, rows, identifying, byCaravans } = reception;
   const withoutCaravan = Math.max(0, (identifying ? expected : (received ?? 0)) - caravans);
   const injured = rows.counts.injured;
-  const dteInfo = `${dte.dte_number ? `El DTE ${dte.dte_number}` : 'La recepción'} declara ${dte.head_count} cabezas: ${dte.received_count} ya recibidas, ${
-    identifying ? `${expected} sin caravana` : `${expected} en tránsito`
-  }.`;
+  const dteInfo = reception.allTagged
+    ? `${dte.dte_number ? `El DTE ${dte.dte_number}` : 'El DTE'} declara ${dte.head_count} cabezas: cada animal que bajó lleva su caravana, y las que no bajaron se declaran con el motivo.`
+    : `${dte.dte_number ? `El DTE ${dte.dte_number}` : 'La recepción'} declara ${dte.head_count} cabezas: ${dte.received_count} ya recibidas, ${
+        identifying ? `${expected} sin caravana` : `${expected} en tránsito`
+      }.`;
 
   return (
     <Paper
       variant="outlined"
       sx={{ borderRadius: '8px', position: { lg: 'sticky' }, top: { lg: 0 }, maxHeight: { lg: 'calc(100vh - 190px)' }, overflowY: { lg: 'auto' } }}
     >
+      {dteForm && (
+        <ReceptionAsideStep title="DTE del viaje" info="Obligatorio: ampara el movimiento. Si no lo tenés a mano, buscalo en SIGSA o pedíselo al vendedor.">
+          {dteForm}
+        </ReceptionAsideStep>
+      )}
+
       <ReceptionAsideStep
         title={identifying ? 'Cabezas por identificar' : 'Cabezas de este DTE'}
         info={dteInfo}

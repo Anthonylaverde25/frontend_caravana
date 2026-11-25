@@ -34,7 +34,7 @@ export const DteCaravanCountStatus: React.FC<{ reception: DteReception }> = ({ r
  * and the incident is told before registering. Flat: it lives in a step of the aside's sheet.
  */
 export const DteCaravanCount: React.FC<{ reception: DteReception }> = ({ reception }) => {
-  const { caravansExpected: declared, caravans, missing, excess } = reception;
+  const { caravansExpected: declared, caravans, missing, excess, allTagged } = reception;
   const state = stateOf(reception);
   const label = {
     EMPTY: 'Cargá en la grilla la caravana de cada animal que llegó.',
@@ -66,16 +66,22 @@ export const DteCaravanCount: React.FC<{ reception: DteReception }> = ({ recepti
             aria-label={missing === 1 ? '¿Qué pasa con la que falta?' : `¿Qué pasa con las ${missing} que faltan?`}
             sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600 } }}
           >
-            <ToggleButton value="TRANSIT">{missing === 1 ? 'Sigue en tránsito' : 'Siguen en tránsito'}</ToggleButton>
-            <ToggleButton value="NOT_ARRIVING">{missing === 1 ? 'No va a llegar' : 'No van a llegar'}</ToggleButton>
+            <ToggleButton value="TRANSIT">
+              {allTagged ? (missing === 1 ? 'Falta cargarla' : 'Falta cargarlas') : missing === 1 ? 'Sigue en tránsito' : 'Siguen en tránsito'}
+            </ToggleButton>
+            <ToggleButton value="NOT_ARRIVING">
+              {allTagged ? (missing === 1 ? 'No bajó' : 'No bajaron') : missing === 1 ? 'No va a llegar' : 'No van a llegar'}
+            </ToggleButton>
           </ToggleButtonGroup>
           {reception.missingFate === 'TRANSIT' ? (
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.75 }}>
-              El DTE queda abierto para recibirlas después.
+              {allTagged
+                ? 'En un registro cada animal que bajó lleva su caravana: cargala en la grilla.'
+                : 'El DTE queda abierto para recibirlas después.'}
             </Typography>
           ) : (
             <TextField
-              label={missing === 1 ? '¿Por qué no va a llegar?' : '¿Por qué no van a llegar?'}
+              label={allTagged ? (missing === 1 ? '¿Por qué no bajó?' : '¿Por qué no bajaron?') : missing === 1 ? '¿Por qué no va a llegar?' : '¿Por qué no van a llegar?'}
               placeholder="Ej: murió uno en el viaje"
               variant="filled"
               fullWidth

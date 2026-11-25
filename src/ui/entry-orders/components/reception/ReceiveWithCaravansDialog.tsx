@@ -15,7 +15,7 @@ import PurchaseMismatchDialog, { type PurchaseMismatch, purchaseMismatchOf } fro
 import { lineExcessesOf } from './purchaseLineCheck';
 import { sexCheckOf } from './sexCheck';
 import TriAttachment from './TriAttachment';
-import { useDteReception } from './useDteReception';
+import { type ReceptionSender, useDteReception } from './useDteReception';
 import { troopContextOf } from './useReceptionRows';
 import { dteLabel } from '../entryOrderFormat';
 
@@ -24,11 +24,20 @@ const SlideUp = forwardRef(function SlideUp(props: TransitionProps & { children:
   return <Slide direction="up" ref={ref} {...props} />;
 });
 
+/** "Registrar viaje": the reception is a registration, sent with its DTE to the trip endpoint. */
+export interface TripSetup {
+  /** The DTE of the trip being written, when it was not loaded before; shown beside the grid. */
+  dteForm: React.ReactNode | null;
+  sender: ReceptionSender;
+}
+
 interface ReceiveWithCaravansDialogProps {
   order: EntryOrder;
   /** The DTE being received or identified, or null when closed. */
   dte: EntryOrderDte | null;
   onClose: () => void;
+  /** "Registrar viaje" from "Registrar ingreso": every animal that came off has its caravan. */
+  trip?: TripSetup;
 }
 
 /**
@@ -40,8 +49,8 @@ interface ReceiveWithCaravansDialogProps {
  * confirmed against the DTE close it, a difference raises an incident. "Cargar caravanas" opens the
  * same screen on a DTE already received by count, to identify the head left without caravan.
  */
-export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps> = ({ order, dte, onClose }) => {
-  const reception = useDteReception(order, dte, onClose, { withCaravansAlways: true });
+export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps> = ({ order, dte, onClose, trip }) => {
+  const reception = useDteReception(order, dte, onClose, { withCaravansAlways: true, allTagged: trip != null, sender: trip?.sender });
   const troop = useMemo(() => troopContextOf(order), [order]);
   const weights = useCategoryWeights(troop);
   const [confirmingClose, setConfirmingClose] = useState(false);
@@ -66,7 +75,10 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
     else onClose();
   };
 
-  const action = identifying ? 'Cargar caravanas' : 'Registrar recepción';
+  const action = trip ? 'Registrar viaje' : identifying ? 'Cargar caravanas' : 'Registrar recepción';
+  const title = trip
+    ? `Registrar viaje · ${order.code}`
+    : `${identifying ? 'Cargar caravanas' : 'Recibir y registrar caravanas'} · ${dte ? dteLabel(dte) : ''}`;
   // The sexes being loaded against the ones the purchase declared (when it did).
   const sexCheck = sexCheckOf(order, reception.rows.counts.male, reception.rows.counts.female);
   const [mismatch, setMismatch] = useState<PurchaseMismatch | null>(null);
@@ -96,8 +108,14 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
   return (
     <Dialog fullScreen open={dte != null} onClose={requestClose} TransitionComponent={SlideUp} PaperProps={{ sx: { borderRadius: 0, bgcolor: 'background.default' } }}>
       <FullScreenEntryBar
-        title={`${identifying ? 'Cargar caravanas' : 'Recibir y registrar caravanas'} · ${dte ? dteLabel(dte) : ''}`}
-        subtitle={identifying ? 'Cargá la caravana de cada animal que llegó sin ella.' : 'Confirmá las cabezas que llegaron y cargá la caravana de cada animal.'}
+        title={title}
+        subtitle={
+          trip
+            ? 'Otro camión de esta compra: su DTE y la caravana de cada animal que bajó.'
+            : identifying
+              ? 'Cargá la caravana de cada animal que llegó sin ella.'
+              : 'Confirmá las cabezas que llegaron y cargá la caravana de cada animal.'
+        }
         primaryLabel={reception.isPending ? 'Registrando…' : `${action} · ${reception.caravans} caravana(s)`}
         primaryIcon="heroicons-outline:check"
         busy={reception.isPending}
@@ -124,6 +142,7 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
               order={order}
               dte={dte}
               reception={reception}
+              dteForm={trip?.dteForm}
               weighing={<EntryWeightsCard weights={weights} rows={reception.rows.rows} troop={troop} flat />}
             />
 

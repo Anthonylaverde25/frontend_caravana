@@ -539,8 +539,27 @@ export interface RegisterEntryPayload extends Omit<StoreEntryOrderPayload, 'conf
   dte: LoadDtePayload & {
     entered_at: string;
     animals: ReceivedAnimalPayload[];
+    /** Head of the DTE that did not come off the truck, with why: a registration leaves nothing in transit. */
+    missing_head_count?: number;
+    missing_reason?: string | null;
   };
   close_incomplete_reason: string | null;
+}
+
+/**
+ * "Registrar viaje": another truck of a purchase on record — its DTE (new, or one already loaded
+ * whose head were in transit) and a caravan for every animal that came off, in one step.
+ */
+export interface RegisterTripPayload {
+  dte_id?: number | null;
+  dte?: LoadDtePayload | null;
+  received_at: string;
+  animals: ReceivedAnimalPayload[];
+  missing_head_count: number;
+  reason: string | null;
+  tri_number?: string | null;
+  destinations?: EntryOrderDestinationPayload[];
+  destination_reason?: string | null;
 }
 
 /**

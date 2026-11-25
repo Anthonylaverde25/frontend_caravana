@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useReceiveEntryOrder } from '@/features/entry-orders/hooks/useEntryOrderMutations';
-import { entryOrderApiError, entryOrderErrorMessage, type EntryOrder, type EntryOrderDte, rowErrorsOf } from '@/features/entry-orders/types';
+import {
+  entryOrderApiError,
+  entryOrderErrorMessage,
+  type EntryOrder,
+  type EntryOrderDte,
+  type EntryOrderResult,
+  type ReceivePayload,
+  rowErrorsOf
+} from '@/features/entry-orders/types';
 import { receivedHeadsOf } from './ReceivedHeadsField';
 import { type BatchKey, batchIdOfKey } from './receptionDestinations';
 import { useReceptionDestination } from './useReceptionDestination';
@@ -15,9 +23,23 @@ const today = (): string => {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 };
 
+/** Where a reception is sent: "Recibir" by default, or another endpoint taking the same payload. */
+export interface ReceptionSender {
+  send: (payload: ReceivePayload, handlers: { onSuccess: (result: EntryOrderResult) => void; onError: (error: unknown) => void }) => void;
+  isPending: boolean;
+}
+
 interface DteReceptionOptions {
   /** "Recibir y registrar caravanas": the caravans are the point, so they are always loaded. */
   withCaravansAlways?: boolean;
+  /**
+   * A registration ("Registrar viaje"): what already happened at the chute. Every animal that came
+   * off has its caravan, and the head of the DTE without one are declared as not coming off, with
+   * why: nothing stays in transit.
+   */
+  allTagged?: boolean;
+  /** Sends the reception elsewhere ("Registrar viaje"), instead of "Recibir". */
+  sender?: ReceptionSender;
 }
 
 /**
@@ -34,7 +56,12 @@ interface DteReceptionOptions {
  * pending identification there. Caravans written for head already received enter with the day those
  * head arrived, so the date starts there.
  */
-export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, onDone: () => void, { withCaravansAlways = false }: DteReceptionOptions = {}) {
+export function useDteReception(
+  order: EntryOrder,
+  dte: EntryOrderDte | null,
+  onDone: () => void,
+  { withCaravansAlways = false, allTagged = false, sender }: DteReceptionOptions = {}
+) {
   const receive = useReceiveEntryOrder();
   // An order of one sex fixes the sex of every caravan: a sex a tag line carries is kept apart.
   const rows = useReceptionRows({ asksSex: order.sex_composition === 'MIXED' });
@@ -177,6 +204,15 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
         return false;
       }
 
+      // A registration leaves nothing in transit: the head missing get their caravan, or did not come off.
+      if (allTagged && missing > 0 && missingFate === 'TRANSIT') {
+        setHeaderError(
+          `${missing === 1 ? 'Falta 1 caravana' : `Faltan ${missing} caravanas`}: cargalas, o marcá que no ${missing === 1 ? 'bajó' : 'bajaron'} y por qué.`
+        );
+
+        return false;
+      }
+
       // By caravan: what is missing stays in transit, unless declared as not arriving — with why.
       if (missing > 0 && missingFate === 'NOT_ARRIVING' && missingReason.trim() === '') {
         setHeaderError(`Indicá por qué ${missing === 1 ? 'la cabeza que falta no va' : `las ${missing} cabezas que faltan no van`} a llegar.`);
@@ -204,37 +240,36 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
     if (!dte || !checkBeforeSending()) return;
 
     rows.setRowErrors([]);
-    receive.mutate(
+    const send: ReceptionSender['send'] = sender?.send ?? ((payload, handlers) => receive.mutate({ id: order.id, payload }, handlers));
+
+    send(
       {
-        id: order.id,
-        payload: {
-          method: 'MANUAL',
-          // Caravans of head already received enter the day those head arrived: not editable then.
-          received_at: arrivalDate ?? receivedAt,
-          dte_id: dte.id,
-          animals: caravans > 0 ? withBatches(rows.animals(averageOf)) : [],
-          // By caravan the DTE is not closed by a count: what did not come stays in transit.
-          received_head_count: identifying || byCaravans ? null : received,
-          missing_head_count: byCaravans && missingFate === 'NOT_ARRIVING' ? missing : 0,
-          reason: byCaravans
-            ? missing > 0 && missingFate === 'NOT_ARRIVING'
-              ? missingReason.trim()
-              : null
-            : identifying || note.trim() === ''
-              ? null
-              : note.trim(),
-          tri_number: caravans > 0 ? triNumber : null,
-          heads_by_batch:
-            sendsSplit && received != null && received > 0
-              ? (splitOf() as { batch_id: number | null; head_count: number }[])
-              : oneOffByCount
-                ? [{ batch_id: batchIdOfKey(receptionBatches[0].key), head_count: received as number }]
-                : [],
-          // Decided at this reception "from now on": the order's distribution. Only this reception:
-          // each caravan (or the count) carries its batch and the plan stays.
-          ...(destination.sendsPlan ? { destinations: destination.rules } : {}),
-          destination_reason: destination.reason.trim() || null
-        }
+        method: 'MANUAL',
+        // Caravans of head already received enter the day those head arrived: not editable then.
+        received_at: arrivalDate ?? receivedAt,
+        dte_id: dte.id,
+        animals: caravans > 0 ? withBatches(rows.animals(averageOf)) : [],
+        // By caravan the DTE is not closed by a count: what did not come stays in transit.
+        received_head_count: identifying || byCaravans ? null : received,
+        missing_head_count: byCaravans && missingFate === 'NOT_ARRIVING' ? missing : 0,
+        reason: byCaravans
+          ? missing > 0 && missingFate === 'NOT_ARRIVING'
+            ? missingReason.trim()
+            : null
+          : identifying || note.trim() === ''
+            ? null
+            : note.trim(),
+        tri_number: caravans > 0 ? triNumber : null,
+        heads_by_batch:
+          sendsSplit && received != null && received > 0
+            ? (splitOf() as { batch_id: number | null; head_count: number }[])
+            : oneOffByCount
+              ? [{ batch_id: batchIdOfKey(receptionBatches[0].key), head_count: received as number }]
+              : [],
+        // Decided at this reception "from now on": the order's distribution. Only this reception:
+        // each caravan (or the count) carries its batch and the plan stays.
+        ...(destination.sendsPlan ? { destinations: destination.rules } : {}),
+        destination_reason: destination.reason.trim() || null
       },
       {
         onSuccess: () => onDone(),
@@ -271,7 +306,7 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
     caravans,
     /** Head the caravans are counted against, and what they are. */
     caravansExpected: identifying || byCaravans ? expected + (byCaravans ? (dte?.uncaravaned_count ?? 0) : 0) : (received ?? expected) + (dte?.uncaravaned_count ?? 0),
-    caravansExpectedLabel: identifying ? 'sin caravana' : byCaravans || received == null ? 'en tránsito' : 'recibidas',
+    caravansExpectedLabel: identifying ? 'sin caravana' : allTagged ? 'del DTE' : byCaravans || received == null ? 'en tránsito' : 'recibidas',
     /** Received by caravan: the head that arrived are the caravans loaded, against the DTE. */
     byCaravans,
     /** Head of the DTE with no caravan loaded, and caravans over what the DTE declares. */
@@ -299,7 +334,9 @@ export function useDteReception(order: EntryOrder, dte: EntryOrderDte | null, on
     /** Caravans of head already received enter with the day those head arrived. */
     arrivalDate,
     isDirty,
-    isPending: receive.isPending,
+    /** A registration: nothing of the DTE stays in transit. */
+    allTagged,
+    isPending: sender?.isPending ?? receive.isPending,
     submit
   };
 }
