@@ -44,7 +44,7 @@ const CategoryCell: React.FC<{ category: Ing03Category; model: Ing03SheetModel }
 		<div style={line}>
 			{model.needsCategory && !model.written && <span style={refCode}>{category.position}</span>}
 			<strong>{category.name}</strong>
-			{category.heads != null && <span style={refQty}>({category.heads} cab.)</span>}
+			{category.heads != null && <span style={refQty}>({category.heads} cab.{category.fixedSex ? ` ${category.fixedSex}` : ''})</span>}
 		</div>
 		{category.mixed && (
 			<div style={line}>

@@ -17,6 +17,8 @@ export interface Ing03Category {
 	mixed: boolean;
 	/** "3 M / 3 H" when the purchase says it. */
 	sexSplit: string | null;
+	/** "machos" on a Ternero line of a troop of one sex: printed, never marked. */
+	fixedSex: string | null;
 	breeds: Ing03Breed[];
 	/** Where its animals go by the order's rules ("Machos → Recría Novillitos"); empty, no rule. */
 	destination: string[];
@@ -103,8 +105,14 @@ export const ing03SheetModelOf = (order: EntryOrder, sheet: EntryOrderReceiptShe
 				position: category.position,
 				name: category.name ?? `Categoría ${category.position}`,
 				heads: category.head_count,
-				mixed: category.sex === 'BOTH',
-				sexSplit: category.sex === 'BOTH' && males + females > 0 ? `${males} M / ${females} H` : null,
+				// Marked per line only when the purchase brings both sexes: a troop of machos (or hembras)
+				// fixes the sex of every line, even of a category that admits both (Ternero).
+				mixed: category.sex === 'BOTH' && order.sex_composition === 'MIXED',
+				sexSplit: category.sex === 'BOTH' && order.sex_composition === 'MIXED' && males + females > 0 ? `${males} M / ${females} H` : null,
+				fixedSex:
+					category.sex === 'BOTH' && (order.sex_composition === 'MALE' || order.sex_composition === 'FEMALE')
+						? sexWord[order.sex_composition === 'MALE' ? 'M' : 'H'].toLowerCase()
+						: null,
 				breeds: breeds.map((b) => ({
 					letter: letters.get(b.position) ?? null,
 					label: b.label,
