@@ -13,6 +13,7 @@ import Ing03ReviewTable, { OUTCOME_CHIP } from './ing03/Ing03ReviewTable';
 import { Ing03Outcome, resolveIng03, withServerRowErrors } from './ing03/ing03Resolution';
 import { ing03LayoutOf } from '../../templates/ing03/ing03Columns';
 import { fromEntryOrderErrors, fromLocalChecks, fromRowNotes, type ScanIssue } from './issues';
+import ScanDestinationStep, { type ScanDestination, scanDecidesDestination } from './ing03/ScanDestinationStep';
 
 const ACCEPTED_FILE_TYPES = '.png,.jpg,.jpeg,.webp,.pdf';
 
@@ -43,6 +44,7 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
   const [missingCount, setMissingCount] = useState('');
   const [reason, setReason] = useState('');
   const [showMissingErrors, setShowMissingErrors] = useState(false);
+  const [destination, setDestination] = useState<ScanDestination | null>(null);
   const { pages, rows, metadata, missingPages, isIdentifying, pageError } = state;
   const code = metadata.orden_ingreso;
   const today = new Date().toISOString().slice(0, 10);
@@ -72,6 +74,14 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
   const arrivedOn =
     sheet?.destination_mode === 'IDENTIFY' ? (resolution.dte?.heads_received_at?.slice(0, 10) ?? null) : null;
   const averaged = sheet?.weighing_mode === 'AVERAGE';
+  // An order without destination whose sheet printed "→ Tránsito": the review says where the troop goes.
+  const decidesDestination = done === null && scanDecidesDestination(order, sheet, resolution.dte);
+  const destinationLabel =
+    decidesDestination && destination
+      ? destination.summary.replace(/^(Tránsito .*) \(tránsito\)$/, '$1')
+      : order && order.destinations.length > 0
+        ? [...new Set(order.destinations.map((rule) => rule.batch.name))].join(', ')
+        : (order?.batch?.name ?? order?.batch_name ?? `Tránsito ${order?.code ?? ''}`);
   const rowErrors = resolution.counts.error;
 
   // A message about the previous attempt no longer applies once the review changes.
@@ -103,8 +113,11 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
     if (!order || !live.payload) return;
 
     setServerError([]);
+    // Chosen in the review: it becomes the order's destination with this reception.
+    const destinations = decidesDestination && destination && destination.rules.length > 0 ? { destinations: destination.rules } : {};
+
     receive.mutate(
-      { id: order.id, payload: live.payload },
+      { id: order.id, payload: { ...live.payload, ...destinations } },
       {
         onSuccess: (result) => {
           setRegistered(live);
@@ -137,7 +150,7 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
             <Typography sx={{ fontFamily: 'monospace', fontWeight: 800 }}>{order.code}</Typography>
             <EntryOrderStatusChip status={order.status} progress={order} />
             <Typography variant="body2" color="text.secondary">
-              {order.provider.name} · {order.farm.name} · lote {order.batch_name}
+              {order.provider.name} · {order.farm.name} · destino {destinationLabel}
             </Typography>
             <Box sx={{ flexGrow: 1 }} />
             <Chip
@@ -285,6 +298,8 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
           {message}
         </Alert>
       ))}
+
+      {decidesDestination && order && resolution.dte && <ScanDestinationStep order={order} dte={resolution.dte} onChange={setDestination} />}
 
       <Ing03ReviewTable
         rows={rows}

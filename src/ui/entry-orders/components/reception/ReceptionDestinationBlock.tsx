@@ -19,6 +19,8 @@ interface ReceptionDestinationBlockProps {
   inStep?: boolean;
   /** Caravans loaded that go elsewhere than the plan says. */
   deviatedCount?: number;
+  /** "Por animal" needs a lot per line: a scanned sheet that has no LOTE column cannot say it. */
+  allowByAnimal?: boolean;
 }
 
 /** What the chosen destination does, said once (the aside puts it behind an (i)). */
@@ -78,7 +80,8 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
   countOf,
   byCountOnly = false,
   inStep = false,
-  deviatedCount = 0
+  deviatedCount = 0,
+  allowByAnimal = true
 }) => {
   const transitName = destination.nameOf(TRANSIT);
   // In the aside the explanation is the step's (i); counting by batch is still asked here.
@@ -94,6 +97,8 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
         </Typography>
       )}
 
+      {/* With "Lote único" as the only way, there is nothing to choose between. */}
+      {(allowByAnimal || destination.categorizable) && (
       <ToggleButtonGroup
         exclusive
         fullWidth
@@ -113,8 +118,9 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
         {destination.categorizable && (
           <ToggleButton value="BY_CATEGORY">{destination.bySexOnly ? 'Por sexo' : destination.byBreedOnly ? 'Por raza' : 'Por categoría'}</ToggleButton>
         )}
-        <ToggleButton value="BY_ANIMAL">Por animal</ToggleButton>
+        {allowByAnimal && <ToggleButton value="BY_ANIMAL">Por animal</ToggleButton>}
       </ToggleButtonGroup>
+      )}
 
       {destination.choice === 'BY_CATEGORY' && destination.bySexOnly ? (
         <Stack spacing={1.25}>
