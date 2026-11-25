@@ -1,47 +1,17 @@
-import React from 'react';
-import {
-	Checkbox,
-	Chip,
-	IconButton,
-	Paper,
-	Stack,
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableRow,
-	TextField,
-	Tooltip,
-	Typography
-} from '@mui/material';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import React, { useMemo } from 'react';
+import { TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import SheetGrid from '@/components/sheet-grid/SheetGrid';
+import SheetGridEmptyRow from '@/components/sheet-grid/SheetGridEmptyRow';
+import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import { ING03_FINDING_FIELDS, type Ing03Row } from '../../../hooks/useIng03Pages';
 import type { Ing03Layout } from '../../../templates/ing03/ing03Columns';
 import type { Ing03Outcome, Ing03RowResolution } from './ing03Resolution';
+import Ing03ReviewRow, { ING03_FINDING_LABELS, type Ing03EditableField } from './Ing03ReviewRow';
 
 export const OUTCOME_CHIP: Record<Ing03Outcome, { label: string; color: 'success' | 'default' | 'error' }> = {
 	received: { label: 'Se recibe', color: 'success' },
 	ignored: { label: 'No se carga', color: 'default' },
 	error: { label: 'A corregir', color: 'error' }
-};
-
-type EditableField =
-	| 'caravana'
-	| 'sexo'
-	| 'cat'
-	| 'raza'
-	| 'pelaje'
-	| 'lote'
-	| 'ec'
-	| 'peso'
-	| 'ojo'
-	| 'oreja'
-	| 'aplomo';
-
-const FINDING_LABELS: Record<(typeof ING03_FINDING_FIELDS)[number][0], string> = {
-	ojo: 'Ojo',
-	oreja: 'Oreja',
-	aplomo: 'Aplomo'
 };
 
 interface Ing03ReviewTableProps {
@@ -52,16 +22,22 @@ interface Ing03ReviewTableProps {
 	/** The lot codes printed on the sheet (L1, L2…): each line says its own. */
 	lots: string[];
 	locked: boolean;
-	onChange: (id: string, field: EditableField, value: string) => void;
+	onChange: (id: string, field: Ing03EditableField, value: string) => void;
 	onDelete: (id: string) => void;
 }
 
+interface ColumnHeader {
+	key: string;
+	label: string;
+	width?: number;
+	minWidth?: number;
+	center?: boolean;
+}
+
 /**
- * The lines of a scanned ING-03, editable: one animal that arrived per line, its caravan as read
- * and, when the order leaves them to each animal, its sex, category and breed — a number and a
- * letter on a sheet by code, words (and the coat) on a sheet in words; then EC, weight and the
- * boxes of what it came off the truck with. Each line says what it will do and why; a written
- * breed or category the server could not resolve offers its candidates, one click each.
+ * The lines of a scanned ING-03 in the canonical SheetGrid spreadsheet layout (matching
+ * FullReceptionGrid): single-row sentence-case headers, sticky header, internal scroll, borderless
+ * inputs inside bordered cells, and row status + removal in the trailing SheetGridStatusCell.
  */
 export const Ing03ReviewTable: React.FC<Ing03ReviewTableProps> = ({
 	rows,
@@ -72,172 +48,112 @@ export const Ing03ReviewTable: React.FC<Ing03ReviewTableProps> = ({
 	onChange,
 	onDelete
 }) => {
+	const { headSx, indexSx } = useGridCellStyles();
 	const { mixed, needsCategory, severalBreeds, averaged, written } = layout;
-	const textField = (field: EditableField) =>
-		field === 'ec' || field === 'peso' || (written && (field === 'raza' || field === 'pelaje' || field === 'cat'));
 
-	const cell = (row: Ing03Row, field: EditableField, width: number) => (
-		<TextField
-			size="small"
-			variant="standard"
-			value={row[field]}
-			disabled={locked}
-			onChange={(e) => onChange(row.id, field, textField(field) ? e.target.value : e.target.value.toUpperCase())}
-			InputProps={{
-				disableUnderline: true,
-				sx: { fontFamily: 'monospace', fontWeight: field === 'caravana' ? 800 : 600, fontSize: '0.8rem' }
-			}}
-			sx={{ width }}
-		/>
+	const showPageColumn = useMemo(
+		() => new Set(rows.map((r) => r.pageNumber).filter((n): n is number => n !== null)).size > 1,
+		[rows]
 	);
+	const showLotColumn = lots.length > 0;
 
-	/** A candidate replaces what was written; a full "Breed Coat" label also clears the coat cell. */
-	const pick = (row: Ing03Row, field: 'raza' | 'pelaje' | 'cat', candidate: string) => {
-		onChange(row.id, field, candidate.toUpperCase());
+	const headers = useMemo<ColumnHeader[]>(() => {
+		const cols: ColumnHeader[] = [];
 
-		if (field === 'raza' && candidate.includes(' ')) onChange(row.id, 'pelaje', '');
-	};
+		if (showPageColumn) cols.push({ key: 'page', label: 'Hoja', width: 58, center: true });
+
+		cols.push({ key: 'caravana', label: 'Caravana', minWidth: 200 });
+
+		if (mixed) cols.push({ key: 'sexo', label: 'Sexo', width: 76, center: true });
+
+		if (needsCategory) {
+			cols.push({
+				key: 'cat',
+				label: written ? 'Categoría' : 'Cat.',
+				width: written ? 150 : 72,
+				center: !written
+			});
+		}
+
+		if (severalBreeds) {
+			cols.push({
+				key: 'raza',
+				label: 'Raza',
+				width: written ? 150 : 72,
+				center: !written
+			});
+		}
+
+		if (severalBreeds && written) cols.push({ key: 'pelaje', label: 'Pelaje', width: 135 });
+
+		if (showLotColumn) cols.push({ key: 'lote', label: 'Lote', width: 80, center: true });
+
+		cols.push({ key: 'ec', label: 'EC (1 a 5)', width: 92, center: true });
+
+		if (!averaged) cols.push({ key: 'peso', label: 'Peso (kg)', width: 100 });
+
+		ING03_FINDING_FIELDS.forEach(([field]) => {
+			cols.push({
+				key: field,
+				label: ING03_FINDING_LABELS[field],
+				width: field === 'aplomo' ? 72 : field === 'oreja' ? 62 : 56,
+				center: true
+			});
+		});
+
+		return cols;
+	}, [showPageColumn, mixed, needsCategory, severalBreeds, averaged, written, showLotColumn]);
+
+	// Index (44) + status/delete (64) + every active data column.
+	const minWidth = useMemo(
+		() => 108 + headers.reduce((sum, col) => sum + (col.width ?? col.minWidth ?? 120), 0),
+		[headers]
+	);
+	const totalColumns = headers.length + 2;
 
 	return (
-		<Paper
-			elevation={0}
-			sx={{ border: 1, borderColor: 'divider', borderRadius: '6px', overflowX: 'auto' }}
-		>
-			<Table size="small">
-				<TableHead>
-					<TableRow
-						sx={{
-							'& .MuiTableCell-root': {
-								fontWeight: 800,
-								fontSize: '0.72rem',
-								textTransform: 'uppercase',
-								color: 'text.secondary'
-							}
-						}}
-					>
-						<TableCell>Hoja</TableCell>
-						<TableCell>Caravana</TableCell>
-						{mixed && <TableCell>Sexo</TableCell>}
-						{needsCategory && <TableCell>{written ? 'Categoría' : 'Cat.'}</TableCell>}
-						{severalBreeds && <TableCell>Raza</TableCell>}
-						{severalBreeds && written && <TableCell>Pelaje</TableCell>}
-						{lots.length > 0 && <TableCell>Lote</TableCell>}
-						<TableCell>EC</TableCell>
-						{!averaged && <TableCell>Peso</TableCell>}
-						{ING03_FINDING_FIELDS.map(([field]) => (
-							<TableCell
-								key={field}
-								sx={{ px: 0.25, textAlign: 'center' }}
-							>
-								{FINDING_LABELS[field]}
-							</TableCell>
-						))}
-						<TableCell>Resultado</TableCell>
-						<TableCell />
-					</TableRow>
-				</TableHead>
-				<TableBody>
-					{rows.map((row) => {
-						const result = resolutions.get(row.id);
-						const outcome = result?.outcome ?? 'ignored';
-
-						return (
-							<TableRow
-								key={row.id}
-								data-scan-row-id={row.id}
-								sx={{ bgcolor: outcome === 'error' ? 'rgba(220, 38, 38, 0.05)' : undefined }}
-							>
-								<TableCell sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>
-									{row.pageNumber ?? '—'}
-								</TableCell>
-								<TableCell>{cell(row, 'caravana', 160)}</TableCell>
-								{mixed && <TableCell>{cell(row, 'sexo', 36)}</TableCell>}
-								{needsCategory && <TableCell>{cell(row, 'cat', written ? 110 : 36)}</TableCell>}
-								{severalBreeds && <TableCell>{cell(row, 'raza', written ? 110 : 36)}</TableCell>}
-								{severalBreeds && written && <TableCell>{cell(row, 'pelaje', 90)}</TableCell>}
-								{lots.length > 0 && <TableCell>{cell(row, 'lote', 44)}</TableCell>}
-								<TableCell>{cell(row, 'ec', 44)}</TableCell>
-								{!averaged && <TableCell>{cell(row, 'peso', 70)}</TableCell>}
-								{ING03_FINDING_FIELDS.map(([field]) => (
-									<TableCell
-										key={field}
-										sx={{ px: 0.25, textAlign: 'center' }}
-									>
-										<Checkbox
-											size="small"
-											checked={row[field] !== ''}
-											disabled={locked}
-											onChange={(e) => onChange(row.id, field, e.target.checked ? 'X' : '')}
-											inputProps={{ 'aria-label': `Lesión ${FINDING_LABELS[field]}` }}
-											sx={{ p: 0.25 }}
-										/>
-									</TableCell>
-								))}
-								<TableCell sx={{ minWidth: 220 }}>
-									<Chip
-										size="small"
-										label={OUTCOME_CHIP[outcome].label}
-										color={OUTCOME_CHIP[outcome].color}
-										sx={{ fontWeight: 700, mb: result?.note ? 0.5 : 0 }}
-									/>
-									{result?.note && (
-										<Typography
-											variant="caption"
-											sx={{
-												display: 'block',
-												lineHeight: 1.3,
-												color:
-													result.note.severity === 'error'
-														? 'error.main'
-														: result.note.severity === 'warning'
-															? 'warning.dark'
-															: 'text.secondary'
-											}}
-										>
-											{result.note.message}
-										</Typography>
-									)}
-									{result?.fix && !locked && (
-										<Stack
-											direction="row"
-											spacing={0.5}
-											useFlexGap
-											flexWrap="wrap"
-											sx={{ mt: 0.5 }}
-										>
-											{result.fix.candidates.map((candidate) => (
-												<Chip
-													key={candidate}
-													size="small"
-													variant="outlined"
-													color="primary"
-													label={candidate}
-													onClick={() => pick(row, result.fix!.field, candidate)}
-													sx={{ fontWeight: 600, borderRadius: '6px' }}
-												/>
-											))}
-										</Stack>
-									)}
-								</TableCell>
-								<TableCell>
-									<Tooltip title="Quitar renglón">
-										<span>
-											<IconButton
-												size="small"
-												disabled={locked}
-												onClick={() => onDelete(row.id)}
-											>
-												<FuseSvgIcon size={16}>heroicons-outline:trash</FuseSvgIcon>
-											</IconButton>
-										</span>
-									</Tooltip>
-								</TableCell>
-							</TableRow>
-						);
-					})}
-				</TableBody>
-			</Table>
-		</Paper>
+		<SheetGrid minWidth={minWidth} maxHeight={{ xs: 480, lg: 'calc(100vh - 320px)' }}>
+			<TableHead>
+				<TableRow>
+					<TableCell align="center" sx={indexSx}>
+						#
+					</TableCell>
+					{headers.map((h) => (
+						<TableCell
+							key={h.key}
+							align={h.center ? 'center' : 'left'}
+							sx={{ ...headSx, ...(h.width ? { width: h.width } : { minWidth: h.minWidth }) }}
+						>
+							{h.label}
+						</TableCell>
+					))}
+					<TableCell sx={{ ...headSx, width: 64, borderRight: 0 }} />
+				</TableRow>
+			</TableHead>
+			<TableBody>
+				{rows.length === 0 ? (
+					<SheetGridEmptyRow colSpan={totalColumns}>
+						Todavía no hay renglones en esta hoja.
+					</SheetGridEmptyRow>
+				) : (
+					rows.map((row, index) => (
+						<Ing03ReviewRow
+							key={row.id}
+							row={row}
+							index={index}
+							result={resolutions.get(row.id)}
+							layout={layout}
+							showPageColumn={showPageColumn}
+							showLotColumn={showLotColumn}
+							totalColumns={totalColumns}
+							locked={locked}
+							onChange={onChange}
+							onDelete={onDelete}
+						/>
+					))
+				)}
+			</TableBody>
+		</SheetGrid>
 	);
 };
 
