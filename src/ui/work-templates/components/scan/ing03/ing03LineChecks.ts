@@ -1,4 +1,5 @@
 import type { ArrivalFindingCode, EntryOrder, ReceivedAnimalPayload } from '@/features/entry-orders/types';
+import { breedsOfCategory, printableBreedLetters } from '@/features/entry-orders/breedLetters';
 import { admitsSex, categoriesAdmitting, categoryLabelOf } from '@/features/entry-orders/categoryLines';
 import { ING03_FINDING_FIELDS, type Ing03Row } from '../../../hooks/useIng03Pages';
 import type { Ing03Layout } from '../../../templates/ing03/ing03Columns';
@@ -67,6 +68,26 @@ const categoryProblemOf = (order: EntryOrder, cat: string, written: boolean, sex
 };
 
 /**
+ * The category line a sheet's line belongs to: the one it writes (by number, or by name in words),
+ * or the only one its sex admits. Null while it cannot be told.
+ */
+const lineCategoryOf = (order: EntryOrder, cat: string, written: boolean, sex: 'M' | 'H' | null): number | null => {
+	if (cat !== '') {
+		const line = written
+			? order.categories.find((c) => (c.name ?? '').trim().toUpperCase() === cat.toUpperCase())
+			: order.categories.find((c) => c.position === Number(cat));
+
+		return line?.position ?? null;
+	}
+
+	if (order.categories.length === 1) return order.categories[0].position;
+
+	const candidates = sex ? categoriesAdmitting(order.categories, sex) : [];
+
+	return candidates.length === 1 ? candidates[0].position : null;
+};
+
+/**
  * What the sheet says about one line's sex, category and breed: an error that blocks it, a warning
  * to check, and the part of the animal it sends — by position on a sheet by code, as written on a
  * sheet in words.
@@ -87,11 +108,20 @@ export const lineReferencesOf = (
 	const { mixed, needsCategory, severalBreeds, written } = layout;
 	const cat = written ? row.cat.trim() : digitsOf(row.cat);
 	const letter = letterOf(row.raza);
-	const position = order.breeds.find((b) => b.letter === letter)?.position ?? null;
+	// The letters the sheet printed (only categories of two or more breeds carry one), not the
+	// order's positions: on paper A may be the second breed of the order.
+	const printed = [...printableBreedLetters(order)].filter((entry): entry is [number, string] => entry[1] != null);
+	const position = printed.find(([, printedLetter]) => printedLetter === letter)?.[0] ?? null;
 	const breedWritten = row.raza.trim() !== '' || row.pelaje.trim() !== '';
+	// A category of one breed prints it fixed ("no anotar"), even on an order of several breeds:
+	// the line takes it and nothing is asked.
+	const sex = mixed ? (row.sexo === 'M' || row.sexo === 'H' ? row.sexo : null) : inheritedSex;
+	const linePosition = severalBreeds ? lineCategoryOf(order, cat, written, sex) : null;
+	const lineBreeds = linePosition != null ? breedsOfCategory(order, linePosition) : [];
+	const fixedBreed = !breedWritten && lineBreeds.length === 1 ? lineBreeds[0].position : null;
 	const animal = {
 		sex: mixed ? (row.sexo as 'M' | 'H') : null,
-		breed_position: !written && severalBreeds && letter ? position : null,
+		breed_position: fixedBreed ?? (!written && severalBreeds && letter ? position : null),
 		category_position: !written && needsCategory && cat !== '' ? Number(cat) : null,
 		...(written && severalBreeds && breedWritten
 			? { breed_text: row.raza.trim() || null, color_text: row.pelaje.trim() || null }
@@ -120,14 +150,14 @@ export const lineReferencesOf = (
 
 	if (!written && severalBreeds && letter !== '' && position === null) {
 		return {
-			error: `La orden no tiene la raza "${letter}": las letras son ${order.breeds.map((b) => b.letter).join(', ')}.`,
+			error: `La hoja no tiene la raza "${letter}": las letras son ${printed.map(([, printedLetter]) => printedLetter).join(', ')}.`,
 			warning: null,
 			animal
 		};
 	}
 
 	const warning =
-		severalBreeds && !breedWritten
+		severalBreeds && !breedWritten && fixedBreed == null
 			? `Sin raza: queda sin declarar. ${written ? 'Escribí la raza y el pelaje' : 'Escribí la letra'} si se sabe.`
 			: null;
 

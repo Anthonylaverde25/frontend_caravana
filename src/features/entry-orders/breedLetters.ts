@@ -1,8 +1,8 @@
 import type { EntryOrderBreed, EntryOrderCategory } from './types';
 
 /**
- * The breeds of a category line: the ones declared for it, or — on an order whose breeds are for
- * the whole troop — every breed, when the troop has a single line.
+ * The breeds of a category line: the ones declared for it, or the ones declared for the whole troop
+ * (without category), which every line without its own may be of.
  */
 export const breedsOfCategory = (
 	order: { breeds: EntryOrderBreed[]; categories: Pick<EntryOrderCategory, 'position'>[] },
@@ -12,9 +12,9 @@ export const breedsOfCategory = (
 
 	if (own.length > 0) return own;
 
-	const troopWide = order.breeds.filter((breed) => breed.category_position == null);
-
-	return order.categories.length === 1 || position === order.categories[0]?.position ? troopWide : [];
+	// A breed without category is the whole troop's (as the server reads it): every line without a
+	// breed of its own takes it, not only the first.
+	return order.breeds.filter((breed) => breed.category_position == null);
 };
 
 /**
