@@ -22,6 +22,7 @@ function InternalExitView({ subHeader }: InternalExitViewProps = {}) {
 
 	const handleSuccess = () => {
 		queryClient.invalidateQueries({ queryKey: ['batches'] });
+		queryClient.invalidateQueries({ queryKey: ['activities'] });
 	};
 
 	return (

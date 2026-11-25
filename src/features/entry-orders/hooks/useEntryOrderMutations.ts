@@ -31,7 +31,7 @@ const useInvalidateOrders = () => {
 
     if (alsoLivestock) {
       // A female entering or leaving a service batch opens or closes her exposure to its bulls.
-      ['caravans', 'batches', 'batch', 'batch-weight-history', 'caravan-movements', 'service-orders'].forEach((key) =>
+      ['caravans', 'batches', 'batch', 'activities', 'batch-weight-history', 'caravan-movements', 'service-orders'].forEach((key) =>
         queryClient.invalidateQueries({ queryKey: [key] })
       );
     }

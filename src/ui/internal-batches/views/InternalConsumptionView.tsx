@@ -22,6 +22,7 @@ function InternalConsumptionView({ subHeader }: InternalConsumptionViewProps = {
 
 	const handleSuccess = () => {
 		queryClient.invalidateQueries({ queryKey: ['batches'] });
+		queryClient.invalidateQueries({ queryKey: ['activities'] });
 	};
 
 	return (

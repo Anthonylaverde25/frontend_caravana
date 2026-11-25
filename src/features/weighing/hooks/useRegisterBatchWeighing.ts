@@ -12,7 +12,7 @@ export function useRegisterBatchWeighing() {
   return useMutation({
     mutationFn: (payload: RegisterBatchWeighingPayload) => repository.registerBatchWeighing(payload),
     onSuccess: (order) => {
-      ['batches', 'batch', 'batch-weight-history', 'caravans', 'caravans-summary', 'caravan-weights', 'batch-weighing-orders'].forEach(
+      ['batches', 'batch', 'activities', 'batch-weight-history', 'caravans', 'caravans-summary', 'caravan-weights', 'batch-weighing-orders'].forEach(
         (key) => queryClient.invalidateQueries({ queryKey: [key] })
       );
       // Across several categories a single average would be the very figure this weighing avoids.

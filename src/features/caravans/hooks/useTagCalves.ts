@@ -28,6 +28,7 @@ export function useTagCalves() {
 			queryClient.invalidateQueries({ queryKey: ['untagged-calves'] });
 			queryClient.invalidateQueries({ queryKey: ['caravans'] });
 			queryClient.invalidateQueries({ queryKey: ['batches'] });
+			queryClient.invalidateQueries({ queryKey: ['activities'] });
 			queryClient.invalidateQueries({ queryKey: ['batch'] });
 			queryClient.invalidateQueries({ queryKey: [BIRTH_ORDERS_KEY] });
 			queryClient.invalidateQueries({ queryKey: ['births-history'] });

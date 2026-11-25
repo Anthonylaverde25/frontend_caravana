@@ -18,6 +18,7 @@ export function useAssignExternalCaravans() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['batches'] });
+      queryClient.invalidateQueries({ queryKey: ['activities'] });
       queryClient.invalidateQueries({ queryKey: ['caravans'] });
       queryClient.invalidateQueries({ queryKey: ['suppliers'] });
       // A female entering or leaving a service batch opens or closes her exposure to its bulls.
