@@ -98,8 +98,11 @@ export const ing03SheetModelOf = (order: EntryOrder, sheet: EntryOrderReceiptShe
 		.sort((a, b) => a.position - b.position)
 		.map((category): Ing03Category => {
 			const breeds = breedsOfCategory(order, category.position);
-			const males = breeds.reduce((sum, b) => sum + (b.male_count ?? 0), 0);
-			const females = breeds.reduce((sum, b) => sum + (b.female_count ?? 0), 0);
+			// Machos and hembras by breed, or — a purchase of one category — as the purchase declared them.
+			const byBreed = breeds.reduce((sum, b) => sum + (b.male_count ?? 0) + (b.female_count ?? 0), 0) > 0;
+			const single = order.categories.length === 1;
+			const males = byBreed ? breeds.reduce((sum, b) => sum + (b.male_count ?? 0), 0) : single ? (order.male_count ?? 0) : 0;
+			const females = byBreed ? breeds.reduce((sum, b) => sum + (b.female_count ?? 0), 0) : single ? (order.female_count ?? 0) : 0;
 
 			return {
 				position: category.position,
