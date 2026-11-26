@@ -23,7 +23,7 @@ export const AVAILABLE_SIMULATION_TEMPLATES: SimulationTemplateInfo[] = [
     category: 'ENTRY',
     categoryLabel: 'Ingreso Ganadero',
     color: '#0d9488',
-    description: 'Documento de una compra de hacienda externa: proveedor, establecimiento, subasta, categorías con sus cabezas, sexo, razas, pesos, estado, edad, sabe comer, garrapata y desbaste. Crea la orden en espera de DTE.',
+    description: 'Documento de una compra de hacienda externa: proveedor, establecimiento y RENSPA, categorías con sus cabezas y el sexo del Ternero, razas por categoría, peso aproximado y desbaste. Crea la orden en espera de DTE.',
     availableScenarios: ['HAPPY_PATH', 'WARNINGS', 'REPAIR_ERROR', 'SHEET_CASES'],
   },
   {

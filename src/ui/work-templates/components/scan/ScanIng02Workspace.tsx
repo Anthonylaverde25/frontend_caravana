@@ -20,19 +20,11 @@ const READ_FIELDS: { key: string; label: string }[] = [
   { key: 'proveedor', label: 'Proveedor' },
   { key: 'cuit_proveedor', label: 'CUIT' },
   { key: 'establecimiento', label: 'Establecimiento' },
-  { key: 'nombre_lote', label: 'Nombre del lote' },
+  { key: 'renspa_origen', label: 'RENSPA' },
   { key: 'fecha_compra', label: 'Fecha de compra' },
-  { key: 'sexo', label: 'Sexo' },
-  { key: 'machos', label: 'Machos' },
-  { key: 'hembras', label: 'Hembras' },
-  { key: 'edad', label: 'Edad' },
-  { key: 'estado', label: 'Estado' },
+  { key: 'responsable', label: 'Responsable' },
   { key: 'peso_aprox', label: 'Peso aprox.' },
-  { key: 'peso_min', label: 'Peso mín.' },
-  { key: 'peso_max', label: 'Peso máx.' },
   { key: 'desbaste', label: 'Desbaste' },
-  { key: 'sabe_comer', label: 'Sabe comer' },
-  { key: 'garrapata', label: 'Garrapata' },
   { key: 'observaciones', label: 'Observaciones' }
 ];
 
@@ -45,7 +37,7 @@ const text = (value: unknown): string => {
 /**
  * Review of a scanned ING-02. A hand-filled sheet is the purchase written on paper: what was read
  * is shown as read, every cell that could not be matched is marked, and the order is created from
- * the same "Alta de Lote Externo" dialog, prefilled, where the person checks and confirms it. The
+ * the same "Nueva orden de ingreso" dialog, prefilled, where the person checks and confirms it. The
  * order is born waiting for its DTE, like any other.
  */
 export const ScanIng02Workspace: React.FC<{ reading: Ing02ScanReading; onIssuesChange?: (issues: ScanIssue[]) => void }> = ({ reading, onIssuesChange }) => {
@@ -98,9 +90,7 @@ export const ScanIng02Workspace: React.FC<{ reading: Ing02ScanReading; onIssuesC
           sx={{ borderRadius: '6px' }}
         >
           Orden {created.order.code} creada:{' '}
-          {created.order.batch
-            ? `el lote ${created.order.batch_name} queda en espera del DTE.`
-            : 'en espera del DTE; sus animales entran directo a sus lotes de destino.'}{' '}
+          en espera del DTE.{' '}
           <Button
             size="small"
             onClick={() => navigate(`/entry-orders?orderId=${created.order.id}`)}
@@ -139,6 +129,10 @@ export const ScanIng02Workspace: React.FC<{ reading: Ing02ScanReading; onIssuesC
                   .map((n) => (
                     <Box key={n}>
                       {n} · {text(reading.context[`categoria_${n}`])} · {text(reading.context[`cabezas_${n}`])} cab.
+                      {text(reading.context[`sexo_${n}`]) !== '—' ? ` · sexo ${text(reading.context[`sexo_${n}`])}` : ''}
+                      {text(reading.context[`machos_${n}`]) !== '—' || text(reading.context[`hembras_${n}`]) !== '—'
+                        ? ` · ${text(reading.context[`machos_${n}`])} M / ${text(reading.context[`hembras_${n}`])} H`
+                        : ''}
                     </Box>
                   ))}
               </TableCell>
@@ -150,7 +144,8 @@ export const ScanIng02Workspace: React.FC<{ reading: Ing02ScanReading; onIssuesC
                   ? '—'
                   : reading.rows.map((row, i) => (
                       <Box key={i}>
-                        {String.fromCharCode(65 + i)} · {text(row.raza)} · {text(row.pelaje)}
+                        {String.fromCharCode(65 + i)} · cat. {text(row.cat_nro)} · {text(row.raza)} · {text(row.pelaje)}
+                        {text(row.cabezas) !== '—' ? ` · ${text(row.cabezas)} cab.` : ''}
                       </Box>
                     ))}
               </TableCell>

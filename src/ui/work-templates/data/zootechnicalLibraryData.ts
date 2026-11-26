@@ -240,17 +240,16 @@ export const ZOOTECHNICAL_CATALOG: Record<string, ZootechnicalTemplateMeta> = {
 		stageBadgeBg: '#f0fdfa',
 		stageIcon: 'heroicons-outline:truck',
 		zootechnicalSummary:
-			'Documento agronómico y comercial de compra de tropas en remates o consignaciones. Registra porcentaje de desbaste en transporte, estatus sanitario de garrapata (vacunación/despacho), aptitud de comedero ("sabe comer" para prevenir timpanismo o acidosis en encierre) y rangos de peso promedio por raza.',
+			'Documento de la compra de una tropa en remate o compra directa: proveedor, establecimiento de origen con su RENSPA, la tropa por categoría con su sexo (sólo el Ternero marca M, H o Mixto) y por raza de cada categoría, peso aproximado y desbaste. Impresa desde la orden lleva también el destino de la tropa.',
 		biologicalObjective:
-			'Control logístico-sanitario y adaptación nutricional de tropas adquiridas antes de la distribución en lotes internos.',
+			'Dejar declarada la compra antes de que llegue la hacienda: qué categorías, sexos y razas vienen y a qué lotes van, para recibir cada DTE contra lo comprado.',
 		fieldMetrics: [
-			{ label: 'Cabezas Totales', hint: 'Cantidad de animales de la tropa' },
-			{ label: 'Categoría', hint: 'Categorización comercial' },
-			{ label: '% Desbaste Flete', hint: 'Pérdida de peso por viaje' },
-			{ label: 'Sabe Comer (SI/NO)', hint: 'Aptitud para suplementación' },
-			{ label: 'Garrapata (SI/NO)', hint: 'Estatus del predio de origen' },
-			{ label: 'Peso Aprox (Mín/Máx/Prom)', hint: 'Homogeneidad de la tropa' },
-			{ label: 'Composición Racial', hint: 'Desglose de razas y cruzas' }
+			{ label: 'Cabezas por categoría', hint: 'Renglones N° 1 a 4' },
+			{ label: 'Sexo del Ternero', hint: 'M, H o Mixto (machos/hembras opcionales)' },
+			{ label: 'Razas por categoría', hint: 'Cat. N°, raza, pelaje y cabezas opcionales' },
+			{ label: 'Peso aproximado', hint: 'kg por cabeza' },
+			{ label: '% Desbaste', hint: 'Descuento pactado sobre el peso' },
+			{ label: 'Destino', hint: 'Sólo impresa desde la orden' }
 		],
 		orderContext: 'Liquidación de Compra y Remate Feria',
 		hasScanAi: true,

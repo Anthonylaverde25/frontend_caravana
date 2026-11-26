@@ -37,7 +37,7 @@ export const Ing02ModeSelector: React.FC = () => {
             <Box>
               <Typography variant="body2" sx={{ fontWeight: 700 }}>Desde una orden de ingreso</Typography>
               <Typography variant="caption" color="text.secondary">
-                Sale completa: código, proveedor, tropa, razas, pesos y sanidad.
+                Sale completa: código, proveedor, tropa por categoría y raza, peso y destino.
               </Typography>
             </Box>
           }
@@ -49,7 +49,7 @@ export const Ing02ModeSelector: React.FC = () => {
           options={printable}
           loading={isLoading}
           value={selected}
-          getOptionLabel={(o) => `${o.code} · ${o.batch_name} · ${o.status_label}`}
+          getOptionLabel={(o) => `${o.code} · ${o.status_label}`}
           isOptionEqualToValue={(a, b) => a.id === b.id}
           onChange={(_, order) => setEntryOrderId(order?.id ?? null)}
           renderInput={(params) => (

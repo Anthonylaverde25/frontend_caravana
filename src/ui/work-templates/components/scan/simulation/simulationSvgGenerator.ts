@@ -320,15 +320,23 @@ export function generateSimulationSvg(preset: SimulationPreset, pageNumber: numb
       ];
       break;
 
-    case 'ING-02':
-      secondaryContextText = `PROVEEDOR: ${context.proveedor || '—'} | CAMPO: ${context.establecimiento || '—'} | ${context.cabezas || '—'} ${context.categoria || ''} · ${context.sexo || '—'} | ESTADO: ${context.estado || '—'} | EDAD: ${context.edad || '—'}`;
+    case 'ING-02': {
+      // The categories table rides in the context line; the rows are RAZAS POR CATEGORÍA.
+      const lines = [1, 2, 3, 4]
+        .filter((n) => context[`categoria_${n}`])
+        .map((n) => `${n}·${context[`categoria_${n}`]} ${context[`cabezas_${n}`] || '?'}${context[`sexo_${n}`] ? ` (${context[`sexo_${n}`]})` : ''}`)
+        .join(' · ');
+      secondaryContextText = `PROVEEDOR: ${context.proveedor || '—'} | CAMPO: ${context.establecimiento || '—'} | TROPA: ${lines || '—'} | PESO: ${context.peso_aprox || '—'} kg`;
       columns = [
         { label: 'LETRA', width: 70, align: 'center' },
-        { label: 'RAZA', width: 330, align: 'left' },
-        { label: 'PELAJE', width: 330, align: 'left' },
+        { label: 'CAT. N°', width: 110, align: 'center' },
+        { label: 'RAZA', width: 260, align: 'left' },
+        { label: 'PELAJE', width: 200, align: 'left' },
+        { label: 'CAB.', width: 90, align: 'center' },
       ];
-      formatRowCells = (r, idx) => [String.fromCharCode(65 + idx), r.raza || '', r.pelaje || ''];
+      formatRowCells = (r, idx) => [String.fromCharCode(65 + idx), r.cat_nro || '', r.raza || '', r.pelaje || '', r.cabezas || ''];
       break;
+    }
 
     case 'ING-03':
       secondaryContextText = `ORDEN: ${context.orden_ingreso || '—'} | HOJA: ${context.hoja_recepcion || '—'} | DTE: ${context.dte || '—'} | RECEPCIÓN: ${context.fecha_recepcion || '—'}${context.peso_promedio ? ` | PESO PROMEDIO: ${context.peso_promedio} kg` : ''}${context.cabezas_recibidas ? ` | TOTAL: ${context.cabezas_recibidas}` : ''}`;

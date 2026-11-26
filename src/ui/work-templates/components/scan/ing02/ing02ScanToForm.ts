@@ -3,216 +3,252 @@ import type { Farm } from '@/core/partners/domain/entities/Farm';
 import type { AnimalCategory } from '@/core/categories/domain/entities/AnimalCategory';
 import type { Breed } from '@/core/breeds/domain/entities/Breed';
 import { emptyExternalBatchForm, ExternalBatchFormInput } from '@/ui/batches/components/external/externalBatchSchema';
+import { ING02_CATEGORY_LINES } from '@/ui/work-templates/templates/ing02/ing02SheetModel';
 
-/** Category lines of the ING-02: the blank sheet prints this many, read as categoria_N / cabezas_N. */
-export const ING02_CATEGORY_LINES = 4;
+export { ING02_CATEGORY_LINES };
 
 /** What the reading of an ING-02 says: the header cells and one row per breed line, as text. */
 export interface Ing02ScanReading {
-  context: Record<string, unknown>;
-  rows: Record<string, unknown>[];
+	context: Record<string, unknown>;
+	rows: Record<string, unknown>[];
 }
 
 /** A cell the reading could not turn into a form value, to mark in the review. */
 export interface Ing02ScanNote {
-  field: string;
-  severity: 'error' | 'warning';
-  message: string;
+	field: string;
+	severity: 'error' | 'warning';
+	message: string;
 }
 
 export interface Ing02Catalogs {
-  suppliers: Partner[];
-  farms: Farm[];
-  categories: AnimalCategory[];
-  breeds: Breed[];
+	suppliers: Partner[];
+	farms: Farm[];
+	categories: AnimalCategory[];
+	breeds: Breed[];
 }
 
 const cell = (value: unknown): string => {
-  const raw = value && typeof value === 'object' && 'value' in (value as object) ? (value as { value: unknown }).value : value;
+	const raw = value && typeof value === 'object' && 'value' in (value as object) ? (value as { value: unknown }).value : value;
 
-  return raw == null ? '' : String(raw).trim();
+	return raw == null ? '' : String(raw).trim();
 };
 
 const norm = (value: string): string =>
-  value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toUpperCase()
-    .replace(/\s+/g, ' ')
-    .trim();
+	value
+		.normalize('NFD')
+		.replace(/[̀-ͯ]/g, '')
+		.toUpperCase()
+		.replace(/\s+/g, ' ')
+		.trim();
 
 const digits = (value: string): string => value.replace(/\D/g, '');
 
 const numberOf = (value: string): number | null => {
-  const clean = value.replace(',', '.').replace(/[^\d.]/g, '');
+	const clean = value.replace(',', '.').replace(/[^\d.]/g, '');
 
-  return clean === '' || Number.isNaN(Number(clean)) ? null : Number(clean);
+	return clean === '' || Number.isNaN(Number(clean)) ? null : Number(clean);
 };
-
-/** "☒ MACHOS", "AMBOS", "machos, hembras": the marked options of a box group. */
-const marked = (value: string, options: Record<string, string>): string[] =>
-  Object.keys(options).filter((word) => norm(value).split(/[,;/]/).some((part) => norm(part).includes(word)));
 
 const dateOf = (value: string): string | null => {
-  const dmy = value.match(/^(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})$/);
+	const dmy = value.match(/^(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})$/);
 
-  if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+	if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
 
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+	return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
 };
 
+/** The boxes marked on a line's SEXO cell: "M", "H", "Mixto", or several separated by commas. */
+const calfSexOf = (value: string): ('M' | 'H' | 'MIXED')[] =>
+	norm(value)
+		.split(/[,;/\s]+/)
+		.map((part) => (part === 'M' || part.startsWith('MACHO') ? 'M' : part === 'H' || part.startsWith('HEMBRA') ? 'H' : part.startsWith('MIX') || part === 'AMBOS' ? 'MIXED' : null))
+		.filter((sex, i, all): sex is 'M' | 'H' | 'MIXED' => sex !== null && all.indexOf(sex) === i);
+
+interface ReadLine {
+	position: number;
+	category: AnimalCategory | undefined;
+	heads: number | null;
+	sexes: ('M' | 'H' | 'MIXED')[];
+	males: number | null;
+	females: number | null;
+}
+
 /**
- * Turns the reading of a hand-filled ING-02 into the "Alta de Lote Externo" form, so the person
+ * Turns the reading of a hand-filled ING-02 into the "Nueva orden de ingreso" form, so the person
  * reviews it in the same dialog where any purchase is declared, and confirms. Names are matched
  * against the catalogues; what does not match exactly is left blank or flagged, never guessed —
  * a provider is chosen by its CUIT first, then by an exact name, and a fuzzy name is only a hint.
+ * The troop is read as the sheet lays it out: each category line with its head and, only on a
+ * Ternero line, its sex; each breed line with the category number it belongs to.
  */
 export function ing02ScanToForm(reading: Ing02ScanReading, catalogs: Ing02Catalogs): { values: ExternalBatchFormInput; notes: Ing02ScanNote[] } {
-  const c = (key: string) => cell(reading.context[key]);
-  const values = emptyExternalBatchForm();
-  const notes: Ing02ScanNote[] = [];
-  const note = (field: string, severity: Ing02ScanNote['severity'], message: string) => notes.push({ field, severity, message });
+	const c = (key: string) => cell(reading.context[key]);
+	const values = emptyExternalBatchForm();
+	const notes: Ing02ScanNote[] = [];
+	const note = (field: string, severity: Ing02ScanNote['severity'], message: string) => notes.push({ field, severity, message });
 
-  // Provider: CUIT, then exact name; an approximate name is only advised.
-  const cuit = digits(c('cuit_proveedor'));
-  const providerName = c('proveedor');
-  const provider =
-    (cuit.length >= 8 ? catalogs.suppliers.find((s) => digits(s.cuit) === cuit) : undefined) ??
-    catalogs.suppliers.find((s) => norm(s.name) === norm(providerName));
+	// Provider: CUIT, then exact name; an approximate name is only advised.
+	const cuit = digits(c('cuit_proveedor'));
+	const providerName = c('proveedor');
+	const provider =
+		(cuit.length >= 8 ? catalogs.suppliers.find((s) => digits(s.cuit) === cuit) : undefined) ??
+		catalogs.suppliers.find((s) => norm(s.name) === norm(providerName));
 
-  if (provider) {
-    values.provider_id = provider.id;
-  } else {
-    const similar = catalogs.suppliers.find((s) => providerName !== '' && norm(s.name).includes(norm(providerName)));
+	if (provider) {
+		values.provider_id = provider.id;
+	} else {
+		const similar = catalogs.suppliers.find((s) => providerName !== '' && norm(s.name).includes(norm(providerName)));
 
-    note(
-      'provider_id',
-      'warning',
-      similar
-        ? `La hoja dice "${providerName}": ¿es ${similar.name}? Elegilo en el formulario.`
-        : `No hay un proveedor "${providerName || '(vacío)'}"${cuit ? ` con CUIT ${c('cuit_proveedor')}` : ''}. Elegilo o crealo.`
-    );
-  }
+		note(
+			'provider_id',
+			'warning',
+			similar
+				? `La hoja dice "${providerName}": ¿es ${similar.name}? Elegilo en el formulario.`
+				: `No hay un proveedor "${providerName || '(vacío)'}"${cuit ? ` con CUIT ${c('cuit_proveedor')}` : ''}. Elegilo o crealo.`
+		);
+	}
 
-  const farmName = c('establecimiento');
-  const farm = provider ? catalogs.farms.find((f) => f.provider_id === provider.id && norm(f.name) === norm(farmName)) : undefined;
+	// Establishment: its exact name, or its RENSPA, among the provider's.
+	const farmName = c('establecimiento');
+	const renspa = digits(c('renspa_origen'));
+	const ofProvider = provider ? catalogs.farms.filter((f) => f.provider_id === provider.id) : [];
+	const farm =
+		ofProvider.find((f) => norm(f.name) === norm(farmName)) ??
+		(renspa.length >= 8 ? ofProvider.find((f) => digits(f.renspa ?? '') === renspa) : undefined);
 
-  if (farm) values.farm_id = farm.id;
-  else note('farm_id', 'warning', `Establecimiento "${farmName || '(vacío)'}" sin identificar: elegilo en el formulario.`);
+	if (farm) values.farm_id = farm.id;
+	else note('farm_id', 'warning', `Establecimiento "${farmName || '(vacío)'}" sin identificar: elegilo en el formulario.`);
 
-  // The sheet carries no auction termination, so there is no name to suggest: it is the one written.
-  values.batch_name_mode = 'CUSTOM';
-  values.batch_name = c('nombre_lote');
-  if (values.batch_name === '') note('batch_name', 'error', 'La hoja no tiene el nombre del lote externo: escribilo en el formulario.');
+	const purchase = dateOf(c('fecha_compra'));
+	if (purchase) values.purchase_date = purchase;
+	else note('purchase_date', 'warning', `No se entiende la fecha de compra "${c('fecha_compra')}".`);
 
-  const purchase = dateOf(c('fecha_compra'));
-  if (purchase) values.purchase_date = purchase;
-  else note('purchase_date', 'warning', `No se entiende la fecha de compra "${c('fecha_compra')}".`);
+	values.responsable = c('responsable');
 
-  // The CATEGORÍAS grid: one line per category bought, with its head. A blank line is not one.
-  const categoryLines = Array.from({ length: ING02_CATEGORY_LINES }, (_, i) => ({ name: c(`categoria_${i + 1}`), head: c(`cabezas_${i + 1}`) })).filter(
-    (line) => line.name !== '' || line.head !== ''
-  );
-  const chosen = categoryLines.map((line, index) => {
-    const category = catalogs.categories.find((cat) => norm(cat.name) === norm(line.name) || norm(cat.code) === norm(line.name));
-    const head = numberOf(line.head);
+	// TROPA COMPRADA · CATEGORÍAS Y SEXO: one line per category bought. A blank line is not one.
+	const lines: ReadLine[] = Array.from({ length: ING02_CATEGORY_LINES }, (_, i) => i + 1)
+		.filter((n) => c(`categoria_${n}`) !== '' || c(`cabezas_${n}`) !== '')
+		.map((n) => {
+			const name = c(`categoria_${n}`);
 
-    if (!category) note(`categories.${index}`, 'error', `Categoría "${line.name || '(vacía)'}" desconocida.`);
-    if (head == null) note(`categories.${index}`, 'error', `${category?.name ?? `La categoría ${index + 1}`} no tiene cabezas escritas.`);
+			return {
+				position: n,
+				category: catalogs.categories.find((cat) => norm(cat.name) === norm(name) || norm(cat.code) === norm(name)),
+				heads: numberOf(c(`cabezas_${n}`)),
+				sexes: calfSexOf(c(`sexo_${n}`)),
+				males: numberOf(c(`machos_${n}`)),
+				females: numberOf(c(`hembras_${n}`))
+			};
+		});
 
-    return { category, head };
-  });
+	lines.forEach((line, index) => {
+		const name = c(`categoria_${line.position}`);
+		const label = line.category?.name ?? `La categoría ${line.position}`;
 
-  values.categories = chosen.map(({ category, head }) => ({ category_id: category?.id ?? null, head_count: head }));
-  if (values.categories.length === 0) {
-    values.categories = [{ category_id: null, head_count: null }];
-    note('categories', 'error', 'La tabla de categorías está vacía.');
-  }
+		if (!line.category) note(`categories.${index}`, 'error', `Categoría "${name || '(vacía)'}" desconocida.`);
+		if (line.heads == null) note(`categories.${index}`, 'error', `${label} no tiene cabezas escritas.`);
+		if (line.category && line.category.sex !== 'BOTH' && line.sexes.length > 0) {
+			note(`categories.${index}`, 'warning', `${line.category.name} fija su sexo: se ignora lo marcado en SEXO.`);
+		}
+		if (line.category?.sex === 'BOTH' && line.sexes.length > 1) {
+			note(`categories.${index}`, 'error', `${line.category.name}: hay más de un sexo marcado (${line.sexes.join(', ')}).`);
+		}
+	});
 
-  const sexes = marked(c('sexo'), { MACHOS: 'MALE', HEMBRAS: 'FEMALE', AMBOS: 'MIXED' });
-  if (sexes.length === 1) {
-    values.sex_composition = ({ MACHOS: 'MALE', HEMBRAS: 'FEMALE', AMBOS: 'MIXED' } as const)[sexes[0] as 'MACHOS'];
-  } else if (sexes.length > 1) {
-    note('sex_composition', 'error', `Hay más de un sexo marcado (${sexes.join(', ')}).`);
-  }
-  // No sex marked: the categories carry theirs, and the calves' is not declared.
+	values.categories =
+		lines.length > 0 ? lines.map((line) => ({ category_id: line.category?.id ?? null, head_count: line.heads })) : [{ category_id: null, head_count: null }];
+	if (lines.length === 0) note('categories', 'error', 'La tabla de categorías está vacía.');
 
-  values.male_count = numberOf(c('machos'));
-  values.female_count = numberOf(c('hembras'));
+	// The troop's sexes follow from its lines: the fixed ones, and what the Ternero line marks.
+	const fixed = (sex: 'M' | 'H') => lines.filter((l) => l.category?.sex === sex).reduce((sum, l) => sum + (l.heads ?? 0), 0);
+	const calves = lines.filter((l) => l.category?.sex === 'BOTH');
+	const calf = calves.length === 1 ? calves[0] : null;
+	let calfMales: number | null = null;
 
-  const conditions = marked(c('estado'), { 'MUY BUENO': 'VERY_GOOD', EXCELENTE: 'EXCELLENT', REGULAR: 'REGULAR', BUENO: 'GOOD' });
-  const condition = conditions.includes('MUY BUENO') ? 'MUY BUENO' : conditions.length === 1 ? conditions[0] : null;
-  if (condition) values.condition = ({ 'MUY BUENO': 'VERY_GOOD', EXCELENTE: 'EXCELLENT', REGULAR: 'REGULAR', BUENO: 'GOOD' } as const)[condition as 'BUENO'];
-  else note('condition', 'error', 'El estado no está marcado, o hay más de uno.');
+	if (calf) {
+		const sex = calf.sexes.length === 1 ? calf.sexes[0] : 'MIXED';
+		const heads = calf.heads ?? 0;
 
-  const age = c('edad').match(/^(\d{1,3})\s*\/\s*(\d{1,3})$/);
-  if (age) {
-    values.age_min_months = Number(age[1]);
-    values.age_max_months = Number(age[2]);
-  } else if (c('edad') !== '') {
-    note('age_min_months', 'warning', `No se entiende la edad "${c('edad')}": se espera desde/hasta, ej. 9/10.`);
-  }
+		if (sex === 'M') calfMales = heads;
+		else if (sex === 'H') calfMales = 0;
+		else if (calf.males != null || calf.females != null) {
+			calfMales = calf.males ?? (calf.females != null ? heads - calf.females : null);
 
-  const yesNo = (key: string): boolean | undefined => {
-    const options = marked(c(key), { SI: 'yes', NO: 'no' });
+			if (calf.males != null && calf.females != null && calf.males + calf.females !== heads) {
+				note('male_count', 'error', `${calf.category?.name}: machos (${calf.males}) y hembras (${calf.females}) no suman las ${heads} cabezas.`);
+				calfMales = null;
+			}
+		}
+	}
 
-    return options.length === 1 ? options[0] === 'SI' : undefined;
-  };
-  values.knows_to_eat = yesNo('sabe_comer') as boolean;
-  values.tick_vaccinated = yesNo('garrapata') as boolean;
-  if (values.knows_to_eat === undefined) note('knows_to_eat', 'error', '"Sabe comer" no está marcado como SÍ o NO.');
-  if (values.tick_vaccinated === undefined) note('tick_vaccinated', 'error', '"Garrapata" no está marcado como SÍ o NO.');
+	const males = fixed('M') + (calf ? (calfMales ?? 0) : 0);
+	const females = fixed('H') + (calf ? (calfMales != null ? (calf.heads ?? 0) - calfMales : 0) : 0);
 
-  values.estimated_weight = numberOf(c('peso_aprox')) ?? undefined;
-  values.min_weight = numberOf(c('peso_min'));
-  values.max_weight = numberOf(c('peso_max'));
-  values.shrink_percent = numberOf(c('desbaste'));
-  values.observations = c('observaciones');
+	if (calf && calfMales == null) {
+		values.sex_composition = 'MIXED';
+	} else if (males > 0 && females > 0) {
+		values.sex_composition = 'MIXED';
+		values.male_count = males;
+		values.female_count = females;
+	} else if (males > 0) values.sex_composition = 'MALE';
+	else if (females > 0) values.sex_composition = 'FEMALE';
 
-  const lines = reading.rows
-    .map((row) => ({ breed: cell(row.raza), color: cell(row.pelaje) }))
-    .filter((line) => line.breed !== '');
+	// RAZAS POR CATEGORÍA: each line with the category number it belongs to.
+	const breedLines = reading.rows
+		.map((row) => ({ catNumber: cell(row.cat_nro), breed: cell(row.raza), color: cell(row.pelaje), heads: numberOf(cell(row.cabezas)) }))
+		.filter((line) => line.breed !== '');
 
-  values.breeds = lines.map((line, index) => {
-    const breed = catalogs.breeds.find((b) => norm(b.name) === norm(line.breed));
-    const color = breed?.colors?.find((col) => norm(col.name) === norm(line.color));
+	values.breeds = breedLines.map((line, index) => {
+		const breed = catalogs.breeds.find((b) => norm(b.name) === norm(line.breed));
+		const color = breed?.colors?.find((col) => norm(col.name) === norm(line.color));
+		const number = numberOf(line.catNumber);
+		// One category: a breed line without number is of it.
+		const position = number ?? (lines.length === 1 ? lines[0].position : null);
 
-    if (!breed) note(`breeds.${index}`, 'error', `Raza "${line.breed}" desconocida.`);
-    else if (line.color !== '' && !color) note(`breeds.${index}`, 'error', `"${line.color}" no es un pelaje de ${breed.name}.`);
+		if (!breed) note(`breeds.${index}`, 'error', `Raza "${line.breed}" desconocida.`);
+		else if (line.color !== '' && !color) note(`breeds.${index}`, 'error', `"${line.color}" no es un pelaje de ${breed.name}.`);
 
-    return { breed_id: breed?.id ?? null, color_id: color?.id ?? null };
-  });
+		if (number != null && !lines.some((l) => l.position === number)) {
+			note(`breeds.${index}`, 'error', `La raza ${line.breed} dice categoría ${line.catNumber}, que la hoja no tiene.`);
+		} else if (position == null && lines.length > 1) {
+			note(`breeds.${index}`, 'warning', `La raza ${line.breed} no dice su categoría (Cat. N°): vale para toda la tropa.`);
+		}
 
-  // Contradictions the form would otherwise fix or reject without saying what the paper said.
-  if (values.sex_composition && values.sex_composition !== 'MIXED') {
-    const other = values.sex_composition === 'MALE' ? 'H' : 'M';
-    const wrong = chosen.find(({ category }) => category?.sex === other);
+		return { breed_id: breed?.id ?? null, color_id: color?.id ?? null, category_position: position, head_count: line.heads };
+	});
 
-    if (wrong?.category) {
-      note(
-        'sex_composition',
-        'error',
-        `La hoja dice ${wrong.category.name} y marca ${sexes.join(', ')}: ${wrong.category.name} es sólo de ${other === 'H' ? 'hembras' : 'machos'}.`
-      );
-    }
-  }
+	if (values.breeds.length === 0) {
+		values.breeds = [{ breed_id: null, color_id: null }];
+		note('breeds', 'error', 'La tabla de razas está vacía.');
+	}
 
-  const head = chosen.every(({ head: h }) => h != null) && chosen.length > 0 ? chosen.reduce((sum, { head: h }) => sum + (h ?? 0), 0) : null;
-  const males = numberOf(c('machos'));
-  const females = numberOf(c('hembras'));
+	// Mixed calves of several breeds: the form takes machos and hembras breed by breed, and the sheet
+	// says them for the whole line. They are not split by guessing: the reviewer types them per breed.
+	if (calf && calfMales != null && calf.sexes[0] !== 'M' && calf.sexes[0] !== 'H') {
+		const calfBreeds = values.breeds.filter((b) => b.category_position === calf.position);
 
-  if (values.sex_composition === 'MIXED' && head != null && males != null && females != null && males + females !== head) {
-    note('male_count', 'error', `Machos (${males}) y hembras (${females}) no suman las ${head} cabezas.`);
-  }
+		if (calfBreeds.length > 1) {
+			note(
+				'male_count',
+				'warning',
+				`La hoja dice ${calf.males ?? '?'} machos y ${calf.females ?? '?'} hembras de ${calf.category?.name ?? 'terneros'}, que tienen ${calfBreeds.length} razas: el formulario los pide por raza. Cargalos en cada raza o dejalos vacíos (se anotan al recibir).`
+			);
+		}
+	}
 
-  if (age && Number(age[1]) > Number(age[2])) {
-    note('age_max_months', 'error', `La edad "${c('edad')}" está invertida: desde no puede ser mayor que hasta.`);
-  }
+	// Head by breed that do not fit in their category: a misread number or a line on the wrong category.
+	lines.forEach((line) => {
+		const ofLine = values.breeds.filter((b) => b.category_position === line.position && b.head_count != null);
+		const sum = ofLine.reduce((total, b) => total + Number(b.head_count), 0);
 
-  if (values.breeds.length === 0) {
-    values.breeds = [{ breed_id: null, color_id: null }];
-    note('breeds', 'error', 'La tabla de razas está vacía.');
-  }
+		if (ofLine.length > 0 && line.heads != null && sum > line.heads) {
+			note('breeds', 'warning', `Las razas de ${line.category?.name ?? `la categoría ${line.position}`} suman ${sum} cabezas y la categoría tiene ${line.heads}.`);
+		}
+	});
 
-  return { values, notes };
+	values.estimated_weight = numberOf(c('peso_aprox'));
+	values.shrink_percent = numberOf(c('desbaste'));
+	values.observations = c('observaciones');
+
+	return { values, notes };
 }
