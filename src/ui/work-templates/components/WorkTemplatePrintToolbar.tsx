@@ -17,7 +17,7 @@ import TuneIcon from '@mui/icons-material/Tune';
 import { useWorkTemplatePrint } from '@/contexts/WorkTemplatePrintContext';
 
 /** Codes whose print view renders a config drawer (see WorkTemplatePrintView). */
-const CONFIGURABLE_CODES = ['ING-01', 'MON-01', 'SER-01', 'TOR-01', 'LSER-01', 'DEST-01', 'CACT-01'];
+const CONFIGURABLE_CODES = ['ING-01', 'MON-01', 'SER-01', 'TOR-01', 'LSER-01', 'DEST-01', 'CACT-01', 'PAR-01'];
 
 interface WorkTemplatePrintToolbarProps {
   onOpenConfig: () => void;

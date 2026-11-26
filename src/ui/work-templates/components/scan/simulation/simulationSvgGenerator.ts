@@ -205,26 +205,39 @@ export function generateSimulationSvg(preset: SimulationPreset, pageNumber: numb
       break;
 
     case 'PAR-01': {
-      // Every row has the same columns; a calving outside the order is a free line with its box crossed.
-      // Four outcome boxes: PARIÓ (V) · NACIÓ MUERTO (NM) · MURIÓ (M, al pie) · NO PARIÓ (N, alerta).
+      // Canonical B&N format: integrated LOTE A RECORRER, 4 outcome boxes (including Atrasada N), M | H sex boxes.
       const box = (on: boolean) => (on ? '[X]' : '[ ]');
-      const outcome = (r: any, mark: string) => box(String(r.resultado || '').toUpperCase().split(/[,\s]+/).includes(mark));
+      const isCross = (v: unknown) => ['X', '✓', '✔', 'SI', 'TRUE', '1'].includes(String(v ?? '').trim().toUpperCase());
+      const hasAtomicOutcome = (r: any) => 'res_v' in r || 'res_nm' in r || 'res_m' in r || 'res_n' in r;
+      const outcome = (r: any, mark: string) => {
+        if (hasAtomicOutcome(r)) {
+          const map: Record<string, unknown> = { V: r.res_v, NM: r.res_nm, M: r.res_m, N: r.res_n };
+          return box(isCross(map[mark]));
+        }
+        return box(String(r.resultado || '').toUpperCase().split(/[,\s]+/).includes(mark));
+      };
+      const sexMark = (r: any, target: 'M' | 'H') => {
+        if ('sexo_m' in r || 'sexo_h' in r) return box(isCross(target === 'M' ? r.sexo_m : r.sexo_h));
+        return box(String(r.sexo || '').toUpperCase().includes(target));
+      };
       const orden = context.orden_paricion ? `ORDEN: ${context.orden_paricion}` : 'ORDEN: ______';
-      secondaryContextText = `${orden} | LOTE(S): ${context.lote || '—'} | RECORRIDA: ${context.fecha_recorrida || '__/__/____'} | CRÍAS: EN EL LOTE DE SU MADRE`;
+      const breedTxt = context.raza_leyenda ? ` | RAZA (${context.raza_modo || 'CODIGO'}): ${context.raza_leyenda}` : '';
+      secondaryContextText = `${orden} | LOTE A RECORRER: ${context.lote || '—'} | RECORRIDA: ${context.fecha_recorrida || '__/__/____'}${breedTxt}`;
       columns = [
-        { label: '#', width: 30, align: 'center' },
-        { label: 'MADRE', width: 95, align: 'left' },
-        { label: 'PARIÓ', width: 45, align: 'center' },
-        { label: 'NAC. MUERTO', width: 60, align: 'center' },
-        { label: 'MURIÓ', width: 45, align: 'center' },
-        { label: 'NO PARIÓ', width: 50, align: 'center' },
-        { label: 'CRÍA', width: 90, align: 'left' },
-        { label: 'SEXO', width: 40, align: 'center' },
-        { label: 'PESO', width: 45, align: 'right' },
-        { label: 'RAZA', width: 65, align: 'left' },
-        { label: 'PELAJE', width: 65, align: 'left' },
-        { label: 'FECHA', width: 75, align: 'center' },
-        { label: 'FUERA ORD.', width: 70, align: 'center' },
+        { label: '#', width: 28, align: 'center' },
+        { label: 'MADRE', width: 92, align: 'left' },
+        { label: 'PARIÓ', width: 42, align: 'center' },
+        { label: 'NAC. M.', width: 48, align: 'center' },
+        { label: 'MURIÓ', width: 42, align: 'center' },
+        { label: 'ATRAS. (N)', width: 54, align: 'center' },
+        { label: 'CRÍA', width: 88, align: 'left' },
+        { label: 'M', width: 26, align: 'center' },
+        { label: 'H', width: 26, align: 'center' },
+        { label: 'PESO', width: 42, align: 'right' },
+        { label: 'RAZA', width: 62, align: 'left' },
+        { label: 'PELAJE', width: 60, align: 'left' },
+        { label: 'FECHA', width: 72, align: 'center' },
+        { label: 'FUERA ORD.', width: 62, align: 'center' },
       ];
       formatRowCells = (r, idx) => [
         String(idx + 1),
@@ -234,7 +247,8 @@ export function generateSimulationSvg(preset: SimulationPreset, pageNumber: numb
         outcome(r, 'M'),
         outcome(r, 'N'),
         r.caravana_cria || '',
-        r.sexo || '',
+        sexMark(r, 'M'),
+        sexMark(r, 'H'),
         r.peso || '',
         r.raza || '',
         r.pelaje || '',

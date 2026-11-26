@@ -70,7 +70,7 @@ export const PAR01_GUIDES: Record<string, IssueGuide> = {
   OUTCOME_UNKNOWN: {
     category: 'outcome',
     title: 'Resultado ilegible',
-    solution: 'Marcá uno solo de V (parió), NM (nació muerto) o M (murió al pie); se puede combinar con N.'
+    solution: 'Marcá uno solo de V (parió), NM (nació muerto) o M (murió al pie); se puede combinar con N (Atrasada).'
   },
   OUTCOME_MISSING: {
     category: 'outcome',
@@ -84,13 +84,13 @@ export const PAR01_GUIDES: Record<string, IssueGuide> = {
   },
   OVERDUE_NEEDS_ORDER: {
     category: 'order',
-    title: 'N sin orden de parición',
-    solution: 'La alerta de "no parió" queda guardada en una orden. Usá "Obtener orden de parición" antes de confirmar.'
+    title: 'Atrasada (N) sin orden de parición',
+    solution: 'La alerta de "Atrasada (N)" queda guardada en una orden. Usá "Obtener orden de parición" antes de confirmar.'
   },
   OVERDUE_NOT_IN_ORDER: {
     category: 'order',
-    title: 'N de una hembra fuera de la orden',
-    solution: 'La N avisa de una hembra de la orden que no parió. Revisá la caravana o quitá la N.'
+    title: 'Atrasada (N) de una hembra fuera de la orden',
+    solution: 'La N (Atrasada) avisa de una hembra de la orden que pasó su fecha sin parir. Revisá la caravana o quitá la N.'
   },
   LOSS_REASON_MISSING: {
     category: 'sheet',
@@ -180,7 +180,7 @@ export const PAR01_GUIDES: Record<string, IssueGuide> = {
   },
   OVERDUE_BEFORE_DUE: {
     category: 'dates',
-    title: 'N antes de la fecha probable',
-    solution: 'Todavía no venció la fecha probable de parto. Si la N es correcta, queda como aviso.'
+    title: 'Atrasada (N) antes de la fecha probable',
+    solution: 'Todavía no venció la fecha probable de parto. Si la marca N es correcta, queda como aviso.'
   }
 };

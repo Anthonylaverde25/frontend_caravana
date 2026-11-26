@@ -53,7 +53,7 @@ export const BirthOutcomeCell: React.FC<BirthOutcomeCellProps> = ({ outcome, ove
             {BIRTH_OUTCOME_MARKS[option]} · {BIRTH_OUTCOME_LABELS[option]}
           </MenuItem>
         ))}
-        {allowOverdue && !overdueReportedAt && <MenuItem value={OVERDUE_MARK}>{OVERDUE_MARK} · No parió en fecha</MenuItem>}
+        {allowOverdue && !overdueReportedAt && <MenuItem value={OVERDUE_MARK}>{OVERDUE_MARK} · Atrasada (pasó su FPP)</MenuItem>}
       </TextField>
 
       {overdueReportedAt && (

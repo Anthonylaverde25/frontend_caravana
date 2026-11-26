@@ -45,7 +45,7 @@ export const BIRTH_OUTCOME_MARKS: Record<BirthOutcome, string> = {
   ABORTION: 'A'
 };
 
-/** The box "No parió": she passed her due date without calving. */
+/** The box "Atrasada" (N): she passed her due date without calving. */
 export const OVERDUE_MARK = 'N';
 
 const normalizeMark = (text: string | null | undefined): string =>
@@ -86,14 +86,16 @@ export const parseBirthSheetMark = (text: string | null | undefined): BirthSheet
 
   const parts = value === '' ? [] : value.split(/[,;/+|]+/).map((part) => part.trim()).filter(Boolean);
   const tokens = parts.flatMap((part) =>
-    birthOutcomeFromText(part) || ['N', 'NO PARIO'].includes(part) || part.includes(' ') === false ? [part] : part.split(' ')
+    birthOutcomeFromText(part) || ['N', 'NO PARIO', 'ATRASADA', 'ATRASO'].includes(part) || part.includes(' ') === false
+      ? [part]
+      : part.split(' ')
   );
 
   tokens.forEach((token) => {
     const outcome = birthOutcomeFromText(token);
 
     if (outcome) outcomes.add(outcome);
-    else if (['N', 'NO PARIO', 'OVERDUE'].includes(token)) overdue = true;
+    else if (['N', 'NO PARIO', 'ATRASADA', 'ATRASO', 'OVERDUE'].includes(token)) overdue = true;
     else if (['A', 'ABORTO', 'ABORTADA', 'ABORTION'].includes(token)) abortion = true;
     else unknown = true;
   });

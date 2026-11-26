@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import axiosInstance from '@/utils/axios';
+import type { Par01BreedOption } from '../components/scan/par01Catalog';
+import { parsePar01BreedLegend, resolveRowBreedFromLegend } from '../components/scan/par01BreedLegend';
 
 export const PAR01_CODE = 'PAR-01';
 
@@ -10,6 +12,17 @@ export interface Par01Metadata {
   fecha_recorrida: string;
   responsable: string;
   observaciones: string;
+  raza_modo: string;
+  raza_leyenda: string;
+}
+
+export interface Par01ClosingCounts {
+  novedades_pagina: number | null;
+  total_v: number | null;
+  total_nm: number | null;
+  total_m: number | null;
+  total_n: number | null;
+  total_fuera_orden: number | null;
 }
 
 /**
@@ -42,6 +55,7 @@ export interface Par01Page {
   hojaNumero: number | null;
   hojaTotal: number | null;
   metadata: Par01Metadata;
+  closingCounts: Par01ClosingCounts;
   rows: Par01Row[];
 }
 
@@ -57,16 +71,21 @@ export interface Par01IdentifyResponse {
 }
 
 const MANUAL_PAGE_KEY = 'manual';
-
-/** What the scan returns for a crossed box — the same list the backend accepts. */
 const CROSSED = ['X', '✓', '✔', 'SI', 'SÍ', 'TRUE', '1'];
 
 const text = (raw: unknown): string => String(raw ?? '').trim();
 
-const toNumberOrNull = (raw: unknown): number | null => {
-  const value = Number(text(raw));
+const cellValue = (raw: unknown): unknown =>
+  raw && typeof raw === 'object' && 'value' in (raw as object) ? (raw as ExtractedCell).value : raw;
 
-  return text(raw) !== '' && Number.isFinite(value) ? value : null;
+const cellText = (raw: unknown): string => text(cellValue(raw));
+
+const isCrossed = (raw: unknown): boolean => CROSSED.includes(cellText(raw).toUpperCase());
+
+const toNumberOrNull = (raw: unknown): number | null => {
+  const s = cellText(raw);
+  const value = Number(s);
+  return s !== '' && Number.isFinite(value) ? value : null;
 };
 
 /** DD/MM/YYYY as written, or ISO; anything unreadable stays empty — a date is never invented. */
@@ -83,8 +102,38 @@ export const normalizeSheetDate = (raw: unknown): string => {
   return '';
 };
 
-/** Handwritten weights may come with a comma decimal separator or a trailing unit. */
 const cleanWeight = (raw: unknown): string => text(raw).replace(/kg/i, '').replace(',', '.').trim();
+
+const readOutcome = (r: Record<string, ExtractedCell | undefined>): string => {
+  const hasAtomic = 'res_v' in r || 'res_nm' in r || 'res_m' in r || 'res_n' in r;
+  if (!hasAtomic) return text(r.resultado?.value).toUpperCase();
+
+  const marks: string[] = [];
+  if (isCrossed(r.res_n)) marks.push('N');
+  if (isCrossed(r.res_v)) marks.push('V');
+  if (isCrossed(r.res_nm)) marks.push('NM');
+  if (isCrossed(r.res_m)) marks.push('M');
+  return marks.join(', ');
+};
+
+const readSex = (r: Record<string, ExtractedCell | undefined>): string => {
+  const hasAtomic = 'sexo_m' in r || 'sexo_h' in r;
+  if (!hasAtomic) return text(r.sexo?.value).toUpperCase();
+
+  const m = isCrossed(r.sexo_m);
+  const h = isCrossed(r.sexo_h);
+  return m && h ? 'MH' : m ? 'M' : h ? 'H' : '';
+};
+
+const EMPTY_METADATA: Par01Metadata = {
+  orden_paricion: '',
+  lote: '',
+  fecha_recorrida: '',
+  responsable: '',
+  observaciones: '',
+  raza_modo: '',
+  raza_leyenda: ''
+};
 
 let pageSequence = 0;
 
@@ -119,28 +168,36 @@ export const par01PageFromIdentifyResponse = (response: Par01IdentifyResponse, f
     hojaNumero: toNumberOrNull(context.hoja_numero),
     hojaTotal: toNumberOrNull(context.hoja_total),
     metadata: {
-      orden_paricion: text(context.orden_paricion),
-      lote: text(context.lote),
-      fecha_recorrida: normalizeSheetDate(context.fecha_recorrida),
-      responsable: text(context.responsable),
-      observaciones: text(context.observaciones)
+      orden_paricion: cellText(context.orden_paricion).toUpperCase(),
+      lote: cellText(context.lote),
+      fecha_recorrida: normalizeSheetDate(cellText(context.fecha_recorrida)),
+      responsable: cellText(context.responsable),
+      observaciones: cellText(context.observaciones),
+      raza_modo: cellText(context.raza_modo).toUpperCase(),
+      raza_leyenda: cellText(context.raza_leyenda)
+    },
+    closingCounts: {
+      novedades_pagina: toNumberOrNull(context.novedades_pagina),
+      total_v: toNumberOrNull(context.total_v),
+      total_nm: toNumberOrNull(context.total_nm),
+      total_m: toNumberOrNull(context.total_m),
+      total_n: toNumberOrNull(context.total_n),
+      total_fuera_orden: toNumberOrNull(context.total_fuera_orden)
     },
     rows: mappedRows
       .map((r, idx) => ({
         ...emptyPar01Row(key, `${key}-${idx}`),
         caravana_madre: text(r.caravana_madre?.value),
-        resultado: text(r.resultado?.value).toUpperCase(),
+        resultado: readOutcome(r),
         caravana_cria: text(r.caravana_cria?.value),
-        // As read: an illegible "MH" must reach the review as it is, never cut to its first letter.
-        sexo: text(r.sexo?.value).toUpperCase(),
+        sexo: readSex(r),
         peso: cleanWeight(r.peso?.value),
         raza: text(r.raza?.value),
         pelaje: text(r.pelaje?.value),
         fecha_nacimiento: normalizeSheetDate(r.fecha_nacimiento?.value),
         observations: text(r.observations?.value),
-        fuera_de_orden: CROSSED.includes(text(r.fuera_de_orden?.value).toUpperCase()) ? 'X' : ''
+        fuera_de_orden: isCrossed(r.fuera_de_orden) ? 'X' : ''
       }))
-      // A printed line nobody wrote on still names its female: it stays, as pending.
       .filter((r) => r.caravana_madre !== '' || r.resultado !== '' || r.caravana_cria !== '')
   };
 };
@@ -153,9 +210,18 @@ export function usePar01Pages() {
   const [pages, setPagesState] = useState<Par01Page[]>([]);
   const pagesRef = useRef<Par01Page[]>([]);
   const [manualRows, setManualRows] = useState<Par01Row[]>([]);
-  const [metadata, setMetadata] = useState<Par01Metadata>({ orden_paricion: '', lote: '', fecha_recorrida: '', responsable: '', observaciones: '' });
+  const [metadata, setMetadata] = useState<Par01Metadata>(EMPTY_METADATA);
+  const metadataRef = useRef<Par01Metadata>(EMPTY_METADATA);
   const [isIdentifying, setIsIdentifying] = useState(false);
   const [pageError, setPageError] = useState<string | null>(null);
+
+  const setMeta = useCallback((updater: Par01Metadata | ((prev: Par01Metadata) => Par01Metadata)) => {
+    setMetadata((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      metadataRef.current = next;
+      return next;
+    });
+  }, []);
 
   const setPages = useCallback((update: (prev: Par01Page[]) => Par01Page[]) => {
     pagesRef.current = update(pagesRef.current);
@@ -164,11 +230,22 @@ export function usePar01Pages() {
 
   const appendPage = useCallback(
     (page: Par01Page) => {
-      if (pagesRef.current.length === 0) setMetadata(page.metadata);
+      if (pagesRef.current.length === 0) {
+        setMeta(page.metadata);
+      } else {
+        setMeta((prev) => ({
+          ...prev,
+          fecha_recorrida: prev.fecha_recorrida || page.metadata.fecha_recorrida,
+          responsable: prev.responsable || page.metadata.responsable,
+          observaciones: prev.observaciones || page.metadata.observaciones,
+          raza_modo: prev.raza_modo || page.metadata.raza_modo,
+          raza_leyenda: prev.raza_leyenda || page.metadata.raza_leyenda
+        }));
+      }
 
       setPages((prev) => [...prev, page]);
     },
-    [setPages]
+    [setPages, setMeta]
   );
 
   const addPageFromFile = useCallback(
@@ -217,7 +294,6 @@ export function usePar01Pages() {
 
   const removePage = useCallback((key: string) => setPages((prev) => prev.filter((p) => p.key !== key)), [setPages]);
 
-  /** Rows of every page, in sheet order (page number when written, load order otherwise). */
   const rows = useMemo<Par01Row[]>(() => {
     const ordered = pages
       .map((page, loadIndex) => ({ page, loadIndex }))
@@ -250,24 +326,45 @@ export function usePar01Pages() {
 
   const addRow = useCallback(() => setManualRows((prev) => [...prev, emptyPar01Row(MANUAL_PAGE_KEY, `manual-${Date.now()}`)]), []);
 
-  /** An explicit act: the round date in every resolved row still without one. Never implicit. */
   const fillMissingDates = useCallback(
     (date: string) => patchRows((list) => list.map((r) => (r.resultado.trim() !== '' && !r.fecha_nacimiento ? { ...r, fecha_nacimiento: date } : r))),
     [patchRows]
   );
 
-  const setMetadataField = useCallback(<K extends keyof Par01Metadata>(field: K, value: Par01Metadata[K]) => {
-    setMetadata((prev) => ({ ...prev, [field]: value }));
-  }, []);
+  /** Decodes A-D breed codes or applies fixed breed from the printed header legend against catalog. */
+  const applyBreedLegend = useCallback(
+    (catalog: Par01BreedOption[], modeOverride?: string, legendOverride?: string) => {
+      const parsed = parsePar01BreedLegend(
+        modeOverride ?? metadataRef.current.raza_modo,
+        legendOverride ?? metadataRef.current.raza_leyenda,
+        catalog
+      );
+      if (parsed.mode === 'NONE') return;
+
+      patchRows((list) =>
+        list.map((row) => {
+          const decoded = resolveRowBreedFromLegend(row, parsed);
+          return decoded ? { ...row, ...decoded } : row;
+        })
+      );
+    },
+    [patchRows]
+  );
+
+  const setMetadataField = useCallback(
+    <K extends keyof Par01Metadata>(field: K, value: Par01Metadata[K]) => {
+      setMeta((prev) => ({ ...prev, [field]: value }));
+    },
+    [setMeta]
+  );
 
   const reset = useCallback(() => {
     setPages(() => []);
     setManualRows([]);
-    setMetadata({ orden_paricion: '', lote: '', fecha_recorrida: '', responsable: '', observaciones: '' });
+    setMeta(EMPTY_METADATA);
     setPageError(null);
-  }, [setPages]);
+  }, [setPages, setMeta]);
 
-  /** Starts a new load with its first page (the file dropped on the scanner). */
   const startWith = useCallback(
     (page: Par01Page) => {
       reset();
@@ -279,7 +376,6 @@ export function usePar01Pages() {
   return {
     pages,
     rows,
-    /** Appends an already read page, as a simulation does; a scanned file goes through addPageFromFile. */
     addPage: appendPage,
     metadata,
     isIdentifying,
@@ -291,6 +387,7 @@ export function usePar01Pages() {
     deleteRow,
     addRow,
     fillMissingDates,
+    applyBreedLegend,
     setMetadataField,
     setPageError,
     reset,

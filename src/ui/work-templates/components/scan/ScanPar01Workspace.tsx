@@ -1,8 +1,11 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { Alert, Box, Button, Chip, CircularProgress, Stack, TextField, Typography } from '@mui/material';
 import { NoteAdd as NoteAddIcon } from '@mui/icons-material';
+import { useBreeds } from '@/features/breeds/hooks/useBreeds';
 import ScanPar01OrderBand from './ScanPar01OrderBand';
 import ScanPar01Table from './ScanPar01Table';
+import { toBreedOptions } from './par01Catalog';
+import { reconcilePar01Closing } from './par01BreedLegend';
 import { par01RowStatus } from './par01RowStatus';
 import type { Par01PagesState } from '../../hooks/usePar01Pages';
 import type { Par01BirthOrderState } from '../../hooks/usePar01BirthOrder';
@@ -21,9 +24,8 @@ interface ScanPar01WorkspaceProps {
 }
 
 /**
- * The review of a PAR-01 load: its pages, the birth order it fulfils, the header as read and the rows.
- * A person supervises every cell before saving; what the server objects to is marked on the cell,
- * with no extra repair step.
+ * The review of a PAR-01 load: pages, birth order, AI-decoded breed legend (Option B), non-blocking
+ * Closing Control reconciliation, editable observations, and per-row supervision before saving.
  */
 export const ScanPar01Workspace: React.FC<ScanPar01WorkspaceProps> = ({
   state,
@@ -35,8 +37,25 @@ export const ScanPar01Workspace: React.FC<ScanPar01WorkspaceProps> = ({
   isSaving
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const { data: breedList = [] } = useBreeds();
+  const breeds = useMemo(() => toBreedOptions(breedList), [breedList]);
   const round = state.metadata.fecha_recorrida;
   const withoutOrder = !state.metadata.orden_paricion.trim();
+
+  // Auto-decode A-D breed codes or apply fixed breed once per loaded sheet when catalog is ready.
+  const appliedLegendRef = useRef<string | null>(null);
+  const pageSignature = `${state.pages.map((p) => p.key).join('|')}::${state.metadata.raza_modo}::${state.metadata.raza_leyenda}`;
+
+  useEffect(() => {
+    if (breeds.length === 0 || state.pages.length === 0) return;
+    if (!state.metadata.raza_modo && !state.metadata.raza_leyenda) return;
+    if (appliedLegendRef.current === pageSignature) return;
+
+    appliedLegendRef.current = pageSignature;
+    state.applyBreedLegend(breeds);
+  }, [breeds, state, pageSignature]);
+
+  const closingDiscrepancies = useMemo(() => reconcilePar01Closing(state.pages, state.rows), [state.pages, state.rows]);
 
   // R1: what this load brings that the order does not know yet, and what it only repeats.
   const tally = useMemo(() => {
@@ -113,7 +132,7 @@ export const ScanPar01Workspace: React.FC<ScanPar01WorkspaceProps> = ({
 
       <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', flexDirection: 'column', gap: 1.5 }}>
         <ScanPar01OrderBand order={order} onObtainOrder={onObtainOrder} isObtaining={isObtainingOrder} isSaving={isSaving} />
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }} flexWrap="wrap">
           <TextField
             size="small"
             label="Orden de parición"
@@ -123,16 +142,14 @@ export const ScanPar01Workspace: React.FC<ScanPar01WorkspaceProps> = ({
             helperText={
               order.notFound ? 'No existe: corregí la lectura, o borralo si la planilla se llenó sin orden.' : withoutOrder ? 'En blanco' : ' '
             }
-            // The theme overrides the field's colour prop, so a blank code is painted explicitly.
             sx={{
-              minWidth: 240,
+              minWidth: 230,
               ...(withoutOrder && {
                 '& .MuiInputLabel-root, & .MuiFormHelperText-root': { color: 'warning.main', fontWeight: 600 },
                 '& .MuiOutlinedInput-notchedOutline, & .Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: 'warning.main', borderWidth: 2 }
               })
             }}
           />
-          <Box sx={{ flexGrow: 1 }} />
           <TextField
             size="small"
             type="date"
@@ -151,7 +168,50 @@ export const ScanPar01Workspace: React.FC<ScanPar01WorkspaceProps> = ({
           >
             Usarla en {missingDates} fila(s) sin fecha
           </Button>
+          <TextField
+            size="small"
+            label="Observaciones de la recorrida"
+            value={state.metadata.observaciones}
+            onChange={(e) => state.setMetadataField('observaciones', e.target.value)}
+            helperText=" "
+            sx={{ flex: 1, minWidth: 220 }}
+          />
         </Stack>
+
+        {(state.metadata.raza_modo || state.metadata.raza_leyenda) && (
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ sm: 'center' }}>
+            <Chip
+              size="small"
+              color="info"
+              variant="outlined"
+              label={state.metadata.raza_modo === 'FIJA' ? 'Raza fija impresa' : 'Códigos de raza (A–D)'}
+              sx={{ fontWeight: 700 }}
+            />
+            <TextField
+              size="small"
+              label="Leyenda leída del encabezado"
+              value={state.metadata.raza_leyenda}
+              onChange={(e) => state.setMetadataField('raza_leyenda', e.target.value)}
+              sx={{ flex: 1, minWidth: 240 }}
+            />
+            <Button
+              size="small"
+              variant="outlined"
+              disabled={breeds.length === 0 || !state.metadata.raza_leyenda.trim()}
+              onClick={() => state.applyBreedLegend(breeds)}
+              sx={{ textTransform: 'none', fontWeight: 600, whiteSpace: 'nowrap' }}
+            >
+              Reaplicar a filas
+            </Button>
+          </Stack>
+        )}
+
+        {closingDiscrepancies.length > 0 && (
+          <Alert severity="warning" sx={{ borderRadius: '6px' }}>
+            <strong>Control de Cierre vs. filas extraídas (verificación preventiva):</strong>{' '}
+            {closingDiscrepancies.join(' · ')}
+          </Alert>
+        )}
 
         {problems.header.map((problem) => (
           <Alert key={`${problem.code}-${problem.message}`} severity="error" sx={{ borderRadius: '6px' }}>
@@ -169,7 +229,7 @@ export const ScanPar01Workspace: React.FC<ScanPar01WorkspaceProps> = ({
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
           <Chip size="small" color="primary" variant="outlined" label={`${tally.news} nueva(s)`} sx={{ fontWeight: 700 }} />
           <Chip size="small" variant="outlined" label={`${tally.already} ya registrada(s)`} sx={{ fontWeight: 700 }} />
-          <Chip size="small" color="warning" variant="outlined" label={`${tally.overdue} parto(s) vencido(s)`} sx={{ fontWeight: 700 }} />
+          <Chip size="small" color="warning" variant="outlined" label={`${tally.overdue} atrasada(s) (N)`} sx={{ fontWeight: 700 }} />
           {tally.differs > 0 && (
             <Chip size="small" color="warning" label={`${tally.differs} distinta(s) a lo registrado: se conserva lo registrado`} sx={{ fontWeight: 700 }} />
           )}
@@ -177,9 +237,8 @@ export const ScanPar01Workspace: React.FC<ScanPar01WorkspaceProps> = ({
         <ScanPar01Table rows={state.rows} order={order} problems={problems} onRowChange={state.updateRow} onDeleteRow={state.deleteRow} />
         <Stack direction="row" justifyContent="space-between" alignItems="center">
           <Typography variant="caption" color="text.secondary">
-            Sin marcar = el vientre sigue pendiente. NM = el ternero nació sin vida · M = nació vivo y murió al pie · N = pasó su fecha y no
-            parió (alerta). Lo ya registrado se saltea. La cría nace en el lote de su madre. El padre es opcional: vacío usa el padre
-            confirmado en el tacto, o queda en Paternidad pendiente.
+            Sin marcar = el vientre sigue pendiente. NM = el ternero nació sin vida · M = nació vivo y murió al pie · N = atrasada (pasó su
+            FPP sin parir). Lo ya registrado se saltea. La cría nace en el lote actual de su madre.
           </Typography>
           <Button size="small" onClick={state.addRow} disabled={isSaving} sx={{ textTransform: 'none', fontWeight: 700 }}>
             + Agregar fila

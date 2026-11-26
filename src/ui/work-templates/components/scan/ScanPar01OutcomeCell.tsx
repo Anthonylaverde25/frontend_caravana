@@ -20,7 +20,7 @@ interface ScanPar01OutcomeCellProps {
 
 /**
  * The four boxes of the paper, reviewed as one choice: Parió (V) / Nació muerto (NM) / Murió (M) /
- * No parió (N). A reading of N with an outcome ("N, V": she did not calve in time and calved later)
+ * Atrasada (N). A reading of N with an outcome ("N, V": she did not calve in time and calved later)
  * is kept as read; choosing the outcome alone registers the same calving. A reading that is not a
  * mark (two outcomes, an A) stays visible as read until it is corrected.
  */
@@ -58,10 +58,10 @@ export const ScanPar01OutcomeCell: React.FC<ScanPar01OutcomeCellProps> = ({ valu
           {BIRTH_OUTCOME_MARKS[o]} · {BIRTH_OUTCOME_LABELS[o]}
         </MenuItem>
       ))}
-      <MenuItem value={OVERDUE_MARK}>{OVERDUE_MARK} · No parió (parto vencido)</MenuItem>
+      <MenuItem value={OVERDUE_MARK}>{OVERDUE_MARK} · Atrasada (pasó su FPP)</MenuItem>
       {lateCalving && mark.outcome && (
         <MenuItem value={selected}>
-          {selected} · No parió y después {BIRTH_OUTCOME_LABELS[mark.outcome].toLowerCase()}
+          {selected} · Atrasada y después {BIRTH_OUTCOME_LABELS[mark.outcome].toLowerCase()}
         </MenuItem>
       )}
       {unreadable && <MenuItem value={value}>Leído: «{value}»</MenuItem>}
