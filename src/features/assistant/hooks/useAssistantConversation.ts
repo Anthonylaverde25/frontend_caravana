@@ -1,73 +1,108 @@
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { useCompany } from '@/contexts/CompanyContext';
-import type { AssistantResponse } from '@/core/assistant/domain/AssistantTypes';
-import { assistantRepository } from '@/core/assistant/infrastructure/repositories/ApiAssistantRepository';
-import { conversationStore, toHistory } from '../conversationStore';
+import { formatTurnTime, type AssistantResponse, type ConversationTurn } from '@/core/assistant/domain/AssistantTypes';
+import { cancelThreadRequest, hydrateConversationsList, sendThreadMessage } from '../assistantActions';
+import {
+	conversationStore,
+	getInFlightCount,
+	MAX_CONCURRENT_REQUESTS,
+	newLocalId,
+	type ThreadState
+} from '../conversationStore';
 
-const nowLabel = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+const EMPTY_TURNS: ConversationTurn[] = [];
 
-function errorMessage(error: unknown): string {
-	const response = (error as { response?: { status?: number; data?: { message?: string } } })?.response;
-	const message = response?.data?.message;
-
-	if (response?.status === 429) return 'Hiciste muchas consultas seguidas. Esperá un minuto y probá de nuevo.';
-
-	if (typeof message === 'string' && message.trim() !== '') return message;
-
-	if ((error as { code?: string })?.code === 'ECONNABORTED') {
-		return 'La consulta tardó demasiado. Probá con una pregunta más acotada.';
-	}
-
-	return 'No pude comunicarme con el asistente. Probá de nuevo en un momento.';
+export interface UseAssistantConversationOptions {
+	/** When false, avoids automatic hydration while the host (e.g. closed drawer) is hidden. */
+	enabled?: boolean;
 }
 
 /**
- * The conversation with the Virtual Assistant: its turns, whether an answer is on the way, and the
- * actions to ask, start over or (in development) play a simulated answer.
+ * Exposes state and actions for a single assistant thread (defaults to the active tab).
  */
-export function useAssistantConversation() {
+export function useAssistantConversation(
+	conversationId?: string | null,
+	options: UseAssistantConversationOptions = {}
+) {
+	const { enabled = true } = options;
 	const { activeCompanyId } = useCompany();
-	const { turns, pending, selectedAnswerId } = useSyncExternalStore(
-		conversationStore.subscribe,
-		conversationStore.getSnapshot
-	);
+	const state = useSyncExternalStore(conversationStore.subscribe, conversationStore.getSnapshot);
 
 	useEffect(() => {
-		conversationStore.bindCompany(activeCompanyId ?? null);
-	}, [activeCompanyId]);
+		const companyId = activeCompanyId ?? null;
+		conversationStore.bindCompany(companyId);
 
-	const ask = useCallback(async (question: string) => {
-		const text = question.trim();
-
-		if (!text || conversationStore.getSnapshot().pending) return;
-
-		conversationStore.append({ id: newId(), role: 'user', text, at: nowLabel() });
-		conversationStore.setPending(true);
-
-		try {
-			const response = await assistantRepository.ask(toHistory(conversationStore.getSnapshot().turns));
-			conversationStore.append({ id: newId(), role: 'assistant', response, at: nowLabel() });
-		} catch (error) {
-			conversationStore.append({ id: newId(), role: 'error', message: errorMessage(error), at: nowLabel() });
-		} finally {
-			conversationStore.setPending(false);
+		if (enabled && companyId !== null && !conversationStore.getSnapshot().listLoaded) {
+			void hydrateConversationsList(companyId);
 		}
-	}, []);
+	}, [activeCompanyId, enabled]);
 
-	/** Development only: shows a canned answer without calling the API or the model. */
-	const simulate = useCallback((question: string, response: AssistantResponse) => {
-		conversationStore.append({ id: newId(), role: 'user', text: question, at: nowLabel() });
-		conversationStore.append({ id: newId(), role: 'assistant', response, at: nowLabel() });
+	const targetId = conversationId ?? state.activeId;
+	const thread: ThreadState | null = targetId ? (state.threads[targetId] ?? null) : null;
+	const turns = thread?.turns ?? EMPTY_TURNS;
+	const pending = thread?.pending ?? false;
+	const isArchived = Boolean(thread?.archivedAt);
+	const loadingMessages = thread?.loadingMessages ?? false;
+	const selectedAnswerId = thread?.selectedAnswerId ?? null;
+	const draft = thread?.draft ?? '';
+
+	const inFlightCount = useMemo(() => getInFlightCount(state), [state]);
+	const concurrencyLimitReached = !pending && inFlightCount >= MAX_CONCURRENT_REQUESTS;
+
+	const ask = useCallback((question: string) => sendThreadMessage(targetId, question), [targetId]);
+
+	const cancel = useCallback(() => {
+		if (targetId) {
+			cancelThreadRequest(targetId);
+		}
+	}, [targetId]);
+
+	const setDraft = useCallback(
+		(nextDraft: string) => {
+			const id = targetId ?? conversationStore.ensureActiveThread();
+			conversationStore.setDraft(id, nextDraft);
+		},
+		[targetId]
+	);
+
+	const select = useCallback(
+		(answerId: string) => {
+			if (targetId) {
+				conversationStore.selectAnswer(targetId, answerId);
+			}
+		},
+		[targetId]
+	);
+
+	/** Development only: plays a canned answer locally in the active thread without calling the API. */
+	const simulate = useCallback(
+		(question: string, response: AssistantResponse) => {
+			const id = targetId ?? conversationStore.ensureActiveThread();
+			const at = formatTurnTime();
+			conversationStore.appendTurn(id, { id: newLocalId('sim-u-'), role: 'user', text: question, at });
+			conversationStore.appendTurn(id, { id: newLocalId('sim-a-'), role: 'assistant', response, at });
+		},
+		[targetId]
+	);
+
+	const reset = useCallback(() => {
+		conversationStore.createDraftTab();
 	}, []);
 
 	return {
+		thread,
 		turns,
 		pending,
+		isArchived,
+		loadingMessages,
 		selectedAnswerId,
+		draft,
+		concurrencyLimitReached,
 		ask,
+		cancel,
+		setDraft,
+		select,
 		simulate,
-		select: conversationStore.select,
-		reset: conversationStore.reset
+		reset
 	};
 }

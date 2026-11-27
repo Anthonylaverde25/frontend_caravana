@@ -137,3 +137,98 @@ export type ConversationTurn =
 	| { id: string; role: 'user'; text: string; at: string }
 	| { id: string; role: 'assistant'; response: AssistantResponse; at: string }
 	| { id: string; role: 'error'; message: string; at: string };
+
+/** Summary of a persisted conversation returned by the backend list and mutations. */
+export interface AssistantConversationSummary {
+	id: string;
+	title: string;
+	last_message_at: string | null;
+	archived_at: string | null;
+	created_at: string;
+	updated_at: string;
+}
+
+/** Single persisted message returned by the backend conversation detail and send endpoints. */
+export interface AssistantMessageDto {
+	id: string;
+	role: 'user' | 'assistant' | 'error';
+	content: string;
+	blocks: AssistantBlock[] | null;
+	tools_used: string[] | null;
+	grounded: boolean;
+	model: string | null;
+	created_at: string;
+}
+
+/** Full conversation payload with its ordered message history. */
+export interface AssistantConversationDetail extends AssistantConversationSummary {
+	messages: AssistantMessageDto[];
+}
+
+/** Successful result of posting a message to a persisted conversation. */
+export interface SendAssistantMessageResult {
+	conversation: AssistantConversationSummary;
+	user_message: AssistantMessageDto;
+	assistant_message: AssistantMessageDto;
+}
+
+/** Structured 502 error payload when the backend persists the failed turn. */
+export interface SendAssistantMessageErrorData {
+	conversation: AssistantConversationSummary;
+	user_message: AssistantMessageDto;
+	error_message: AssistantMessageDto;
+}
+
+export interface ListConversationsParams {
+	archived?: boolean;
+	limit?: number;
+	search?: string;
+}
+
+export interface UpdateConversationParams {
+	title?: string;
+	archived?: boolean;
+}
+
+/** Formats an ISO timestamp or Date as HH:MM for turn footers. */
+export function formatTurnTime(value?: string | Date | null): string {
+	const date = value instanceof Date ? value : value ? new Date(value) : new Date();
+
+	if (Number.isNaN(date.getTime())) {
+		return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+	}
+
+	return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+/** Maps a persisted backend message DTO into a UI ConversationTurn. */
+export function mapMessageDtoToTurn(dto: AssistantMessageDto): ConversationTurn {
+	const at = formatTurnTime(dto.created_at);
+
+	if (dto.role === 'user') {
+		return { id: dto.id, role: 'user', text: dto.content, at };
+	}
+
+	if (dto.role === 'error') {
+		return { id: dto.id, role: 'error', message: dto.content, at };
+	}
+
+	const blocks: AssistantBlock[] =
+		Array.isArray(dto.blocks) && dto.blocks.length > 0
+			? dto.blocks
+			: dto.content
+				? [{ type: 'text', markdown: dto.content }]
+				: [];
+
+	return {
+		id: dto.id,
+		role: 'assistant',
+		response: {
+			blocks,
+			tools_used: Array.isArray(dto.tools_used) ? dto.tools_used : [],
+			grounded: Boolean(dto.grounded),
+			model: dto.model ?? null
+		},
+		at
+	};
+}

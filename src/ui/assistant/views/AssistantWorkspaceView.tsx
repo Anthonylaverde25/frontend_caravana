@@ -1,16 +1,16 @@
 import { useMemo, useState } from 'react';
 import Box from '@mui/material/Box';
-import IconButton from '@mui/material/IconButton';
-import Tooltip from '@mui/material/Tooltip';
-import Typography from '@mui/material/Typography';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ViewLayout from 'src/components/ViewLayout';
 import { useAssistantConversation } from '@/features/assistant/hooks/useAssistantConversation';
-import Composer from '../components/Composer';
-import MessageList from '../components/MessageList';
+import { useAssistantConversations } from '@/features/assistant/hooks/useAssistantConversations';
+import { useAssistantUrlSync } from '@/features/assistant/hooks/useAssistantUrlSync';
+import type { ThreadState } from '@/features/assistant/conversationStore';
 import AnswerCanvas from '../components/workspace/AnswerCanvas';
 import CanvasEmptyState from '../components/workspace/CanvasEmptyState';
-import ChatSidebarHeader from '../components/workspace/ChatSidebarHeader';
+import CollapsedChatToolbar from '../components/workspace/CollapsedChatToolbar';
+import ConversationHistoryPopover from '../components/workspace/ConversationHistoryPopover';
+import ConversationTabsBar from '../components/workspace/ConversationTabsBar';
+import WorkspaceChatSidebar from '../components/workspace/WorkspaceChatSidebar';
 import { EntityDrawerProvider } from '../components/entity-drawer/EntityDrawerContext';
 import AssistantSimulationMenu from '../simulation/AssistantSimulationMenu';
 import type { AssistantSimulationPreset } from '../simulation/assistantSimulationPresets';
@@ -18,60 +18,82 @@ import SuggestedQueriesDialog from '../components/dialogs/SuggestedQueriesDialog
 
 const SIDEBAR_STORAGE_KEY = 'assistant:workspace:sidebarOpen';
 
-/**
- * Análisis XIMON: the assistant at full width without top page header.
- * The conversation header contains the title and actions, liberating maximal vertical space.
- */
-function AssistantWorkspaceView() {
-	const { turns, pending, selectedAnswerId, ask, simulate, select, reset } = useAssistantConversation();
-	const [suggestedDialogOpen, setSuggestedDialogOpen] = useState<boolean>(false);
+function readSidebarPreference(): boolean {
+	try {
+		const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+		return saved !== null ? (JSON.parse(saved) as boolean) : true;
+	} catch {
+		return true;
+	}
+}
 
-	const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => {
-		try {
-			const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY);
-			return saved !== null ? JSON.parse(saved) : true;
-		} catch {
-			return true;
+function saveSidebarPreference(open: boolean): void {
+	try {
+		localStorage.setItem(SIDEBAR_STORAGE_KEY, JSON.stringify(open));
+	} catch {
+		// storage error ignored
+	}
+}
+
+/** Multi-conversation workspace with scrollable tabs, history popover, chat sidebar, and AnswerCanvas. */
+function AssistantWorkspaceView() {
+	const {
+		conversations,
+		openTabs,
+		activeId,
+		activeThread,
+		listLoaded,
+		inFlightCount,
+		maxConcurrent,
+		createDraftTab,
+		selectTab,
+		openConversation,
+		closeTab,
+		renameConversation,
+		archiveConversation,
+		deleteConversation
+	} = useAssistantConversations();
+
+	const {
+		turns,
+		pending,
+		isArchived,
+		loadingMessages,
+		selectedAnswerId,
+		draft,
+		concurrencyLimitReached,
+		ask,
+		cancel,
+		setDraft,
+		select,
+		simulate
+	} = useAssistantConversation(activeId);
+
+	useAssistantUrlSync({ listLoaded, activeThread, openConversation });
+
+	const [suggestedDialogOpen, setSuggestedDialogOpen] = useState(false);
+	const [historyAnchorEl, setHistoryAnchorEl] = useState<HTMLElement | null>(null);
+	const [sidebarOpen, setSidebarOpen] = useState<boolean>(readSidebarPreference);
+
+	const openSidebarIfClosed = () => {
+		if (!sidebarOpen) {
+			setSidebarOpen(true);
+			saveSidebarPreference(true);
 		}
-	});
+	};
 
 	const toggleSidebar = () => {
 		setSidebarOpen((prev) => {
-			const next = !prev;
-			try {
-				localStorage.setItem(SIDEBAR_STORAGE_KEY, JSON.stringify(next));
-			} catch {
-				// storage error ignored
-			}
-			return next;
+			saveSidebarPreference(!prev);
+			return !prev;
 		});
 	};
 
-	const handlePickSuggested = (prompt: string) => {
-		if (!sidebarOpen) {
-			setSidebarOpen(true);
-			try {
-				localStorage.setItem(SIDEBAR_STORAGE_KEY, JSON.stringify(true));
-			} catch {
-				// storage error ignored
-			}
-		}
-
-		ask(prompt);
-	};
-
-	const handleSimulatePreset = (preset: AssistantSimulationPreset) => {
-		if (!sidebarOpen) {
-			setSidebarOpen(true);
-			try {
-				localStorage.setItem(SIDEBAR_STORAGE_KEY, JSON.stringify(true));
-			} catch {
-				// storage error ignored
-			}
-		}
-
-		simulate(preset.question, preset.response);
-	};
+	const openTabsById = useMemo(
+		() => Object.fromEntries(openTabs.map((tab) => [tab.id, tab])) as Record<string, ThreadState>,
+		[openTabs]
+	);
+	const openTabIds = useMemo(() => openTabs.map((tab) => tab.id), [openTabs]);
 
 	const selection = useMemo(() => {
 		const index = turns.findIndex((turn) => turn.id === selectedAnswerId);
@@ -84,11 +106,13 @@ function AssistantWorkspaceView() {
 			.reverse()
 			.find((turn) => turn.role === 'user');
 
-		return {
-			answer,
-			question: question && question.role === 'user' ? question.text : null
-		};
+		return { answer, question: question?.role === 'user' ? question.text : null };
 	}, [turns, selectedAnswerId]);
+
+	const promptsDisabled = pending || isArchived || concurrencyLimitReached;
+	const simulationMenu = import.meta.env.DEV ? (
+		<AssistantSimulationMenu onPick={(p) => simulate(p.question, p.response)} />
+	) : null;
 
 	return (
 		<ViewLayout
@@ -96,68 +120,51 @@ function AssistantWorkspaceView() {
 			scroll="content"
 			className="flex h-full min-h-0 flex-1 flex-col p-0"
 		>
+			<ConversationTabsBar
+				openTabs={openTabs}
+				activeId={activeId}
+				savedCount={conversations.length}
+				inFlightCount={inFlightCount}
+				maxConcurrent={maxConcurrent}
+				historyAnchorEl={historyAnchorEl}
+				onSelectTab={selectTab}
+				onCloseTab={closeTab}
+				onCreateDraft={createDraftTab}
+				onRenameTab={renameConversation}
+				onToggleHistory={(anchor) => setHistoryAnchorEl((prev) => (prev ? null : anchor))}
+			/>
+
 			<Box
 				sx={{
 					display: 'flex',
 					flexDirection: { xs: 'column', md: 'row' },
 					flex: 1,
 					minHeight: 0,
-					height: '100%',
 					width: '100%',
 					overflow: 'hidden',
 					bgcolor: 'background.paper'
 				}}
 			>
-				<Box
-					sx={{
-						width: sidebarOpen ? { xs: '100%', md: 420 } : 0,
-						minWidth: sidebarOpen ? { xs: '100%', md: 420 } : 0,
-						maxWidth: sidebarOpen ? { xs: '100%', md: 420 } : 0,
-						flexShrink: 0,
-						display: 'flex',
-						flexDirection: 'column',
-						borderStyle: 'solid',
-						borderColor: 'divider',
-						borderWidth: sidebarOpen ? { xs: '0 0 1px 0', md: '0 1px 0 0' } : 0,
-						height: { xs: 520, md: '100%' },
-						minHeight: 0,
-						bgcolor: 'background.paper',
-						overflow: 'hidden',
-						transition: (theme) =>
-							theme.transitions.create(['width', 'min-width', 'max-width', 'border-width'], {
-								duration: theme.transitions.duration.shorter,
-								easing: theme.transitions.easing.easeInOut
-							})
-					}}
-				>
-					<ChatSidebarHeader
-						onToggle={toggleSidebar}
-						onReset={reset}
-						canReset={turns.length > 0}
-						pending={pending}
-						onOpenSuggestedQueries={() => setSuggestedDialogOpen(true)}
-						simulationMenu={
-							import.meta.env.DEV && (
-								<AssistantSimulationMenu onPick={(p) => simulate(p.question, p.response)} />
-							)
-						}
-					/>
-					<Box sx={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-						<MessageList
-							turns={turns}
-							pending={pending}
-							onPick={ask}
-							mode="workspace"
-							selectedAnswerId={selectedAnswerId}
-							onSelectAnswer={select}
-							onOpenAllPrompts={() => setSuggestedDialogOpen(true)}
-						/>
-					</Box>
-					<Composer
-						disabled={pending}
-						onSend={ask}
-					/>
-				</Box>
+				<WorkspaceChatSidebar
+					open={sidebarOpen}
+					turns={turns}
+					pending={pending}
+					archived={isArchived}
+					loadingMessages={loadingMessages}
+					selectedAnswerId={selectedAnswerId}
+					draft={draft}
+					concurrencyLimitReached={concurrencyLimitReached}
+					maxConcurrent={maxConcurrent}
+					simulationMenu={simulationMenu}
+					onToggle={toggleSidebar}
+					onNewConversation={createDraftTab}
+					onOpenSuggested={() => setSuggestedDialogOpen(true)}
+					onSelectAnswer={select}
+					onDraftChange={setDraft}
+					onSend={(text) => void ask(text)}
+					onCancel={cancel}
+				/>
+
 				<Box
 					sx={{
 						flex: 1,
@@ -170,74 +177,12 @@ function AssistantWorkspaceView() {
 					}}
 				>
 					{!sidebarOpen && (
-						<Box
-							sx={{
-								position: 'absolute',
-								top: 12,
-								left: 12,
-								zIndex: 10,
-								display: 'flex',
-								alignItems: 'center',
-								gap: 1,
-								bgcolor: 'background.paper',
-								px: 1,
-								py: 0.5,
-								borderRadius: '8px',
-								border: 1,
-								borderColor: 'divider',
-								boxShadow: 1
-							}}
-						>
-							<Tooltip title="Expandir panel de conversación">
-								<IconButton
-									size="small"
-									onClick={toggleSidebar}
-									className="border-divider h-7 w-7 border"
-									sx={{ borderRadius: '6px' }}
-									aria-label="Expandir chat"
-								>
-									<FuseSvgIcon size={16}>lucide:panel-left-open</FuseSvgIcon>
-								</IconButton>
-							</Tooltip>
-							<Typography
-								sx={{
-									fontSize: '0.85rem',
-									fontWeight: 700,
-									color: 'text.primary',
-									pr: 0.5
-								}}
-							>
-								Análisis XIMON
-							</Typography>
-							{import.meta.env.DEV && (
-								<AssistantSimulationMenu onPick={(p) => simulate(p.question, p.response)} />
-							)}
-							<Tooltip title="Consultas sugeridas de negocio">
-								<IconButton
-									size="small"
-									onClick={() => setSuggestedDialogOpen(true)}
-									className="border-divider h-7 w-7 border"
-									sx={{ borderRadius: '6px', color: 'primary.main' }}
-									aria-label="Consultas sugeridas"
-								>
-									<FuseSvgIcon size={16}>lucide:sparkles</FuseSvgIcon>
-								</IconButton>
-							</Tooltip>
-							<Tooltip title="Nueva conversación">
-								<span>
-									<IconButton
-										size="small"
-										onClick={reset}
-										disabled={turns.length === 0 || pending}
-										className="border-divider h-7 w-7 border"
-										sx={{ borderRadius: '6px' }}
-										aria-label="Nueva conversación"
-									>
-										<FuseSvgIcon size={14}>heroicons-outline:arrow-path</FuseSvgIcon>
-									</IconButton>
-								</span>
-							</Tooltip>
-						</Box>
+						<CollapsedChatToolbar
+							onExpand={toggleSidebar}
+							onOpenSuggested={() => setSuggestedDialogOpen(true)}
+							onNewConversation={createDraftTab}
+							simulationMenu={simulationMenu}
+						/>
 					)}
 					{selection ? (
 						<AnswerCanvas
@@ -248,19 +193,41 @@ function AssistantWorkspaceView() {
 						/>
 					) : (
 						<CanvasEmptyState
-							disabled={pending}
-							onPick={ask}
+							disabled={promptsDisabled}
+							onPick={(prompt) => void ask(prompt)}
 							onOpenAll={() => setSuggestedDialogOpen(true)}
 						/>
 					)}
 				</Box>
 			</Box>
+
+			<ConversationHistoryPopover
+				anchorEl={historyAnchorEl}
+				openTabIds={openTabIds}
+				threadsById={openTabsById}
+				onClose={() => setHistoryAnchorEl(null)}
+				onOpenConversation={openConversation}
+				onRename={renameConversation}
+				onArchive={archiveConversation}
+				onDelete={deleteConversation}
+			/>
+
 			<SuggestedQueriesDialog
 				open={suggestedDialogOpen}
 				onClose={() => setSuggestedDialogOpen(false)}
-				onPick={handlePickSuggested}
-				onSimulatePreset={import.meta.env.DEV ? handleSimulatePreset : undefined}
-				disabled={pending}
+				onPick={(prompt) => {
+					openSidebarIfClosed();
+					void ask(prompt);
+				}}
+				onSimulatePreset={
+					import.meta.env.DEV
+						? (preset: AssistantSimulationPreset) => {
+								openSidebarIfClosed();
+								simulate(preset.question, preset.response);
+							}
+						: undefined
+				}
+				disabled={promptsDisabled}
 			/>
 		</ViewLayout>
 	);

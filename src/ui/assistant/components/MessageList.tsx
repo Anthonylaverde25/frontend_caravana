@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import type { ConversationTurn } from '@/core/assistant/domain/AssistantTypes';
 import AnswerSummary from './AnswerSummary';
@@ -12,6 +13,8 @@ import UserBubble from './UserBubble';
 interface MessageListProps {
 	turns: ConversationTurn[];
 	pending: boolean;
+	disablePrompts?: boolean;
+	loadingMessages?: boolean;
 	onPick: (prompt: string) => void;
 	/** 'drawer' shows each answer's blocks; 'workspace' lists summaries and the canvas shows the blocks. */
 	mode?: 'drawer' | 'workspace';
@@ -31,6 +34,8 @@ const WELCOME =
 export function MessageList({
 	turns,
 	pending,
+	disablePrompts = false,
+	loadingMessages = false,
 	onPick,
 	mode = 'drawer',
 	selectedAnswerId = null,
@@ -58,9 +63,16 @@ export function MessageList({
 				</Typography>
 			</Box>
 
-			{turns.length === 0 && (
+			{loadingMessages && turns.length === 0 && (
+				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.25, py: 4 }}>
+					<CircularProgress size={18} />
+					<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>Cargando conversación…</Typography>
+				</Box>
+			)}
+
+			{!loadingMessages && turns.length === 0 && (
 				<QuickPrompts
-					disabled={pending}
+					disabled={pending || disablePrompts}
 					onPick={onPick}
 					onOpenAll={onOpenAllPrompts}
 				/>
