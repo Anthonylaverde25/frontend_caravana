@@ -60,7 +60,9 @@ export class CaravanMapper {
         calving_overdue_reported_at: raw.active_gestation.calving_overdue_reported_at ?? null,
         calving_overdue_days: raw.active_gestation.calving_overdue_days ?? null,
         sires: raw.active_gestation.sires ? raw.active_gestation.sires.map((s: any) => ({
-          id: Number(s.id),
+          type: s.type ?? (s.semen_sire_id != null ? 'semen_sire' : 'caravan'),
+          id: s.id != null ? Number(s.id) : null,
+          semen_sire_id: s.semen_sire_id != null ? Number(s.semen_sire_id) : null,
           identification: s.identification,
           is_confirmed: Boolean(s.is_confirmed)
         })) : []
@@ -77,6 +79,8 @@ export class CaravanMapper {
         mother_identification: raw.lineage.mother_identification ?? null,
         father_id: raw.lineage.father_id ? Number(raw.lineage.father_id) : null,
         father_identification: raw.lineage.father_identification ?? null,
+        semen_sire_id: raw.lineage.semen_sire_id ? Number(raw.lineage.semen_sire_id) : null,
+        semen_sire_name: raw.lineage.semen_sire_name ?? null,
         birth_date: raw.lineage.birth_date ?? null,
         is_nursing: raw.lineage.is_nursing != null ? Boolean(raw.lineage.is_nursing) : null,
         // How the sire was identified: the pedigree shows it under the father.

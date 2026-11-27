@@ -91,9 +91,11 @@ export default function DiagnosisEntryRow({
       <DiagnosisPregnancyCells
         value={value}
         onChange={onChange}
-        candidates={female.sire_candidates ?? bulls}
+        candidates={female.sire_candidates ?? bulls.map((b) => ({ type: 'caravan' as const, id: b.id, semen_sire_id: null, identification: b.identification }))}
         soleBull={soleBull}
         confirmedSireId={female.confirmed_sire_id ?? null}
+        confirmedSireLabel={female.confirmed_sire_label ?? null}
+        suggestedSire={female.suggested_sire ?? null}
       />
       <DiagnosisExitCells value={value} onChange={onChange} emptyDestinations={emptyDestinations} inServiceBatch={inServiceBatch} />
 

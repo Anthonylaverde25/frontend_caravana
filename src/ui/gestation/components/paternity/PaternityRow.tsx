@@ -8,7 +8,7 @@ import type { PendingPaternity, SireIdentificationMethod } from '@/features/pate
 import { formatDate } from '@/ui/herd/utils/herdFormat';
 import PaternitySireCell, { type MaleOption } from './PaternitySireCell';
 import { castrationNotice } from '@/features/paternity/sireEligibility';
-import { METHOD_LABELS, type PaternityValue, calfTag } from './paternityModel';
+import { METHOD_LABELS, type PaternityValue, calfTag, hasChosenSire } from './paternityModel';
 
 interface PaternityRowProps {
   calf: PendingPaternity;
@@ -25,17 +25,22 @@ interface PaternityRowProps {
  * What the row tells besides an error: a sire outside the service, out of the dates, or castrated
  * since the conception.
  */
-function rowNotice(calf: PendingPaternity, males: MaleOption[], fatherId: number | null): { warning?: string; info?: string } {
-  if (fatherId !== null) {
+function rowNotice(calf: PendingPaternity, males: MaleOption[], value: PaternityValue): { warning?: string; info?: string } {
+  const { father_id: fatherId, semen_sire_id: semenSireId } = value;
+  if (fatherId !== null || semenSireId !== null) {
     const warnings: string[] = [];
-    const candidate = calf.candidates.find((c) => c.id === fatherId);
+    const candidate = semenSireId !== null
+      ? calf.candidates.find((c) => c.semen_sire_id === semenSireId)
+      : calf.candidates.find((c) => c.id === fatherId);
     if (!candidate) warnings.push('No estuvo en el servicio de la madre: se confirma igual y queda advertido.');
-    else if (candidate.compatible_by_date === false) warnings.push('Su estadía no coincide con la concepción estimada.');
-    const castration = castrationNotice(
-      males.find((male) => male.id === fatherId),
-      calf.conception_window
-    );
-    if (castration) warnings.push(castration);
+    else if (candidate.compatible_by_date === false) warnings.push('Su estadía o inseminación no coincide con la concepción estimada.');
+    if (fatherId !== null) {
+      const castration = castrationNotice(
+        males.find((male) => male.id === fatherId),
+        calf.conception_window
+      );
+      if (castration) warnings.push(castration);
+    }
     if (warnings.length > 0) return { warning: warnings.join(' ') };
   }
   if (calf.candidates.length === 0) return { info: 'Sin toros registrados en el servicio de la madre.' };
@@ -43,9 +48,12 @@ function rowNotice(calf: PendingPaternity, males: MaleOption[], fatherId: number
 }
 
 /** The name of the chosen sire, for a row still drawn as text. */
-function sireLabel(calf: PendingPaternity, males: MaleOption[], fatherId: number | null): string | null {
-  if (fatherId === null) return null;
-  return calf.candidates.find((c) => c.id === fatherId)?.identification ?? males.find((m) => m.id === fatherId)?.identification ?? `#${fatherId}`;
+function sireLabel(calf: PendingPaternity, males: MaleOption[], value: PaternityValue): string | null {
+  if (value.semen_sire_id !== null) {
+    return calf.candidates.find((c) => c.semen_sire_id === value.semen_sire_id)?.identification ?? `Semen #${value.semen_sire_id}`;
+  }
+  if (value.father_id === null) return null;
+  return calf.candidates.find((c) => c.id === value.father_id)?.identification ?? males.find((m) => m.id === value.father_id)?.identification ?? `#${value.father_id}`;
 }
 
 /**
@@ -58,8 +66,9 @@ function PaternityRow({ calf, value, males, selected, problem, onToggleSelected,
   const { cellSx, inputSx, indexSx, textCellSx, zebraBg, selectedBg, errorRing } = useGridCellStyles();
   const rowRef = useRef<HTMLTableRowElement>(null);
   const isLive = useMountWhenNear(rowRef);
-  const notice = rowNotice(calf, males, value.father_id);
+  const notice = rowNotice(calf, males, value);
   const sexLabel = calf.calf_sex === 'M' ? 'Macho' : calf.calf_sex === 'H' ? 'Hembra' : '';
+  const hasSire = hasChosenSire(value);
 
   return (
     <TableRow ref={rowRef} sx={{ '&:nth-of-type(even)': { bgcolor: zebraBg }, ...(selected && { bgcolor: `${selectedBg} !important` }) }}>
@@ -78,9 +87,10 @@ function PaternityRow({ calf, value, males, selected, problem, onToggleSelected,
             window={calf.conception_window}
             candidates={calf.candidates}
             males={males}
-            value={value.father_id}
-            error={Boolean(problem) && value.father_id === null}
-            onChange={(fatherId) => onChange({ father_id: fatherId })}
+            fatherId={value.father_id}
+            semenSireId={value.semen_sire_id}
+            error={Boolean(problem) && !hasSire}
+            onChange={(patch) => onChange(patch)}
           />
           <TableCell sx={{ ...cellSx, ...(problem && value.method === null ? errorRing : {}) }}>
             <TextField
@@ -107,8 +117,8 @@ function PaternityRow({ calf, value, males, selected, problem, onToggleSelected,
         </>
       ) : (
         <>
-          <TableCell sx={{ ...textCellSx, ...(problem && value.father_id === null ? errorRing : {}) }}>
-            {sireLabel(calf, males, value.father_id) ?? <em>Sin confirmar</em>}
+          <TableCell sx={{ ...textCellSx, ...(problem && !hasSire ? errorRing : {}) }}>
+            {sireLabel(calf, males, value) ?? <em>Sin confirmar</em>}
           </TableCell>
           <TableCell sx={{ ...textCellSx, ...(problem && value.method === null ? errorRing : {}) }}>
             {value.method ? METHOD_LABELS[value.method] : <em>—</em>}

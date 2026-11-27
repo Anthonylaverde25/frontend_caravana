@@ -4,11 +4,14 @@ import axiosInstance from '@/utils/axios';
 export type SireIdentificationMethod = 'operational' | 'phenotype' | 'lab_genetic';
 
 export interface PaternityCandidate {
-  id: number;
+  type?: 'caravan' | 'semen_sire';
+  id: number | null;
+  semen_sire_id?: number | null;
   identification: string;
   joined_at: string | null;
   retired_at: string | null;
-  /** Whether his stay crossed the estimated conception; null when his stay is unknown. */
+  inseminated_on?: string | null;
+  /** Whether his stay or insemination crossed the estimated conception; null when unknown. */
   compatible_by_date: boolean | null;
 }
 

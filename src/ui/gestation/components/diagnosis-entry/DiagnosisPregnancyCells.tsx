@@ -1,36 +1,51 @@
 import { MenuItem, TableCell, TextField, Tooltip, Typography } from '@mui/material';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
+import type { DiagnosisSireCandidate, SuggestedSire } from '@/features/gestation/hooks/useServiceOrders';
 import { STAGE_LABELS, stageFromMonths } from '@/ui/gestation/utils/reproductiveVerdict';
 import type { DiagnosisEntryValue, GestationStageCode } from './diagnosisEntryModel';
 
 interface DiagnosisPregnancyCellsProps {
   value: DiagnosisEntryValue;
   onChange: (patch: Partial<DiagnosisEntryValue>) => void;
-  /** Bulls that were with her: her candidate sires. */
-  candidates: { id: number; identification: string }[];
+  /** Bulls or semen sires that served her: her candidate sires. */
+  candidates: DiagnosisSireCandidate[];
   /** The only bull the order ever had: the sire is confirmed on the pregnant verdict. */
   soleBull: { id: number; identification: string } | null;
   /** Sire already confirmed for her current gestation. */
   confirmedSireId: number | null;
+  confirmedSireLabel?: string | null;
+  suggestedSire?: SuggestedSire | null;
 }
 
 /**
  * Estadio · Meses · Toro, open only for a pregnant female. Stage and months are optional and
  * independent: months (a scan) determine the stage, shown as derived. The sire is read-only: known
- * when the order had a single bull all along; with more than one, her candidates wait for the
- * paternity to be confirmed on the calf.
+ * when the order had a single sire all along; with more than one, her candidates wait for the
+ * paternity to be confirmed on the calf (showing an age-based suggestion when available).
  */
-export default function DiagnosisPregnancyCells({ value, onChange, candidates, soleBull, confirmedSireId }: DiagnosisPregnancyCellsProps) {
+export default function DiagnosisPregnancyCells({
+  value,
+  onChange,
+  candidates,
+  soleBull,
+  confirmedSireId,
+  confirmedSireLabel,
+  suggestedSire,
+}: DiagnosisPregnancyCellsProps) {
   const { cellSx, inputSx } = useGridCellStyles();
   const pregnant = value.result === 'PREGNANT';
   const derivedStage = value.gestation_months !== null ? stageFromMonths(value.gestation_months) : null;
   const confirmedId = confirmedSireId ?? soleBull?.id ?? null;
-  const confirmed = candidates.find((bull) => bull.id === confirmedId) ?? (confirmedId === soleBull?.id ? soleBull : undefined);
+  const confirmed = confirmedSireLabel
+    ? { identification: confirmedSireLabel }
+    : (candidates.find((bull) => bull.id !== null && bull.id === confirmedId) ?? (confirmedId === soleBull?.id ? soleBull : undefined));
   const sireText = !pregnant
     ? '—'
     : confirmed
       ? confirmed.identification
-      : `${candidates.length} candidato(s) · se confirma al nacer`;
+      : suggestedSire
+        ? `Sugerido: ${suggestedSire.label}`
+        : `${candidates.length} candidato(s) · se confirma al nacer`;
 
   return (
     <>

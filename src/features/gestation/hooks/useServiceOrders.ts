@@ -357,6 +357,23 @@ export interface DiagnosisRound {
   rechecks: number;
 }
 
+export interface DiagnosisSireCandidate {
+  type?: 'caravan' | 'semen_sire';
+  id: number | null;
+  semen_sire_id?: number | null;
+  identification: string;
+}
+
+export interface SuggestedSire {
+  type: 'caravan' | 'semen_sire';
+  id: number | null;
+  semen_sire_id: number | null;
+  label: string;
+  reason: 'insemination_date' | 'repaso_date';
+  inseminated_on: string | null;
+  estimated_conception_date: string;
+}
+
 export interface DiagnosisFemale {
   female_caravan_id: number;
   identification: string;
@@ -373,10 +390,13 @@ export interface DiagnosisFemale {
   not_diagnosed_reason: NotDiagnosedReason | null;
   not_diagnosed_notes: string | null;
   assigned_male_caravan_id: number | null;
-  /** Bulls whose stay in the order overlapped her exposure: her candidate sires. */
-  sire_candidates?: { id: number; identification: string }[];
-  /** Confirmed at the chute only when the order had a single bull all along; else settled on the calf. */
+  /** Bulls or semen sires that served her: her candidate sires. */
+  sire_candidates?: DiagnosisSireCandidate[];
+  /** Confirmed at the chute only when the order had a single sire all along; else settled on the calf. */
   confirmed_sire_id?: number | null;
+  confirmed_semen_sire_id?: number | null;
+  confirmed_sire_label?: string | null;
+  suggested_sire?: SuggestedSire | null;
   /** The verdict before the current one (or the last one, when she was reopened as pending). */
   previous_diagnosis: { verdict: FemaleReproductiveVerdict; round_number: number | null; round_date: string | null } | null;
   diagnoses_count: number;

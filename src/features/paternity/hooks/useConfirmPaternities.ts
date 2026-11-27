@@ -4,7 +4,8 @@ import { paternityKeys, type SireIdentificationMethod } from './usePendingPatern
 
 export interface PaternityConfirmation {
   calf_id: number;
-  father_id: number;
+  father_id?: number | null;
+  semen_sire_id?: number | null;
   method: SireIdentificationMethod;
   notes: string | null;
 }

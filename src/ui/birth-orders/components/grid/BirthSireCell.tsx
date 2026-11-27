@@ -28,15 +28,16 @@ const hintSx = { ml: 1, fontSize: '0.72rem', fontWeight: 600, color: 'warning.ma
 export const BirthSireCell: React.FC<BirthSireCellProps> = ({ sires, males, birthDate, value, onChange, disabled, error, sx }) => {
   const suggested = suggestedSire(sires);
   const emptyLabel = suggested
-    ? `Confirmado: ${suggested.identification}`
+    ? `Confirmado: ${suggested.identification}${suggested.semen_sire_id != null ? ' (Semen IA)' : ''}`
     : sires.length > 0
       ? 'Sin asignar (Paternidad pendiente)'
       : 'Desconocido';
   const window = useMemo(() => conceptionWindowFor(birthDate), [birthDate]);
   const malesById = useMemo(() => new Map(males.map((male) => [male.id, male])), [males]);
+  const selectableSires = useMemo(() => sires.filter((s): s is SireDTO & { id: number } => s.id !== null), [sires]);
   const others = useMemo(
-    () => males.filter((male) => !sires.some((s) => s.id === male.id) && (canSire(male, window) || male.id === value)),
-    [males, sires, window, value]
+    () => males.filter((male) => !selectableSires.some((s) => s.id === male.id) && (canSire(male, window) || male.id === value)),
+    [males, selectableSires, window, value]
   );
 
   return (
@@ -50,14 +51,14 @@ export const BirthSireCell: React.FC<BirthSireCellProps> = ({ sires, males, birt
       onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
       SelectProps={{
         displayEmpty: true,
-        renderValue: (v) => (v === '' ? emptyLabel : (malesById.get(v as number)?.identification ?? sires.find((s) => s.id === v)?.identification ?? String(v)))
+        renderValue: (v) => (v === '' ? emptyLabel : (malesById.get(v as number)?.identification ?? selectableSires.find((s) => s.id === v)?.identification ?? String(v)))
       }}
       sx={sx}
     >
       <MenuItem value="">
         <em>{emptyLabel}</em>
       </MenuItem>
-      {sires.map((sire) => {
+      {selectableSires.map((sire) => {
         const castration = castrationHint(malesById.get(sire.id), window);
         return (
           <MenuItem key={`s-${sire.id}`} value={sire.id}>
@@ -71,7 +72,7 @@ export const BirthSireCell: React.FC<BirthSireCellProps> = ({ sires, males, birt
           </MenuItem>
         );
       })}
-      {sires.length > 0 && others.length > 0 && <Divider />}
+      {selectableSires.length > 0 && others.length > 0 && <Divider />}
       {others.map((male) => {
         const castration = castrationHint(male, window);
         return (

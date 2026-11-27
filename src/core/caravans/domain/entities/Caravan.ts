@@ -4,7 +4,9 @@ import type { CastrationRecord, CastrationStatus } from './Castration';
 import type { DehorningRecord, DehorningStatus } from './Dehorning';
 
 export interface SireDTO {
-  id: number;
+  type?: 'caravan' | 'semen_sire';
+  id: number | null;
+  semen_sire_id?: number | null;
   identification: string;
   is_confirmed: boolean;
 }
@@ -45,6 +47,8 @@ export interface LineageDTO {
   mother_identification?: string | null;
   father_id?: number | null;
   father_identification?: string | null;
+  semen_sire_id?: number | null;
+  semen_sire_name?: string | null;
   birth_date?: string | null;
   is_nursing?: boolean | null;
   sire_assigned_at?: string | null;

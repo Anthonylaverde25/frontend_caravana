@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { SireIdentificationMethod } from '@/features/paternity/hooks/usePendingPaternities';
-import { type PaternityState, type PaternityValue, paternityProblem, valueOf } from './paternityModel';
+import { type PaternityState, type PaternityValue, hasChosenSire, paternityProblem, valueOf } from './paternityModel';
 
 /**
  * Local state of the paternity sheet: one value per calf, row selection to set the method of many
@@ -73,7 +73,7 @@ export function usePaternityState() {
     setFlagged({});
   }, []);
 
-  const chosenCount = useMemo(() => Object.values(values).filter((value) => value.father_id !== null).length, [values]);
+  const chosenCount = useMemo(() => Object.values(values).filter(hasChosenSire).length, [values]);
 
   return { values, selected, flagged, chosenCount, update, applyMethod, toggleSelected, selectMany, validate, flagEach: setFlagged, reset };
 }

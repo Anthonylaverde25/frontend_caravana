@@ -10,30 +10,35 @@ export const METHOD_LABELS: Record<SireIdentificationMethod, string> = {
 /** What the user states for a calf. Without a sire the row is not sent. */
 export interface PaternityValue {
   father_id: number | null;
+  semen_sire_id: number | null;
   method: SireIdentificationMethod | null;
   notes: string;
 }
 
 export type PaternityState = Record<number, PaternityValue>;
 
-export const EMPTY_PATERNITY: PaternityValue = { father_id: null, method: null, notes: '' };
+export const EMPTY_PATERNITY: PaternityValue = { father_id: null, semen_sire_id: null, method: null, notes: '' };
 
 export const valueOf = (state: PaternityState, calfId: number): PaternityValue => state[calfId] ?? EMPTY_PATERNITY;
 
+export const hasChosenSire = (value: PaternityValue): boolean => value.father_id !== null || value.semen_sire_id !== null;
+
 /** Why a row cannot be sent, or null. Validated on click, never live. */
 export function paternityProblem(value: PaternityValue): string | null {
-  if (value.father_id !== null && value.method === null) return 'Elegí el método';
-  if (value.father_id === null && value.method !== null) return 'Elegí el padre';
+  const chosen = hasChosenSire(value);
+  if (chosen && value.method === null) return 'Elegí el método';
+  if (!chosen && value.method !== null) return 'Elegí el padre';
   return null;
 }
 
 /** The rows with a sire chosen, in the order the backend reports its errors. */
 export function toConfirmations(state: PaternityState): PaternityConfirmation[] {
   return Object.entries(state)
-    .filter(([, value]) => value.father_id !== null && value.method !== null)
+    .filter(([, value]) => hasChosenSire(value) && value.method !== null)
     .map(([calfId, value]) => ({
       calf_id: Number(calfId),
-      father_id: value.father_id as number,
+      father_id: value.father_id,
+      semen_sire_id: value.semen_sire_id,
       method: value.method as SireIdentificationMethod,
       notes: value.notes.trim() || null,
     }));
