@@ -10,6 +10,7 @@ export type AiWriteActionCode =
 	| 'task.update'
 	| 'tacto.diagnose'
 	| 'service_order.close'
+	| 'service_order.bulls_withdraw'
 	| 'entry_dte.load'
 	| 'entry_dte.correct'
 	| 'entry.receive';

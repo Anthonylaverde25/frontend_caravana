@@ -14,6 +14,7 @@ export const ACTIONS: { value: AiWriteActionCode; label: string }[] = [
 	{ value: 'weighing.record', label: 'Pesada' },
 	{ value: 'category.change', label: 'Cambio de categoría' },
 	{ value: 'death.record', label: 'Muerte' },
+	{ value: 'service_order.bulls_withdraw', label: 'Retiro de toros' },
 	{ value: 'tacto.diagnose', label: 'Tacto' },
 	{ value: 'service_order.close', label: 'Cierre de orden de servicio' },
 	{ value: 'entry_dte.load', label: 'DTE de ingreso' },
