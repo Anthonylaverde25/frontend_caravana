@@ -50,6 +50,7 @@ export default function WorkCardDiagnosis({ summary, totalFemales, insemination 
         summary.not_diagnosed > 0 && `${summary.not_diagnosed} sin diagnóstico`,
         summary.exited > 0 && `${summary.exited} salidas`,
         provisional > 0 && `${provisional} vacía(s) provisoria(s)`,
+        (summary.empty_to_confirm ?? 0) > 0 && `${summary.empty_to_confirm} vacía(s) a confirmar`,
       ].filter(Boolean)
     : [];
 

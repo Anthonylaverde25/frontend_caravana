@@ -22,6 +22,8 @@ export default function DiagnosisProgressBar({ summary, isClosed = false, finalR
     summary.exited > 0 && `${summary.exited} salidas`,
     summary.provisional_empty > 0 && `${summary.provisional_empty} vacía(s) provisoria(s)`,
   ].filter(Boolean);
+  // Counted as empty (in the rate) but scanned too early: a re-check is suggested.
+  const toConfirm = summary.empty_to_confirm ?? 0;
 
   return (
     <Box>
@@ -43,6 +45,7 @@ export default function DiagnosisProgressBar({ summary, isClosed = false, finalR
         {summary.pregnant} preñadas · {summary.empty} vacías
         {rate !== null && rate !== undefined && ` · preñez ${isClosed ? 'final' : 'parcial'} ${rate.toFixed(1)}%`}
         {summary.unchecked > 0 && ` · faltan ${summary.unchecked}`}
+        {!isClosed && toConfirm > 0 && ` · ${toConfirm} vacía(s) a confirmar`}
       </Typography>
       {excluded.length > 0 && (
         <Typography variant="caption" sx={{ display: 'block', color: 'text.disabled' }}>

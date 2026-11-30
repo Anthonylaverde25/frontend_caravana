@@ -27,7 +27,6 @@ interface TactoEntrySheetProps {
   entry: DiagnosisEntryController;
   serviceBatchId: number;
   roundDate: string;
-  suggestedDate: string | null;
   bulls: { id: number; identification: string }[];
   soleBull: { id: number; identification: string } | null;
   emptyDestinations: BatchOption[];
@@ -45,7 +44,6 @@ export default function TactoEntrySheet({
   entry,
   serviceBatchId,
   roundDate,
-  suggestedDate,
   bulls,
   soleBull,
   emptyDestinations,
@@ -154,7 +152,6 @@ export default function TactoEntrySheet({
                       serviceBatchId={serviceBatchId}
                       allowNotDiagnosed={allowNotDiagnosed}
                       roundDate={roundDate}
-                      suggestedDate={suggestedDate}
                       onToggleSelected={() => entry.toggleSelected(id)}
                       onResult={(result) => entry.setResult([id], result)}
                       onChange={(patch) => entry.update(id, patch)}

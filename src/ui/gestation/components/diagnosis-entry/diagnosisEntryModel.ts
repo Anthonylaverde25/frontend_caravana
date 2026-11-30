@@ -57,6 +57,28 @@ export function stillExposedOn(female: DiagnosisFemale, roundDate: string): bool
   return female.exposed_until === null || roundDate < female.exposed_until.slice(0, 10);
 }
 
+/** Days after her last service until palpation detects a pregnancy (natural service, AI without repaso). */
+const DETECTION_DAYS = 45;
+const AI_DETECTION_DAYS = 30;
+
+function addDays(day: string, days: number): string {
+  const date = new Date(`${day.slice(0, 10)}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/**
+ * From when an empty stated in this round can be trusted: her last day with the bull (today when
+ * she is still with them and leaves now, as she must) or her last straw, plus the days until an
+ * early pregnancy is detectable. Mirrors the backend; it gives `empty_confirm_from` once recorded.
+ */
+export function emptyConfirmFrom(female: DiagnosisFemale, roundDate: string): string | null {
+  if (female.is_not_inseminated) return null;
+  if (female.empty_final_after) return addDays(female.empty_final_after, AI_DETECTION_DAYS);
+  const until = female.exposed_until?.slice(0, 10);
+  return addDays(until && until <= roundDate ? until : roundDate, DETECTION_DAYS);
+}
+
 /**
  * Why a row cannot be sent as it is, or null. Validated on click, never live. `mustLeave`: she is
  * still with the bulls, so an empty needs the batch she leaves to (not when closing the order).

@@ -31,6 +31,8 @@ interface VerdictInput {
   gestation_stage?: string | null;
   not_diagnosed_reason?: NotDiagnosedReason | null;
   is_provisional_empty?: boolean;
+  is_empty_to_confirm?: boolean;
+  empty_confirm_from?: string | null;
 }
 
 /**
@@ -44,9 +46,15 @@ export function verdictChip(female: VerdictInput): { label: string; color: ChipC
       return { label: stage ? `Preñada (${stage})` : 'Preñada', color: 'success' };
     }
     case 'EMPTY':
-      return female.is_provisional_empty
-        ? { label: 'Vacía provisoria · sigue con toros', color: 'warning' }
-        : { label: 'Vacía', color: 'error' };
+      if (female.is_provisional_empty) return { label: 'Vacía provisoria · sigue con toros', color: 'warning' };
+      if (female.is_empty_to_confirm) {
+        // Scanned before an early pregnancy is detectable: re-check her from that day.
+        const from = female.empty_confirm_from ?? '';
+        return from <= todayIso()
+          ? { label: 'Vacía a confirmar · re-tactar', color: 'warning' }
+          : { label: `Vacía a confirmar · desde ${formatDay(from)}`, color: 'warning' };
+      }
+      return { label: 'Vacía', color: 'error' };
     case 'NOT_DIAGNOSED':
       return {
         label: female.not_diagnosed_reason

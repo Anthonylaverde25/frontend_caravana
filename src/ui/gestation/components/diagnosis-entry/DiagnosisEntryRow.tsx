@@ -26,7 +26,6 @@ interface DiagnosisEntryRowProps {
   serviceBatchId: number;
   allowNotDiagnosed: boolean;
   roundDate: string;
-  suggestedDate: string | null;
   onToggleSelected: () => void;
   onResult: (result: EntryResult) => void;
   onChange: (patch: Partial<DiagnosisEntryValue>) => void;
@@ -49,14 +48,13 @@ export default function DiagnosisEntryRow({
   serviceBatchId,
   allowNotDiagnosed,
   roundDate,
-  suggestedDate,
   onToggleSelected,
   onResult,
   onChange,
 }: DiagnosisEntryRowProps) {
   const { cellSx, indexSx, zebraBg, selectedBg, errorRing } = useGridCellStyles();
   const current = verdictChip(female);
-  const notices = previousVerdictNotices(female, value.result, roundDate, suggestedDate);
+  const notices = previousVerdictNotices(female, value.result, roundDate);
   const inServiceBatch = female.current_batch_id === serviceBatchId;
   // Closing the order decides where the non-pregnant go; a round asks an exposed empty to leave.
   const mustLeave = !allowNotDiagnosed && stillExposedOn(female, roundDate);

@@ -113,7 +113,9 @@ export function getServiceOrderPhase(order: ServiceOrder): ServiceOrderPhaseInfo
 
   // Closing today ends the exposure: empties scanned today become final, so the order can close.
   const pendingToClose = order.pending_if_closed_today ?? summary.pending;
-  const provisionalNote = provisional > 0 ? ` · ${provisional} vacía(s) provisoria(s)` : '';
+  const toConfirm = summary.empty_to_confirm ?? 0;
+  const provisionalNote =
+    (provisional > 0 ? ` · ${provisional} vacía(s) provisoria(s)` : '') + (toConfirm > 0 ? ` · ${toConfirm} vacía(s) a confirmar` : '');
   const progress = `${scanned}/${summary.total}${formatRate(summary.partial_rate, 'parcial')}${provisionalNote}`;
   const phase: ServiceOrderPhase = pendingToClose === 0 ? 'READY_TO_CLOSE' : 'DIAGNOSING';
   return info(phase, `${bulls} · tacto ${progress}`, true);

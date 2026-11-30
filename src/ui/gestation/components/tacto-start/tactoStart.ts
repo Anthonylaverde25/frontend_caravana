@@ -28,7 +28,7 @@ export type TactoFemaleFilter = 'pending' | 'provisional' | 'diagnosed' | 'state
 
 export const TACTO_FILTER_LABELS: Record<TactoFemaleFilter, string> = {
   pending: 'Pendientes',
-  provisional: 'Vacías provisorias',
+  provisional: 'Vacías a confirmar',
   diagnosed: 'Ya diagnosticadas',
   stated: 'Con resultado',
   all: 'Todos',
@@ -51,7 +51,8 @@ export function matchesFilter(female: DiagnosisFemale, filter: TactoFemaleFilter
     case 'pending':
       return isPendingOn(female, roundDate);
     case 'provisional':
-      return female.is_provisional_empty;
+      // Provisional (with the bulls) or scanned too early: both want a new tacto.
+      return female.is_provisional_empty || Boolean(female.is_empty_to_confirm);
     case 'diagnosed':
       return !isPendingOn(female, roundDate);
     case 'stated':

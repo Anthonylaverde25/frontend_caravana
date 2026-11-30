@@ -104,7 +104,6 @@ export default function TactoStartDialog({ orderId, mode, returnTo, onClose }: T
               entry={entry}
               serviceBatchId={order.batch_id}
               roundDate={roundDate}
-              suggestedDate={ctx.diagnosis.suggested_diagnosis_date}
               bulls={ctx.bulls}
               soleBull={ctx.soleBull}
               emptyDestinations={ctx.destinations}

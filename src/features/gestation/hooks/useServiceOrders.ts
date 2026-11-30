@@ -71,6 +71,11 @@ export interface ServiceOrderDiagnosisSummary {
   provisional_empty_female_ids: number[];
   /** Pregnant over pregnant + final empty, in percent; null while nobody has a final verdict. */
   partial_rate: number | null;
+  /** Final empties scanned before an early pregnancy is detectable: re-check suggested, never holding the closing. */
+  empty_to_confirm?: number;
+  empty_to_confirm_female_ids?: number[];
+  /** Of them, those whose day to scan again has come. */
+  empty_to_confirm_ready?: number;
   /** AI without repaso: females never inseminated, out of the total and of the rate. */
   not_inseminated?: number;
 }
@@ -410,6 +415,10 @@ export interface DiagnosisFemale {
   is_not_inseminated?: boolean;
   /** AI without repaso: an empty scanned on or after this day is final (IA11). */
   empty_final_after?: string | null;
+  /** Her last day with the bull (or straw) + the detection delay: an empty is trusted from then. */
+  empty_confirm_from?: string | null;
+  /** A final empty scanned before that day: it may be an early pregnancy, to scan again. */
+  is_empty_to_confirm?: boolean;
 }
 
 export interface ServiceOrderIncident {
