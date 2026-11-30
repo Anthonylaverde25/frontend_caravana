@@ -10,13 +10,15 @@ interface DiagnosisExitCellsProps {
   onChange: (patch: Partial<DiagnosisEntryValue>) => void;
   emptyDestinations: BatchOption[];
   inServiceBatch: boolean;
+  /** Still with the bulls: an empty is recorded only if she leaves, so "stays" is not offered. */
+  mustLeave: boolean;
 }
 
 /**
- * Salida / motivo · Nota. An empty female in the service batch may leave it at the chute; a
- * female without diagnosis states why (declared, never inferred: "Otro" needs the note).
+ * Salida / motivo · Nota. An empty female in the service batch may leave it at the chute, and must
+ * while the bulls are still in (otherwise she could still get pregnant); a female without diagnosis states why (declared, never inferred: "Otro" needs the note).
  */
-export default function DiagnosisExitCells({ value, onChange, emptyDestinations, inServiceBatch }: DiagnosisExitCellsProps) {
+export default function DiagnosisExitCells({ value, onChange, emptyDestinations, inServiceBatch, mustLeave }: DiagnosisExitCellsProps) {
   const { cellSx, inputSx } = useGridCellStyles();
   const empty = value.result === 'EMPTY';
   const notDiagnosed = value.result === 'NOT_DIAGNOSED';
@@ -53,7 +55,7 @@ export default function DiagnosisExitCells({ value, onChange, emptyDestinations,
             sx={inputSx}
           >
             <MenuItem value="">
-              <em>{empty ? (inServiceBatch ? 'Queda en el lote' : 'Ya fuera del lote') : '—'}</em>
+              <em>{empty ? (!inServiceBatch ? 'Ya fuera del lote' : mustLeave ? 'Sale a… (toros en el lote)' : 'Queda en el lote') : '—'}</em>
             </MenuItem>
             {emptyDestinations.map((batch) => (
               <MenuItem key={batch.id} value={batch.id}>

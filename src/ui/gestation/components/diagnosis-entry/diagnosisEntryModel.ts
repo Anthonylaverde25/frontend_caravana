@@ -47,8 +47,24 @@ export function withResult(value: DiagnosisEntryValue, result: EntryResult): Dia
   };
 }
 
-/** Why a row cannot be sent as it is, or null. Validated on click, never live. */
-export function entryProblem(value: DiagnosisEntryValue): string | null {
+/**
+ * Still with the bulls on the round day: she may still get pregnant, so an empty is recorded only
+ * if she leaves the service batch (which ends her exposure). Under AI without repaso the straws
+ * are her only exposure and there is no such rule.
+ */
+export function stillExposedOn(female: DiagnosisFemale, roundDate: string): boolean {
+  if (female.is_not_inseminated || female.empty_final_after) return false;
+  return female.exposed_until === null || roundDate < female.exposed_until.slice(0, 10);
+}
+
+/**
+ * Why a row cannot be sent as it is, or null. Validated on click, never live. `mustLeave`: she is
+ * still with the bulls, so an empty needs the batch she leaves to (not when closing the order).
+ */
+export function entryProblem(value: DiagnosisEntryValue, mustLeave = false): string | null {
+  if (mustLeave && value.result === 'EMPTY' && value.empty_destination_batch_id === null) {
+    return 'Con toros en el lote: elegí a qué lote sale';
+  }
   if (value.result === 'NOT_DIAGNOSED') {
     if (!value.not_diagnosed_reason) return 'Elegí el motivo';
     if (value.not_diagnosed_reason === 'OTHER' && value.not_diagnosed_notes.trim() === '') return 'Escribí el motivo';

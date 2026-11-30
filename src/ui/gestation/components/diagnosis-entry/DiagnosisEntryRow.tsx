@@ -8,7 +8,7 @@ import DiagnosisResultToggle from './DiagnosisResultToggle';
 import DiagnosisPregnancyCells from './DiagnosisPregnancyCells';
 import DiagnosisExitCells from './DiagnosisExitCells';
 import { previousVerdictNotices } from './previousVerdictNotices';
-import type { DiagnosisEntryValue, EntryResult } from './diagnosisEntryModel';
+import { type DiagnosisEntryValue, type EntryResult, stillExposedOn } from './diagnosisEntryModel';
 
 export interface BatchOption {
   id: number;
@@ -58,6 +58,8 @@ export default function DiagnosisEntryRow({
   const current = verdictChip(female);
   const notices = previousVerdictNotices(female, value.result, roundDate, suggestedDate);
   const inServiceBatch = female.current_batch_id === serviceBatchId;
+  // Closing the order decides where the non-pregnant go; a round asks an exposed empty to leave.
+  const mustLeave = !allowNotDiagnosed && stillExposedOn(female, roundDate);
 
   return (
     <TableRow
@@ -97,7 +99,7 @@ export default function DiagnosisEntryRow({
         confirmedSireLabel={female.confirmed_sire_label ?? null}
         suggestedSire={female.suggested_sire ?? null}
       />
-      <DiagnosisExitCells value={value} onChange={onChange} emptyDestinations={emptyDestinations} inServiceBatch={inServiceBatch} />
+      <DiagnosisExitCells value={value} onChange={onChange} emptyDestinations={emptyDestinations} inServiceBatch={inServiceBatch} mustLeave={mustLeave} />
 
       <SheetGridStatusCell error={problem} warning={notices.warning} info={notices.info} />
     </TableRow>

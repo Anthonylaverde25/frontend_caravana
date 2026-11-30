@@ -7,7 +7,7 @@ import {
   useBulkRegisterGestationDiagnosis,
   useMarkNotDiagnosed,
 } from '@/features/gestation/hooks/useServiceOrders';
-import { type DiagnosisEntryState, entryOf, isPendingOn, toPayload } from '../diagnosis-entry/diagnosisEntryModel';
+import { type DiagnosisEntryState, entryOf, isPendingOn, stillExposedOn, toPayload } from '../diagnosis-entry/diagnosisEntryModel';
 import type { DiagnosisEntryController } from '../diagnosis-entry/useDiagnosisEntryState';
 import { formatDay } from '../../utils/reproductiveVerdict';
 import { conceptionWarningsOf, notifyConceptionWarnings } from '../../utils/conceptionWarnings';
@@ -56,7 +56,12 @@ export function useTactoSubmit({ order, mode, roundDate, returnTo, females, entr
       enqueueSnackbar('Marcá el resultado de al menos un vientre.', { variant: 'warning' });
       return null;
     }
-    if (!entry.validate(ids, mode === 'close')) {
+    // Closing decides where the non-pregnant go: only a round asks an exposed empty to leave.
+    const mustLeave = (id: number) => {
+      const female = mode === 'round' ? females.find((f) => f.female_caravan_id === id) : undefined;
+      return female !== undefined && stillExposedOn(female, roundDate);
+    };
+    if (!entry.validate(ids, mode === 'close', mustLeave)) {
       enqueueSnackbar(
         missingToClose > 0 && mode === 'close'
           ? `Faltan ${missingToClose} vientre(s) pendientes sin resultado: cargalo o declaralo "Sin diagnóstico".`

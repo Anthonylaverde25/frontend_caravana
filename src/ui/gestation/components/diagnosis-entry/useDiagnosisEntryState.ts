@@ -63,9 +63,12 @@ export function useDiagnosisEntryState() {
     });
   }, []);
 
-  /** Flags the rows of `femaleIds` that cannot be sent; returns true when all are fine. */
+  /**
+   * Flags the rows of `femaleIds` that cannot be sent; returns true when all are fine. `mustLeave`
+   * tells the females still with the bulls (an empty of theirs needs a batch to leave to).
+   */
   const validate = useCallback(
-    (femaleIds: number[], requireResult: boolean): boolean => {
+    (femaleIds: number[], requireResult: boolean, mustLeave: (femaleId: number) => boolean = () => false): boolean => {
       const problems: Record<number, string> = {};
       femaleIds.forEach((id) => {
         const value = entryOf(values, id);
@@ -73,7 +76,7 @@ export function useDiagnosisEntryState() {
           problems[id] = 'Falta el resultado';
           return;
         }
-        const problem = entryProblem(value);
+        const problem = entryProblem(value, mustLeave(id));
         if (problem) problems[id] = problem;
       });
       setFlagged(problems);
