@@ -7,6 +7,8 @@ import {
 	type SendAssistantMessageErrorData
 } from '@/core/assistant/domain/AssistantTypes';
 import { assistantRepository } from '@/core/assistant/infrastructure/repositories/ApiAssistantRepository';
+import { usedWriteTool } from '@/core/assistant/domain/assistantWrites';
+import { queryClient } from '@/app/queryClient';
 import {
 	conversationStore,
 	getInFlightCount,
@@ -254,6 +256,12 @@ export async function sendThreadMessage(requestedId: string | null, rawQuestion:
 		}
 
 		const result = await assistantRepository.sendMessage(activeThreadId, text, controller.signal);
+
+		// A write by the assistant (a tacto, a weighing, a closing…) changes what the open screen
+		// shows: its queries reload, whatever thread or company the reply lands in.
+		if (result.assistant_message.tools_used && usedWriteTool(result.assistant_message.tools_used)) {
+			void queryClient.invalidateQueries();
+		}
 
 		if (!conversationStore.isRequestCurrent(companyId, activeThreadId, requestId)) return;
 

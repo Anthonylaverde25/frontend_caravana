@@ -9,7 +9,8 @@ import { enUS } from "date-fns/locale/en-US";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import ErrorBoundary from "@fuse/utils/ErrorBoundary";
 import Authentication from "@auth/Authentication";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "./queryClient";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import MainThemeProvider from "../contexts/MainThemeProvider";
 import routes from "@/configs/routesConfig";
@@ -23,15 +24,6 @@ import { ContrastThemeProvider } from "@/contexts/ContrastThemeContext";
 import { CompanyProvider } from "@/contexts/CompanyContext";
 import ProvisionalPasswordGate from "@/components/access/ProvisionalPasswordGate";
 import ReplacementReleaseDialogHost from "@/components/replacement-release/ReplacementReleaseDialogHost";
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      retry: 1,
-    },
-  },
-});
 
 /**
  * The main App component.
