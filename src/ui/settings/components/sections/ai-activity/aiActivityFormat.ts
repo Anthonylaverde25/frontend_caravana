@@ -17,9 +17,11 @@ export const ACTIONS: { value: AiWriteActionCode; label: string }[] = [
 	{ value: 'service_order.bulls_withdraw', label: 'Retiro de toros' },
 	{ value: 'tacto.diagnose', label: 'Tacto' },
 	{ value: 'service_order.close', label: 'Cierre de orden de servicio' },
+	{ value: 'birth.register', label: 'Parto' },
 	{ value: 'entry_dte.load', label: 'DTE de ingreso' },
 	{ value: 'entry_dte.correct', label: 'Corrección de cabezas del DTE' },
 	{ value: 'entry.receive', label: 'Recepción de hacienda' },
+	{ value: 'entry.identify', label: 'Registro de caravanas de ingreso' },
 	{ value: 'consumption.record', label: 'Consumo en lote' },
 	{ value: 'task.create', label: 'Tarea creada' },
 	{ value: 'task.update', label: 'Tarea editada' }
