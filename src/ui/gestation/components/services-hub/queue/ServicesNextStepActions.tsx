@@ -10,6 +10,7 @@ import { pendingToClose } from '../../tacto-start/tactoStart';
 import { usePlannedOrderActions } from '../../service-orders/dialogs/planned/usePlannedOrderActions';
 import { getNextStep, type NextStep } from '../../../utils/servicesQueue';
 import VoidServiceOrderDialog from '../../service-orders/dialogs/void/VoidServiceOrderDialog';
+import SendServiceOrderWhatsAppDialog from '../../service-orders/dialogs/whatsapp/SendServiceOrderWhatsAppDialog';
 import { Permission } from '@/core/access/permissions';
 import { useCan } from '@/features/access/useCan';
 
@@ -54,6 +55,7 @@ export default function ServicesNextStepActions({ order, batchName, caravans, is
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [femalesOpen, setFemalesOpen] = useState(false);
   const [voidOpen, setVoidOpen] = useState(false);
+  const [whatsappOpen, setWhatsappOpen] = useState(false);
   // Undoing a started order is the owner's or the admin's (breeding.services.void).
   const canVoid = useCan()(Permission.BREEDING_SERVICES_VOID);
   const ai = useAiWorkCardActions(order);
@@ -154,6 +156,7 @@ export default function ServicesNextStepActions({ order, batchName, caravans, is
       >
         {workItems}
         {workItems.length > 0 && <Divider />}
+        {item('Enviar por WhatsApp', 'heroicons-outline:chat-bubble-left-right', () => setWhatsappOpen(true))}
         {!isPanel && item('Ver detalle de la orden', 'heroicons-outline:eye', () => handlers.onView(order))}
         {item(`Ver vientres (${order.female_caravan_ids.length})`, 'heroicons-outline:list-bullet', () => setFemalesOpen(true))}
         {!notStarted && step !== 'CLOSE' && <Divider />}
@@ -167,6 +170,7 @@ export default function ServicesNextStepActions({ order, batchName, caravans, is
       </Menu>
       {femalesOpen && <FemalesVerdictDialog open onClose={() => setFemalesOpen(false)} order={order} batchName={batchName} caravans={caravans} />}
       {voidOpen && <VoidServiceOrderDialog open order={order} batchName={batchName} onClose={() => setVoidOpen(false)} />}
+      {whatsappOpen && <SendServiceOrderWhatsAppDialog open order={order} batchName={batchName} onClose={() => setWhatsappOpen(false)} />}
       {ai.dialogs}
       {planned.dialogs}
     </Box>
