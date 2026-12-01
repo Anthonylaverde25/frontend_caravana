@@ -12,6 +12,7 @@ export const ASSISTANT_WRITE_TOOLS: ReadonlySet<string> = new Set([
 	'cerrar_orden_servicio',
 	'registrar_partos',
 	'caravanear_cria',
+	'registrar_aborto',
 	'retirar_toros',
 	'cambiar_categoria_caravana',
 	'registrar_muerte_caravana',

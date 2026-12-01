@@ -19,6 +19,7 @@ export const ACTIONS: { value: AiWriteActionCode; label: string }[] = [
 	{ value: 'service_order.close', label: 'Cierre de orden de servicio' },
 	{ value: 'birth.register', label: 'Parto' },
 	{ value: 'calf.tag', label: 'Caravaneo de cría' },
+	{ value: 'abortion.record', label: 'Aborto' },
 	{ value: 'entry_dte.load', label: 'DTE de ingreso' },
 	{ value: 'entry_dte.correct', label: 'Corrección de cabezas del DTE' },
 	{ value: 'entry.receive', label: 'Recepción de hacienda' },
