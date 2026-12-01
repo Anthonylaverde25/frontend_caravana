@@ -33,7 +33,7 @@ interface TactoStartDialogProps {
  * females pending) every pending female needs a result and the rows go on to the closing.
  */
 export default function TactoStartDialog({ orderId, mode, returnTo, onClose }: TactoStartDialogProps) {
-  const { data: orders = [], isLoading: isLoadingOrders } = useServiceOrders();
+  const { data: orders = [], isLoading: isLoadingOrders, isError: isOrdersError } = useServiceOrders();
   const order = orders.find((o) => o.id === orderId) ?? null;
   const ctx = useDiagnosisRoundContext(order);
   const entry = useDiagnosisEntryState();
@@ -66,7 +66,15 @@ export default function TactoStartDialog({ orderId, mode, returnTo, onClose }: T
 
       {isLoading || !order || !ctx.diagnosis ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-          {isLoading ? <CircularProgress size={28} /> : <Typography color="error">Orden de servicio no encontrada.</Typography>}
+          {isLoading ? (
+            <CircularProgress size={28} />
+          ) : isOrdersError || ctx.isError ? (
+            <Typography color="error">Error al cargar el diagnóstico de la orden de servicio.</Typography>
+          ) : !order ? (
+            <Typography color="error">Orden de servicio no encontrada.</Typography>
+          ) : (
+            <Typography color="error">No se pudo cargar el diagnóstico de la orden de servicio.</Typography>
+          )}
         </Box>
       ) : (
         <Box

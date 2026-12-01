@@ -43,6 +43,8 @@ export function useDiagnosisRoundContext(order: ServiceOrder | null) {
   return {
     diagnosis: diagnosis.data ?? null,
     isLoading: diagnosis.isLoading,
+    isError: diagnosis.isError,
+    error: diagnosis.error,
     bulls,
     activeBullIds,
     soleBull,
