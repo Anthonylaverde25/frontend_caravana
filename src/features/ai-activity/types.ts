@@ -15,7 +15,8 @@ export type AiWriteActionCode =
 	| 'entry_dte.correct'
 	| 'entry.receive'
 	| 'entry.identify'
-	| 'birth.register';
+	| 'birth.register'
+	| 'calf.tag';
 
 /** The record an AI write touched, as a person finds it. */
 export type AiWriteSubjectType = 'caravan' | 'item_document' | 'service_order' | 'entry_order' | 'task';
