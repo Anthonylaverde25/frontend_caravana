@@ -1,65 +1,59 @@
-import { useMemo } from 'react';
-import { useCompany } from '@/contexts/CompanyContext';
-import { useCaravans } from '@/features/caravans/hooks/useCaravans';
-import { Caravan } from '@/core/caravans/domain/entities/Caravan';
-import {
-  buildPedigreeRecord,
-  PedigreeRecord,
-} from '@/core/caravans/domain/services/pedigreeAnalysis';
+import type { InbreedingListParams, InbreedingListSummary, InbreedingRisk } from '@/core/genetics';
+import { useInbreedingList } from '@/features/genetics/hooks';
 
-export interface PedigreeMetrics {
-  total: number;
-  withLineage: number;
-  avgFx: string;
-  alertCount: number;
+export type PedigreeFilterRisk = InbreedingRisk | 'ALL';
+
+export interface UsePedigreeDataOptions {
+	search?: string;
+	risk?: PedigreeFilterRisk;
+	inHerdOnly?: boolean;
+	page?: number;
+	perPage?: number;
 }
 
-export function usePedigreeData() {
-  const { activeCompanyId } = useCompany();
-  const { data: caravans = [], isLoading } = useCaravans(activeCompanyId);
+export type PedigreeMetrics = InbreedingListSummary;
 
-  // Map of caravan ID -> Caravan entity
-  const caravansMap = useMemo(() => {
-    const map = new Map<number, Caravan>();
-    caravans.forEach((c) => map.set(c.id, c));
-    return map;
-  }, [caravans]);
+const EMPTY_SUMMARY: InbreedingListSummary = {
+	total: 0,
+	with_lineage: 0,
+	known_f_count: 0,
+	avg_f: null,
+	alert_count: 0,
+	by_risk: {
+		NONE: 0,
+		VERY_LOW: 0,
+		MODERATE: 0,
+		HIGH: 0,
+		CRITICAL: 0,
+		UNKNOWN: 0,
+		PENDING_PATERNITY: 0,
+	},
+};
 
-  // Map of parent ID -> array of child IDs
-  const childrenMap = useMemo(() => {
-    const map = new Map<number, number[]>();
-    caravans.forEach((c) => {
-      if (c.lineage?.father_id) {
-        const list = map.get(c.lineage.father_id) || [];
-        list.push(c.id);
-        map.set(c.lineage.father_id, list);
-      }
-      if (c.lineage?.mother_id) {
-        const list = map.get(c.lineage.mother_id) || [];
-        list.push(c.id);
-        map.set(c.lineage.mother_id, list);
-      }
-    });
-    return map;
-  }, [caravans]);
+export function usePedigreeData(options: UsePedigreeDataOptions = {}) {
+	const {
+		search = '',
+		risk = 'ALL',
+		inHerdOnly = true,
+		page = 0,
+		perPage = 15,
+	} = options;
 
-  // Full Pedigree Records for all caravans
-  const pedigreeRecords: PedigreeRecord[] = useMemo(() => {
-    return caravans.map((c) => buildPedigreeRecord(c, caravansMap, childrenMap));
-  }, [caravans, caravansMap, childrenMap]);
+	const params: InbreedingListParams = {
+		search: search.trim() || undefined,
+		risk: risk === 'ALL' ? undefined : risk,
+		in_herd_only: inHerdOnly ? 1 : 0,
+		page: page + 1,
+		per_page: perPage,
+	};
 
-  // Genetic metrics summary
-  const metrics: PedigreeMetrics = useMemo(() => {
-    const total = caravans.length;
-    const withLineage = pedigreeRecords.filter((r) => r.father !== null || r.mother !== null).length;
-    const sumFx = pedigreeRecords.reduce((acc, r) => acc + r.inbreedingCoefficient, 0);
-    const avgFx = total > 0 ? (sumFx / total).toFixed(2) : '0.00';
-    const alertCount = pedigreeRecords.filter(
-      (r) => r.inbreedingRisk === 'HIGH' || r.inbreedingRisk === 'CRITICAL'
-    ).length;
+	const query = useInbreedingList(params);
 
-    return { total, withLineage, avgFx, alertCount };
-  }, [caravans.length, pedigreeRecords]);
-
-  return { caravans, isLoading, pedigreeRecords, metrics, caravansMap };
+	return {
+		items: query.data?.data ?? [],
+		summary: query.data?.summary ?? EMPTY_SUMMARY,
+		meta: query.data?.meta ?? { current_page: 1, last_page: 1, per_page: perPage, total: 0 },
+		isLoading: query.isLoading,
+		isFetching: query.isFetching,
+	};
 }

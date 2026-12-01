@@ -1,141 +1,226 @@
-import { WidgetRenderProps } from '../../types/dashboard.types';
-import { KpiCard } from '../../components/primitives/KpiCard';
-import { StatusPill } from '../../components/primitives/StatusPill';
-import { StackedBar } from '../../components/primitives/StackedBar';
-import { WidgetCard } from '../../components/primitives/WidgetCard';
+import { useMemo } from 'react';
+import { useInbreedingList } from '@/features/genetics/hooks';
+import { AlertList, type AlertItem } from '../../components/primitives/AlertList';
 import { HorizontalBarList } from '../../components/primitives/HorizontalBarList';
-import { AlertList } from '../../components/primitives/AlertList';
-import { Legend } from '../../components/primitives/StackedBar';
-import { StackedColumnChart } from '../../components/charts/StackedColumnChart';
+import { KpiCard } from '../../components/primitives/KpiCard';
+import { StackedBar } from '../../components/primitives/StackedBar';
+import { StatusPill } from '../../components/primitives/StatusPill';
+import { WidgetCard } from '../../components/primitives/WidgetCard';
 import { DASHBOARD_COLORS } from '../../theme/dashboardTokens';
 import { formatPercent } from '../../theme/formatters';
-import {
-	ATTENTION_ITEMS,
-	FIELD_RECORDS,
-	PENDING_SIRES,
-	PROGENY_BY_SIRE,
-	SIRE_METHODS
-} from '../../mocks/geneticsMocks';
+import { WidgetRenderProps } from '../../types/dashboard.types';
 
-/** caravan_lineages with father_id IS NULL; age = today − birth_date. */
+/** Animals without confirmed father or with pending paternity over GET /api/genetics/inbreeding. */
 export function PendingSiresKpiWidget({ instance }: WidgetRenderProps) {
-	const d = PENDING_SIRES;
+	const { data, isLoading } = useInbreedingList({ in_herd_only: 1, per_page: 1 });
+	const summary = data?.summary;
+	const total = summary?.total ?? 0;
+	const pendingPaternity = summary?.by_risk.PENDING_PATERNITY ?? 0;
+	const unknownPedigree = summary?.by_risk.UNKNOWN ?? 0;
+	const evaluated = summary?.known_f_count ?? 0;
 
 	return (
 		<KpiCard
-			label={instance.title ?? 'Padres sin asignar'}
+			label={instance.title ?? 'Trazabilidad genealógica y paternidad'}
 			status={
 				<StatusPill
-					tone={d.older30d > 0 ? 'warn' : 'ok'}
-					label={`Más antiguo: ${d.oldestDays} d`}
+					tone={pendingPaternity > 0 ? 'warn' : 'ok'}
+					label={isLoading ? 'Cargando...' : `${pendingPaternity} pat. pend.`}
 				/>
 			}
-			value={String(d.total)}
-			unit="terneros"
+			value={String(pendingPaternity)}
+			unit="paternidades pend."
 			visual={
 				<StackedBar
 					segments={[
-						{ label: '> 30 días', value: d.older30d, color: DASHBOARD_COLORS.ochre },
-						{ label: '≤ 30 días', value: d.recent, color: DASHBOARD_COLORS.neutral }
+						{ label: 'Pat. pendiente', value: pendingPaternity, color: DASHBOARD_COLORS.ochre },
+						{ label: 'Pedigrí insuf.', value: unknownPedigree, color: DASHBOARD_COLORS.neutral },
+						{ label: 'Fx evaluable', value: evaluated, color: DASHBOARD_COLORS.accent },
 					]}
 				/>
 			}
-			context={`Sobre ${d.births} nacimientos de la campaña (${formatPercent((d.total / d.births) * 100)})`}
+			context={
+				total > 0
+					? `Sobre ${total} animales en rodeo (${formatPercent((evaluated / total) * 100)} con Fx calculable)`
+					: 'Sin animales registrados en rodeo'
+			}
+			footnote="Fuente: /api/genetics/inbreeding"
 		/>
 	);
 }
 
 const METHOD_COLORS = [DASHBOARD_COLORS.accent, DASHBOARD_COLORS.accentMid, DASHBOARD_COLORS.info];
 
+/** Distribution of sire identification methods from active herd records in G1. */
 export function SireMethodWidget({ instance }: WidgetRenderProps) {
+	const { data } = useInbreedingList({ in_herd_only: 1, per_page: 200 });
+
+	const { assigned, rows } = useMemo(() => {
+		const items = data?.data ?? [];
+		const counts = { operational: 0, phenotype: 0, lab_genetic: 0 };
+
+		items.forEach((item) => {
+			if (!item.father) return;
+			const method = (item.sire_identification_method ?? 'operational').toLowerCase();
+			if (method === 'phenotype') counts.phenotype++;
+			else if (method === 'lab_genetic') counts.lab_genetic++;
+			else counts.operational++;
+		});
+
+		return {
+			assigned: counts.operational + counts.phenotype + counts.lab_genetic,
+			rows: [
+				{ label: 'Operativo / Servicio', value: counts.operational },
+				{ label: 'Rasgos fenotípicos', value: counts.phenotype },
+				{ label: 'Laboratorio genético', value: counts.lab_genetic },
+			],
+		};
+	}, [data?.data]);
+
 	return (
 		<KpiCard
 			label={instance.title ?? 'Cómo se identificó al padre'}
-			value={String(SIRE_METHODS.assigned)}
-			unit="asignados"
+			value={String(assigned)}
+			unit="con padre"
 			visual={
 				<StackedBar
-					segments={SIRE_METHODS.rows.map((r, i) => ({
+					segments={rows.map((r, i) => ({
 						label: r.label,
 						value: r.value,
-						color: METHOD_COLORS[i]
+						color: METHOD_COLORS[i],
 					}))}
 				/>
 			}
-			context="Da el nivel de confianza del pedigree del rodeo"
-			footnote="Sólo el laboratorio confirma la paternidad"
+			context={
+				data?.meta.total && data.meta.total > 200
+					? `Muestra de ${data.data.length} sobre ${data.meta.total} animales activos`
+					: 'Sobre animales activos en el rodeo'
+			}
+			footnote="Solo el laboratorio confirma paternidad genética"
 		/>
 	);
 }
 
+/** Offspring counts grouped by sire from active herd records in G1. */
 export function ProgenyBySireWidget({ instance }: WidgetRenderProps) {
-	const total = PROGENY_BY_SIRE.reduce((acc, r) => acc + r.value, 0);
+	const { data } = useInbreedingList({ in_herd_only: 1, per_page: 200 });
+
+	const { rows, totalWithFather } = useMemo(() => {
+		const counts = new Map<string, number>();
+		(data?.data ?? []).forEach((item) => {
+			if (!item.father) return;
+			const label = item.father.identification ? `#${item.father.identification}` : item.father.label;
+			counts.set(label, (counts.get(label) ?? 0) + 1);
+		});
+
+		const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+		const top = sorted.slice(0, 5).map(([label, value]) => ({ label, value, isRest: false }));
+		const restSum = sorted.slice(5).reduce((acc, [, v]) => acc + v, 0);
+		if (restSum > 0) {
+			top.push({ label: `Otros ${sorted.length - 5} toros`, value: restSum, isRest: true });
+		}
+
+		return {
+			rows: top,
+			totalWithFather: sorted.reduce((acc, [, v]) => acc + v, 0),
+		};
+	}, [data?.data]);
 
 	return (
 		<WidgetCard
-			title={instance.title ?? 'Terneros por padre · campaña 2025/26'}
-			subtitle={`${total} terneros con padre asignado. Ayuda a detectar toros que sirvieron poco.`}
-			footnote="Un toro muy por debajo del resto de su lote se revisa junto con su evaluación andrológica"
+			title={instance.title ?? 'Crías por padre en el rodeo'}
+			subtitle={`${totalWithFather} animales con padre registrado en la muestra actual.`}
+			footnote="Fuente: /api/genetics/inbreeding"
 		>
 			<HorizontalBarList
-				labelWidth={110}
-				rows={PROGENY_BY_SIRE.map((r) => ({
+				labelWidth={120}
+				rows={rows.map((r) => ({
 					label: r.label,
 					value: r.value,
-					color: r.isRest ? DASHBOARD_COLORS.neutral : DASHBOARD_COLORS.accent
+					color: r.isRest ? DASHBOARD_COLORS.neutral : DASHBOARD_COLORS.accent,
 				}))}
 			/>
 		</WidgetCard>
 	);
 }
 
-export function FieldRecordsWidget({ instance }: WidgetRenderProps) {
-	const d = FIELD_RECORDS;
+/** Real inbreeding risk distribution across the active herd via GET /api/genetics/inbreeding. */
+export function InbreedingRiskDistributionWidget({ instance }: WidgetRenderProps) {
+	const { data } = useInbreedingList({ in_herd_only: 1, per_page: 1 });
+	const summary = data?.summary;
+	const byRisk = summary?.by_risk;
+
+	const rows = [
+		{ label: 'Crítico (> 12.5%)', value: byRisk?.CRITICAL ?? 0, color: DASHBOARD_COLORS.danger },
+		{ label: 'Alto (6.25% – 12.5%)', value: byRisk?.HIGH ?? 0, color: DASHBOARD_COLORS.ochre },
+		{ label: 'Moderado (3.1% – 6.25%)', value: byRisk?.MODERATE ?? 0, color: DASHBOARD_COLORS.accentMid },
+		{ label: 'Exogamia / Muy bajo', value: (byRisk?.NONE ?? 0) + (byRisk?.VERY_LOW ?? 0), color: DASHBOARD_COLORS.accent },
+		{ label: 'Sin datos / Pendiente', value: (byRisk?.UNKNOWN ?? 0) + (byRisk?.PENDING_PATERNITY ?? 0), color: DASHBOARD_COLORS.neutral },
+	];
 
 	return (
 		<WidgetCard
-			title={instance.title ?? 'Registros de campo por semana'}
-			subtitle="Planillas procesadas en las jornadas de trabajo."
-			actions={
-				<Legend
-					items={[
-						{ label: 'Ingresos', color: DASHBOARD_COLORS.accent },
-						{ label: 'Actualizaciones', color: DASHBOARD_COLORS.accentMid },
-						{ label: 'Egresos', color: DASHBOARD_COLORS.ochre }
-					]}
-				/>
-			}
+			title={instance.title ?? 'Distribución de riesgo de consanguinidad'}
+			subtitle={`${summary?.total ?? 0} animales evaluados · Fx promedio: ${summary?.avg_f !== null && summary?.avg_f !== undefined ? `${summary.avg_f.toFixed(2)}%` : 'Sin datos'}`}
+			footnote="Fuente: /api/genetics/inbreeding"
 		>
-			<StackedColumnChart
-				categories={d.weeks}
-				series={[
-					{ label: 'Ingresos', color: DASHBOARD_COLORS.accent, values: d.entry },
-					{ label: 'Actualizaciones', color: DASHBOARD_COLORS.accentMid, values: d.update },
-					{ label: 'Egresos', color: DASHBOARD_COLORS.ochre, values: d.exit }
-				]}
-				yMax={100}
-				yTicks={[0, 40, 80]}
-				showTotals
-				ariaLabel="Registros de campo por semana, apilados por tipo de trabajo"
-			/>
+			<HorizontalBarList labelWidth={155} rows={rows} />
 		</WidgetCard>
 	);
 }
 
-/** Cross-board summary: every alert is derived from the state of another widget. */
+/** Genetics attention summary derived strictly from real G1 inbreeding summary counts. */
 export function AttentionWidget({ instance }: WidgetRenderProps) {
+	const { data } = useInbreedingList({ in_herd_only: 1, per_page: 1 });
+	const byRisk = data?.summary.by_risk;
+
+	const items: AlertItem[] = useMemo(() => {
+		if (!byRisk) return [];
+		const list: AlertItem[] = [];
+		if (byRisk.CRITICAL > 0) {
+			list.push({
+				id: 'critical-fx',
+				tone: 'bad',
+				title: `${byRisk.CRITICAL} animal(es) con consanguinidad crítica (> 12.5%)`,
+				detail: 'No retener para reproducción; evaluar apartado a Lote Reserva.',
+				sourceLabel: 'Genética',
+				href: '/gestation/pedigree',
+			});
+		}
+		if (byRisk.HIGH > 0) {
+			list.push({
+				id: 'high-fx',
+				tone: 'warn',
+				title: `${byRisk.HIGH} animal(es) con consanguinidad alta (6.25% – 12.5%)`,
+				detail: 'Planificar entores con toros exogámicos verificados.',
+				sourceLabel: 'Genética',
+				href: '/gestation/pedigree',
+			});
+		}
+		if (byRisk.PENDING_PATERNITY > 0) {
+			list.push({
+				id: 'pending-paternity',
+				tone: 'info',
+				title: `${byRisk.PENDING_PATERNITY} cría(s) con paternidad pendiente`,
+				detail: 'Confirmar padre para consolidar el cálculo exacto de Fx.',
+				sourceLabel: 'Paternidad',
+				href: '/gestation/paternity',
+			});
+		}
+		return list;
+	}, [byRisk]);
+
 	return (
 		<WidgetCard
-			title={instance.title ?? 'Requiere atención'}
-			actions={
-				<StatusPill
-					tone="neutral"
-					label={String(ATTENTION_ITEMS.length)}
-				/>
-			}
-			footnote="Orden: crítico → advertencia → programado"
+			title={instance.title ?? 'Alertas genéticas del rodeo'}
+			actions={<StatusPill tone={items.length > 0 ? 'warn' : 'ok'} label={String(items.length)} />}
+			footnote="Orden: crítico → advertencia → pendiente"
 		>
-			<AlertList items={ATTENTION_ITEMS} />
+			{items.length > 0 ? (
+				<AlertList items={items} />
+			) : (
+				<StatusPill tone="ok" label="Sin alertas de consanguinidad ni paternidad pendiente" />
+			)}
 		</WidgetCard>
 	);
 }

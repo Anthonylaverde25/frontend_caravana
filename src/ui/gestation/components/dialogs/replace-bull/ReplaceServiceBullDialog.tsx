@@ -85,6 +85,15 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
     }
   }, [open, bull]);
 
+  const activeFemaleIds = useMemo(() => {
+    if (order?.female_exposures && order.female_exposures.length > 0) {
+      return order.female_exposures
+        .filter((e) => e.reproductive_status !== 'EXITED')
+        .map((e) => e.female_caravan_id);
+    }
+    return order?.female_caravan_ids ?? [];
+  }, [order]);
+
   // Exclude caravans already in this order or the retired bull itself
   const excludeCaravanIds = useMemo(() => {
     const list = order?.all_male_caravan_ids ? [...order.all_male_caravan_ids] : (order?.male_caravan_ids ? [...order.male_caravan_ids] : []);
@@ -227,6 +236,8 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
               onSelectReplacementId={setReplacementMaleId}
               excludeCaravanIds={excludeCaravanIds}
               allCaravans={caravans}
+              batchId={order.batch_id}
+              femaleCaravanIds={activeFemaleIds}
             />
           </Stack>
         )}

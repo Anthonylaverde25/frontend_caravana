@@ -108,13 +108,13 @@ export const ServiceOrderConfirmSummary: React.FC<ServiceOrderConfirmSummaryProp
 				</TableBody>
 			</SheetGrid>
 
-			{/* What already happened cannot be avoided, and semen has no bull in the pedigree here. */}
-			{!registering && !isAi && (
+			{/* What already happened cannot be avoided; upcoming natural or own-bull AI matings are checked via G1. */}
+			{!registering && (
 				<ServiceOrderInbreedingNotice
+					type={type}
 					lots={lots}
-					bullsByBatch={details.bullsByBatch}
+					details={details}
 					femalesByBatch={femalesByBatch}
-					caravans={allCaravans}
 				/>
 			)}
 

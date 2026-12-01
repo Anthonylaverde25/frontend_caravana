@@ -1,70 +1,84 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Box, CircularProgress, Typography } from '@mui/material';
 import ViewLayout from 'src/components/ViewLayout';
-import {
-  PedigreeRecord,
-} from '@/core/caravans/domain/services/pedigreeAnalysis';
-import { usePedigreeData } from '../components/pedigree/usePedigreeData';
-import PedigreeFlowViewer from '../components/pedigree/PedigreeFlowViewer';
+import { useInbreedingList } from '@/features/genetics/hooks';
 import MatingAdvisorDialog from '../components/pedigree/MatingAdvisorDialog';
+import PedigreeFlowViewer from '../components/pedigree/PedigreeFlowViewer';
 
 export default function PedigreeGraphView() {
-  const { caravans, isLoading, pedigreeRecords } = usePedigreeData();
+	const [searchParams, setSearchParams] = useSearchParams();
+	const paramId = searchParams.get('caravanId');
+	const initialParamId = paramId ? parseInt(paramId, 10) : null;
 
-  // Mating advisor modal state
-  const [matingAdvisorOpen, setMatingAdvisorOpen] = useState(false);
-  const [advisorInitialDamId, setAdvisorInitialDamId] = useState<number | null>(null);
-  const [advisorInitialSireId, setAdvisorInitialSireId] = useState<number | null>(null);
+	const [focusedCaravanId, setFocusedCaravanId] = useState<number | null>(
+		initialParamId && !Number.isNaN(initialParamId) ? initialParamId : null
+	);
 
-  const handleOpenMatingAdvisor = (record?: PedigreeRecord) => {
-    if (record) {
-      if (record.sex === 'H') {
-        setAdvisorInitialDamId(record.id);
-        setAdvisorInitialSireId(null);
-      } else if (record.sex === 'M') {
-        setAdvisorInitialSireId(record.id);
-        setAdvisorInitialDamId(null);
-      }
-    } else {
-      setAdvisorInitialDamId(null);
-      setAdvisorInitialSireId(null);
-    }
-    setMatingAdvisorOpen(true);
-  };
+	const { data: firstPage, isLoading: loadingDefault } = useInbreedingList(
+		{ per_page: 1, in_herd_only: 1 },
+		focusedCaravanId === null
+	);
 
-  if (isLoading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', gap: 2 }}>
-        <CircularProgress />
-        <Typography variant="body1" color="text.secondary" sx={{ fontWeight: 600 }}>
-          Cargando árbol genealógico...
-        </Typography>
-      </Box>
-    );
-  }
+	useEffect(() => {
+		if (focusedCaravanId === null && firstPage?.data?.[0]) {
+			setFocusedCaravanId(firstPage.data[0].id);
+		}
+	}, [focusedCaravanId, firstPage]);
 
-  return (
-    <ViewLayout
-      title="Grafo Genealógico Completo"
-      subtitle="Exploración visual interactiva del árbol genealógico completo del rodeo."
-      backUrl="/gestation/pedigree"
-      backTitle="Volver a Tabla de Pedigree"
-    >
-      <PedigreeFlowViewer
-        caravans={caravans}
-        pedigreeRecords={pedigreeRecords}
-        initialRootId={null}
-        onOpenMatingAdvisor={handleOpenMatingAdvisor}
-      />
+	const [matingAdvisorOpen, setMatingAdvisorOpen] = useState(false);
+	const [advisorInitialDamId, setAdvisorInitialDamId] = useState<number | null>(null);
+	const [advisorInitialSireId, setAdvisorInitialSireId] = useState<number | null>(null);
 
-      {/* Mating Advisor Modal */}
-      <MatingAdvisorDialog
-        open={matingAdvisorOpen}
-        onClose={() => setMatingAdvisorOpen(false)}
-        caravans={caravans}
-        initialDamId={advisorInitialDamId}
-        initialSireId={advisorInitialSireId}
-      />
-    </ViewLayout>
-  );
+	const handleOpenMatingAdvisor = (id?: number, sex?: 'M' | 'H' | null) => {
+		if (id && sex === 'H') {
+			setAdvisorInitialDamId(id);
+			setAdvisorInitialSireId(null);
+		} else if (id && sex === 'M') {
+			setAdvisorInitialSireId(id);
+			setAdvisorInitialDamId(null);
+		} else {
+			setAdvisorInitialDamId(null);
+			setAdvisorInitialSireId(null);
+		}
+		setMatingAdvisorOpen(true);
+	};
+
+	const handleChangeFocused = (id: number) => {
+		setFocusedCaravanId(id);
+		setSearchParams({ caravanId: String(id) }, { replace: true });
+	};
+
+	if (loadingDefault && focusedCaravanId === null) {
+		return (
+			<Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', gap: 2 }}>
+				<CircularProgress />
+				<Typography variant="body1" color="text.secondary" sx={{ fontWeight: 600 }}>
+					Cargando grafo genealógico...
+				</Typography>
+			</Box>
+		);
+	}
+
+	return (
+		<ViewLayout
+			title="Grafo Genealógico Interactivo"
+			subtitle="Exploración visual de ascendencia (hasta 4G) y descendencia (hasta 2G) del animal enfocado."
+			backUrl="/gestation/pedigree"
+			backTitle="Volver a Tabla de Pedigree"
+		>
+			<PedigreeFlowViewer
+				focusedCaravanId={focusedCaravanId}
+				onChangeFocusedCaravanId={handleChangeFocused}
+				onOpenMatingAdvisor={handleOpenMatingAdvisor}
+			/>
+
+			<MatingAdvisorDialog
+				open={matingAdvisorOpen}
+				onClose={() => setMatingAdvisorOpen(false)}
+				initialDamId={advisorInitialDamId}
+				initialSireId={advisorInitialSireId}
+			/>
+		</ViewLayout>
+	);
 }

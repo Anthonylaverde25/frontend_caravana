@@ -1,3 +1,4 @@
+import type { PedigreeResponse } from '@/core/genetics';
 import { CaravanWeightRecord, RecordCaravanWeightPayload } from '@/core/weighing/domain/entities/Weighing';
 import { Caravan, CreateCaravanRequest, RegisterBirthDTO } from '../entities/Caravan';
 import type { CaravanDatasheet } from '../entities/CaravanDatasheet';
@@ -55,8 +56,8 @@ export interface ICaravanRepository {
   /** Records a new weight for a caravan. */
   recordWeight(id: number, data: RecordCaravanWeightPayload): Promise<void>;
 
-  /** Retrieves the 3G pedigree tree and inbreeding analysis for a caravan. */
-  getPedigree(id: number): Promise<any>;
+  /** Retrieves the pedigree tree and inbreeding analysis for a caravan. */
+  getPedigree(id: number, generations?: number): Promise<PedigreeResponse>;
 
   /** The calves of a batch still waiting for their tag. */
   listUntaggedCalves(batchId: number): Promise<UntaggedCalf[]>;

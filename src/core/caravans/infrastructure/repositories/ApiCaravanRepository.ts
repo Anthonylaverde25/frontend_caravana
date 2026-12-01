@@ -1,3 +1,4 @@
+import type { PedigreeResponse } from '@/core/genetics';
 import { CaravanWeightRecord, RecordCaravanWeightPayload } from '@/core/weighing/domain/entities/Weighing';
 import axiosInstance from '@/utils/axios';
 import { Caravan, CreateCaravanRequest, RegisterBirthDTO } from '../../domain/entities/Caravan';
@@ -78,8 +79,10 @@ export class ApiCaravanRepository implements ICaravanRepository {
     await axiosInstance.post('/caravans/bulk-weights', { weights });
   }
 
-  async getPedigree(id: number): Promise<any> {
-    const response = await axiosInstance.get(`/caravans/${id}/pedigree`);
+  async getPedigree(id: number, generations = 3): Promise<PedigreeResponse> {
+    const response = await axiosInstance.get<PedigreeResponse>(`/caravans/${id}/pedigree`, {
+      params: { generations },
+    });
     return response.data;
   }
 

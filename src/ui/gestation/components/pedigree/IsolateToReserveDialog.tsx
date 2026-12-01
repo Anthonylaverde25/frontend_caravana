@@ -1,33 +1,34 @@
 import { useState } from 'react';
 import {
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	DialogActions,
-	Button,
-	Typography,
-	Stack,
 	Box,
+	Button,
+	Chip,
+	CircularProgress,
+	Dialog,
+	DialogActions,
+	DialogContent,
+	DialogTitle,
+	IconButton,
 	Paper,
+	Stack,
 	Table,
 	TableBody,
 	TableCell,
 	TableContainer,
 	TableHead,
 	TableRow,
-	Chip,
-	Avatar,
 	TextField,
-	CircularProgress,
+	Typography,
 	useTheme,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { PedigreeRecord } from '@/core/caravans/domain/services/pedigreeAnalysis';
+import { formatInbreedingBadge, type InbreedingListItem } from '@/core/genetics';
+import { formatNodeTag, getRiskPalette } from './pedigreeRiskTheme';
 
 interface IsolateToReserveDialogProps {
 	open: boolean;
 	onClose: () => void;
-	selectedRecords: PedigreeRecord[];
+	selectedRecords: InbreedingListItem[];
 	onConfirm: (reason: string) => Promise<void>;
 	isSubmitting?: boolean;
 }
@@ -46,15 +47,9 @@ export default function IsolateToReserveDialog({
 		'Apartado preventivo por consanguinidad / evaluación zootécnica desde Pedigree'
 	);
 
-	const criticalCount = selectedRecords.filter((r) => r.inbreedingCoefficient > 12.5).length;
-	const alertCount = selectedRecords.filter(
-		(r) => r.inbreedingCoefficient >= 6.25 && r.inbreedingCoefficient <= 12.5
-	).length;
-	const optimalCount = selectedRecords.filter((r) => r.inbreedingCoefficient < 3.125).length;
-
-	const handleConfirm = async () => {
-		await onConfirm(reason.trim());
-	};
+	const criticalCount = selectedRecords.filter((r) => r.risk === 'CRITICAL').length;
+	const alertCount = selectedRecords.filter((r) => r.risk === 'HIGH' || r.risk === 'MODERATE').length;
+	const otherCount = selectedRecords.length - criticalCount - alertCount;
 
 	return (
 		<Dialog
@@ -62,184 +57,64 @@ export default function IsolateToReserveDialog({
 			onClose={isSubmitting ? undefined : onClose}
 			maxWidth="md"
 			fullWidth
-			PaperProps={{
-				sx: {
-					borderRadius: '8px',
-					border: '1px solid',
-					borderColor: 'divider',
-					boxShadow: '0 10px 35px rgba(0,0,0,0.2)',
-				},
-			}}
+			PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}
 		>
-			{/* Dialog Header */}
-			<DialogTitle
-				sx={{
-					p: 2.5,
-					borderBottom: 1,
-					borderColor: 'divider',
-					bgcolor: isDark ? 'background.paper' : '#f5f3ff',
-				}}
-			>
-				<Stack direction="row" spacing={2} alignItems="center">
-					<Avatar
-						sx={{
-							bgcolor: '#6366f1',
-							color: '#ffffff',
-							width: 44,
-							height: 44,
-						}}
-					>
-						<FuseSvgIcon size={24}>heroicons-outline:archive-box</FuseSvgIcon>
-					</Avatar>
-					<Box>
-						<Typography
-							variant="caption"
-							sx={{ color: '#4f46e5', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px' }}
-						>
-							Estructura Organizacional del Sistema
-						</Typography>
-						<Typography variant="h6" sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1.2 }}>
-							Apartar Animales al Lote Reserva ({selectedRecords.length})
-						</Typography>
-					</Box>
-				</Stack>
+			<DialogTitle sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
+				<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+					Apartar Animales al Lote Reserva ({selectedRecords.length})
+				</Typography>
+				<IconButton onClick={onClose} disabled={isSubmitting} sx={{ color: 'primary.main' }}>
+					<FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
+				</IconButton>
 			</DialogTitle>
 
-			<DialogContent sx={{ p: 3, bgcolor: isDark ? 'grey.950' : '#fafafa' }}>
+			<DialogContent sx={{ p: 3 }}>
 				<Stack spacing={2.5}>
-					{/* System Info Banner */}
-					<Paper
-						elevation={0}
-						sx={{
-							p: 2,
-							borderRadius: '6px',
-							border: '1px solid',
-							borderColor: '#c7d2fe',
-							bgcolor: isDark ? 'rgba(99, 102, 241, 0.1)' : '#eef2ff',
-							borderLeft: '4px solid #6366f1',
-						}}
-					>
-						<Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#3730a3', mb: 0.5 }}>
-							🏷️ Destino: Lote Reserva | Animales Apartados
-						</Typography>
-						<Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.82rem', lineHeight: 1.5 }}>
-							Este es un <strong>lote protegido del sistema</strong>. Los animales transferidos saldrán de sus lotes operativos actuales y quedarán aislados en reserva para evitar servicios no deseados, engorde, o destino a faena.
-						</Typography>
-					</Paper>
-
-					{/* Summary KPIs */}
-					<Box
-						sx={{
-							display: 'grid',
-							gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' },
-							gap: 1.5,
-						}}
-					>
-						<Paper
-							elevation={0}
-							sx={{
-								p: 1.5,
-								borderRadius: '6px',
-								border: '1px solid',
-								borderColor: '#fca5a5',
-								bgcolor: isDark ? 'rgba(239, 68, 68, 0.1)' : '#fef2f2',
-							}}
-						>
-							<Typography variant="caption" sx={{ color: '#991b1b', fontWeight: 800, textTransform: 'uppercase', fontSize: '0.65rem' }}>
-								Consanguinidad Crítica (&gt;12.5%)
-							</Typography>
-							<Typography variant="h6" sx={{ fontWeight: 900, color: '#991b1b', mt: 0.2 }}>
-								{criticalCount} <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'gray' }}>animales</span>
-							</Typography>
+					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 1.5 }}>
+						<Paper variant="outlined" sx={{ p: 1.5, borderRadius: '6px' }}>
+							<Typography variant="caption" sx={{ color: 'error.main', fontWeight: 800, textTransform: 'uppercase' }}>Críticos (&gt; 12.5%)</Typography>
+							<Typography variant="h6" sx={{ fontWeight: 900, color: 'error.main' }}>{criticalCount} animales</Typography>
 						</Paper>
-
-						<Paper
-							elevation={0}
-							sx={{
-								p: 1.5,
-								borderRadius: '6px',
-								border: '1px solid',
-								borderColor: '#fed7aa',
-								bgcolor: isDark ? 'rgba(249, 115, 22, 0.1)' : '#fff7ed',
-							}}
-						>
-							<Typography variant="caption" sx={{ color: '#9a3412', fontWeight: 800, textTransform: 'uppercase', fontSize: '0.65rem' }}>
-								Alerta Alta (6.25% - 12.5%)
-							</Typography>
-							<Typography variant="h6" sx={{ fontWeight: 900, color: '#9a3412', mt: 0.2 }}>
-								{alertCount} <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'gray' }}>animales</span>
-							</Typography>
+						<Paper variant="outlined" sx={{ p: 1.5, borderRadius: '6px' }}>
+							<Typography variant="caption" sx={{ color: 'warning.main', fontWeight: 800, textTransform: 'uppercase' }}>Alerta (Moderado / Alto)</Typography>
+							<Typography variant="h6" sx={{ fontWeight: 900, color: 'warning.main' }}>{alertCount} animales</Typography>
 						</Paper>
-
-						<Paper
-							elevation={0}
-							sx={{
-								p: 1.5,
-								borderRadius: '6px',
-								border: '1px solid',
-								borderColor: '#bbf7d0',
-								bgcolor: isDark ? 'rgba(34, 197, 94, 0.1)' : '#f0fdf4',
-							}}
-						>
-							<Typography variant="caption" sx={{ color: '#166534', fontWeight: 800, textTransform: 'uppercase', fontSize: '0.65rem' }}>
-								Otros / Reserva
-							</Typography>
-							<Typography variant="h6" sx={{ fontWeight: 900, color: '#166534', mt: 0.2 }}>
-								{selectedRecords.length - criticalCount - alertCount} <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'gray' }}>animales</span>
-							</Typography>
+						<Paper variant="outlined" sx={{ p: 1.5, borderRadius: '6px' }}>
+							<Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 800, textTransform: 'uppercase' }}>Otros / Sin alerta</Typography>
+							<Typography variant="h6" sx={{ fontWeight: 900 }}>{otherCount} animales</Typography>
 						</Paper>
 					</Box>
 
-					{/* Selected Animals List */}
-					<Paper
-						elevation={0}
-						sx={{
-							border: 1,
-							borderColor: 'divider',
-							borderRadius: '6px',
-							overflow: 'hidden',
-							bgcolor: 'background.paper',
-						}}
-					>
-						<TableContainer sx={{ maxHeight: 200 }}>
+					<Paper variant="outlined" sx={{ borderRadius: '6px', overflow: 'hidden' }}>
+						<TableContainer sx={{ maxHeight: 220 }}>
 							<Table size="small" stickyHeader>
 								<TableHead>
-									<TableRow sx={{ bgcolor: isDark ? 'grey.900' : 'grey.100' }}>
+									<TableRow>
 										<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Caravana</TableCell>
 										<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Categoría / Sexo</TableCell>
 										<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Lote Actual</TableCell>
-										<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Consanguinidad ($F_X$)</TableCell>
+										<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Consanguinidad (Fx)</TableCell>
 									</TableRow>
 								</TableHead>
 								<TableBody>
 									{selectedRecords.map((r) => {
-										const isCritical = r.inbreedingCoefficient > 12.5;
-										const isAlert = r.inbreedingCoefficient >= 6.25 && r.inbreedingCoefficient <= 12.5;
-
+										const palette = getRiskPalette(r.risk, isDark);
 										return (
 											<TableRow key={r.id} hover>
 												<TableCell sx={{ fontFamily: 'monospace', fontWeight: 800, fontSize: '0.8rem', color: 'primary.main' }}>
-													#{r.identification}
+													{formatNodeTag(r.identification, r.label)}
 												</TableCell>
 												<TableCell sx={{ fontSize: '0.75rem' }}>
-													{r.category} ({r.sex === 'M' ? 'Macho ♂' : 'Hembra ♀'})
+													{r.category || 'Bovino'} ({r.sex === 'M' ? 'Macho ♂' : 'Hembra ♀'})
 												</TableCell>
 												<TableCell sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary' }}>
-													{r.batchName}
+													{r.batch || '—'}
 												</TableCell>
 												<TableCell>
 													<Chip
 														size="small"
-														label={`${r.inbreedingCoefficient}% — ${
-															isCritical ? 'Crítico 🔴' : isAlert ? 'Alto 🟠' : 'Seguro 🟢'
-														}`}
-														sx={{
-															fontWeight: 800,
-															fontSize: '0.68rem',
-															height: 20,
-															bgcolor: isCritical ? '#ef4444' : isAlert ? '#ea580c' : '#22c55e',
-															color: '#ffffff',
-														}}
+														label={formatInbreedingBadge(r.f, r.risk, r.f_min, r.f_max)}
+														sx={{ fontWeight: 700, fontSize: '0.68rem', height: 20, bgcolor: palette.bg, color: palette.text, border: '1px solid', borderColor: palette.border }}
 													/>
 												</TableCell>
 											</TableRow>
@@ -250,63 +125,33 @@ export default function IsolateToReserveDialog({
 						</TableContainer>
 					</Paper>
 
-					{/* Reason / Notes TextField */}
 					<TextField
 						label="Motivo del Apartado / Observaciones de Trazabilidad"
+						variant="filled"
 						multiline
 						rows={2}
 						size="small"
 						fullWidth
 						value={reason}
 						onChange={(e) => setReason(e.target.value)}
-						placeholder="Especifique el motivo de aislamiento a reserva (ej. consanguinidad crítica, descarte reproductivo, faena...)"
 						disabled={isSubmitting}
+						InputProps={{ sx: { bgcolor: 'action.hover' } }}
 					/>
 				</Stack>
 			</DialogContent>
 
-			{/* Dialog Actions */}
-			<DialogActions
-				sx={{
-					px: 3,
-					py: 2,
-					justifyContent: 'space-between',
-					borderTop: 1,
-					borderColor: 'divider',
-				}}
-			>
-				<Button
-					variant="text"
-					onClick={onClose}
-					disabled={isSubmitting}
-					sx={{ textTransform: 'none', fontWeight: 700, color: 'text.secondary' }}
-				>
+			<DialogActions sx={{ p: 2, px: 3, bgcolor: 'background.default', borderTop: 1, borderColor: 'divider', justifyContent: 'space-between' }}>
+				<Button variant="text" onClick={onClose} disabled={isSubmitting} sx={{ fontWeight: 600, color: 'primary.main', textTransform: 'none' }}>
 					Cancelar
 				</Button>
-
 				<Button
 					variant="contained"
-					color="primary"
-					onClick={handleConfirm}
+					onClick={() => void onConfirm(reason.trim())}
 					disabled={isSubmitting || selectedRecords.length === 0}
-					startIcon={
-						isSubmitting ? (
-							<CircularProgress size={16} color="inherit" />
-						) : (
-							<FuseSvgIcon size={18}>heroicons-outline:arrow-right-on-rectangle</FuseSvgIcon>
-						)
-					}
-					sx={{
-						textTransform: 'none',
-						fontWeight: 800,
-						px: 3,
-						bgcolor: '#6366f1',
-						'&:hover': { bgcolor: '#4f46e5' },
-					}}
+					startIcon={isSubmitting ? <CircularProgress size={16} color="inherit" /> : <FuseSvgIcon size={18}>heroicons-outline:arrow-right-on-rectangle</FuseSvgIcon>}
+					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
 				>
-					{isSubmitting
-						? 'Apartando y Transfiriendo...'
-						: `Confirmar Apartado de ${selectedRecords.length} Animales`}
+					{isSubmitting ? 'Apartando...' : `Confirmar Apartado (${selectedRecords.length})`}
 				</Button>
 			</DialogActions>
 		</Dialog>
