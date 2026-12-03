@@ -109,6 +109,8 @@ const STATE_COLORS: Record<string, string> = {
 	IN_SERVICE: DASHBOARD_COLORS.info,
 	EMPTY_DRY: DASHBOARD_COLORS.danger,
 	EMPTY_LACTATING: DASHBOARD_COLORS.ochre,
+	CALF_LOST_LACTATING: DASHBOARD_COLORS.ochre,
+	CALF_LOST: DASHBOARD_COLORS.neutral,
 	UNKNOWN: DASHBOARD_COLORS.neutral
 };
 
@@ -120,7 +122,7 @@ export function PhysiologicalStateWidget({ instance }: WidgetRenderProps) {
 		<WidgetCard
 			title={instance.title ?? 'Estado fisiológico de los vientres'}
 			subtitle={`${d.total} vacas. Preñez y lactancia combinadas definen la exigencia nutricional de cada grupo.`}
-			footnote="“Vacía seca” es la candidata a refugo inmediato"
+			footnote="“Vacía seca” es la candidata a refugo inmediato; la que perdió su cría no lo es (“Vacía · cría perdida”)"
 		>
 			<StackedBar
 				height={22}

@@ -1,7 +1,14 @@
 import type { PedigreeResponse } from '@/core/genetics';
 import { CaravanWeightRecord, RecordCaravanWeightPayload } from '@/core/weighing/domain/entities/Weighing';
 import axiosInstance from '@/utils/axios';
-import { Caravan, CreateCaravanRequest, RegisterBirthDTO } from '../../domain/entities/Caravan';
+import {
+  Caravan,
+  CreateCaravanRequest,
+  PhysiologicalStateDTO,
+  RegisterAbortionRequest,
+  RegisterBirthDTO
+} from '../../domain/entities/Caravan';
+import type { ReproductiveHistory } from '../../domain/entities/ReproductiveHistory';
 import type { CaravanDatasheet } from '../../domain/entities/CaravanDatasheet';
 import { CaravanSummaryPage, CaravanSummaryQuery } from '../../domain/entities/CaravanSummary';
 import { TagCalvesPayload, UntaggedCalf } from '../../domain/entities/UntaggedCalf';
@@ -207,10 +214,16 @@ export class ApiCaravanRepository implements ICaravanRepository {
     return response.data.data;
   }
 
-  async registerAbortion(
-    caravanId: number,
-    payload: { aborted_on: string; notes?: string | null; becomes_cow?: boolean }
-  ): Promise<void> {
-    await axiosInstance.post(`/caravans/${caravanId}/abortion`, payload);
+  async registerAbortion(caravanId: number, payload: RegisterAbortionRequest): Promise<PhysiologicalStateDTO | null> {
+    const response = await axiosInstance.post(`/caravans/${caravanId}/abortion`, payload);
+    const body = response.data?.data ?? response.data;
+
+    return (body?.physiological_state as PhysiologicalStateDTO | null | undefined) ?? null;
+  }
+
+  async getReproductiveHistory(caravanId: number): Promise<ReproductiveHistory> {
+    const response = await axiosInstance.get(`/caravans/${caravanId}/reproductive-history`);
+
+    return response.data.data as ReproductiveHistory;
   }
 }

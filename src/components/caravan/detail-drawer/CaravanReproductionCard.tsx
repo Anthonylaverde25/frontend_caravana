@@ -12,6 +12,7 @@ interface CaravanReproductionCardProps {
 export function CaravanReproductionCard({ caravan }: CaravanReproductionCardProps) {
 	const repro = reproductiveState(caravan);
 	const sires = caravan.active_gestation?.sires ?? [];
+	const milkUntil = caravan.physiological_state?.milk_until ?? null;
 
 	return (
 		<Box
@@ -52,6 +53,15 @@ export function CaravanReproductionCard({ caravan }: CaravanReproductionCardProp
 						</Typography>
 					)}
 				</Stack>
+
+				{milkUntil && (
+					<Typography
+						variant="caption"
+						sx={{ display: 'block', mt: 0.5, color: 'warning.dark', fontWeight: 600 }}
+					>
+						{`Perdió su cría: con leche hasta el ${formatDate(milkUntil)}, posible nodriza`}
+					</Typography>
+				)}
 
 				{repro.pregnant && repro.months !== null && (
 					<Box sx={{ mt: 1.5 }}>

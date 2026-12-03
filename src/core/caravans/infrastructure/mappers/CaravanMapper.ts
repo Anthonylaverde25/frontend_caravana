@@ -95,6 +95,8 @@ export class CaravanMapper {
         is_nursing: raw.physiological_state.is_nursing != null ? Boolean(raw.physiological_state.is_nursing) : null,
         gestation_stage: raw.physiological_state.gestation_stage ?? null,
         gestation_months: raw.physiological_state.gestation_months != null ? Number(raw.physiological_state.gestation_months) : null,
+        milk_until: raw.physiological_state.milk_until ?? null,
+        calf_lost_on: raw.physiological_state.calf_lost_on ?? null,
       } : null,
       castration_status: raw.castration_status ?? null,
       castration_status_label: raw.castration_status_label ?? null,

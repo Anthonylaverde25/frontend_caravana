@@ -66,6 +66,19 @@ export interface PhysiologicalStateDTO {
   nursing_calves_count?: number;
   gestation_stage?: string | null;
   gestation_months?: number | null;
+  /** She lost her calf (NM, M or a late abortion): the last day she is taken to keep her milk. */
+  milk_until?: string | null;
+  /** The day she lost her calf, while it still defines her state. */
+  calf_lost_on?: string | null;
+}
+
+/** Abortion of a pregnant female, as the screen sends it. */
+export interface RegisterAbortionRequest {
+  aborted_on: string;
+  notes?: string | null;
+  becomes_cow?: boolean;
+  /** Months of pregnancy, asked only when her due date does not tell them. */
+  gestation_months?: number | null;
 }
 
 /**

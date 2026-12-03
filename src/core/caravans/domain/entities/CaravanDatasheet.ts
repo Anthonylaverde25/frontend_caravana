@@ -1,3 +1,5 @@
+import type { ReproductiveEvent } from './ReproductiveHistory';
+
 export type DatasheetExportFormat = 'pdf' | 'csv' | 'print';
 
 export interface DatasheetCompany {
@@ -138,6 +140,8 @@ export interface DatasheetReproductionSection {
 	last_stillborn_date: string | null;
 	active_gestation: DatasheetActiveGestation | null;
 	gestations_history: DatasheetGestationHistoryItem[];
+	/** Services with their verdict and pregnancies with how they ended, newest first. */
+	reproductive_history?: ReproductiveEvent[];
 	bull_evaluations: DatasheetBullEvaluation[];
 }
 

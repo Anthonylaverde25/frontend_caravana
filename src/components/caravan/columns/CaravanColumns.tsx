@@ -180,6 +180,13 @@ export const getCaravanColumns = (): MRT_ColumnDef<Caravan>[] => [
         case 'EMPTY_DRY':
           chipColor = 'default';
           break;
+        // She lost her calf: with milk for a while (a possible nurse cow), then fertile, not failed.
+        case 'CALF_LOST_LACTATING':
+          chipColor = 'warning';
+          break;
+        case 'CALF_LOST':
+          chipColor = 'secondary';
+          break;
         case 'IN_SERVICE':
         case 'IN_SERVICE_LACTATING':
           chipColor = 'primary';
@@ -193,7 +200,7 @@ export const getCaravanColumns = (): MRT_ColumnDef<Caravan>[] => [
           label={phys.label}
           size="small"
           color={chipColor}
-          variant={stateCode === 'EMPTY_DRY' ? 'outlined' : 'filled'}
+          variant={stateCode === 'EMPTY_DRY' || stateCode === 'CALF_LOST' ? 'outlined' : 'filled'}
           sx={{ fontWeight: 700, fontSize: '0.65rem', height: 20 }}
         />
       );

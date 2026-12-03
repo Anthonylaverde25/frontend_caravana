@@ -1,6 +1,13 @@
 import type { PedigreeResponse } from '@/core/genetics';
 import { CaravanWeightRecord, RecordCaravanWeightPayload } from '@/core/weighing/domain/entities/Weighing';
-import { Caravan, CreateCaravanRequest, RegisterBirthDTO } from '../entities/Caravan';
+import {
+  Caravan,
+  CreateCaravanRequest,
+  PhysiologicalStateDTO,
+  RegisterAbortionRequest,
+  RegisterBirthDTO
+} from '../entities/Caravan';
+import type { ReproductiveHistory } from '../entities/ReproductiveHistory';
 import type { CaravanDatasheet } from '../entities/CaravanDatasheet';
 import { CaravanSummaryPage, CaravanSummaryQuery } from '../entities/CaravanSummary';
 import { TagCalvesPayload, UntaggedCalf } from '../entities/UntaggedCalf';
@@ -101,6 +108,12 @@ export interface ICaravanRepository {
   /** Changes the category of one or more caravans by hand; a 422 carries caravan_ids.N errors. */
   changeCategory(payload: ChangeCaravanCategoryPayload): Promise<ChangeCaravanCategoryResult[]>;
 
-  /** Registers an abortion for a pregnant female and optionally promotes a vaquillona to cow. */
-  registerAbortion(caravanId: number, payload: { aborted_on: string; notes?: string | null; becomes_cow?: boolean }): Promise<void>;
+  /**
+   * Registers an abortion for a pregnant female and optionally promotes a vaquillona to cow.
+   * Answers the state she is left in (a late abortion leaves her with milk: a possible nurse cow).
+   */
+  registerAbortion(caravanId: number, payload: RegisterAbortionRequest): Promise<PhysiologicalStateDTO | null>;
+
+  /** Her services with their verdict and her pregnancies with how they ended, newest first. */
+  getReproductiveHistory(caravanId: number): Promise<ReproductiveHistory>;
 }

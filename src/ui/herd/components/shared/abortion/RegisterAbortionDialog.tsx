@@ -17,6 +17,8 @@ import {
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { CaravanSummary } from '@/core/caravans/domain/entities/CaravanSummary';
 import { useRegisterAbortion } from '@/features/caravans/hooks/useRegisterAbortion';
+import { useCaravanDetail } from '@/features/caravans/hooks/useCaravanDetail';
+import AbortionMonthsField from './AbortionMonthsField';
 
 interface RegisterAbortionDialogProps {
 	open: boolean;
@@ -31,7 +33,11 @@ export function RegisterAbortionDialog({ open, onClose, caravan }: RegisterAbort
 	const [abortedOn, setAbortedOn] = useState(today());
 	const [notes, setNotes] = useState('');
 	const [becomesCow, setBecomesCow] = useState(false);
+	const [months, setMonths] = useState('');
 	const [error, setError] = useState<string | null>(null);
+	// The months come from her due date; asked only when her pregnancy has none.
+	const { data: detail } = useCaravanDetail(open ? caravan.id : null);
+	const asksMonths = detail != null && !detail.active_gestation?.estimated_due_date;
 
 	const isVaquillona =
 		caravan.category?.toUpperCase() === 'VAQUILLONA' || caravan.category_name?.toUpperCase().includes('VAQUILLONA');
@@ -49,7 +55,8 @@ export function RegisterAbortionDialog({ open, onClose, caravan }: RegisterAbort
 				caravanId: caravan.id,
 				aborted_on: abortedOn,
 				notes: notes.trim() || null,
-				becomes_cow: isVaquillona ? becomesCow : false
+				becomes_cow: isVaquillona ? becomesCow : false,
+				gestation_months: asksMonths && months !== '' ? Number(months) : null
 			},
 			{
 				onSuccess: onClose,
@@ -134,6 +141,13 @@ export function RegisterAbortionDialog({ open, onClose, caravan }: RegisterAbort
 						inputProps={{ max: today() }}
 						InputLabelProps={{ shrink: true }}
 					/>
+
+					{asksMonths && (
+						<AbortionMonthsField
+							value={months}
+							onChange={setMonths}
+						/>
+					)}
 
 					{isVaquillona && (
 						<Box sx={{ p: 1.5, border: 1, borderColor: 'divider', borderRadius: '6px' }}>

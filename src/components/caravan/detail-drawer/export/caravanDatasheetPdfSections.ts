@@ -157,6 +157,16 @@ export function renderReproductionSection(ctx: PdfCursor, ds: CaravanDatasheet):
 
 	drawKeyValuePairs(ctx, pairs);
 
+	const history = repro.reproductive_history ?? [];
+	if (history.length > 0) {
+		drawSubtitle(ctx, 'Historial reproductivo');
+		drawDataTable(
+			ctx,
+			['Fecha', 'Hecho', 'Detalle'],
+			history.map((e) => [formatDate(e.date), formatText(e.title), formatText(e.detail)])
+		);
+	}
+
 	if (repro.gestations_history.length > 0) {
 		drawSubtitle(ctx, 'Historial de gestaciones y partos');
 		drawDataTable(

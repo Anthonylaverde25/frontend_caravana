@@ -141,6 +141,14 @@ export function appendWeightsAndReproductionCsv(lines: string[], ds: CaravanData
 		);
 	}
 
+	const history = r.reproductive_history ?? [];
+	if (history.length > 0) {
+		lines.push(rowLine(['Fecha', 'Hecho reproductivo', 'Detalle']));
+		history.forEach((e) => {
+			lines.push(rowLine([formatDate(e.date), formatText(e.title), formatText(e.detail)]));
+		});
+	}
+
 	if (r.gestations_history.length > 0) {
 		lines.push(rowLine(['Estado', 'Servicio', 'Tacto', 'Parto Est.', 'Parto Real', 'Resultado', 'Toros', 'Notas']));
 		r.gestations_history.forEach((g) => {

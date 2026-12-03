@@ -6,6 +6,7 @@ import { EMPTY_VALUE, formatDate, formatKg } from 'src/ui/herd/utils/herdFormat'
 import { weightGain } from './caravanDrawerModel';
 import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCandidate';
 import CaravanReproductionCard from './CaravanReproductionCard';
+import CaravanReproductiveHistory from './CaravanReproductiveHistory';
 
 interface CaravanSummaryTabProps {
 	caravan: Caravan;
@@ -129,6 +130,7 @@ export function CaravanSummaryTab({
 			</Paper>
 
 			{caravan.sex === 'H' && isBreedingCandidate(caravan) && <CaravanReproductionCard caravan={caravan} />}
+			{caravan.sex === 'H' && isBreedingCandidate(caravan) && <CaravanReproductiveHistory caravanId={caravan.id} />}
 
 			<Box
 				component="section"
