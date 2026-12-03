@@ -7,6 +7,7 @@ import WeaningCalvesGrid from './WeaningCalvesGrid';
 import type { CalfDestinationCell, CalfMeasureCells } from './WeaningCalfSelectRow';
 import WeaningUntaggedCalvesNotice from './WeaningUntaggedCalvesNotice';
 import type { CalfCategories } from './useCalfCategories';
+import type { CalfRowProblems } from './useCalfRowProblems';
 
 type Height = number | string | Partial<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl', number | string>>;
 
@@ -30,6 +31,8 @@ interface WeaningCalvesByBatchSelectorProps {
   categories?: CalfCategories;
   /** Shown right above the grid, e.g. the bar that gives a batch to several calves at once. */
   toolbar?: React.ReactNode;
+  /** The calves the server refused, marked on their rows. */
+  problems?: CalfRowProblems;
 }
 
 /**
@@ -51,7 +54,8 @@ export const WeaningCalvesByBatchSelector: React.FC<WeaningCalvesByBatchSelector
   destination,
   measures,
   categories,
-  toolbar
+  toolbar,
+  problems
 }) => {
   const groups = useCalvesByBatch(births, excludeIds, heldBy);
   const [search, setSearch] = useState('');
@@ -263,6 +267,7 @@ export const WeaningCalvesByBatchSelector: React.FC<WeaningCalvesByBatchSelector
         destination={destination}
         measures={measures}
         categories={categories}
+        problems={problems}
       />
     </Stack>
   );

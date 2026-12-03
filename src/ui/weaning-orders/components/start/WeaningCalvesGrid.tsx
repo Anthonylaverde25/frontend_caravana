@@ -7,6 +7,7 @@ import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import WeaningCalfSelectRow, { CalfDestinationCell, CalfMeasureCells } from './WeaningCalfSelectRow';
 import type { CalfBatchGroup } from './useCalvesByBatch';
 import type { CalfCategories } from './useCalfCategories';
+import type { CalfRowProblems } from './useCalfRowProblems';
 
 type Height = number | string | Partial<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl', number | string>>;
 
@@ -25,14 +26,17 @@ interface WeaningCalvesGridProps {
   measures?: CalfMeasureCells;
   /** "Categoría" and "Categoría nueva", when the weaning already happened. */
   categories?: CalfCategories;
+  /** The calves the server refused, marked on their rows. */
+  problems?: CalfRowProblems;
 }
 
 const committedCount = (group: CalfBatchGroup) => group.committed.reduce((sum, c) => sum + c.count, 0);
 
 /** The calves at foot shown by the selector, by batch, with the batch and header checkboxes. */
-export const WeaningCalvesGrid: React.FC<WeaningCalvesGridProps> = ({ groups, chosen, searching, isOpen, onToggleFolded, onSetMany, maxHeight, destination, measures, categories }) => {
+export const WeaningCalvesGrid: React.FC<WeaningCalvesGridProps> = ({ groups, chosen, searching, isOpen, onToggleFolded, onSetMany, maxHeight, destination, measures, categories, problems }) => {
   const { headSx } = useGridCellStyles();
-  const columns = 5 + (categories ? 2 : 0) + (destination ? 1 : 0) + (measures ? 2 : 0);
+  // The last one is the row status.
+  const columns = 6 + (categories ? 2 : 0) + (destination ? 1 : 0) + (measures ? 2 : 0);
   const shownIds = groups.flatMap((g) => g.calves.map((c) => c.calf_id));
   const shownChosen = shownIds.filter((id) => chosen.has(id)).length;
 
@@ -62,6 +66,7 @@ export const WeaningCalvesGrid: React.FC<WeaningCalvesGridProps> = ({ groups, ch
           {destination && <TableCell sx={{ ...headSx, width: 220 }}>Lote destino</TableCell>}
           {measures && <TableCell sx={{ ...headSx, width: 110 }}>Peso (kg)</TableCell>}
           {measures && <TableCell sx={{ ...headSx, width: 220 }}>Observaciones</TableCell>}
+          <TableCell sx={{ ...headSx, width: 48, borderRight: 0 }} />
         </TableRow>
       </TableHead>
       <TableBody>
@@ -112,6 +117,7 @@ export const WeaningCalvesGrid: React.FC<WeaningCalvesGridProps> = ({ groups, ch
                       destination={destination}
                       measures={measures}
                       categories={categories}
+                      problems={problems}
                     />
                   ))}
               </React.Fragment>

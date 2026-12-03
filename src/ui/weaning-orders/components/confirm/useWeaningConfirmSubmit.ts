@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router';
 import { useSnackbar } from 'notistack';
-import { weaningOrderErrorMessage } from '@/features/weaning-orders/types';
+import { useMemo } from 'react';
+import { weaningOrderErrorMessage, weaningRowProblemsByTag } from '@/features/weaning-orders/types';
 import {
   useCreateWeaningOrder,
   useExecuteWeaningOrder,
@@ -10,14 +11,12 @@ import {
 } from '@/features/weaning-orders/hooks/useWeaningOrderMutations';
 import type { WeaningOrderFormState } from '../../hooks/useWeaningOrderForm';
 
-interface RowErrorBody {
-  row_errors?: { caravana: string; errors: { message: string }[] }[];
-}
-
 /**
  * What the confirmation modal sends: a new order or a draft, saved or issued; a weaning that already
  * happened, born executed; or the calves of an open order ("Registrar destetadas"), which executes
- * that order. Problems are told on click, the server's answer is kept to be shown in the modal.
+ * that order. Problems are told on click, the server's answer is kept to be shown in the modal. A
+ * refusal that names calves is kept calf by calf (`rowProblems`), for the grid to mark each one: the
+ * modal then only says how many and where to look.
  */
 export function useWeaningConfirmSubmit(form: WeaningOrderFormState, draftId: number | null) {
   const navigate = useNavigate();
@@ -30,11 +29,12 @@ export function useWeaningConfirmSubmit(form: WeaningOrderFormState, draftId: nu
   const mutations = [create, update, issue, register, execute];
 
   const failed = create.error ?? update.error ?? issue.error ?? register.error ?? execute.error;
-  const rowErrors = (failed as { response?: { data?: RowErrorBody } } | null)?.response?.data?.row_errors ?? [];
+  const rowProblems = useMemo(() => weaningRowProblemsByTag(failed), [failed]);
+  const refusedCalves = Object.keys(rowProblems).length;
   const errorText = !failed
     ? null
-    : rowErrors.length > 0
-      ? rowErrors.map((row) => `${row.caravana}: ${row.errors.map((e) => e.message).join(' ')}`).join(' · ')
+    : refusedCalves > 0
+      ? `${refusedCalves === 1 ? '1 cría tiene' : `${refusedCalves} crías tienen`} un problema: ${refusedCalves === 1 ? 'quedó marcada' : 'quedaron marcadas'} en rojo en la grilla, con el motivo. Volvé para corregir${refusedCalves === 1 ? 'la' : 'las'}.`
       : weaningOrderErrorMessage(failed, 'No se pudo guardar el destete');
 
   const done = (orderId: number) => navigate(`/weaning-orders?orderId=${orderId}`);
@@ -81,6 +81,7 @@ export function useWeaningConfirmSubmit(form: WeaningOrderFormState, draftId: nu
     saveOrder,
     registerWeaning,
     errorText,
+    rowProblems,
     isPending: mutations.some((m) => m.isPending),
     reset: () => mutations.forEach((m) => m.reset())
   };

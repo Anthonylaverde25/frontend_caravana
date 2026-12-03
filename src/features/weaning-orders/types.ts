@@ -294,6 +294,42 @@ export const weaningOrderErrorMessage = (error: unknown, fallback: string): stri
   return body?.message ?? fallback;
 };
 
+/** One problem the server found with one calf: its stable code and what to tell the operator. */
+export interface WeaningRowProblem {
+  code: string;
+  message: string;
+}
+
+/**
+ * The problems of a refused weaning, calf by calf, keyed by the tag in upper case. Both a domain
+ * refusal that names calves and a DEST-01 422 carry `row_errors`. The tag the grid already shows is
+ * dropped from the front of each message ("'DST-T-06': el lote…" → "El lote…").
+ */
+export const weaningRowProblemsByTag = (error: unknown): Record<string, WeaningRowProblem[]> => {
+  const rows =
+    (error as { response?: { data?: { row_errors?: { caravana: string; errors: { code?: string; message: string }[] }[] } } })?.response?.data
+      ?.row_errors ?? [];
+  const byTag: Record<string, WeaningRowProblem[]> = {};
+
+  rows.forEach((row) => {
+    const tag = row.caravana.trim().toUpperCase();
+    const prefix = new RegExp(`^'?${tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'?:\\s*`, 'i');
+    byTag[tag] = [
+      ...(byTag[tag] ?? []),
+      ...row.errors.map((e) => {
+        const message = e.message.replace(prefix, '');
+
+        return { code: e.code ?? '', message: message.charAt(0).toUpperCase() + message.slice(1) };
+      })
+    ];
+  });
+
+  return byTag;
+};
+
+/** A refusal that names calves one by one: the grid marks them, a toast would only repeat it. */
+export const hasWeaningRowProblems = (error: unknown): boolean => Object.keys(weaningRowProblemsByTag(error)).length > 0;
+
 /** What a weaning did differently from its order. */
 export type WeaningDeviationKind = 'DESTINATION' | 'WEANING_TYPE' | 'CATEGORY' | 'LATE' | 'NOT_WEANED';
 

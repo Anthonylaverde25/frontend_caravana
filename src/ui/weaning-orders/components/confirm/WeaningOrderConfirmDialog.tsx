@@ -3,6 +3,7 @@ import { Alert, Box, Button, CircularProgress, Dialog, IconButton, Typography } 
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import { useBirthHistory } from '@/features/gestation/hooks/useBirthHistory';
+import type { WeaningRowProblem } from '@/features/weaning-orders/types';
 import { useWeaningOrderForm, WeaningFormMode, WeaningOrderStart } from '../../hooks/useWeaningOrderForm';
 import WeaningOrderConfirmSummary, { ConfirmDestinationLine } from './WeaningOrderConfirmSummary';
 import { useWeaningConfirmSubmit } from './useWeaningConfirmSubmit';
@@ -15,6 +16,8 @@ interface WeaningOrderConfirmDialogProps {
   deviations?: string[];
   /** "Volver": back to the start dialog, with everything still declared there. */
   onClose: () => void;
+  /** The server refused calves one by one: the start dialog marks them on its grid. */
+  onRowProblems?: (byTag: Record<string, WeaningRowProblem[]>) => void;
 }
 
 const primarySx = {
@@ -34,7 +37,7 @@ const primarySx = {
  * registered, born executed, or executes the open order its calves come from. Nothing is edited
  * here; "Volver" goes back to the dialog that declared it.
  */
-export const WeaningOrderConfirmDialog: React.FC<WeaningOrderConfirmDialogProps> = ({ mode, start, deviations = [], onClose }) => {
+export const WeaningOrderConfirmDialog: React.FC<WeaningOrderConfirmDialogProps> = ({ mode, start, deviations = [], onClose, onRowProblems }) => {
   const form = useWeaningOrderForm(mode);
   const { data: births = [] } = useBirthHistory();
   const { data: batches = [] } = useBatches(undefined, undefined, 'own');
@@ -49,6 +52,10 @@ export const WeaningOrderConfirmDialog: React.FC<WeaningOrderConfirmDialogProps>
     form.applyStart(start);
     submit.reset();
   }, [start]);
+
+  useEffect(() => {
+    if (Object.keys(submit.rowProblems).length > 0) onRowProblems?.(submit.rowProblems);
+  }, [submit.rowProblems]);
 
   const records = useMemo(() => {
     const byId = new Map(births.map((b) => [b.calf_id, b]));

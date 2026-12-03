@@ -8,6 +8,7 @@ import {
   RegisterWeaningResult,
   WeaningOrder,
   WeaningResult,
+  hasWeaningRowProblems,
   ordersByActivityText,
   weaningOrderErrorMessage
 } from '../types';
@@ -51,7 +52,8 @@ export function useCreateWeaningOrder() {
 
       toast.success(order.status === 'DRAFT' ? `Borrador ${order.code} guardado` : `Orden ${order.code} emitida`);
     },
-    onError: (error) => toast.error(weaningOrderErrorMessage(error, 'No se pudo crear la orden de destete'))
+    // Refused calf by calf: the grid marks each one, the toast would only repeat it.
+    onError: (error) => !hasWeaningRowProblems(error) && toast.error(weaningOrderErrorMessage(error, 'No se pudo crear la orden de destete'))
   });
 }
 
@@ -66,7 +68,7 @@ export function useUpdateWeaningOrderDraft() {
       invalidate();
       toast.success(`Borrador ${order.code} actualizado`);
     },
-    onError: (error) => toast.error(weaningOrderErrorMessage(error, 'No se pudo guardar el borrador'))
+    onError: (error) => !hasWeaningRowProblems(error) && toast.error(weaningOrderErrorMessage(error, 'No se pudo guardar el borrador'))
   });
 }
 
@@ -87,7 +89,7 @@ export function useRegisterWeaning() {
       );
       warnings.forEach((warning) => toast.warning(warning.message, { duration: 10000 }));
     },
-    onError: (error) => toast.error(weaningOrderErrorMessage(error, 'No se pudo registrar el destete'))
+    onError: (error) => !hasWeaningRowProblems(error) && toast.error(weaningOrderErrorMessage(error, 'No se pudo registrar el destete'))
   });
 }
 

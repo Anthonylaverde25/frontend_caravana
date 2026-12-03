@@ -1,10 +1,12 @@
 import React from 'react';
 import { Checkbox, MenuItem, TableCell, TableRow, TextField, Typography } from '@mui/material';
+import SheetGridStatusCell from '@/components/sheet-grid/SheetGridStatusCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { BirthHistoryRecord } from '@/features/gestation/hooks/useBirthHistory';
 import type { DestinationChoice } from './useCalfDestinations';
 import type { CalfMeasure } from './useCalfMeasures';
 import type { CalfCategories } from './useCalfCategories';
+import type { CalfRowProblems } from './useCalfRowProblems';
 import WeaningCalfCategoryCells from './WeaningCalfCategoryCells';
 
 /** The "Lote destino" cell, when the order sends each calf to its own batch. */
@@ -30,6 +32,8 @@ interface WeaningCalfSelectRowProps {
   measures?: CalfMeasureCells;
   /** "Categoría" and "Categoría nueva", when the weaning already happened. */
   categories?: CalfCategories;
+  /** What the server refused about the calf: told in the status column, ring on the cell to fix. */
+  problems?: CalfRowProblems;
 }
 
 const sexLabel = (sex: string | null) => (sex === 'M' ? 'Macho' : sex === 'H' ? 'Hembra' : '—');
@@ -40,8 +44,10 @@ const sexLabel = (sex: string | null) => (sex === 'M' ? 'Macho' : sex === 'H' ? 
  * already happened also takes its weight and notes. Until the calf is picked those cells stay
  * visible, disabled. Registering also shows its category and the new one it takes, if any.
  */
-export const WeaningCalfSelectRow: React.FC<WeaningCalfSelectRowProps> = ({ calf, chosen, onToggle, destination, measures, categories }) => {
-  const { cellSx, inputSx, indexSx, textCellSx, zebraBg, selectedBg } = useGridCellStyles();
+export const WeaningCalfSelectRow: React.FC<WeaningCalfSelectRowProps> = ({ calf, chosen, onToggle, destination, measures, categories, problems }) => {
+  const { cellSx, inputSx, indexSx, textCellSx, zebraBg, selectedBg, errorRing } = useGridCellStyles();
+  const problem = chosen ? (problems?.of(calf) ?? null) : null;
+  const ringOn = (cell: 'destination' | 'weight') => (problem?.cells.has(cell) ? errorRing : undefined);
   const measure = measures && chosen ? measures.valueOf(calf.calf_id) : { weight: '', observations: '' };
   // Typing in a cell must not drop the calf: the row toggles on click.
   const keepRow = (e: React.MouseEvent) => chosen && e.stopPropagation();
@@ -59,9 +65,17 @@ export const WeaningCalfSelectRow: React.FC<WeaningCalfSelectRowProps> = ({ calf
       <TableCell sx={{ ...textCellSx, fontFamily: 'monospace' }}>{calf.mother_identification}</TableCell>
       <TableCell sx={textCellSx}>{sexLabel(calf.calf_sex)}</TableCell>
       <TableCell sx={{ ...textCellSx, color: 'text.secondary', whiteSpace: 'nowrap' }}>{calf.birth_date}</TableCell>
-      {categories && <WeaningCalfCategoryCells calf={calf} chosen={chosen} categories={categories} onCellClick={keepRow} />}
+      {categories && (
+        <WeaningCalfCategoryCells
+          calf={calf}
+          chosen={chosen}
+          categories={categories}
+          onCellClick={keepRow}
+          hasError={problem?.cells.has('category') ?? false}
+        />
+      )}
       {destination && (
-        <TableCell sx={{ ...cellSx, ...inputSx }} onClick={keepRow}>
+        <TableCell sx={{ ...cellSx, ...inputSx, ...ringOn('destination') }} onClick={keepRow}>
           <TextField
             select
             size="small"
@@ -86,7 +100,7 @@ export const WeaningCalfSelectRow: React.FC<WeaningCalfSelectRowProps> = ({ calf
         </TableCell>
       )}
       {measures && (
-        <TableCell sx={{ ...cellSx, ...inputSx }} onClick={keepRow}>
+        <TableCell sx={{ ...cellSx, ...inputSx, ...ringOn('weight') }} onClick={keepRow}>
           <TextField
             size="small"
             fullWidth
@@ -110,6 +124,7 @@ export const WeaningCalfSelectRow: React.FC<WeaningCalfSelectRowProps> = ({ calf
           />
         </TableCell>
       )}
+      <SheetGridStatusCell error={problem?.message} />
     </TableRow>
   );
 };

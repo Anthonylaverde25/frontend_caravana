@@ -37,6 +37,7 @@ import { useCalfMeasures } from './useCalfMeasures';
 import { useCalfCategories } from './useCalfCategories';
 import WeaningCategoryAssignBar from './WeaningCategoryAssignBar';
 import WeaningHowSection from './WeaningHowSection';
+import { useCalfRowProblems } from './useCalfRowProblems';
 import WeaningOrderConfirmDialog from '../confirm/WeaningOrderConfirmDialog';
 
 /** The slide-up of the Material UI full-screen dialog. */
@@ -107,6 +108,11 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
   const calfCategories = useCalfCategories();
   const recordsById = useMemo(() => new Map(allBirths.map((b) => [b.calf_id, b])), [allBirths]);
   const pickedCalves = useMemo(() => calfIds.map((id) => recordsById.get(id)).filter((b) => b !== undefined), [calfIds, recordsById]);
+  // Calves the server refused, marked on the grid until their row (or the common batch) changes.
+  const rowProblems = useCalfRowProblems(
+    (calf) =>
+      `${calfCategories.keyOf(calf)}|${calfDestinations.refOf(calf.calf_id) ?? ''}|${calfMeasures.valueOf(calf.calf_id).weight}|${destinationMode}|${batchIds.join(',')}`
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -125,6 +131,7 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
     calfDestinations.reset(initial);
     calfMeasures.reset(initial);
     calfCategories.reset(initial);
+    rowProblems.clear();
   }, [open]);
 
   const setField = <K extends keyof WeaningFormHeader>(field: K, value: WeaningFormHeader[K]) =>
@@ -413,6 +420,7 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
               }
               measures={mode === 'register' ? { valueOf: calfMeasures.valueOf, onChange: calfMeasures.set } : undefined}
               categories={mode === 'register' ? calfCategories : undefined}
+              problems={rowProblems}
               toolbar={
                 (perCalf || mode === 'register') && (
                   <Stack spacing={1}>
@@ -434,7 +442,13 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
           )}
         </Paper>
       </Box>
-      <WeaningOrderConfirmDialog mode={mode} start={confirming} deviations={deviations} onClose={() => setConfirming(null)} />
+      <WeaningOrderConfirmDialog
+        mode={mode}
+        start={confirming}
+        deviations={deviations}
+        onClose={() => setConfirming(null)}
+        onRowProblems={(byTag) => rowProblems.mark(byTag, pickedCalves)}
+      />
     </Dialog>
   );
 };

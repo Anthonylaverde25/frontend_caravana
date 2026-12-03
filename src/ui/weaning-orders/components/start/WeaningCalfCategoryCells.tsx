@@ -10,6 +10,8 @@ interface WeaningCalfCategoryCellsProps {
   categories: CalfCategories;
   /** Keeps the click on the select from toggling the row. */
   onCellClick: (e: React.MouseEvent) => void;
+  /** The server refused this category for the calf: the cell gets the error ring. */
+  hasError?: boolean;
 }
 
 /**
@@ -18,8 +20,8 @@ interface WeaningCalfCategoryCellsProps {
  * changed one is shown bold, in the primary color. Until the calf is picked it stays visible,
  * disabled, with its value in grey.
  */
-export const WeaningCalfCategoryCells: React.FC<WeaningCalfCategoryCellsProps> = ({ calf, chosen, categories, onCellClick }) => {
-  const { cellSx, inputSx, textCellSx } = useGridCellStyles();
+export const WeaningCalfCategoryCells: React.FC<WeaningCalfCategoryCellsProps> = ({ calf, chosen, categories, onCellClick, hasError = false }) => {
+  const { cellSx, inputSx, textCellSx, errorRing } = useGridCellStyles();
   const options = categories.optionsOf(calf);
   const current = currentKeyOf(calf);
   const value = categories.keyOf(calf);
@@ -28,7 +30,7 @@ export const WeaningCalfCategoryCells: React.FC<WeaningCalfCategoryCellsProps> =
   return (
     <>
       <TableCell sx={{ ...textCellSx, color: 'text.secondary' }}>{categories.currentLabelOf(calf)}</TableCell>
-      <TableCell sx={cellSx} onClick={onCellClick}>
+      <TableCell sx={{ ...cellSx, ...(hasError && errorRing) }} onClick={onCellClick}>
         <TextField
           select
           fullWidth
