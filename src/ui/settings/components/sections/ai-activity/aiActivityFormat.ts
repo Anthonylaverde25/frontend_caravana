@@ -20,6 +20,8 @@ export const ACTIONS: { value: AiWriteActionCode; label: string }[] = [
 	{ value: 'birth.register', label: 'Parto' },
 	{ value: 'calf.tag', label: 'Caravaneo de cría' },
 	{ value: 'abortion.record', label: 'Aborto' },
+	{ value: 'weaning.register', label: 'Destete' },
+	{ value: 'weaning.execute', label: 'Destete con orden' },
 	{ value: 'entry_dte.load', label: 'DTE de ingreso' },
 	{ value: 'entry_dte.correct', label: 'Corrección de cabezas del DTE' },
 	{ value: 'entry.receive', label: 'Recepción de hacienda' },

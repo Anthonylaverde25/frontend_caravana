@@ -17,7 +17,9 @@ export type AiWriteActionCode =
 	| 'entry.identify'
 	| 'birth.register'
 	| 'calf.tag'
-	| 'abortion.record';
+	| 'abortion.record'
+	| 'weaning.register'
+	| 'weaning.execute';
 
 /** The record an AI write touched, as a person finds it. */
 export type AiWriteSubjectType = 'caravan' | 'item_document' | 'service_order' | 'entry_order' | 'task';
