@@ -7,6 +7,7 @@ import type { WeaningRowProblem } from '@/features/weaning-orders/types';
 import { useWeaningOrderForm, WeaningFormMode, WeaningOrderStart } from '../../hooks/useWeaningOrderForm';
 import WeaningOrderConfirmSummary, { ConfirmDestinationLine } from './WeaningOrderConfirmSummary';
 import { useWeaningConfirmSubmit } from './useWeaningConfirmSubmit';
+import { useDestinationActivity } from './useDestinationActivity';
 
 interface WeaningOrderConfirmDialogProps {
   mode: WeaningFormMode;
@@ -43,6 +44,7 @@ export const WeaningOrderConfirmDialog: React.FC<WeaningOrderConfirmDialogProps>
   const { data: batches = [] } = useBatches(undefined, undefined, 'own');
   const draftId = start?.orderId ?? null;
   const submit = useWeaningConfirmSubmit(form, draftId);
+  const activityOf = useDestinationActivity(batches);
   const register = mode === 'register';
   const source = start?.sourceOrder ?? null;
 
@@ -71,9 +73,10 @@ export const WeaningOrderConfirmDialog: React.FC<WeaningOrderConfirmDialogProps>
       key: d.key,
       kind: d.kind,
       label: d.kind === 'stay' ? 'Quedan en su lote' : d.kind === 'new' ? d.name.trim() : (nameOf.get(d.batchId ?? -1) ?? `Lote ${d.batchId}`),
-      count: single ? form.calfIds.length : form.calfIds.filter((id) => form.calves[id]?.destinationKey === d.key).length
+      count: single ? form.calfIds.length : form.calfIds.filter((id) => form.calves[id]?.destinationKey === d.key).length,
+      activity: activityOf(d)
     }));
-  }, [form.activeDestinations, form.destinationMode, form.calfIds, form.calves, batches]);
+  }, [form.activeDestinations, form.destinationMode, form.calfIds, form.calves, batches, activityOf]);
   const atChuteCount = form.destinationMode === 'single' ? 0 : form.calfIds.filter((id) => !form.calves[id]?.destinationKey).length;
   // "Registrar destetadas": the calves of the order left pending after these.
   const remainingCount = source ? births.filter((b) => b.open_order_code === source.code && !form.calfIds.includes(b.calf_id)).length : 0;

@@ -3,6 +3,8 @@ import { Box, Chip, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { WEANING_TYPE_LABELS } from '@/features/weaning-orders/types';
 import type { WeaningOrderFormState } from '../../hooks/useWeaningOrderForm';
+import type { DestinationActivity } from './useDestinationActivity';
+import { activityGroupsOf, WeaningActivitySplit } from './WeaningActivitySplit';
 
 /** One declared destination and how many calves the order sends to it. */
 export interface ConfirmDestinationLine {
@@ -10,6 +12,8 @@ export interface ConfirmDestinationLine {
   label: string;
   kind: 'existing' | 'new' | 'stay';
   count: number;
+  /** The activity the batch lives in: each activity is an order of its own. */
+  activity: DestinationActivity;
 }
 
 interface WeaningOrderConfirmSummaryProps {
@@ -83,6 +87,7 @@ export const WeaningOrderConfirmSummary: React.FC<WeaningOrderConfirmSummaryProp
   const moved = destinations.filter((d) => d.kind === 'existing' && d.count > 0);
   const created = destinations.filter((d) => d.kind === 'new' && d.count > 0);
   const staying = destinations.find((d) => d.kind === 'stay')?.count ?? 0;
+  const groups = activityGroupsOf(destinations);
 
   return (
     <Stack spacing={2.5}>
@@ -98,7 +103,11 @@ export const WeaningOrderConfirmSummary: React.FC<WeaningOrderConfirmSummaryProp
           label="Categoría"
           value={register ? (categoryChanges === 0 ? 'No cambia' : `${categoryChanges} cría(s) cambian`) : CATEGORY_TEXT[form.categoryMode]}
         />
-        <Fact label="Destino" value={single ? (destinations[0]?.label ?? '—') : 'Un lote por cría'} />
+        <Fact
+          label="Destino"
+          value={single ? (destinations[0]?.label ?? '—') : 'Un lote por cría'}
+          hint={groups.length > 0 ? `Actividad: ${groups.map((g) => g.activity.name).join(' y ')}` : undefined}
+        />
       </Box>
 
       {!single && (
@@ -126,9 +135,12 @@ export const WeaningOrderConfirmSummary: React.FC<WeaningOrderConfirmSummaryProp
                 ? `Se ejecuta la orden ${sourceCode} con estas ${form.calfIds.length} cría(s), el ${formatDate(form.header.weaningDate)}: ${
                     remainingCount > 0 ? `${remainingCount} cría(s) de la orden siguen pendientes.` : 'la orden queda completa.'
                   }`
-                : `La orden se crea ya ejecutada, con fecha ${formatDate(form.header.weaningDate)}: no queda nada pendiente.`}
+                : `${groups.length > 1 ? 'Las órdenes se crean ya ejecutadas' : 'La orden se crea ya ejecutada'}, con fecha ${formatDate(
+                    form.header.weaningDate
+                  )}: no queda nada pendiente.`}
             </Consequence>
           )}
+          <WeaningActivitySplit groups={groups} register={register} />
           {staying > 0 && (
             <Consequence icon="heroicons-outline:home">
               {staying} cría(s) se destetan sin moverse: siguen en su lote actual.
