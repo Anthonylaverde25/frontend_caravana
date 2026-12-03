@@ -34,6 +34,8 @@ export const WeaningDestinationAssignBar: React.FC<WeaningDestinationAssignBarPr
   const inScope = calves.filter((c) => scope === 'ALL' || c.calf_sex === scope);
   const countOf = (ref: string | null) => calves.filter((c) => refOf(c.calf_id) === ref).length;
   const unassigned = countOf(null);
+  // Only once every picked calf has its batch does one left without any mean something.
+  const isEmpty = (ref: string) => required && calves.length > 0 && unassigned === 0 && countOf(ref) === 0;
   const males = calves.filter((c) => c.calf_sex === 'M').length;
   const females = calves.filter((c) => c.calf_sex === 'H').length;
 
@@ -47,7 +49,15 @@ export const WeaningDestinationAssignBar: React.FC<WeaningDestinationAssignBarPr
     >
       <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
         {choices.map((choice) => (
-          <Chip key={choice.ref} size="small" label={`${choice.label} · ${countOf(choice.ref)}`} sx={{ fontWeight: 600 }} />
+          <Chip
+            key={choice.ref}
+            size="small"
+            // A registered weaning names only where calves went: a batch left empty is to remove.
+            color={isEmpty(choice.ref) ? 'error' : 'default'}
+            variant={isEmpty(choice.ref) ? 'outlined' : 'filled'}
+            label={`${choice.label} · ${countOf(choice.ref)}`}
+            sx={{ fontWeight: 600 }}
+          />
         ))}
         <Chip
           size="small"

@@ -155,8 +155,19 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
   if (calfIds.length === 0) problems.push('Elegí al menos una cría.');
   if (single && batchIds.length === 0 && !singleIsPending) problems.push('Elegí adónde van las crías: un lote o «Quedan en su lote».');
   if (!single && !atChute && batchIds.length + pendingNew.length === 0) problems.push('Elegí los lotes entre los que se reparten las crías.');
-  if (perCalf && mode === 'register' && calfIds.some((id) => calfDestinations.refOf(id) === null)) {
+  const someWithoutBatch = calfIds.some((id) => calfDestinations.refOf(id) === null);
+  if (perCalf && mode === 'register' && someWithoutBatch) {
     problems.push('Elegí el lote destino de cada cría marcada.');
+  }
+  // Once every calf has its batch, a declared one left empty did not happen: the operator removes it.
+  const unused = perCalf && mode === 'register' && calfIds.length > 0 && !someWithoutBatch ? calfDestinations.unusedChoices(calfIds) : [];
+  if (unused.length > 0) {
+    const names = unused.map((c) => `«${c.label}»`).join(', ');
+    problems.push(
+      unused.length === 1
+        ? `${names} no recibe ninguna cría: quitalo de los destinos o asignale crías.`
+        : `${names} no reciben ninguna cría: quitalos de los destinos o asignales crías.`
+    );
   }
   if (mode === 'register' && calfMeasures.invalidIds(calfIds).length > 0) {
     problems.push('Revisá los pesos: el que se escribe tiene que ser un número mayor a cero.');

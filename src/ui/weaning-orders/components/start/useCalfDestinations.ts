@@ -69,7 +69,14 @@ export function useCalfDestinations(choices: DestinationChoice[]) {
     );
   };
 
-  return { reset, refOf, assign, toCalves };
+  /** The declared batches none of these calves goes to: a registered weaning names only where they went. */
+  const unusedChoices = (calfIds: number[]): DestinationChoice[] => {
+    const used = new Set(calfIds.map(refOf));
+
+    return choices.filter((c) => !used.has(c.ref));
+  };
+
+  return { reset, refOf, assign, toCalves, unusedChoices };
 }
 
 export type CalfDestinations = ReturnType<typeof useCalfDestinations>;
