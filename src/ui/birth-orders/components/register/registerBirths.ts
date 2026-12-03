@@ -54,8 +54,9 @@ export function matchesSheetQuery(female: BirthRollFemale, query: BirthSheetQuer
 }
 
 /**
- * Only the females with a result travel: the ones left empty did not calve yet, and a registration
- * leaves nothing pending. The order is created with exactly them, already executed.
+ * Only the females with a result travel: the ones left empty did not calve yet. Each calving goes to
+ * the birth order of its season (its service order), which the season's first calving opens with
+ * every female still pregnant in it.
  */
 export const toRegisterPayload = (header: RegisterBirthsHeader, roll: BirthRollState): RegisterBirthsPayload => ({
   period_start: null,

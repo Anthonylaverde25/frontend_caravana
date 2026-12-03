@@ -60,7 +60,7 @@ export const RegisterBirthsContextCard: React.FC<RegisterBirthsContextCardProps>
           </Alert>
         ) : (
           <Typography variant="caption" color="text.secondary">
-            Ningún vientre está en una orden abierta: al registrar se crea una orden nueva, ya ejecutada.
+            Ningún vientre está en una orden abierta: el primer parto abre la orden de parición de su servicio, con todas sus preñadas.
           </Typography>
         )}
       </Stack>

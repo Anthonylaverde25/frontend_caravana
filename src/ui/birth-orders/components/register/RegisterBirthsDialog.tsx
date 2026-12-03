@@ -60,7 +60,7 @@ export default function RegisterBirthsDialog({ batchId, onClose, onDone }: Regis
     <Dialog fullScreen open onClose={onClose} TransitionComponent={SlideUp} PaperProps={{ sx: { borderRadius: 0, bgcolor: 'background.default' } }}>
       <FullScreenEntryBar
         title={`Registrar partos${batchName ? ` · ${batchName}` : ''}`}
-        subtitle="Qué pasó con cada vientre que parió. Los que quedan sin resultado no se registran. Cada parto queda en su orden de parición, o en una nueva ya ejecutada."
+        subtitle="Qué pasó con cada vientre que parió. Los que quedan sin resultado no se registran. Cada parto queda en la orden de parición de su servicio; el primero la abre."
         primaryLabel={`Registrar ${submit.statedCount} parto(s)`}
         primaryIcon="heroicons-outline:check"
         busy={submit.isSaving}
