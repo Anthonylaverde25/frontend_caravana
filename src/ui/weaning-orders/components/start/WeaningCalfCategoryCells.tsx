@@ -26,6 +26,8 @@ export const WeaningCalfCategoryCells: React.FC<WeaningCalfCategoryCellsProps> =
   const current = currentKeyOf(calf);
   const value = categories.keyOf(calf);
   const changed = categories.isChanged(calf);
+  // Said in the list itself: a calf offered only its current category is not a broken list.
+  const narrowed = chosen ? categories.narrowedOf(calf) : 0;
 
   return (
     <>
@@ -53,6 +55,11 @@ export const WeaningCalfCategoryCells: React.FC<WeaningCalfCategoryCellsProps> =
               {option.key === current ? `${option.label} (actual)` : option.label}
             </MenuItem>
           ))}
+          {narrowed > 0 && (
+            <MenuItem disabled sx={{ fontSize: '0.75rem', whiteSpace: 'normal', maxWidth: 260, opacity: '1 !important', color: 'text.secondary' }}>
+              {narrowed === 1 ? 'Otra categoría no entra' : `Otras ${narrowed} categorías no entran`} en el lote destino.
+            </MenuItem>
+          )}
         </TextField>
       </TableCell>
     </>

@@ -38,6 +38,7 @@ import { useCalfCategories } from './useCalfCategories';
 import WeaningCategoryAssignBar from './WeaningCategoryAssignBar';
 import WeaningHowSection from './WeaningHowSection';
 import { useCalfRowProblems } from './useCalfRowProblems';
+import { useCalfDestinationFit } from './useCalfDestinationFit';
 import WeaningOrderConfirmDialog from '../confirm/WeaningOrderConfirmDialog';
 
 /** The slide-up of the Material UI full-screen dialog. */
@@ -104,8 +105,15 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
   const calfDestinations = useCalfDestinations(choices);
   // A weaning that already happened takes what the chute measured of each calf.
   const calfMeasures = useCalfMeasures();
+  // What the batch of each calf receives: "Categoría nueva" offers only that.
+  const destinationFit = useCalfDestinationFit({
+    batches,
+    single: destinationMode === 'single',
+    singleBatchId: batchIds[0] ?? null,
+    refOf: calfDestinations.refOf
+  });
   // ...and its new category, equal to the current one unless it changes (registers only).
-  const calfCategories = useCalfCategories();
+  const calfCategories = useCalfCategories(destinationFit.fits);
   const recordsById = useMemo(() => new Map(allBirths.map((b) => [b.calf_id, b])), [allBirths]);
   const pickedCalves = useMemo(() => calfIds.map((id) => recordsById.get(id)).filter((b) => b !== undefined), [calfIds, recordsById]);
   // Calves the server refused, marked on the grid until their row (or the common batch) changes.

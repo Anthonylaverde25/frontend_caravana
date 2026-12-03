@@ -35,8 +35,11 @@ export interface CategoryAssignResult {
  *
  * "Registrar destetadas" opens with what the order planned; going back to the current one there is
  * said explicitly, so the backend does not apply the plan instead.
+ *
+ * `fits` narrows each calf's list to what its destination batch receives; the category it already
+ * shows stays listed, so a value is never left without its option.
  */
-export function useCalfCategories() {
+export function useCalfCategories(fits?: (calf: BirthHistoryRecord, key: string) => boolean) {
   const { categories } = useAnimalCategories();
   const [chosen, setChosen] = useState<Record<number, string>>({});
   const [planned, setPlanned] = useState<Record<number, string>>({});
@@ -56,6 +59,16 @@ export function useCalfCategories() {
   const optionsCache = useMemo(() => new Map<string, CategoryOption[]>(), [categories]);
 
   const optionsOf = (calf: BirthHistoryRecord): CategoryOption[] => {
+    const shown = chosen[calf.calf_id] ?? currentKeyOf(calf);
+
+    return fits ? weaningOptionsOf(calf).filter((o) => o.key === shown || fits(calf, o.key)) : weaningOptionsOf(calf);
+  };
+
+  /** How many categories the calf could take at weaning that its destination batch does not receive. */
+  const narrowedOf = (calf: BirthHistoryRecord): number => weaningOptionsOf(calf).length - optionsOf(calf).length;
+
+  /** What sex and castration allow at weaning, plus the category the calf already has. */
+  const weaningOptionsOf = (calf: BirthHistoryRecord): CategoryOption[] => {
     const sex = sexOf(calf);
     const cacheKey = `${sex}|${calf.calf_is_castrated}|${calf.calf_category_id ?? ''}`;
     const cached = optionsCache.get(cacheKey);
@@ -91,7 +104,10 @@ export function useCalfCategories() {
 
   const set = (calfId: number, key: string) => setChosen((prev) => ({ ...prev, [calfId]: key }));
 
-  /** One category for many calves: only those it fits take it; `null` puts each back to its current one. */
+  /**
+   * One category for many calves: only those it fits (sex, castration, destination batch) take it;
+   * `null` puts each back to its current one.
+   */
   const assign = (calves: BirthHistoryRecord[], key: string | null): CategoryAssignResult => {
     const fits = key === null ? calves : calves.filter((calf) => optionsOf(calf).some((o) => o.key === key));
 
@@ -128,7 +144,7 @@ export function useCalfCategories() {
       })
     );
 
-  return { reset, optionsOf, bulkOptions, keyOf, currentLabelOf, isChanged, set, assign, apply };
+  return { reset, optionsOf, narrowedOf, bulkOptions, keyOf, currentLabelOf, isChanged, set, assign, apply };
 }
 
 export type CalfCategories = ReturnType<typeof useCalfCategories>;

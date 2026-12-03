@@ -104,7 +104,7 @@ export const Dest01BatchPickerDialog: React.FC<Dest01BatchPickerDialogProps> = (
         detail: [
           b.caravans_count != null ? `${b.caravans_count} animales` : null,
           managementLabel(letterOf(b.is_confined)),
-          b.group === 'Otros lotes propios' ? 'No es de destete' : null,
+          b.group?.startsWith('Otros lotes') ? `No es de destete${b.activity ? ` · ${b.activity}` : ''}` : null,
           farmById.get(b.id),
         ]
           .filter(Boolean)

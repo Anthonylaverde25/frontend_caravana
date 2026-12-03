@@ -29,7 +29,7 @@ export const WeaningCategoryAssignBar: React.FC<WeaningCategoryAssignBarProps> =
 
     enqueueSnackbar(
       skipped > 0
-        ? `${applied} cría(s) pasan a ${label}. ${skipped} no la admiten por sexo o castración: quedan como estaban.`
+        ? `${applied} cría(s) pasan a ${label}. ${skipped} no la admiten por sexo, castración o lote destino: quedan como estaban.`
         : `${applied} cría(s) pasan a ${label}.`,
       { variant: skipped > 0 ? 'warning' : 'success' }
     );

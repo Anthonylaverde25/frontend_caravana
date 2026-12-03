@@ -9,7 +9,9 @@ export interface WeaningBatchOption {
   name: string;
   caravans_count?: number;
   is_confined?: boolean | null;
-  /** The list group: weaning batches first (recommended), then the other own batches. */
+  /** The activity the batch lives in: the weaning order sent there belongs to it. */
+  activity?: string | null;
+  /** The list group: weaning batches first (recommended), then the other own batches by activity. */
   group?: string;
 }
 
@@ -143,7 +145,9 @@ export const WeaningBatchSelectField: React.FC<WeaningBatchSelectFieldProps> = (
                 single?.id === STAY_IN_PLACE_ID
                   ? 'Se destetan sin moverlas de lote.'
                   : single
-                    ? `Manejo: ${managementLabel(single.is_confined)}`
+                    ? [single.activity ? `Actividad: ${single.activity}` : null, `Manejo: ${managementLabel(single.is_confined)}`]
+                        .filter(Boolean)
+                        .join(' · ')
                     : 'Recomendado: un lote de destete. También otro lote propio, o «Quedan en su lote».'
               }
             />
