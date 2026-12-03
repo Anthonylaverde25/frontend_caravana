@@ -1,7 +1,7 @@
 import { Box, LinearProgress, Paper, Stack, Typography } from '@mui/material';
 import type { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { formatDate } from 'src/ui/herd/utils/herdFormat';
-import { reproductiveState } from './caravanDrawerModel';
+import { calfLossLabel, reproductiveState } from './caravanDrawerModel';
 import DrawerFact from './DrawerFact';
 
 interface CaravanReproductionCardProps {
@@ -13,6 +13,8 @@ export function CaravanReproductionCard({ caravan }: CaravanReproductionCardProp
 	const repro = reproductiveState(caravan);
 	const sires = caravan.active_gestation?.sires ?? [];
 	const milkUntil = caravan.physiological_state?.milk_until ?? null;
+	// She lost her calf: the state itself is the title, not a plain "Vacía".
+	const calfLoss = repro.pregnant ? null : calfLossLabel(caravan);
 
 	return (
 		<Box
@@ -42,9 +44,9 @@ export function CaravanReproductionCard({ caravan }: CaravanReproductionCardProp
 							color: repro.pregnant ? 'success.dark' : 'text.primary'
 						}}
 					>
-						{repro.pregnant ? (repro.months ? `Preñada · ${repro.months} meses` : 'Preñada') : 'Vacía'}
+						{repro.pregnant ? (repro.months ? `Preñada · ${repro.months} meses` : 'Preñada') : (calfLoss ?? 'Vacía')}
 					</Typography>
-					{caravan.physiological_state?.label && (
+					{caravan.physiological_state?.label && !calfLoss && (
 						<Typography
 							variant="caption"
 							sx={{ color: 'text.secondary' }}

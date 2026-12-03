@@ -46,6 +46,18 @@ const toTime = (date: string) => new Date(date.slice(0, 10)).getTime();
 const byDateAsc = (a: CaravanWeightRecord, b: CaravanWeightRecord) =>
 	toTime(a.weighing_date) - toTime(b.weighing_date) || a.id - b.id;
 
+const CALF_LOSS_CODES = ['calf_lost_lactating', 'calf_lost'];
+
+/**
+ * "Recién parida sin cría" or "Vacía · cría perdida" when she lost her calf, the state that tells
+ * her apart from a cow that failed her service; null otherwise.
+ */
+export function calfLossLabel(caravan: Caravan): string | null {
+	const state = caravan.physiological_state;
+
+	return state && CALF_LOSS_CODES.includes(state.code.toLowerCase()) ? state.label : null;
+}
+
 export function reproductiveState(caravan: Caravan): ReproductiveState {
 	const gestation = caravan.active_gestation;
 	const pregnant =
@@ -97,7 +109,14 @@ export function statusChips(caravan: Caravan): StatusChip[] {
 
 		if (repro.pregnant)
 			chips.push({ label: repro.months ? `Preñada · ${repro.months} meses` : 'Preñada', tone: 'success' });
-		else chips.push({ label: 'Vacía', tone: 'neutral' });
+		else {
+			const calfLoss = calfLossLabel(caravan);
+			chips.push(
+				calfLoss
+					? { label: calfLoss, tone: caravan.physiological_state?.milk_until ? 'warning' : 'neutral' }
+					: { label: 'Vacía', tone: 'neutral' }
+			);
+		}
 
 		chips.push(
 			caravan.is_breeding_eligible

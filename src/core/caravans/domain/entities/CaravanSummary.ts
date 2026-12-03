@@ -39,6 +39,8 @@ export interface CaravanSummary {
 	batch_assigned_at: string | null;
 	/** PREGNANT: carries a current gestation. NONE: does not (empty or never diagnosed). Null for males and calves. */
 	gestation_status: 'PREGNANT' | 'NONE' | null;
+	/** Without a pregnancy, she lost her calf and was not served since: "Recién parida sin cría" or "Vacía · cría perdida". */
+	calf_loss?: { code: 'calf_lost_lactating' | 'calf_lost'; label: string; milk_until: string | null } | null;
 	/** A cow of her first calving, derived from her records; false for a cow whose history is unknown here. */
 	is_primiparous?: boolean;
 	/** The owner's breeding decision; independent from the veterinary verdict. */

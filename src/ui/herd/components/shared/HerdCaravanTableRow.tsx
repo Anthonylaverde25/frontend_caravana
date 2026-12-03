@@ -42,7 +42,8 @@ export function HerdCaravanTableRow({
 	onSell,
 	onAbort
 }: HerdCaravanTableRowProps) {
-	const gestation = gestationLabel(caravan.gestation_status);
+	const gestation = gestationLabel(caravan.gestation_status, caravan.calf_loss);
+	const withMilk = caravan.calf_loss?.code === 'calf_lost_lactating';
 	// A dead or sold animal is looked at, never operated on.
 	const gone = caravan.is_dead || caravan.exit != null;
 
@@ -145,8 +146,13 @@ export function HerdCaravanTableRow({
 					<Chip
 						label={gestation}
 						size="small"
-						color={caravan.gestation_status === 'PREGNANT' ? 'success' : 'default'}
+						color={caravan.gestation_status === 'PREGNANT' ? 'success' : withMilk ? 'warning' : 'default'}
 						variant="outlined"
+						title={
+							withMilk && caravan.calf_loss?.milk_until
+								? `Perdió su cría: con leche hasta el ${formatDate(caravan.calf_loss.milk_until)}, posible nodriza`
+								: undefined
+						}
 						sx={compactChipSx}
 					/>
 				) : (

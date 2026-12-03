@@ -67,8 +67,14 @@ export function formatPercent(part: number, total: number): string {
 
 export const sexLabel = (sex: CaravanSummary['sex']): string => (sex === 'M' ? 'Macho' : 'Hembra');
 
-export function gestationLabel(status: CaravanSummary['gestation_status']): string | null {
+export function gestationLabel(
+	status: CaravanSummary['gestation_status'],
+	calfLoss?: CaravanSummary['calf_loss']
+): string | null {
 	if (status === 'PREGNANT') return 'Preñada';
+
+	// Not a service failure: she conceived and lost her calf.
+	if (status === 'NONE' && calfLoss) return calfLoss.label;
 
 	if (status === 'NONE') return 'Sin preñez';
 
