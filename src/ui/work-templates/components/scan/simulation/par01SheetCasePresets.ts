@@ -19,6 +19,9 @@ import { SimulationPreset } from "./types";
  *
  * 21 (repair case: a pregnancy of a service order not closed yet) uses PAR-V-45 and SO-PAR-ABIERTA.
  *
+ * A sheet without a code loads into the open order of its calving season (its service order; for
+ * these pregnancies, which have none, the batch). 25 mixes two seasons and is refused.
+ *
  * Sheets 11 and 12 have no preset on purpose: they only degrade the photo, and a simulation skips
  * the reading that is being tested. Sheet 13 is the blank print.
  */
@@ -1474,7 +1477,7 @@ export const PAR01_SHEET_CASES: SimulationPreset[] = [
   ),
   sheetCase(
     "08 · En blanco, sin orden",
-    "Llenada a mano sin código: al confirmar se crea una orden registrada.",
+    "Llenada a mano sin código: al confirmar, los partos se cargan en la orden abierta de su parición (preñadas sin servicio de «Lote Testing Parición»: PA-20260929-0002) y las que la orden no listaba se suman como no previstas. No se crea otra orden.",
     {
       "orden_paricion": "",
       "fecha_recorrida": "28/09/2026",
@@ -1536,7 +1539,7 @@ export const PAR01_SHEET_CASES: SimulationPreset[] = [
   ),
   sheetCase(
     "🔴 09 · Un error por fila",
-    "Resultado sin marcar, dos casillas, sin fecha, fecha futura, caravana usada, sexo ilegible, raza nueva y madre inexistente. Al confirmar, el chip rojo del encabezado abre la guía de errores por tipo.",
+    "Resultado sin marcar, dos casillas, sin fecha, fecha futura, caravana usada, sexo ilegible, raza nueva y madre inexistente. Mezcla además vacas de los dos rodeos (pariciones distintas): el aviso de encabezado sale junto con los errores de cada fila. Al confirmar, el chip rojo del encabezado abre la guía de errores por tipo.",
     {
       "orden_paricion": "",
       "fecha_recorrida": "28/09/2026",
@@ -1658,7 +1661,7 @@ export const PAR01_SHEET_CASES: SimulationPreset[] = [
   ),
   sheetCase(
     "🟡 10 · Nacido muerto con caravana",
-    "La caravana escrita en un nacido muerto (NM) se ignora con aviso. Sin código: aparece el aviso de orden en blanco; probá «Obtener orden de parición» y después confirmá, o confirmá directo (se crea una orden registrada sólo para esta carga).",
+    "La caravana escrita en un nacido muerto (NM) se ignora con aviso. Sin código: aparece el aviso de orden en blanco; probá «Obtener orden de parición» (trae la orden abierta de la parición de «otro rodeo», PA-20260929-0001) o confirmá directo: los partos entran en esa misma orden.",
     {
       "orden_paricion": "",
       "fecha_recorrida": "28/09/2026",
@@ -1696,7 +1699,7 @@ export const PAR01_SHEET_CASES: SimulationPreset[] = [
   ),
   sheetCase(
     "🟡 10b · Sin orden, recorrida parcial",
-    "La hoja 10 con PAR-V-34 sin marcar. «Obtener orden de parición» genera la orden con las tres hembras; al confirmar contra ella, PAR-V-34 queda pendiente y la orden abierta para la próxima recorrida. Cargá 10 o 10b, no ambas.",
+    "La hoja 10 con PAR-V-34 sin marcar. «Obtener orden de parición» trae la orden de su parición (PA-20260929-0001) y le suma las tres hembras; al confirmar, PAR-V-34 queda pendiente en esa orden para la próxima recorrida. Cargá 10 o 10b, no ambas.",
     {
       "orden_paricion": "",
       "fecha_recorrida": "28/09/2026",
@@ -2402,6 +2405,44 @@ export const PAR01_SHEET_CASES: SimulationPreset[] = [
         "raza": "C",
         "pelaje": "",
         "fecha_nacimiento": "26/09/2026",
+        "fuera_de_orden": ""
+      }
+    ],
+  ),
+  sheetCase(
+    "🔴 25 · En blanco, dos pariciones",
+    "Sin código, con una vaca de «Lote Testing Parición» y otra de «otro rodeo», ambas sin servicio: son dos pariciones distintas. Al confirmar, el encabezado avisa MIXED_CALVING_SEASONS con las caravanas de cada una y no se escribe nada. Separadas en dos hojas, cada una carga en su orden.",
+    {
+      "orden_paricion": "",
+      "fecha_recorrida": "28/09/2026",
+      "lote": "Lote Testing Parición",
+      "responsable": "Anthony Laverde",
+      "hoja_numero": 1,
+      "hoja_total": 1
+    },
+    [
+      {
+        "id": "1",
+        "caravana_madre": "PAR-V-21",
+        "resultado": "V",
+        "caravana_cria": "PAR-C-251",
+        "sexo": "M",
+        "peso": "34",
+        "raza": "",
+        "pelaje": "",
+        "fecha_nacimiento": "27/09/2026",
+        "fuera_de_orden": ""
+      },
+      {
+        "id": "2",
+        "caravana_madre": "PAR-V-34",
+        "resultado": "V",
+        "caravana_cria": "PAR-C-252",
+        "sexo": "H",
+        "peso": "31",
+        "raza": "",
+        "pelaje": "",
+        "fecha_nacimiento": "27/09/2026",
         "fuera_de_orden": ""
       }
     ],

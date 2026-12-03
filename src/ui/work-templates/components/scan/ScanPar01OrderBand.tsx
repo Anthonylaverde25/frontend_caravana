@@ -7,17 +7,17 @@ import type { Par01BirthOrderState } from '../../hooks/usePar01BirthOrder';
 
 interface ScanPar01OrderBandProps {
   order: Par01BirthOrderState;
-  /** "Obtener orden de parición": generates the order from the sheet and writes its code in the header. */
+  /** "Obtener orden de parición": the order of the sheet's service, written in the header. */
   onObtainOrder: () => void;
   isObtaining: boolean;
   isSaving: boolean;
 }
 
 /**
- * The birth order the sheet names, resolved. A sheet without a code is said out loud: it can get its
- * order now — with every female on the paper, so the same sheet is loaded again on later rounds —
- * or have one created on confirming, which only serves this load. Once there is an order, its sheet
- * is one click away.
+ * The birth order the sheet names, resolved. A sheet without a code is said out loud: confirming it
+ * loads into the order of its service's calving season (opened if it is the first calving), and the
+ * order can be fetched now to see it in the header. Once there is an order, its sheet is one click
+ * away.
  */
 export const ScanPar01OrderBand: React.FC<ScanPar01OrderBandProps> = ({ order, onObtainOrder, isObtaining, isSaving }) => {
   const colors = useTransferOrderStatusColor();
@@ -42,8 +42,8 @@ export const ScanPar01OrderBand: React.FC<ScanPar01OrderBandProps> = ({ order, o
         }
       >
         <AlertTitle sx={{ fontWeight: 700 }}>La planilla no trae número de orden de parición</AlertTitle>
-        Obtené la orden ahora: se genera con todas las hembras de la hoja, su código queda en el encabezado y la misma planilla se
-        puede volver a cargar en las próximas recorridas. Si confirmás sin orden, se crea una registrada que sirve sólo para esta carga.
+        No hace falta escribirlo: al confirmar, los partos se cargan en la orden de parición del servicio de estas vacas (si es el primer
+        parto, se abre con todas sus preñadas). Con «Obtener orden de parición» ves su código en el encabezado antes de confirmar.
       </Alert>
     );
   }

@@ -1400,9 +1400,8 @@ export const WorkTemplateScanView: React.FC<WorkTemplateScanViewProps> = ({ subH
     }
   };
 
-  // "Obtener orden de parición": the sheet carries no order. One is generated with every female on
-  // it and its code written into the header, so the review continues against it and the same paper
-  // can be loaded again on later rounds.
+  // "Obtener orden de parición": the sheet carries no order. The order of its service's calving
+  // season (opened if needed) has its code written into the header, so the review continues against it.
   const handleObtainPar01Order = async () => {
     setIsObtainingPar01Order(true);
     setErrorMessage(null);

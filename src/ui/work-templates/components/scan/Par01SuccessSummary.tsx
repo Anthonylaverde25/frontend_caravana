@@ -68,6 +68,13 @@ export const Par01SuccessSummary: React.FC<{ result: BirthResult }> = ({ result 
           {result.overdue_resolved.map((r) => `${r.mother} parió ${r.days_after_report} día(s) después del aviso`).join(' · ')}.
         </Alert>
       )}
+      {order.season_order && (
+        <Alert severity="info" sx={{ borderRadius: '6px' }}>
+          La planilla no traía orden: los partos se cargaron en la orden de parición de su servicio, <strong>{order.code}</strong>
+          {order.season_order === 'opened' ? ', que se abrió ahora con todas sus preñadas' : ''}. Las próximas planillas de ese servicio, en
+          blanco o con este código, cargan en la misma orden.
+        </Alert>
+      )}
       {order.created_from_sheet && (
         <Alert severity="info" sx={{ borderRadius: '6px' }}>
           La planilla no traía orden: se creó la orden registrada <strong>{order.code}</strong>, que nace ejecutada. Una planilla en blanco sirve para

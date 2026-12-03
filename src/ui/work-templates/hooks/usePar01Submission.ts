@@ -104,9 +104,9 @@ export function usePar01Submission() {
   );
 
   /**
-   * "Obtener orden de parición": the sheet carries no order, and one is generated from it — checked
-   * exactly as confirming it would be — with every female on the paper, without registering
-   * anything. Null when the sheet has problems, which are marked on the review.
+   * "Obtener orden de parición": the sheet carries no order; the order of its service's calving
+   * season is resolved (opened if needed) — checked exactly as confirming it would be — without
+   * registering anything. Null when the sheet has problems, which are marked on the review.
    */
   const obtainOrder = useCallback(
     async (metadata: Par01Metadata, rows: Par01Row[]): Promise<BirthOrder | null> => {

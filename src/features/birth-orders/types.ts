@@ -288,6 +288,8 @@ export interface BirthOrderExecutionSummary {
   overdue_animals: { identification: string; overdue_reported_at: string | null; estimated_due_date: string | null }[];
   /** The order was created on confirming a scanned sheet that carried none. */
   created_from_sheet?: boolean;
+  /** A sheet printed blank loaded into its service's season order: opened by it, or already open. */
+  season_order?: 'opened' | 'joined';
 }
 
 /** The PAR-01 result, from a scanned sheet, an order executed on the screen or a registration. */

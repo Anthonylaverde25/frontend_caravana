@@ -7,6 +7,11 @@ export const PAR01_GUIDES: Record<string, IssueGuide> = {
     title: 'Orden de parición inexistente',
     solution: 'Corregí el código en "Orden de parición" si fue mal leído. Si la hoja se llenó sin orden, borralo y usá "Obtener orden de parición".'
   },
+  MIXED_CALVING_SEASONS: {
+    category: 'order',
+    title: 'Vacas de pariciones distintas en la hoja',
+    solution: 'Cada servicio tiene su propia orden de parición. Separá las filas por servicio (o por lote, si no tienen servicio) y cargá una planilla por cada uno.'
+  },
   BIRTH_ORDER_NOT_EXECUTABLE: {
     category: 'order',
     title: 'Orden que no admite partos',
@@ -85,7 +90,7 @@ export const PAR01_GUIDES: Record<string, IssueGuide> = {
   OVERDUE_NEEDS_ORDER: {
     category: 'order',
     title: 'Atrasada (N) sin orden de parición',
-    solution: 'La alerta de "Atrasada (N)" queda guardada en una orden. Usá "Obtener orden de parición" antes de confirmar.'
+    solution: 'La alerta de "Atrasada (N)" queda guardada en la orden de parición de su servicio. Revisá que la vaca esté preñada y que su servicio esté cerrado.'
   },
   OVERDUE_NOT_IN_ORDER: {
     category: 'order',

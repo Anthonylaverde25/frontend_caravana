@@ -164,8 +164,10 @@ export const getCaravanColumns = (): MRT_ColumnDef<Caravan>[] => [
         );
       }
 
+      // The API sends the PhysiologicalState value in lowercase ("empty_dry").
+      const stateCode = phys.code.toUpperCase();
       let chipColor: 'primary' | 'secondary' | 'success' | 'warning' | 'default' = 'default';
-      switch (phys.code) {
+      switch (stateCode) {
         case 'PREGNANT_LACTATING':
           chipColor = 'secondary';
           break;
@@ -179,6 +181,7 @@ export const getCaravanColumns = (): MRT_ColumnDef<Caravan>[] => [
           chipColor = 'default';
           break;
         case 'IN_SERVICE':
+        case 'IN_SERVICE_LACTATING':
           chipColor = 'primary';
           break;
         default:
@@ -186,11 +189,11 @@ export const getCaravanColumns = (): MRT_ColumnDef<Caravan>[] => [
       }
 
       return (
-        <Chip 
-          label={phys.label} 
-          size="small" 
+        <Chip
+          label={phys.label}
+          size="small"
           color={chipColor}
-          variant={phys.code === 'EMPTY_DRY' ? 'outlined' : 'filled'}
+          variant={stateCode === 'EMPTY_DRY' ? 'outlined' : 'filled'}
           sx={{ fontWeight: 700, fontSize: '0.65rem', height: 20 }}
         />
       );
