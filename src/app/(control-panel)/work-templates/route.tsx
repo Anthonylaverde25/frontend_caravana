@@ -1,15 +1,10 @@
-import { lazy } from 'react';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
+import { WorkTemplatesHubToXimonRedirect } from '@/ui/ximon/components/LegacyXimonRedirects';
 
-const WorkTemplatesHubView = lazy(() => import('@/ui/work-templates/views/WorkTemplatesHubView'));
-
-/**
- * Plantillas & Digitalización OCR Hub:
- * Unifies AI OCR template scanning and the Zootechnical Template Gallery.
- */
+/** "Plantillas & OCR" moved into XIMON: scanning is a flow there, the gallery a dialog. */
 const route: FuseRouteItemType = {
 	path: 'work-templates',
-	element: <WorkTemplatesHubView />
+	element: <WorkTemplatesHubToXimonRedirect />
 };
 
 export default route;

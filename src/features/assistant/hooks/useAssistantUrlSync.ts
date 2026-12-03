@@ -8,8 +8,20 @@ interface UseAssistantUrlSyncParams {
 	openConversation: (id: string) => Promise<boolean>;
 }
 
+/** Sets or clears ?c= and keeps every other query param (e.g. the open printable-sheets dialog). */
+function withConversation(id: string | null) {
+	return (current: URLSearchParams): URLSearchParams => {
+		const next = new URLSearchParams(current);
+
+		if (id) next.set('c', id);
+		else next.delete('c');
+
+		return next;
+	};
+}
+
 /**
- * Bidirectional sync between /assistant?c=<uuid> and the active persisted conversation tab.
+ * Bidirectional sync between /ximon?c=<uuid> and the active persisted conversation tab.
  */
 export function useAssistantUrlSync({ listLoaded, activeThread, openConversation }: UseAssistantUrlSyncParams): void {
 	const [searchParams, setSearchParams] = useSearchParams();
@@ -42,7 +54,7 @@ export function useAssistantUrlSync({ listLoaded, activeThread, openConversation
 
 					if (!ok) {
 						lastSyncedUrlRef.current = null;
-						setSearchParams({}, { replace: true });
+						setSearchParams(withConversation(null), { replace: true });
 					}
 				})
 				.finally(() => {
@@ -68,6 +80,6 @@ export function useAssistantUrlSync({ listLoaded, activeThread, openConversation
 		}
 
 		lastSyncedUrlRef.current = desired;
-		setSearchParams(desired ? { c: desired } : {}, { replace: true });
+		setSearchParams(withConversation(desired), { replace: true });
 	}, [listLoaded, activeThread?.id, activeThread?.persisted, urlConversationId, setSearchParams]);
 }

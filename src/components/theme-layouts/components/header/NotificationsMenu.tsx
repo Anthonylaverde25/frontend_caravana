@@ -36,7 +36,7 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     time: 'Hace 10 min',
     read: false,
     type: 'success',
-    link: '/work-templates/scan',
+    link: '/ximon/planilla',
   },
   {
     id: 'notif-2',

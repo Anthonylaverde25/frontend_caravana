@@ -17,6 +17,7 @@ import { Link } from 'react-router';
 import { WorkTemplate } from '../../types/TemplateModels';
 import { ZOOTECHNICAL_CATALOG } from '../../data/zootechnicalLibraryData';
 import WorkTemplateSheetThumbnail from './WorkTemplateSheetThumbnail';
+import { ximonSheetPath } from '@/ui/ximon/ximonRoutes';
 
 interface TemplateGalleryCardProps {
 	template: WorkTemplate;
@@ -359,7 +360,7 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 								size="small"
 								variant="contained"
 								component={Link}
-								to={`/work-templates/scan/${template.code.toLowerCase()}`}
+								to={ximonSheetPath(template.code)}
 								startIcon={<FuseSvgIcon size={14}>heroicons-outline:camera</FuseSvgIcon>}
 								disabled={isArchived}
 								sx={{

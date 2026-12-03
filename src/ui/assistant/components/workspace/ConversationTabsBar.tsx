@@ -2,6 +2,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Tooltip from '@mui/material/Tooltip';
+import type { ReactNode } from 'react';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { ThreadState } from '@/features/assistant/conversationStore';
 import ConversationTabItem from './ConversationTabItem';
@@ -18,9 +19,13 @@ export interface ConversationTabsBarProps {
 	onCreateDraft: () => void;
 	onRenameTab: (id: string, title: string) => Promise<void>;
 	onToggleHistory: (anchor: HTMLElement) => void;
+	/** Tabs that are not conversations (e.g. the field sheet being reviewed), after the conversation tabs. */
+	extraTabs?: ReactNode;
+	/** Actions before "Nuevo flujo" (load a document, printable sheets). */
+	extraActions?: ReactNode;
 }
 
-/** Scrollable multi-conversation tab bar at the top of /assistant. */
+/** Scrollable flow tab bar at the top of XIMON: conversations plus, when open, the field sheet. */
 export function ConversationTabsBar({
 	openTabs,
 	activeId,
@@ -32,7 +37,9 @@ export function ConversationTabsBar({
 	onCloseTab,
 	onCreateDraft,
 	onRenameTab,
-	onToggleHistory
+	onToggleHistory,
+	extraTabs,
+	extraActions
 }: ConversationTabsBarProps) {
 	return (
 		<Box
@@ -73,6 +80,7 @@ export function ConversationTabsBar({
 						onRename={onRenameTab}
 					/>
 				))}
+				{extraTabs}
 			</Box>
 
 			<Box
@@ -101,6 +109,8 @@ export function ConversationTabsBar({
 						/>
 					</Tooltip>
 				)}
+
+				{extraActions}
 
 				<Button
 					size="small"

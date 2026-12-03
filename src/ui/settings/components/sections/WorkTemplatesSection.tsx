@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import WorkTemplateGalleryView from '@/ui/work-templates/views/WorkTemplateGalleryView';
 import SettingsSection from '../SettingsSection';
+import { XIMON_SHEET_ROUTE } from '@/ui/ximon/ximonRoutes';
 
 /**
  * WorkTemplatesSection
@@ -17,7 +18,7 @@ export default function WorkTemplatesSection() {
 					<Button
 						variant="contained"
 						component={Link}
-						to="/work-templates/scan"
+						to={XIMON_SHEET_ROUTE}
 						startIcon={<FuseSvgIcon size={18}>heroicons-outline:camera</FuseSvgIcon>}
 						sx={{
 							bgcolor: '#6366f1',

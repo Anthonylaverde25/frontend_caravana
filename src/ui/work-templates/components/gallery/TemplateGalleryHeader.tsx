@@ -17,6 +17,7 @@ import {
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Link } from 'react-router';
 import { ZOOTECHNICAL_STAGES } from '../../data/zootechnicalLibraryData';
+import { XIMON_SHEET_ROUTE } from '@/ui/ximon/ximonRoutes';
 
 interface TemplateGalleryHeaderProps {
 	searchQuery: string;
@@ -151,7 +152,7 @@ export const TemplateGalleryHeader: React.FC<TemplateGalleryHeaderProps> = ({
 					<Button
 						variant="outlined"
 						component={Link}
-						to="/work-templates/scan"
+						to={XIMON_SHEET_ROUTE}
 						startIcon={<FuseSvgIcon size={18}>heroicons-outline:camera</FuseSvgIcon>}
 						sx={{
 							borderColor: '#6366f1',

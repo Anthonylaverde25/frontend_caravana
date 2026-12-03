@@ -1,93 +1,66 @@
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { SUGGESTED_QUERIES } from '../../data/suggestedQueriesCatalog';
 import { cascadeSx } from 'src/components/motion/entranceMotion';
-
-const ANALYSIS_PROMPTS = SUGGESTED_QUERIES.filter((q) => q.highlightCanvas).map((q) => q.prompt);
+import CanvasQueriesSection from './CanvasQueriesSection';
+import CanvasSheetDropSection from './CanvasSheetDropSection';
 
 interface CanvasEmptyStateProps {
 	disabled: boolean;
 	onPick: (prompt: string) => void;
 	onOpenAll?: () => void;
+	onOpenPrintables: () => void;
 }
 
-/** What the canvas shows before the first answer: analysis questions the assistant can answer. */
-export function CanvasEmptyState({ disabled, onPick, onOpenAll }: CanvasEmptyStateProps) {
+/** XIMON's start page: ask about the records or load a field sheet, one section under the other. */
+export function CanvasEmptyState({ disabled, onPick, onOpenAll, onOpenPrintables }: CanvasEmptyStateProps) {
 	return (
 		<Box
 			sx={{
 				height: '100%',
+				overflowY: 'auto',
+				bgcolor: 'background.paper',
 				display: 'flex',
-				flexDirection: 'column',
-				alignItems: 'center',
 				justifyContent: 'center',
-				textAlign: 'center',
-				p: 4,
-				gap: 2
+				px: { xs: 2, sm: 4 },
+				py: { xs: 4, sm: 7 }
 			}}
 		>
-			<FuseSvgIcon
-				size={40}
-				sx={{ color: 'primary.main', ...cascadeSx({ block: 0 }) }}
-			>
-				heroicons-outline:presentation-chart-line
-			</FuseSvgIcon>
-			<Box>
-				<Typography sx={{ fontSize: '1.1rem', fontWeight: 600, ...cascadeSx({ block: 1 }) }}>
-					Analizá tu rodeo con XIMON
-				</Typography>
+			<Box sx={{ width: '100%', maxWidth: 680, display: 'flex', flexDirection: 'column', gap: 5 }}>
+				<Box sx={cascadeSx({ block: 0 })}>
+					<Typography sx={{ fontSize: '1.5rem', fontWeight: 700, lineHeight: 1.3 }}>
+						¿Qué querés hacer?
+					</Typography>
+					<Typography sx={{ fontSize: '0.875rem', color: 'text.secondary', mt: 0.5 }}>
+						Escribí en el panel o empezá por uno de estos caminos.
+					</Typography>
+				</Box>
+
+				<Box sx={cascadeSx({ block: 1 })}>
+					<CanvasQueriesSection
+						disabled={disabled}
+						onPick={onPick}
+						onOpenAll={onOpenAll}
+					/>
+				</Box>
+
+				<Box sx={cascadeSx({ block: 2 })}>
+					<CanvasSheetDropSection onOpenPrintables={onOpenPrintables} />
+				</Box>
+
 				<Typography
 					sx={{
-						fontSize: '0.85rem',
+						pt: 2,
+						borderTop: 1,
+						borderColor: 'divider',
+						fontSize: '0.75rem',
 						color: 'text.secondary',
-						maxWidth: 460,
-						mt: 0.5,
-						...cascadeSx({ block: 2 })
+						...cascadeSx({ block: 3 })
 					}}
 				>
-					Pedí gráficos, tablas y comparaciones. Los valores salen siempre de tus registros; acá se ven a
-					tamaño completo.
+					Si la IA no está disponible, todo se sigue cargando desde el módulo de cada tarea (partos, tacto,
+					ingresos…).
 				</Typography>
 			</Box>
-			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center', maxWidth: 560 }}>
-				{ANALYSIS_PROMPTS.map((prompt, index) => (
-					<Chip
-						key={prompt}
-						label={prompt}
-						clickable
-						disabled={disabled}
-						onClick={() => onPick(prompt)}
-						icon={<FuseSvgIcon size={14}>lucide:sparkles</FuseSvgIcon>}
-						sx={{
-							bgcolor: 'action.hover',
-							'&:hover': { bgcolor: 'action.selected' },
-							...cascadeSx({ block: 3, cell: index })
-						}}
-					/>
-				))}
-			</Box>
-			{onOpenAll && (
-				<Button
-					variant="outlined"
-					size="small"
-					color="primary"
-					disabled={disabled}
-					onClick={onOpenAll}
-					startIcon={<FuseSvgIcon size={16}>lucide:sparkles</FuseSvgIcon>}
-					sx={{
-						mt: 1,
-						borderRadius: '8px',
-						textTransform: 'none',
-						px: 2,
-						...cascadeSx({ block: 4, cell: ANALYSIS_PROMPTS.length })
-					}}
-				>
-					Explorar todas las consultas sugeridas por área de negocio ({SUGGESTED_QUERIES.length})
-				</Button>
-			)}
 		</Box>
 	);
 }

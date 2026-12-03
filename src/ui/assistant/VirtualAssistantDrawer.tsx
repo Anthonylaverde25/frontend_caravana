@@ -14,8 +14,9 @@ import Composer from './components/Composer';
 import MessageList from './components/MessageList';
 import AssistantSimulationMenu from './simulation/AssistantSimulationMenu';
 import SuggestedQueriesDialog from './components/dialogs/SuggestedQueriesDialog';
+import { XIMON_ROUTE } from '@/ui/ximon/ximonRoutes';
 
-const ASSISTANT_WORKSPACE_ROUTE = '/assistant';
+const ASSISTANT_WORKSPACE_ROUTE = XIMON_ROUTE;
 const MAX_DRAWER_SWITCHER_ITEMS = 12;
 
 export interface VirtualAssistantDrawerProps {

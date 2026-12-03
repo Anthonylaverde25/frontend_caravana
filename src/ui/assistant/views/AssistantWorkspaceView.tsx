@@ -15,6 +15,9 @@ import { EntityDrawerProvider } from '../components/entity-drawer/EntityDrawerCo
 import AssistantSimulationMenu from '../simulation/AssistantSimulationMenu';
 import type { AssistantSimulationPreset } from '../simulation/assistantSimulationPresets';
 import SuggestedQueriesDialog from '../components/dialogs/SuggestedQueriesDialog';
+import XimonFlowActions from '@/ui/ximon/components/XimonFlowActions';
+import PrintableSheetsDialog from '@/ui/ximon/components/PrintableSheetsDialog';
+import { usePrintableSheets } from '@/ui/ximon/hooks/usePrintableSheets';
 
 const SIDEBAR_STORAGE_KEY = 'assistant:workspace:sidebarOpen';
 
@@ -35,7 +38,10 @@ function saveSidebarPreference(open: boolean): void {
 	}
 }
 
-/** Multi-conversation workspace with scrollable tabs, history popover, chat sidebar, and AnswerCanvas. */
+/**
+ * XIMON (/ximon): multi-conversation workspace with scrollable flow tabs, history popover, chat sidebar
+ * and AnswerCanvas. Field sheets are loaded from the same bar and open in the sheet flow.
+ */
 function AssistantWorkspaceView() {
 	const {
 		conversations,
@@ -72,6 +78,7 @@ function AssistantWorkspaceView() {
 	useAssistantUrlSync({ listLoaded, activeThread, openConversation });
 
 	const [suggestedDialogOpen, setSuggestedDialogOpen] = useState(false);
+	const printables = usePrintableSheets();
 	const [historyAnchorEl, setHistoryAnchorEl] = useState<HTMLElement | null>(null);
 	const [sidebarOpen, setSidebarOpen] = useState<boolean>(readSidebarPreference);
 
@@ -132,6 +139,7 @@ function AssistantWorkspaceView() {
 				onCreateDraft={createDraftTab}
 				onRenameTab={renameConversation}
 				onToggleHistory={(anchor) => setHistoryAnchorEl((prev) => (prev ? null : anchor))}
+				extraActions={<XimonFlowActions onOpenPrintables={printables.open} />}
 			/>
 
 			<Box
@@ -196,6 +204,7 @@ function AssistantWorkspaceView() {
 							disabled={promptsDisabled}
 							onPick={(prompt) => void ask(prompt)}
 							onOpenAll={() => setSuggestedDialogOpen(true)}
+							onOpenPrintables={printables.open}
 						/>
 					)}
 				</Box>
@@ -210,6 +219,11 @@ function AssistantWorkspaceView() {
 				onRename={renameConversation}
 				onArchive={archiveConversation}
 				onDelete={deleteConversation}
+			/>
+
+			<PrintableSheetsDialog
+				open={printables.isOpen}
+				onClose={printables.close}
 			/>
 
 			<SuggestedQueriesDialog

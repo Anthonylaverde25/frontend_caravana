@@ -1,15 +1,10 @@
-import { lazy } from 'react';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
+import { WorkTemplateScanToXimonRedirect } from '@/ui/ximon/components/LegacyXimonRedirects';
 
-const WorkTemplateScanView = lazy(() => import('@/ui/work-templates/views/WorkTemplateScanView'));
-
-/**
- * The Work Template Scan & Document Processing route. The optional segment names the template
- * analyzed (e.g. /work-templates/scan/cact-01): one route, so naming it does not remount the view.
- */
+/** Sheet scanning moved to XIMON's sheet flow (/ximon/planilla/:code). */
 const route: FuseRouteItemType = {
-  path: 'work-templates/scan/:code?',
-  element: <WorkTemplateScanView />
+	path: 'work-templates/scan/:code?',
+	element: <WorkTemplateScanToXimonRedirect />
 };
 
 export default route;

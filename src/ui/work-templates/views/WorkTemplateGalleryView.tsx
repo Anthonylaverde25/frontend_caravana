@@ -23,6 +23,7 @@ import { ZOOTECHNICAL_CATALOG } from '../data/zootechnicalLibraryData';
 import TemplateGalleryHeader from '../components/gallery/TemplateGalleryHeader';
 import TemplateGalleryGrid from '../components/gallery/TemplateGalleryGrid';
 import TemplateQuickDetailModal from '../components/gallery/TemplateQuickDetailModal';
+import { ximonSheetPath, XIMON_SHEET_ROUTE } from '@/ui/ximon/ximonRoutes';
 
 export interface WorkTemplateGalleryViewProps {
 	/** If true, renders without outer ViewLayout (for embedding in /settings). */
@@ -259,7 +260,7 @@ export const WorkTemplateGalleryView: React.FC<WorkTemplateGalleryViewProps> = (
 															<IconButton
 																size="small"
 																component={Link}
-																to={`/work-templates/scan/${template.code.toLowerCase()}`}
+																to={ximonSheetPath(template.code)}
 																disabled={isArchived}
 																sx={{ color: '#6366f1' }}
 															>
@@ -300,7 +301,7 @@ export const WorkTemplateGalleryView: React.FC<WorkTemplateGalleryViewProps> = (
 						<Button
 							variant="contained"
 							component={Link}
-							to="/work-templates/scan"
+							to={XIMON_SHEET_ROUTE}
 							startIcon={<FuseSvgIcon size={18}>heroicons-outline:camera</FuseSvgIcon>}
 							sx={{
 								bgcolor: '#6366f1',

@@ -1,15 +1,10 @@
-import { lazy } from 'react';
 import { FuseRouteItemType } from '@fuse/utils/FuseUtils';
+import { AssistantToXimonRedirect } from '@/ui/ximon/components/LegacyXimonRedirects';
 
-const AssistantWorkspaceView = lazy(() => import('src/ui/assistant/views/AssistantWorkspaceView'));
-
-/**
- * Análisis XIMON: the Virtual Assistant at full width (charts and tables), sharing the conversation
- * with the drawer.
- */
+/** Análisis XIMON moved to /ximon, where it shares the flow tabs with the field sheets. */
 const route: FuseRouteItemType = {
 	path: 'assistant',
-	element: <AssistantWorkspaceView />
+	element: <AssistantToXimonRedirect />
 };
 
 export default route;

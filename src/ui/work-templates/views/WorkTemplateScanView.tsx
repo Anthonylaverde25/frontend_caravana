@@ -52,6 +52,8 @@ import {
   ExpandLess as ExpandLessIcon,
 } from "@mui/icons-material";
 import { useNavigate, useParams, useSearchParams } from "react-router";
+import { ximonSheetPath } from "@/ui/ximon/ximonRoutes";
+import { useIncomingSheetDocument } from "@/ui/ximon/hooks/useIncomingSheetDocument";
 import axiosInstance from "@/utils/axios";
 import ViewLayout from "src/components/ViewLayout";
 import { useCompany } from "@/contexts/CompanyContext";
@@ -190,10 +192,11 @@ const dest01SimulatedRow = (r: Record<string, unknown>) => {
 };
 
 export interface WorkTemplateScanViewProps {
-  subHeader?: React.ReactNode;
+  /** Reports the template read and whether its review still waits for confirmation (XIMON's sheet tab). */
+  onReadingChange?: (reading: { code: string; inReview: boolean }) => void;
 }
 
-export const WorkTemplateScanView: React.FC<WorkTemplateScanViewProps> = ({ subHeader }) => {
+export const WorkTemplateScanView: React.FC<WorkTemplateScanViewProps> = ({ onReadingChange }) => {
   const navigate = useNavigate();
   const { code: routeCode } = useParams<{ code?: string }>();
   const [searchParams] = useSearchParams();
@@ -211,7 +214,7 @@ export const WorkTemplateScanView: React.FC<WorkTemplateScanViewProps> = ({ subH
   const [isSimulationModalOpen, setIsSimulationModalOpen] = useState(false);
 
 
-  // The template analyzed is named by the path (/work-templates/scan/cact-01), so the rules of
+  // The template analyzed is named by the path (/ximon/planilla/cact-01), so the rules of
   // the review follow the URL. The old query params still arrive from saved links.
   const legacyTemplateCode =
     searchParams.get("template") ||
@@ -221,7 +224,7 @@ export const WorkTemplateScanView: React.FC<WorkTemplateScanViewProps> = ({ subH
 
   const routeToTemplate = useCallback(
     (code: string) => {
-      navigate(`/work-templates/scan/${code.toLowerCase()}`, { replace: true });
+      navigate(ximonSheetPath(code), { replace: true });
     },
     [navigate],
   );
@@ -1360,6 +1363,16 @@ export const WorkTemplateScanView: React.FC<WorkTemplateScanViewProps> = ({ subH
     setModalRotation(0);
   };
 
+  // "Cargar documento" from anywhere in XIMON lands here with the file: a new reading replaces the last one.
+  useIncomingSheetDocument((document) => {
+    handleReset();
+    handleFileSelect(document);
+  });
+
+  useEffect(() => {
+    onReadingChange?.({ code: templateCode, inReview: isProcessed });
+  }, [onReadingChange, templateCode, isProcessed]);
+
   const handleOpenPreviewModal = () => {
     setModalZoomLevel(zoomLevel);
     setModalRotation(rotation);
@@ -1630,9 +1643,6 @@ export const WorkTemplateScanView: React.FC<WorkTemplateScanViewProps> = ({ subH
     <ViewLayout
       title="Escanear y Procesar Planilla de Campo"
       subtitle="Carga una fotografía o escaneo de la planilla para extracción automática con AI y persistencia transaccional."
-      subHeader={subHeader}
-      backUrl="/work-templates"
-      backTitle="Lista de Plantillas"
       actions={
         <Stack
           direction="row"

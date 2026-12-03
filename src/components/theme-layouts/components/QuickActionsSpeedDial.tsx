@@ -39,7 +39,7 @@ const QUICK_ACTIONS: QuickAction[] = [
 		label: 'Escanear Planilla',
 		sublabel: 'AI / OCR',
 		icon: 'heroicons-outline:camera',
-		route: '/work-templates/scan',
+		route: '/ximon/planilla',
 		color: '#8b5cf6'
 	},
 	{

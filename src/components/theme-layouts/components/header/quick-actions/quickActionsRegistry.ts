@@ -40,7 +40,7 @@ export const QUICK_ACTIONS_REGISTRY: HeaderQuickAction[] = [
     title: 'Escanear Planilla (OCR)',
     subtitle: 'Digitalizar con IA (CACT, LSER, DEST...)',
     icon: 'heroicons-outline:camera',
-    route: '/work-templates/scan',
+    route: '/ximon/planilla',
     color: '#8b5cf6',
     shortcut: 'O',
   },

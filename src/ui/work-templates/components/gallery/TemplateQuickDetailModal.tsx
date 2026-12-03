@@ -24,6 +24,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Link } from 'react-router';
 import { WorkTemplate } from '../../types/TemplateModels';
 import { ZOOTECHNICAL_CATALOG } from '../../data/zootechnicalLibraryData';
+import { ximonSheetPath } from '@/ui/ximon/ximonRoutes';
 
 interface TemplateQuickDetailModalProps {
 	open: boolean;
@@ -420,7 +421,7 @@ export const TemplateQuickDetailModal: React.FC<TemplateQuickDetailModalProps> =
 					<Button
 						variant="contained"
 						component={Link}
-						to={`/work-templates/scan/${template.code.toLowerCase()}`}
+						to={ximonSheetPath(template.code)}
 						startIcon={<FuseSvgIcon size={16}>heroicons-outline:camera</FuseSvgIcon>}
 						sx={{
 							textTransform: 'none',

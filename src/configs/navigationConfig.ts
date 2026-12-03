@@ -31,13 +31,13 @@ const navigationConfig: FuseNavItemType[] = [
 		url: '/tasks'
 	},
 	{
-		// The Virtual Assistant at full width: charts and tables over the herd's records (read-only).
-		id: 'assistant-workspace',
-		title: 'Análisis XIMON',
-		subtitle: 'Gráficos y consultas con IA',
+		// XIMON: questions over the records (charts, tables) and field sheets read by AI, in one place.
+		id: 'ximon',
+		title: 'XIMON',
+		subtitle: 'Consultas y planillas con IA',
 		type: 'item',
-		icon: 'heroicons-outline:presentation-chart-line',
-		url: '/assistant'
+		icon: 'heroicons-outline:sparkles',
+		url: '/ximon'
 	},
 
 	// ─── GESTIÓN GANADERA ────────────────────────────────────────────────────
@@ -257,25 +257,6 @@ const navigationConfig: FuseNavItemType[] = [
 				url: '/item-documents'
 			}
 			// Warehouses, units and item categories live in Settings (/settings, "Insumos").
-		]
-	},
-
-	// ─── PLANTILLAS & DIGITALIZACIÓN ────────────────────────────────────────
-	{
-		id: 'template-management',
-		title: 'PLANTILLAS',
-		subtitle: 'Zootécnica y OCR',
-		type: 'group',
-		icon: 'heroicons-outline:document-text',
-		children: [
-			{
-				id: 'work-templates.hub',
-				title: 'Plantillas & OCR',
-				subtitle: 'Escaneo con IA y catálogo zootécnico',
-				type: 'item',
-				icon: 'heroicons-outline:camera',
-				url: '/work-templates'
-			}
 		]
 	},
 ];
