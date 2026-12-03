@@ -27,8 +27,9 @@ interface MessageListProps {
 
 const WELCOME =
 	'Hola, soy XIMON. Consulto las existencias, lotes, servicios, partos y órdenes de tu establecimiento, ' +
-	'y armo tablas y gráficos con esos datos. Además, puedo registrar tareas, pesajes, consumos de lotes, tactos, cambios de categoría, ' +
-	'muertes e ingresos de hacienda (DTE y recepción), siempre con tu confirmación; lo demás se carga desde el sistema.';
+	'y armo tablas y gráficos con esos datos. Además, puedo registrar tareas, pesajes, consumos de lotes, tactos, partos, abortos, ' +
+	'caravaneo de crías, destetes, cambios de categoría, muertes e ingresos de hacienda (DTE y recepción), siempre con tu confirmación; ' +
+	'lo demás se carga desde el sistema.';
 
 /** The scrolling conversation; keeps the newest turn in view. */
 export function MessageList({
