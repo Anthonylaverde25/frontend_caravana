@@ -7,25 +7,26 @@ export type CalfProblemCell = 'category' | 'destination' | 'weight';
 
 /** Which cell each refusal points at: either one of its cells fixes it. Others mark only the row. */
 const CELLS_BY_CODE: Record<string, CalfProblemCell[]> = {
-  BATCH_DOES_NOT_TAKE_CATEGORY: ['category', 'destination'],
-  CATEGORY_NOT_ALLOWED_AT_WEANING: ['category'],
-  CATEGORY_SEX_MISMATCH: ['category'],
-  DESTINATION_MISSING: ['destination'],
-  UNKNOWN_DESTINATION: ['destination'],
-  DESTINATION_ACTIVITY_MISMATCH: ['destination'],
-  INVALID_WEIGHT: ['weight']
+	BATCH_DOES_NOT_TAKE_CATEGORY: ['category', 'destination'],
+	CATEGORY_NOT_ALLOWED_AT_WEANING: ['category'],
+	CATEGORY_SEX_MISMATCH: ['category'],
+	DESTINATION_MISSING: ['destination'],
+	UNKNOWN_DESTINATION: ['destination'],
+	DESTINATION_ACTIVITY_MISMATCH: ['destination'],
+	INVALID_WEIGHT: ['weight'],
+	WEIGHT_MISSING: ['weight']
 };
 
 /** What one calf row shows while its refusal stands. */
 export interface CalfRowProblem {
-  message: string;
-  cells: Set<CalfProblemCell>;
+	message: string;
+	cells: Set<CalfProblemCell>;
 }
 
 interface Marked {
-  problems: WeaningRowProblem[];
-  /** What the row said when it was refused; once it says something else, the mark goes away. */
-  snapshot: string;
+	problems: WeaningRowProblem[];
+	/** What the row said when it was refused; once it says something else, the mark goes away. */
+	snapshot: string;
 }
 
 /**
@@ -35,34 +36,34 @@ interface Marked {
  * another click. `snapshotOf` is what the row says now.
  */
 export function useCalfRowProblems(snapshotOf: (calf: BirthHistoryRecord) => string) {
-  const [marked, setMarked] = useState<Record<string, Marked>>({});
+	const [marked, setMarked] = useState<Record<string, Marked>>({});
 
-  const mark = (byTag: Record<string, WeaningRowProblem[]>, calves: BirthHistoryRecord[]) => {
-    const next: Record<string, Marked> = {};
+	const mark = (byTag: Record<string, WeaningRowProblem[]>, calves: BirthHistoryRecord[]) => {
+		const next: Record<string, Marked> = {};
 
-    calves.forEach((calf) => {
-      const tag = (calf.calf_identification ?? '').trim().toUpperCase();
-      const problems = byTag[tag];
+		calves.forEach((calf) => {
+			const tag = (calf.calf_identification ?? '').trim().toUpperCase();
+			const problems = byTag[tag];
 
-      if (tag && problems?.length) next[tag] = { problems, snapshot: snapshotOf(calf) };
-    });
-    setMarked(next);
-  };
+			if (tag && problems?.length) next[tag] = { problems, snapshot: snapshotOf(calf) };
+		});
+		setMarked(next);
+	};
 
-  const clear = useCallback(() => setMarked({}), []);
+	const clear = useCallback(() => setMarked({}), []);
 
-  const of = (calf: BirthHistoryRecord): CalfRowProblem | null => {
-    const entry = marked[(calf.calf_identification ?? '').trim().toUpperCase()];
+	const of = (calf: BirthHistoryRecord): CalfRowProblem | null => {
+		const entry = marked[(calf.calf_identification ?? '').trim().toUpperCase()];
 
-    if (!entry || entry.snapshot !== snapshotOf(calf)) return null;
+		if (!entry || entry.snapshot !== snapshotOf(calf)) return null;
 
-    return {
-      message: entry.problems.map((p) => p.message).join(' '),
-      cells: new Set(entry.problems.flatMap((p) => CELLS_BY_CODE[p.code] ?? []))
-    };
-  };
+		return {
+			message: entry.problems.map((p) => p.message).join(' '),
+			cells: new Set(entry.problems.flatMap((p) => CELLS_BY_CODE[p.code] ?? []))
+		};
+	};
 
-  return { mark, clear, of };
+	return { mark, clear, of };
 }
 
 export type CalfRowProblems = ReturnType<typeof useCalfRowProblems>;

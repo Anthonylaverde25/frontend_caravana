@@ -125,6 +125,11 @@ export interface Dest01Row {
   caravana: string;
   caravana_madre: string;
   peso: string;
+  /**
+   * 'X' when the reviewer declares the calf was not weighed. Not on the paper: a blank weight is
+   * either a weight to type or this declaration, decided on screen.
+   */
+  no_pesado: string;
   observations: string;
   /** The C/S nueva cell as read: a category, a subcategory or both. Blank = no change. */
   cs_nueva: string;
