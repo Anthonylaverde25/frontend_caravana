@@ -67,15 +67,34 @@ function NavbarStyle1Content(props: NavbarStyle1ContentProps) {
           isContrastActive && contrastSettings.asideText
             ? contrastSettings.asideText
             : theme.vars.palette.text.primary,
-        // Quiet idle icons, primary-accent active item: the selection is read at a glance.
+        // Quiet idle items, crisp hover shift, and high-contrast active highlight.
         "& .MuiButton-root .fuse-list-item-icon": {
           color: theme.vars.palette.text.secondary,
         },
+        "& .MuiButton-root:not(.fuse-nav-group) .fuse-list-item-title": {
+          color:
+            theme.palette.mode === "light"
+              ? "rgba(17, 24, 39, 0.78)"
+              : "rgba(229, 231, 235, 0.78)",
+        },
+        "& .MuiButton-root:not(.fuse-nav-group):hover .fuse-list-item-icon, & .MuiButton-root:not(.fuse-nav-group):hover .fuse-list-item-title":
+          {
+            color:
+              theme.palette.mode === "light"
+                ? theme.vars.palette.text.primary
+                : "#FFFFFF",
+          },
         "& .MuiButton-root.active .fuse-list-item-icon": {
-          color: theme.vars.palette.primary.main,
+          color:
+            theme.palette.mode === "light"
+              ? theme.vars.palette.secondary.main
+              : theme.vars.palette.secondary.light,
         },
         "& .MuiButton-root.active .fuse-list-item-title": {
-          color: theme.vars.palette.primary.main,
+          color:
+            theme.palette.mode === "light"
+              ? theme.vars.palette.text.primary
+              : "#FFFFFF",
           fontWeight: 600,
         },
         "& .fuse-nav-group .fuse-list-item-title": {
@@ -90,6 +109,9 @@ function NavbarStyle1Content(props: NavbarStyle1ContentProps) {
               {
                 color: `${contrastSettings.asideText} !important`,
               },
+            "& .MuiButton-root.active": {
+              borderColor: `${contrastSettings.asideText} !important`,
+            },
           }),
         ...(isContracted && {
           "& .logo-text, & .logo-badge": {

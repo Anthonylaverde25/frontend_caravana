@@ -200,12 +200,49 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
               minHeight: "auto",
               ...(!item.url && { pointerEvents: "none" }),
             }),
-            ...(!isGroup &&
-              !isContracted && {
+            ...(!isGroup && {
+              cursor: "pointer",
+              border: "1px solid transparent",
+              transition:
+                "background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, color 140ms ease",
+              ...(!isContracted && {
                 minHeight: 34,
                 textTransform: "none",
                 borderRadius: "6px",
               }),
+              "&:hover": {
+                backgroundColor: (theme) =>
+                  theme.palette.mode === "light"
+                    ? "rgba(15, 23, 42, 0.08)"
+                    : "rgba(255, 255, 255, 0.10)",
+                "& .fuse-list-item-icon, & .arrow-icon": {
+                  color: (theme) =>
+                    theme.palette.mode === "light"
+                      ? theme.palette.text.primary
+                      : "#FFFFFF",
+                },
+                "& .fuse-list-item-title": {
+                  color: (theme) =>
+                    theme.palette.mode === "light"
+                      ? theme.palette.text.primary
+                      : "#FFFFFF",
+                },
+              },
+              "&:active": {
+                backgroundColor: (theme) =>
+                  theme.palette.mode === "light"
+                    ? "rgba(15, 23, 42, 0.14)"
+                    : "rgba(255, 255, 255, 0.16)",
+              },
+              "&:focus-visible": {
+                outline: "2px solid",
+                outlineColor: (theme) =>
+                  theme.palette.mode === "light"
+                    ? theme.palette.secondary.main
+                    : theme.palette.secondary.light,
+                outlineOffset: "1px",
+              },
+            }),
             ...(isContracted && {
               width: "44px !important",
               minWidth: "44px !important",
@@ -218,25 +255,67 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
               alignItems: "center !important",
             }),
             ...(hasActiveChild && {
+              position: "relative",
               "& .fuse-list-item-icon": {
-                color: "primary.main",
+                color: (theme) =>
+                  theme.palette.mode === "light"
+                    ? theme.palette.secondary.main
+                    : theme.palette.secondary.light,
               },
               ...((!open || isContracted) && {
                 backgroundColor: (theme) =>
-                  alpha(
-                    theme.palette.primary.main,
-                    theme.palette.mode === "light" ? 0.08 : 0.14,
-                  ),
-                color: "primary.main",
+                  theme.palette.mode === "light"
+                    ? "#FFFFFF"
+                    : alpha(theme.palette.secondary.main, 0.22),
+                borderColor: (theme) =>
+                  theme.palette.mode === "light"
+                    ? "rgba(15, 23, 42, 0.12)"
+                    : alpha(theme.palette.secondary.main, 0.42),
+                boxShadow: (theme) =>
+                  theme.palette.mode === "light"
+                    ? "0 1px 3px rgba(15, 23, 42, 0.08)"
+                    : "none",
+                "&:hover": {
+                  backgroundColor: (theme) =>
+                    theme.palette.mode === "light"
+                      ? "#FFFFFF"
+                      : alpha(theme.palette.secondary.main, 0.28),
+                },
               }),
             }),
             "&.active": {
               position: "relative",
               backgroundColor: (theme) =>
-                `${alpha(
-                  theme.palette.primary.main,
-                  theme.palette.mode === "light" ? 0.1 : 0.18,
-                )} !important`,
+                theme.palette.mode === "light"
+                  ? "#FFFFFF !important"
+                  : `${alpha(theme.palette.secondary.main, 0.22)} !important`,
+              borderColor: (theme) =>
+                theme.palette.mode === "light"
+                  ? "rgba(15, 23, 42, 0.12)"
+                  : alpha(theme.palette.secondary.main, 0.42),
+              boxShadow: (theme) =>
+                theme.palette.mode === "light"
+                  ? "0 1px 3px rgba(15, 23, 42, 0.08)"
+                  : "none",
+              "&:hover": {
+                backgroundColor: (theme) =>
+                  theme.palette.mode === "light"
+                    ? "#FFFFFF !important"
+                    : `${alpha(theme.palette.secondary.main, 0.28)} !important`,
+              },
+              "& .fuse-list-item-icon": {
+                color: (theme) =>
+                  theme.palette.mode === "light"
+                    ? theme.palette.secondary.main
+                    : theme.palette.secondary.light,
+              },
+              "& .fuse-list-item-title": {
+                color: (theme) =>
+                  theme.palette.mode === "light"
+                    ? theme.palette.text.primary
+                    : "#FFFFFF",
+                fontWeight: 600,
+              },
               ...(!isContracted && {
                 "&::before": {
                   content: '""',
@@ -246,7 +325,10 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
                   bottom: 6,
                   width: 3,
                   borderRadius: "0 3px 3px 0",
-                  backgroundColor: "primary.main",
+                  backgroundColor: (theme) =>
+                    theme.palette.mode === "light"
+                      ? theme.palette.secondary.main
+                      : theme.palette.secondary.light,
                 },
               }),
             },
@@ -283,14 +365,21 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
                         isGroup && "font-medium",
                         primaryTitleProps?.className,
                       ),
-                      sx: {
-                        ...primaryTitleProps?.sx,
-                        ...(!isGroup && { fontSize: "0.84rem" }),
-                        ...(hasActiveChild && {
+                      sx: [
+                        ...(Array.isArray(primaryTitleProps?.sx)
+                          ? primaryTitleProps.sx
+                          : primaryTitleProps?.sx
+                            ? [primaryTitleProps.sx]
+                            : []),
+                        !isGroup && { fontSize: "0.84rem" },
+                        hasActiveChild && {
                           fontWeight: 600,
-                          color: "primary.main",
-                        }),
-                      },
+                          color: (theme) =>
+                            theme.palette.mode === "light"
+                              ? theme.palette.text.primary
+                              : "#FFFFFF",
+                        },
+                      ],
                       ...(isGroup && {
                         color: "secondary",
                       }),
@@ -327,7 +416,11 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
                     setOpen(!open);
                   }}
                 >
-                  <FuseSvgIcon size={13} className="arrow-icon" color="inherit">
+                  <FuseSvgIcon
+                    size={13}
+                    className="arrow-icon transition-transform duration-150"
+                    color="inherit"
+                  >
                     {open ? "lucide:chevron-down" : "lucide:chevron-right"}
                   </FuseSvgIcon>
                 </IconButton>
