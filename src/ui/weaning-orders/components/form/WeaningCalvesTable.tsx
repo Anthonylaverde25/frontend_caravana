@@ -9,7 +9,7 @@ import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { BirthHistoryRecord } from '@/features/gestation/hooks/useBirthHistory';
 import type { WeaningOrderFormState } from '../../hooks/useWeaningOrderForm';
-import NotWeighedCell from '../weights/NotWeighedCell';
+import WeighLaterCell from '@/ui/milestone-weighings/components/WeighLaterCell';
 
 interface WeaningCalvesTableProps {
 	form: WeaningOrderFormState;
@@ -69,7 +69,7 @@ export const WeaningCalvesTable: React.FC<WeaningCalvesTableProps> = ({
 							align="center"
 							sx={{ ...headSx, width: 90 }}
 						>
-							No se pesó
+							Se pesa después
 						</TableCell>
 					)}
 					{register && <TableCell sx={{ ...headSx, width: 220 }}>Observaciones</TableCell>}
@@ -149,7 +149,8 @@ export const WeaningCalvesTable: React.FC<WeaningCalvesTableProps> = ({
 								</TableCell>
 							)}
 							{register && (
-								<NotWeighedCell
+								<WeighLaterCell
+									milestone="WEANING"
 									tag={tag}
 									checked={calf?.notWeighed ?? false}
 									disabled={weight !== ''}

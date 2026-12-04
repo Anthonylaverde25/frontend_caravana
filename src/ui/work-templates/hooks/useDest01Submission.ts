@@ -12,6 +12,7 @@ import type {
 	Dest01ValidationErrors
 } from '../components/scan/types';
 import { normalizeDestinationKey } from './useCact01Pages';
+import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
 
 /** The DEST-01 result: the same one executing a weaning order from the screen answers with. */
 export type Dest01SuccessResult = WeaningResult;
@@ -66,7 +67,8 @@ export function useDest01Submission() {
 		async (
 			metadata: Dest01Metadata,
 			where: Dest01Destinations,
-			rows: Dest01Row[]
+			rows: Dest01Row[],
+			weighingIncident: WeighingIncidentDeclaration | null = null
 		): Promise<Dest01SuccessResult | null> => {
 			const perAnimal = where.mode === 'per_animal';
 			const singleKey = normalizeDestinationKey(where.target.name) || 'DESTETE';
@@ -97,13 +99,14 @@ export function useDest01Submission() {
 					// A blank batch on a per-animal sheet is a calf without destination: never the header's.
 					destination_key: perAnimal ? normalizeDestinationKey(r.lote_destino) : '',
 					manejo: nullIfBlank(r.manejo)
-				}))
+				})),
+				weighing_incident: weighingIncident
 			};
 
 			try {
 				const response = await axiosInstance.post('/work-templates/dest-01/process', payload);
 				setRepair(null);
-				['births-history', 'caravans', 'batches', 'weaning-orders'].forEach((key) =>
+				['births-history', 'caravans', 'batches', 'weaning-orders', 'milestone-weighings'].forEach((key) =>
 					queryClient.invalidateQueries({ queryKey: [key] })
 				);
 				return response.data.data as Dest01SuccessResult;

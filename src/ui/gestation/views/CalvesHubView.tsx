@@ -23,8 +23,10 @@ import PaternityPanel from '../components/paternity/PaternityPanel';
 import { usePaternityState } from '../components/paternity/usePaternityState';
 import { usePaternitySubmit } from '../components/paternity/usePaternitySubmit';
 import WeaningBatchesPanel from '../components/weaning-batches/WeaningBatchesPanel';
+import PendingWeighingsTab from '@/ui/milestone-weighings/components/PendingWeighingsTab';
+import { usePendingMilestoneWeighings } from '@/features/milestone-weighings/hooks/useMilestoneWeighings';
 
-export type CalvesHubTab = 'at-foot' | 'paternity' | 'orders' | 'batches' | 'deviations';
+export type CalvesHubTab = 'at-foot' | 'paternity' | 'orders' | 'batches' | 'deviations' | 'weighings';
 
 const LEGACY_TABS: Record<string, CalvesHubTab> = {
 	'weaning-batches': 'batches'
@@ -35,7 +37,8 @@ const TAB_PATHS: Record<CalvesHubTab, string> = {
 	paternity: '/gestation/births?tab=paternity',
 	orders: '/gestation/births?tab=orders',
 	batches: '/gestation/births?tab=batches',
-	deviations: '/gestation/births?tab=deviations'
+	deviations: '/gestation/births?tab=deviations',
+	weighings: '/gestation/births?tab=weighings'
 };
 
 const TAB_TITLES: Record<CalvesHubTab, string | null> = {
@@ -43,7 +46,8 @@ const TAB_TITLES: Record<CalvesHubTab, string | null> = {
 	paternity: 'Paternidad pendiente',
 	orders: 'Órdenes de destete',
 	batches: 'Lotes de destete',
-	deviations: 'Desvíos'
+	deviations: 'Desvíos',
+	weighings: 'Por pesar'
 };
 
 interface CalvesHubViewProps {
@@ -81,11 +85,16 @@ export default function CalvesHubView({ tab: tabProp, starting }: CalvesHubViewP
 	const tabParam = searchParams.get('tab');
 	const resolvedParam = tabParam ? (LEGACY_TABS[tabParam] ?? tabParam) : null;
 	const routeTab: CalvesHubTab =
-		resolvedParam === 'paternity' || resolvedParam === 'orders' || resolvedParam === 'batches' || resolvedParam === 'deviations'
+		resolvedParam === 'paternity' ||
+		resolvedParam === 'orders' ||
+		resolvedParam === 'batches' ||
+		resolvedParam === 'deviations' ||
+		resolvedParam === 'weighings'
 			? resolvedParam
 			: tabProp;
 	const orderCode = searchParams.get('orderCode');
 	const { data: deviations = [] } = useWeaningDeviations();
+	const { data: pendingWeighings } = usePendingMilestoneWeighings();
 	const pendingDeviations = useMemo(() => groupDeviations(deviations).flatMap((g) => g.rows).filter((r) => !r.reviewed).length, [deviations]);
 	const weaningBatchesCount = useMemo(() => dbBatches.filter((b) => b.isWeaning()).length, [dbBatches]);
 	const startState = location.state as WeaningOrderStart | null;
@@ -131,6 +140,9 @@ export default function CalvesHubView({ tab: tabProp, starting }: CalvesHubViewP
 		if (tab === 'batches') {
 			return 'Lotes de terneros destetados. Supervisión zootécnica, pesaje de desmadre y acostumbramiento.';
 		}
+		if (tab === 'weighings') {
+			return 'Crías que nacieron o se destetaron sin pesar: cada una con su etapa y hasta cuándo su peso cuenta como peso al nacer o de destete.';
+		}
 		if (tab === 'deviations') {
 			return 'Diferencias registradas entre lo planificado en la orden y los terneros efectivamente destetados.';
 		}
@@ -155,6 +167,7 @@ export default function CalvesHubView({ tab: tabProp, starting }: CalvesHubViewP
 					openOrdersCount={openOrders}
 					weaningBatchesCount={weaningBatchesCount}
 					pendingDeviationsCount={pendingDeviations}
+					pendingWeighingsCount={pendingWeighings?.calves.length ?? 0}
 				/>
 			}
 			actions={
@@ -224,7 +237,7 @@ export default function CalvesHubView({ tab: tabProp, starting }: CalvesHubViewP
 					</Box>
 				) : (
 					<>
-						{tab !== 'deviations' && tab !== 'paternity' && tab !== 'batches' && (
+						{tab !== 'deviations' && tab !== 'paternity' && tab !== 'batches' && tab !== 'weighings' && (
 							<BirthsKpiStrip records={tab === 'at-foot' ? inBatch : atFoot} />
 						)}
 
@@ -240,6 +253,8 @@ export default function CalvesHubView({ tab: tabProp, starting }: CalvesHubViewP
 								onOpenCreate={() => setIsCreateBatchOpen(true)}
 								onCloseCreate={() => setIsCreateBatchOpen(false)}
 							/>
+						) : tab === 'weighings' ? (
+							<PendingWeighingsTab />
 						) : tab === 'deviations' ? (
 							<DeviationsPanel
 								orderCode={orderCode}

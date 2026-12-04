@@ -52,7 +52,7 @@ const ExecuteBirthOrderContent: React.FC<{ order: BirthOrder; onClose: () => voi
       return;
     }
 
-    execute.mutate({ id: order.id, body: { animals: roll.payload() } }, { onSuccess: onClose });
+    execute.mutate({ id: order.id, body: { animals: roll.payload(), weighing_incident: roll.incident } }, { onSuccess: onClose });
   };
 
   return (

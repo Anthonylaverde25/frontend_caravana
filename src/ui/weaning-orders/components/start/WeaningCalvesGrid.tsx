@@ -22,7 +22,7 @@ interface WeaningCalvesGridProps {
 	maxHeight?: Height;
 	/** The "Lote destino" column, when each calf goes to its own batch. */
 	destination?: CalfDestinationCell;
-	/** The "Peso (kg)", "No se pesó" and "Observaciones" columns, when the weaning already happened. */
+	/** The "Peso (kg)", "Se pesa después" and "Observaciones" columns, when the weaning already happened. */
 	measures?: CalfMeasureCells;
 	/** "Categoría" and "Categoría nueva", when the weaning already happened. */
 	categories?: CalfCategories;
@@ -88,7 +88,7 @@ export const WeaningCalvesGrid: React.FC<WeaningCalvesGridProps> = ({
 							align="center"
 							sx={{ ...headSx, width: 90 }}
 						>
-							No se pesó
+							Se pesa después
 						</TableCell>
 					)}
 					{measures && <TableCell sx={{ ...headSx, width: 220 }}>Observaciones</TableCell>}

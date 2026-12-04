@@ -5,6 +5,7 @@ import type {
 	TransferOrderStatus,
 	TransferWarning
 } from '@/features/transfer-orders/types';
+import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
 
 /**
  * A weaning order (DEST-01) as the API returns it.
@@ -109,26 +110,6 @@ export interface WeaningOrderAnimal {
 	not_weighed?: boolean;
 }
 
-/** A calf weaned without being weighed that can still give its weaning weight. */
-export interface PendingWeaningWeight {
-	caravan_id: number;
-	identification: string;
-	sex: 'M' | 'H' | null;
-	weaned_on: string;
-	order_id: number;
-	order_code: string;
-	batch_id: number | null;
-	batch_name: string | null;
-	/** Last day its weight still counts as the weaning weight. */
-	weigh_by: string;
-	days_left: number;
-}
-
-export interface PendingWeaningWeights {
-	late_weight_days: number;
-	calves: PendingWeaningWeight[];
-}
-
 export interface WeaningOrderSourceBatch {
 	id: number;
 	name: string | null;
@@ -230,6 +211,8 @@ export interface RegisterWeaningPayload extends Omit<EmitWeaningOrderPayload, 'a
 		not_weighed?: boolean;
 		observations?: string | null;
 	})[];
+	/** A problem with the weighing, declared for the calves weighed later. */
+	weighing_incident?: WeighingIncidentDeclaration | null;
 }
 
 export interface RegisterWeaningResult {
@@ -265,6 +248,8 @@ export interface ExecuteWeaningOrderBody {
 		category_id?: number | null;
 		subcategory_id?: number | null;
 	}[];
+	/** A problem with the weighing, declared for the calves weighed later. */
+	weighing_incident?: WeighingIncidentDeclaration | null;
 }
 
 /** What the DEST-01 result says about the order it fulfilled. */

@@ -1446,7 +1446,12 @@ export const WorkTemplateScanView: React.FC<WorkTemplateScanViewProps> = ({ onRe
 
     if (templateCode === PAR01_CODE) {
       try {
-        const result = await par01Submission.submit(par01.metadata, par01.rows, par01Order.order?.id ?? null);
+        const result = await par01Submission.submit(
+          par01.metadata,
+          par01.rows,
+          par01Order.order?.id ?? null,
+          par01.weighingIncident,
+        );
         if (result) {
           setSaveSuccessResult(result);
           setIsSuccessDialogOpen(true);
@@ -1472,6 +1477,7 @@ export const WorkTemplateScanView: React.FC<WorkTemplateScanViewProps> = ({ onRe
             weaningOrderId: dest01Order.order?.id ?? null,
           },
           dest01.rows,
+          dest01.weighingIncident,
         );
         if (result) {
           setIsDest01RepairOpen(false);

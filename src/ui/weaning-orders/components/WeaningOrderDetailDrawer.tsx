@@ -12,7 +12,7 @@ import TransferOrderReasonDialog from '@/ui/transfer-orders/components/TransferO
 import TransferOrderHistoryTimeline from '@/ui/transfer-orders/components/detail/TransferOrderHistoryTimeline';
 import WeaningOrderDetailSummary from './detail/WeaningOrderDetailSummary';
 import WeaningOrderRollTable from './detail/WeaningOrderRollTable';
-import PendingWeaningWeightsPanel from './detail/PendingWeaningWeightsPanel';
+import PendingMilestoneWeighingsPanel from '@/ui/milestone-weighings/components/PendingMilestoneWeighingsPanel';
 import WeaningOrderIssueDialog from './WeaningOrderIssueDialog';
 import ExecuteWeaningOrderDialog from './execute/ExecuteWeaningOrderDialog';
 import { sheetUrl } from './weaningOrderFormat';
@@ -121,7 +121,7 @@ export const WeaningOrderDetailDrawer: React.FC<WeaningOrderDetailDrawerProps> =
 					<Box sx={{ p: 2.5, overflowY: 'auto', flexGrow: 1 }}>
 						<Stack spacing={2.5}>
 							<WeaningOrderDetailSummary order={order} />
-							<PendingWeaningWeightsPanel orderId={order.id} />
+							<PendingMilestoneWeighingsPanel filter={{ weaningOrderId: order.id }} />
 							<Divider />
 							<WeaningOrderRollTable order={order} />
 							<Divider />

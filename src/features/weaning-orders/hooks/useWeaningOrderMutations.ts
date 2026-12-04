@@ -26,7 +26,8 @@ const useInvalidateOrders = () => {
     queryClient.invalidateQueries({ queryKey: ['weaning-deviations'] });
 
     if (alsoLivestock) {
-      ['caravans', 'batches', 'batch', 'activities', 'batch-weight-history', 'caravan-movements'].forEach((key) =>
+      // Calves weaned without weight open their pending weighing.
+      ['caravans', 'batches', 'batch', 'activities', 'batch-weight-history', 'caravan-movements', 'milestone-weighings'].forEach((key) =>
         queryClient.invalidateQueries({ queryKey: [key] })
       );
     }

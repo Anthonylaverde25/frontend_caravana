@@ -19,6 +19,9 @@ import { SimulationPreset } from "./types";
  *
  * 21 (repair case: a pregnancy of a service order not closed yet) uses PAR-V-45 and SO-PAR-ABIERTA.
  *
+ * 26 (live calves without weight: «Se pesa después» and the optional weighing novedad) uses PAR-V-26,
+ * 27 and 30 on a fresh seed.
+ *
  * A sheet without a code loads into the open order of its calving season (its service order; for
  * these pregnancies, which have none, the batch). 25 mixes two seasons and is refused.
  *
@@ -893,7 +896,7 @@ export const PAR01_SHEET_CASES: SimulationPreset[] = [
   ),
   sheetCase(
     "04 · Resultados mixtos (V · NM · M)",
-    "Reimpresión de pendientes: partos, un nacido muerto, un muerto al pie y una cría sin peso.",
+    "Reimpresión de pendientes: partos, un nacido muerto, un muerto al pie y una cría sin peso (PAR-V-11): queda con WEIGHT_MISSING hasta marcarla «Se pesa después».",
     {
       "orden_paricion": "PA-20260929-0001",
       "fecha_recorrida": "28/09/2026",
@@ -2229,7 +2232,7 @@ export const PAR01_SHEET_CASES: SimulationPreset[] = [
   ),
   sheetCase(
     "🟡 20 · Crías sin caravana",
-    "Planilla en blanco: PAR-V-28 y PAR-V-29 parieron y la caravana de la cría quedó vacía (se caravanea días después). Se guardan con el aviso CALF_UNTAGGED; cada cría queda como «Cría de PAR-V-28 ♂» y se caravanea desde el lote con «Caravanear crías».",
+    "Planilla en blanco: PAR-V-28 y PAR-V-29 parieron y la caravana de la cría quedó vacía (se caravanea días después). Se guardan con el aviso CALF_UNTAGGED; cada cría queda como «Cría de PAR-V-28 ♂» y se caravanea desde el lote con «Caravanear crías». La cría de PAR-V-29 vino sin peso: WEIGHT_MISSING hasta marcarla «Se pesa después».",
     {
       "orden_paricion": "",
       "fecha_recorrida": "28/09/2026",
@@ -2405,6 +2408,56 @@ export const PAR01_SHEET_CASES: SimulationPreset[] = [
         "raza": "C",
         "pelaje": "",
         "fecha_nacimiento": "26/09/2026",
+        "fuera_de_orden": ""
+      }
+    ],
+  ),
+  sheetCase(
+    "🟡 26 · Crías que se pesan después",
+    "Planilla en blanco: PAR-V-26 parió con su peso; PAR-V-27 y PAR-V-30 parieron y el peso quedó vacío (la balanza se rompió). Al confirmar sin marcar nada, las dos filas quedan con WEIGHT_MISSING en el peso. Con «Se pesan después» se cargan: la de PAR-V-26 cierra su peso al nacer y las otras dos quedan en «Pesadas pendientes» (plazo de la empresa, por defecto 1/2/3/5 días). Si además se marca «Hubo un problema con el pesaje» (Balanza descompuesta), queda una novedad abierta que se resuelve sola al cargar los dos pesos. Cargar sobre un seeder recién corrido.",
+    {
+      "orden_paricion": "",
+      "fecha_recorrida": "28/09/2026",
+      "lote": "Lote Testing Parición",
+      "responsable": "Recorredor de prueba",
+      "hoja_numero": 1,
+      "hoja_total": 1
+    },
+    [
+      {
+        "id": "1",
+        "caravana_madre": "PAR-V-26",
+        "resultado": "V",
+        "caravana_cria": "PAR-C-261",
+        "sexo": "M",
+        "peso": "33",
+        "raza": "",
+        "pelaje": "",
+        "fecha_nacimiento": "27/09/2026",
+        "fuera_de_orden": ""
+      },
+      {
+        "id": "2",
+        "caravana_madre": "PAR-V-27",
+        "resultado": "V",
+        "caravana_cria": "PAR-C-262",
+        "sexo": "H",
+        "peso": "",
+        "raza": "",
+        "pelaje": "",
+        "fecha_nacimiento": "28/09/2026",
+        "fuera_de_orden": ""
+      },
+      {
+        "id": "3",
+        "caravana_madre": "PAR-V-30",
+        "resultado": "V",
+        "caravana_cria": "PAR-C-263",
+        "sexo": "M",
+        "peso": "",
+        "raza": "",
+        "pelaje": "",
+        "fecha_nacimiento": "28/09/2026",
         "fuera_de_orden": ""
       }
     ],

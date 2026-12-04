@@ -135,7 +135,12 @@ export const PAR01_GUIDES: Record<string, IssueGuide> = {
   INVALID_WEIGHT: {
     category: 'measures',
     title: 'Peso de cría inválido',
-    solution: 'El peso tiene que ser mayor a cero. Corregilo o dejalo vacío.'
+    solution: 'El peso tiene que ser mayor a cero. Corregilo, o dejalo vacío y marcá «Se pesa después».'
+  },
+  WEIGHT_MISSING: {
+    category: 'measures',
+    title: 'Cría viva sin peso al nacer',
+    solution: 'Cargá el peso de la hoja, o marcá «Se pesa después» (o usá «Se pesan después» arriba de la tabla): queda pendiente dentro del plazo de la empresa.'
   },
   COLOR_UNKNOWN: {
     category: 'calf',

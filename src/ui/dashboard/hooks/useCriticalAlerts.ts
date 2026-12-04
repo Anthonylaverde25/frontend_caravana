@@ -4,6 +4,7 @@ import { useDiagnosticProtocols } from '@/features/gestation/hooks/useVeterinary
 import { useOperationalKpis } from './useOperationalKpis';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useCompany } from '@/contexts/CompanyContext';
+import { usePendingMilestoneWeighings } from '@/features/milestone-weighings/hooks/useMilestoneWeighings';
 
 export interface CriticalAlertItem {
 	id: string;
@@ -22,6 +23,7 @@ export function useCriticalAlerts() {
 	const { data: protocols = [], isLoading: isProtocolsLoading } = useDiagnosticProtocols();
 	const { summary, isLoading: isOpsLoading } = useOperationalKpis();
 	const { data: caravans = [], isLoading: isCaravansLoading } = useCaravans(activeCompanyId, 'all');
+	const { data: pendingWeighings } = usePendingMilestoneWeighings();
 
 	const alerts = useMemo<CriticalAlertItem[]>(() => {
 		const list: CriticalAlertItem[] = [];
@@ -92,8 +94,28 @@ export function useCriticalAlerts() {
 			});
 		}
 
+		// 5. Crías que se pesan después (peso al nacer o de destete todavía en plazo)
+		const toWeigh = pendingWeighings?.calves ?? [];
+		if (toWeigh.length > 0) {
+			const urgent = toWeigh.filter((c) => c.stage === 'CRITICAL' || c.stage === 'LAST_WARNING').length;
+			const births = toWeigh.filter((c) => c.milestone === 'BIRTH').length;
+			const parts = [births > 0 ? `${births} al nacer` : null, toWeigh.length - births > 0 ? `${toWeigh.length - births} de destete` : null]
+				.filter(Boolean)
+				.join(' y ');
+			list.push({
+				id: 'milestone_weighings',
+				severity: urgent > 0 ? 'error' : 'warning',
+				title: 'Crías por Pesar',
+				description: `${parts}${urgent > 0 ? `; ${urgent} en etapa crítica o último aviso` : ''}. Pasado el plazo, el peso queda como control.`,
+				countText: `${toWeigh.length} ${toWeigh.length === 1 ? 'cría' : 'crías'}`,
+				icon: 'heroicons-outline:scale',
+				actionUrl: '/gestation/births?tab=weighings',
+				actionLabel: 'Cargar pesos'
+			});
+		}
+
 		return list;
-	}, [inTransit, protocols, summary, caravans]);
+	}, [inTransit, protocols, summary, caravans, pendingWeighings]);
 
 	const isLoading = isDteLoading || isProtocolsLoading || isOpsLoading || isCaravansLoading;
 

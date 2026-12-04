@@ -20,7 +20,7 @@ const useInvalidateOrders = () => {
     queryClient.invalidateQueries({ queryKey: [BIRTH_ORDERS_KEY] });
 
     if (alsoLivestock) {
-      ['caravans', 'batches', 'batch', 'activities', 'births-history', 'batch-weight-history', 'paternity', 'gestation-dashboard'].forEach((key) =>
+      ['caravans', 'batches', 'batch', 'activities', 'births-history', 'batch-weight-history', 'paternity', 'gestation-dashboard', 'milestone-weighings'].forEach((key) =>
         queryClient.invalidateQueries({ queryKey: [key] })
       );
     }

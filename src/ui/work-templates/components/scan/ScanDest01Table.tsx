@@ -27,7 +27,8 @@ import { Dest01Error, Dest01Row } from './types';
 import { parseWeight, reviewWeightIssues } from '../../utils/weightOutliers';
 import { ScanDest01RowProblems } from './ScanDest01RowProblems';
 import { Dest01BatchPickerDialog } from './Dest01BatchPickerDialog';
-import NotWeighedBar from '@/ui/weaning-orders/components/weights/NotWeighedBar';
+import WeighLaterBar from '@/ui/milestone-weighings/components/WeighLaterBar';
+import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
 
 interface ScanDest01TableProps {
 	rows: Dest01Row[];
@@ -42,6 +43,9 @@ interface ScanDest01TableProps {
 	perAnimal?: boolean;
 	/** The category may change: the C/S nueva column (blank = no change). */
 	showCategory?: boolean;
+	/** The optional weighing problem, declared for the calves weighed later. */
+	weighingIncident?: WeighingIncidentDeclaration | null;
+	onWeighingIncidentChange?: (value: WeighingIncidentDeclaration | null) => void;
 }
 
 const cellSx = (hasErrors: boolean) => ({ borderBottom: hasErrors ? 'none' : undefined });
@@ -59,7 +63,9 @@ export const ScanDest01Table: React.FC<ScanDest01TableProps> = ({
 	editedRowIds = new Set(),
 	onlyWithErrors = false,
 	perAnimal = false,
-	showCategory = true
+	showCategory = true,
+	weighingIncident,
+	onWeighingIncidentChange
 }) => {
 	const columnCount = 9 + (showCategory ? 1 : 0) + (perAnimal ? 2 : 0);
 
@@ -153,10 +159,13 @@ export const ScanDest01Table: React.FC<ScanDest01TableProps> = ({
 				/>
 			</Stack>
 
-			<NotWeighedBar
+			<WeighLaterBar
+				milestone="WEANING"
 				missing={totals.missingIds.length}
-				notWeighed={totals.notWeighed}
+				weighLater={totals.notWeighed}
 				onMarkMissing={() => totals.missingIds.forEach((id) => onRowChange(id, 'no_pesado', 'X'))}
+				incident={weighingIncident}
+				onIncidentChange={onWeighingIncidentChange}
 			/>
 
 			<Box sx={{ overflowX: 'auto' }}>
@@ -181,7 +190,7 @@ export const ScanDest01Table: React.FC<ScanDest01TableProps> = ({
 								align="center"
 								sx={{ width: 90, fontWeight: 800 }}
 							>
-								No se pesó
+								Se pesa después
 							</TableCell>
 							{perAnimal && <TableCell sx={{ width: 190, fontWeight: 800 }}>Lote destino</TableCell>}
 							{perAnimal && <TableCell sx={{ width: 60, fontWeight: 800 }}>M</TableCell>}
@@ -313,7 +322,7 @@ export const ScanDest01Table: React.FC<ScanDest01TableProps> = ({
 												onChange={(e) =>
 													onRowChange(row.id, 'no_pesado', e.target.checked ? 'X' : '')
 												}
-												inputProps={{ 'aria-label': `${row.caravana} no se pesó` }}
+												inputProps={{ 'aria-label': `${row.caravana} se pesa después` }}
 											/>
 										</TableCell>
 										{perAnimal && (

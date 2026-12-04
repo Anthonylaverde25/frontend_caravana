@@ -9,6 +9,7 @@ export type SettingsSectionId =
   | 'breeds'
   | 'dentition'
   | 'weighing-types'
+  | 'milestone-weighing'
   | 'warehouses'
   | 'item-units'
   | 'item-categories'
@@ -74,6 +75,13 @@ export const SETTINGS_NAVIGATION_GROUPS: SettingsNavGroupConfig[] = [
       { id: 'breeds', icon: 'heroicons-outline:squares-2x2', title: 'Razas', description: 'Razas disponibles al cargar caravanas, tropas y órdenes de ingreso.', permission: LIVESTOCK_VIEW },
       { id: 'dentition', icon: 'heroicons-outline:clock', title: 'Dentición', description: 'Edad estimada por cronometría dentaria.', permission: LIVESTOCK_VIEW },
       { id: 'weighing-types', icon: 'heroicons-outline:scale', title: 'Tipos de pesaje', description: 'Para qué se pesa en manga y báscula, y si entra en la curva de ganancia.', permission: LIVESTOCK_VIEW },
+      {
+        id: 'milestone-weighing',
+        icon: 'heroicons-outline:clock',
+        title: 'Pesadas al nacer y al destete',
+        description: 'Hasta cuándo una cría que se pesa después da su peso al nacer o de destete.',
+        permission: LIVESTOCK_VIEW,
+      },
       { id: 'work-templates', icon: 'heroicons-outline:document-text', title: 'Plantillas de trabajo', description: 'Catálogo de planillas zootécnicas y documentos de manga listos para imprimir.', permission: LIVESTOCK_VIEW },
     ],
   },

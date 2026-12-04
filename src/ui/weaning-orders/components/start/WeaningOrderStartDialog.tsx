@@ -40,7 +40,8 @@ import WeaningHowSection from './WeaningHowSection';
 import { useCalfRowProblems } from './useCalfRowProblems';
 import { useCalfDestinationFit } from './useCalfDestinationFit';
 import WeaningOrderConfirmDialog from '../confirm/WeaningOrderConfirmDialog';
-import NotWeighedBar from '../weights/NotWeighedBar';
+import WeighLaterBar from '@/ui/milestone-weighings/components/WeighLaterBar';
+import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
 
 /** The slide-up of the Material UI full-screen dialog. */
 const SlideUp = forwardRef(function SlideUp(
@@ -114,6 +115,7 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
 	const [lotsAtChute, setLotsAtChute] = useState(false);
 	// The order being confirmed in the modal; null while it is closed.
 	const [confirming, setConfirming] = useState<WeaningOrderStart | null>(null);
+	const [weighingIncident, setWeighingIncident] = useState<WeighingIncidentDeclaration | null>(null);
 
 	const weaningBatches = useMemo<WeaningBatchOption[]>(() => weaningDestinationOptions(batches), [batches]);
 	// The batches declared for a batch per calf, as each row offers them.
@@ -164,6 +166,7 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
 		setPendingNew(destinations.filter((d) => d.kind === 'new'));
 		setHeader(initial?.header ?? emptyHeader());
 		setCategoryMode(initial?.categoryMode ?? 'KEEP');
+		setWeighingIncident(initial?.weighingIncident ?? null);
 		setLotsAtChute(mode === 'order' && initial?.destinationMode === 'per_animal' && destinations.length === 0);
 		calfDestinations.reset(initial);
 		calfMeasures.reset(initial);
@@ -288,7 +291,8 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
 			categoryMode: effectiveCategoryMode,
 			calves,
 			sourceOrder: initial?.sourceOrder ?? null,
-			returnTo: initial?.returnTo
+			returnTo: initial?.returnTo,
+			weighingIncident: mode === 'register' ? weighingIncident : null
 		};
 
 		if (mode === 'register' || categoryMode !== 'DECLARED') {
@@ -577,9 +581,12 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
 											/>
 										)}
 										{mode === 'register' && (
-											<NotWeighedBar
+											<WeighLaterBar
+												milestone="WEANING"
+												incident={weighingIncident}
+												onIncidentChange={setWeighingIncident}
 												missing={calfMeasures.missingIds(calfIds).length}
-												notWeighed={calfMeasures.notWeighedIds(calfIds).length}
+												weighLater={calfMeasures.notWeighedIds(calfIds).length}
 												onMarkMissing={() =>
 													calfMeasures.markNotWeighed(calfMeasures.missingIds(calfIds))
 												}

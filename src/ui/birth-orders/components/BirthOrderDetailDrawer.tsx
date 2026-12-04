@@ -9,6 +9,7 @@ import TransferOrderReasonDialog from '@/ui/transfer-orders/components/TransferO
 import TransferOrderHistoryTimeline from '@/ui/transfer-orders/components/detail/TransferOrderHistoryTimeline';
 import BirthOrderDetailSummary from './detail/BirthOrderDetailSummary';
 import BirthOrderRollTable from './detail/BirthOrderRollTable';
+import PendingMilestoneWeighingsPanel from '@/ui/milestone-weighings/components/PendingMilestoneWeighingsPanel';
 import BirthOrderIssueDialog from './BirthOrderIssueDialog';
 import ExecuteBirthOrderDialog from './execute/ExecuteBirthOrderDialog';
 import { sheetUrl } from './birthOrderFormat';
@@ -87,6 +88,7 @@ export const BirthOrderDetailDrawer: React.FC<BirthOrderDetailDrawerProps> = ({ 
           <Box sx={{ p: 2.5, overflowY: 'auto', flexGrow: 1 }}>
             <Stack spacing={2.5}>
               <BirthOrderDetailSummary order={order} />
+              <PendingMilestoneWeighingsPanel filter={{ birthOrderId: order.id }} />
               <Divider />
               <BirthOrderRollTable order={order} />
               <Divider />

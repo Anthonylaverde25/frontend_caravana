@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
 import axiosInstance from '@/utils/axios';
 import type {
 	Dest01BatchTarget,
@@ -189,6 +190,8 @@ export function useDest01Pages() {
 	const [perAnimalTargets, setPerAnimalTargets] = useState<Record<string, Dest01BatchTarget>>({});
 	const [pendingPage, setPendingPage] = useState<Dest01Page | null>(null);
 	const [isIdentifying, setIsIdentifying] = useState(false);
+	/** A problem with the weighing, declared on review for the calves weighed later. */
+	const [weighingIncident, setWeighingIncident] = useState<WeighingIncidentDeclaration | null>(null);
 	const [pageError, setPageError] = useState<string | null>(null);
 
 	/** Pages are mirrored in a ref so a page added right after a reset compares against the new state. */
@@ -367,6 +370,7 @@ export function useDest01Pages() {
 		setPages(() => []);
 		setManualRows([]);
 		setMetadata(emptyDest01Metadata());
+		setWeighingIncident(null);
 		setTarget(emptyDest01Target());
 		setDestinationMode('single');
 		setPerAnimalTargets({});
@@ -407,6 +411,8 @@ export function useDest01Pages() {
 		deleteRow,
 		addRow,
 		setMetadataField,
+		weighingIncident,
+		setWeighingIncident,
 		setTarget,
 		setPageError,
 		reset,

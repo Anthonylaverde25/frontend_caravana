@@ -63,5 +63,6 @@ export const toRegisterPayload = (header: RegisterBirthsHeader, roll: BirthRollS
   period_end: null,
   responsable: header.responsable.trim() || null,
   observations: header.observations.trim() || null,
-  animals: roll.payload()
+  animals: roll.payload(),
+  weighing_incident: roll.incident
 });

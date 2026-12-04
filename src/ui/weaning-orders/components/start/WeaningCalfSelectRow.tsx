@@ -8,7 +8,7 @@ import type { CalfMeasure } from './useCalfMeasures';
 import type { CalfCategories } from './useCalfCategories';
 import type { CalfRowProblems } from './useCalfRowProblems';
 import WeaningCalfCategoryCells from './WeaningCalfCategoryCells';
-import NotWeighedCell from '../weights/NotWeighedCell';
+import WeighLaterCell from '@/ui/milestone-weighings/components/WeighLaterCell';
 
 /** The "Lote destino" cell, when the order sends each calf to its own batch. */
 export interface CalfDestinationCell {
@@ -19,7 +19,7 @@ export interface CalfDestinationCell {
 	onChange: (calfId: number, ref: string | null) => void;
 }
 
-/** The "Peso (kg)", "No se pesó" and "Observaciones" cells, when the weaning already happened. */
+/** The "Peso (kg)", "Se pesa después" and "Observaciones" cells, when the weaning already happened. */
 export interface CalfMeasureCells {
 	valueOf: (calfId: number) => CalfMeasure;
 	onChange: (calfId: number, patch: Partial<CalfMeasure>) => void;
@@ -155,7 +155,8 @@ export const WeaningCalfSelectRow: React.FC<WeaningCalfSelectRowProps> = ({
 				</TableCell>
 			)}
 			{measures && (
-				<NotWeighedCell
+				<WeighLaterCell
+					milestone="WEANING"
 					tag={calf.calf_identification ?? ''}
 					checked={measure.notWeighed}
 					disabled={!chosen || measure.weight.trim() !== ''}

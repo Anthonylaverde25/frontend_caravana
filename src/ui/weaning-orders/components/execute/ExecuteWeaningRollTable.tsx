@@ -4,11 +4,11 @@ import CategoryChangeCell, { CategoryPairValue } from '@/components/caravan/Cate
 import { weaningCategoryCodes } from '@/core/categories/domain/weaningCategories';
 import type { WeaningOrderAnimal } from '@/features/weaning-orders/types';
 import { useWeaningOrderTableStyles } from '../weaningOrderFormat';
-import NotWeighedCell from '../weights/NotWeighedCell';
+import WeighLaterCell from '@/ui/milestone-weighings/components/WeighLaterCell';
 
 export interface ExecuteRowDraft {
 	weight?: string;
-	/** "No se pesó": a calf goes with its weight or with this declaration. */
+	/** "Se pesa después": a calf goes with its weight or with this declaration. */
 	notWeighed?: boolean;
 	observations?: string;
 	category?: CategoryPairValue | null;
@@ -51,7 +51,7 @@ export const ExecuteWeaningRollTable: React.FC<ExecuteWeaningRollTableProps> = (
 						align="center"
 						sx={headerCell}
 					>
-						No se pesó
+						Se pesa después
 					</TableCell>
 					<TableCell sx={{ ...headerCell, borderRight: 0 }}>Observaciones</TableCell>
 				</TableRow>
@@ -124,7 +124,8 @@ export const ExecuteWeaningRollTable: React.FC<ExecuteWeaningRollTableProps> = (
 									}}
 								/>
 							</TableCell>
-							<NotWeighedCell
+							<WeighLaterCell
+								milestone="WEANING"
 								tag={animal.identification ?? ''}
 								checked={draft.notWeighed ?? false}
 								disabled={weight !== ''}

@@ -23,6 +23,7 @@ const HEADERS: { label: string; minWidth: number }[] = [
   { label: 'Caravana cría', minWidth: 130 },
   { label: 'Sexo', minWidth: 90 },
   { label: 'Peso', minWidth: 80 },
+  { label: 'Se pesa después', minWidth: 100 },
   { label: 'Raza', minWidth: 130 },
   { label: 'Pelaje', minWidth: 140 },
   { label: 'Dientes', minWidth: 70 },
@@ -50,7 +51,7 @@ export const ScanPar01Table: React.FC<ScanPar01TableProps> = ({ rows, order, pro
 
   return (
     <TableContainer sx={{ maxHeight: 'calc(100vh - 380px)', border: '1px solid', borderColor: 'divider', borderRadius: '4px' }}>
-      <Table stickyHeader size="small" sx={{ borderCollapse: 'collapse', minWidth: 1840 }}>
+      <Table stickyHeader size="small" sx={{ borderCollapse: 'collapse', minWidth: 1940 }}>
         <TableHead>
           <TableRow>
             <TableCell align="center" sx={{ ...head, width: 40 }}>

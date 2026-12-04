@@ -5,6 +5,7 @@ import SheetGrid, { type SheetGridHeight } from '@/components/sheet-grid/SheetGr
 import { type PaternitySireOption, usePaternitySireOptions } from '@/features/paternity/hooks/usePendingPaternities';
 import { useBreeds } from '@/features/breeds/hooks/useBreeds';
 import BirthRollGridBody from './BirthRollGridBody';
+import WeighLaterBar from '@/ui/milestone-weighings/components/WeighLaterBar';
 import type { BirthCellError, BirthRollFemale } from './birthRollTypes';
 import type { BirthRollState } from './useBirthRollState';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
@@ -31,6 +32,7 @@ const COLUMNS: { label: string; minWidth: number }[] = [
   { label: 'Caravana cría (opcional)', minWidth: 160 },
   { label: 'Sexo', minWidth: 100 },
   { label: 'Peso (kg)', minWidth: 90 },
+  { label: 'Se pesa después', minWidth: 110 },
   { label: 'Raza', minWidth: 140 },
   { label: 'Pelaje', minWidth: 140 },
   { label: 'Dientes', minWidth: 70 },
@@ -101,7 +103,16 @@ export const BirthRollGrid: React.FC<BirthRollGridProps> = ({
         )}
       </Stack>
 
-      <SheetGrid minWidth={1540} maxHeight={maxHeight}>
+      <WeighLaterBar
+        milestone="BIRTH"
+        missing={state.weights.missingIds.length}
+        weighLater={state.weights.weighLater}
+        onMarkMissing={() => state.markWeighLater(state.weights.missingIds)}
+        incident={state.incident}
+        onIncidentChange={state.setIncident}
+      />
+
+      <SheetGrid minWidth={1660} maxHeight={maxHeight}>
         <TableHead>
           <TableRow>
             <TableCell align="center" sx={{ ...head, width: 40 }}>

@@ -112,6 +112,8 @@ export const ScanDest01Workspace: React.FC<ScanDest01WorkspaceProps> = ({
           editedRowIds={repair?.editedRowIds}
           perAnimal={perAnimal}
           showCategory={order.order?.category_mode !== 'KEEP'}
+          weighingIncident={state.weighingIncident}
+          onWeighingIncidentChange={state.setWeighingIncident}
         />
       </Box>
     </>

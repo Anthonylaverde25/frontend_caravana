@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import axiosInstance from '@/utils/axios';
 import type { Par01BreedOption } from '../components/scan/par01Catalog';
 import { parsePar01BreedLegend, resolveRowBreedFromLegend } from '../components/scan/par01BreedLegend';
+import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
 
 export const PAR01_CODE = 'PAR-01';
 
@@ -37,6 +38,8 @@ export interface Par01Row {
   caravana_cria: string;
   sexo: string;
   peso: string;
+  /** 'X' when the calf is weighed later («Se pesa después»): a live calf needs its weight or this. */
+  no_pesado: string;
   raza: string;
   /** The coat (pelaje), a name of the catalog: one the breed admits. */
   pelaje: string;
@@ -145,6 +148,7 @@ export const emptyPar01Row = (pageKey: string, id: string): Par01Row => ({
   caravana_cria: '',
   sexo: '',
   peso: '',
+  no_pesado: '',
   raza: '',
   pelaje: '',
   fecha_nacimiento: '',
@@ -214,6 +218,8 @@ export function usePar01Pages() {
   const metadataRef = useRef<Par01Metadata>(EMPTY_METADATA);
   const [isIdentifying, setIsIdentifying] = useState(false);
   const [pageError, setPageError] = useState<string | null>(null);
+  /** A problem with the weighing, declared on review for the calves weighed later. */
+  const [weighingIncident, setWeighingIncident] = useState<WeighingIncidentDeclaration | null>(null);
 
   const setMeta = useCallback((updater: Par01Metadata | ((prev: Par01Metadata) => Par01Metadata)) => {
     setMetadata((prev) => {
@@ -363,6 +369,7 @@ export function usePar01Pages() {
     setManualRows([]);
     setMeta(EMPTY_METADATA);
     setPageError(null);
+    setWeighingIncident(null);
   }, [setPages, setMeta]);
 
   const startWith = useCallback(
@@ -389,6 +396,8 @@ export function usePar01Pages() {
     fillMissingDates,
     applyBreedLegend,
     setMetadataField,
+    weighingIncident,
+    setWeighingIncident,
     setPageError,
     reset,
     startWith

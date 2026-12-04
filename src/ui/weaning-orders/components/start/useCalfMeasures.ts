@@ -4,14 +4,14 @@ import { CalfDraft, emptyCalf, WeaningOrderStart } from '../../hooks/useWeaningO
 /** What the chute measured of one calf, as typed on the grid. */
 export interface CalfMeasure {
 	weight: string;
-	/** "No se pesó": a calf goes with its weight or with this declaration. */
+	/** "Se pesa después": a calf goes with its weight or with this declaration. */
 	notWeighed: boolean;
 	observations: string;
 }
 
 const EMPTY: CalfMeasure = { weight: '', notWeighed: false, observations: '' };
 
-/** A blank weight is checked apart (it needs "no se pesó"); one typed must be a positive number. */
+/** A blank weight is checked apart (it needs "se pesa después"); one typed must be a positive number. */
 export const isValidWeight = (weight: string): boolean => {
 	const value = weight.trim();
 

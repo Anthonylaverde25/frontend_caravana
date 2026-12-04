@@ -1,27 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, Box, Button, Dialog, DialogContent, IconButton, TextField, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { useRecordLateWeaningWeights } from '@/features/weaning-orders/hooks/usePendingWeaningWeights';
-import type { PendingWeaningWeight } from '@/features/weaning-orders/types';
-import LateWeaningWeightsGrid from './LateWeaningWeightsGrid';
+import { useRecordMilestoneWeights } from '@/features/milestone-weighings/hooks/useMilestoneWeighings';
+import type { PendingMilestoneCalf } from '@/features/milestone-weighings/types';
+import MilestoneWeightsGrid from './MilestoneWeightsGrid';
 
-interface LateWeaningWeightsDialogProps {
+interface MilestoneWeightsDialogProps {
 	open: boolean;
-	calves: PendingWeaningWeight[];
-	/** Days after the weaning a weight still counts as the weaning weight. */
-	days: number;
+	calves: PendingMilestoneCalf[];
 	onClose: () => void;
 }
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 
 /**
- * "Cargar pesos de destete": the calves weaned without being weighed, weighed later. Only the
- * calves with a weight are sent; the rest stay pending. The server checks the day against each
- * calf's window and answers with the calf it refused.
+ * "Cargar pesos": calves born or weaned without weight, weighed later. Only the calves with a weight
+ * are sent; the rest stay pending. The server checks the day against each calf's scale and answers
+ * with the calf it refused.
  */
-export const LateWeaningWeightsDialog: React.FC<LateWeaningWeightsDialogProps> = ({ open, calves, days, onClose }) => {
-	const record = useRecordLateWeaningWeights();
+export const MilestoneWeightsDialog: React.FC<MilestoneWeightsDialogProps> = ({ open, calves, onClose }) => {
+	const record = useRecordMilestoneWeights();
+	const birth = calves.some((c) => c.milestone === 'BIRTH');
+	const weaning = calves.some((c) => c.milestone === 'WEANING');
+	const title = birth && weaning ? 'Cargar pesos' : birth ? 'Cargar pesos al nacer' : 'Cargar pesos de destete';
 	const [date, setDate] = useState(today());
 	const [weights, setWeights] = useState<Record<number, string>>({});
 	const [error, setError] = useState<string | null>(null);
@@ -97,7 +98,7 @@ export const LateWeaningWeightsDialog: React.FC<LateWeaningWeightsDialogProps> =
 					variant="h6"
 					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
 				>
-					Cargar pesos de destete
+					{title}
 				</Typography>
 				<IconButton
 					size="small"
@@ -114,8 +115,8 @@ export const LateWeaningWeightsDialog: React.FC<LateWeaningWeightsDialogProps> =
 					severity="info"
 					sx={{ fontSize: '0.8rem', py: 0.5 }}
 				>
-					Se destetaron sin pesar. Hasta {days} días después del destete su peso cuenta como peso de destete;
-					los que dejes en blanco siguen pendientes.
+					Pesados dentro del plazo de la empresa, su peso cuenta como peso al nacer o de destete; pasado el
+					plazo ya es una pesada de control. Los que dejes en blanco siguen pendientes.
 				</Alert>
 				<TextField
 					label="Fecha de la pesada"
@@ -128,7 +129,7 @@ export const LateWeaningWeightsDialog: React.FC<LateWeaningWeightsDialogProps> =
 					InputProps={{ disableUnderline: true, sx: { borderRadius: '6px', bgcolor: 'action.hover' } }}
 					sx={{ maxWidth: 260 }}
 				/>
-				<LateWeaningWeightsGrid
+				<MilestoneWeightsGrid
 					calves={calves}
 					weights={weights}
 					onChange={(id, value) => setWeights((prev) => ({ ...prev, [id]: value }))}
@@ -186,4 +187,4 @@ export const LateWeaningWeightsDialog: React.FC<LateWeaningWeightsDialogProps> =
 	);
 };
 
-export default LateWeaningWeightsDialog;
+export default MilestoneWeightsDialog;

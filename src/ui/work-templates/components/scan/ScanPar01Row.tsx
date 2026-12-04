@@ -12,6 +12,7 @@ import ScanPar01CoatCell from './ScanPar01CoatCell';
 import type { Par01BreedOption } from './par01Catalog';
 import ScanPar01OutcomeCell from './ScanPar01OutcomeCell';
 import { par01RowStatus } from './par01RowStatus';
+import WeighLaterCell from '@/ui/milestone-weighings/components/WeighLaterCell';
 
 interface ScanPar01RowProps {
   index: number;
@@ -107,6 +108,13 @@ export const ScanPar01Row: React.FC<ScanPar01RowProps> = ({ index, row, animal, 
         </TextField>
       </TableCell>
       <TableCell sx={cellSx}>{cell('peso', { type: 'number' })}</TableCell>
+      <WeighLaterCell
+        milestone="BIRTH"
+        tag={row.caravana_madre}
+        checked={row.no_pesado !== ''}
+        disabled={readOnly || !live || row.peso.trim() !== ''}
+        onChange={(checked) => onChange('no_pesado', checked ? 'X' : '')}
+      />
       <TableCell sx={cellSx}>
         <ScanPar01BreedCell
           value={row.raza}

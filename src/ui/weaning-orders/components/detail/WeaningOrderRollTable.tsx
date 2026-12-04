@@ -203,7 +203,7 @@ export const WeaningOrderRollTable: React.FC<{ order: WeaningOrder }> = ({ order
 													mt: 0.25
 												}}
 											>
-												No se pesó
+												Se pesa después
 											</Typography>
 										)}
 									</TableCell>

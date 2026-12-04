@@ -24,6 +24,8 @@ export interface BirthRollValue {
   calfIdentification: string;
   calfSex: 'M' | 'H' | '';
   calfWeight: string;
+  /** «Se pesa después»: a live calf goes with its weight or with this mark. */
+  calfNotWeighed: boolean;
   calfBreedId: number | '';
   /** The coat (pelaje): one the breed admits. */
   calfColorId: number | '';
@@ -48,6 +50,7 @@ export const emptyBirthValue = (): BirthRollValue => ({
   calfIdentification: '',
   calfSex: '',
   calfWeight: '',
+  calfNotWeighed: false,
   calfBreedId: '',
   calfColorId: '',
   // A newborn has no permanent teeth: 0 unless someone says otherwise.
@@ -88,6 +91,7 @@ export const toBirthFieldPayload = (female: BirthRollFemale, value: BirthRollVal
     calf_identification: live ? value.calfIdentification.trim() || null : null,
     calf_sex: calved && value.calfSex !== '' ? value.calfSex : null,
     calf_weight: live ? numberOrNull(value.calfWeight) : null,
+    calf_not_weighed: live && value.calfWeight.trim() === '' && value.calfNotWeighed,
     calf_breed_id: live && value.calfBreedId !== '' ? value.calfBreedId : null,
     calf_color_id: live && value.calfColorId !== '' ? value.calfColorId : null,
     calf_teeth: live ? (numberOrNull(value.calfTeeth) ?? 0) : null,
@@ -104,6 +108,7 @@ export const rowProblem = (value: BirthRollValue): string | null => {
   if (value.outcome !== 'LIVE') return null;
   if (value.calfSex === '') return 'falta el sexo de la cría';
   if (value.calfWeight.trim() !== '' && !(Number(value.calfWeight) > 0)) return 'el peso tiene que ser mayor a cero';
+  if (value.calfWeight.trim() === '' && !value.calfNotWeighed) return 'falta el peso al nacer (o marcá «Se pesa después»)';
 
   return null;
 };

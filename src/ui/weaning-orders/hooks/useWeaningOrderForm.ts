@@ -9,6 +9,7 @@ import type {
 	WeaningOrderCategoryMode,
 	WeaningType
 } from '@/features/weaning-orders/types';
+import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
 
 export type WeaningFormMode = 'order' | 'register';
 
@@ -53,6 +54,8 @@ export interface WeaningOrderStart {
 	sourceOrder?: SourceOrder | null;
 	/** Where to go back to when the dialog closes. */
 	returnTo?: string;
+	/** A problem with the weighing, declared for the calves weighed later. */
+	weighingIncident?: WeighingIncidentDeclaration | null;
 }
 
 /** The open order a registration comes from, with what it planned, to tell when it differs. */
@@ -225,6 +228,7 @@ export function useWeaningOrderForm(mode: WeaningFormMode) {
 	const [calves, setCalves] = useState<Record<number, CalfDraft>>({});
 	const [sourceOrder, setSourceOrder] = useState<SourceOrder | null>(null);
 	const [returnTo, setReturnTo] = useState<string | undefined>(undefined);
+	const [weighingIncident, setWeighingIncident] = useState<WeighingIncidentDeclaration | null>(null);
 
 	const setHeaderField = useCallback(<K extends keyof WeaningFormHeader>(field: K, value: WeaningFormHeader[K]) => {
 		setHeader((prev) => ({ ...prev, [field]: value }));
@@ -282,6 +286,7 @@ export function useWeaningOrderForm(mode: WeaningFormMode) {
 
 		setSourceOrder(start.sourceOrder ?? null);
 		setReturnTo(start.returnTo);
+		setWeighingIncident(start.weighingIncident ?? null);
 		setCalfIds(start.calfIds);
 		setCalves((prev) =>
 			Object.fromEntries(
@@ -309,7 +314,8 @@ export function useWeaningOrderForm(mode: WeaningFormMode) {
 		categoryMode,
 		calves,
 		sourceOrder,
-		returnTo
+		returnTo,
+		weighingIncident
 	});
 
 	/** A draft being edited: everything it declared, back on the screen. */
@@ -423,7 +429,8 @@ export function useWeaningOrderForm(mode: WeaningFormMode) {
 					not_weighed: weight === '' && (calves[id]?.notWeighed ?? false),
 					observations: calves[id]?.observations.trim() || null
 				};
-			})
+			}),
+			weighing_incident: weighingIncident
 		};
 	};
 
@@ -451,12 +458,15 @@ export function useWeaningOrderForm(mode: WeaningFormMode) {
 				observations: animal.observations,
 				category_id: animal.target_category_id,
 				subcategory_id: animal.target_subcategory_id
-			}))
+			})),
+			weighing_incident: weighingIncident
 		};
 	};
 
 	return {
 		mode,
+		weighingIncident,
+		setWeighingIncident,
 		sourceOrder,
 		returnTo,
 		toExecuteBody,

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { BirthFieldPayload } from '@/features/birth-orders/types';
+import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
 import { BirthRollFemale, BirthRollValue, emptyBirthValue, isDeclared, rowProblem, toBirthFieldPayload } from './birthRollTypes';
 
 /**
@@ -9,6 +10,8 @@ import { BirthRollFemale, BirthRollValue, emptyBirthValue, isDeclared, rowProble
  */
 export function useBirthRollState(females: BirthRollFemale[]) {
   const [values, setValues] = useState<Record<number, BirthRollValue>>({});
+  /** A problem with the weighing, declared for the calves weighed later. */
+  const [incident, setIncident] = useState<WeighingIncidentDeclaration | null>(null);
 
   const valueOf = useCallback((id: number): BirthRollValue => values[id] ?? emptyBirthValue(), [values]);
 
@@ -57,12 +60,49 @@ export function useBirthRollState(females: BirthRollFemale[]) {
     return byOutcome;
   }, [resolved, valueOf]);
 
+  /** Live calves without weight: still to mark «Se pesa después», and already marked. */
+  const weights = useMemo(() => {
+    const live = resolved.map((f) => ({ id: f.caravanId, value: valueOf(f.caravanId) })).filter((r) => r.value.outcome === 'LIVE');
+    const blank = live.filter((r) => r.value.calfWeight.trim() === '');
+
+    return {
+      missingIds: blank.filter((r) => !r.value.calfNotWeighed).map((r) => r.id),
+      weighLater: blank.filter((r) => r.value.calfNotWeighed).length
+    };
+  }, [resolved, valueOf]);
+
+  const markWeighLater = useCallback(
+    (ids: number[]) =>
+      setValues((prev) => {
+        const next = { ...prev };
+        ids.forEach((id) => {
+          next[id] = { ...(next[id] ?? emptyBirthValue()), calfNotWeighed: true };
+        });
+
+        return next;
+      }),
+    []
+  );
+
   const payload = useCallback(
     (): BirthFieldPayload[] => resolved.map((f) => toBirthFieldPayload(f, valueOf(f.caravanId))),
     [resolved, valueOf]
   );
 
-  return { valueOf, patch, fillMissingDates, resolved, unresolved, problems, counts, payload };
+  return {
+    valueOf,
+    patch,
+    fillMissingDates,
+    resolved,
+    unresolved,
+    problems,
+    counts,
+    payload,
+    weights,
+    markWeighLater,
+    incident: weights.weighLater > 0 ? incident : null,
+    setIncident
+  };
 }
 
 export type BirthRollState = ReturnType<typeof useBirthRollState>;

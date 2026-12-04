@@ -33,6 +33,7 @@ import AnimalCategoriesSection from '@/ui/settings/components/sections/AnimalCat
 import BreedsCatalogSection from '@/ui/settings/components/sections/BreedsCatalogSection';
 import DentitionScaleSection from '@/ui/settings/components/sections/DentitionScaleSection';
 import WeighingTypesSection from '@/ui/settings/components/sections/WeighingTypesSection';
+import MilestoneWeighingSection from '@/ui/settings/components/sections/MilestoneWeighingSection';
 import WarehousesSection from '@/ui/settings/components/sections/WarehousesSection';
 import ItemUnitsSection from '@/ui/settings/components/sections/ItemUnitsSection';
 import ItemCategoriesSection from '@/ui/settings/components/sections/ItemCategoriesSection';
@@ -52,6 +53,7 @@ const SECTIONS: Record<SettingsSectionId, ComponentType> = {
   breeds: BreedsCatalogSection,
   dentition: DentitionScaleSection,
   'weighing-types': WeighingTypesSection,
+  'milestone-weighing': MilestoneWeighingSection,
   warehouses: WarehousesSection,
   'item-units': ItemUnitsSection,
   'item-categories': ItemCategoriesSection,

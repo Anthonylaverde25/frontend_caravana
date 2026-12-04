@@ -92,5 +92,10 @@ export const DEST01_GUIDES: Record<string, IssueGuide> = {
     category: 'measures',
     title: 'Peso fuera de lo esperable',
     solution: 'Revisá el peso leído; si es correcto, no hace falta hacer nada.'
+  },
+  WEIGHT_MISSING: {
+    category: 'measures',
+    title: 'Cría sin peso de destete',
+    solution: 'Cargá el peso de la hoja, o marcá «Se pesa después» (o usá «Se pesan después» arriba de la tabla): queda pendiente dentro del plazo de la empresa.'
   }
 };

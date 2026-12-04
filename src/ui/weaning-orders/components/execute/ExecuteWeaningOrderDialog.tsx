@@ -20,7 +20,8 @@ import type { WeaningOrder, WeaningType } from '@/features/weaning-orders/types'
 import { WEANING_TYPE_LABELS, WEANING_TYPES, weaningOrderErrorMessage } from '@/features/weaning-orders/types';
 import { useExecuteWeaningOrder } from '@/features/weaning-orders/hooks/useWeaningOrderMutations';
 import ExecuteWeaningRollTable, { ExecuteRowDraft } from './ExecuteWeaningRollTable';
-import NotWeighedBar from '../weights/NotWeighedBar';
+import WeighLaterBar from '@/ui/milestone-weighings/components/WeighLaterBar';
+import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
 
 interface ExecuteWeaningOrderDialogProps {
 	order: WeaningOrder | null;
@@ -44,6 +45,7 @@ export const ExecuteWeaningOrderDialog: React.FC<ExecuteWeaningOrderDialogProps>
 	const [date, setDate] = useState(today());
 	const [drafts, setDrafts] = useState<Record<number, ExecuteRowDraft>>({});
 	const [weaningType, setWeaningType] = useState<WeaningType | ''>('');
+	const [incident, setIncident] = useState<WeighingIncidentDeclaration | null>(null);
 	const { enqueueSnackbar } = useSnackbar();
 
 	useEffect(() => {
@@ -51,6 +53,7 @@ export const ExecuteWeaningOrderDialog: React.FC<ExecuteWeaningOrderDialogProps>
 			setDate(today());
 			setDrafts({});
 			setWeaningType('');
+			setIncident(null);
 			execute.reset();
 		}
 	}, [order?.id]);
@@ -134,7 +137,8 @@ export const ExecuteWeaningOrderDialog: React.FC<ExecuteWeaningOrderDialogProps>
 							category_id: draft.category?.categoryId ?? null,
 							subcategory_id: draft.category?.subcategoryId ?? null
 						};
-					})
+					}),
+					weighing_incident: incident
 				}
 			},
 			{ onSuccess: onClose }
@@ -232,13 +236,16 @@ export const ExecuteWeaningOrderDialog: React.FC<ExecuteWeaningOrderDialogProps>
 							variant="body2"
 							color="text.secondary"
 						>
-							{pending.length} cría(s) pendientes. Cada una va con su peso o marcada como «No se pesó».
+							{pending.length} cría(s) pendientes. Cada una va con su peso o marcada como «Se pesa después».
 							{askCategory &&
 								' La orden deja la categoría para la manga: elegí la C/S nueva o dejá "No cambia".'}
 						</Typography>
-						<NotWeighedBar
+						<WeighLaterBar
+							milestone="WEANING"
+							incident={incident}
+							onIncidentChange={setIncident}
 							missing={missingWeightIds.length}
-							notWeighed={
+							weighLater={
 								pending.filter(
 									(a) =>
 										(drafts[a.caravan_id]?.weight?.trim() ?? '') === '' &&

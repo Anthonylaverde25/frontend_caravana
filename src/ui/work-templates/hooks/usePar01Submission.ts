@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import axiosInstance from '@/utils/axios';
 import type { BirthOrder, BirthResult } from '@/features/birth-orders/types';
 import type { Par01Metadata, Par01Row } from './usePar01Pages';
+import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
 
 /** What the server objected to, by row id and by header field: marked on the review, never a separate step. */
 export interface Par01Problems {
@@ -17,7 +18,12 @@ const isBlank = (row: Par01Row) =>
   !row.caravana_madre.trim() && !row.resultado.trim() && !row.caravana_cria.trim() && !row.sexo.trim() && !row.peso.trim() && !row.fecha_nacimiento;
 
 /** The sheet as the server reads it, for confirming it and for obtaining its order alike. */
-const payloadOf = (metadata: Par01Metadata, sent: Par01Row[], birthOrderId: number | null) => ({
+const payloadOf = (
+  metadata: Par01Metadata,
+  sent: Par01Row[],
+  birthOrderId: number | null,
+  weighingIncident: WeighingIncidentDeclaration | null = null
+) => ({
   birth_order_id: birthOrderId,
   orden_paricion: metadata.orden_paricion || null,
   fecha_recorrida: metadata.fecha_recorrida || null,
@@ -30,6 +36,7 @@ const payloadOf = (metadata: Par01Metadata, sent: Par01Row[], birthOrderId: numb
     caravana_cria: row.caravana_cria || null,
     sexo: row.sexo || null,
     peso: row.peso === '' ? null : row.peso,
+    no_pesado: row.peso === '' && row.no_pesado !== '',
     raza: row.raza || null,
     pelaje: row.pelaje || null,
     dientes: row.dientes === '' ? 0 : Number(row.dientes),
@@ -37,7 +44,8 @@ const payloadOf = (metadata: Par01Metadata, sent: Par01Row[], birthOrderId: numb
     fecha_nacimiento: row.fecha_nacimiento || null,
     observations: row.observations || null,
     fuera_de_orden: row.fuera_de_orden !== ''
-  }))
+  })),
+  weighing_incident: weighingIncident
 });
 
 /** A 422 turned into the problems the review marks, by row id and by header field. Anything else is rethrown. */
@@ -84,14 +92,19 @@ export function usePar01Submission() {
   const clear = useCallback(() => setProblems(EMPTY), []);
 
   const submit = useCallback(
-    async (metadata: Par01Metadata, rows: Par01Row[], birthOrderId: number | null): Promise<BirthResult | null> => {
+    async (
+      metadata: Par01Metadata,
+      rows: Par01Row[],
+      birthOrderId: number | null,
+      weighingIncident: WeighingIncidentDeclaration | null = null
+    ): Promise<BirthResult | null> => {
       const sent = rows.filter((row) => !isBlank(row));
 
       try {
-        const response = await axiosInstance.post<{ data: BirthResult }>('/work-templates/par-01/process', payloadOf(metadata, sent, birthOrderId));
+        const response = await axiosInstance.post<{ data: BirthResult }>('/work-templates/par-01/process', payloadOf(metadata, sent, birthOrderId, weighingIncident));
 
         setProblems(EMPTY);
-        ['birth-orders', 'caravans', 'batches', 'births-history', 'paternity'].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
+        ['birth-orders', 'caravans', 'batches', 'births-history', 'paternity', 'milestone-weighings'].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
 
         return response.data.data;
       } catch (err) {

@@ -238,7 +238,7 @@ export const WeaningOrderConfirmSummary: React.FC<WeaningOrderConfirmSummaryProp
 					{register && unweighed > 0 && (
 						<Consequence icon="heroicons-outline:scale">
 							{unweighed} cría(s) sin pesar: quedan pendientes del peso de destete.
-							{undeclared > 0 && ` ${undeclared} no están marcadas como «No se pesó»: la grilla las va a señalar.`}
+							{undeclared > 0 && ` ${undeclared} no están marcadas como «Se pesa después»: la grilla las va a señalar.`}
 						</Consequence>
 					)}
 					{!register && atChuteCount > 0 && (

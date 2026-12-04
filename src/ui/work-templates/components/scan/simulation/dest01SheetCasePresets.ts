@@ -237,7 +237,7 @@ export const DEST01_SHEET_CASES: SimulationPreset[] = [
 	),
 	sheetCase(
 		'26 · Crías sin pesar',
-		'DST-T-17 y 18 pesadas; DST-T-19 y 20 con el peso en blanco (no hubo balanza). Se espera WEIGHT_MISSING en las dos filas hasta marcarlas «No se pesó» (o con la barra «Marcar que no se pesaron»); marcadas, se cargan y quedan pendientes del peso de destete.',
+		'DST-T-17 y 18 pesadas; DST-T-19 y 20 con el peso en blanco (no hubo balanza). Se espera WEIGHT_MISSING en las dos filas hasta marcarlas «Se pesa después» (o con la barra «Se pesan después»); marcadas, se cargan y quedan pendientes del peso de destete.',
 		[
 			calf(17, '172'),
 			calf(18, '181'),

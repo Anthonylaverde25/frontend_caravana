@@ -11,6 +11,7 @@ import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { PaternitySireOption } from '@/features/paternity/hooks/usePendingPaternities';
 import { castrationNotice, conceptionWindowFor } from '@/features/paternity/sireEligibility';
+import WeighLaterCell from '@/ui/milestone-weighings/components/WeighLaterCell';
 
 interface BirthRollGridRowProps {
   index: number;
@@ -110,6 +111,14 @@ export const BirthRollGridRow: React.FC<BirthRollGridRowProps> = ({ index, femal
       </TableCell>
 
       <TableCell sx={cellSx}>{text('calfWeight', { type: 'number', placeholder: live ? '0.0' : '', align: 'right' })}</TableCell>
+
+      <WeighLaterCell
+        milestone="BIRTH"
+        tag={female.identification}
+        checked={value.calfNotWeighed}
+        disabled={!live || value.calfWeight.trim() !== ''}
+        onChange={(calfNotWeighed) => onChange({ calfNotWeighed })}
+      />
 
       <BirthBreedCoatCells
         breedId={value.calfBreedId}

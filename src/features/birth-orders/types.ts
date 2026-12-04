@@ -1,4 +1,5 @@
 import type { TransferOrderHistoryEntry, TransferOrderKind, TransferOrderStatus } from '@/features/transfer-orders/types';
+import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
 
 /**
  * A birth order (PAR-01) as the API returns it.
@@ -240,6 +241,8 @@ export interface BirthFieldPayload {
   calf_identification?: string | null;
   calf_sex?: 'M' | 'H' | null;
   calf_weight?: number | null;
+  /** «Se pesa después»: a live calf goes with its weight or with this. */
+  calf_not_weighed?: boolean;
   calf_breed_id?: number | null;
   /** The coat (pelaje): a colour of the catalog that the breed admits. */
   calf_color_id?: number | null;
@@ -253,12 +256,16 @@ export interface BirthFieldPayload {
 /** POST /birth-orders/register. */
 export interface RegisterBirthsPayload extends Omit<EmitBirthOrderPayload, 'animals' | 'issue'> {
   animals: BirthFieldPayload[];
+  /** A problem with the weighing, declared for the calves weighed later. */
+  weighing_incident?: WeighingIncidentDeclaration | null;
 }
 
 /** POST /birth-orders/{id}/execute. */
 export interface ExecuteBirthOrderBody {
   round_date?: string;
   animals: BirthFieldPayload[];
+  /** A problem with the weighing, declared for the calves weighed later. */
+  weighing_incident?: WeighingIncidentDeclaration | null;
 }
 
 export interface BirthWarning {

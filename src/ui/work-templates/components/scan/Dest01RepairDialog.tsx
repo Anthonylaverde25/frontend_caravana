@@ -151,6 +151,8 @@ export const Dest01RepairDialog: React.FC<Dest01RepairDialogProps> = ({
             onlyWithErrors={!showAllRows}
             perAnimal={state.destinationMode === 'per_animal'}
             showCategory={showCategory}
+            weighingIncident={state.weighingIncident}
+            onWeighingIncidentChange={state.setWeighingIncident}
           />
         </Paper>
       </Box>

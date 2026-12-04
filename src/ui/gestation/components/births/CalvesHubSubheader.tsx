@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Tab, Tabs, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 
-export type CalvesHubTabKey = 'at-foot' | 'paternity' | 'orders' | 'batches' | 'deviations';
+export type CalvesHubTabKey = 'at-foot' | 'paternity' | 'orders' | 'batches' | 'deviations' | 'weighings';
 
 interface CalvesHubSubheaderProps {
 	activeTab: CalvesHubTabKey;
@@ -12,10 +12,12 @@ interface CalvesHubSubheaderProps {
 	openOrdersCount: number;
 	weaningBatchesCount: number;
 	pendingDeviationsCount: number;
+	/** Calves born or weaned without weight, still to weigh. */
+	pendingWeighingsCount: number;
 }
 
 /**
- * Tab bar of /gestation/births: "Crías al pie", "Paternidad pendiente", "Órdenes de destete", "Lotes de destete", and "Desvíos".
+ * Tab bar of /gestation/births: "Crías al pie", "Paternidad pendiente", "Órdenes de destete", "Lotes de destete", "Desvíos" and "Por pesar".
  * Follows the canonical ItemsCategorySubheader design token standard:
  * - Rendered in ViewLayout subHeader slot (flush with header divider)
  * - Transparent background, no pill container
@@ -29,7 +31,8 @@ export default function CalvesHubSubheader({
 	paternityCount,
 	openOrdersCount,
 	weaningBatchesCount,
-	pendingDeviationsCount
+	pendingDeviationsCount,
+	pendingWeighingsCount
 }: CalvesHubSubheaderProps) {
 	const handleChange = (_: React.SyntheticEvent, newValue: string) => {
 		onTabChange(newValue as CalvesHubTabKey);
@@ -336,6 +339,59 @@ export default function CalvesHubSubheader({
 								}}
 							>
 								{pendingDeviationsCount > 0 ? `${pendingDeviationsCount} sin revisar` : 'al día'}
+							</Box>
+						</Box>
+					}
+				/>
+				{/* Tab 6: Por pesar */}
+				<Tab
+					value="weighings"
+					label={
+						<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
+							<FuseSvgIcon size={18}>heroicons-outline:scale</FuseSvgIcon>
+							<Typography
+								component="span"
+								sx={{
+									fontSize: 'inherit',
+									fontWeight: 'inherit',
+									color: 'inherit'
+								}}
+							>
+								Por pesar
+							</Typography>
+							<Box
+								component="span"
+								sx={{
+									px: 1,
+									py: 0.1,
+									borderRadius: '9999px',
+									fontSize: '0.72rem',
+									fontWeight: 700,
+									bgcolor: (theme) =>
+										pendingWeighingsCount > 0
+											? theme.palette.mode === 'dark'
+												? 'rgba(245, 158, 11, 0.25)'
+												: '#fef3c7'
+											: activeTab === 'weighings'
+												? '#16a34a'
+												: theme.palette.mode === 'dark'
+													? 'rgba(255, 255, 255, 0.1)'
+													: 'rgba(0, 0, 0, 0.08)',
+									color: (theme) =>
+										pendingWeighingsCount > 0
+											? theme.palette.mode === 'dark'
+												? '#fbbf24'
+												: '#b45309'
+											: activeTab === 'weighings'
+												? '#ffffff'
+												: theme.palette.text.secondary,
+									lineHeight: 1.5,
+									display: 'inline-flex',
+									alignItems: 'center',
+									justifyContent: 'center'
+								}}
+							>
+								{pendingWeighingsCount > 0 ? `${pendingWeighingsCount} ${pendingWeighingsCount === 1 ? 'cría' : 'crías'}` : 'al día'}
 							</Box>
 						</Box>
 					}

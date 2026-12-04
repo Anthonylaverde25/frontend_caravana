@@ -4,7 +4,7 @@ import type { BirthHistoryRecord } from '@/features/gestation/hooks/useBirthHist
 import type { WeaningOrderFormState } from '../../hooks/useWeaningOrderForm';
 import WeaningCalvesTable from './WeaningCalvesTable';
 import WeaningCategoryBySexBar from '../confirm/WeaningCategoryBySexBar';
-import NotWeighedBar from '../weights/NotWeighedBar';
+import WeighLaterBar from '@/ui/milestone-weighings/components/WeighLaterBar';
 import { sectionTitleSx } from './formStyles';
 
 interface WeaningCalvesSectionProps {
@@ -52,7 +52,7 @@ export const WeaningCalvesSection: React.FC<WeaningCalvesSectionProps> = ({
 		: [
 				perAnimal && 'El lote de cada cría se cambia con "Editar".',
 				declared && 'Asigná la C/S nueva, de a una o por sexo.',
-				register && 'Cada cría va con su peso o marcada como «No se pesó»; las observaciones son opcionales.'
+				register && 'Cada cría va con su peso o marcada como «Se pesa después»; las observaciones son opcionales.'
 			]
 				.filter(Boolean)
 				.join(' ');
@@ -83,9 +83,12 @@ export const WeaningCalvesSection: React.FC<WeaningCalvesSectionProps> = ({
 			)}
 
 			{register && (
-				<NotWeighedBar
+				<WeighLaterBar
+					milestone="WEANING"
+					incident={form.weighingIncident}
+					onIncidentChange={form.setWeighingIncident}
 					missing={missingWeightIds.length}
-					notWeighed={
+					weighLater={
 						form.calfIds.filter(
 							(id) => (form.calves[id]?.weight.trim() ?? '') === '' && form.calves[id]?.notWeighed
 						).length

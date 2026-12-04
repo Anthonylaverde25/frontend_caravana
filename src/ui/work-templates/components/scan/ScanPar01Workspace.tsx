@@ -10,6 +10,7 @@ import { par01RowStatus } from './par01RowStatus';
 import type { Par01PagesState } from '../../hooks/usePar01Pages';
 import type { Par01BirthOrderState } from '../../hooks/usePar01BirthOrder';
 import type { Par01Problems } from '../../hooks/usePar01Submission';
+import Par01WeighLaterBar from './Par01WeighLaterBar';
 
 const ACCEPTED_FILE_TYPES = '.png,.jpg,.jpeg,.webp,.pdf';
 
@@ -234,6 +235,7 @@ export const ScanPar01Workspace: React.FC<ScanPar01WorkspaceProps> = ({
             <Chip size="small" color="warning" label={`${tally.differs} distinta(s) a lo registrado: se conserva lo registrado`} sx={{ fontWeight: 700 }} />
           )}
         </Stack>
+        <Par01WeighLaterBar state={state} order={order} />
         <ScanPar01Table rows={state.rows} order={order} problems={problems} onRowChange={state.updateRow} onDeleteRow={state.deleteRow} />
         <Stack direction="row" justifyContent="space-between" alignItems="center">
           <Typography variant="caption" color="text.secondary">

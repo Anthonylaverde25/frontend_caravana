@@ -1,8 +1,11 @@
 import React from 'react';
 import { Checkbox, SxProps, TableCell, Theme, Tooltip } from '@mui/material';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
+import type { WeighingMilestone } from '@/features/milestone-weighings/types';
+import { weightLabel } from './milestoneWeighingFormat';
 
-interface NotWeighedCellProps {
+interface WeighLaterCellProps {
+	milestone: WeighingMilestone;
 	checked: boolean;
 	/** A weight typed, or the row not taken: nothing to declare. */
 	disabled: boolean;
@@ -15,10 +18,11 @@ interface NotWeighedCellProps {
 }
 
 /**
- * "No se pesó": a calf is weaned with its weight or with this declaration. Disabled while a weight
- * is typed, so one row never says both.
+ * «Se pesa después»: a calf is born or weaned with its weight or with this mark. Disabled while a
+ * weight is typed, so one row never says both.
  */
-export const NotWeighedCell: React.FC<NotWeighedCellProps> = ({
+export const WeighLaterCell: React.FC<WeighLaterCellProps> = ({
+	milestone,
 	checked,
 	disabled,
 	onChange,
@@ -34,14 +38,14 @@ export const NotWeighedCell: React.FC<NotWeighedCellProps> = ({
 			sx={sx ?? { ...cellSx, px: 0 }}
 			onClick={onCellClick}
 		>
-			<Tooltip title={disabled ? '' : 'Marcá si esta cría se destetó sin pesar: queda pendiente de pesar.'}>
+			<Tooltip title={disabled ? '' : `Se pesa después: queda pendiente su ${weightLabel(milestone)}, dentro del plazo de la empresa.`}>
 				<span>
 					<Checkbox
 						size="small"
 						checked={checked && !disabled}
 						disabled={disabled}
 						onChange={(e) => onChange(e.target.checked)}
-						inputProps={{ 'aria-label': `${tag} no se pesó` }}
+						inputProps={{ 'aria-label': `${tag} se pesa después` }}
 					/>
 				</span>
 			</Tooltip>
@@ -49,4 +53,4 @@ export const NotWeighedCell: React.FC<NotWeighedCellProps> = ({
 	);
 };
 
-export default NotWeighedCell;
+export default WeighLaterCell;
