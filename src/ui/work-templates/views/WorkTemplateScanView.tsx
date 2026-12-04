@@ -82,7 +82,9 @@ import {
   generateSimulationSvg,
   SimulationPreset,
   SimulationScenario,
+  ScanUnsupportedSheetNotice,
 } from "../components/scan";
+import { canSaveScannedSheet } from "../utils/scanSaveSupport";
 import {
   useLser01Submission,
   emptyLser01Metadata,
@@ -1434,6 +1436,11 @@ export const WorkTemplateScanView: React.FC<WorkTemplateScanViewProps> = ({ onRe
 
   // Submit and Persist Transaction
   const handleSaveTransaction = async () => {
+    // A sheet without its own save flow must never reach the generic troop entry below.
+    if (!canSaveScannedSheet(templateCode)) {
+      return;
+    }
+
     setIsSaving(true);
     setErrorMessage(null);
 
@@ -1719,7 +1726,7 @@ export const WorkTemplateScanView: React.FC<WorkTemplateScanViewProps> = ({ onRe
                   click that could not happen read as a click that did nothing. It now looks
                   disabled and says, on hover, what is still missing. */}
               {/* ING-02 is confirmed from its own review dialog: it creates an order, not rows. */}
-              {templateCode !== ING02_CODE && templateCode !== ING03_CODE && (
+              {templateCode !== ING02_CODE && templateCode !== ING03_CODE && canSaveScannedSheet(templateCode) && (
               <Tooltip
                 arrow
                 title={
@@ -1797,6 +1804,10 @@ export const WorkTemplateScanView: React.FC<WorkTemplateScanViewProps> = ({ onRe
           mx: "auto",
         }}
       >
+        {isProcessed && !canSaveScannedSheet(templateCode) && (
+          <ScanUnsupportedSheetNotice templateCode={templateCode} />
+        )}
+
         {/* Validation Issues Alert Banner */}
         {isProcessed &&
           (!validationResult.isValid ||
