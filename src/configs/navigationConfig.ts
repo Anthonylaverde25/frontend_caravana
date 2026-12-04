@@ -10,12 +10,14 @@ i18n.addResourceBundle('tr', 'navigation', tr);
 i18n.addResourceBundle('ar', 'navigation', ar);
 
 /**
- * The navigationConfig object is an array of navigation items for the Fuse application.
+ * Flat 1-click navigation configuration for GANADERO v1.
+ * Every screen is directly reachable without nested collapses, ordered by operational domain
+ * and biological breeding cycle.
  */
 const navigationConfig: FuseNavItemType[] = [
 	// ─── Home ────────────────────────────────────────────────────────────────
 	{
-		id: 'dashboard-component',
+		id: 'dashboard',
 		title: 'Dashboard',
 		type: 'item',
 		icon: 'heroicons-outline:squares-2x2',
@@ -25,34 +27,29 @@ const navigationConfig: FuseNavItemType[] = [
 		// The company's to-dos, each optionally scheduled for an employee and a day.
 		id: 'tasks',
 		title: 'Tareas',
-		subtitle: 'Pendientes, responsables y fechas',
 		type: 'item',
-		icon: 'heroicons-outline:clipboard-document-check',
+		icon: 'heroicons-outline:check-circle',
 		url: '/tasks'
 	},
 	{
 		// XIMON: questions over the records (charts, tables) and field sheets read by AI, in one place.
 		id: 'ximon',
 		title: 'XIMON',
-		subtitle: 'Consultas y planillas con IA',
 		type: 'item',
 		icon: 'heroicons-outline:sparkles',
 		url: '/ximon'
 	},
 
-	// ─── GESTIÓN GANADERA ────────────────────────────────────────────────────
+	// ─── HACIENDA ────────────────────────────────────────────────────────────
 	{
-		id: 'livestock-management',
-		title: 'GESTIÓN GANADERA',
-		subtitle: 'Rodeo y Stock',
+		id: 'herd-management',
+		title: 'HACIENDA',
 		type: 'group',
-		icon: 'heroicons-outline:building-storefront',
 		children: [
 			{
 				// Own batches, production stages and movement traceability in one consolidated view.
-				id: 'livestock.herd',
+				id: 'herd.own',
 				title: 'Hacienda Propia',
-				subtitle: 'Lotes, Producción y Trazabilidad',
 				type: 'item',
 				icon: 'heroicons-outline:rectangle-stack',
 				url: '/herd',
@@ -61,188 +58,137 @@ const navigationConfig: FuseNavItemType[] = [
 			},
 			{
 				// The foreman's place of work: what the commercial side issued and the field carries out.
-				id: 'livestock.orders-to-execute',
+				id: 'herd.orders-to-execute',
 				title: 'Órdenes a ejecutar',
-				subtitle: 'Ingresos, egresos y traslados pendientes',
 				type: 'item',
-				icon: 'heroicons-outline:clipboard-document-list',
+				icon: 'heroicons-outline:play-circle',
 				url: '/orders-to-execute',
 				permission: Permission.HERD_ORDERS_VIEW
 			},
-			// Operational orders and administrative batch management
 			{
-				id: 'gestion.batches-collapse',
-				title: 'Lotes y Órdenes',
-				subtitle: 'Ingresos, Egresos, Traslados e Internos',
-				type: 'collapse',
-				icon: 'heroicons-outline:view-columns',
-				children: [
-					{
-						id: 'gestion.batches.entry-orders',
-						permission: [Permission.PURCHASES_VIEW, Permission.HERD_ORDERS_VIEW],
-						title: 'Órdenes de Ingreso',
-						subtitle: 'Compras · Sin DTE',
-						type: 'item',
-						icon: 'heroicons-outline:arrow-down-tray',
-						url: '/entry-orders'
-					},
-					{
-						id: 'gestion.batches.exit-orders',
-						permission: [Permission.SALES_VIEW, Permission.HERD_ORDERS_VIEW],
-						title: 'Órdenes de Egreso',
-						subtitle: 'Ventas · Sin DTE',
-						type: 'item',
-						icon: 'heroicons-outline:arrow-up-tray',
-						url: '/exit-orders'
-					},
-					{
-						id: 'gestion.batches.transfer-orders',
-						title: 'Órdenes de Transferencia',
-						type: 'item',
-						icon: 'heroicons-outline:arrows-right-left',
-						url: '/transfer-orders',
-						permission: [Permission.HERD_TRANSFERS_VIEW, Permission.HERD_ORDERS_VIEW]
-					},
-					// Internal and administrative system batches consolidated into a tabbed Hub
-					{
-						id: 'internal-batches.hub',
-						title: 'Lotes Administrativos',
-						subtitle: 'Consumo, Muertes, Egresos, Cuarentena, Reserva y Asignación',
-						type: 'item',
-						icon: 'heroicons-outline:archive-box',
-						url: '/internal-batches',
-						permission: Permission.HERD_BATCHES_VIEW
-					}
-				]
-			}
-		]
-	},
-
-	// ─── GESTIÓN REPRODUCTIVA ────────────────────────────────────────────────
-	{
-		id: 'gestational-management',
-		title: 'GESTIÓN REPRODUCTIVA',
-		subtitle: 'Ciclo de Cría',
-		type: 'group',
-		icon: 'heroicons-outline:heart',
-		children: [
-			// Service planning collapse
-			{
-				id: 'gestation.planning-submenu',
-				title: 'Entore',
-				subtitle: 'Servicios y Toros',
-				type: 'collapse',
-				icon: 'heroicons-outline:calendar-days',
-				children: [
-					
-					{
-						id: 'gestation.services',
-						title: 'Servicios y Tacto',
-						subtitle: 'Cola de trabajo e historial',
-						type: 'item',
-						icon: 'heroicons-outline:squares-2x2',
-						url: '/gestation/services/conventional',
-						permission: [Permission.BREEDING_SERVICES_VIEW, Permission.BREEDING_DIAGNOSIS_VIEW]
-					}
-				]
+				id: 'herd.entry-orders',
+				title: 'Ingresos',
+				type: 'item',
+				icon: 'heroicons-outline:arrow-down-tray',
+				url: '/entry-orders',
+				permission: [Permission.PURCHASES_VIEW, Permission.HERD_ORDERS_VIEW]
 			},
-			// Monitoring & births collapse
 			{
-				id: 'gestation.control-submenu',
-				title: 'Seguimiento',
-				subtitle: 'Preñez y Partos',
-				type: 'collapse',
-				icon: 'heroicons-outline:clipboard-document-check',
-				children: [
-					{
-						id: 'gestation.list',
-						title: 'Monitoreo por Lotes',
-						type: 'item',
-						icon: 'heroicons-outline:queue-list',
-						url: '/gestation/list',
-						permission: [Permission.BREEDING_DIAGNOSIS_VIEW, Permission.BREEDING_BIRTHS_VIEW]
-					},
-					{
-						id: 'gestation.births',
-						title: 'Crías al Pie y Destete',
-						type: 'item',
-						icon: 'heroicons-outline:sparkles',
-						url: '/gestation/births',
-						permission: [Permission.BREEDING_BIRTHS_VIEW, Permission.BREEDING_WEANING_VIEW]
-					},
-					{
-						id: 'gestation.birth-orders',
-						title: 'Órdenes de Parición',
-						type: 'item',
-						icon: 'heroicons-outline:clipboard-document-list',
-						url: '/birth-orders',
-						permission: Permission.BREEDING_BIRTHS_VIEW
-					},
-					{
-						id: 'gestation.pedigree',
-						title: 'Árbol Genealógico',
-						type: 'item',
-						icon: 'heroicons-outline:academic-cap',
-						url: '/gestation/pedigree',
-						permission: Permission.HERD_ANIMALS_VIEW
-					}
-				]
+				id: 'herd.exit-orders',
+				title: 'Egresos',
+				type: 'item',
+				icon: 'heroicons-outline:arrow-up-tray',
+				url: '/exit-orders',
+				permission: [Permission.SALES_VIEW, Permission.HERD_ORDERS_VIEW]
+			},
+			{
+				id: 'herd.transfer-orders',
+				title: 'Transferencias',
+				type: 'item',
+				icon: 'heroicons-outline:arrows-right-left',
+				url: '/transfer-orders',
+				permission: [Permission.HERD_TRANSFERS_VIEW, Permission.HERD_ORDERS_VIEW]
+			},
+			{
+				// Internal and administrative system batches consolidated into a tabbed Hub.
+				id: 'herd.internal-batches',
+				title: 'Lotes Administrativos',
+				type: 'item',
+				icon: 'heroicons-outline:archive-box',
+				url: '/internal-batches',
+				permission: Permission.HERD_BATCHES_VIEW
 			}
 		]
 	},
 
-	// ─── SANIDAD ─────────────────────────────────────────────────────────────
+	// ─── CRÍA Y SANIDAD ──────────────────────────────────────────────────────
 	{
-		id: 'health-management',
-		title: 'SANIDAD',
-		subtitle: 'Control Veterinario y Diagnósticos',
+		id: 'breeding-and-health',
+		title: 'CRÍA Y SANIDAD',
 		type: 'group',
-		icon: 'heroicons-outline:shield-check',
 		children: [
+			{
+				// Matches /gestation/services/conventional, /insemination, and /history.
+				id: 'breeding.services',
+				title: 'Servicios y Tacto',
+				type: 'item',
+				icon: 'heroicons-outline:calendar-days',
+				url: '/gestation/services',
+				permission: [Permission.BREEDING_SERVICES_VIEW, Permission.BREEDING_DIAGNOSIS_VIEW]
+			},
+			{
+				id: 'breeding.monitoring',
+				title: 'Preñez y Monitoreo',
+				type: 'item',
+				icon: 'heroicons-outline:heart',
+				url: '/gestation/list',
+				permission: [Permission.BREEDING_DIAGNOSIS_VIEW, Permission.BREEDING_BIRTHS_VIEW]
+			},
+			{
+				id: 'breeding.birth-orders',
+				title: 'Órdenes de Parición',
+				type: 'item',
+				icon: 'heroicons-outline:clipboard-document-list',
+				url: '/birth-orders',
+				permission: Permission.BREEDING_BIRTHS_VIEW
+			},
+			{
+				id: 'breeding.calves',
+				title: 'Crías y Destete',
+				type: 'item',
+				icon: 'heroicons-outline:star',
+				url: '/gestation/births',
+				permission: [Permission.BREEDING_BIRTHS_VIEW, Permission.BREEDING_WEANING_VIEW]
+			},
 			{
 				id: 'health.hub',
-				title: 'Sanidad & Veterinaria',
-				subtitle: 'Pre-servicio, protocolos y portal',
+				title: 'Sanidad y Veterinaria',
 				type: 'item',
 				icon: 'heroicons-outline:shield-check',
 				url: '/health',
 				permission: HEALTH_ANY_VIEW
+			},
+			{
+				id: 'breeding.pedigree',
+				title: 'Árbol Genealógico',
+				type: 'item',
+				icon: 'heroicons-outline:share',
+				url: '/gestation/pedigree',
+				permission: Permission.HERD_ANIMALS_VIEW
 			}
 		]
 	},
 
-	// ─── COMPRAS E INSUMOS ───────────────────────────────────────────────────
+	// ─── COMERCIAL E INSUMOS ─────────────────────────────────────────────────
 	{
-		id: 'supplies-management',
-		title: 'COMPRAS E INSUMOS',
-		subtitle: 'Clientes, proveedores y catálogo',
+		id: 'commercial-and-supplies',
+		title: 'COMERCIAL E INSUMOS',
 		type: 'group',
-		icon: 'heroicons-outline:shopping-bag',
 		children: [
 			{
-				// A partner sells to us, buys from us or both (egreso plan v5, fase A).
 				id: 'supplies.partners',
-				permission: [Permission.SUPPLIERS_VIEW, Permission.CUSTOMERS_VIEW, Permission.PURCHASES_VIEW, Permission.SALES_VIEW],
-				title: 'Clientes y proveedores',
-				subtitle: 'Quién nos vende y quién nos compra',
+				title: 'Clientes y Proveedores',
 				type: 'item',
 				icon: 'heroicons-outline:user-group',
-				url: '/partners'
+				url: '/partners',
+				permission: [
+					Permission.SUPPLIERS_VIEW,
+					Permission.CUSTOMERS_VIEW,
+					Permission.PURCHASES_VIEW,
+					Permission.SALES_VIEW
+				]
 			},
 			{
-				// Provider papers (DS14) and delivery notes awaiting invoice (DC12) unified in one tabbed hub.
 				id: 'supplies.fiscal-documents',
-				permission: Permission.PURCHASES_VIEW,
-				title: 'Comprobantes de proveedores',
-				subtitle: 'Facturas, notas de crédito, tickets y remitos a facturar',
+				title: 'Comprobantes',
 				type: 'item',
 				icon: 'heroicons-outline:receipt-percent',
-				url: '/fiscal-documents'
+				url: '/fiscal-documents',
+				permission: Permission.PURCHASES_VIEW
 			},
 			{
 				id: 'supplies.items',
-				title: 'Artículos y servicios',
-				subtitle: 'Catálogo y stock',
+				title: 'Artículos y Servicios',
 				type: 'item',
 				icon: 'heroicons-outline:cube',
 				url: '/items',
@@ -250,15 +196,14 @@ const navigationConfig: FuseNavItemType[] = [
 			},
 			{
 				id: 'supplies.item-documents',
-				title: 'Movimientos de stock',
-				subtitle: 'Ingresos, consumos y conteos',
+				title: 'Movimientos de Stock',
 				type: 'item',
 				icon: 'heroicons-outline:arrows-up-down',
 				url: '/item-documents'
 			}
 			// Warehouses, units and item categories live in Settings (/settings, "Insumos").
 		]
-	},
+	}
 ];
 
 export default navigationConfig;

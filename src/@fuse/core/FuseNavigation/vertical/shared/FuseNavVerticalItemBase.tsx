@@ -1,6 +1,7 @@
 import NavLinkAdapter from "@fuse/core/NavLinkAdapter";
 import clsx from "clsx";
 import { useMemo, ReactNode, useState, useEffect } from "react";
+import { alpha } from "@mui/material/styles";
 import {
   Button,
   Collapse,
@@ -84,7 +85,7 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
   const [open, setOpen] = useState(() => needsToBeOpened(pathname, item));
 
   useEffect(() => {
-    if (isCollapsable && item.url) {
+    if (isCollapsable) {
       setOpen((prev) => prev || needsToBeOpened(pathname, item));
     }
   }, [pathname, item, isCollapsable]);
@@ -163,16 +164,34 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
         <Button
           component={buttonComponent}
           className={clsx(
-            "mb-1 flex w-full items-center rounded-md p-2",
-            isContracted ? "justify-center" : "justify-start gap-2",
+            "mb-0.5 flex w-full items-center rounded-md",
+            isContracted
+              ? "justify-center p-2"
+              : isGroup
+                ? "justify-start gap-2 px-2.5 py-1"
+                : "justify-start gap-2.5 px-2.5 py-1.5",
             item.active && "active",
             !isContracted && item.subtitle && "items-start",
             className,
-            isGroup && "fuse-nav-group my-4",
+            isGroup && "fuse-nav-group mt-3 mb-0.5",
             dense && "p-1",
           )}
           sx={{
             ...sx,
+            ...(isGroup && {
+              mt: 1.5,
+              mb: 0.25,
+              py: 0.5,
+              px: 1.25,
+              minHeight: "auto",
+              ...(!item.url && { pointerEvents: "none" }),
+            }),
+            ...(!isGroup &&
+              !isContracted && {
+                minHeight: 34,
+                textTransform: "none",
+                borderRadius: "6px",
+              }),
             ...(isContracted && {
               width: "44px !important",
               minWidth: "44px !important",
@@ -185,10 +204,24 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
               alignItems: "center !important",
             }),
             "&.active": {
+              position: "relative",
               backgroundColor: (theme) =>
-                theme.palette.mode === "light"
-                  ? "rgba(0, 0, 0, .05)!important"
-                  : "rgba(255, 255, 255, .1)!important",
+                `${alpha(
+                  theme.palette.primary.main,
+                  theme.palette.mode === "light" ? 0.1 : 0.18,
+                )} !important`,
+              ...(!isContracted && {
+                "&::before": {
+                  content: '""',
+                  position: "absolute",
+                  left: 0,
+                  top: 6,
+                  bottom: 6,
+                  width: 3,
+                  borderRadius: "0 3px 3px 0",
+                  backgroundColor: "primary.main",
+                },
+              }),
             },
           }}
           color="inherit"
@@ -199,6 +232,7 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
         >
           {!isGroup && showIcon && item.icon && (
             <FuseSvgIcon
+              size={isContracted ? 22 : 18}
               className={clsx(
                 "fuse-list-item-icon",
                 "shrink-0",
@@ -222,6 +256,10 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
                         isGroup && "font-medium",
                         primaryTitleProps?.className,
                       ),
+                      sx: {
+                        ...primaryTitleProps?.sx,
+                        ...(!isGroup && { fontSize: "0.84rem" }),
+                      },
                       ...(isGroup && {
                         color: "secondary",
                       }),

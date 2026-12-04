@@ -1,7 +1,10 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { Popover, Box, Typography, Chip, alpha } from '@mui/material';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { Dialog, Box, Typography, alpha } from '@mui/material';
 import { useNavigate } from 'react-router';
+import useNavigationItems from '@/components/theme-layouts/components/navigation/hooks/useNavigationItems';
+import { useGrantedPermissions } from '@/features/access/useCan';
+import { satisfies } from '@/core/access/permissions';
+import { SETTINGS_NAVIGATION_GROUPS, settingsSectionPath } from '@/ui/settings/config/settingsNavigation';
 import {
   HeaderQuickAction,
   QUICK_ACTIONS_REGISTRY,
@@ -16,152 +19,212 @@ export type QuickActionsMenuProps = {
   className?: string;
 };
 
+const normalize = (value: string): string =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
 /**
- * Enterprise Header Quick Actions Menu Container for GANADERO v1.
- * Orchestrates keyboard listeners, search filter state, and popover presentation.
+ * Centered Command Palette (Cmd+K / Ctrl+K / Alt+A) for GANADERO v1.
+ * Indexes permission-filtered Quick Actions, main Navigation screens, and Settings sections.
  */
 export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = '' }) => {
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const navigate = useNavigate();
+  const granted = useGrantedPermissions();
+  const { flattenData } = useNavigationItems();
 
-  const open = Boolean(anchorEl);
-
-  const handleOpen = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
+  const handleOpen = () => {
     setSearchQuery('');
+    setSelectedIndex(0);
+    setOpen(true);
   };
 
-  const handleClose = () => {
-    setAnchorEl(null);
+  const handleClose = useCallback(() => {
+    setOpen(false);
     setSearchQuery('');
-  };
+    setSelectedIndex(0);
+  }, []);
 
-  // Keyboard shortcut listener (Alt + A) to toggle menu
+  // Global keyboard shortcuts: Cmd+K / Ctrl+K and legacy Alt+A
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Alt+A only, by the physical key (on a Mac, Alt+A types "å"): Cmd+A stays "select all".
-      if (e.altKey && !e.metaKey && !e.ctrlKey && e.code === 'KeyA') {
+      const isCmdOrCtrlK = (e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k';
+      const isAltA = e.altKey && !e.metaKey && !e.ctrlKey && e.code === 'KeyA';
+
+      if (isCmdOrCtrlK || isAltA) {
         e.preventDefault();
-        setAnchorEl((prev) =>
-          prev ? null : (document.getElementById('header-quick-actions-trigger') as HTMLElement)
-        );
+        setOpen((prev) => {
+          if (prev) return false;
+          setSearchQuery('');
+          setSelectedIndex(0);
+          return true;
+        });
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const handleSelectAction = (route: string) => {
-    navigate(route);
-    handleClose();
+  // Build permission-filtered Command Palette catalog
+  const allItems = useMemo<HeaderQuickAction[]>(() => {
+    const quickActions = QUICK_ACTIONS_REGISTRY.filter((action) =>
+      satisfies(granted, action.permission)
+    );
+
+    const groupTitles = new Map(
+      flattenData
+        .filter((item) => item.type === 'group' && item.title)
+        .map((group) => [group.order, group.title as string])
+    );
+
+    const navScreens: HeaderQuickAction[] = flattenData
+      .filter((item) => item.type === 'item' && Boolean(item.url) && item.hasPermission)
+      .map((item) => {
+        const parentOrder = item.order.includes('.')
+          ? item.order.substring(0, item.order.lastIndexOf('.'))
+          : '';
+        const groupLabel = groupTitles.get(parentOrder) ?? 'Inicio';
+
+        return {
+          id: `nav-${item.id}`,
+          category: 'Ir a pantalla',
+          title: item.title ?? item.url ?? '',
+          subtitle: groupLabel,
+          icon: item.icon ?? 'heroicons-outline:document',
+          route: item.url as string,
+          color: '#0ea5e9',
+          keywords: `${item.url} ${groupLabel}`,
+        };
+      });
+
+    const settingsItems: HeaderQuickAction[] = SETTINGS_NAVIGATION_GROUPS.flatMap((group) =>
+      group.items
+        .filter((section) => satisfies(granted, section.permission))
+        .map((section) => ({
+          id: `settings-${section.id}`,
+          category: 'Configuración' as const,
+          title: section.title,
+          subtitle: `${group.groupTitle} · ${section.description}`,
+          icon: section.icon,
+          route: settingsSectionPath(section.id),
+          color: '#64748b',
+          keywords: `configuracion settings ${group.groupTitle} ${section.id}`,
+        }))
+    );
+
+    return [...quickActions, ...navScreens, ...settingsItems];
+  }, [flattenData, granted]);
+
+  const filteredItems = useMemo(() => {
+    const q = normalize(searchQuery.trim());
+    if (!q) return allItems;
+
+    return allItems.filter((item) => {
+      const haystack = normalize(
+        `${item.title} ${item.subtitle} ${item.category} ${item.keywords ?? ''}`
+      );
+      return haystack.includes(q);
+    });
+  }, [allItems, searchQuery]);
+
+  const handleQueryChange = (value: string) => {
+    setSearchQuery(value);
+    setSelectedIndex(0);
   };
 
-  // Filter actions based on query
-  const filteredActions = useMemo(() => {
-    if (!searchQuery.trim()) return QUICK_ACTIONS_REGISTRY;
-    const q = searchQuery.toLowerCase().trim();
-    return QUICK_ACTIONS_REGISTRY.filter(
-      (action) =>
-        action.title.toLowerCase().includes(q) ||
-        action.subtitle.toLowerCase().includes(q) ||
-        action.category.toLowerCase().includes(q)
-    );
-  }, [searchQuery]);
+  const handleSelectAction = useCallback(
+    (route: string) => {
+      navigate(route);
+      handleClose();
+    },
+    [navigate, handleClose]
+  );
 
-  // Group filtered actions by category
-  const groupedActions = useMemo(() => {
-    const groups: Record<string, HeaderQuickAction[]> = {};
-    filteredActions.forEach((action) => {
-      if (!groups[action.category]) {
-        groups[action.category] = [];
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (filteredItems.length > 0) {
+        setSelectedIndex((prev) => (prev + 1) % filteredItems.length);
       }
-      groups[action.category].push(action);
-    });
-    return groups;
-  }, [filteredActions]);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (filteredItems.length > 0) {
+        setSelectedIndex((prev) => (prev - 1 + filteredItems.length) % filteredItems.length);
+      }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const target = filteredItems[selectedIndex];
+      if (target) {
+        handleSelectAction(target.route);
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      handleClose();
+    }
+  };
 
   return (
     <>
       <QuickActionsTrigger open={open} onClick={handleOpen} className={className} />
 
-      <Popover
-        id="header-quick-actions-popover"
+      <Dialog
+        id="command-palette-dialog"
         open={open}
-        anchorEl={anchorEl}
         onClose={handleClose}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'right',
-        }}
-        transformOrigin={{
-          vertical: 'top',
-          horizontal: 'right',
+        maxWidth="sm"
+        fullWidth
+        sx={{
+          '& .MuiDialog-container': {
+            alignItems: 'flex-start',
+            pt: { xs: 6, sm: '12vh' },
+          },
         }}
         PaperProps={{
           sx: {
-            width: 380,
-            maxWidth: '92vw',
-            mt: 1,
-            borderRadius: '12px',
-            boxShadow:
-              '0 12px 32px -4px rgba(0, 0, 0, 0.12), 0 8px 16px -4px rgba(0, 0, 0, 0.08)',
+            borderRadius: '8px',
+            boxShadow: 1,
             border: (theme) => `1px solid ${theme.palette.divider}`,
+            bgcolor: 'background.paper',
             overflow: 'hidden',
           },
         }}
       >
-        {/* Top Header */}
+        <QuickActionsSearchBar
+          value={searchQuery}
+          onChange={handleQueryChange}
+          onKeyDown={handleInputKeyDown}
+        />
+
+        <QuickActionsList
+          items={filteredItems}
+          selectedIndex={selectedIndex}
+          onHoverIndex={setSelectedIndex}
+          onSelectAction={handleSelectAction}
+        />
+
         <Box
           sx={{
             px: 2,
-            pt: 1.8,
-            pb: 1.2,
+            py: 1,
+            borderTop: (theme) => `1px solid ${theme.palette.divider}`,
+            bgcolor: (theme) => alpha(theme.palette.action.hover, 0.35),
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Box
-              sx={{
-                width: 28,
-                height: 28,
-                borderRadius: '6px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: (theme) => alpha(theme.palette.primary.main, 0.12),
-                color: 'primary.main',
-              }}
-            >
-              <FuseSvgIcon size={16}>heroicons-outline:chevron-double-down</FuseSvgIcon>
-            </Box>
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.875rem' }}>
-              Acciones Rápidas
-            </Typography>
-          </Box>
-          <Chip
-            label="Alt + A"
-            size="small"
-            sx={{
-              height: 20,
-              fontSize: '0.65rem',
-              fontWeight: 700,
-              borderRadius: '4px',
-              backgroundColor: (theme) => alpha(theme.palette.text.primary, 0.06),
-              color: 'text.secondary',
-            }}
-          />
+          <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.7rem' }}>
+            ↑↓ navegar · Enter abrir · Esc cerrar
+          </Typography>
+          <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.68rem' }}>
+            {filteredItems.length} resultados
+          </Typography>
         </Box>
-
-        {/* Search Bar */}
-        <QuickActionsSearchBar value={searchQuery} onChange={setSearchQuery} />
-
-        {/* Action List */}
-        <QuickActionsList groupedActions={groupedActions} onSelectAction={handleSelectAction} />
-      </Popover>
+      </Dialog>
     </>
   );
 };

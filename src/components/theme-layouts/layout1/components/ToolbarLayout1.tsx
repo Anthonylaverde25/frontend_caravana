@@ -11,8 +11,8 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ToolbarTheme from 'src/contexts/ToolbarTheme';
 import CompanySelector from '../../components/CompanySelector';
 import { useContrastTheme } from '@/contexts/ContrastThemeContext';
-import QuickActionsSpeedDial from '../../components/QuickActionsSpeedDial';
 import QuickActionsMenu from '../../components/header/QuickActionsMenu';
+import VirtualAssistantNavButton from '../../components/virtual-assistant/VirtualAssistantNavButton';
 import NotificationsMenu from '../../components/header/NotificationsMenu';
 import UserMenu from '../../components/UserMenu';
 import LightDarkModeToggle from 'src/components/LightDarkModeToggle';
@@ -97,12 +97,14 @@ function ToolbarLayout1(props: ToolbarLayout1Props) {
               <CompanySelector />
             </div>
 
-            {/* ── Spacer ────────────────────────────────────────────── */}
-            <div className="flex-1" />
-
-            {/* ── Right Zone: Quick Actions, Notifications, Theme Toggle & User Identity ─ */}
-            <div className="flex items-center gap-1 md:gap-2 px-2 md:px-3 shrink-0">
+            {/* ── Center Zone: Command Palette (Cmd+K / Ctrl+K) ─────── */}
+            <div className="flex flex-1 justify-center px-2">
               <QuickActionsMenu />
+            </div>
+
+            {/* ── Right Zone: Quick AI Chat, Settings, Notifications, Theme Toggle & User Identity ─ */}
+            <div className="flex items-center gap-1 md:gap-2 px-2 md:px-3 shrink-0">
+              <VirtualAssistantNavButton toolbar />
 
               <Tooltip title="Configuración del Sistema" placement="bottom">
                 <IconButton
@@ -184,9 +186,6 @@ function ToolbarLayout1(props: ToolbarLayout1Props) {
           </Toolbar>
         </AppBar>
       </ToolbarTheme>
-
-      {/* Floating quick-actions — rendered outside AppBar to stay fixed on scroll */}
-      <QuickActionsSpeedDial />
     </>
   );
 }

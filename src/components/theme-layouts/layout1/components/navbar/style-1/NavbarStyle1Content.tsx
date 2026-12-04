@@ -3,8 +3,6 @@ import { styled } from "@mui/material/styles";
 import clsx from "clsx";
 import { memo } from "react";
 import Navigation from "src/components/theme-layouts/components/navigation/Navigation";
-// import UserMenu from "src/components/theme-layouts/components/UserMenu";
-import VirtualAssistantNavButton from "src/components/theme-layouts/components/virtual-assistant/VirtualAssistantNavButton";
 import Logo from "../../../../components/Logo";
 import { useContrastTheme } from "@/contexts/ContrastThemeContext";
 import { Box } from "@mui/material";
@@ -69,14 +67,15 @@ function NavbarStyle1Content(props: NavbarStyle1ContentProps) {
           isContrastActive && contrastSettings.asideText
             ? contrastSettings.asideText
             : theme.vars.palette.text.primary,
-        // Quiet idle icons, dark active item: the selection is read at a glance.
+        // Quiet idle icons, primary-accent active item: the selection is read at a glance.
         "& .MuiButton-root .fuse-list-item-icon": {
           color: theme.vars.palette.text.secondary,
         },
         "& .MuiButton-root.active .fuse-list-item-icon": {
-          color: theme.vars.palette.text.primary,
+          color: theme.vars.palette.primary.main,
         },
         "& .MuiButton-root.active .fuse-list-item-title": {
+          color: theme.vars.palette.primary.main,
           fontWeight: 600,
         },
         "& .fuse-nav-group .fuse-list-item-title": {
@@ -151,23 +150,11 @@ function NavbarStyle1Content(props: NavbarStyle1ContentProps) {
       </div>
 
       <StyledContent
-        className="flex min-h-0 flex-1 flex-col"
+        className="flex min-h-0 flex-1 flex-col pb-3"
         option={{ suppressScrollX: true, wheelPropagation: false }}
       >
         <Navigation layout="vertical" />
       </StyledContent>
-
-      <div
-        className={clsx(
-          "flex flex-col gap-3 p-3",
-          isContracted && "p-1 items-center justify-center w-full",
-        )}
-      >
-        {/* Profile menu commented out from flow without deleting:
-        <UserMenu className="w-full" onlyAvatar={isContracted} />
-        */}
-        <VirtualAssistantNavButton className="w-full" onlyAvatar={isContracted} />
-      </div>
     </Root>
   );
 }

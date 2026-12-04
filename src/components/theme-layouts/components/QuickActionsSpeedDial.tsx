@@ -31,7 +31,7 @@ const QUICK_ACTIONS: QuickAction[] = [
 		label: 'Nuevo Lote',
 		sublabel: 'Crear tropa',
 		icon: 'heroicons-outline:view-columns',
-		route: '/batches/new',
+		route: '/herd',
 		color: '#0ea5e9'
 	},
 	{
@@ -47,7 +47,7 @@ const QUICK_ACTIONS: QuickAction[] = [
 		label: 'Registrar Parto',
 		sublabel: 'Nacimiento',
 		icon: 'heroicons-outline:sparkles',
-		route: '/gestation/births/new',
+		route: '/birth-orders/new',
 		color: '#f43f5e'
 	},
 	{
@@ -55,7 +55,7 @@ const QUICK_ACTIONS: QuickAction[] = [
 		label: 'Orden de Ingreso',
 		sublabel: 'ING-02',
 		icon: 'heroicons-outline:arrow-down-tray',
-		route: '/entry-orders/new',
+		route: '/entry-orders',
 		color: '#10b981'
 	}
 ];

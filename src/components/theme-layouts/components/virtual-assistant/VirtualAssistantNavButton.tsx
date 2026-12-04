@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import Button from "@mui/material/Button";
+import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import Tooltip from "@mui/material/Tooltip";
 import Chip from "@mui/material/Chip";
@@ -11,17 +12,24 @@ export type VirtualAssistantNavButtonProps = {
   className?: string;
   onlyAvatar?: boolean;
   dense?: boolean;
+  toolbar?: boolean;
   onClick?: () => void;
 };
 
 /**
- * Navigation button for launching the Virtual Assistant.
- * Designed with the exact dimensions of UserMenu, without an avatar, and enhanced with darker contrasting tones.
+ * Navigation button for launching the Virtual Assistant drawer.
+ * Supports full sidebar button, contracted rail icon, and compact 32x32 toolbar icon button.
  */
 export function VirtualAssistantNavButton(
   props: VirtualAssistantNavButtonProps,
 ) {
-  const { className = "", onlyAvatar = false, dense = false, onClick } = props;
+  const {
+    className = "",
+    onlyAvatar = false,
+    dense = false,
+    toolbar = false,
+    onClick,
+  } = props;
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -32,6 +40,43 @@ export function VirtualAssistantNavButton(
       setDrawerOpen(true);
     }
   };
+
+  if (toolbar) {
+    return (
+      <>
+        <Tooltip title="Chat rápido XIMON" placement="bottom">
+          <IconButton
+            id="toolbar-assistant-btn"
+            onClick={handleClick}
+            size="small"
+            aria-label="Chat rápido XIMON"
+            className={className}
+            sx={{
+              width: 32,
+              height: 32,
+              borderRadius: "8px",
+              border: "1px solid",
+              borderColor: (theme) =>
+                drawerOpen ? "primary.main" : theme.palette.divider,
+              bgcolor: (theme) =>
+                drawerOpen ? "action.selected" : "transparent",
+              color: drawerOpen ? "primary.main" : "inherit",
+              "&:hover": {
+                bgcolor: "action.hover",
+              },
+            }}
+          >
+            <FuseSvgIcon size={18}>lucide:bot</FuseSvgIcon>
+          </IconButton>
+        </Tooltip>
+
+        <VirtualAssistantDrawer
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+        />
+      </>
+    );
+  }
 
   const buttonContent = (
     <Button

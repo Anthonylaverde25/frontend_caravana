@@ -1,4 +1,6 @@
-export type QuickActionCategory = 'Hacienda' | 'Digitalización' | 'Reproducción' | 'Movimientos' | 'Sistema';
+import { PermissionRequirement } from '@/core/access/permissions';
+
+export type QuickActionCategory = 'Acciones rápidas' | 'Ir a pantalla' | 'Configuración';
 
 export interface HeaderQuickAction {
   id: string;
@@ -9,4 +11,6 @@ export interface HeaderQuickAction {
   route: string;
   color: string;
   shortcut?: string;
+  permission?: PermissionRequirement;
+  keywords?: string;
 }
