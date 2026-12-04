@@ -4,9 +4,12 @@ import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import Tooltip from "@mui/material/Tooltip";
 import Chip from "@mui/material/Chip";
+import { useTheme } from "@mui/material/styles";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 import clsx from "clsx";
 import VirtualAssistantDrawer from "@/ui/assistant/VirtualAssistantDrawer";
+import { useContrastTheme } from "@/contexts/ContrastThemeContext";
+import { isColorDark, getContrastSurface } from "@/utils/colorUtils";
 
 export type VirtualAssistantNavButtonProps = {
   className?: string;
@@ -31,6 +34,14 @@ export function VirtualAssistantNavButton(
     onClick,
   } = props;
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const theme = useTheme();
+  const { settings: contrastSettings } = useContrastTheme();
+
+  const isHeaderDark =
+    contrastSettings.enabled && contrastSettings.headerBg
+      ? isColorDark(contrastSettings.headerBg)
+      : theme.palette.mode === "dark";
+  const surface = getContrastSurface(isHeaderDark, drawerOpen);
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
@@ -52,17 +63,17 @@ export function VirtualAssistantNavButton(
             aria-label="Chat rápido XIMON"
             className={className}
             sx={{
-              width: 32,
-              height: 32,
+              width: 34,
+              height: 34,
               borderRadius: "8px",
-              border: "1px solid",
-              borderColor: (theme) =>
-                drawerOpen ? "primary.main" : theme.palette.divider,
-              bgcolor: (theme) =>
-                drawerOpen ? "action.selected" : "transparent",
-              color: drawerOpen ? "primary.main" : "inherit",
+              color: "inherit",
+              border: `1px solid ${surface.border}`,
+              backgroundColor: surface.bg,
+              boxShadow: surface.shadow,
+              transition: "all 0.15s ease-in-out",
               "&:hover": {
-                bgcolor: "action.hover",
+                borderColor: surface.hoverBorder,
+                backgroundColor: surface.hoverBg,
               },
             }}
           >

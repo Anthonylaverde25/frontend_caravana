@@ -1,6 +1,9 @@
 import React, { useMemo } from 'react';
-import { Box, Button, IconButton, Tooltip, Typography, alpha } from '@mui/material';
+import { Box, Button, IconButton, Tooltip, Typography } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { useContrastTheme } from '@/contexts/ContrastThemeContext';
+import { isColorDark, getContrastSurface } from '@/utils/colorUtils';
 
 interface QuickActionsTriggerProps {
   open: boolean;
@@ -13,6 +16,15 @@ export const QuickActionsTrigger: React.FC<QuickActionsTriggerProps> = ({
   onClick,
   className = '',
 }) => {
+  const theme = useTheme();
+  const { settings: contrastSettings } = useContrastTheme();
+
+  const isHeaderDark =
+    contrastSettings.enabled && contrastSettings.headerBg
+      ? isColorDark(contrastSettings.headerBg)
+      : theme.palette.mode === 'dark';
+  const surface = getContrastSurface(isHeaderDark, open);
+
   const shortcutLabel = useMemo(() => {
     if (typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform)) {
       return '⌘K';
@@ -21,9 +33,9 @@ export const QuickActionsTrigger: React.FC<QuickActionsTriggerProps> = ({
   }, []);
 
   return (
-    <Tooltip title={`Buscar pantalla o acción (${shortcutLabel} / Alt+A)`} placement="bottom">
+    <Tooltip title={`Acciones rápidas (${shortcutLabel} / Alt+A)`} placement="bottom">
       <Box sx={{ display: 'inline-flex', alignItems: 'center' }}>
-        {/* Desktop Trigger: Centered Command Palette Bar */}
+        {/* Desktop Trigger: Compact Quick Actions Button matching CompanySelector surface */}
         <Button
           id="header-quick-actions-trigger"
           onClick={onClick}
@@ -32,51 +44,38 @@ export const QuickActionsTrigger: React.FC<QuickActionsTriggerProps> = ({
           className={className}
           sx={{
             display: { xs: 'none', sm: 'inline-flex' },
-            height: 32,
-            width: { sm: 220, md: 300 },
+            height: 34,
             px: 1.25,
+            gap: 0.75,
             borderRadius: '8px',
             textTransform: 'none',
-            justifyContent: 'space-between',
-            backgroundColor: (theme) =>
-              open
-                ? alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.12 : 0.06)
-                : theme.palette.mode === 'dark'
-                  ? alpha(theme.palette.common.white, 0.04)
-                  : alpha(theme.palette.common.black, 0.03),
-            color: 'text.secondary',
-            border: '1px solid',
-            borderColor: (theme) =>
-              open ? alpha(theme.palette.primary.main, 0.35) : theme.palette.divider,
-            transition: (theme) =>
-              theme.transitions.create(['background-color', 'border-color'], {
-                duration: theme.transitions.duration.shorter,
-              }),
+            color: 'inherit',
+            border: `1px solid ${surface.border}`,
+            backgroundColor: surface.bg,
+            boxShadow: surface.shadow,
+            transition: 'all 0.15s ease-in-out',
             '&:hover': {
-              backgroundColor: (theme) =>
-                alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.1 : 0.05),
-              borderColor: (theme) => alpha(theme.palette.primary.main, 0.3),
-              color: 'text.primary',
+              borderColor: surface.hoverBorder,
+              backgroundColor: surface.hoverBg,
+              boxShadow: isHeaderDark
+                ? '0 3px 8px rgba(0, 0, 0, 0.35)'
+                : '0 2px 6px rgba(0, 0, 0, 0.1)',
             },
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
-            <FuseSvgIcon size={15} sx={{ color: 'text.secondary', flexShrink: 0 }}>
-              heroicons-outline:magnifying-glass
-            </FuseSvgIcon>
-            <Typography
-              variant="body2"
-              noWrap
-              sx={{ fontSize: '0.8rem', fontWeight: 400, color: 'inherit' }}
-            >
-              Ir a pantalla o acción...
-            </Typography>
-          </Box>
+          <FuseSvgIcon size={16}>heroicons-outline:bolt</FuseSvgIcon>
+          <Typography
+            component="span"
+            noWrap
+            sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'inherit' }}
+          >
+            Acciones rápidas
+          </Typography>
           <Box
             component="kbd"
             sx={{
-              ml: 1,
-              px: 0.75,
+              ml: 0.25,
+              px: 0.65,
               py: 0.15,
               borderRadius: '4px',
               fontSize: '0.65rem',
@@ -84,45 +83,39 @@ export const QuickActionsTrigger: React.FC<QuickActionsTriggerProps> = ({
               fontFamily: 'inherit',
               lineHeight: 1.3,
               flexShrink: 0,
-              border: '1px solid',
-              borderColor: 'divider',
-              bgcolor: (theme) => alpha(theme.palette.background.paper, 0.7),
-              color: 'text.secondary',
+              border: `1px solid ${surface.border}`,
+              bgcolor: isHeaderDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.06)',
+              color: 'inherit',
             }}
           >
             {shortcutLabel}
           </Box>
         </Button>
 
-        {/* Mobile Trigger: Compact Search Icon Button */}
+        {/* Mobile Trigger: Compact Icon Button matching CompanySelector surface */}
         <IconButton
           id="header-quick-actions-mobile-trigger"
           onClick={onClick}
           size="small"
-          aria-label="Buscar pantalla o acción"
-          className={`h-8 w-8 p-0 ${className}`}
+          aria-label="Acciones rápidas"
+          className={className}
           sx={{
             display: { xs: 'inline-flex', sm: 'none' },
+            width: 34,
+            height: 34,
             borderRadius: '8px',
-            backgroundColor: (theme) =>
-              open
-                ? alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.08 : 0.05)
-                : theme.palette.mode === 'dark'
-                  ? alpha(theme.palette.common.white, 0.03)
-                  : alpha(theme.palette.common.black, 0.02),
-            border: '1px solid',
-            borderColor: (theme) =>
-              open ? alpha(theme.palette.primary.main, 0.25) : theme.palette.divider,
+            color: 'inherit',
+            border: `1px solid ${surface.border}`,
+            backgroundColor: surface.bg,
+            boxShadow: surface.shadow,
+            transition: 'all 0.15s ease-in-out',
             '&:hover': {
-              backgroundColor: (theme) =>
-                alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.08 : 0.05),
-              borderColor: (theme) => alpha(theme.palette.primary.main, 0.25),
+              borderColor: surface.hoverBorder,
+              backgroundColor: surface.hoverBg,
             },
           }}
         >
-          <FuseSvgIcon size={16} sx={{ color: 'primary.main' }}>
-            heroicons-outline:magnifying-glass
-          </FuseSvgIcon>
+          <FuseSvgIcon size={17}>heroicons-outline:bolt</FuseSvgIcon>
         </IconButton>
       </Box>
     </Tooltip>

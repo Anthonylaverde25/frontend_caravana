@@ -6,6 +6,7 @@ import useFuseLayoutSettings from '@fuse/core/FuseLayout/useFuseLayoutSettings';
 import { Layout1ConfigDefaultsType } from '@/components/theme-layouts/layout1/Layout1Config';
 import useThemeMediaQuery from '../../../../@fuse/hooks/useThemeMediaQuery';
 import { AppBar, Divider, IconButton, Tooltip } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import { useLocation, useNavigate } from 'react-router';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ToolbarTheme from 'src/contexts/ToolbarTheme';
@@ -18,7 +19,7 @@ import UserMenu from '../../components/UserMenu';
 import LightDarkModeToggle from 'src/components/LightDarkModeToggle';
 import themeOptions from 'src/configs/themeOptions';
 import _ from 'lodash';
-import { isColorDark } from '@/utils/colorUtils';
+import { isColorDark, getContrastSurface } from '@/utils/colorUtils';
 
 type ToolbarLayout1Props = {
   className?: string;
@@ -38,10 +39,16 @@ function ToolbarLayout1(props: ToolbarLayout1Props) {
   const isSmallScreen = useThemeMediaQuery((theme) => theme.breakpoints.down('sm'));
   const { settings: contrastSettings } = useContrastTheme();
 
+  const theme = useTheme();
   const isContrastActive = contrastSettings.enabled;
+  const isHeaderDark =
+    isContrastActive && contrastSettings.headerBg
+      ? isColorDark(contrastSettings.headerBg)
+      : theme.palette.mode === 'dark';
   const navigate = useNavigate();
   const location = useLocation();
   const isSettingsActive = location.pathname.startsWith('/settings');
+  const settingsSurface = getContrastSurface(isHeaderDark, isSettingsActive);
 
   return (
     <>
@@ -97,13 +104,13 @@ function ToolbarLayout1(props: ToolbarLayout1Props) {
               <CompanySelector />
             </div>
 
-            {/* ── Center Zone: Command Palette (Cmd+K / Ctrl+K) ─────── */}
-            <div className="flex flex-1 justify-center px-2">
-              <QuickActionsMenu />
-            </div>
+            {/* ── Spacer ────────────────────────────────────────────── */}
+            <div className="flex-1" />
 
-            {/* ── Right Zone: Quick AI Chat, Settings, Notifications, Theme Toggle & User Identity ─ */}
+            {/* ── Right Zone: Quick Actions, Quick AI Chat, Settings, Notifications, Theme Toggle & User Identity ─ */}
             <div className="flex items-center gap-1 md:gap-2 px-2 md:px-3 shrink-0">
+              <QuickActionsMenu />
+
               <VirtualAssistantNavButton toolbar />
 
               <Tooltip title="Configuración del Sistema" placement="bottom">
@@ -113,21 +120,17 @@ function ToolbarLayout1(props: ToolbarLayout1Props) {
                   size="small"
                   aria-label="Configuración"
                   sx={{
-                    width: 32,
-                    height: 32,
+                    width: 34,
+                    height: 34,
                     borderRadius: '8px',
-                    border: '1px solid',
-                    borderColor: (theme) =>
-                      isSettingsActive
-                        ? 'primary.main'
-                        : theme.palette.divider,
-                    bgcolor: (theme) =>
-                      isSettingsActive
-                        ? 'action.selected'
-                        : 'transparent',
-                    color: isSettingsActive ? 'primary.main' : 'inherit',
+                    color: 'inherit',
+                    border: `1px solid ${settingsSurface.border}`,
+                    backgroundColor: settingsSurface.bg,
+                    boxShadow: settingsSurface.shadow,
+                    transition: 'all 0.15s ease-in-out',
                     '&:hover': {
-                      bgcolor: 'action.hover',
+                      borderColor: settingsSurface.hoverBorder,
+                      backgroundColor: settingsSurface.hoverBg,
                     },
                   }}
                 >
