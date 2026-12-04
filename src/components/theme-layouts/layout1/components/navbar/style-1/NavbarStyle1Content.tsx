@@ -8,6 +8,7 @@ import { useContrastTheme } from "@/contexts/ContrastThemeContext";
 import { Box } from "@mui/material";
 import { useNavbarContext } from "@/components/theme-layouts/components/navbar/contexts/NavbarContext/useNavbarContext";
 import useThemeMediaQuery from "@fuse/hooks/useThemeMediaQuery";
+import { isColorDark } from "@/utils/colorUtils";
 
 const Root = styled(Box)(({ theme }) => ({
   backgroundColor: theme.vars.palette.background.default,
@@ -51,6 +52,10 @@ function NavbarStyle1Content(props: NavbarStyle1ContentProps) {
 
   const isContracted = !isOpen && !isMobile;
   const isContrastActive = contrastSettings.enabled;
+  const darkAside =
+    isContrastActive && contrastSettings.asideBg
+      ? isColorDark(contrastSettings.asideBg)
+      : false;
 
   return (
     <Root
@@ -79,10 +84,7 @@ function NavbarStyle1Content(props: NavbarStyle1ContentProps) {
         },
         "& .MuiButton-root:not(.fuse-nav-group):hover .fuse-list-item-icon, & .MuiButton-root:not(.fuse-nav-group):hover .fuse-list-item-title":
           {
-            color:
-              theme.palette.mode === "light"
-                ? theme.vars.palette.text.primary
-                : "#FFFFFF",
+            color: theme.vars.palette.text.primary,
           },
         "& .MuiButton-root.active .fuse-list-item-icon": {
           color:
@@ -91,10 +93,7 @@ function NavbarStyle1Content(props: NavbarStyle1ContentProps) {
               : theme.vars.palette.secondary.light,
         },
         "& .MuiButton-root.active .fuse-list-item-title": {
-          color:
-            theme.palette.mode === "light"
-              ? theme.vars.palette.text.primary
-              : "#FFFFFF",
+          color: theme.vars.palette.text.primary,
           fontWeight: 600,
         },
         "& .fuse-nav-group .fuse-list-item-title": {
@@ -104,13 +103,29 @@ function NavbarStyle1Content(props: NavbarStyle1ContentProps) {
           color: theme.vars.palette.text.secondary,
         },
         ...(isContrastActive &&
-          contrastSettings.asideText && {
-            "& .MuiTypography-root, & .fuse-list-item-text, & .fuse-list-item-icon, & .MuiSvgIcon-root, & svg":
-              {
-                color: `${contrastSettings.asideText} !important`,
+          (contrastSettings.asideBg || contrastSettings.asideText) && {
+            ...(contrastSettings.asideBg && {
+              "& .MuiButton-root:not(.fuse-nav-group):hover": {
+                backgroundColor: darkAside
+                  ? "rgba(255, 255, 255, 0.08)"
+                  : "rgba(0, 0, 0, 0.07)",
               },
+            }),
+            ...(contrastSettings.asideText && {
+              "& .MuiTypography-root, & .fuse-list-item-text, & .fuse-list-item-icon, & .MuiSvgIcon-root, & svg":
+                {
+                  color: `${contrastSettings.asideText} !important`,
+                },
+            }),
             "& .MuiButton-root.active": {
-              borderColor: `${contrastSettings.asideText} !important`,
+              ...(contrastSettings.asideBg && {
+                backgroundColor: darkAside
+                  ? "rgba(255, 255, 255, 0.16) !important"
+                  : "rgba(0, 0, 0, 0.13) !important",
+              }),
+              ...(contrastSettings.asideText && {
+                borderColor: `${contrastSettings.asideText} !important`,
+              }),
             },
           }),
         ...(isContracted && {

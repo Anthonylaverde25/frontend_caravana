@@ -204,7 +204,7 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
               cursor: "pointer",
               border: "1px solid transparent",
               transition:
-                "background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, color 140ms ease",
+                "background-color 140ms ease, border-color 140ms ease, color 140ms ease",
               ...(!isContracted && {
                 minHeight: 34,
                 textTransform: "none",
@@ -212,27 +212,23 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
               }),
               "&:hover": {
                 backgroundColor: (theme) =>
-                  theme.palette.mode === "light"
-                    ? "rgba(15, 23, 42, 0.08)"
-                    : "rgba(255, 255, 255, 0.10)",
+                  alpha(
+                    theme.palette.text.primary,
+                    theme.palette.mode === "light" ? 0.055 : 0.065,
+                  ),
                 "& .fuse-list-item-icon, & .arrow-icon": {
-                  color: (theme) =>
-                    theme.palette.mode === "light"
-                      ? theme.palette.text.primary
-                      : "#FFFFFF",
+                  color: (theme) => theme.palette.text.primary,
                 },
                 "& .fuse-list-item-title": {
-                  color: (theme) =>
-                    theme.palette.mode === "light"
-                      ? theme.palette.text.primary
-                      : "#FFFFFF",
+                  color: (theme) => theme.palette.text.primary,
                 },
               },
               "&:active": {
                 backgroundColor: (theme) =>
-                  theme.palette.mode === "light"
-                    ? "rgba(15, 23, 42, 0.14)"
-                    : "rgba(255, 255, 255, 0.16)",
+                  alpha(
+                    theme.palette.text.primary,
+                    theme.palette.mode === "light" ? 0.095 : 0.105,
+                  ),
               },
               "&:focus-visible": {
                 outline: "2px solid",
@@ -262,46 +258,52 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
                     ? theme.palette.secondary.main
                     : theme.palette.secondary.light,
               },
+              ...(open &&
+                !isContracted && {
+                  backgroundColor: (theme) =>
+                    alpha(
+                      theme.palette.text.primary,
+                      theme.palette.mode === "light" ? 0.035 : 0.04,
+                    ),
+                }),
               ...((!open || isContracted) && {
                 backgroundColor: (theme) =>
-                  theme.palette.mode === "light"
-                    ? "#FFFFFF"
-                    : alpha(theme.palette.secondary.main, 0.22),
+                  alpha(
+                    theme.palette.text.primary,
+                    theme.palette.mode === "light" ? 0.105 : 0.125,
+                  ),
                 borderColor: (theme) =>
-                  theme.palette.mode === "light"
-                    ? "rgba(15, 23, 42, 0.12)"
-                    : alpha(theme.palette.secondary.main, 0.42),
-                boxShadow: (theme) =>
-                  theme.palette.mode === "light"
-                    ? "0 1px 3px rgba(15, 23, 42, 0.08)"
-                    : "none",
+                  alpha(
+                    theme.palette.text.primary,
+                    theme.palette.mode === "light" ? 0.08 : 0.11,
+                  ),
                 "&:hover": {
                   backgroundColor: (theme) =>
-                    theme.palette.mode === "light"
-                      ? "#FFFFFF"
-                      : alpha(theme.palette.secondary.main, 0.28),
+                    alpha(
+                      theme.palette.text.primary,
+                      theme.palette.mode === "light" ? 0.13 : 0.15,
+                    ),
                 },
               }),
             }),
             "&.active": {
               position: "relative",
               backgroundColor: (theme) =>
-                theme.palette.mode === "light"
-                  ? "#FFFFFF !important"
-                  : `${alpha(theme.palette.secondary.main, 0.22)} !important`,
+                `${alpha(
+                  theme.palette.text.primary,
+                  theme.palette.mode === "light" ? 0.105 : 0.125,
+                )} !important`,
               borderColor: (theme) =>
-                theme.palette.mode === "light"
-                  ? "rgba(15, 23, 42, 0.12)"
-                  : alpha(theme.palette.secondary.main, 0.42),
-              boxShadow: (theme) =>
-                theme.palette.mode === "light"
-                  ? "0 1px 3px rgba(15, 23, 42, 0.08)"
-                  : "none",
+                alpha(
+                  theme.palette.text.primary,
+                  theme.palette.mode === "light" ? 0.08 : 0.11,
+                ),
               "&:hover": {
                 backgroundColor: (theme) =>
-                  theme.palette.mode === "light"
-                    ? "#FFFFFF !important"
-                    : `${alpha(theme.palette.secondary.main, 0.28)} !important`,
+                  `${alpha(
+                    theme.palette.text.primary,
+                    theme.palette.mode === "light" ? 0.13 : 0.15,
+                  )} !important`,
               },
               "& .fuse-list-item-icon": {
                 color: (theme) =>
@@ -310,10 +312,7 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
                     : theme.palette.secondary.light,
               },
               "& .fuse-list-item-title": {
-                color: (theme) =>
-                  theme.palette.mode === "light"
-                    ? theme.palette.text.primary
-                    : "#FFFFFF",
+                color: (theme) => theme.palette.text.primary,
                 fontWeight: 600,
               },
               ...(!isContracted && {
@@ -374,10 +373,7 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
                         !isGroup && { fontSize: "0.84rem" },
                         hasActiveChild && {
                           fontWeight: 600,
-                          color: (theme) =>
-                            theme.palette.mode === "light"
-                              ? theme.palette.text.primary
-                              : "#FFFFFF",
+                          color: (theme) => theme.palette.text.primary,
                         },
                       ],
                       ...(isGroup && {
