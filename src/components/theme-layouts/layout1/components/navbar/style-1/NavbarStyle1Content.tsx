@@ -72,7 +72,10 @@ function NavbarStyle1Content(props: NavbarStyle1ContentProps) {
           isContrastActive && contrastSettings.asideText
             ? contrastSettings.asideText
             : theme.vars.palette.text.primary,
-        // Quiet idle items, crisp hover shift, and high-contrast active highlight.
+        // Quiet idle items, crisp hover shift, and borderless tonal layers.
+        "& .MuiButton-root": {
+          border: "none !important",
+        },
         "& .MuiButton-root .fuse-list-item-icon": {
           color: theme.vars.palette.text.secondary,
         },
@@ -107,8 +110,18 @@ function NavbarStyle1Content(props: NavbarStyle1ContentProps) {
             ...(contrastSettings.asideBg && {
               "& .MuiButton-root:not(.fuse-nav-group):hover": {
                 backgroundColor: darkAside
-                  ? "rgba(255, 255, 255, 0.08)"
-                  : "rgba(0, 0, 0, 0.07)",
+                  ? "rgba(255, 255, 255, 0.09) !important"
+                  : "rgba(0, 0, 0, 0.07) !important",
+              },
+              "& .MuiButton-root.active": {
+                backgroundColor: darkAside
+                  ? "rgba(255, 255, 255, 0.17) !important"
+                  : "rgba(0, 0, 0, 0.13) !important",
+              },
+              "& .MuiButton-root.active:hover": {
+                backgroundColor: darkAside
+                  ? "rgba(255, 255, 255, 0.21) !important"
+                  : "rgba(0, 0, 0, 0.16) !important",
               },
             }),
             ...(contrastSettings.asideText && {
@@ -117,16 +130,6 @@ function NavbarStyle1Content(props: NavbarStyle1ContentProps) {
                   color: `${contrastSettings.asideText} !important`,
                 },
             }),
-            "& .MuiButton-root.active": {
-              ...(contrastSettings.asideBg && {
-                backgroundColor: darkAside
-                  ? "rgba(255, 255, 255, 0.16) !important"
-                  : "rgba(0, 0, 0, 0.13) !important",
-              }),
-              ...(contrastSettings.asideText && {
-                borderColor: `${contrastSettings.asideText} !important`,
-              }),
-            },
           }),
         ...(isContracted && {
           "& .logo-text, & .logo-badge": {

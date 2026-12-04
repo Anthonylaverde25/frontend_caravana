@@ -202,15 +202,15 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
             }),
             ...(!isGroup && {
               cursor: "pointer",
-              border: "1px solid transparent",
-              transition:
-                "background-color 140ms ease, border-color 140ms ease, color 140ms ease",
+              border: "none",
+              transition: "background-color 140ms ease, color 140ms ease",
               ...(!isContracted && {
                 minHeight: 34,
                 textTransform: "none",
                 borderRadius: "6px",
               }),
               "&:hover": {
+                border: "none",
                 backgroundColor: (theme) =>
                   alpha(
                     theme.palette.text.primary,
@@ -272,12 +272,8 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
                     theme.palette.text.primary,
                     theme.palette.mode === "light" ? 0.105 : 0.125,
                   ),
-                borderColor: (theme) =>
-                  alpha(
-                    theme.palette.text.primary,
-                    theme.palette.mode === "light" ? 0.08 : 0.11,
-                  ),
                 "&:hover": {
+                  border: "none",
                   backgroundColor: (theme) =>
                     alpha(
                       theme.palette.text.primary,
@@ -288,17 +284,14 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
             }),
             "&.active": {
               position: "relative",
+              border: "none",
               backgroundColor: (theme) =>
                 `${alpha(
                   theme.palette.text.primary,
                   theme.palette.mode === "light" ? 0.105 : 0.125,
                 )} !important`,
-              borderColor: (theme) =>
-                alpha(
-                  theme.palette.text.primary,
-                  theme.palette.mode === "light" ? 0.08 : 0.11,
-                ),
               "&:hover": {
+                border: "none",
                 backgroundColor: (theme) =>
                   `${alpha(
                     theme.palette.text.primary,
