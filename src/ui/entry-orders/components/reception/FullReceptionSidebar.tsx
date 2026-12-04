@@ -1,6 +1,7 @@
 import React from 'react';
 import { Alert, Box, Paper, Stack, TextField, Typography } from '@mui/material';
 import type { EntryOrder, EntryOrderDte } from '@/features/entry-orders/types';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { filledInputProps } from '@/ui/weaning-orders/components/form/formStyles';
 import { formatDate } from '../entryOrderFormat';
 import ReceivedHeadsField, { HeadsComparison } from './ReceivedHeadsField';
@@ -132,6 +133,19 @@ export const FullReceptionSidebar: React.FC<FullReceptionSidebarProps> = ({ orde
 
       <ReceptionAsideStep title="Pesos" info={WEIGHING_INFO}>
         {weighing}
+      </ReceptionAsideStep>
+
+      <ReceptionAsideStep
+        title="Operario en campo"
+        info="Se completa automáticamente con tu usuario o el responsable asignado. Cambialo en un toque si cerró la orden otro operario por relevo de turno."
+      >
+        <EmployeeAssigneeSelect
+          size="small"
+          label="Completada por"
+          emptyLabel="Sin indicar"
+          value={reception.completedByEmployeeId}
+          onChange={reception.setCompletedByEmployeeId}
+        />
       </ReceptionAsideStep>
 
       {reception.headerError && (

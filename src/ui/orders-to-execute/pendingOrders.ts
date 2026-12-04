@@ -4,6 +4,8 @@ import type { TransferOrderSummary } from '@/features/transfer-orders/types';
 
 export type PendingOrderKind = 'ENTRY' | 'EXIT' | 'TRANSFER';
 
+export type PendingOrdersAssigneeFilter = 'ALL' | 'MINE' | 'UNASSIGNED' | number;
+
 /** One order waiting for the field, whatever its type, read the same way in the tray. */
 export interface PendingOrderRow {
 	key: string;
@@ -12,6 +14,10 @@ export interface PendingOrderRow {
 	code: string;
 	/** Who the animals come from or go to, or the batches they move between. */
 	counterpart: string;
+	/** Structured assigned staff member (currently populated for entry orders in Wave 1). */
+	assignee: { id: number; name: string | null } | null;
+	/** Display label for the responsible person, falling back to legacy free-text when unlinked. */
+	responsableLabel: string | null;
 	/** The date the field works with: purchase, exit or movement. */
 	date: string | null;
 	statusLabel: string;
@@ -47,6 +53,8 @@ const fromEntry = (order: EntryOrderSummary): PendingOrderRow | null => {
 		id: order.id,
 		code: order.code,
 		counterpart: order.provider?.name ?? 'Proveedor sin nombre',
+		assignee: order.assignee ?? null,
+		responsableLabel: order.assignee?.name ?? order.responsable ?? null,
 		date: order.purchase_date,
 		statusLabel: order.status_label,
 		todo,
@@ -62,6 +70,8 @@ const fromExit = (order: ExitOrderSummary): PendingOrderRow | null =>
 				id: order.id,
 				code: order.code,
 				counterpart: order.buyer?.name ?? 'Sin comprador',
+				assignee: null,
+				responsableLabel: null,
 				date: order.exit_date,
 				statusLabel: order.status_label,
 				todo: `Cargar ${heads(order.pending_count)}`,
@@ -77,12 +87,25 @@ const fromTransfer = (order: TransferOrderSummary): PendingOrderRow | null =>
 				id: order.id,
 				code: order.code,
 				counterpart: `${order.source_batch.name ?? 'Lote'} → ${order.destination_activity.name ?? 'otra actividad'}`,
+				assignee: null,
+				responsableLabel: order.responsable ?? null,
 				date: order.movement_date,
 				statusLabel: order.status_label,
 				todo: `Mover ${heads(order.pending_head_count)}`,
 				url: `/transfer-orders?orderId=${order.id}`
 			}
 		: null;
+
+export function matchesAssigneeFilter(
+	row: PendingOrderRow,
+	filter: PendingOrdersAssigneeFilter,
+	activeEmployeeId: number | null
+): boolean {
+	if (filter === 'ALL') return true;
+	if (filter === 'MINE') return activeEmployeeId !== null && row.assignee?.id === activeEmployeeId;
+	if (filter === 'UNASSIGNED') return row.assignee === null;
+	return row.assignee?.id === filter;
+}
 
 /**
  * Everything issued and not yet carried out, oldest date first: what the field should do next.

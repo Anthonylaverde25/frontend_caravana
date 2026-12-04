@@ -78,6 +78,7 @@ export const externalBatchSchema = z
     min_weight: optionalNumber,
     max_weight: optionalNumber,
     purchase_date: z.string().min(1, 'Indicá la fecha de compra'),
+    employee_id: z.number().int().positive().nullable().optional(),
     responsable: z.string().trim().max(255),
     observations: z.string().trim().max(2000),
     breeds: z
@@ -254,6 +255,7 @@ export const emptyExternalBatchForm = (destinationMode: 'SAME' | 'LATER' = 'LATE
   min_weight: null,
   max_weight: null,
   purchase_date: today(),
+  employee_id: null,
   responsable: '',
   observations: '',
   breeds: [{ breed_id: null, color_id: null }]
@@ -297,6 +299,7 @@ export const formFromOrder = (order: EntryOrder): ExternalBatchFormInput => {
     min_weight: order.min_weight,
     max_weight: order.max_weight,
     purchase_date: order.purchase_date,
+    employee_id: order.assignee?.id ?? null,
     responsable: order.responsable ?? '',
     observations: order.observations ?? '',
     breeds:
@@ -402,7 +405,8 @@ export const toDraftPayload = (input: ExternalBatchFormInput): Omit<StoreEntryOr
     min_weight: num(input.min_weight),
     max_weight: num(input.max_weight),
     purchase_date: input.purchase_date,
-    responsable: text(input.responsable),
+    employee_id: input.employee_id ?? null,
+    responsable: input.employee_id ? null : text(input.responsable),
     observations: text(input.observations),
     // A breed of a blank line has no category to point to: it goes to the whole troop.
     breeds: input.breeds
@@ -443,7 +447,8 @@ export const toEntryOrderPayload = (values: ExternalBatchFormValues): Omit<Store
     min_weight: values.min_weight,
     max_weight: values.max_weight,
     purchase_date: values.purchase_date,
-    responsable: text(values.responsable),
+    employee_id: values.employee_id ?? null,
+    responsable: values.employee_id ? null : text(values.responsable),
     observations: text(values.observations),
     breeds: values.breeds.map((b) => ({
       breed_id: b.breed_id as number,

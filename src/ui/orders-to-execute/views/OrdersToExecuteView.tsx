@@ -3,10 +3,16 @@ import { useNavigate } from 'react-router';
 import { Alert, Box, CircularProgress, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ViewLayout from '@/components/ViewLayout';
+import { useCompany } from '@/contexts/CompanyContext';
 import { useEntryOrders } from '@/features/entry-orders/hooks/useEntryOrders';
 import { useExitOrders } from '@/features/exit-orders/hooks/useExitOrders';
 import { useTransferOrders } from '@/features/transfer-orders/hooks/useTransferOrders';
-import { buildPendingOrders } from '../pendingOrders';
+import {
+	buildPendingOrders,
+	matchesAssigneeFilter,
+	type PendingOrdersAssigneeFilter
+} from '../pendingOrders';
+import PendingOrdersAssigneeFilterBar from '../components/PendingOrdersAssigneeFilterBar';
 import PendingOrdersFilter, { PendingOrdersFilterValue } from '../components/PendingOrdersFilter';
 import PendingOrdersTable from '../components/PendingOrdersTable';
 
@@ -17,10 +23,12 @@ import PendingOrdersTable from '../components/PendingOrdersTable';
  */
 export const OrdersToExecuteView: React.FC = () => {
 	const navigate = useNavigate();
+	const { activeEmployeeId } = useCompany();
 	const entries = useEntryOrders();
 	const exits = useExitOrders();
 	const transfers = useTransferOrders();
 	const [filter, setFilter] = useState<PendingOrdersFilterValue>('ALL');
+	const [assigneeFilter, setAssigneeFilter] = useState<PendingOrdersAssigneeFilter>('ALL');
 
 	const rows = useMemo(
 		() => buildPendingOrders(entries.data ?? [], exits.data ?? [], transfers.data ?? []),
@@ -37,7 +45,27 @@ export const OrdersToExecuteView: React.FC = () => {
 		[rows]
 	);
 
-	const visible = filter === 'ALL' ? rows : rows.filter((row) => row.kind === filter);
+	const kindFiltered = useMemo(
+		() => (filter === 'ALL' ? rows : rows.filter((row) => row.kind === filter)),
+		[rows, filter]
+	);
+
+	const assigneeCounts = useMemo(
+		() => ({
+			all: kindFiltered.length,
+			mine:
+				activeEmployeeId === null
+					? 0
+					: kindFiltered.filter((row) => row.assignee?.id === activeEmployeeId).length,
+			unassigned: kindFiltered.filter((row) => row.assignee === null).length
+		}),
+		[kindFiltered, activeEmployeeId]
+	);
+
+	const visible = useMemo(
+		() => kindFiltered.filter((row) => matchesAssigneeFilter(row, assigneeFilter, activeEmployeeId)),
+		[kindFiltered, assigneeFilter, activeEmployeeId]
+	);
 	const isLoading = entries.isLoading || exits.isLoading || transfers.isLoading;
 	const failed = [entries, exits, transfers].some((query) => query.isError);
 
@@ -47,11 +75,27 @@ export const OrdersToExecuteView: React.FC = () => {
 			subtitle="Ingresos, egresos y traslados emitidos que esperan el trabajo de campo."
 		>
 			<Stack spacing={2}>
-				<PendingOrdersFilter
-					value={filter}
-					onChange={setFilter}
-					counts={counts}
-				/>
+				<Box
+					sx={{
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'space-between',
+						gap: 1.5,
+						flexWrap: 'wrap'
+					}}
+				>
+					<PendingOrdersFilter
+						value={filter}
+						onChange={setFilter}
+						counts={counts}
+					/>
+					<PendingOrdersAssigneeFilterBar
+						value={assigneeFilter}
+						onChange={setAssigneeFilter}
+						activeEmployeeId={activeEmployeeId}
+						counts={assigneeCounts}
+					/>
+				</Box>
 
 				{failed && (
 					<Alert

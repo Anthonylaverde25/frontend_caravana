@@ -9,6 +9,7 @@ import CreatePartnerDialog from '@/ui/partners/components/CreatePartnerDialog';
 import AddFarmDialog from '@/ui/partners/components/AddFarmDialog';
 import { formatCuit } from '@/core/shared/domain/cuit';
 import { LIVESTOCK_SELLERS } from '@/core/partners/domain/entities/PartnerRole';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { ExternalBatchForm, ExternalFormSection, filledSx } from './externalFormParts';
 
 interface SupplierOption {
@@ -160,12 +161,16 @@ export const ExternalOriginSection: React.FC<{ form: ExternalBatchForm }> = ({ f
           helperText={errors.purchase_date?.message}
           sx={filledSx}
         />
-        <TextField
-          {...register('responsable')}
-          label="Responsable (opcional)"
-          variant="filled"
-          error={!!errors.responsable}
-          helperText={errors.responsable?.message}
+        <EmployeeAssigneeSelect
+          value={(watch('employee_id') as number | null | undefined) ?? null}
+          onChange={(employeeId) => {
+            setValue('employee_id', employeeId, { shouldDirty: true, shouldValidate: true });
+            if (employeeId !== null) {
+              setValue('responsable', '', { shouldDirty: true });
+            }
+          }}
+          error={!!errors.employee_id}
+          helperText={errors.employee_id?.message}
           sx={{ ...filledSx, gridColumn: { md: 'span 3' } }}
         />
       </Box>

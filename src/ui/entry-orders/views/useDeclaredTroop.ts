@@ -4,6 +4,7 @@ import { useFarms } from '@/features/partners/hooks/useFarms';
 import { useAnimalCategories } from '@/features/categories/hooks/useAnimalCategories';
 import { useBreeds } from '@/features/breeds/hooks/useBreeds';
 import { useOwnActiveBatches } from '@/features/batches/hooks/useOwnActiveBatches';
+import { useEmployeeOptions } from '@/features/employees/hooks/useEmployeeOptions';
 import { SEX_COMPOSITION_LABELS } from '@/features/entry-orders/types';
 import { inheritedSexOf, needsCategoryPerAnimal } from '@/features/entry-orders/categoryLines';
 import { headCountOf, type ExternalBatchFormValues } from '@/ui/batches/components/external/externalBatchSchema';
@@ -55,6 +56,7 @@ export function useDeclaredTroop(values: ExternalBatchFormValues | null) {
   const { data: categories = [] } = useAnimalCategories();
   const { data: breeds = [] } = useBreeds();
   const { batches: ownBatches } = useOwnActiveBatches();
+  const { data: employees = [] } = useEmployeeOptions();
 
   return useMemo(() => {
     if (!values) return null;
@@ -128,7 +130,12 @@ export function useDeclaredTroop(values: ExternalBatchFormValues | null) {
           { label: 'Establecimiento', value: farmLabel },
           { label: 'Subasta', value: values.auction_number || 'No' },
           { label: 'Fecha de compra', value: formatDate(values.purchase_date) },
-          { label: 'Responsable', value: values.responsable.trim() || 'Sin declarar' }
+          {
+            label: 'Responsable',
+            value:
+              (values.employee_id != null ? employees.find((emp) => emp.id === values.employee_id)?.name : null) ??
+              (values.responsable.trim() || 'Sin asignar')
+          }
         ]
       },
       {
@@ -172,5 +179,5 @@ export function useDeclaredTroop(values: ExternalBatchFormValues | null) {
     };
 
     return { summary, context };
-  }, [values, suppliers, farms, categories, breeds, ownBatches]);
+  }, [values, suppliers, farms, categories, breeds, ownBatches, employees]);
 }

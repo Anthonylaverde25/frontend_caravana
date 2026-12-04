@@ -54,9 +54,10 @@ export const PendingOrdersTable: React.FC<PendingOrdersTableProps> = ({ rows, on
 						<TableRow>
 							<TableCell sx={{ ...headerCell, width: 44, textAlign: 'center' }}>#</TableCell>
 							<TableCell sx={{ ...headerCell, minWidth: 170 }}>Orden</TableCell>
-							<TableCell sx={{ ...headerCell, minWidth: 220 }}>Con quién / dónde</TableCell>
+							<TableCell sx={{ ...headerCell, minWidth: 210 }}>Con quién / dónde</TableCell>
+							<TableCell sx={{ ...headerCell, minWidth: 150 }}>Responsable</TableCell>
 							<TableCell sx={{ ...headerCell, width: 100 }}>Fecha</TableCell>
-							<TableCell sx={{ ...headerCell, minWidth: 220 }}>Qué falta</TableCell>
+							<TableCell sx={{ ...headerCell, minWidth: 210 }}>Qué falta</TableCell>
 							<TableCell sx={{ ...headerCell, width: 110, borderRight: 0 }} />
 						</TableRow>
 					</TableHead>
@@ -113,6 +114,20 @@ export const PendingOrdersTable: React.FC<PendingOrdersTableProps> = ({ rows, on
 								</TableCell>
 								<TableCell sx={bodyCell}>
 									<Typography sx={primaryText}>{row.counterpart}</Typography>
+								</TableCell>
+								<TableCell sx={bodyCell}>
+									{row.responsableLabel ? (
+										<Typography sx={{ ...primaryText, fontWeight: 600 }}>
+											{row.responsableLabel}
+										</Typography>
+									) : (
+										<Typography
+											variant="body2"
+											sx={{ color: 'text.disabled', fontStyle: 'italic', fontSize: '0.8rem' }}
+										>
+											Sin asignar
+										</Typography>
+									)}
 								</TableCell>
 								<TableCell sx={bodyCell}>{formatDate(row.date)}</TableCell>
 								<TableCell sx={bodyCell}>

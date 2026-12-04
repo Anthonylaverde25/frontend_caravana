@@ -29,6 +29,8 @@ interface TransferOrderReasonDialogProps {
    * Cancelling an issued order and closing one incomplete always ask for it.
    */
   reasonRequired?: boolean;
+  /** Optional extra fields rendered below the reason input (e.g. handover employee selector). */
+  children?: React.ReactNode;
 }
 
 const MIN_REASON = 3;
@@ -47,7 +49,8 @@ export const TransferOrderReasonDialog: React.FC<TransferOrderReasonDialogProps>
   explanation,
   confirmLabel,
   code,
-  reasonRequired = true
+  reasonRequired = true,
+  children
 }) => {
   const [reason, setReason] = useState('');
   const [showError, setShowError] = useState(false);
@@ -104,6 +107,7 @@ export const TransferOrderReasonDialog: React.FC<TransferOrderReasonDialogProps>
           helperText={showError && !isValid ? 'Indicá el motivo (al menos 3 letras).' : 'Queda en el historial de la orden.'}
           InputProps={{ disableUnderline: true, sx: { borderRadius: '6px', bgcolor: 'action.hover' } }}
         />
+        {children}
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 1.5 }}>
         <Button onClick={onClose} disabled={isPending} color="inherit" sx={{ textTransform: 'none', fontWeight: 600 }}>

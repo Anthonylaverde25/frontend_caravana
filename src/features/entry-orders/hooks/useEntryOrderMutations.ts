@@ -412,13 +412,57 @@ export function useCloseIncompleteEntryOrder() {
   const invalidate = useInvalidateOrders();
 
   return useMutation({
-    mutationFn: async ({ id, reason }: { id: number; reason: string }): Promise<EntryOrder> =>
-      (await axiosInstance.post<EntryOrder>(`/entry-orders/${id}/close-incomplete`, { reason })).data,
+    mutationFn: async ({
+      id,
+      reason,
+      completed_by_employee_id
+    }: {
+      id: number;
+      reason: string;
+      completed_by_employee_id?: number | null;
+    }): Promise<EntryOrder> =>
+      (
+        await axiosInstance.post<EntryOrder>(`/entry-orders/${id}/close-incomplete`, {
+          reason,
+          ...(completed_by_employee_id !== undefined ? { completed_by_employee_id } : {})
+        })
+      ).data,
     onSuccess: (order) => {
       invalidate(true);
       toast.success(`Orden ${order.code} cerrada incompleta`);
     },
     onError: (error) => toast.error(entryOrderErrorMessage(error, 'No se pudo cerrar la orden'))
+  });
+}
+
+/** Assigns or clears the responsible staff member for an open entry order. */
+export function useAssignEntryOrder() {
+  const invalidate = useInvalidateOrders();
+
+  return useMutation({
+    mutationFn: async ({ id, employee_id }: { id: number; employee_id: number | null }): Promise<EntryOrder> =>
+      (await axiosInstance.patch<EntryOrder>(`/entry-orders/${id}/assignee`, { employee_id })).data,
+    onSuccess: (order) => {
+      invalidate();
+      toast.success(
+        order.assignee?.name
+          ? `Responsable actualizado: ${order.assignee.name}`
+          : `Orden ${order.code} marcada como sin asignar`
+      );
+    },
+    onError: (error) => toast.error(entryOrderErrorMessage(error, 'No se pudo actualizar el responsable'))
+  });
+}
+
+/** Records that a firm entry order was communicated via WhatsApp to a staff member. */
+export function useRecordEntryOrderWhatsAppNotification() {
+  const invalidate = useInvalidateOrders();
+
+  return useMutation({
+    mutationFn: async ({ id, employee_id }: { id: number; employee_id: number }): Promise<EntryOrder> =>
+      (await axiosInstance.post<EntryOrder>(`/entry-orders/${id}/whatsapp-notified`, { employee_id })).data,
+    onSuccess: () => invalidate(),
+    onError: (error) => toast.error(entryOrderErrorMessage(error, 'No se pudo registrar el envío por WhatsApp'))
   });
 }
 

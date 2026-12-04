@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router';
 import { Box, Button } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { EntryOrder } from '@/features/entry-orders/types';
+import { useRecordEntryOrderWhatsAppNotification } from '@/features/entry-orders/hooks/useEntryOrderMutations';
+import { useEntryOrderWhatsAppShare } from '@/features/entry-orders/hooks/useEntryOrderWhatsAppShare';
+import ShareOrderWhatsAppDialog from '@/components/orders/ShareOrderWhatsAppDialog';
 import OrderDistributionDialog from '../destinations/OrderDistributionDialog';
 import { isTroopComplete, sheetUrl } from '../entryOrderFormat';
 import WriteOffPendingHeadsDialog from './WriteOffPendingHeadsDialog';
@@ -43,6 +46,15 @@ export const EntryOrderDetailActions: React.FC<EntryOrderDetailActionsProps> = (
   const canExecute = can(Permission.HERD_ORDERS_EXECUTE);
   const [isDistributing, setIsDistributing] = useState(false);
   const [isWritingOff, setIsWritingOff] = useState(false);
+  const [isWhatsAppOpen, setIsWhatsAppOpen] = useState(false);
+  const [waEmployeeId, setWaEmployeeId] = useState<number | null>(null);
+  const recordWhatsAppNotification = useRecordEntryOrderWhatsAppNotification();
+  const whatsappShare = useEntryOrderWhatsAppShare(order.id, waEmployeeId, isWhatsAppOpen);
+
+  const openWhatsApp = () => {
+    setWaEmployeeId(order.assignee?.id ?? null);
+    setIsWhatsAppOpen(true);
+  };
   // Only caravans written down in the transit batch are assigned by hand: the rest entered their own batch.
   const inTransitBatch = order.batch
     ? order.dtes.flatMap((d) => d.animals ?? []).filter((a) => a.current_batch?.id === order.batch?.id).length
@@ -81,6 +93,17 @@ export const EntryOrderDetailActions: React.FC<EntryOrderDetailActionsProps> = (
           startIcon={<FuseSvgIcon size={16}>heroicons-outline:printer</FuseSvgIcon>}
         >
           {order.printed_at ? 'Reimprimir ING-02' : 'Imprimir ING-02'}
+        </Button>
+      )}
+      {order.can_share_whatsapp && (canWrite || canExecute) && (
+        <Button
+          variant="outlined"
+          color="success"
+          onClick={openWhatsApp}
+          sx={actionSx}
+          startIcon={<FuseSvgIcon size={16}>heroicons-outline:chat-bubble-left-right</FuseSvgIcon>}
+        >
+          Enviar por WhatsApp
         </Button>
       )}
       {order.accepts_dte && canExecute && (
@@ -155,6 +178,15 @@ export const EntryOrderDetailActions: React.FC<EntryOrderDetailActionsProps> = (
         order={order}
         open={isWritingOff}
         onClose={() => setIsWritingOff(false)}
+      />
+      <ShareOrderWhatsAppDialog
+        open={isWhatsAppOpen}
+        subtitle={`Orden de ingreso ${order.code}`}
+        employeeId={waEmployeeId}
+        onEmployeeChange={setWaEmployeeId}
+        share={whatsappShare}
+        onSent={(employeeId) => recordWhatsAppNotification.mutate({ id: order.id, employee_id: employeeId })}
+        onClose={() => setIsWhatsAppOpen(false)}
       />
     </Box>
   );

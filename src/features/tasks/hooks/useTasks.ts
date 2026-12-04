@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axiosInstance from '@/utils/axios';
 import { useCompany } from '@/contexts/CompanyContext';
-import type { CompanyTask, EmployeeOption, TaskFilters, TaskPayload } from '../types';
+import { useEmployeeOptions } from '@/features/employees/hooks/useEmployeeOptions';
+import type { CompanyTask, TaskFilters, TaskPayload } from '../types';
+
+export { useEmployeeOptions };
 
 const TASKS_KEY = 'company-tasks';
 
@@ -15,19 +18,6 @@ export function useTasks(filters: TaskFilters) {
 			(await axiosInstance.get<{ data: CompanyTask[] }>('/tasks', { params: { ...filters, per_page: 100 } })).data
 				.data,
 		enabled: Boolean(activeCompanyId)
-	});
-}
-
-/** The staff to schedule a task for: open to every member, names only. */
-export function useEmployeeOptions() {
-	const { activeCompanyId } = useCompany();
-
-	return useQuery({
-		queryKey: [TASKS_KEY, activeCompanyId, 'employee-options'],
-		queryFn: async (): Promise<EmployeeOption[]> =>
-			(await axiosInstance.get<{ data: EmployeeOption[] }>('/employees/options')).data.data,
-		enabled: Boolean(activeCompanyId),
-		staleTime: 1000 * 60 * 5
 	});
 }
 

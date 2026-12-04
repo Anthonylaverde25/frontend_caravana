@@ -13,6 +13,8 @@ import {
   Typography
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { useCompany } from '@/contexts/CompanyContext';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { useWriteOffPendingHeads } from '@/features/entry-orders/hooks/useEntryOrderMutations';
 import { EntryOrder, entryOrderApiError, entryOrderErrorMessage } from '@/features/entry-orders/types';
 import { filledSx } from '@/ui/batches/components/external/externalFormParts';
@@ -32,6 +34,7 @@ interface WriteOffPendingHeadsDialogProps {
  * Follows "Alta Rápida de Lote" (CreateBatchDialog): sm width, one column, filled fields.
  */
 export const WriteOffPendingHeadsDialog: React.FC<WriteOffPendingHeadsDialogProps> = ({ order, open, onClose }) => {
+  const { activeEmployeeId } = useCompany();
   const writeOff = useWriteOffPendingHeads();
   const options = useMemo(
     () =>
@@ -49,6 +52,7 @@ export const WriteOffPendingHeadsDialog: React.FC<WriteOffPendingHeadsDialogProp
   const [key, setKey] = useState('');
   const [count, setCount] = useState('1');
   const [reason, setReason] = useState('');
+  const [completedByEmployeeId, setCompletedByEmployeeId] = useState<number | null>(null);
   const [errors, setErrors] = useState<Partial<Record<'key' | 'count' | 'reason', string>>>({});
   const picked = options.find((o) => o.key === key);
 
@@ -57,6 +61,7 @@ export const WriteOffPendingHeadsDialog: React.FC<WriteOffPendingHeadsDialogProp
       setKey(options.length === 1 ? options[0].key : '');
       setCount('1');
       setReason('');
+      setCompletedByEmployeeId(activeEmployeeId ?? order.assignee?.id ?? null);
       setErrors({});
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -79,7 +84,13 @@ export const WriteOffPendingHeadsDialog: React.FC<WriteOffPendingHeadsDialogProp
     writeOff.mutate(
       {
         id: order.id,
-        payload: { dte_id: picked.dteId, batch_id: picked.batchId, head_count: head, reason: reason.trim() }
+        payload: {
+          dte_id: picked.dteId,
+          batch_id: picked.batchId,
+          head_count: head,
+          reason: reason.trim(),
+          completed_by_employee_id: completedByEmployeeId
+        }
       },
       {
         onSuccess: onClose,
@@ -186,6 +197,13 @@ export const WriteOffPendingHeadsDialog: React.FC<WriteOffPendingHeadsDialogProp
             error={!!errors.reason}
             helperText={errors.reason}
             sx={filledSx}
+          />
+          <EmployeeAssigneeSelect
+            size="small"
+            label="Operario que cierra (opcional)"
+            emptyLabel="Sin indicar"
+            value={completedByEmployeeId}
+            onChange={setCompletedByEmployeeId}
           />
         </Stack>
       </DialogContent>

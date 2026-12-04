@@ -8,6 +8,7 @@ import EntryOrderDeviationList from './EntryOrderDeviationList';
 import EntryOrderDteList from './EntryOrderDteList';
 import EntryOrderIncidentList from './EntryOrderIncidentList';
 import EntryOrderReceiptSheetList from './EntryOrderReceiptSheetList';
+import EntryOrderResponsibilityCard from './EntryOrderResponsibilityCard';
 
 export interface EntryOrderOverviewTabProps {
   order: EntryOrder;
@@ -68,6 +69,7 @@ export const EntryOrderOverviewTab: React.FC<EntryOrderOverviewTabProps> = ({
           {order.closing_reason}
         </Alert>
       )}
+      <EntryOrderResponsibilityCard order={order} />
       <EntryTroopSummaryCard title="Tropa comprada" subtitle={order.observations ?? undefined} items={troopItemsOf(order)} />
       <Divider />
       <EntryOrderDteList

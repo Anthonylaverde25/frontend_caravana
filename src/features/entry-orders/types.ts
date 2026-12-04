@@ -385,6 +385,10 @@ export interface EntryOrderSummary {
   max_weight: number | null;
   purchase_date: string;
   responsable: string | null;
+  assignee: { id: number; name: string | null } | null;
+  completed_by: { id: number; name: string | null } | null;
+  last_notified: { employee: { id: number; name: string | null }; at: string } | null;
+  can_share_whatsapp: boolean;
   observations: string | null;
   breeds: EntryOrderBreed[];
   /** Head declared by the DTEs with their paper; may exceed head_count when a DTE declared more. */
@@ -471,6 +475,7 @@ export interface StoreEntryOrderPayload {
   min_weight: number | null;
   max_weight: number | null;
   purchase_date: string;
+  employee_id?: number | null;
   responsable: string | null;
   observations: string | null;
   breeds: {
@@ -499,6 +504,7 @@ export interface WriteOffPendingPayload {
   batch_id: number;
   head_count: number;
   reason: string;
+  completed_by_employee_id?: number | null;
 }
 
 /** A DTE as loaded: its number and date (required) and the head it declares. No caravans: they are written down on arrival. */
@@ -587,6 +593,8 @@ export interface ReceivePayload {
   /** From a scanned ING-03: the sheet and the pages it covers. */
   receipt_sheet_id?: number | null;
   pages?: number[];
+  /** Operator who actually completed the work on site (handover support). */
+  completed_by_employee_id?: number | null;
 }
 
 /**

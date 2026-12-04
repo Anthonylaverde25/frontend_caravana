@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { useCompany } from '@/contexts/CompanyContext';
 import { useReceiveEntryOrder } from '@/features/entry-orders/hooks/useEntryOrderMutations';
 import {
   entryOrderApiError,
@@ -62,10 +63,13 @@ export function useDteReception(
   onDone: () => void,
   { withCaravansAlways = false, allTagged = false, sender }: DteReceptionOptions = {}
 ) {
+  const { activeEmployeeId } = useCompany();
   const receive = useReceiveEntryOrder();
   // An order of one sex fixes the sex of every caravan: a sex a tag line carries is kept apart.
   const rows = useReceptionRows({ asksSex: order.sex_composition === 'MIXED' });
+  const defaultCompletedBy = activeEmployeeId ?? order.assignee?.id ?? null;
   const [receivedAt, setReceivedAt] = useState(today());
+  const [completedByEmployeeId, setCompletedByEmployeeId] = useState<number | null>(defaultCompletedBy);
   const [heads, setHeadsValue] = useState('');
   const [note, setNote] = useState('');
   const [triNumber, setTriNumber] = useState<string | null>(null);
@@ -131,8 +135,9 @@ export function useDteReception(
     setSplitError(null);
     setMissingFate('TRANSIT');
     setMissingReason('');
+    setCompletedByEmployeeId(activeEmployeeId ?? order.assignee?.id ?? null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dte?.id]);
+  }, [dte?.id, activeEmployeeId, order.assignee?.id]);
 
   const setBatchHeads = (key: BatchKey, value: string) => {
     setHeadsByBatch((prev) => ({ ...prev, [String(key)]: value }));
@@ -269,7 +274,8 @@ export function useDteReception(
         // Decided at this reception "from now on": the order's distribution. Only this reception:
         // each caravan (or the count) carries its batch and the plan stays.
         ...(destination.sendsPlan ? { destinations: destination.rules } : {}),
-        destination_reason: destination.reason.trim() || null
+        destination_reason: destination.reason.trim() || null,
+        completed_by_employee_id: completedByEmployeeId
       },
       {
         onSuccess: () => onDone(),
@@ -293,6 +299,8 @@ export function useDteReception(
     rows,
     receivedAt,
     setReceivedAt,
+    completedByEmployeeId,
+    setCompletedByEmployeeId,
     minDate: dte?.dte_date ?? undefined,
     maxDate: today(),
     heads,

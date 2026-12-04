@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, IconButton, Stack, TextField, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { EntryOrder, EntryOrderDte } from '@/features/entry-orders/types';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import DiscardChangesDialog from '../DiscardChangesDialog';
 import { dteLabel } from '../entryOrderFormat';
 import ReceivedHeadsField, { HeadsComparison } from './ReceivedHeadsField';
@@ -89,6 +90,14 @@ export const ReceiveDteDialog: React.FC<ReceiveDteDialogProps> = ({ order, dte, 
               error={reception.splitError}
             />
           )}
+          <EmployeeAssigneeSelect
+            size="small"
+            label="Operario que recibió en campo (opcional)"
+            emptyLabel="Sin indicar"
+            value={reception.completedByEmployeeId}
+            onChange={reception.setCompletedByEmployeeId}
+            helperText="Precompletado automáticamente; cambialo sólo si la recibió otro operario."
+          />
           {reception.headerError && (
             <Alert severity="error" sx={{ py: 0, borderRadius: '6px' }}>
               {reception.headerError}

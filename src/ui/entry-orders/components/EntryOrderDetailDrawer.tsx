@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Box, CircularProgress, Drawer, IconButton, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { useCompany } from '@/contexts/CompanyContext';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { useEntryOrder } from '@/features/entry-orders/hooks/useEntryOrders';
 import { useCancelEntryOrder, useCloseIncompleteEntryOrder, useConfirmEntryOrder } from '@/features/entry-orders/hooks/useEntryOrderMutations';
 import TransferOrderReasonDialog from '@/ui/transfer-orders/components/TransferOrderReasonDialog';
@@ -45,12 +47,14 @@ const countsOf = (order: EntryOrderSummary) =>
     .join(' · ');
 
 export const EntryOrderDetailDrawer: React.FC<EntryOrderDetailDrawerProps> = ({ orderId, onClose }) => {
+  const { activeEmployeeId } = useCompany();
   const { data: order, isLoading } = useEntryOrder(orderId);
   const confirm = useConfirmEntryOrder();
   const cancel = useCancelEntryOrder();
   const closeIncomplete = useCloseIncompleteEntryOrder();
   const receiptSheet = useReceiptSheetPrint();
   const [closing, setClosing] = useState<ClosingAction>(null);
+  const [closeCompletedBy, setCloseCompletedBy] = useState<number | null>(null);
   const [tab, setTab] = useState<EntryOrderDrawerTab>('overview');
   const [isEditing, setIsEditing] = useState(false);
   const [dteOrderId, setDteOrderId] = useState<number | null>(null);
@@ -68,11 +72,20 @@ export const EntryOrderDetailDrawer: React.FC<EntryOrderDetailDrawerProps> = ({ 
     if (order) receiptSheet.open(order, dte);
   };
 
+  const openClosing = (action: ClosingAction) => {
+    setCloseCompletedBy(action === 'close' ? (activeEmployeeId ?? order?.assignee?.id ?? null) : null);
+    setClosing(action);
+  };
+
   const confirmClosing = (reason: string | null) => {
     if (!order) return;
 
     if (closing === 'cancel') cancel.mutate({ id: order.id, reason }, { onSuccess: () => setClosing(null) });
-    else closeIncomplete.mutate({ id: order.id, reason: reason ?? '' }, { onSuccess: () => setClosing(null) });
+    else
+      closeIncomplete.mutate(
+        { id: order.id, reason: reason ?? '', completed_by_employee_id: closeCompletedBy },
+        { onSuccess: () => setClosing(null) }
+      );
   };
 
   return (
@@ -131,8 +144,8 @@ export const EntryOrderDetailDrawer: React.FC<EntryOrderDetailDrawerProps> = ({ 
             onEdit={() => setIsEditing(true)}
             onConfirm={() => confirm.mutate(order.id)}
             onLoadDte={() => setDteOrderId(order.id)}
-            onCancel={() => setClosing('cancel')}
-            onCloseIncomplete={() => setClosing('close')}
+            onCancel={() => openClosing('cancel')}
+            onCloseIncomplete={() => openClosing('close')}
           />
 
           <TransferOrderReasonDialog
@@ -155,7 +168,17 @@ export const EntryOrderDetailDrawer: React.FC<EntryOrderDetailDrawerProps> = ({ 
                     : `No se esperan más cabezas: la orden queda cerrada con las ${order.undeclared_head_count} que nunca vinieron y su motivo.`
             }
             confirmLabel={closing !== 'cancel' ? 'Cerrar incompleta' : order.is_editable ? 'Descartar borrador' : 'Anular orden'}
-          />
+          >
+            {closing === 'close' && (
+              <EmployeeAssigneeSelect
+                size="small"
+                label="Completada en campo por (opcional)"
+                emptyLabel="Sin indicar"
+                value={closeCompletedBy}
+                onChange={setCloseCompletedBy}
+              />
+            )}
+          </TransferOrderReasonDialog>
           <CreateExternalBatchDialog open={isEditing} mode="order" draft={order} onClose={() => setIsEditing(false)} />
           <LoadDteDialog orderId={dteOrderId} onClose={() => setDteOrderId(null)} />
           <LoadDteDialog orderId={attaching ? order.id : null} withoutDocument={attaching} onClose={() => setAttaching(null)} />

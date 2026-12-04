@@ -33,6 +33,9 @@ const describe = (entry: EntryOrderHistoryEntry): string => {
     destinations_changed?: boolean;
     /** Caravans of head already received by count (sent since 21/11/2026; before, told by the method). */
     identifying?: boolean;
+    from_name?: string | null;
+    to_name?: string | null;
+    employee_name?: string | null;
   } | null;
 
   if (meta?.action === 'receipt_sheet_issued') {
@@ -105,6 +108,18 @@ const describe = (entry: EntryOrderHistoryEntry): string => {
     const pending = meta.pending_dte ? `, ${meta.pending_dte} siguen esperando DTE` : '';
 
     return `DTE ${meta.dte_number}: ${meta.head_count ?? 0} cabeza(s)${pending} → ${to}`;
+  }
+
+  if (meta?.action === 'assignee_changed') {
+    if (meta.to_name && meta.from_name) return `Responsable cambiado de ${meta.from_name} a ${meta.to_name}`;
+    if (meta.to_name) return `Responsable asignado: ${meta.to_name}`;
+    if (meta.from_name) return `Responsable quitado (era ${meta.from_name})`;
+
+    return 'Responsable actualizado';
+  }
+
+  if (meta?.action === 'whatsapp_notified') {
+    return `Orden comunicada por WhatsApp a ${meta.employee_name ?? 'personal'}`;
   }
 
   if (meta?.action === 'printed') return 'Planilla impresa';

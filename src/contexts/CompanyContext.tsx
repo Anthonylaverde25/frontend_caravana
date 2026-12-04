@@ -15,12 +15,16 @@ export interface Company {
   role: string;
   /** What the user reads ("Encargado"). */
   role_name?: string | null;
+  /** Linked employee id of the signed-in user inside this company, when one exists. */
+  employee_id?: number | null;
   /** Effective permission codes in this company (role ∪ single grants); see useCan. */
   permissions?: string[];
 }
 
 interface CompanyContextType {
   activeCompanyId: number | null;
+  /** Employee id of the signed-in user inside the active company (null when unlinked or external). */
+  activeEmployeeId: number | null;
   setActiveCompanyId: (id: number | null) => void;
   companies: Company[];
   /** Replaces one company in memory after it was saved (no new login needed). */
@@ -92,8 +96,21 @@ export const CompanyProvider: React.FC<{ children: ReactNode }> = ({ children })
   const patchCompany = (company: Company) =>
     setCompanies((current) => current.map((c) => (c.id === company.id ? { ...c, ...company } : c)));
 
+  const activeEmployeeId =
+    companies.find((c) => c.id === activeCompanyId)?.employee_id ?? null;
+
   return (
-    <CompanyContext.Provider value={{ activeCompanyId, setActiveCompanyId: handleSelectCompany, companies, patchCompany, loading, error }}>
+    <CompanyContext.Provider
+      value={{
+        activeCompanyId,
+        activeEmployeeId,
+        setActiveCompanyId: handleSelectCompany,
+        companies,
+        patchCompany,
+        loading,
+        error
+      }}
+    >
       {children}
     </CompanyContext.Provider>
   );
