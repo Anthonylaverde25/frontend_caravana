@@ -158,8 +158,21 @@ export function useCloseIncompleteTransferOrder() {
   const invalidate = useInvalidateOrders();
 
   return useMutation({
-    mutationFn: async ({ id, reason }: { id: number; reason: string }): Promise<TransferOrder> =>
-      (await axiosInstance.post<TransferOrder>(`/transfer-orders/${id}/close-incomplete`, { reason })).data,
+    mutationFn: async ({
+      id,
+      reason,
+      completed_by_employee_id
+    }: {
+      id: number;
+      reason: string;
+      completed_by_employee_id?: number | null;
+    }): Promise<TransferOrder> =>
+      (
+        await axiosInstance.post<TransferOrder>(`/transfer-orders/${id}/close-incomplete`, {
+          reason,
+          ...(completed_by_employee_id !== undefined ? { completed_by_employee_id } : {})
+        })
+      ).data,
     onSuccess: (order) => {
       invalidate();
       toast.success(`Orden ${order.code} cerrada incompleta`);
@@ -168,11 +181,43 @@ export function useCloseIncompleteTransferOrder() {
   });
 }
 
+/** Assigns or clears the responsible staff member for an active transfer order. */
+export function useAssignTransferOrder() {
+  const invalidate = useInvalidateOrders();
+
+  return useMutation({
+    mutationFn: async ({ id, employee_id }: { id: number; employee_id: number | null }): Promise<TransferOrder> =>
+      (await axiosInstance.patch<TransferOrder>(`/transfer-orders/${id}/assignee`, { employee_id })).data,
+    onSuccess: (order) => {
+      invalidate();
+      toast.success(
+        order.assignee?.name
+          ? `Responsable actualizado: ${order.assignee.name}`
+          : `Orden ${order.code} marcada como sin asignar`
+      );
+    },
+    onError: (error) => toast.error(transferOrderErrorMessage(error, 'No se pudo actualizar el responsable'))
+  });
+}
+
+/** Records that a firm transfer order was communicated via WhatsApp to a staff member. */
+export function useRecordTransferOrderWhatsAppNotification() {
+  const invalidate = useInvalidateOrders();
+
+  return useMutation({
+    mutationFn: async ({ id, employee_id }: { id: number; employee_id: number }): Promise<TransferOrder> =>
+      (await axiosInstance.post<TransferOrder>(`/transfer-orders/${id}/whatsapp-notified`, { employee_id })).data,
+    onSuccess: () => invalidate(),
+    onError: (error) => toast.error(transferOrderErrorMessage(error, 'No se pudo registrar el envío por WhatsApp'))
+  });
+}
+
 /** What "Ejecutar orden" declares: the day it happened and, per animal, the C/S chosen. */
 export interface ExecuteTransferOrderBody {
   movement_date?: string;
   /** The kind of weaning of the calves the movement parts from their mothers. */
   weaning_type?: WeaningType | null;
+  completed_by_employee_id?: number | null;
   animals?: { caravan_id: number; category_id: number; subcategory_id: number | null }[];
 }
 

@@ -25,6 +25,8 @@ interface Args {
 	targets: Record<number, string>;
 	/** The category is decided at the chute: the orders are issued without it. */
 	atChute: boolean;
+	/** Optional assigned employee when issuing or transferring immediately. */
+	employeeId?: number | null;
 	/** The registered orders, in turn; the issued ones are listed instead. */
 	onDone: (orderIds: number[]) => void;
 }
@@ -44,7 +46,16 @@ const keyOf = (batchId: number) => `batch-${batchId}`;
  * one batch to one activity): registered (now, or on the day it happened with the chute data), or
  * issued to be done at the chute. The category travels only for the animals whose one changes.
  */
-export function useActivityTransferSubmit({ sourceBatchId, moving, assignments, activities, targets, atChute, onDone }: Args) {
+export function useActivityTransferSubmit({
+	sourceBatchId,
+	moving,
+	assignments,
+	activities,
+	targets,
+	atChute,
+	employeeId = null,
+	onDone
+}: Args) {
 	const register = useRegisterTransfer();
 	const createMany = useCreateTransferOrders();
 	const askWeaning = useSeparationWeaning();
@@ -89,10 +100,15 @@ export function useActivityTransferSubmit({ sourceBatchId, moving, assignments, 
 					...baseOf(activity, extras?.facts.movementDate ?? localToday()),
 					...(extras
 						? {
-								responsable: extras.facts.responsable.trim() || null,
+								employee_id: extras.facts.employeeId,
+								completed_by_employee_id: extras.facts.employeeId,
+								responsable: extras.facts.employeeId ? null : extras.facts.responsable.trim() || null,
 								observations: extras.facts.observations.trim() || null
 							}
-						: {}),
+						: {
+								employee_id: employeeId,
+								completed_by_employee_id: employeeId
+							}),
 					animals: rowsOf(activity).map((row) => {
 						const pair = changedPair(row);
 
@@ -152,6 +168,7 @@ export function useActivityTransferSubmit({ sourceBatchId, moving, assignments, 
 
 			return {
 				...baseOf(activity, localToday()),
+				employee_id: employeeId,
 				animals,
 				// An order says the category changes only when somebody said so for some animal, or
 				// that it is decided at the chute.

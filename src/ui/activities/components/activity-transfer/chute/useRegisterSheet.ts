@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useEmployeeOptions } from '@/features/employees/hooks/useEmployeeOptions';
 import { localToday } from '@/ui/exit-orders/components/exitOrderFormat';
 import type { TransferAnimalRow } from '../activityTransfer';
 import type { ChuteRowProps } from '../ActivityTransferAnimalRow';
@@ -20,7 +21,12 @@ interface Args {
 	destination: ReturnType<typeof useTransferAssignments>;
 }
 
-const freshFacts = (): TransferFacts => ({ movementDate: localToday(), responsable: '', observations: '' });
+const freshFacts = (): TransferFacts => ({
+	movementDate: localToday(),
+	employeeId: null,
+	responsable: '',
+	observations: ''
+});
 
 /**
  * What the transfer sheet adds when it registers a movement that already happened: the facts
@@ -29,6 +35,7 @@ const freshFacts = (): TransferFacts => ({ movementDate: localToday(), responsab
  */
 export function useRegisterSheet({ registering, rows, open, sourceId, targets, destination }: Args) {
 	const chute = useChuteFieldData(rows, open, sourceId);
+	const { data: employees = [] } = useEmployeeOptions(open && registering);
 	const [facts, setFacts] = useState<TransferFacts>(freshFacts);
 
 	useEffect(() => {
@@ -88,7 +95,9 @@ export function useRegisterSheet({ registering, rows, open, sourceId, targets, d
 		confirmSummary: {
 			movementDate: facts.movementDate,
 			isToday: facts.movementDate === localToday(),
-			responsable: facts.responsable.trim() || null,
+			responsable:
+				(facts.employeeId != null ? employees.find((emp) => emp.id === facts.employeeId)?.name : null) ??
+				(facts.responsable.trim() || null),
 			chuteSummary
 		},
 		today: localToday(),

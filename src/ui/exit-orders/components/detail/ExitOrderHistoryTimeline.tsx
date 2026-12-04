@@ -5,6 +5,25 @@ import { useExitOrderStatusColor } from '../ExitOrderStatusChip';
 import { formatDateTime } from '../exitOrderFormat';
 
 const describe = (entry: ExitOrderHistoryEntry): string => {
+	const meta = entry.metadata as {
+		action?: string;
+		from_name?: string | null;
+		to_name?: string | null;
+		employee_name?: string | null;
+	} | null;
+
+	if (meta?.action === 'assignee_changed') {
+		if (meta.to_name && meta.from_name) return `Responsable cambiado de ${meta.from_name} a ${meta.to_name}`;
+		if (meta.to_name) return `Responsable asignado: ${meta.to_name}`;
+		if (meta.from_name) return `Responsable quitado (era ${meta.from_name})`;
+
+		return 'Responsable actualizado';
+	}
+
+	if (meta?.action === 'whatsapp_notified') {
+		return `Orden comunicada por WhatsApp a ${meta.employee_name ?? 'personal'}`;
+	}
+
 	const to = EXIT_ORDER_STATUS_LABELS[entry.to_status];
 
 	if (entry.from_status === null) return to;

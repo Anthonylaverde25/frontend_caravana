@@ -60,7 +60,6 @@ export const TransferOrderDetailSummary: React.FC<{ order: TransferOrder }> = ({
       )}
       {order.first_executed_at && <Fact label="Primera ejecución">{formatDateTime(order.first_executed_at)}</Fact>}
       {order.closed_at && <Fact label="Cerrada">{formatDateTime(order.closed_at)}</Fact>}
-      {order.responsable && <Fact label="Responsable">{order.responsable}</Fact>}
       {order.closing_reason && <Fact label="Motivo de cierre">{order.closing_reason}</Fact>}
     </Box>
 

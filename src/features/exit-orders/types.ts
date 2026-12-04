@@ -55,6 +55,11 @@ export interface ExitOrderSummary {
 	emitted_at: string | null;
 	closed_at: string | null;
 	closing_reason: string | null;
+	responsable: string | null;
+	assignee: { id: number; name: string | null } | null;
+	completed_by: { id: number; name: string | null } | null;
+	last_notified: { employee: { id: number; name: string | null }; at: string } | null;
+	can_share_whatsapp: boolean;
 }
 
 interface NamedRef {
@@ -103,7 +108,6 @@ export interface ExitOrderHistoryEntry {
 }
 
 export interface ExitOrder extends ExitOrderSummary {
-	responsable: string | null;
 	observations: string | null;
 	first_executed_at: string | null;
 	animals: ExitOrderLine[];
@@ -132,6 +136,7 @@ export interface IssueExitOrderPayload {
 	buyer_partner_id: number;
 	exit_date: string;
 	caravan_ids: number[];
+	employee_id?: number | null;
 	responsable: string | null;
 	observations: string | null;
 	/** The $/kg agreed with the buyer, per animal (optional). */
@@ -144,11 +149,13 @@ export interface ExecuteExitOrderPayload {
 	exit_batch_id: number | null;
 	lines: ExitLinePayload[];
 	dte: ExitDtePayload | null;
+	completed_by_employee_id?: number | null;
 }
 
 /** "Registrar egreso" and "Vender": the exit already happened. */
 export interface RegisterExitPayload extends ExecuteExitOrderPayload {
 	buyer_partner_id: number;
+	employee_id?: number | null;
 	responsable: string | null;
 	observations: string | null;
 }

@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Box, Button, CircularProgress, Divider, Drawer, IconButton, Stack, Typography } from '@mui/material';
+import { Box, CircularProgress, Divider, Drawer, IconButton, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { useCompany } from '@/contexts/CompanyContext';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
+import OrderResponsibilityCard from '@/components/orders/OrderResponsibilityCard';
 import { useExitOrder } from '@/features/exit-orders/hooks/useExitOrders';
 import {
+	useAssignExitOrder,
 	useCancelExitOrder,
 	useCloseExitOrder,
 	useRemoveExitOrderDte
@@ -11,6 +15,7 @@ import {
 import type { ExitOrder, ExitOrderLine } from '@/features/exit-orders/types';
 import TransferOrderReasonDialog from '@/ui/transfer-orders/components/TransferOrderReasonDialog';
 import ExitOrderStatusChip, { ExitOrderRegisteredChip, WithoutDteChip } from './ExitOrderStatusChip';
+import ExitOrderDetailActions from './detail/ExitOrderDetailActions';
 import ExitOrderDetailSummary from './detail/ExitOrderDetailSummary';
 import ExitOrderCategoryBalance from './detail/ExitOrderCategoryBalance';
 import ExitOrderNextStep from './detail/ExitOrderNextStep';
@@ -28,12 +33,6 @@ interface ExitOrderDetailDrawerProps {
 }
 
 type ClosingAction = 'cancel' | 'close' | null;
-
-const actionSx = {
-	textTransform: 'none',
-	fontWeight: 600,
-	borderRadius: '6px'
-} as const;
 
 const closingCopy = (order: ExitOrder, action: Exclude<ClosingAction, null>) =>
 	action === 'cancel'
@@ -56,11 +55,14 @@ const closingCopy = (order: ExitOrder, action: Exclude<ClosingAction, null>) =>
  */
 export const ExitOrderDetailDrawer: React.FC<ExitOrderDetailDrawerProps> = ({ orderId, onClose }) => {
 	const navigate = useNavigate();
+	const { activeEmployeeId } = useCompany();
 	const { data: order, isLoading } = useExitOrder(orderId);
+	const assign = useAssignExitOrder();
 	const cancel = useCancelExitOrder();
 	const close = useCloseExitOrder();
 	const removeDte = useRemoveExitOrderDte();
 	const [closing, setClosing] = useState<ClosingAction>(null);
+	const [closeCompletedBy, setCloseCompletedBy] = useState<number | null>(null);
 	const [addingDte, setAddingDte] = useState(false);
 	const [dying, setDying] = useState<ExitOrderLine | null>(null);
 
@@ -71,16 +73,24 @@ export const ExitOrderDetailDrawer: React.FC<ExitOrderDetailDrawerProps> = ({ or
 	const canExecute = can(Permission.HERD_ORDERS_EXECUTE);
 
 	const isOpen = order?.status === 'ISSUED' || order?.status === 'PARTIAL';
-	const untouched = order?.status === 'ISSUED' && order.exited_count === 0;
-	const canAddDte =
-		canExecute && !!order && order.exited_count > 0 && order.status !== 'CANCELLED' && !order.without_dte;
-	const hasActions = (untouched && (canEdit || canVoid)) || canAddDte;
+
+	const openClosing = (action: Exclude<ClosingAction, null>) => {
+		setCloseCompletedBy(action === 'close' ? (activeEmployeeId ?? order?.assignee?.id ?? null) : null);
+		setClosing(action);
+	};
 
 	const confirmClosing = (reason: string | null) => {
 		if (!order || !closing) return;
 
-		const mutation = closing === 'cancel' ? cancel : close;
-		mutation.mutate({ id: order.id, reason: reason ?? '' }, { onSuccess: () => setClosing(null) });
+		if (closing === 'cancel') {
+			cancel.mutate({ id: order.id, reason: reason ?? '' }, { onSuccess: () => setClosing(null) });
+			return;
+		}
+
+		close.mutate(
+			{ id: order.id, reason: reason ?? '', completed_by_employee_id: closeCompletedBy },
+			{ onSuccess: () => setClosing(null) }
+		);
 	};
 
 	return (
@@ -159,7 +169,16 @@ export const ExitOrderDetailDrawer: React.FC<ExitOrderDetailDrawerProps> = ({ or
 								order={order}
 								onExecute={canExecute ? () => navigate(`/exit-orders/${order.id}/execute`) : undefined}
 								onAddDte={canExecute ? () => setAddingDte(true) : undefined}
-								onClose={canVoid ? () => setClosing('close') : undefined}
+								onClose={canVoid ? () => openClosing('close') : undefined}
+							/>
+							<OrderResponsibilityCard
+								assignee={order.assignee}
+								legacyResponsable={order.responsable}
+								completedBy={order.completed_by}
+								lastNotified={order.last_notified}
+								canAssign={Boolean(isOpen && (canEdit || canExecute))}
+								isAssigning={assign.isPending}
+								onAssign={(employeeId) => assign.mutate({ id: order.id, employee_id: employeeId })}
 							/>
 							<ExitOrderDetailSummary order={order} />
 							<ExitOrderCategoryBalance order={order} />
@@ -182,52 +201,11 @@ export const ExitOrderDetailDrawer: React.FC<ExitOrderDetailDrawerProps> = ({ or
 						</Stack>
 					</Box>
 
-					{hasActions && (
-						<Box
-							sx={{
-								p: 2,
-								borderTop: '1px solid',
-								borderColor: 'divider',
-								display: 'flex',
-								gap: 1,
-								flexWrap: 'wrap'
-							}}
-						>
-							{untouched && canEdit && (
-								<Button
-									variant="outlined"
-									color="inherit"
-									startIcon={<FuseSvgIcon size={16}>heroicons-outline:pencil-square</FuseSvgIcon>}
-									onClick={() => navigate(`/exit-orders/${order.id}/edit`)}
-									sx={actionSx}
-								>
-									Editar
-								</Button>
-							)}
-							{canAddDte && (
-								<Button
-									variant="outlined"
-									color="inherit"
-									startIcon={<FuseSvgIcon size={16}>heroicons-outline:document-plus</FuseSvgIcon>}
-									onClick={() => setAddingDte(true)}
-									sx={actionSx}
-								>
-									Agregar DTE
-								</Button>
-							)}
-							<Box sx={{ flexGrow: 1 }} />
-							{untouched && canVoid && (
-								<Button
-									variant="outlined"
-									color="error"
-									onClick={() => setClosing('cancel')}
-									sx={actionSx}
-								>
-									Anular…
-								</Button>
-							)}
-						</Box>
-					)}
+					<ExitOrderDetailActions
+						order={order}
+						onAddDte={() => setAddingDte(true)}
+						onCancel={() => openClosing('cancel')}
+					/>
 
 					{closing && (
 						<TransferOrderReasonDialog
@@ -237,7 +215,17 @@ export const ExitOrderDetailDrawer: React.FC<ExitOrderDetailDrawerProps> = ({ or
 							isPending={cancel.isPending || close.isPending}
 							code={order.code}
 							{...closingCopy(order, closing)}
-						/>
+						>
+							{closing === 'close' && (
+								<EmployeeAssigneeSelect
+									size="small"
+									label="Completada en campo por (opcional)"
+									emptyLabel="Sin indicar"
+									value={closeCompletedBy}
+									onChange={setCloseCompletedBy}
+								/>
+							)}
+						</TransferOrderReasonDialog>
 					)}
 					<AddExitDteDialog
 						order={addingDte ? order : null}

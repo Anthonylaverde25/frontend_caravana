@@ -67,6 +67,7 @@ export default function ActivityTransferDialog({ open, onClose, batch, mode = 'o
 	const [createRequest, setCreateRequest] = useState<BatchCreateRequest | null>(null);
 	/** The category is decided at the chute: the order is issued without it. */
 	const [atChute, setAtChute] = useState(false);
+	const [employeeId, setEmployeeId] = useState<number | null>(null);
 
 	const rows = useMemo(() => (batch ? toTransferRows(caravans, batch.id) : []), [caravans, batch]);
 	const visible = useMemo(() => filterTransferRows(rows, search, sex), [rows, search, sex]);
@@ -99,6 +100,7 @@ export default function ActivityTransferDialog({ open, onClose, batch, mode = 'o
 		activities: destination.totals.activities,
 		targets: targets.targets,
 		atChute,
+		employeeId,
 		onDone: (orderIds) => {
 			setIsConfirmOpen(false);
 
@@ -117,6 +119,7 @@ export default function ActivityTransferDialog({ open, onClose, batch, mode = 'o
 		setIsConfirmOpen(false);
 		setCreateRequest(null);
 		setAtChute(false);
+		setEmployeeId(null);
 	}, [open, batch?.id, mode]);
 
 	// The whole batch is the usual move: every tagged animal starts ticked. A registration says
@@ -202,6 +205,7 @@ export default function ActivityTransferDialog({ open, onClose, batch, mode = 'o
 					atChute={atChute}
 					onAtChuteChange={registering ? undefined : guards.changeAtChute}
 					facts={registering ? { value: sheet.facts, today: sheet.today, onChange: sheet.changeFacts } : undefined}
+					assignee={registering ? undefined : { value: employeeId, onChange: setEmployeeId }}
 				/>
 
 				<ActivityTransferAnimalsPanel

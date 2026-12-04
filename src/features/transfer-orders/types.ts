@@ -91,6 +91,10 @@ export interface TransferOrderHistoryEntry {
     items?: { identification: string | null; kind: string; kind_label: string; planned: string | null; actual: string | null }[];
     destinations?: { caravan_id: number; identification: string | null; planned: string | null; actual: string | null }[];
     weaning_type?: { planned: string | null; declared: string; head_count: number };
+    action?: string;
+    from_name?: string | null;
+    to_name?: string | null;
+    employee_name?: string | null;
   } | null;
   created_at: string | null;
 }
@@ -125,6 +129,10 @@ export interface TransferOrderSummary {
   first_executed_at: string | null;
   closed_at: string | null;
   responsable: string | null;
+  assignee: { id: number; name: string | null } | null;
+  completed_by: { id: number; name: string | null } | null;
+  last_notified: { employee: { id: number; name: string | null }; at: string } | null;
+  can_share_whatsapp: boolean;
   observations: string | null;
   closing_reason: string | null;
   destinations: TransferOrderDestination[];
@@ -142,6 +150,7 @@ export interface EmitTransferOrderPayload {
   destination_activity_id: number;
   destination_mode: 'single' | 'per_animal';
   movement_date: string;
+  employee_id?: number | null;
   responsable?: string | null;
   observations?: string | null;
   destinations: {
@@ -181,6 +190,7 @@ export interface RegisterTransferPayload extends Omit<EmitTransferOrderPayload, 
   animals: ({ caravan_id: number; destination_key: string | null } & RegisterAnimalFields)[];
   /** The kind of weaning of the calves the movement parts from their mothers, chosen by the user. */
   weaning_type?: WeaningType | null;
+  completed_by_employee_id?: number | null;
 }
 
 export interface TransferWarning {

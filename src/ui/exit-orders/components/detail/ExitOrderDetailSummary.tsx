@@ -90,7 +90,6 @@ export const ExitOrderDetailSummary: React.FC<{ order: ExitOrder }> = ({ order }
 			{order.kind === 'PLANNED' && <Fact label="Emitida">{formatDateTime(order.emitted_at)}</Fact>}
 			{order.first_executed_at && <Fact label="Primera salida">{formatDateTime(order.first_executed_at)}</Fact>}
 			{order.closed_at && <Fact label="Cerrada">{formatDateTime(order.closed_at)}</Fact>}
-			{order.responsable && <Fact label="Responsable">{order.responsable}</Fact>}
 			{order.closing_reason && <Fact label="Motivo de cierre">{order.closing_reason}</Fact>}
 			{order.observations && <Fact label="Observaciones">{order.observations}</Fact>}
 		</Box>

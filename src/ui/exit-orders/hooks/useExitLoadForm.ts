@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCompany } from '@/contexts/CompanyContext';
 import { useCalvesAtFoot } from '@/features/exit-orders/hooks/useExitOrders';
 import type { CalfAtFootDecision, ExitDtePayload, ExitOrder } from '@/features/exit-orders/types';
 import { localToday } from '../components/exitOrderFormat';
@@ -26,6 +27,8 @@ import type { ExitCandidate } from './useExitCandidates';
 export interface ExitHeader {
 	buyerId: number | null;
 	exitDate: string;
+	employeeId: number | null;
+	completedByEmployeeId: number | null;
 	responsable: string;
 	observations: string;
 	exitBatchId: number | null;
@@ -64,9 +67,12 @@ export function useExitLoadForm(
 	candidatesReady: boolean,
 	prefill: ExitLoadPrefill | null
 ) {
+	const { activeEmployeeId } = useCompany();
 	const [header, setHeader] = useState<ExitHeader>({
 		buyerId: null,
 		exitDate: localToday(),
+		employeeId: null,
+		completedByEmployeeId: activeEmployeeId,
 		responsable: '',
 		observations: '',
 		exitBatchId: null
@@ -98,6 +104,8 @@ export function useExitLoadForm(
 				...current,
 				buyerId: order.buyer?.id ?? null,
 				exitDate: mode === 'execute' ? localToday() : order.exit_date,
+				employeeId: order.assignee?.id ?? null,
+				completedByEmployeeId: activeEmployeeId ?? order.assignee?.id ?? null,
 				responsable: order.responsable ?? '',
 				observations: mode === 'execute' ? '' : (order.observations ?? '')
 			}));
@@ -122,7 +130,7 @@ export function useExitLoadForm(
 		}
 
 		initialized.current = true;
-	}, [order, candidates, candidatesReady, prefill, mode]);
+	}, [order, candidates, candidatesReady, prefill, mode, activeEmployeeId]);
 
 	const { data: calfList = [] } = useCalvesAtFoot(mode === 'issue' ? [] : rows.map((row) => row.caravanId));
 	const calves = useMemo(() => calvesByMother(calfList, rows), [calfList, rows]);
@@ -212,10 +220,17 @@ export function useExitLoadForm(
 
 		return price != null ? [{ caravan_id: id, price_per_kg: price }] : [];
 	});
-	const common = { exit_date: header.exitDate, exit_batch_id: header.exitBatchId, lines, dte: dtePayload };
+	const common = {
+		exit_date: header.exitDate,
+		exit_batch_id: header.exitBatchId,
+		lines,
+		dte: dtePayload,
+		completed_by_employee_id: header.completedByEmployeeId
+	};
 	const extra = {
 		buyer_partner_id: header.buyerId ?? 0,
-		responsable: header.responsable.trim() || null,
+		employee_id: header.employeeId,
+		responsable: header.employeeId ? null : header.responsable.trim() || null,
 		observations: header.observations.trim() || null
 	};
 

@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router';
-import { Box, Button, CircularProgress, Divider, Drawer, IconButton, Stack, Typography } from '@mui/material';
+import { Box, CircularProgress, Divider, Drawer, IconButton, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { useCompany } from '@/contexts/CompanyContext';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
+import OrderResponsibilityCard from '@/components/orders/OrderResponsibilityCard';
 import { useTransferOrder } from '@/features/transfer-orders/hooks/useTransferOrder';
 import {
+  useAssignTransferOrder,
   useCancelTransferOrder,
   useCloseIncompleteTransferOrder
 } from '@/features/transfer-orders/hooks/useTransferOrderMutations';
 import TransferOrderStatusChip from './TransferOrderStatusChip';
 import TransferOrderReasonDialog from './TransferOrderReasonDialog';
+import TransferOrderDetailActions from './detail/TransferOrderDetailActions';
 import TransferOrderDetailSummary from './detail/TransferOrderDetailSummary';
 import TransferOrderRollTable from './detail/TransferOrderRollTable';
 import TransferOrderHistoryTimeline from './detail/TransferOrderHistoryTimeline';
@@ -24,24 +28,32 @@ interface TransferOrderDetailDrawerProps {
 
 type ClosingAction = 'cancel' | 'close' | null;
 
-const actionSx = { textTransform: 'none', fontWeight: 600, borderRadius: '6px' } as const;
-
 /**
  * One order in full: figures, destinations, roll and history, and what can still be done
  * with it. Which actions appear follows the state machine — cancelling is only offered while
  * nothing moved, closing incomplete only once something did.
  */
 export const TransferOrderDetailDrawer: React.FC<TransferOrderDetailDrawerProps> = ({ orderId, onClose }) => {
-  const navigate = useNavigate();
+  const { activeEmployeeId } = useCompany();
   const { data: order, isLoading } = useTransferOrder(orderId);
+  const assign = useAssignTransferOrder();
   const cancel = useCancelTransferOrder();
   const can = useCan();
-  // Discarding a draft is preparing it; cancelling an issued order is voiding it (not the foreman).
-  const canDiscard = order?.status === 'DRAFT' ? can(Permission.HERD_TRANSFERS_WRITE) : can(Permission.HERD_TRANSFERS_VOID);
+  const canAssign = Boolean(
+    order &&
+      (order.is_open || order.is_editable) &&
+      (can(Permission.HERD_TRANSFERS_WRITE) || can(Permission.HERD_ORDERS_EXECUTE))
+  );
   const closeIncomplete = useCloseIncompleteTransferOrder();
   const [closing, setClosing] = useState<ClosingAction>(null);
+  const [closeCompletedBy, setCloseCompletedBy] = useState<number | null>(null);
   const [isIssueOpen, setIsIssueOpen] = useState(false);
   const [isExecuteOpen, setIsExecuteOpen] = useState(false);
+
+  const openClosing = (action: Exclude<ClosingAction, null>) => {
+    setCloseCompletedBy(action === 'close' ? (activeEmployeeId ?? order?.assignee?.id ?? null) : null);
+    setClosing(action);
+  };
 
   const confirmClosing = (reason: string | null) => {
     if (!order) return;
@@ -51,7 +63,10 @@ export const TransferOrderDetailDrawer: React.FC<TransferOrderDetailDrawerProps>
       return;
     }
 
-    closeIncomplete.mutate({ id: order.id, reason: reason ?? '' }, { onSuccess: () => setClosing(null) });
+    closeIncomplete.mutate(
+      { id: order.id, reason: reason ?? '', completed_by_employee_id: closeCompletedBy },
+      { onSuccess: () => setClosing(null) }
+    );
   };
 
   return (
@@ -89,6 +104,15 @@ export const TransferOrderDetailDrawer: React.FC<TransferOrderDetailDrawerProps>
         <>
           <Box sx={{ p: 2.5, overflowY: 'auto', flexGrow: 1 }}>
             <Stack spacing={2.5}>
+              <OrderResponsibilityCard
+                assignee={order.assignee}
+                legacyResponsable={order.responsable}
+                completedBy={order.completed_by}
+                lastNotified={order.last_notified}
+                canAssign={canAssign}
+                isAssigning={assign.isPending}
+                onAssign={(employeeId) => assign.mutate({ id: order.id, employee_id: employeeId })}
+              />
               <TransferOrderDetailSummary order={order} />
               <Divider />
               <TransferOrderRollTable order={order} />
@@ -97,61 +121,13 @@ export const TransferOrderDetailDrawer: React.FC<TransferOrderDetailDrawerProps>
             </Stack>
           </Box>
 
-          <Box sx={{ p: 2, borderTop: '1px solid', borderColor: 'divider', display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-            {order.is_editable && (
-              <>
-                <Button
-                  variant="outlined"
-                  color="inherit"
-                  startIcon={<FuseSvgIcon size={16}>heroicons-outline:eye</FuseSvgIcon>}
-                  onClick={() => navigate(`/work-templates/CACT-01?transferOrderId=${order.id}`)}
-                  sx={actionSx}
-                >
-                  Previsualizar planilla
-                </Button>
-                <Button
-                  variant="contained"
-                  startIcon={<FuseSvgIcon size={16}>heroicons-outline:paper-airplane</FuseSvgIcon>}
-                  onClick={() => setIsIssueOpen(true)}
-                  sx={{ ...actionSx, boxShadow: 'none' }}
-                >
-                  Emitir…
-                </Button>
-              </>
-            )}
-            {order.is_open && (
-              <>
-                <Button
-                  variant="outlined"
-                  color="inherit"
-                  startIcon={<FuseSvgIcon size={16}>heroicons-outline:printer</FuseSvgIcon>}
-                  onClick={() => navigate(`/work-templates/CACT-01?transferOrderId=${order.id}`)}
-                  sx={actionSx}
-                >
-                  {order.printed_at ? 'Reimprimir planilla' : 'Imprimir planilla'}
-                </Button>
-                <Button
-                  variant="contained"
-                  startIcon={<FuseSvgIcon size={16}>heroicons-outline:arrows-right-left</FuseSvgIcon>}
-                  onClick={() => setIsExecuteOpen(true)}
-                  sx={{ ...actionSx, boxShadow: 'none' }}
-                >
-                  Ejecutar orden
-                </Button>
-              </>
-            )}
-            <Box sx={{ flexGrow: 1 }} />
-            {(order.status === 'ISSUED' || order.status === 'DRAFT') && canDiscard && (
-              <Button variant="outlined" color="error" onClick={() => setClosing('cancel')} sx={actionSx}>
-                {order.status === 'DRAFT' ? 'Descartar borrador…' : 'Anular…'}
-              </Button>
-            )}
-            {order.status === 'PARTIAL' && (
-              <Button variant="outlined" color="warning" onClick={() => setClosing('close')} sx={actionSx}>
-                Cerrar incompleta…
-              </Button>
-            )}
-          </Box>
+          <TransferOrderDetailActions
+            order={order}
+            onIssue={() => setIsIssueOpen(true)}
+            onExecute={() => setIsExecuteOpen(true)}
+            onCancel={() => openClosing('cancel')}
+            onCloseIncomplete={() => openClosing('close')}
+          />
 
           <TransferOrderIssueDialog
             order={isIssueOpen ? order : null}
@@ -183,7 +159,17 @@ export const TransferOrderDetailDrawer: React.FC<TransferOrderDetailDrawerProps>
                 : `Se movieron ${order.moved_head_count} de ${order.planned_head_count}. La orden se da por terminada y los ${order.pending_head_count} pendientes quedan registrados como que no viajaron.`
             }
             confirmLabel={closing !== 'cancel' ? 'Cerrar incompleta' : order.is_editable ? 'Descartar borrador' : 'Anular orden'}
-          />
+          >
+            {closing === 'close' && (
+              <EmployeeAssigneeSelect
+                size="small"
+                label="Completada en campo por (opcional)"
+                emptyLabel="Sin indicar"
+                value={closeCompletedBy}
+                onChange={setCloseCompletedBy}
+              />
+            )}
+          </TransferOrderReasonDialog>
         </>
       )}
     </Drawer>

@@ -1,10 +1,12 @@
 import { Paper, Stack, TextField, Typography } from '@mui/material';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 
 /** What only whoever moved the animals knows: when, who, and anything worth saying. */
 export interface TransferFacts {
 	/** YYYY-MM-DD, never in the future. */
 	movementDate: string;
+	employeeId: number | null;
 	responsable: string;
 	observations: string;
 }
@@ -43,16 +45,11 @@ export default function ActivityTransferFactsCard({ facts, today, onChange }: Ac
 					InputProps={{ disableUnderline: true }}
 					sx={fieldSx}
 				/>
-				<TextField
-					label="Responsable"
-					variant="filled"
-					fullWidth
+				<EmployeeAssigneeSelect
 					size="small"
-					value={facts.responsable}
-					onChange={(e) => onChange({ responsable: e.target.value })}
-					inputProps={{ maxLength: 120 }}
-					InputProps={{ disableUnderline: true }}
-					sx={fieldSx}
+					label="Responsable (opcional)"
+					value={facts.employeeId}
+					onChange={(employeeId) => onChange({ employeeId, responsable: '' })}
 				/>
 				<TextField
 					label="Observaciones"

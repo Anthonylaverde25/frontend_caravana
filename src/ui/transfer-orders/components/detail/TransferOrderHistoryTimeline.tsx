@@ -12,6 +12,18 @@ const describe = (entry: TransferOrderHistoryEntry): string => {
 
   const meta = entry.metadata;
 
+  if (meta?.action === 'assignee_changed') {
+    if (meta.to_name && meta.from_name) return `Responsable cambiado de ${meta.from_name} a ${meta.to_name}`;
+    if (meta.to_name) return `Responsable asignado: ${meta.to_name}`;
+    if (meta.from_name) return `Responsable quitado (era ${meta.from_name})`;
+
+    return 'Responsable actualizado';
+  }
+
+  if (meta?.action === 'whatsapp_notified') {
+    return `Orden comunicada por WhatsApp a ${meta.employee_name ?? 'personal'}`;
+  }
+
   if (meta?.kind === 'DEVIATION_REVIEWED') {
     const items = meta.items ?? [];
 

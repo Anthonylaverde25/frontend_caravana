@@ -12,6 +12,8 @@ import {
   Typography
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { useCompany } from '@/contexts/CompanyContext';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import type { ExecuteTransferOrderBody } from '@/features/transfer-orders/hooks/useTransferOrderMutations';
 import type { TransferOrder } from '@/features/transfer-orders/types';
 import { useTransferCategoryPlan } from '@/ui/activities/hooks/useTransferCategoryPlan';
@@ -55,21 +57,26 @@ export const ExecuteTransferOrderDialog: React.FC<ExecuteTransferOrderDialogProp
   onClose,
   onConfirm
 }) => {
+  const { activeEmployeeId } = useCompany();
   const pendingIds = useMemo(
     () => order.animals.filter((a) => a.status === 'PENDING').map((a) => a.caravan_id),
     [order.animals]
   );
   const plan = useTransferCategoryPlan(caravans, pendingIds);
   const [date, setDate] = useState(today());
+  const [completedByEmployeeId, setCompletedByEmployeeId] = useState<number | null>(
+    activeEmployeeId ?? order.assignee?.id ?? null
+  );
   const issuedOn = order.emitted_at?.slice(0, 10) ?? null;
 
   useEffect(() => {
     if (!open) return;
 
     setDate(today());
+    setCompletedByEmployeeId(activeEmployeeId ?? order.assignee?.id ?? null);
     plan.load(order);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, order.id]);
+  }, [open, order.id, activeEmployeeId, order.assignee?.id]);
 
   const dateError = !date
     ? 'Indicá la fecha del movimiento.'
@@ -86,7 +93,11 @@ export const ExecuteTransferOrderDialog: React.FC<ExecuteTransferOrderDialogProp
 
     const animals = executeOrderAnimals(order, plan.targets, caravans);
 
-    onConfirm({ movement_date: date, ...(animals.length > 0 ? { animals } : {}) });
+    onConfirm({
+      movement_date: date,
+      completed_by_employee_id: completedByEmployeeId,
+      ...(animals.length > 0 ? { animals } : {})
+    });
   };
 
   return (
@@ -119,6 +130,15 @@ export const ExecuteTransferOrderDialog: React.FC<ExecuteTransferOrderDialogProp
             inputProps={{ max: today(), ...(issuedOn ? { min: issuedOn } : {}) }}
             InputLabelProps={{ shrink: true }}
             sx={{ bgcolor: 'action.hover', maxWidth: 260 }}
+          />
+
+          <EmployeeAssigneeSelect
+            size="small"
+            label="Operario que ejecutó en campo (opcional)"
+            emptyLabel="Sin indicar"
+            value={completedByEmployeeId}
+            onChange={setCompletedByEmployeeId}
+            helperText="Precompletado automáticamente; cambialo sólo si la cerró otro operario."
           />
 
           {rowErrors && Object.keys(rowErrors).length > 0 && (

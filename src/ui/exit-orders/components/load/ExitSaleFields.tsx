@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Button, Collapse, InputAdornment, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { filledInputProps, sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import { useExitBatches } from '@/features/exit-orders/hooks/useExitOrders';
 import type { ExitHeader } from '../../hooks/useExitLoadForm';
@@ -23,7 +24,7 @@ interface ExitSaleFieldsProps {
  */
 export const ExitSaleFields: React.FC<ExitSaleFieldsProps> = ({ mode, header, onChange, errors, buyerName }) => {
 	const { data: exitBatches = [] } = useExitBatches(mode !== 'issue');
-	const [showMore, setShowMore] = useState(Boolean(header.responsable || header.observations));
+	const [showMore, setShowMore] = useState(Boolean(header.observations));
 
 	return (
 		<Paper
@@ -95,8 +96,25 @@ export const ExitSaleFields: React.FC<ExitSaleFieldsProps> = ({ mode, header, on
 						))}
 					</TextField>
 				)}
-				{mode !== 'execute' && (
+				{mode === 'execute' ? (
+					<EmployeeAssigneeSelect
+						size="small"
+						label="Operario que cargó en campo (opcional)"
+						emptyLabel="Sin indicar"
+						value={header.completedByEmployeeId}
+						onChange={(completedByEmployeeId) => onChange({ completedByEmployeeId })}
+						helperText="Precompletado automáticamente; cambialo sólo si la cerró otro operario."
+					/>
+				) : (
 					<>
+						<EmployeeAssigneeSelect
+							value={header.employeeId}
+							onChange={(employeeId) =>
+								onChange({ employeeId, ...(employeeId !== null ? { responsable: '' } : {}) })
+							}
+							error={!!errors.employee_id}
+							helperText={errors.employee_id}
+						/>
 						<Button
 							size="small"
 							onClick={() => setShowMore((open) => !open)}
@@ -107,30 +125,17 @@ export const ExitSaleFields: React.FC<ExitSaleFieldsProps> = ({ mode, header, on
 							}
 							sx={{ alignSelf: 'flex-start', textTransform: 'none', fontWeight: 600 }}
 						>
-							Responsable y observaciones
+							Observaciones
 						</Button>
 						<Collapse in={showMore}>
-							<Stack
-								direction="column"
-								spacing={2}
-							>
-								<TextField
-									label="Responsable"
-									variant="filled"
-									fullWidth
-									value={header.responsable}
-									onChange={(e) => onChange({ responsable: e.target.value })}
-									InputProps={filledInputProps}
-								/>
-								<TextField
-									label="Observaciones"
-									variant="filled"
-									fullWidth
-									value={header.observations}
-									onChange={(e) => onChange({ observations: e.target.value })}
-									InputProps={filledInputProps}
-								/>
-							</Stack>
+							<TextField
+								label="Observaciones"
+								variant="filled"
+								fullWidth
+								value={header.observations}
+								onChange={(e) => onChange({ observations: e.target.value })}
+								InputProps={filledInputProps}
+							/>
 						</Collapse>
 					</>
 				)}

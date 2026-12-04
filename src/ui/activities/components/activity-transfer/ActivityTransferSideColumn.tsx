@@ -1,4 +1,6 @@
-import { Stack } from '@mui/material';
+import { Paper, Stack, Typography } from '@mui/material';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
+import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import ActivityTransferSourceCard, { type TransferSourceBatch } from './ActivityTransferSourceCard';
 import ActivityTransferCategoryCard from './ActivityTransferCategoryCard';
 import ActivityTransferDestinationCard from './ActivityTransferDestinationCard';
@@ -15,6 +17,8 @@ interface ActivityTransferSideColumnProps {
 	onAtChuteChange?: (value: boolean) => void;
 	/** Registering: "4. El hecho". */
 	facts?: { value: TransferFacts; today: string; onChange: (patch: Partial<TransferFacts>) => void };
+	/** Issuing an order: optional staff member assigned to execute it in the field. */
+	assignee?: { value: number | null; onChange: (employeeId: number | null) => void };
 }
 
 /** The left column of the transfer sheet: where from, what it holds, where it goes and, when registering, the fact. */
@@ -25,7 +29,8 @@ export default function ActivityTransferSideColumn({
 	totals,
 	atChute,
 	onAtChuteChange,
-	facts
+	facts,
+	assignee
 }: ActivityTransferSideColumnProps) {
 	return (
 		<Stack spacing={2.5}>
@@ -39,12 +44,27 @@ export default function ActivityTransferSideColumn({
 				onAtChuteChange={onAtChuteChange}
 			/>
 			<ActivityTransferDestinationCard totals={totals} />
-			{facts && (
+			{facts ? (
 				<ActivityTransferFactsCard
 					facts={facts.value}
 					today={facts.today}
 					onChange={facts.onChange}
 				/>
+			) : (
+				assignee && (
+					<Paper
+						variant="outlined"
+						sx={{ p: 2, borderRadius: '8px' }}
+					>
+						<Typography sx={{ ...sectionTitleSx, mb: 1.5 }}>4. Responsable</Typography>
+						<EmployeeAssigneeSelect
+							size="small"
+							label="Responsable de campo (opcional)"
+							value={assignee.value}
+							onChange={assignee.onChange}
+						/>
+					</Paper>
+				)
 			)}
 		</Stack>
 	);

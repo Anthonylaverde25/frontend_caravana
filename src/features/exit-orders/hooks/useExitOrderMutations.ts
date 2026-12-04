@@ -107,13 +107,57 @@ export function useCloseExitOrder() {
 	const invalidate = useInvalidate();
 
 	return useMutation({
-		mutationFn: async ({ id, reason }: { id: number; reason: string }): Promise<ExitOrder> =>
-			(await axiosInstance.post<ExitOrder>(`/exit-orders/${id}/close`, { reason })).data,
+		mutationFn: async ({
+			id,
+			reason,
+			completed_by_employee_id
+		}: {
+			id: number;
+			reason: string;
+			completed_by_employee_id?: number | null;
+		}): Promise<ExitOrder> =>
+			(
+				await axiosInstance.post<ExitOrder>(`/exit-orders/${id}/close`, {
+					reason,
+					...(completed_by_employee_id !== undefined ? { completed_by_employee_id } : {})
+				})
+			).data,
 		onSuccess: (order) => {
 			invalidate();
 			toast.success(`Orden ${order.code} cerrada incompleta`);
 		},
 		onError: (error) => toast.error(exitOrderErrorMessage(error, 'No se pudo cerrar la orden'))
+	});
+}
+
+/** Assigns or clears the responsible staff member for an open exit order. */
+export function useAssignExitOrder() {
+	const invalidate = useInvalidate();
+
+	return useMutation({
+		mutationFn: async ({ id, employee_id }: { id: number; employee_id: number | null }): Promise<ExitOrder> =>
+			(await axiosInstance.patch<ExitOrder>(`/exit-orders/${id}/assignee`, { employee_id })).data,
+		onSuccess: (order) => {
+			invalidate();
+			toast.success(
+				order.assignee?.name
+					? `Responsable actualizado: ${order.assignee.name}`
+					: `Orden ${order.code} marcada como sin asignar`
+			);
+		},
+		onError: (error) => toast.error(exitOrderErrorMessage(error, 'No se pudo actualizar el responsable'))
+	});
+}
+
+/** Records that a firm exit order was communicated via WhatsApp to a staff member. */
+export function useRecordExitOrderWhatsAppNotification() {
+	const invalidate = useInvalidate();
+
+	return useMutation({
+		mutationFn: async ({ id, employee_id }: { id: number; employee_id: number }): Promise<ExitOrder> =>
+			(await axiosInstance.post<ExitOrder>(`/exit-orders/${id}/whatsapp-notified`, { employee_id })).data,
+		onSuccess: () => invalidate(),
+		onError: (error) => toast.error(exitOrderErrorMessage(error, 'No se pudo registrar el envío por WhatsApp'))
 	});
 }
 
