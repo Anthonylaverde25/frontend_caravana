@@ -20,6 +20,8 @@ export interface StartBatchServicePayload {
   is_controlled_service?: boolean;
   female_sire_assignments?: Array<{ female_caravan_id: number; assigned_male_caravan_id: number }>;
   observations?: string;
+  /** Include the females that would not rest enough after calving before the service ends. */
+  accept_not_rested?: boolean;
 }
 
 export function useStartBatchService(batchId?: number) {

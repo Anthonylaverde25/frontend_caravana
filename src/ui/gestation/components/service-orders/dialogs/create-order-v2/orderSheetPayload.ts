@@ -16,7 +16,8 @@ export function lotFemaleCount(lot: SelectedBatchState, females: LotFemales | un
 export function buildIssuePayload(
 	type: ServiceMethodType,
 	lots: SelectedBatchState[],
-	details: OrderSheetDetails
+	details: OrderSheetDetails,
+	acceptNotRested = false
 ): IssueServiceOrdersPayload {
 	const isAi = type === 'AI';
 
@@ -25,6 +26,7 @@ export function buildIssuePayload(
 		start_date: details.startDate,
 		end_date: isAi ? null : details.endDate || null,
 		observations: details.observations.trim() || null,
+		accept_not_rested: acceptNotRested,
 		lots: lots.map((lot) => {
 			const bulls = isAi ? [] : (details.bullsByBatch[lot.batchId] ?? []);
 			const picks = isAi || lot.mode === 'partial';

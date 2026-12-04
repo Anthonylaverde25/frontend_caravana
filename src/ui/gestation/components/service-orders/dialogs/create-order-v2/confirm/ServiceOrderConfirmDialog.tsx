@@ -2,11 +2,15 @@ import React from 'react';
 import { Box, Button, CircularProgress, Dialog, IconButton, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ServiceOrderConfirmSummary, { ServiceOrderConfirmSummaryProps } from './ServiceOrderConfirmSummary';
+import PostpartumRestNotice from '@/ui/gestation/components/postpartum-rest/PostpartumRestNotice';
+import type { OrderPostpartumRest } from '../useOrderPostpartumRest';
 
 interface ServiceOrderConfirmDialogProps extends ServiceOrderConfirmSummaryProps {
 	open: boolean;
 	submitLabel: string;
 	busy: boolean;
+	/** Females entering without their rest after calving, and the user's word for the ones not fit in it. */
+	postpartumRest?: OrderPostpartumRest;
 	/** "Volver": back to the sheet, with everything still declared there. */
 	onClose: () => void;
 	onConfirm: () => void;
@@ -22,6 +26,7 @@ export const ServiceOrderConfirmDialog: React.FC<ServiceOrderConfirmDialogProps>
 	busy,
 	onClose,
 	onConfirm,
+	postpartumRest,
 	...summary
 }) => {
 	const registering = summary.mode === 'register';
@@ -70,8 +75,16 @@ export const ServiceOrderConfirmDialog: React.FC<ServiceOrderConfirmDialogProps>
 				</IconButton>
 			</Box>
 
-			<Box sx={{ p: 3 }}>
+			<Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
 				<ServiceOrderConfirmSummary {...summary} />
+				{!registering && postpartumRest && (
+					<PostpartumRestNotice
+						females={postpartumRest.taken}
+						restDays={postpartumRest.restDays}
+						accepted={postpartumRest.accepted}
+						onAcceptedChange={postpartumRest.setAccepted}
+					/>
+				)}
 			</Box>
 
 			<Box

@@ -11,6 +11,7 @@ import { lotFemaleCount } from './orderSheetPayload';
 import { OrderSelection } from './useCreateOrderV2Wizard';
 import { OrderSheetDetails } from './useOrderSheetDetails';
 import { useOrderSheetFlow } from './useOrderSheetFlow';
+import { useOrderPostpartumRest } from './useOrderPostpartumRest';
 import { OrderSheetMode } from './types';
 import BullStaysPanel from './components/BullStaysPanel';
 import LotBullsPanel from './components/LotBullsPanel';
@@ -70,14 +71,15 @@ export const CreateServiceOrderFullScreenDialog: React.FC<CreateServiceOrderFull
 	onClose
 }) => {
 	const type = selection.serviceType;
-	const flow = useOrderSheetFlow({ open, mode, type, selection, details, batches, femalesByBatch, onClose });
+	const postpartumRest = useOrderPostpartumRest({ open, mode, type, selection, details, femalesByBatch });
+	const flow = useOrderSheetFlow({ open, mode, type, selection, details, batches, femalesByBatch, postpartumRest, onClose });
 	const registering = mode === 'register';
 	const isAi = type === 'AI';
 	const plansSemen = !registering && isAi;
 	const hasBullsSection = !isAi;
 	const femaleCount = flow.lots.reduce((sum, lot) => sum + lotFemaleCount(lot, femalesByBatch.get(lot.batchId)), 0);
 
-	const lotsProps = { batches, allCaravans, femalesByBatch, owingTacto, mode, type, selection };
+	const lotsProps = { batches, allCaravans, femalesByBatch, owingTacto, mode, type, selection, postpartumRest: postpartumRest.byFemale };
 	const lotsHeight = hasBullsSection
 		? { xs: 440, lg: 380 }
 		: { xs: 440, lg: plansSemen ? 'calc(100vh - 400px)' : 'calc(100vh - 300px)' };
@@ -223,6 +225,7 @@ export const CreateServiceOrderFullScreenDialog: React.FC<CreateServiceOrderFull
 				allCaravans={allCaravans}
 				femalesByBatch={femalesByBatch}
 				details={details}
+				postpartumRest={postpartumRest}
 				submitLabel={flow.submitLabel}
 				busy={flow.busy}
 				onClose={flow.cancelConfirm}

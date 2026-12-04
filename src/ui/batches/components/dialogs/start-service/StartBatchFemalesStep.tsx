@@ -5,6 +5,7 @@ import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import ExcludedFemalesNotice from './ExcludedFemalesNotice';
 import PendingTactoNotice from './PendingTactoNotice';
 import type { PendingTactoFemale } from '@/features/gestation/hooks/useServiceOrderIssuance';
+import type { PostpartumRestFemale } from '@/features/gestation/hooks/usePostpartumRest';
 import StartBatchFemalesTable from './StartBatchFemalesTable';
 import { useStartServiceTableStyles } from './useStartServiceTableStyles';
 import ServiceMethodHeader from './ServiceMethodHeader';
@@ -38,6 +39,8 @@ interface StartBatchFemalesStepProps {
   /** Picking one by one: a controlled service or AI. */
   picksIndividually: boolean;
   semen?: PlannedSemenProps;
+  /** Females that enter without their rest after calving. */
+  postpartumRest?: ReadonlyMap<number, PostpartumRestFemale>;
 }
 
 /**
@@ -61,6 +64,7 @@ export const StartBatchFemalesStep: React.FC<StartBatchFemalesStepProps> = ({
   onMethodChange,
   picksIndividually,
   semen,
+  postpartumRest,
 }) => {
   const { isDark, active } = useStartServiceTableStyles();
 
@@ -272,6 +276,7 @@ export const StartBatchFemalesStep: React.FC<StartBatchFemalesStepProps> = ({
         isControlledService={picksIndividually}
         selectedFemaleIds={selectedFemaleIds}
         semen={semen}
+        postpartumRest={postpartumRest}
         onToggleFemale={handleToggleFemale}
         onToggleAll={handleToggleSelectAll}
         allSelected={allSelected}

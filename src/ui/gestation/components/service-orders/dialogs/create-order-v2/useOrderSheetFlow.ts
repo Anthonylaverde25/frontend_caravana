@@ -15,6 +15,7 @@ import { orderSheetProblems, serverErrorLines } from './orderSheetRules';
 import { OrderSelection } from './useCreateOrderV2Wizard';
 import { OrderSheetDetails } from './useOrderSheetDetails';
 import { OrderSheetMode, ServiceMethodType } from './types';
+import type { OrderPostpartumRest } from './useOrderPostpartumRest';
 
 interface OrderSheetFlowParams {
 	open: boolean;
@@ -24,6 +25,7 @@ interface OrderSheetFlowParams {
 	details: OrderSheetDetails;
 	batches: Batch[];
 	femalesByBatch: Map<number, LotFemales>;
+	postpartumRest: OrderPostpartumRest;
 	onClose: () => void;
 }
 
@@ -38,6 +40,7 @@ export function useOrderSheetFlow({
 	details,
 	batches,
 	femalesByBatch,
+	postpartumRest,
 	onClose
 }: OrderSheetFlowParams) {
 	const { enqueueSnackbar } = useSnackbar();
@@ -74,6 +77,13 @@ export function useOrderSheetFlow({
 	};
 
 	const submit = async () => {
+		if (mode === 'issue' && postpartumRest.blocks) {
+			enqueueSnackbar('Hay vientres que no llegan a estar aptos en este servicio: marcá la casilla para incluirlos igual, o sacalos del lote.', {
+				variant: 'warning'
+			});
+			return;
+		}
+
 		details.setErrors({});
 		try {
 			if (mode === 'register') {
@@ -83,7 +93,7 @@ export function useOrderSheetFlow({
 					`${plural(orders.length, 'orden registrada', 'órdenes registradas')}: ${orders.map((o) => o.code).join(', ')}`
 				);
 			} else {
-				const result = await issue.mutateAsync(buildIssuePayload(type, lots, details));
+				const result = await issue.mutateAsync(buildIssuePayload(type, lots, details, postpartumRest.accepted));
 				const codes = result.orders.map((o) => o.code).join(', ');
 				finish(
 					result.orders,

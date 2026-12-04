@@ -5,6 +5,8 @@ import SheetGridStatusCell from '@/components/sheet-grid/SheetGridStatusCell';
 import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { SemenOption } from '@/features/semen/hooks/useSemenOptions';
+import type { PostpartumRestFemale } from '@/features/gestation/hooks/usePostpartumRest';
+import { notFitInService, postpartumRestLine } from '@/ui/gestation/components/postpartum-rest/postpartumRestText';
 
 /** The "Semen previsto" cell of an AI order. */
 export interface PlannedSemenCells {
@@ -22,6 +24,8 @@ interface LotFemaleRowProps {
 	locked: boolean;
 	registering: boolean;
 	semen?: PlannedSemenCells;
+	/** She enters without her rest after calving. */
+	postpartumRest?: PostpartumRestFemale;
 	onToggle: () => void;
 }
 
@@ -33,6 +37,7 @@ export const LotFemaleRow: React.FC<LotFemaleRowProps> = ({
 	locked,
 	registering,
 	semen,
+	postpartumRest,
 	onToggle
 }) => {
 	const { cellSx, inputSx, indexSx, textCellSx, zebraBg, selectedBg } = useGridCellStyles();
@@ -40,11 +45,14 @@ export const LotFemaleRow: React.FC<LotFemaleRowProps> = ({
 	// Choosing the semen must not drop the female: the row toggles on click.
 	const keepRow = (e: React.MouseEvent) => chosen && e.stopPropagation();
 
-	const warning = female.is_breeding_eligible
+	const excluded = female.is_breeding_eligible
 		? undefined
 		: locked
 			? 'El ganadero la excluyó de reproducción: queda con los toros y se registra como expuesta.'
 			: 'El ganadero la excluyó de reproducción.';
+	const rest = postpartumRest ? postpartumRestLine(postpartumRest) : undefined;
+	const notFit = postpartumRest !== undefined && notFitInService(postpartumRest);
+	const warning = [excluded, notFit ? undefined : rest].filter(Boolean).join(' ') || undefined;
 
 	return (
 		<TableRow
@@ -110,7 +118,10 @@ export const LotFemaleRow: React.FC<LotFemaleRowProps> = ({
 					</TextField>
 				</TableCell>
 			)}
-			<SheetGridStatusCell warning={warning} />
+			<SheetGridStatusCell
+				error={notFit ? rest : undefined}
+				warning={warning}
+			/>
 		</TableRow>
 	);
 };

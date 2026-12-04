@@ -18,6 +18,8 @@ export interface IssueServiceOrdersPayload {
 	end_date?: string | null;
 	observations?: string | null;
 	lots: IssueLotPayload[];
+	/** Include the females that would not rest enough after calving before the service ends. */
+	accept_not_rested?: boolean;
 }
 
 export interface RegisterBullStayPayload {

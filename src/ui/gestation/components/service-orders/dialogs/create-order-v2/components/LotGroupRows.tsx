@@ -1,3 +1,4 @@
+import type { PostpartumRestFemale } from '@/features/gestation/hooks/usePostpartumRest';
 import React from 'react';
 import { Stack, TableCell, TableRow, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
@@ -23,6 +24,8 @@ interface LotGroupRowsProps {
 	registrable: Caravan[];
 	owingTacto: ReadonlyMap<number, PendingTactoFemale>;
 	semen?: PlannedSemenCells;
+	/** Females that enter without their rest after calving (starting or planning only). */
+	postpartumRest?: ReadonlyMap<number, PostpartumRestFemale>;
 	onMark: () => void;
 	onToggleFolded: () => void;
 	onSetApart: (batch: Batch, ids: number[]) => void;
@@ -40,6 +43,7 @@ export const LotGroupRows: React.FC<LotGroupRowsProps> = ({
 	registrable,
 	owingTacto,
 	semen,
+	postpartumRest,
 	onMark,
 	onToggleFolded,
 	onSetApart
@@ -174,6 +178,7 @@ export const LotGroupRows: React.FC<LotGroupRowsProps> = ({
 						locked={isComplete}
 						registering={registering}
 						semen={semen}
+						postpartumRest={postpartumRest?.get(female.id!)}
 						onToggle={() => toggleFemale(female.id!)}
 					/>
 				))}

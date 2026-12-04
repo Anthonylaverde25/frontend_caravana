@@ -9,6 +9,7 @@ import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import { LotGroup } from '../lotGroups';
 import { OrderSelection } from '../useCreateOrderV2Wizard';
 import LotGroupRows from './LotGroupRows';
+import type { PostpartumRestFemale } from '@/features/gestation/hooks/usePostpartumRest';
 import type { PlannedSemenCells } from './LotFemaleRow';
 
 interface LotFemalesGridProps {
@@ -21,6 +22,8 @@ interface LotFemalesGridProps {
 	owingTacto: ReadonlyMap<number, PendingTactoFemale>;
 	maxHeight?: SheetGridHeight;
 	semen?: PlannedSemenCells;
+	/** Females that enter without their rest after calving (starting or planning only). */
+	postpartumRest?: ReadonlyMap<number, PostpartumRestFemale>;
 	onMarkLot: (group: LotGroup) => void;
 	onMarkVisible: () => void;
 	onDropVisible: () => void;
@@ -38,6 +41,7 @@ export const LotFemalesGrid: React.FC<LotFemalesGridProps> = ({
 	owingTacto,
 	maxHeight,
 	semen,
+	postpartumRest,
 	onMarkLot,
 	onMarkVisible,
 	onDropVisible,
@@ -109,6 +113,7 @@ export const LotFemalesGrid: React.FC<LotFemalesGridProps> = ({
 							registrable={registrable}
 							owingTacto={owingTacto}
 							semen={semen}
+							postpartumRest={postpartumRest}
 							onMark={() => onMarkLot(group)}
 							onToggleFolded={() => toggleFolded(group.batch.id)}
 							onSetApart={onSetApart}

@@ -17,6 +17,8 @@ import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { useStartServiceTableStyles } from './useStartServiceTableStyles';
 import PlannedSemenCell from './PlannedSemenCell';
 import type { PlannedSemenProps } from './StartBatchFemalesStep';
+import type { PostpartumRestFemale } from '@/features/gestation/hooks/usePostpartumRest';
+import PostpartumRestChip from '@/ui/gestation/components/postpartum-rest/PostpartumRestChip';
 
 interface StartBatchFemalesTableProps {
   females: Caravan[];
@@ -28,6 +30,8 @@ interface StartBatchFemalesTableProps {
   someSelected: boolean;
   /** AI: one more column with the semen planned per female. */
   semen?: PlannedSemenProps;
+  /** Females that enter without their rest after calving. */
+  postpartumRest?: ReadonlyMap<number, PostpartumRestFemale>;
 }
 
 /**
@@ -44,6 +48,7 @@ export const StartBatchFemalesTable: React.FC<StartBatchFemalesTableProps> = ({
   allSelected,
   someSelected,
   semen,
+  postpartumRest,
 }) => {
   const {
     headerCellStyle,
@@ -231,7 +236,9 @@ export const StartBatchFemalesTable: React.FC<StartBatchFemalesTableProps> = ({
                     </TableCell>
 
                     <TableCell sx={{ ...bodyCellStyle, textAlign: 'center', borderRight: semen ? undefined : 0 }}>
-                      {!female.is_breeding_eligible ? (
+                      {postpartumRest?.has(female.id!) ? (
+                        <PostpartumRestChip female={postpartumRest.get(female.id!)!} />
+                      ) : !female.is_breeding_eligible ? (
                         <Chip
                           size="small"
                           label={female.breeding_exclusion_reason_label ?? 'Excluida'}

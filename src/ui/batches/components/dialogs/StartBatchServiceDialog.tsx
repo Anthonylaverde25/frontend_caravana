@@ -26,6 +26,8 @@ import { StartBatchSiresStep } from './start-service/StartBatchSiresStep';
 import { StartBatchParametersStep } from './start-service/StartBatchParametersStep';
 import AiParametersStep from './start-service/AiParametersStep';
 import { useStartServiceWizard } from './start-service/useStartServiceWizard';
+import { useStartServicePostpartumRest } from './start-service/useStartServicePostpartumRest';
+import PostpartumRestNotice from '@/ui/gestation/components/postpartum-rest/PostpartumRestNotice';
 import BatchQuickTransferDialog from '../details/BatchQuickTransferDialog';
 
 interface StartBatchServiceDialogProps {
@@ -46,6 +48,7 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
   const { data: allCaravans = [], isLoading: isLoadingCaravans } = useCaravans(open ? activeCompanyId : null, 'all');
   const semen = useSemenOptions();
   const w = useStartServiceWizard(open, batch?.id, allCaravans);
+  const rest = useStartServicePostpartumRest(open, batch?.id, w);
   const [settingApart, setSettingApart] = useState<number[] | null>(null);
   const startMutation = useStartBatchService(batch?.id);
   const isLastStep = w.activeStep === w.steps.length - 1;
@@ -61,8 +64,12 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
       return;
     }
     if (!batch?.id) return;
+    if (rest.blocks) {
+      enqueueSnackbar('Hay vientres que no llegan a estar aptos en este servicio: marcá la casilla para incluirlos igual, o sacalos del lote.', { variant: 'warning' });
+      return;
+    }
     startMutation.mutate(
-      { id: batch.id, ...w.payload() },
+      { id: batch.id, ...w.payload(), accept_not_rested: rest.accepted },
       {
         onSuccess: (order: { id: number; service_method?: string }) => {
           onClose();
@@ -133,6 +140,7 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
                   method={w.method}
                   onMethodChange={w.changeMethod}
                   picksIndividually={w.picksIndividually}
+                  postpartumRest={rest.byFemale}
                   semen={
                     w.isAi
                       ? {
@@ -185,6 +193,9 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
                   observations={w.observations}
                   setObservations={w.setObservations}
                 />
+              )}
+              {isLastStep && (
+                <PostpartumRestNotice females={rest.taken} restDays={rest.restDays} accepted={rest.accepted} onAcceptedChange={rest.setAccepted} />
               )}
             </>
           )}

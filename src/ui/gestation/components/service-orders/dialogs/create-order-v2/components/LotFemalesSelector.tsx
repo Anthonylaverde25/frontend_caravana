@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Button, Chip, InputAdornment, Stack, TextField } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
+import type { PostpartumRestFemale } from '@/features/gestation/hooks/usePostpartumRest';
 import type { PendingTactoFemale } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import type { SheetGridHeight } from '@/components/sheet-grid/SheetGrid';
@@ -27,6 +28,8 @@ export interface LotFemalesSelectorProps {
 	toolbar?: React.ReactNode;
 	/** AI orders: the semen planned for each female. */
 	semen?: PlannedSemenCells;
+	/** Females that enter without their rest after calving (starting or planning only). */
+	postpartumRest?: ReadonlyMap<number, PostpartumRestFemale>;
 }
 
 /**
@@ -43,7 +46,8 @@ export const LotFemalesSelector: React.FC<LotFemalesSelectorProps> = ({
 	selection,
 	maxHeight,
 	toolbar,
-	semen
+	semen,
+	postpartumRest
 }) => {
 	const [search, setSearch] = useState('');
 	const [settingApart, setSettingApart] = useState<{ batch: Batch; ids: number[] } | null>(null);
@@ -192,6 +196,7 @@ export const LotFemalesSelector: React.FC<LotFemalesSelectorProps> = ({
 				owingTacto={owingTacto}
 				maxHeight={maxHeight}
 				semen={semen}
+				postpartumRest={postpartumRest}
 				onMarkLot={markLot}
 				onMarkVisible={markVisible}
 				onDropVisible={dropVisible}
