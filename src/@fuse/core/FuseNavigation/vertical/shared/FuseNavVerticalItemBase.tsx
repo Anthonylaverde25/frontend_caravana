@@ -113,6 +113,7 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
   const { isOpen, openNavbar } = useNavbarContext();
   const isMobile = useThemeMediaQuery((theme) => theme.breakpoints.down("lg"));
   const isContracted = !isOpen && !isMobile;
+  const hasActiveChild = isCollapsable && Boolean(needsToBeOpened(pathname, item));
 
   function handleClick(e: React.MouseEvent<HTMLButtonElement>) {
     e.stopPropagation();
@@ -134,6 +135,19 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
 
   if (checkPermission && !item?.hasPermission) {
     return null;
+  }
+
+  if (item.type === "divider") {
+    return (
+      <Divider
+        sx={{
+          my: 1.25,
+          mx: isContracted ? "auto" : 1.25,
+          width: isContracted ? 32 : "auto",
+          opacity: 0.5,
+        }}
+      />
+    );
   }
 
   if (isGroup && isContracted) {
@@ -203,6 +217,19 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
               justifyContent: "center !important",
               alignItems: "center !important",
             }),
+            ...(hasActiveChild && {
+              "& .fuse-list-item-icon": {
+                color: "primary.main",
+              },
+              ...((!open || isContracted) && {
+                backgroundColor: (theme) =>
+                  alpha(
+                    theme.palette.primary.main,
+                    theme.palette.mode === "light" ? 0.08 : 0.14,
+                  ),
+                color: "primary.main",
+              }),
+            }),
             "&.active": {
               position: "relative",
               backgroundColor: (theme) =>
@@ -259,6 +286,10 @@ function FuseNavVerticalItemBase(props: FuseNavVerticalBaseProps) {
                       sx: {
                         ...primaryTitleProps?.sx,
                         ...(!isGroup && { fontSize: "0.84rem" }),
+                        ...(hasActiveChild && {
+                          fontWeight: 600,
+                          color: "primary.main",
+                        }),
                       },
                       ...(isGroup && {
                         color: "secondary",

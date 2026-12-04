@@ -77,7 +77,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = 
 
     const groupTitles = new Map(
       flattenData
-        .filter((item) => item.type === 'group' && item.title)
+        .filter((item) => (item.type === 'group' || item.type === 'collapse') && item.title)
         .map((group) => [group.order, group.title as string])
     );
 

@@ -10,9 +10,9 @@ i18n.addResourceBundle('tr', 'navigation', tr);
 i18n.addResourceBundle('ar', 'navigation', ar);
 
 /**
- * Flat 1-click navigation configuration for GANADERO v1.
- * Every screen is directly reachable without nested collapses, ordered by operational domain
- * and biological breeding cycle.
+ * Accordion navigation configuration for GANADERO v1.
+ * Keeps top-level daily screens immediately visible and collapses the 3 domain modules
+ * by default so the sidebar stays compact until opened or deep-linked.
  */
 const navigationConfig: FuseNavItemType[] = [
 	// ─── Home ────────────────────────────────────────────────────────────────
@@ -39,12 +39,17 @@ const navigationConfig: FuseNavItemType[] = [
 		icon: 'heroicons-outline:sparkles',
 		url: '/ximon'
 	},
+	{
+		id: 'nav-divider-modules',
+		type: 'divider'
+	},
 
 	// ─── HACIENDA ────────────────────────────────────────────────────────────
 	{
 		id: 'herd-management',
-		title: 'HACIENDA',
-		type: 'group',
+		title: 'Hacienda',
+		type: 'collapse',
+		icon: 'heroicons-outline:building-storefront',
 		children: [
 			{
 				// Own batches, production stages and movement traceability in one consolidated view.
@@ -104,8 +109,9 @@ const navigationConfig: FuseNavItemType[] = [
 	// ─── CRÍA Y SANIDAD ──────────────────────────────────────────────────────
 	{
 		id: 'breeding-and-health',
-		title: 'CRÍA Y SANIDAD',
-		type: 'group',
+		title: 'Cría y Sanidad',
+		type: 'collapse',
+		icon: 'heroicons-outline:heart',
 		children: [
 			{
 				// Matches /gestation/services/conventional, /insemination, and /history.
@@ -120,7 +126,7 @@ const navigationConfig: FuseNavItemType[] = [
 				id: 'breeding.monitoring',
 				title: 'Preñez y Monitoreo',
 				type: 'item',
-				icon: 'heroicons-outline:heart',
+				icon: 'heroicons-outline:eye',
 				url: '/gestation/list',
 				permission: [Permission.BREEDING_DIAGNOSIS_VIEW, Permission.BREEDING_BIRTHS_VIEW]
 			},
@@ -162,8 +168,9 @@ const navigationConfig: FuseNavItemType[] = [
 	// ─── COMERCIAL E INSUMOS ─────────────────────────────────────────────────
 	{
 		id: 'commercial-and-supplies',
-		title: 'COMERCIAL E INSUMOS',
-		type: 'group',
+		title: 'Comercial e Insumos',
+		type: 'collapse',
+		icon: 'heroicons-outline:shopping-bag',
 		children: [
 			{
 				id: 'supplies.partners',
