@@ -3,6 +3,7 @@ import { ServiceOrder, useServiceOrderDiagnosis } from '@/features/gestation/hoo
 import { formatDay } from '@/ui/gestation/utils/reproductiveVerdict';
 import DiagnosisProgressBar from '../diagnosis-summary/DiagnosisProgressBar';
 import ServiceOrderIncidentsPanel from '../diagnosis-summary/ServiceOrderIncidentsPanel';
+import PostpartumRestOutcomeLine from '../postpartum-rest/PostpartumRestOutcomeLine';
 import { hasServiceEnded, isOpenStatus } from '../../utils/serviceOrderStatus';
 
 interface ServiceOrderDiagnosisPanelProps {
@@ -45,6 +46,7 @@ export default function ServiceOrderDiagnosisPanel({ order, readOnly = false }: 
               .join('  ·  ')}
           </Typography>
         )}
+        {diagnosis?.postpartum_rest && <PostpartumRestOutcomeLine outcome={diagnosis.postpartum_rest} />}
         {diagnosis && <ServiceOrderIncidentsPanel orderId={order.id} incidents={diagnosis.incidents} readOnly={readOnly} />}
       </Stack>
     </Paper>

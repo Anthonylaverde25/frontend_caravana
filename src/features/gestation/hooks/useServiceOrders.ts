@@ -435,6 +435,33 @@ export interface ServiceOrderIncident {
   created_at: string | null;
 }
 
+/** Tacto of one group of cows, by their rest after calving. */
+export interface PostpartumRestGroup {
+  cows: number;
+  /** Pregnant + final empty: the base of the rate. */
+  diagnosed: number;
+  pregnant: number;
+  empty: number;
+  pending: number;
+  pregnancy_rate: number | null;
+}
+
+/**
+ * Cows that entered the service with their rest after calving against the ones that did not. A
+ * reading of the tacto, derived on every request: the batch is not split.
+ */
+export interface PostpartumRestOutcome {
+  rest_days: number;
+  service_start: string;
+  rested: PostpartumRestGroup & { female_ids: number[] };
+  not_rested: PostpartumRestGroup & {
+    females: Array<{ caravan_id: number; identification: string; last_calving_date: string; days_since_calving: number; missing_rest_days: number }>;
+  };
+  /** Heifers and females with no calving on record: out of the comparison. */
+  without_previous_calving: number;
+  small_sample: boolean;
+}
+
 export interface ServiceOrderDiagnosis {
   order_id: number;
   status: string;
@@ -446,6 +473,8 @@ export interface ServiceOrderDiagnosis {
   rounds: DiagnosisRound[];
   females: DiagnosisFemale[];
   incidents: ServiceOrderIncident[];
+  /** Null when every cow entered with her rest completed. */
+  postpartum_rest?: PostpartumRestOutcome | null;
 }
 
 /**
