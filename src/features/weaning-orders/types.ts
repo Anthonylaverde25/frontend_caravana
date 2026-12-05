@@ -6,6 +6,7 @@ import type {
 	TransferWarning
 } from '@/features/transfer-orders/types';
 import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
+import type { OrderNotificationRef, OrderStaffRef } from '@/components/orders/OrderResponsibilityCard';
 
 /**
  * A weaning order (DEST-01) as the API returns it.
@@ -145,6 +146,10 @@ export interface WeaningOrderSummary {
 	first_executed_at: string | null;
 	closed_at: string | null;
 	responsable: string | null;
+	assignee: OrderStaffRef | null;
+	completed_by: OrderStaffRef | null;
+	last_notified: OrderNotificationRef | null;
+	can_share_whatsapp: boolean;
 	observations: string | null;
 	closing_reason: string | null;
 	destinations: WeaningOrderDestination[];
@@ -191,6 +196,7 @@ export interface EmitWeaningOrderPayload {
 	category_mode: WeaningOrderCategoryMode;
 	weaning_date: string;
 	weaning_type: WeaningType | null;
+	employee_id?: number | null;
 	responsable?: string | null;
 	observations?: string | null;
 	destinations: WeaningDestinationPayload[];
@@ -206,6 +212,7 @@ export interface EmitWeaningOrderPayload {
 
 /** POST /weaning-orders/register: an order's payload plus what the chute measured. */
 export interface RegisterWeaningPayload extends Omit<EmitWeaningOrderPayload, 'animals' | 'issue'> {
+	completed_by_employee_id?: number | null;
 	animals: (EmitWeaningOrderPayload['animals'][number] & {
 		weight?: number | null;
 		not_weighed?: boolean;
@@ -232,6 +239,7 @@ export const ordersByActivityText = (
 /** POST /weaning-orders/{id}/execute: the day it happened and, per calf, what was measured or decided. */
 export interface ExecuteWeaningOrderBody {
 	weaning_date?: string;
+	completed_by_employee_id?: number | null;
 	/** Only these pending calves ("Registrar destetadas"); the rest stay pending. */
 	caravan_ids?: number[];
 	/** How they were weaned, when it differs from the plan. */

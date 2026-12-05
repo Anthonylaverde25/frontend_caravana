@@ -18,7 +18,11 @@ export interface ServiceOrderWhatsAppShare {
 /**
  * Builds the WhatsApp message and target phone for one service order and one company staff member.
  */
-export function useServiceOrderWhatsAppShare(orderId: number | null | undefined, employeeId: number | null) {
+export function useServiceOrderWhatsAppShare(
+	orderId: number | null | undefined,
+	employeeId: number | null,
+	enabled = true
+) {
 	const { activeCompanyId } = useCompany();
 
 	return useQuery<ServiceOrderWhatsAppShare>({
@@ -26,11 +30,11 @@ export function useServiceOrderWhatsAppShare(orderId: number | null | undefined,
 		queryFn: async () => {
 			const response = await axiosInstance.get<ServiceOrderWhatsAppShare>(
 				`/service-orders/${orderId}/whatsapp-share`,
-				{ params: { employee_id: employeeId } }
+				{ params: employeeId ? { employee_id: employeeId } : undefined }
 			);
 			return response.data;
 		},
-		enabled: Boolean(activeCompanyId && orderId && employeeId),
+		enabled: Boolean(enabled && activeCompanyId && orderId && employeeId),
 		retry: false,
 	});
 }

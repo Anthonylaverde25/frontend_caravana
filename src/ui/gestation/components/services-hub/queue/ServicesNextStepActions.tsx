@@ -156,7 +156,7 @@ export default function ServicesNextStepActions({ order, batchName, caravans, is
       >
         {workItems}
         {workItems.length > 0 && <Divider />}
-        {item('Enviar por WhatsApp', 'heroicons-outline:chat-bubble-left-right', () => setWhatsappOpen(true))}
+        {order.can_share_whatsapp !== false && !notStarted && item('Enviar por WhatsApp', 'heroicons-outline:chat-bubble-left-right', () => setWhatsappOpen(true))}
         {!isPanel && item('Ver detalle de la orden', 'heroicons-outline:eye', () => handlers.onView(order))}
         {item(`Ver vientres (${order.female_caravan_ids.length})`, 'heroicons-outline:list-bullet', () => setFemalesOpen(true))}
         {!notStarted && step !== 'CLOSE' && <Divider />}

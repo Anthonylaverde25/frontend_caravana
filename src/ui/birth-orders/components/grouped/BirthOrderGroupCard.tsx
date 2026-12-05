@@ -90,7 +90,7 @@ export const BirthOrderGroupCard: React.FC<BirthOrderGroupCardProps> = ({ order,
               {order.code}
             </Typography>
             <Typography variant="caption" sx={{ color: isDark ? 'rgba(255, 255, 255, 0.65)' : 'text.secondary', fontWeight: 500 }}>
-              {groups.length} {groups.length === 1 ? 'lote' : 'lotes'} &bull; {periodOf(order)} &bull; {order.responsable ?? 'Sin responsable'}
+              {groups.length} {groups.length === 1 ? 'lote' : 'lotes'} &bull; {periodOf(order)} &bull; {order.assignee?.name ?? order.responsable ?? 'Sin responsable'}
             </Typography>
           </Box>
         </Stack>

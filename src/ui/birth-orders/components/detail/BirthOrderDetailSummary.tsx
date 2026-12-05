@@ -59,7 +59,6 @@ export const BirthOrderDetailSummary: React.FC<{ order: BirthOrder }> = ({ order
       )}
       {order.first_executed_at && <Fact label="Primera recorrida registrada">{formatDateTime(order.first_executed_at)}</Fact>}
       {order.closed_at && <Fact label="Cerrada">{formatDateTime(order.closed_at)}</Fact>}
-      {order.responsable && <Fact label="Responsable">{order.responsable}</Fact>}
       {order.closing_reason && <Fact label="Motivo de cierre">{order.closing_reason}</Fact>}
     </Box>
 

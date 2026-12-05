@@ -26,6 +26,7 @@ export function buildIssuePayload(
 		start_date: details.startDate,
 		end_date: isAi ? null : details.endDate || null,
 		observations: details.observations.trim() || null,
+		employee_id: details.employeeId,
 		accept_not_rested: acceptNotRested,
 		lots: lots.map((lot) => {
 			const bulls = isAi ? [] : (details.bullsByBatch[lot.batchId] ?? []);
@@ -65,6 +66,8 @@ export function buildRegisterPayload(
 		start_date: details.startDate,
 		end_date: details.endDate,
 		observations: details.observations.trim() || null,
+		employee_id: details.employeeId,
+		completed_by_employee_id: details.completedByEmployeeId,
 		lots: lots.map((lot) => ({
 			batch_id: lot.batchId,
 			female_caravan_ids: lot.selectedCaravanIds,

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Button, Paper, Stack, TextField, Typography } from '@mui/material';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { filledInputProps, sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import type { RegisterBirthsHeader } from './registerBirths';
 
@@ -45,13 +46,19 @@ export const RegisterBirthsRoundCard: React.FC<RegisterBirthsRoundCardProps> = (
         >
           Usarla en {missingDates} fila(s) sin fecha
         </Button>
-        <TextField
-          label="Responsable de la recorrida"
-          variant="filled"
-          fullWidth
-          value={header.responsable}
-          onChange={(e) => onHeader({ ...header, responsable: e.target.value })}
-          InputProps={filledInputProps}
+        <EmployeeAssigneeSelect
+          size="small"
+          label="Responsable de la orden (opcional)"
+          value={header.employeeId}
+          onChange={(employeeId) => onHeader({ ...header, employeeId })}
+        />
+        <EmployeeAssigneeSelect
+          size="small"
+          label="Operario que registró en campo (opcional)"
+          emptyLabel="Sin indicar"
+          value={header.completedByEmployeeId}
+          onChange={(completedByEmployeeId) => onHeader({ ...header, completedByEmployeeId })}
+          helperText="Se registra al completar la orden."
         />
         <TextField
           label="Observaciones"

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { useEmployeeOptions } from '@/features/employees/hooks/useEmployeeOptions';
 import { WEANING_TYPE_LABELS } from '@/features/weaning-orders/types';
 import type { WeaningOrderFormState } from '../../hooks/useWeaningOrderForm';
 import { managementLabel, WeaningBatchOption } from '../start/WeaningBatchSelectField';
@@ -36,7 +37,11 @@ const Fact: React.FC<{ label: string; value: React.ReactNode; hint?: string }> =
  * back to the dialog ("Editar"), so the confirmation never repeats those fields.
  */
 export const WeaningOrderSummaryCard: React.FC<WeaningOrderSummaryCardProps> = ({ form, batchesById, rodeos, onEdit }) => {
+  const { data: employees = [] } = useEmployeeOptions();
   const register = form.mode === 'register';
+  const assigneeName =
+    employees.find((e) => e.id === form.header.employeeId)?.name ??
+    (form.header.responsable.trim() || 'Sin asignar');
   const single = form.destinationMode === 'single';
   const destination = form.activeDestinations[0];
   const batch = destination?.batchId != null ? batchesById.get(destination.batchId) : undefined;
@@ -77,7 +82,7 @@ export const WeaningOrderSummaryCard: React.FC<WeaningOrderSummaryCardProps> = (
           />
           <Fact label="Categoría" value={CATEGORY_TEXT[form.categoryMode]} />
           <Fact label={register ? 'Destetado el' : 'Fecha planificada'} value={formatDate(form.header.weaningDate)} />
-          <Fact label="Responsable" value={form.header.responsable.trim() || 'Sin indicar'} />
+          <Fact label="Responsable" value={assigneeName} />
         </Box>
         <Button
           variant="outlined"

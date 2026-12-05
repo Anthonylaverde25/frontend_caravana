@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSnackbar } from 'notistack';
+import { useCompany } from '@/contexts/CompanyContext';
 import { ServiceOrder, useCloseServiceOrderDiagnosis } from '@/features/gestation/hooks/useServiceOrders';
 import { todayIso } from '@/ui/gestation/utils/reproductiveVerdict';
 import { apiErrorData } from '@/ui/gestation/utils/apiError';
@@ -28,6 +29,7 @@ interface CloseFlowOptions {
  */
 export function useCloseDiagnosisFlow(order: ServiceOrder, { entries = NO_ENTRIES, closingDate, onDone, onPending }: CloseFlowOptions) {
   const { enqueueSnackbar } = useSnackbar();
+  const { activeEmployeeId } = useCompany();
   const ctx = useDiagnosisRoundContext(order);
   const closeMutation = useCloseServiceOrderDiagnosis();
 
@@ -41,6 +43,7 @@ export function useCloseDiagnosisFlow(order: ServiceOrder, { entries = NO_ENTRIE
     scheduledMovementDate: closingDate ?? todayIso(),
     remainingAction: null,
     remainingTargetBatchId: null,
+    completedByEmployeeId: activeEmployeeId ?? order.completed_by?.id ?? order.assignee?.id ?? null,
   }));
 
   // AI (semen S-B): the never inseminated are neither scanned nor counted (IA12); they only get an optional note.

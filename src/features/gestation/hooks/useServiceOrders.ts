@@ -1,12 +1,15 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axiosInstance from '@/utils/axios';
+import type { OrderNotificationRef, OrderStaffRef } from '@/components/orders/OrderResponsibilityCard';
 
 export interface ServiceOrderHistory {
   id: number;
   from_status: string | null;
   to_status: string;
   action_user_id: number;
+  action_user?: { id: number; name: string | null } | null;
   action_reason: string | null;
+  action_metadata?: Record<string, unknown> | null;
   created_at: string;
 }
 
@@ -94,6 +97,10 @@ export interface ServiceOrder {
   /** Issued in the system, or registered after the service ended in the field. */
   kind?: 'ISSUED' | 'REGISTERED';
   requested_by_user_id: number | null;
+  assignee?: OrderStaffRef | null;
+  completed_by?: OrderStaffRef | null;
+  last_notified?: OrderNotificationRef | null;
+  can_share_whatsapp?: boolean;
   reviewed_by_user_id: number | null;
   approved_by_user_id: number | null;
   reviewed_at: string | null;
@@ -129,7 +136,7 @@ export interface ServiceOrder {
     scrotal_circumference?: number | null;
     service_capacity?: string | null;
   }[];
-  bull_replacements?: any[];
+  bull_replacements?: unknown[];
   service_type: 'single' | 'rotation' | 'multi';
   service_method?: ServiceMethod;
   insemination_summary?: InseminationSummary | null;
@@ -196,18 +203,21 @@ export function useCloseServiceOrderWithBullWithdrawal() {
       observations,
       defaultDestinationBatchId,
       bullDestinations,
+      completedByEmployeeId,
     }: {
       id: number;
       withdrawalDate: string;
       observations?: string;
       defaultDestinationBatchId?: number | null;
       bullDestinations?: { male_caravan_id: number; destination_batch_id: number }[];
+      completedByEmployeeId?: number | null;
     }) => {
       const response = await axiosInstance.post(`/service-orders/${id}/close-service`, {
         withdrawal_date: withdrawalDate,
         observations,
         default_destination_batch_id: defaultDestinationBatchId,
         bull_destinations: bullDestinations,
+        completed_by_employee_id: completedByEmployeeId ?? null,
       });
       return response.data;
     },
@@ -300,7 +310,7 @@ export function useRegisterGestationDiagnosis() {
 export function useBulkRegisterGestationDiagnosis() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (diagnoses: Array<{
+    mutationFn: async (diagnoses: {
       caravan_id: number;
       service_order_id: number;
       is_pregnant: boolean;
@@ -308,7 +318,7 @@ export function useBulkRegisterGestationDiagnosis() {
       gestation_months?: number | null;
       diagnosis_date: string;
       empty_destination_batch_id?: number | null;
-    }>) => {
+    }[]) => {
       const response = await axiosInstance.post('/caravans/bulk-gestation-diagnosis', {
         diagnoses
       });
@@ -338,6 +348,7 @@ export function useCreateServiceOrder() {
       service_type?: 'single' | 'rotation' | 'multi';
       is_controlled_service?: boolean;
       female_sire_assignments?: { female_caravan_id: number; assigned_male_caravan_id: number }[];
+      employee_id?: number | null;
     }) => {
       const response = await axiosInstance.post('/service-orders', data);
       return response.data;
@@ -455,7 +466,7 @@ export interface PostpartumRestOutcome {
   service_start: string;
   rested: PostpartumRestGroup & { female_ids: number[] };
   not_rested: PostpartumRestGroup & {
-    females: Array<{ caravan_id: number; identification: string; last_calving_date: string; days_since_calving: number; missing_rest_days: number }>;
+    females: { caravan_id: number; identification: string; last_calving_date: string; days_since_calving: number; missing_rest_days: number }[];
   };
   /** Heifers and females with no calving on record: out of the comparison. */
   without_previous_calving: number;
@@ -539,6 +550,7 @@ export interface CloseServiceOrderDiagnosisPayload {
   remaining_females_target_batch_id?: number | null;
   /** AI (semen S-B): optional note per never inseminated female (IA12). */
   not_inseminated_reasons?: { female_caravan_id: number; reason: NotInseminatedReason | null }[];
+  completed_by_employee_id?: number | null;
 }
 
 export interface CloseServiceOrderDiagnosisResult {
@@ -605,6 +617,40 @@ export function useServiceOrder(id: number | undefined | null) {
       return response.data;
     },
     enabled: !!id
+  });
+}
+
+/**
+ * Assigns, reassigns, or clears the responsible staff member on an active service order.
+ */
+export function useAssignServiceOrder() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, employee_id }: { id: number; employee_id: number | null }) => {
+      const response = await axiosInstance.patch<ServiceOrder>(`/service-orders/${id}/assignee`, { employee_id });
+      return response.data;
+    },
+    onSuccess: (order) => {
+      queryClient.setQueryData(serviceOrderKeys.detail(order.id), order);
+      queryClient.invalidateQueries({ queryKey: serviceOrderKeys.all });
+    },
+  });
+}
+
+/**
+ * Logs that a firm, open service order was communicated to a staff member via WhatsApp.
+ */
+export function useRecordServiceOrderWhatsAppNotification() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, employee_id }: { id: number; employee_id: number }) => {
+      const response = await axiosInstance.post<ServiceOrder>(`/service-orders/${id}/whatsapp-notified`, { employee_id });
+      return response.data;
+    },
+    onSuccess: (order) => {
+      queryClient.setQueryData(serviceOrderKeys.detail(order.id), order);
+      queryClient.invalidateQueries({ queryKey: serviceOrderKeys.all });
+    },
   });
 }
 

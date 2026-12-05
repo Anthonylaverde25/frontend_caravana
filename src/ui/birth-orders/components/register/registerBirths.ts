@@ -12,11 +12,16 @@ export const registerBirthsPath = (batchId: number) => `/gestation/list/${batchI
 
 /** The data of the registration as a whole: the round is asked on the same screen as the calvings. */
 export interface RegisterBirthsHeader {
-  responsable: string;
+  employeeId: number | null;
+  completedByEmployeeId: number | null;
   observations: string;
 }
 
-export const emptyRegisterHeader = (): RegisterBirthsHeader => ({ responsable: '', observations: '' });
+export const emptyRegisterHeader = (defaultEmployeeId: number | null = null): RegisterBirthsHeader => ({
+  employeeId: null,
+  completedByEmployeeId: defaultEmployeeId,
+  observations: ''
+});
 
 export type BirthSheetFilter = 'pending' | 'stated' | 'all';
 export type BirthStageFilter = 'ALL' | 'head' | 'body' | 'tail';
@@ -61,7 +66,8 @@ export function matchesSheetQuery(female: BirthRollFemale, query: BirthSheetQuer
 export const toRegisterPayload = (header: RegisterBirthsHeader, roll: BirthRollState): RegisterBirthsPayload => ({
   period_start: null,
   period_end: null,
-  responsable: header.responsable.trim() || null,
+  employee_id: header.employeeId,
+  completed_by_employee_id: header.completedByEmployeeId,
   observations: header.observations.trim() || null,
   animals: roll.payload(),
   weighing_incident: roll.incident

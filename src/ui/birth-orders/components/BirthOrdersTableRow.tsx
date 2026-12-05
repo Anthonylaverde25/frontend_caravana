@@ -63,7 +63,7 @@ export const BirthOrdersTableRow: React.FC<BirthOrdersTableRowProps> = ({ order,
       <TableCell sx={bodyCell}>
         <Typography sx={primaryText}>{periodOf(order)}</Typography>
         <Typography variant="caption" sx={captionText}>
-          {order.responsable ?? 'Sin responsable'}
+          {order.assignee?.name ?? order.responsable ?? 'Sin responsable'}
         </Typography>
       </TableCell>
       <TableCell sx={bodyCell}>

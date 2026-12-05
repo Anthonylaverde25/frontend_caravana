@@ -25,7 +25,8 @@ export interface BatchWeighingFormState {
   time: string;
   shrunkCondition: ShrunkCondition;
   shrinkPct: string;
-  responsable: string;
+  employeeId: number | null;
+  completedByEmployeeId: number | null;
   observations: string;
   /** BY_CATEGORY entry: kg per head by category. An empty one keeps the weights of its animals. */
   averages: Record<string, string>;
@@ -55,14 +56,18 @@ const today = localToday;
 
 export const categoryKey = (category: Pick<BatchCategoryCount, 'category_id'>) => String(category.category_id ?? 'none');
 
-export function initialBatchWeighingState(type?: WeighingType): BatchWeighingFormState {
+export function initialBatchWeighingState(
+  type?: WeighingType,
+  activeEmployeeId: number | null = null
+): BatchWeighingFormState {
   return {
     type: type?.code ?? 'BATCH_AVERAGE',
     date: today(),
     time: '',
     shrunkCondition: type?.default_shrunk_condition ?? 'FULL_WEIGHT',
     shrinkPct: '',
-    responsable: '',
+    employeeId: null,
+    completedByEmployeeId: activeEmployeeId,
     observations: '',
     averages: {},
     withTare: false,
@@ -188,7 +193,8 @@ export function toBatchWeighingPayload(
     weighing_time: form.time || null,
     shrunk_condition: form.shrunkCondition,
     shrink_pct: form.shrunkCondition === 'CALCULATED' ? Number(form.shrinkPct) : null,
-    responsable: form.responsable.trim() || null,
+    employee_id: form.employeeId,
+    completed_by_employee_id: form.completedByEmployeeId,
     observations: form.observations.trim() || null,
     entry,
     ...(entry === 'BY_CATEGORY'

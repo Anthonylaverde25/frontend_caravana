@@ -19,6 +19,7 @@ export interface ClosingDecisions {
   scheduledMovementDate: string;
   remainingAction: ServiceClosureRemainingFemalesAction | null;
   remainingTargetBatchId: number | null;
+  completedByEmployeeId: number | null;
 }
 
 export interface ProjectedClosing {
@@ -141,5 +142,6 @@ export function buildClosePayload(
     remaining_females_action: remainingDecided ? decisions.remainingAction : null,
     remaining_females_target_batch_id:
       remainingDecided && decisions.remainingAction === 'MOVE_OUT' ? decisions.remainingTargetBatchId : null,
+    completed_by_employee_id: decisions.completedByEmployeeId,
   };
 }

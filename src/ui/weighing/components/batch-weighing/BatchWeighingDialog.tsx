@@ -2,6 +2,7 @@ import { forwardRef, ReactElement, Ref, useEffect, useMemo, useState } from 'rea
 import { Alert, Box, Checkbox, Dialog, FormControlLabel, Paper, Slide, Stack, Tooltip, Typography } from '@mui/material';
 import type { TransitionProps } from '@mui/material/transitions';
 import FullScreenEntryBar from '@/components/FullScreenEntryBar';
+import { useCompany } from '@/contexts/CompanyContext';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import { summarizeCageGroups } from '@/core/weighing/domain/services/cageGroups';
 import { useBatchOverview } from '@/features/batches/hooks/useBatchOverview';
@@ -40,6 +41,7 @@ const SlideUp = forwardRef(function SlideUp(props: TransitionProps & { children:
  * on the batch and not on a caravan.
  */
 export function BatchWeighingDialog({ open, onClose, batch }: BatchWeighingDialogProps) {
+  const { activeEmployeeId } = useCompany();
   const { data: allTypes = [] } = useWeighingTypes();
   const types = useMemo(() => allTypes.filter((t) => t.allows_group), [allTypes]);
   const defaultType = types.find((t) => t.code === 'BATCH_AVERAGE') ?? types[0];
@@ -50,17 +52,17 @@ export function BatchWeighingDialog({ open, onClose, batch }: BatchWeighingDialo
   const batchHeads = overview ? categories.reduce((sum, c) => sum + c.count, 0) : null;
 
   const register = useRegisterBatchWeighing();
-  const [form, setForm] = useState<BatchWeighingFormState>(() => initialBatchWeighingState());
+  const [form, setForm] = useState<BatchWeighingFormState>(() => initialBatchWeighingState(undefined, activeEmployeeId));
   const [errors, setErrors] = useState<BatchWeighingFormErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
-      setForm(initialBatchWeighingState(defaultType));
+      setForm(initialBatchWeighingState(defaultType, activeEmployeeId));
       setErrors({});
       setServerError(null);
     }
-  }, [open, batch?.id, defaultType?.code]);
+  }, [open, batch?.id, defaultType?.code, activeEmployeeId]);
 
   const entry = types.find((t) => t.code === form.type)?.batch_entry ?? 'BY_CATEGORY';
 
@@ -90,9 +92,9 @@ export function BatchWeighingDialog({ open, onClose, batch }: BatchWeighingDialo
     try {
       await register.mutateAsync(toBatchWeighingPayload(batch.id, form, entry, categories));
       onClose();
-    } catch (error: any) {
-      const data = error?.response?.data;
-      const firstFieldError = data?.errors ? (Object.values(data.errors)[0] as string[])[0] : null;
+    } catch (error: unknown) {
+      const data = (error as { response?: { data?: { errors?: Record<string, string[]>; message?: string } } })?.response?.data;
+      const firstFieldError = data?.errors ? Object.values(data.errors)[0]?.[0] : null;
       setServerError(firstFieldError ?? data?.message ?? 'No se pudo registrar el pesaje.');
     }
   };

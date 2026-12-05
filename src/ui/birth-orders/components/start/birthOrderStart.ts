@@ -6,6 +6,7 @@ export type BirthFormMode = 'order' | 'register';
 export interface BirthOrderHeader {
   periodStart: string;
   periodEnd: string;
+  employeeId: number | null;
   responsable: string;
   observations: string;
 }
@@ -23,7 +24,13 @@ export interface BirthOrderStart {
   batchId?: number | null;
 }
 
-export const emptyBirthHeader = (): BirthOrderHeader => ({ periodStart: '', periodEnd: '', responsable: '', observations: '' });
+export const emptyBirthHeader = (): BirthOrderHeader => ({
+  periodStart: '',
+  periodEnd: '',
+  employeeId: null,
+  responsable: '',
+  observations: ''
+});
 
 export const startFromDraft = (order: BirthOrder): BirthOrderStart => ({
   orderId: order.id,
@@ -32,7 +39,8 @@ export const startFromDraft = (order: BirthOrder): BirthOrderStart => ({
   header: {
     periodStart: order.period_start ?? '',
     periodEnd: order.period_end ?? '',
-    responsable: order.responsable ?? '',
+    employeeId: order.assignee?.id ?? null,
+    responsable: order.assignee?.name ?? order.responsable ?? '',
     observations: order.observations ?? ''
   }
 });
@@ -40,7 +48,8 @@ export const startFromDraft = (order: BirthOrder): BirthOrderStart => ({
 export const toOrderPayload = (start: BirthOrderStart, issue: boolean): EmitBirthOrderPayload => ({
   period_start: start.header.periodStart || null,
   period_end: start.header.periodEnd || null,
-  responsable: start.header.responsable.trim() || null,
+  employee_id: start.header.employeeId,
+  responsable: start.header.employeeId === null ? start.header.responsable.trim() || null : null,
   observations: start.header.observations.trim() || null,
   animals: start.motherIds.map((id) => ({ caravan_id: id })),
   issue

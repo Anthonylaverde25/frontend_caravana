@@ -1,4 +1,5 @@
 import { Alert, Box, Button, Grid, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import type { ServiceOrderDiagnosis } from '@/features/gestation/hooks/useServiceOrders';
 import { formatDay, todayIso } from '@/ui/gestation/utils/reproductiveVerdict';
 import type { BatchOption } from '../../diagnosis-entry/DiagnosisEntryRow';
@@ -133,6 +134,14 @@ export default function CloseConfirmationStep({
           ))}
         </TextField>
       )}
+
+      <EmployeeAssigneeSelect
+        size="small"
+        label="Completada en campo por (opcional)"
+        emptyLabel="Sin indicar"
+        value={decisions.completedByEmployeeId}
+        onChange={(id) => onDecisions({ completedByEmployeeId: id })}
+      />
 
       <TextField
         fullWidth

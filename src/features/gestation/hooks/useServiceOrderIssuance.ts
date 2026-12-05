@@ -17,6 +17,7 @@ export interface IssueServiceOrdersPayload {
 	start_date: string;
 	end_date?: string | null;
 	observations?: string | null;
+	employee_id?: number | null;
 	lots: IssueLotPayload[];
 	/** Include the females that would not rest enough after calving before the service ends. */
 	accept_not_rested?: boolean;
@@ -35,6 +36,8 @@ export interface RegisterServiceOrdersPayload {
 	start_date: string;
 	end_date: string;
 	observations?: string | null;
+	employee_id?: number | null;
+	completed_by_employee_id?: number | null;
 	lots: { batch_id: number; female_caravan_ids: number[]; bulls: RegisterBullStayPayload[] }[];
 }
 
@@ -51,6 +54,7 @@ export interface UpdatePlannedPayload {
 	start_date: string;
 	end_date: string | null;
 	observations: string | null;
+	employee_id?: number | null;
 	male_caravan_ids: number[];
 }
 

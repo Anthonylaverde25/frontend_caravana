@@ -5,6 +5,7 @@ import type { TransitionProps } from '@mui/material/transitions';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
 import FullScreenEntryBar from '@/components/FullScreenEntryBar';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useMothersInOpenService, useOpenBirthOrderMothers } from '@/features/birth-orders/hooks/useBirthOrders';
@@ -154,12 +155,15 @@ export const BirthOrderStartDialog: React.FC<BirthOrderStartDialogProps> = ({ op
                   sx={{ flex: 1 }}
                 />
               </Stack>
-              <TextField
-                label="Responsable de las recorridas"
-                variant="filled"
-                value={header.responsable}
-                onChange={(e) => setField('responsable', e.target.value)}
-                InputProps={filledInputProps}
+              <EmployeeAssigneeSelect
+                label="Responsable de las recorridas (opcional)"
+                value={header.employeeId}
+                onChange={(employeeId) => setHeader((prev) => ({ ...prev, employeeId, responsable: '' }))}
+                helperText={
+                  !header.employeeId && header.responsable.trim()
+                    ? `Texto anterior: "${header.responsable.trim()}" (elegí un miembro del personal para vincularlo)`
+                    : undefined
+                }
               />
               <TextField
                 label="Observaciones"

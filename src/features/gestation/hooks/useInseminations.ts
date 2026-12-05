@@ -62,11 +62,24 @@ export function useEndInseminationService() {
   const invalidate = useInvalidateAfterInsemination();
 
   return useMutation({
-    mutationFn: async ({ orderId, endDate, reasons, observations }: { orderId: number; endDate: string; reasons: NotInseminatedReasonsPayload; observations?: string }) =>
+    mutationFn: async ({
+      orderId,
+      endDate,
+      reasons,
+      observations,
+      completedByEmployeeId,
+    }: {
+      orderId: number;
+      endDate: string;
+      reasons: NotInseminatedReasonsPayload;
+      observations?: string;
+      completedByEmployeeId?: number | null;
+    }) =>
       (await axiosInstance.post(`/service-orders/${orderId}/end-service`, {
         end_date: endDate,
         not_inseminated_reasons: reasons,
         observations: observations || undefined,
+        completed_by_employee_id: completedByEmployeeId ?? null,
       })).data as ServiceOrder,
     onSuccess: () => invalidate(),
   });

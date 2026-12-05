@@ -1,5 +1,6 @@
 import type { TransferOrderHistoryEntry, TransferOrderKind, TransferOrderStatus } from '@/features/transfer-orders/types';
 import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
+import type { OrderNotificationRef, OrderStaffRef } from '@/components/orders/OrderResponsibilityCard';
 
 /**
  * A birth order (PAR-01) as the API returns it.
@@ -208,6 +209,10 @@ export interface BirthOrderSummary {
   first_executed_at: string | null;
   closed_at: string | null;
   responsable: string | null;
+  assignee: OrderStaffRef | null;
+  completed_by: OrderStaffRef | null;
+  last_notified: OrderNotificationRef | null;
+  can_share_whatsapp: boolean;
   observations: string | null;
   closing_reason: string | null;
   created_at: string | null;
@@ -225,6 +230,7 @@ export type BirthOrderWithRoll = BirthOrderSummary & { animals: BirthOrderAnimal
 export interface EmitBirthOrderPayload {
   period_start: string | null;
   period_end: string | null;
+  employee_id?: number | null;
   responsable?: string | null;
   observations?: string | null;
   animals: { caravan_id: number }[];
@@ -256,6 +262,7 @@ export interface BirthFieldPayload {
 /** POST /birth-orders/register. */
 export interface RegisterBirthsPayload extends Omit<EmitBirthOrderPayload, 'animals' | 'issue'> {
   animals: BirthFieldPayload[];
+  completed_by_employee_id?: number | null;
   /** A problem with the weighing, declared for the calves weighed later. */
   weighing_incident?: WeighingIncidentDeclaration | null;
 }
@@ -263,6 +270,7 @@ export interface RegisterBirthsPayload extends Omit<EmitBirthOrderPayload, 'anim
 /** POST /birth-orders/{id}/execute. */
 export interface ExecuteBirthOrderBody {
   round_date?: string;
+  completed_by_employee_id?: number | null;
   animals: BirthFieldPayload[];
   /** A problem with the weighing, declared for the calves weighed later. */
   weighing_incident?: WeighingIncidentDeclaration | null;

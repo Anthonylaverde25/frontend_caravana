@@ -123,13 +123,57 @@ export function useCloseIncompleteBirthOrder() {
   const invalidate = useInvalidateOrders();
 
   return useMutation({
-    mutationFn: async ({ id, reason }: { id: number; reason: string }): Promise<BirthOrder> =>
-      (await axiosInstance.post<BirthOrder>(`/birth-orders/${id}/close-incomplete`, { reason })).data,
+    mutationFn: async ({
+      id,
+      reason,
+      completed_by_employee_id
+    }: {
+      id: number;
+      reason: string;
+      completed_by_employee_id?: number | null;
+    }): Promise<BirthOrder> =>
+      (
+        await axiosInstance.post<BirthOrder>(`/birth-orders/${id}/close-incomplete`, {
+          reason,
+          ...(completed_by_employee_id !== undefined ? { completed_by_employee_id } : {})
+        })
+      ).data,
     onSuccess: (order) => {
       invalidate();
       toast.success(`Orden ${order.code} cerrada incompleta`);
     },
     onError: (error) => toast.error(birthOrderErrorMessage(error, 'No se pudo cerrar la orden'))
+  });
+}
+
+/** Assigns or clears the responsible staff member for an active birth order. */
+export function useAssignBirthOrder() {
+  const invalidate = useInvalidateOrders();
+
+  return useMutation({
+    mutationFn: async ({ id, employee_id }: { id: number; employee_id: number | null }): Promise<BirthOrder> =>
+      (await axiosInstance.patch<BirthOrder>(`/birth-orders/${id}/assignee`, { employee_id })).data,
+    onSuccess: (order) => {
+      invalidate();
+      toast.success(
+        order.assignee?.name
+          ? `Responsable actualizado: ${order.assignee.name}`
+          : `Orden ${order.code} marcada como sin asignar`
+      );
+    },
+    onError: (error) => toast.error(birthOrderErrorMessage(error, 'No se pudo actualizar el responsable'))
+  });
+}
+
+/** Records that a firm birth order was communicated via WhatsApp to a staff member. */
+export function useRecordBirthOrderWhatsAppNotification() {
+  const invalidate = useInvalidateOrders();
+
+  return useMutation({
+    mutationFn: async ({ id, employee_id }: { id: number; employee_id: number }): Promise<BirthOrder> =>
+      (await axiosInstance.post<BirthOrder>(`/birth-orders/${id}/whatsapp-notified`, { employee_id })).data,
+    onSuccess: () => invalidate(),
+    onError: (error) => toast.error(birthOrderErrorMessage(error, 'No se pudo registrar el envío por WhatsApp'))
   });
 }
 

@@ -64,11 +64,14 @@ export interface SourceOrder {
 	code: string;
 	plannedDestinations: string;
 	plannedType: WeaningType | '';
+	assigneeId?: number | null;
 }
 
 export interface WeaningFormHeader {
 	weaningDate: string;
 	weaningType: WeaningType | '';
+	employeeId: number | null;
+	completedByEmployeeId: number | null;
 	responsable: string;
 	observations: string;
 }
@@ -147,6 +150,8 @@ export const startFromDraft = (order: WeaningOrder): WeaningOrderStart => {
 		header: {
 			weaningDate: order.weaning_date,
 			weaningType: order.weaning_type ?? '',
+			employeeId: order.assignee?.id ?? null,
+			completedByEmployeeId: null,
 			responsable: order.responsable ?? '',
 			observations: order.observations ?? ''
 		},
@@ -181,6 +186,8 @@ export const startFromOrder = (order: WeaningOrder, calfIds: number[], returnTo?
 		header: {
 			weaningDate: today(),
 			weaningType: order.weaning_type ?? '',
+			employeeId: order.assignee?.id ?? null,
+			completedByEmployeeId: null,
 			responsable: order.responsable ?? '',
 			observations: ''
 		},
@@ -203,7 +210,8 @@ export const startFromOrder = (order: WeaningOrder, calfIds: number[], returnTo?
 			id: order.id,
 			code: order.code,
 			plannedDestinations: destinationSignature(order.destination_mode, drafts),
-			plannedType: order.weaning_type ?? ''
+			plannedType: order.weaning_type ?? '',
+			assigneeId: order.assignee?.id ?? null
 		},
 		returnTo
 	};
@@ -218,6 +226,8 @@ export function useWeaningOrderForm(mode: WeaningFormMode) {
 	const [header, setHeader] = useState<WeaningFormHeader>({
 		weaningDate: today(),
 		weaningType: '',
+		employeeId: null,
+		completedByEmployeeId: null,
 		responsable: '',
 		observations: ''
 	});
@@ -325,6 +335,8 @@ export function useWeaningOrderForm(mode: WeaningFormMode) {
 		setHeader({
 			weaningDate: order.weaning_date,
 			weaningType: order.weaning_type ?? '',
+			employeeId: order.assignee?.id ?? null,
+			completedByEmployeeId: order.completed_by?.id ?? null,
 			responsable: order.responsable ?? '',
 			observations: order.observations ?? ''
 		});
@@ -408,7 +420,8 @@ export function useWeaningOrderForm(mode: WeaningFormMode) {
 		category_mode: categoryMode,
 		weaning_date: header.weaningDate,
 		weaning_type: header.weaningType || null,
-		responsable: header.responsable.trim() || null,
+		employee_id: header.employeeId,
+		responsable: header.employeeId != null ? null : (header.responsable.trim() || null),
 		observations: header.observations.trim() || null,
 		destinations: destinationPayload(),
 		animals: calfIds.map(animalPayload),
@@ -420,6 +433,7 @@ export function useWeaningOrderForm(mode: WeaningFormMode) {
 
 		return {
 			...order,
+			completed_by_employee_id: header.completedByEmployeeId,
 			animals: calfIds.map((id) => {
 				const weight = calves[id]?.weight.trim().replace(',', '.') ?? '';
 
@@ -447,6 +461,7 @@ export function useWeaningOrderForm(mode: WeaningFormMode) {
 
 		return {
 			weaning_date: header.weaningDate,
+			completed_by_employee_id: header.completedByEmployeeId,
 			caravan_ids: calfIds,
 			...(typeChanged ? { weaning_type: header.weaningType || null } : {}),
 			...(redeclared ? { destinations: register.destinations } : {}),

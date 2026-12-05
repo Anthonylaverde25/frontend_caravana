@@ -1,7 +1,9 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { toast } from 'sonner';
+import { useCompany } from '@/contexts/CompanyContext';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import type { BirthOrder } from '@/features/birth-orders/types';
 import { birthOrderErrorMessage, isOpenBirthLine } from '@/features/birth-orders/types';
 import { useExecuteBirthOrder } from '@/features/birth-orders/hooks/useBirthOrderMutations';
@@ -22,7 +24,11 @@ interface ExecuteBirthOrderDialogProps {
  * through the same PAR-01 processing as the paper.
  */
 const ExecuteBirthOrderContent: React.FC<{ order: BirthOrder; onClose: () => void }> = ({ order, onClose }) => {
+  const { activeEmployeeId } = useCompany();
   const execute = useExecuteBirthOrder();
+  const [completedByEmployeeId, setCompletedByEmployeeId] = useState<number | null>(
+    () => activeEmployeeId ?? order.assignee?.id ?? null
+  );
   const females = useMemo(
     () =>
       order.animals
@@ -52,7 +58,17 @@ const ExecuteBirthOrderContent: React.FC<{ order: BirthOrder; onClose: () => voi
       return;
     }
 
-    execute.mutate({ id: order.id, body: { animals: roll.payload(), weighing_incident: roll.incident } }, { onSuccess: onClose });
+    execute.mutate(
+      {
+        id: order.id,
+        body: {
+          animals: roll.payload(),
+          weighing_incident: roll.incident,
+          completed_by_employee_id: completedByEmployeeId
+        }
+      },
+      { onSuccess: onClose }
+    );
   };
 
   return (
@@ -86,7 +102,17 @@ const ExecuteBirthOrderContent: React.FC<{ order: BirthOrder; onClose: () => voi
             {generalError}
           </Alert>
         )}
-        <BirthRollGrid females={females} state={state} errors={errors} maxHeight="calc(100vh - 380px)" allowOverdue />
+        <Box sx={{ mb: 1.5, maxWidth: 380 }}>
+          <EmployeeAssigneeSelect
+            size="small"
+            label="Operario que realizó la recorrida (opcional)"
+            emptyLabel="Sin indicar"
+            value={completedByEmployeeId}
+            onChange={setCompletedByEmployeeId}
+            helperText="Precompletado automáticamente; cambialo sólo si la cerró otro operario."
+          />
+        </Box>
+        <BirthRollGrid females={females} state={state} errors={errors} maxHeight="calc(100vh - 440px)" allowOverdue />
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 1.5 }}>
         <Button onClick={onClose} disabled={execute.isPending} color="inherit" sx={{ textTransform: 'none', fontWeight: 600 }}>

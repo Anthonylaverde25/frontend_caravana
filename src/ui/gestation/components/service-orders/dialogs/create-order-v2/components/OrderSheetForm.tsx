@@ -1,5 +1,6 @@
 import React from 'react';
 import { Alert, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { filledInputProps, sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import { isFutureDay, todayLocal } from '../orderSheetDates';
 import { OrderSheetDetails } from '../useOrderSheetDetails';
@@ -93,6 +94,23 @@ export const OrderSheetForm: React.FC<OrderSheetFormProps> = ({ mode, type, hasL
 							/>
 						)}
 					</Stack>
+
+					<EmployeeAssigneeSelect
+						size="small"
+						label="Responsable asignado (opcional)"
+						value={details.employeeId}
+						onChange={details.setEmployeeId}
+					/>
+
+					{registering && (
+						<EmployeeAssigneeSelect
+							size="small"
+							label="Completada en campo por (opcional)"
+							emptyLabel="Sin indicar"
+							value={details.completedByEmployeeId}
+							onChange={details.setCompletedByEmployeeId}
+						/>
+					)}
 
 					<TextField
 						fullWidth

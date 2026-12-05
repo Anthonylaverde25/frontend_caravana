@@ -23,7 +23,7 @@ export const CreateServiceOrderWizardDialog: React.FC<CreateServiceOrderWizardDi
 	mode,
 	onClose
 }) => {
-	const { activeCompanyId } = useCompany();
+	const { activeCompanyId, activeEmployeeId } = useCompany();
 	const { data: allCaravans = [], isLoading: isLoadingCaravans } = useCaravans(open ? activeCompanyId : null, 'all');
 	const { data: batches = [], isLoading: isLoadingBatches } = useBatches(undefined, undefined, 'own');
 	const { data: owingTacto = NOBODY, isLoading: isLoadingTacto } = usePendingTactoFemales(open);
@@ -35,11 +35,11 @@ export const CreateServiceOrderWizardDialog: React.FC<CreateServiceOrderWizardDi
 
 	useEffect(() => {
 		if (open) {
-			prepareFor(mode === 'register');
+			prepareFor(mode === 'register', activeEmployeeId ?? null);
 		} else {
 			resetWizard();
 		}
-	}, [open, mode, prepareFor, resetWizard]);
+	}, [open, mode, activeEmployeeId, prepareFor, resetWizard]);
 
 	const femalesByBatch = useMemo(() => indexLotFemales(allCaravans, owingTacto), [allCaravans, owingTacto]);
 

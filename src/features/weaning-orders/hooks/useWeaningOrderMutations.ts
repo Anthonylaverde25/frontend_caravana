@@ -138,13 +138,57 @@ export function useCloseIncompleteWeaningOrder() {
   const invalidate = useInvalidateOrders();
 
   return useMutation({
-    mutationFn: async ({ id, reason }: { id: number; reason: string }): Promise<WeaningOrder> =>
-      (await axiosInstance.post<WeaningOrder>(`/weaning-orders/${id}/close-incomplete`, { reason })).data,
+    mutationFn: async ({
+      id,
+      reason,
+      completed_by_employee_id
+    }: {
+      id: number;
+      reason: string;
+      completed_by_employee_id?: number | null;
+    }): Promise<WeaningOrder> =>
+      (
+        await axiosInstance.post<WeaningOrder>(`/weaning-orders/${id}/close-incomplete`, {
+          reason,
+          ...(completed_by_employee_id !== undefined ? { completed_by_employee_id } : {})
+        })
+      ).data,
     onSuccess: (order) => {
       invalidate();
       toast.success(`Orden ${order.code} cerrada incompleta`);
     },
     onError: (error) => toast.error(weaningOrderErrorMessage(error, 'No se pudo cerrar la orden'))
+  });
+}
+
+/** Assigns or clears the responsible staff member for an active weaning order. */
+export function useAssignWeaningOrder() {
+  const invalidate = useInvalidateOrders();
+
+  return useMutation({
+    mutationFn: async ({ id, employee_id }: { id: number; employee_id: number | null }): Promise<WeaningOrder> =>
+      (await axiosInstance.patch<WeaningOrder>(`/weaning-orders/${id}/assignee`, { employee_id })).data,
+    onSuccess: (order) => {
+      invalidate();
+      toast.success(
+        order.assignee?.name
+          ? `Responsable actualizado: ${order.assignee.name}`
+          : `Orden ${order.code} marcada como sin asignar`
+      );
+    },
+    onError: (error) => toast.error(weaningOrderErrorMessage(error, 'No se pudo actualizar el responsable'))
+  });
+}
+
+/** Records that a firm weaning order was communicated via WhatsApp to a staff member. */
+export function useRecordWeaningOrderWhatsAppNotification() {
+  const invalidate = useInvalidateOrders();
+
+  return useMutation({
+    mutationFn: async ({ id, employee_id }: { id: number; employee_id: number }): Promise<WeaningOrder> =>
+      (await axiosInstance.post<WeaningOrder>(`/weaning-orders/${id}/whatsapp-notified`, { employee_id })).data,
+    onSuccess: () => invalidate(),
+    onError: (error) => toast.error(weaningOrderErrorMessage(error, 'No se pudo registrar el envío por WhatsApp'))
   });
 }
 

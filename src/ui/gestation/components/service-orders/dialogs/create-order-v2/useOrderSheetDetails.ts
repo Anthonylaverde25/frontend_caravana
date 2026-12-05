@@ -8,6 +8,8 @@ export function useOrderSheetDetails() {
 	const [startDate, setStart] = useState(todayLocal());
 	const [endDate, setEnd] = useState(daysFromTodayLocal(90));
 	const [observations, setObservations] = useState('');
+	const [employeeId, setEmployeeId] = useState<number | null>(null);
+	const [completedByEmployeeId, setCompletedByEmployeeId] = useState<number | null>(null);
 	const [bullsByBatch, setBullsByBatch] = useState<Record<number, number[]>>({});
 	const [rotationBatches, setRotationBatches] = useState<number[]>([]);
 	const [plannedSemen, setPlannedSemen] = useState<Record<number, number | null>>({});
@@ -38,10 +40,12 @@ export function useOrderSheetDetails() {
 	);
 
 	/** A registered service cannot end in the future: the sheet starts from today. */
-	const prepareFor = useCallback((register: boolean) => {
+	const prepareFor = useCallback((register: boolean, defaultCompletedBy: number | null = null) => {
 		setStart(register ? daysFromTodayLocal(-90) : todayLocal());
 		setEnd(register ? todayLocal() : daysFromTodayLocal(90));
 		setObservations('');
+		setEmployeeId(null);
+		setCompletedByEmployeeId(register ? defaultCompletedBy : null);
 		setBullsByBatch({});
 		setRotationBatches([]);
 		setPlannedSemen({});
@@ -109,6 +113,10 @@ export function useOrderSheetDetails() {
 		setEndDate,
 		observations,
 		setObservations,
+		employeeId,
+		setEmployeeId,
+		completedByEmployeeId,
+		setCompletedByEmployeeId,
 		bullsByBatch,
 		setBullsOf,
 		rotationBatches,

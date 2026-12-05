@@ -2,6 +2,7 @@ import React, { forwardRef, useMemo, useState } from 'react';
 import { Alert, Box, CircularProgress, Dialog, Paper, Slide, Stack, Typography } from '@mui/material';
 import type { TransitionProps } from '@mui/material/transitions';
 import FullScreenEntryBar from '@/components/FullScreenEntryBar';
+import { useCompany } from '@/contexts/CompanyContext';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import BirthRollGrid from '../grid/BirthRollGrid';
 import { isDeclared } from '../grid/birthRollTypes';
@@ -35,10 +36,11 @@ const today = (): string => new Date().toISOString().slice(0, 10);
  * left empty did not calve yet and are not sent.
  */
 export default function RegisterBirthsDialog({ batchId, onClose, onDone }: RegisterBirthsDialogProps) {
+  const { activeEmployeeId } = useCompany();
   const { females, batchName, batchCount, heldByService, isLoading } = useRegisterBirthsFemales(batchId);
   const roll = useBirthRollState(females);
   const [roundDate, setRoundDate] = useState(today);
-  const [header, setHeader] = useState(emptyRegisterHeader);
+  const [header, setHeader] = useState(() => emptyRegisterHeader(activeEmployeeId));
   const [query, setQuery] = useState<BirthSheetQuery>({ search: '', filter: 'all', stage: 'ALL' });
   const submit = useRegisterBirthsSubmit({ females, roll, header, onDone });
 

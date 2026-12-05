@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Stack, TextField, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
+import { useCompany } from '@/contexts/CompanyContext';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { useEndInseminationService } from '@/features/gestation/hooks/useInseminations';
 import { todayIso } from '../../utils/reproductiveVerdict';
@@ -19,20 +21,27 @@ interface EndInseminationServiceDialogProps {
  */
 export default function EndInseminationServiceDialog({ order, onClose }: EndInseminationServiceDialogProps) {
   const { enqueueSnackbar } = useSnackbar();
+  const { activeEmployeeId } = useCompany();
   const mutation = useEndInseminationService();
   const notInseminated = useNotInseminated(order);
   const [endDate, setEndDate] = useState(order.insemination_summary?.last_insemination_on ?? todayIso());
   const [observations, setObservations] = useState('');
+  const [completedByEmployeeId, setCompletedByEmployeeId] = useState<number | null>(
+    () => activeEmployeeId ?? order.assignee?.id ?? null
+  );
 
   const confirm = () =>
     mutation.mutate(
-      { orderId: order.id, endDate, reasons: notInseminated.payload(), observations },
+      { orderId: order.id, endDate, reasons: notInseminated.payload(), observations, completedByEmployeeId },
       {
         onSuccess: () => {
           enqueueSnackbar(`Servicio terminado: la orden sigue en la bandeja hasta cerrarla con su tacto.`, { variant: 'success' });
           onClose();
         },
-        onError: (error: any) => enqueueSnackbar(error?.response?.data?.message ?? 'No se pudo terminar el servicio.', { variant: 'error' }),
+        onError: (error: unknown) => {
+          const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+          enqueueSnackbar(message ?? 'No se pudo terminar el servicio.', { variant: 'error' });
+        },
       }
     );
 
@@ -58,6 +67,14 @@ export default function EndInseminationServiceDialog({ order, onClose }: EndInse
               <NotInseminatedGrid females={notInseminated.females} reasons={notInseminated.reasons} onChange={notInseminated.setReason} />
             </>
           )}
+          <EmployeeAssigneeSelect
+            size="small"
+            label="Completada en campo por (opcional)"
+            emptyLabel="Sin indicar"
+            value={completedByEmployeeId}
+            disabled={mutation.isPending}
+            onChange={setCompletedByEmployeeId}
+          />
           <TextField label="Observaciones" fullWidth multiline rows={2} variant="filled" value={observations} onChange={(e) => setObservations(e.target.value)} InputProps={{ sx: { bgcolor: 'action.hover' } }} />
         </Stack>
       </DialogContent>

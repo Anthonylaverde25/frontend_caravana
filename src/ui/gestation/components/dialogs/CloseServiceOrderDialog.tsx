@@ -12,18 +12,18 @@ import {
   Box,
   Divider,
   TextField,
-  Paper,
-  Chip,
   Alert,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
+import { useCompany } from '@/contexts/CompanyContext';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { ServiceOrder, useCloseServiceOrderWithBullWithdrawal } from '@/features/gestation/hooks/useServiceOrders';
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
-import { computeServiceOrderTemporalStatus } from '@/ui/gestation/utils/serviceOrderTemporalStatus';
 import { useWithdrawalDestinations } from './withdraw-bulls/useWithdrawalDestinations';
 import WithdrawalDestinationsSection from './withdraw-bulls/WithdrawalDestinationsSection';
+import WithdrawalOrderBanner from './withdraw-bulls/WithdrawalOrderBanner';
 
 interface CloseServiceOrderDialogProps {
   open: boolean;
@@ -45,35 +45,29 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
   onSuccess,
 }) => {
   const { enqueueSnackbar } = useSnackbar();
+  const { activeEmployeeId } = useCompany();
   const { mutate: closeService, isPending } = useCloseServiceOrderWithBullWithdrawal();
 
   const [withdrawalDate, setWithdrawalDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [observations, setObservations] = useState('');
+  const [completedByEmployeeId, setCompletedByEmployeeId] = useState<number | null>(null);
   const [showErrors, setShowErrors] = useState(false);
 
-  // Resting destinations for the bulls: any own active batch other than the one in service.
-  const operationalBatches = useMemo(() => {
-    return batches.filter((b) => b.isActive() && !b.provider_id && !b.is_system && b.id !== order?.batch_id);
-  }, [batches, order?.batch_id]);
+  const operationalBatches = useMemo(
+    () => batches.filter((b) => b.isActive() && !b.provider_id && !b.is_system && b.id !== order?.batch_id),
+    [batches, order?.batch_id]
+  );
 
-  // Active bulls in this order
   const activeBulls = useMemo(() => {
     if (!order) return [];
-    let activeIds: number[] = [];
+    const activeIds =
+      order.male_details && order.male_details.length > 0
+        ? order.male_details.filter((d) => d.status === 'ACTIVE').map((d) => d.male_caravan_id)
+        : order.active_male_caravan_ids && order.active_male_caravan_ids.length > 0
+          ? order.active_male_caravan_ids
+          : order.male_caravan_ids || [];
 
-    if (order.male_details && order.male_details.length > 0) {
-      activeIds = order.male_details
-        .filter((d) => d.status === 'ACTIVE')
-        .map((d) => d.male_caravan_id);
-    } else if (order.active_male_caravan_ids && order.active_male_caravan_ids.length > 0) {
-      activeIds = order.active_male_caravan_ids;
-    } else {
-      activeIds = order.male_caravan_ids || [];
-    }
-
-    const caravanMap = new Map<number, Caravan>();
-    caravans.forEach((c) => caravanMap.set(c.id, c));
-
+    const caravanMap = new Map(caravans.map((c) => [c.id, c]));
     return activeIds.reduce<Caravan[]>((acc, id) => {
       const found = caravanMap.get(id);
       if (found) acc.push(found);
@@ -83,21 +77,15 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
 
   const destinations = useWithdrawalDestinations(open, order?.id, activeBulls, operationalBatches);
 
-  // Compute temporal context
-  const temporal = useMemo(() => {
-    return computeServiceOrderTemporalStatus(order);
-  }, [order]);
-
-  // Reset state upon opening; the destinations reset themselves from the bulls' origins.
   useEffect(() => {
     if (open) {
       setWithdrawalDate(new Date().toISOString().slice(0, 10));
       setObservations('');
+      setCompletedByEmployeeId(activeEmployeeId ?? order?.assignee?.id ?? null);
       setShowErrors(false);
     }
-  }, [open]);
+  }, [open, activeEmployeeId, order?.assignee?.id]);
 
-  // Validated on click: every bull leaving the batch needs somewhere to go.
   const handleSubmit = () => {
     if (!order) return;
     if (!withdrawalDate || destinations.missing.length > 0) {
@@ -111,65 +99,33 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
       observations?: string;
       defaultDestinationBatchId?: number | null;
       bullDestinations?: { male_caravan_id: number; destination_batch_id: number }[];
+      completedByEmployeeId?: number | null;
     } = {
       id: order.id,
       withdrawalDate,
       observations: observations.trim() || undefined,
+      completedByEmployeeId,
     };
 
     if (activeBulls.length > 0) Object.assign(payload, destinations.payload);
 
     closeService(payload, {
       onSuccess: () => {
-        enqueueSnackbar('Torada retirada. La orden queda esperando su diagnóstico de gestación.', {
-          variant: 'success',
-        });
+        enqueueSnackbar('Torada retirada. La orden queda esperando su diagnóstico de gestación.', { variant: 'success' });
         onClose();
         onSuccess?.();
       },
       onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
-        const msg = err?.response?.data?.message || err?.message || 'Error al retirar la torada';
-        enqueueSnackbar(msg, { variant: 'error' });
+        enqueueSnackbar(err?.response?.data?.message || err?.message || 'Error al retirar la torada', { variant: 'error' });
       },
     });
   };
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      maxWidth="sm"
-      fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: '8px',
-          boxShadow: 1,
-        },
-      }}
-    >
-      <DialogTitle
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          pb: 1.5,
-          borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
-        }}
-      >
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1 } }}>
+      <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1.5, borderBottom: (t) => `1px solid ${t.palette.divider}` }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 38,
-              height: 38,
-              borderRadius: '8px',
-              bgcolor: (theme) =>
-                theme.palette.mode === 'dark' ? 'rgba(239, 68, 68, 0.2)' : '#fee2e2',
-              color: '#dc2626',
-            }}
-          >
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: '8px', bgcolor: (t) => (t.palette.mode === 'dark' ? 'rgba(239, 68, 68, 0.2)' : '#fee2e2'), color: '#dc2626' }}>
             <FuseSvgIcon size={22}>lucide:flag</FuseSvgIcon>
           </Box>
           <Box>
@@ -188,48 +144,8 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
 
       <DialogContent sx={{ p: 2.5 }}>
         <Stack spacing={2.5}>
-          {/* Order Context Banner */}
-          <Paper
-            variant="outlined"
-            sx={{
-              p: 2,
-              borderRadius: '8px',
-              bgcolor: (theme) => theme.palette.background.default,
-            }}
-          >
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-              <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                {order?.batch_name || batch?.name || `Lote #${order?.batch_id}`}
-              </Typography>
-              <Chip
-                label={order?.code || 'ORDEN'}
-                size="small"
-                variant="outlined"
-                sx={{ fontFamily: 'monospace', fontWeight: 800, fontSize: '0.72rem' }}
-              />
-            </Box>
+          <WithdrawalOrderBanner order={order} batch={batch} />
 
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
-              <Typography variant="caption" color="text.secondary">
-                Inicio:{' '}
-                <strong>
-                  {order?.actual_start_date || order?.planned_start_date || 'Sin fecha'}
-                </strong>
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Fin Planificado:{' '}
-                <strong>{temporal.effectivePlannedEndDate || '90 días'}</strong>
-              </Typography>
-              <Chip
-                label={temporal.label}
-                size="small"
-                color={temporal.chipColor}
-                sx={{ fontWeight: 700, height: 22, fontSize: '0.7rem' }}
-              />
-            </Box>
-          </Paper>
-
-          {/* Section 1: Effective Withdrawal Date */}
           <Box>
             <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: 'text.secondary', mb: 0.8, display: 'block' }}>
               1. Fecha Efectiva de Retiro de Toros
@@ -250,7 +166,6 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
 
           <Divider />
 
-          {/* Section 2: Resting Destination Batches */}
           <WithdrawalDestinationsSection
             bulls={activeBulls}
             batches={operationalBatches}
@@ -259,7 +174,15 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
             disabled={isPending}
           />
 
-          {/* Section 3: Observations */}
+          <EmployeeAssigneeSelect
+            size="small"
+            label="Completada en campo por (opcional)"
+            emptyLabel="Sin indicar"
+            value={completedByEmployeeId}
+            disabled={isPending}
+            onChange={setCompletedByEmployeeId}
+          />
+
           <Box>
             <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: 'text.secondary', mb: 0.8, display: 'block' }}>
               3. Observaciones Zootécnicas de Cierre
@@ -270,29 +193,22 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
               rows={2}
               variant="filled"
               size="small"
-              placeholder="Ej: Toros retirados en buen estado corporal. Sin bajas sanitarias. Quedan 100 vientres listos para tacto en 60 días."
+              placeholder="Ej: Toros retirados en buen estado corporal. Sin bajas sanitarias."
               value={observations}
               onChange={(e) => setObservations(e.target.value)}
               disabled={isPending}
             />
           </Box>
 
-          {/* Zootechnical Advisory Note */}
           <Alert severity="info" icon={<FuseSvgIcon size={20}>lucide:info</FuseSvgIcon>} sx={{ borderRadius: '6px' }}>
             <Typography variant="caption" sx={{ lineHeight: 1.4 }}>
-              <strong>Efecto en el rodeo:</strong> los toros se transfieren al lote de descanso con movimiento auditado. La orden queda <strong>esperando el diagnóstico</strong> (tacto sugerido 45 días después del retiro) y se cierra con "Cerrar orden". Las vacías tactadas con los toros todavía en el lote vuelven a pendiente.
+              <strong>Efecto en el rodeo:</strong> los toros se transfieren al lote de descanso con movimiento auditado. La orden queda <strong>esperando el diagnóstico</strong> (tacto sugerido 45 días después del retiro) y se cierra con &quot;Cerrar orden&quot;. Las vacías tactadas con los toros todavía en el lote vuelven a pendiente.
             </Typography>
           </Alert>
         </Stack>
       </DialogContent>
 
-      <DialogActions
-        sx={{
-          p: 2,
-          borderTop: (theme) => `1px solid ${theme.palette.divider}`,
-          justifyContent: 'space-between',
-        }}
-      >
+      <DialogActions sx={{ p: 2, borderTop: (t) => `1px solid ${t.palette.divider}`, justifyContent: 'space-between' }}>
         <Button onClick={onClose} disabled={isPending} sx={{ textTransform: 'none', fontWeight: 600 }}>
           Cancelar
         </Button>
@@ -301,16 +217,8 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
           color="primary"
           onClick={handleSubmit}
           disabled={isPending}
-          startIcon={
-            isPending ? <CircularProgress size={16} color="inherit" /> : <FuseSvgIcon size={18}>lucide:check-circle</FuseSvgIcon>
-          }
-          sx={{
-            textTransform: 'none',
-            fontWeight: 700,
-            borderRadius: '6px',
-            bgcolor: '#dc2626',
-            '&:hover': { bgcolor: '#b91c1c' },
-          }}
+          startIcon={isPending ? <CircularProgress size={16} color="inherit" /> : <FuseSvgIcon size={18}>lucide:check-circle</FuseSvgIcon>}
+          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', bgcolor: '#dc2626', '&:hover': { bgcolor: '#b91c1c' } }}
         >
           {isPending ? 'Retirando…' : 'Confirmar retiro de torada'}
         </Button>

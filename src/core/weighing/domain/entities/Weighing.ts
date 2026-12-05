@@ -1,3 +1,5 @@
+import type { OrderNotificationRef, OrderStaffRef } from '@/components/orders/OrderResponsibilityCard';
+
 /** Why an animal was put on the scale. Mirrors App\Core\Enums\WeighingTypeCode. */
 export type WeighingTypeCode =
   | 'BIRTH'
@@ -117,6 +119,8 @@ export interface RegisterBatchWeighingPayload {
   shrunk_condition: ShrunkCondition;
   shrink_pct?: number | null;
   responsable?: string | null;
+  employee_id?: number | null;
+  completed_by_employee_id?: number | null;
   observations?: string | null;
   entry: BatchWeighingEntry;
   /** BY_CATEGORY only. */
@@ -136,11 +140,33 @@ export interface WeighingOrderCategoryAverage extends CategoryAverageInput {
   category_name: string | null;
 }
 
+export interface WeighingOrderHistoryMetadata {
+  action?: 'assignee_changed' | 'whatsapp_notified' | string;
+  from_employee_id?: number | null;
+  from_name?: string | null;
+  to_employee_id?: number | null;
+  to_name?: string | null;
+  employee_id?: number;
+  employee_name?: string;
+}
+
+export interface WeighingOrderHistoryEntry {
+  id: number;
+  from_status: string | null;
+  to_status: string;
+  action_user: { id: number; name: string | null } | null;
+  notes: string | null;
+  metadata: WeighingOrderHistoryMetadata | null;
+  created_at: string | null;
+}
+
 export interface WeighingOrder {
   id: number;
   code: string;
   status: string;
   status_label: string;
+  is_open: boolean;
+  is_editable: boolean;
   kind: 'PLANNED' | 'REGISTERED';
   mode: 'INDIVIDUAL' | 'GROUP';
   weighing_type: WeighingTypeCode;
@@ -161,6 +187,11 @@ export interface WeighingOrder {
   groups: WeighingOrderGroup[];
   category_averages: WeighingOrderCategoryAverage[];
   responsable: string | null;
+  assignee: OrderStaffRef | null;
+  completed_by: OrderStaffRef | null;
+  last_notified: OrderNotificationRef | null;
+  can_share_whatsapp: boolean;
   observations: string | null;
+  history?: WeighingOrderHistoryEntry[];
   created_at: string | null;
 }

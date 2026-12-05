@@ -3,6 +3,7 @@ import { Autocomplete, Box, Button, Dialog, IconButton, Stack, TextField, Typogr
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
 import { useCompany } from '@/contexts/CompanyContext';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCandidate';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useUpdatePlannedServiceOrder } from '@/features/gestation/hooks/useServiceOrderIssuance';
@@ -29,6 +30,7 @@ export default function EditPlannedOrderDialog({ order, open, onClose }: EditPla
 	const [endDate, setEndDate] = useState(order.planned_end_date ?? '');
 	const [observations, setObservations] = useState(order.observations ?? '');
 	const [maleIds, setMaleIds] = useState<number[]>(order.male_caravan_ids);
+	const [employeeId, setEmployeeId] = useState<number | null>(order.assignee?.id ?? null);
 
 	useEffect(() => {
 		if (!open) return;
@@ -37,6 +39,7 @@ export default function EditPlannedOrderDialog({ order, open, onClose }: EditPla
 		setEndDate(order.planned_end_date ?? '');
 		setObservations(order.observations ?? '');
 		setMaleIds(order.male_caravan_ids);
+		setEmployeeId(order.assignee?.id ?? null);
 	}, [open, order]);
 
 	const males = useMemo(() => caravans.filter((c) => isMale(c) && isBreedingCandidate(c)), [caravans]);
@@ -54,6 +57,7 @@ export default function EditPlannedOrderDialog({ order, open, onClose }: EditPla
 					start_date: startDate,
 					end_date: endDate || null,
 					observations: observations.trim() || null,
+					employee_id: employeeId,
 					male_caravan_ids: maleIds
 				}
 			});
@@ -143,6 +147,12 @@ export default function EditPlannedOrderDialog({ order, open, onClose }: EditPla
 						)}
 					/>
 				)}
+				<EmployeeAssigneeSelect
+					size="small"
+					label="Responsable asignado (opcional)"
+					value={employeeId}
+					onChange={setEmployeeId}
+				/>
 				<TextField
 					fullWidth
 					multiline

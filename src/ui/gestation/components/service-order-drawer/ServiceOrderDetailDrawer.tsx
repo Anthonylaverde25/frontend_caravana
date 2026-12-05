@@ -1,9 +1,12 @@
 import React, { useMemo, useRef, useEffect, useState } from 'react';
 import { Drawer, Box, Divider } from '@mui/material';
-import { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { ServiceOrder, useAssignServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { useBatches } from '@/features/batches/hooks/useBatches';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
+import OrderResponsibilityCard from '@/components/orders/OrderResponsibilityCard';
 
 import { ServiceOrderDrawerHeader } from './ServiceOrderDrawerHeader';
 import { ServiceOrderStatusCard } from './ServiceOrderStatusCard';
@@ -13,6 +16,7 @@ import { ServiceOrderMaleTable } from './ServiceOrderMaleTable';
 import { ServiceOrderBullReplacementsHistory } from './ServiceOrderBullReplacementsHistory';
 import { ServiceOrderFemaleChips } from './ServiceOrderFemaleChips';
 import { ServiceOrderObservations } from './ServiceOrderObservations';
+import { ServiceOrderHistoryTimeline } from './ServiceOrderHistoryTimeline';
 import { ServiceOrderActionToolbar } from './ServiceOrderActionToolbar';
 import ReplaceServiceBullDialog from '../dialogs/replace-bull/ReplaceServiceBullDialog';
 import RetireServiceBullDialog from '../dialogs/RetireServiceBullDialog';
@@ -64,6 +68,8 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
   const lastOrderRef = useRef<ServiceOrder | null>(order);
   const [selectedBullToReplace, setSelectedBullToReplace] = useState<Caravan | null>(null);
   const [selectedBullToRetire, setSelectedBullToRetire] = useState<Caravan | null>(null);
+  const can = useCan();
+  const assignOrder = useAssignServiceOrder();
 
   const { data: fetchedBatches = [] } = useBatches(undefined, undefined, 'own');
   const availableBatches = batches && batches.length > 0 ? batches : fetchedBatches;
@@ -73,6 +79,11 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
   }, [order]);
 
   const currentOrder = order ?? lastOrderRef.current;
+  const canAssign = Boolean(
+    currentOrder &&
+      ['PLANNED', 'DRAFT', 'APPROVED', 'BULLS_WITHDRAWN', 'SERVICE_ENDED'].includes(currentOrder.status) &&
+      (can(Permission.BREEDING_SERVICES_WRITE) || can(Permission.BREEDING_DIAGNOSIS_WRITE) || can(Permission.HERD_ORDERS_EXECUTE))
+  );
   const currentBatch = useMemo(
     () => availableBatches.find((b) => b.id === currentOrder?.batch_id) ?? null,
     [availableBatches, currentOrder]
@@ -128,6 +139,18 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
         <Box sx={{ flex: 1, overflowY: 'auto', p: 2.5 }}>
           {nextStep}
           <ServiceOrderStatusCard order={currentOrder} batch={currentBatch} />
+          {currentOrder && (
+            <Box sx={{ mb: 2.5 }}>
+              <OrderResponsibilityCard
+                assignee={currentOrder.assignee ?? null}
+                completedBy={currentOrder.completed_by ?? null}
+                lastNotified={currentOrder.last_notified ?? null}
+                canAssign={canAssign}
+                isAssigning={assignOrder.isPending}
+                onAssign={(employeeId) => assignOrder.mutate({ id: currentOrder.id, employee_id: employeeId })}
+              />
+            </Box>
+          )}
           <ServiceOrderDiagnosisPanel order={currentOrder} />
           <ServiceOrderZootechnicalBalance femaleCount={exposedCount} maleCount={activeMaleCaravans.length} ratio={ratio} />
           <Divider sx={{ my: 2.5 }} />
@@ -151,6 +174,7 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
           <ServiceOrderFemaleChips femaleCaravans={femaleCaravans} exposures={currentOrder?.female_exposures ?? []} />
           <ServiceOrderInseminationsPanel order={currentOrder} />
           <ServiceOrderObservations observations={currentOrder?.observations} />
+          <ServiceOrderHistoryTimeline history={currentOrder?.history} />
         </Box>
 
         <ServiceOrderActionToolbar

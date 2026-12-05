@@ -1,4 +1,5 @@
 import { InputAdornment, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
+import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { SHRUNK_CONDITION_LABELS, ShrunkCondition, WeighingType } from '@/core/weighing/domain/entities/Weighing';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import { BatchWeighingFormErrors, BatchWeighingFormState } from './batchWeighingFormModel';
@@ -103,14 +104,24 @@ export function BatchWeighingHeaderFields({ form, errors, types, onChange }: Bat
           )}
         </Stack>
 
-        <TextField
-          fullWidth
+        <EmployeeAssigneeSelect
           size="small"
-          label="Responsable"
-          value={form.responsable}
-          onChange={(e) => onChange({ responsable: e.target.value })}
-          variant="filled"
-          sx={fieldSx}
+          label="Responsable (opcional)"
+          value={form.employeeId}
+          onChange={(employeeId) =>
+            onChange({
+              employeeId,
+              ...(form.completedByEmployeeId === null && employeeId !== null ? { completedByEmployeeId: employeeId } : {}),
+            })
+          }
+        />
+        <EmployeeAssigneeSelect
+          size="small"
+          label="Completada en campo por (opcional)"
+          emptyLabel="Sin indicar"
+          value={form.completedByEmployeeId}
+          onChange={(completedByEmployeeId) => onChange({ completedByEmployeeId })}
+          helperText="Precompletado automáticamente; cambialo sólo si la pesó otro operario."
         />
         <TextField
           fullWidth
