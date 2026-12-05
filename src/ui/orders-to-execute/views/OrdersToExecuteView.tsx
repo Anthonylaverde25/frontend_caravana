@@ -4,9 +4,12 @@ import { Alert, Box, CircularProgress, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ViewLayout from '@/components/ViewLayout';
 import { useCompany } from '@/contexts/CompanyContext';
+import { useBirthOrders } from '@/features/birth-orders/hooks/useBirthOrders';
 import { useEntryOrders } from '@/features/entry-orders/hooks/useEntryOrders';
 import { useExitOrders } from '@/features/exit-orders/hooks/useExitOrders';
+import { useServiceOrders } from '@/features/gestation/hooks/useServiceOrders';
 import { useTransferOrders } from '@/features/transfer-orders/hooks/useTransferOrders';
+import { useWeaningOrders } from '@/features/weaning-orders/hooks/useWeaningOrders';
 import {
 	buildPendingOrders,
 	matchesAssigneeFilter,
@@ -27,12 +30,23 @@ export const OrdersToExecuteView: React.FC = () => {
 	const entries = useEntryOrders();
 	const exits = useExitOrders();
 	const transfers = useTransferOrders();
+	const births = useBirthOrders();
+	const weanings = useWeaningOrders();
+	const services = useServiceOrders();
 	const [filter, setFilter] = useState<PendingOrdersFilterValue>('ALL');
 	const [assigneeFilter, setAssigneeFilter] = useState<PendingOrdersAssigneeFilter>('ALL');
 
 	const rows = useMemo(
-		() => buildPendingOrders(entries.data ?? [], exits.data ?? [], transfers.data ?? []),
-		[entries.data, exits.data, transfers.data]
+		() =>
+			buildPendingOrders({
+				entries: entries.data ?? [],
+				exits: exits.data ?? [],
+				transfers: transfers.data ?? [],
+				births: births.data ?? [],
+				weanings: weanings.data ?? [],
+				services: services.data ?? []
+			}),
+		[entries.data, exits.data, transfers.data, births.data, weanings.data, services.data]
 	);
 
 	const counts = useMemo(
@@ -40,7 +54,10 @@ export const OrdersToExecuteView: React.FC = () => {
 			ALL: rows.length,
 			ENTRY: rows.filter((row) => row.kind === 'ENTRY').length,
 			EXIT: rows.filter((row) => row.kind === 'EXIT').length,
-			TRANSFER: rows.filter((row) => row.kind === 'TRANSFER').length
+			TRANSFER: rows.filter((row) => row.kind === 'TRANSFER').length,
+			SERVICE: rows.filter((row) => row.kind === 'SERVICE').length,
+			BIRTH: rows.filter((row) => row.kind === 'BIRTH').length,
+			WEANING: rows.filter((row) => row.kind === 'WEANING').length
 		}),
 		[rows]
 	);
@@ -66,13 +83,14 @@ export const OrdersToExecuteView: React.FC = () => {
 		() => kindFiltered.filter((row) => matchesAssigneeFilter(row, assigneeFilter, activeEmployeeId)),
 		[kindFiltered, assigneeFilter, activeEmployeeId]
 	);
-	const isLoading = entries.isLoading || exits.isLoading || transfers.isLoading;
-	const failed = [entries, exits, transfers].some((query) => query.isError);
+	const queries = [entries, exits, transfers, births, weanings, services];
+	const isLoading = queries.some((query) => query.isLoading);
+	const failed = queries.some((query) => query.isError);
 
 	return (
 		<ViewLayout
 			title="Órdenes a ejecutar"
-			subtitle="Ingresos, egresos y traslados emitidos que esperan el trabajo de campo."
+			subtitle="Ingresos, egresos, traslados, servicios, pariciones y destetes emitidos que esperan trabajo de campo."
 		>
 			<Stack spacing={2}>
 				<Box
@@ -128,7 +146,7 @@ export const OrdersToExecuteView: React.FC = () => {
 							variant="body2"
 							color="text.secondary"
 						>
-							Cuando administración emita un ingreso, un egreso o un traslado, aparece acá.
+							Cuando se emita una orden de ingreso, egreso, traslado, servicio, parición o destete, aparece acá.
 						</Typography>
 					</Box>
 				) : (

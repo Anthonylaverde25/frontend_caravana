@@ -23,7 +23,10 @@ interface PendingOrdersTableProps {
 const KIND_ICONS: Record<PendingOrderKind, string> = {
 	ENTRY: 'heroicons-outline:arrow-down-tray',
 	EXIT: 'heroicons-outline:arrow-up-tray',
-	TRANSFER: 'heroicons-outline:arrows-right-left'
+	TRANSFER: 'heroicons-outline:arrows-right-left',
+	SERVICE: 'heroicons-outline:heart',
+	BIRTH: 'heroicons-outline:sparkles',
+	WEANING: 'heroicons-outline:scissors'
 };
 
 /**

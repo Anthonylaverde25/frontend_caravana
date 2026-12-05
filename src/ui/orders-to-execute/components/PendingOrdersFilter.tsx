@@ -10,12 +10,15 @@ interface PendingOrdersFilterProps {
 	counts: Record<PendingOrdersFilterValue, number>;
 }
 
-const ORDER: PendingOrdersFilterValue[] = ['ALL', 'ENTRY', 'EXIT', 'TRANSFER'];
+const ORDER: PendingOrdersFilterValue[] = ['ALL', 'ENTRY', 'EXIT', 'TRANSFER', 'SERVICE', 'BIRTH', 'WEANING'];
 
 const plural: Record<PendingOrderKind, string> = {
 	ENTRY: 'Ingresos',
 	EXIT: 'Egresos',
-	TRANSFER: 'Traslados'
+	TRANSFER: 'Traslados',
+	SERVICE: 'Servicios',
+	BIRTH: 'Pariciones',
+	WEANING: 'Destetes'
 };
 
 /** Segmented pills with their counts, as in the order trays. */
