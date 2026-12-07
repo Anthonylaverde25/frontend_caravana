@@ -8,11 +8,10 @@ interface CanvasEmptyStateProps {
 	disabled: boolean;
 	onPick: (prompt: string) => void;
 	onOpenAll?: () => void;
-	onOpenPrintables: () => void;
 }
 
-/** XIMON's start page: ask about the records or load a field sheet, one section under the other. */
-export function CanvasEmptyState({ disabled, onPick, onOpenAll, onOpenPrintables }: CanvasEmptyStateProps) {
+/** What every new tab shows: ask about the records or load a field sheet, one section under the other. */
+export function CanvasEmptyState({ disabled, onPick, onOpenAll }: CanvasEmptyStateProps) {
 	return (
 		<Box
 			sx={{
@@ -44,7 +43,7 @@ export function CanvasEmptyState({ disabled, onPick, onOpenAll, onOpenPrintables
 				</Box>
 
 				<Box sx={cascadeSx({ block: 2 })}>
-					<CanvasSheetDropSection onOpenPrintables={onOpenPrintables} />
+					<CanvasSheetDropSection />
 				</Box>
 
 				<Typography

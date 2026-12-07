@@ -17,11 +17,12 @@ i18n.addResourceBundle('ar', 'navigation', ar);
 const navigationConfig: FuseNavItemType[] = [
 	// ─── Home ────────────────────────────────────────────────────────────────
 	{
-		id: 'dashboard',
-		title: 'Dashboard',
+		// Home lands on XIMON; the dashboard is one click away from its header (HomeViewSwitcher).
+		id: 'home',
+		title: 'Inicio',
 		type: 'item',
-		icon: 'heroicons-outline:squares-2x2',
-		url: '/dashboard'
+		icon: 'heroicons-outline:home',
+		url: '/ximon'
 	},
 	{
 		// The company's to-dos, each optionally scheduled for an employee and a day.
@@ -30,14 +31,6 @@ const navigationConfig: FuseNavItemType[] = [
 		type: 'item',
 		icon: 'heroicons-outline:check-circle',
 		url: '/tasks'
-	},
-	{
-		// XIMON: questions over the records (charts, tables) and field sheets read by AI, in one place.
-		id: 'ximon',
-		title: 'XIMON',
-		type: 'item',
-		icon: 'heroicons-outline:sparkles',
-		url: '/ximon'
 	},
 	{
 		id: 'nav-divider-modules',

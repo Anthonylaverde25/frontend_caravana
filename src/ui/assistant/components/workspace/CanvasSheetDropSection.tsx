@@ -2,17 +2,18 @@ import { useState, type DragEvent } from 'react';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Link from '@mui/material/Link';
+import { Link as RouterLink } from 'react-router';
 import Typography from '@mui/material/Typography';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useLoadDocument } from '@/ui/ximon/hooks/useLoadDocument';
+import { settingsSectionPath } from '@/ui/settings/config/settingsNavigation';
 import CanvasSectionHeader from './CanvasSectionHeader';
 
-interface CanvasSheetDropSectionProps {
-	onOpenPrintables: () => void;
-}
-
-/** "Cargar una planilla de campo": drop or choose a photo/PDF; the sheet flow reads it. */
-export function CanvasSheetDropSection({ onOpenPrintables }: CanvasSheetDropSectionProps) {
+/**
+ * "Cargar una planilla de campo": drop or choose a photo/PDF; the sheet flow reads it. Blank sheets to
+ * print live in Settings › Plantillas de trabajo.
+ */
+export function CanvasSheetDropSection() {
 	const { openPicker, loadDocument, input } = useLoadDocument();
 	const [dragging, setDragging] = useState(false);
 
@@ -34,10 +35,9 @@ export function CanvasSheetDropSection({ onOpenPrintables }: CanvasSheetDropSect
 				title="Cargar una planilla de campo"
 				action={
 					<Link
-						component="button"
-						type="button"
+						component={RouterLink}
+						to={settingsSectionPath('work-templates')}
 						underline="none"
-						onClick={onOpenPrintables}
 						sx={{ fontSize: '0.8rem', fontWeight: 600 }}
 					>
 						Imprimir una en blanco

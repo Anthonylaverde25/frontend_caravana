@@ -303,8 +303,11 @@ export const conversationStore = {
 		);
 	},
 
-	closeTab(id: string): void {
-		this.cancelThread(id);
+	/** keepRunning: a saved conversation keeps answering with its tab closed; it is reopened from the history. */
+	closeTab(id: string, keepRunning = false): void {
+		const closing = state.threads[id];
+
+		if (!keepRunning || !closing?.persisted) this.cancelThread(id);
 
 		const remaining = state.openTabIds.filter((tabId) => tabId !== id);
 		const target = state.threads[id];

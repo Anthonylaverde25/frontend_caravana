@@ -119,7 +119,24 @@ export interface ActionBlock {
 	route: string;
 }
 
-export type AssistantBlock = TextBlock | KpisBlock | TableBlock | ChartBlock | TimelineBlock | ActionBlock;
+/**
+ * A write waiting for the user's yes. The backend keeps the exact write; the drawer only sends "Confirmar" or
+ * "Cancelar" as the next message, and the backend stamps the outcome in `status`.
+ */
+export interface ConfirmationBlock {
+	type: 'confirmation';
+	summary: string;
+	status?: ConfirmationStatus;
+}
+
+export type AssistantBlock =
+	| TextBlock
+	| KpisBlock
+	| TableBlock
+	| ChartBlock
+	| TimelineBlock
+	| ActionBlock
+	| ConfirmationBlock;
 
 /** How much room a block has: the drawer column or the workspace canvas. */
 export type BlockSize = 'compact' | 'full';
@@ -165,11 +182,21 @@ export interface AssistantConversationDetail extends AssistantConversationSummar
 	messages: AssistantMessageDto[];
 }
 
+/** The previous reply's confirmation card that a message consumed, and how. */
+/** confirmed: recorded · failed: confirmed but the system refused it · dismissed: cancelled. */
+export type ConfirmationStatus = 'confirmed' | 'failed' | 'dismissed';
+
+export interface ResolvedConfirmation {
+	message_id: string;
+	status: ConfirmationStatus;
+}
+
 /** Successful result of posting a message to a persisted conversation. */
 export interface SendAssistantMessageResult {
 	conversation: AssistantConversationSummary;
 	user_message: AssistantMessageDto;
 	assistant_message: AssistantMessageDto;
+	resolved_confirmation?: ResolvedConfirmation | null;
 }
 
 /** Structured 502 error payload when the backend persists the failed turn. */
@@ -177,6 +204,7 @@ export interface SendAssistantMessageErrorData {
 	conversation: AssistantConversationSummary;
 	user_message: AssistantMessageDto;
 	error_message: AssistantMessageDto;
+	resolved_confirmation?: ResolvedConfirmation | null;
 }
 
 export interface ListConversationsParams {
@@ -199,6 +227,28 @@ export function formatTurnTime(value?: string | Date | null): string {
 	}
 
 	return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+/** Stamps the outcome the backend gave a confirmation card on the turn that carries it. */
+export function stampConfirmation(
+	turns: ConversationTurn[],
+	resolved?: ResolvedConfirmation | null
+): ConversationTurn[] {
+	if (!resolved) return turns;
+
+	return turns.map((turn) =>
+		turn.role === 'assistant' && turn.id === resolved.message_id
+			? {
+					...turn,
+					response: {
+						...turn.response,
+						blocks: turn.response.blocks.map((block) =>
+							block.type === 'confirmation' ? { ...block, status: resolved.status } : block
+						)
+					}
+				}
+			: turn
+	);
 }
 
 /** Maps a persisted backend message DTO into a UI ConversationTurn. */

@@ -1,34 +1,19 @@
-import Button from '@mui/material/Button';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import Box from '@mui/material/Box';
+import { headerActionCellsContainerSx } from '@/ui/home/components/headerActionCellSx';
+import HistoryLinkButton from './HistoryLinkButton';
 import LoadDocumentButton from './LoadDocumentButton';
 
 interface XimonFlowActionsProps {
-	onOpenPrintables: () => void;
+	savedCount: number;
 }
 
-/** Actions every XIMON flow bar carries: load a field sheet and print blank ones. */
-export function XimonFlowActions({ onOpenPrintables }: XimonFlowActionsProps) {
+/** XIMON's right-edge cell actions: load a field sheet and go to the history. Blank sheets live in Settings. */
+export function XimonFlowActions({ savedCount }: XimonFlowActionsProps) {
 	return (
-		<>
+		<Box sx={headerActionCellsContainerSx}>
 			<LoadDocumentButton />
-			<Button
-				size="small"
-				variant="text"
-				color="inherit"
-				onClick={onOpenPrintables}
-				startIcon={<FuseSvgIcon size={15}>heroicons-outline:printer</FuseSvgIcon>}
-				sx={{
-					textTransform: 'none',
-					fontWeight: 600,
-					fontSize: '0.8rem',
-					borderRadius: '6px',
-					px: 1.25,
-					color: 'text.primary'
-				}}
-			>
-				Planillas para imprimir
-			</Button>
-		</>
+			<HistoryLinkButton savedCount={savedCount} />
+		</Box>
 	);
 }
 

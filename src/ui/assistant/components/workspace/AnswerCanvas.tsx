@@ -7,6 +7,8 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { AssistantResponse, TableBlock } from '@/core/assistant/domain/AssistantTypes';
 import BlockRenderer from '../blocks/BlockRenderer';
 import SourceBadge from '../SourceBadge';
+import PinToDashboardButton from './PinToDashboardButton';
+import { isPinnableBlock } from './pinnableBlocks';
 import { canonicalizeBlocks } from '../answerBlocks';
 import { exportDatasetToCsv, exportDatasetToPdf } from '../../utils/exportDataset';
 import { cascadeDescendantsSx, cascadeSx } from 'src/components/motion/entranceMotion';
@@ -15,10 +17,15 @@ interface AnswerCanvasProps {
 	question: string | null;
 	response: AssistantResponse;
 	at: string;
+	/** Saved conversation the answer belongs to; a pinned block links back to it. */
+	conversationId?: string | null;
 }
 
-/** The selected answer at full width: the question it answers, export shortcuts, then every block in large size. */
-export function AnswerCanvas({ question, response, at }: AnswerCanvasProps) {
+/**
+ * The selected answer at full width: the question it answers, export shortcuts, then every block in
+ * large size; charts, tables and KPIs can be pinned to a dashboard board.
+ */
+export function AnswerCanvas({ question, response, at, conversationId = null }: AnswerCanvasProps) {
 	const tableBlock = response.blocks.find((b): b is TableBlock => b.type === 'table');
 	const orderedBlocks = useMemo(() => canonicalizeBlocks(response.blocks), [response.blocks]);
 
@@ -111,6 +118,15 @@ export function AnswerCanvas({ question, response, at }: AnswerCanvasProps) {
 							...cascadeDescendantsSx('li', index + 1)
 						}}
 					>
+						{isPinnableBlock(block) && (
+							<Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 0.5 }}>
+								<PinToDashboardButton
+									block={block}
+									question={question}
+									conversationId={conversationId}
+								/>
+							</Box>
+						)}
 						<BlockRenderer
 							block={block}
 							size="full"

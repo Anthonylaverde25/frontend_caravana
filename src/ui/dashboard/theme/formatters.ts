@@ -9,7 +9,7 @@ export function formatNumber(value: number, decimals = 0): string {
 }
 
 export function formatPercent(value: number, decimals = 1): string {
-	return `${formatNumber(value, decimals)} %`;
+	return `${formatNumber(value, decimals)}%`;
 }
 
 /** Signed value with a real minus sign: +0,1 / −2,6. */

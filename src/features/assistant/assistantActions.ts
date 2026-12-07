@@ -2,6 +2,7 @@ import axios from 'axios';
 import {
 	formatTurnTime,
 	mapMessageDtoToTurn,
+	stampConfirmation,
 	type AssistantConversationSummary,
 	type ConversationTurn,
 	type SendAssistantMessageErrorData
@@ -272,7 +273,12 @@ export async function sendThreadMessage(requestedId: string | null, rawQuestion:
 
 		const userTurn = mapMessageDtoToTurn(result.user_message);
 		const assistantTurn = mapMessageDtoToTurn(result.assistant_message);
-		const nextTurns = replaceOptimisticAndAppend(liveThread.turns, optimisticId, userTurn, assistantTurn);
+		const nextTurns = replaceOptimisticAndAppend(
+			stampConfirmation(liveThread.turns, result.resolved_confirmation),
+			optimisticId,
+			userTurn,
+			assistantTurn
+		);
 		const isBackground = liveSnap.activeId !== activeThreadId;
 
 		conversationStore.upsertSummary(result.conversation, false, true);
@@ -303,7 +309,12 @@ export async function sendThreadMessage(requestedId: string | null, rawQuestion:
 			const errorTurn = mapMessageDtoToTurn(error502.error_message);
 			conversationStore.upsertSummary(error502.conversation, false, true);
 			conversationStore.patchThread(activeThreadId, {
-				turns: replaceOptimisticAndAppend(liveThread.turns, optimisticId, userTurn, errorTurn),
+				turns: replaceOptimisticAndAppend(
+					stampConfirmation(liveThread.turns, error502.resolved_confirmation),
+					optimisticId,
+					userTurn,
+					errorTurn
+				),
 				pending: false,
 				activeRequestId: null,
 				unread: isBackground ? true : liveThread.unread

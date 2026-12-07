@@ -45,7 +45,7 @@ export const AccessDenied: React.FC = () => {
 			</Typography>
 			<Button
 				variant="text"
-				onClick={() => navigate('/dashboard')}
+				onClick={() => navigate('/ximon')}
 				sx={{ mt: 1, fontWeight: 600, textTransform: 'none' }}
 			>
 				Volver al inicio

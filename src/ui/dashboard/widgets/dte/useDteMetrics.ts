@@ -93,23 +93,26 @@ export function useDteMetrics(): DteMetricsResult {
           status = 'INCIDENT';
           statusLabel = 'Con Novedad';
           incidentDtes += 1;
-          incidentHeads += missing + excess;
         } else if (pending > 0) {
           status = 'IN_TRANSIT';
           statusLabel = 'En Tránsito';
           inTransitDtes += 1;
-          inTransitHeads += pending;
         } else if (uncaravaned > 0) {
           status = 'IN_IDENTIFICATION';
           statusLabel = 'En Identificación';
           inIdentDtes += 1;
-          inIdentHeads += uncaravaned;
         } else {
           status = 'COMPLETED';
           statusLabel = 'Completado';
           completedDtes += 1;
-          completedHeads += received;
         }
+
+        // Account every head in its real lifecycle stage so partial receptions reconcile to 100%
+        const identifiedHeads = Math.max(0, received - uncaravaned);
+        inTransitHeads += pending;
+        inIdentHeads += uncaravaned;
+        completedHeads += identifiedHeads;
+        incidentHeads += missing + excess;
 
         flattened.push({
           id: `${order.id}-${dte.id}`,

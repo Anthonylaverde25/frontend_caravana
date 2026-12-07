@@ -33,15 +33,15 @@ export function StatusPill({ tone, label, trend, hideIcon = false }: StatusPillP
 			sx={{
 				display: 'inline-flex',
 				alignItems: 'center',
-				gap: 0.75,
-				px: 1,
-				py: 0.375,
-				borderRadius: 999,
+				gap: 0.5,
+				px: 0.75,
+				py: 0.25,
+				borderRadius: '3px',
 				bgcolor: colors.bg,
 				color: colors.fg,
-				fontSize: '0.75rem',
+				fontSize: '0.71875rem',
 				fontWeight: 600,
-				lineHeight: 1.3,
+				lineHeight: 1.25,
 				whiteSpace: 'nowrap'
 			}}
 		>

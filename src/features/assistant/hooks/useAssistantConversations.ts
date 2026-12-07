@@ -65,8 +65,8 @@ export function useAssistantConversations(options: UseAssistantConversationsOpti
 
 	const openConversation = useCallback((id: string) => openPersistedConversation(id), []);
 
-	const closeTab = useCallback((id: string) => {
-		conversationStore.closeTab(id);
+	const closeTab = useCallback((id: string, keepRunning = false) => {
+		conversationStore.closeTab(id, keepRunning);
 	}, []);
 
 	const renameConversation = useCallback(async (id: string, title: string) => {

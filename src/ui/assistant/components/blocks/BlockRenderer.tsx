@@ -47,6 +47,8 @@ export function BlockRenderer({ block, size = 'compact', onNavigate }: BlockRend
 					onNavigate={onNavigate}
 				/>
 			);
+		// Rendered by MessageList under the answer, where its buttons can send the next message.
+		case 'confirmation':
 		default:
 			return null;
 	}

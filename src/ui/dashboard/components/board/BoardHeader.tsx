@@ -1,89 +1,110 @@
-import { Box, Button, Chip } from '@mui/material';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { Box, Typography } from '@mui/material';
 import { DashboardBoard } from '../../types/dashboard.types';
 import { BATCH_TYPE_SCOPE_OPTIONS } from '../../registry/boardTemplates';
+import { DASHBOARD_COLORS } from '../../theme/dashboardTokens';
 
 interface BoardHeaderProps {
 	board: DashboardBoard;
-	isEditing: boolean;
 	isCustomized?: boolean;
-	onEdit: () => void;
-	onDelete: () => void;
-	onReset?: () => void;
 }
 
-/**
- * Board scope chips plus direct actions for customizing layout,
- * resizing widgets, deleting custom boards or restoring defaults.
- */
-export function BoardHeader({ board, isEditing, isCustomized, onEdit, onDelete, onReset }: BoardHeaderProps) {
+/** Compact editorial scope strip above the widget grid (board actions live in HomeViewHeader). */
+export function BoardHeader({ board, isCustomized }: BoardHeaderProps) {
 	const batchType =
 		BATCH_TYPE_SCOPE_OPTIONS.find((o) => o.value === board.scope.batchTypeCode)?.label ?? 'Todos los tipos de lote';
 
 	return (
-		<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
-			<Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-				<Chip
-					size="small"
-					variant="outlined"
-					label={`Campaña ${board.scope.campaign}`}
-				/>
-				<Chip
-					size="small"
-					variant="outlined"
-					label={board.id === 'sys_reproductive' ? 'Vientres y Gestación' : batchType}
-				/>
+		<Box
+			sx={{
+				display: 'flex',
+				alignItems: 'center',
+				justifyContent: 'space-between',
+				flexWrap: 'wrap',
+				gap: 1.5,
+				pb: 0.25
+			}}
+		>
+			<Box
+				sx={{
+					display: 'inline-flex',
+					alignItems: 'center',
+					flexWrap: 'wrap',
+					gap: 1,
+					fontSize: '0.78125rem',
+					color: 'text.secondary'
+				}}
+			>
+				<Typography
+					component="span"
+					sx={{ fontSize: 'inherit', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}
+				>
+					{`Campaña ${board.scope.campaign}`}
+				</Typography>
+				<Box
+					component="span"
+					aria-hidden
+					sx={{ color: 'text.disabled' }}
+				>
+					·
+				</Box>
+				<Typography
+					component="span"
+					sx={{ fontSize: 'inherit', fontWeight: 500, color: 'text.secondary' }}
+				>
+					{board.id === 'sys_reproductive' ? 'Vientres y Gestación' : batchType}
+				</Typography>
 				{board.isSystem && isCustomized && (
-					<Chip
-						size="small"
-						color="primary"
-						variant="outlined"
-						label="Diseño personalizado"
-					/>
-				)}
-			</Box>
-			{!isEditing && (
-				<Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-					{board.isSystem && isCustomized && onReset && (
-						<Button
-							variant="text"
-							color="inherit"
-							onClick={onReset}
-							startIcon={<FuseSvgIcon size={16}>heroicons-outline:arrow-path</FuseSvgIcon>}
-							sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.8125rem' }}
+					<>
+						<Box
+							component="span"
+							aria-hidden
+							sx={{ color: 'text.disabled' }}
 						>
-							Restablecer diseño
-						</Button>
-					)}
-					{!board.isSystem && (
-						<Button
-							variant="text"
-							color="error"
-							onClick={onDelete}
-							startIcon={<FuseSvgIcon size={16}>heroicons-outline:trash</FuseSvgIcon>}
-							sx={{ textTransform: 'none', fontWeight: 600 }}
-						>
-							Eliminar
-						</Button>
-					)}
-					{board.id !== 'sys_reproductive' && (
-						<Button
-							variant="contained"
-							color="primary"
-							onClick={onEdit}
-							startIcon={<FuseSvgIcon size={16}>heroicons-outline:pencil-square</FuseSvgIcon>}
+							·
+						</Box>
+						<Box
+							component="span"
 							sx={{
-								textTransform: 'none',
+								display: 'inline-flex',
+								alignItems: 'center',
+								gap: 0.5,
+								px: 0.75,
+								py: 0.125,
+								borderRadius: '3px',
+								fontSize: '0.7rem',
 								fontWeight: 600,
-								borderRadius: '8px',
-								boxShadow: 1
+								color: DASHBOARD_COLORS.accent,
+								bgcolor: (theme) =>
+									theme.palette.mode === 'dark' ? 'rgba(111,160,136,0.16)' : '#E3F1E8'
 							}}
 						>
-							Personalizar tablero
-						</Button>
-					)}
-				</Box>
-			)}
+							Diseño personalizado
+						</Box>
+					</>
+				)}
+			</Box>
+
+			<Box
+				sx={{
+					display: 'inline-flex',
+					alignItems: 'center',
+					gap: 0.75,
+					fontSize: '0.72rem',
+					color: 'text.secondary'
+				}}
+			>
+				<Box
+					component="span"
+					sx={{
+						width: 6,
+						height: 6,
+						borderRadius: '50%',
+						bgcolor: '#16a34a',
+						flexShrink: 0
+					}}
+				/>
+				Datos en vivo
+			</Box>
 		</Box>
 	);
 }

@@ -10,8 +10,8 @@ import {
 	EChartsSankeyLink
 } from '../types/herdGraph.types';
 
-const FEMALE_PALETTE = ['#059669', '#10B981', '#34D399', '#D97706', '#047857'];
-const MALE_PALETTE = ['#2563EB', '#3B82F6', '#60A5FA', '#6366F1', '#1D4ED8'];
+const FEMALE_PALETTE = ['#15803D', '#16A34A', '#34A867', '#D97706', '#166534'];
+const MALE_PALETTE = ['#2563EB', '#3B82F6', '#60A5FA', '#1D4ED8', '#1E40AF'];
 
 export function useHerdVolumeData() {
 	const { activeCompanyId } = useCompany();
@@ -72,7 +72,7 @@ export function useHerdVolumeData() {
 				label: 'Hembras (Vientres)',
 				heads: femalesCount,
 				pctOfTotal: totalHeads > 0 ? Number(((femalesCount / totalHeads) * 100).toFixed(1)) : 0,
-				color: '#059669',
+				color: '#15803D',
 				categories: femaleCategories
 			};
 
@@ -225,8 +225,18 @@ export function useHerdVolumeData() {
 		return { nodes, links };
 	}, [hierarchy]);
 
+	const maxCategoryHeads = useMemo(() => {
+		const allCounts = [
+			...hierarchy.females.categories.map((c) => c.heads),
+			...hierarchy.males.categories.map((c) => c.heads)
+		];
+
+		return allCounts.length > 0 ? Math.max(...allCounts) : 1;
+	}, [hierarchy]);
+
 	return {
 		hierarchy,
+		maxCategoryHeads,
 		treeData,
 		sankeyData,
 		isLoading

@@ -1,9 +1,9 @@
-import React from 'react';
 import { Box, CircularProgress, Typography } from '@mui/material';
 import { WidgetRenderProps } from '../../types/dashboard.types';
 import { KpiCard } from '../../components/primitives/KpiCard';
 import { StatusPill } from '../../components/primitives/StatusPill';
 import { StackedBar } from '../../components/primitives/StackedBar';
+import { DASHBOARD_COLORS } from '../../theme/dashboardTokens';
 import { formatNumber } from '../../theme/formatters';
 import { useOperationalKpis } from '../../hooks/useOperationalKpis';
 
@@ -13,13 +13,13 @@ export function OperationalPendingKpiWidget({ instance }: WidgetRenderProps) {
 	if (isLoading) {
 		return (
 			<KpiCard
-				label={instance.title ?? 'Órdenes operativas'}
-				status={<StatusPill tone="neutral" label="Sincronizando..." />}
+				label={instance.title ?? 'Órdenes de trabajo'}
+				status={<StatusPill tone="neutral" label="Sincronizando..." hideIcon />}
 				value="—"
-				unit="órdenes"
+				unit="pendientes"
 				visual={
-					<Box sx={{ py: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-						<CircularProgress size={20} />
+					<Box sx={{ py: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+						<CircularProgress size={18} />
 					</Box>
 				}
 				context="Consultando tareas de campo..."
@@ -32,10 +32,10 @@ export function OperationalPendingKpiWidget({ instance }: WidgetRenderProps) {
 	if (isError || !categories) {
 		return (
 			<KpiCard
-				label={instance.title ?? 'Órdenes operativas'}
+				label={instance.title ?? 'Órdenes de trabajo'}
 				value="0"
-				unit="órdenes"
-				status={<StatusPill tone="neutral" label="Sin conexión" />}
+				unit="pendientes"
+				status={<StatusPill tone="neutral" label="Sin conexión" hideIcon />}
 				context="No se pudieron sincronizar las órdenes"
 			/>
 		);
@@ -53,10 +53,10 @@ export function OperationalPendingKpiWidget({ instance }: WidgetRenderProps) {
 		(categories.weaning_orders?.total_planned_heads ?? 0);
 
 	const segments = [
-		{ label: 'Entradas', value: entryPending, color: '#059669' },
-		{ label: 'Traslados', value: transferPending, color: '#2563EB' },
-		{ label: 'Destetes', value: weaningPending, color: '#7C3AED' },
-		{ label: 'Partos', value: birthPending, color: '#D97706' }
+		{ label: 'Entradas', value: entryPending, color: DASHBOARD_COLORS.accent },
+		{ label: 'Traslados', value: transferPending, color: DASHBOARD_COLORS.info },
+		{ label: 'Destetes', value: weaningPending, color: DASHBOARD_COLORS.neutralDark },
+		{ label: 'Partos', value: birthPending, color: DASHBOARD_COLORS.ochre }
 	].filter((s) => s.value > 0);
 
 	const hasPending = totalPending > 0;
@@ -64,76 +64,37 @@ export function OperationalPendingKpiWidget({ instance }: WidgetRenderProps) {
 	return (
 		<KpiCard
 			label={instance.title ?? 'Órdenes de trabajo'}
+			accentColor={hasPending ? DASHBOARD_COLORS.ochre : DASHBOARD_COLORS.accent}
 			value={formatNumber(totalPending)}
 			unit="pendientes"
 			status={
-				<Box
-					sx={{
-						fontSize: '0.6875rem',
-						fontWeight: 600,
-						color: hasPending ? (totalPending > 5 ? 'warning.main' : 'primary.main') : 'success.main',
-						bgcolor: hasPending
-							? (totalPending > 5
-									? (theme) => (theme.palette.mode === 'dark' ? 'rgba(245,158,11,0.15)' : 'rgba(245,158,11,0.08)')
-									: (theme) => (theme.palette.mode === 'dark' ? 'rgba(37,99,235,0.15)' : 'rgba(37,99,235,0.08)'))
-							: (theme) => (theme.palette.mode === 'dark' ? 'rgba(16,185,129,0.15)' : 'rgba(16,185,129,0.08)'),
-						px: 0.875,
-						py: 0.25,
-						borderRadius: '4px',
-						display: 'inline-flex',
-						alignItems: 'center',
-						gap: 0.5
-					}}
-				>
-					<Box
-						sx={{
-							width: 5,
-							height: 5,
-							borderRadius: '50%',
-							bgcolor: hasPending ? (totalPending > 5 ? 'warning.main' : 'primary.main') : 'success.main'
-						}}
-					/>
-					{hasPending ? `${totalPending} activas` : 'Al día'}
-				</Box>
+				<StatusPill
+					tone={hasPending ? (totalPending > 5 ? 'warn' : 'info') : 'ok'}
+					label={hasPending ? `${formatNumber(totalPlannedHeads)} cab.` : 'Al día'}
+					hideIcon
+				/>
 			}
-			visual={
-				totalPending > 0 ? (
-					<StackedBar height={4} showLegend={false} segments={segments} />
-				) : null
-			}
+			visual={totalPending > 0 ? <StackedBar height={3} showLegend={false} segments={segments} /> : null}
 			context={
-				<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.875, pt: 0.25 }}>
-					<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-						<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-							<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', fontWeight: 500 }}>
-								Entradas / Traslados
-							</Typography>
-							<Typography sx={{ fontSize: '0.8125rem', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
-								{entryPending + transferPending}{' '}
-								<Box component="span" sx={{ fontSize: '0.6875rem', fontWeight: 400, color: 'text.secondary' }}>
-									doc.
-								</Box>
-							</Typography>
-						</Box>
+				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+					<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+						<Typography component="span" sx={{ fontSize: '0.73rem', color: 'text.secondary' }}>
+							Ing / Trasl.
+						</Typography>
+						<Typography component="span" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.primary' }}>
+							{entryPending + transferPending}
+						</Typography>
+					</Box>
 
-						<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-							<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', fontWeight: 500 }}>
-								Destetes / Partos
-							</Typography>
-							<Typography sx={{ fontSize: '0.8125rem', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
-								{weaningPending + birthPending}{' '}
-								<Box component="span" sx={{ fontSize: '0.6875rem', fontWeight: 400, color: 'text.secondary' }}>
-									doc.
-								</Box>
-							</Typography>
-						</Box>
+					<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+						<Typography component="span" sx={{ fontSize: '0.73rem', color: 'text.secondary' }}>
+							Dest / Part.
+						</Typography>
+						<Typography component="span" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.primary' }}>
+							{weaningPending + birthPending}
+						</Typography>
 					</Box>
 				</Box>
-			}
-			footnote={
-				totalPlannedHeads > 0
-					? `${formatNumber(totalPlannedHeads)} cabezas involucradas en tareas`
-					: 'Sin movimientos pendientes'
 			}
 		/>
 	);

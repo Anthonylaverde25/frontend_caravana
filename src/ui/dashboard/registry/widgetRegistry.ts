@@ -1,4 +1,4 @@
-import { WidgetCategory, WidgetDefinition } from '../types/dashboard.types';
+import { CatalogWidgetCategory, WidgetDefinition } from '../types/dashboard.types';
 import {
 	StockByBreedWidget,
 	StockFemalesKpiWidget,
@@ -7,6 +7,7 @@ import {
 } from '../widgets/stock/StockKpiWidgets';
 import { StockFemalesMatrixWidget } from '../widgets/stock/StockFemalesMatrixWidget';
 import { StockMalesMatrixWidget } from '../widgets/stock/StockMalesMatrixWidget';
+import { StockHerdCompositionWidget } from '../widgets/stock/StockHerdCompositionWidget';
 import { LabWorklistWidget } from '../widgets/genetics/LiveWorklistWidgets';
 import { DteStatusWidget } from '../widgets/dte/DteStatusWidget';
 import { DteKpiWidget } from '../widgets/dte/DteKpiWidget';
@@ -14,8 +15,10 @@ import { OperationalPendingKpiWidget } from '../widgets/operations/OperationalPe
 import { OperationalOrdersWidget } from '../widgets/operations/OperationalOrdersWidget';
 import { CategoryWeightAreaPiecesWidget } from '../widgets/weights/CategoryWeightAreaPiecesWidget';
 import { CriticalAlertsWidget } from '../components/alerts/CriticalAlertsAside';
+import { XimonPinnedWidget } from '../widgets/ximon/XimonPinnedWidget';
+import { XIMON_PINNED_WIDGET_ID } from '../widgets/ximon/pinnedBlockConfig';
 
-export const WIDGET_CATEGORY_LABELS: Record<WidgetCategory, string> = {
+export const WIDGET_CATEGORY_LABELS: Record<CatalogWidgetCategory, string> = {
 	STOCK: 'Existencias',
 	REPRODUCTIVE: 'Reproductivo',
 	WEIGHTS: 'Pesos y recría',
@@ -82,6 +85,19 @@ export const WIDGET_DEFINITIONS: WidgetDefinition[] = [
 		component: StockByBreedWidget
 	},
 	{
+		id: 'stock-herd-composition',
+		name: 'Composición del Rodeo',
+		description: 'Hembras y machos por categoría en un único gráfico comparativo, flujo Sankey y tabla de detalle.',
+		category: 'STOCK',
+		sizes: ['M' as const, 'L' as const],
+		defaultSize: 'L' as const,
+		minCols: 2,
+		maxCols: 4,
+		source: 'API · /caravans · sex & category',
+		dataStatus: 'LIVE',
+		component: StockHerdCompositionWidget
+	},
+	{
 		id: 'stock-females-matrix',
 		name: 'Existencias · Hembras',
 		description: 'Vacas, vaquillonas y terneras con barras de volumen y porcentaje sobre vientres.',
@@ -115,7 +131,7 @@ export const WIDGET_DEFINITIONS: WidgetDefinition[] = [
 		description: 'Novedades y alertas operativas de manga, laboratorio, guías DTe y lotes.',
 		category: 'GENETICS_OPERATIONS',
 		sizes: ['M' as const, 'L' as const],
-		defaultSize: 'M' as const,
+		defaultSize: 'L' as const,
 		minCols: 1,
 		maxCols: 4,
 		source: 'API · /entry-orders, /diagnostic-protocols, /caravans',
@@ -191,7 +207,25 @@ export const WIDGET_DEFINITIONS: WidgetDefinition[] = [
 	}
 ];
 
-const BY_ID = new Map(WIDGET_DEFINITIONS.map((w) => [w.id, w]));
+/**
+ * A chart, table or KPI set pinned from an answer of XIMON. It is a snapshot taken when it was pinned
+ * (its date shows), so it is kept out of the library: it only arrives through "Fijar en el dashboard".
+ */
+const XIMON_PINNED_WIDGET: WidgetDefinition = {
+	id: XIMON_PINNED_WIDGET_ID,
+	name: 'Fijado desde XIMON',
+	description: 'Gráfico, tabla o indicadores de una respuesta de XIMON, tal como estaban al fijarlos.',
+	category: 'XIMON',
+	sizes: ['M', 'L'],
+	defaultSize: 'M',
+	sizeHint: 'Ocupa de 2 a 4 columnas.',
+	source: 'Respuesta de XIMON (copia al momento de fijarla)',
+	dataStatus: 'LIVE',
+	minCols: 2,
+	component: XimonPinnedWidget
+};
+
+const BY_ID = new Map([...WIDGET_DEFINITIONS, XIMON_PINNED_WIDGET].map((w) => [w.id, w]));
 
 export function getWidgetDefinition(id: string): WidgetDefinition | undefined {
 	return BY_ID.get(id);

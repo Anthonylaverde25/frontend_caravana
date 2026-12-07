@@ -34,7 +34,7 @@ const routes: FuseRoutesType = [
 		children: [
 			{
 				path: '/',
-				element: <Navigate to="/dashboard" />
+				element: <Navigate to="/ximon" />
 			},
 			...mainRoutes,
 			{

@@ -1,12 +1,12 @@
 import { useState, type KeyboardEvent } from 'react';
 import Box from '@mui/material/Box';
-import CircularProgress from '@mui/material/CircularProgress';
 import IconButton from '@mui/material/IconButton';
 import InputBase from '@mui/material/InputBase';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { ThreadState } from '@/features/assistant/conversationStore';
+import TabStatusIndicator from './TabStatusIndicator';
 
 interface ConversationTabItemProps {
 	tab: ThreadState;
@@ -16,7 +16,7 @@ interface ConversationTabItemProps {
 	onRename: (id: string, title: string) => Promise<void>;
 }
 
-/** Single conversation tab matching BoardTabs.tsx (#16a34a active underline indicator). */
+/** Single conversation tab matching BoardTabs.tsx (#16a34a active underline indicator) with its status. */
 export function ConversationTabItem({ tab, isActive, onSelect, onClose, onRename }: ConversationTabItemProps) {
 	const [editing, setEditing] = useState(false);
 	const [editingTitle, setEditingTitle] = useState(tab.title);
@@ -57,38 +57,20 @@ export function ConversationTabItem({ tab, isActive, onSelect, onClose, onRename
 				display: 'inline-flex',
 				alignItems: 'center',
 				gap: 0.75,
-				px: 1.5,
+				px: 1.25,
 				minHeight: 44,
 				maxWidth: 220,
 				flexShrink: 0,
 				cursor: 'pointer',
-				borderBottom: '3px solid',
+				borderBottom: '2.5px solid',
 				borderBottomColor: isActive ? '#16a34a' : 'transparent',
 				color: isActive ? 'text.primary' : 'text.secondary',
-				bgcolor: isActive ? 'action.hover' : 'transparent',
+				bgcolor: 'transparent',
 				transition: 'background-color 0.15s ease, color 0.15s ease',
 				'&:hover': { bgcolor: 'action.hover', color: 'text.primary' }
 			}}
 		>
-			{tab.pending && (
-				<CircularProgress
-					size={12}
-					thickness={5}
-					sx={{ color: '#16a34a', flexShrink: 0 }}
-				/>
-			)}
-
-			{!tab.pending && tab.unread && (
-				<Box
-					sx={{
-						width: 7,
-						height: 7,
-						borderRadius: '50%',
-						bgcolor: '#16a34a',
-						flexShrink: 0
-					}}
-				/>
-			)}
+			<TabStatusIndicator tab={tab} />
 
 			{editing ? (
 				<InputBase

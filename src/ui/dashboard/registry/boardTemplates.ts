@@ -22,13 +22,12 @@ export const BATCH_TYPE_SCOPE_OPTIONS: { value: BatchTypeCode; label: string; he
 
 const TEMPLATE_SLOTS: Record<Exclude<BoardTemplateType, 'BLANK' | 'PASTURE'>, TemplateSlot[]> = {
 	GENERAL: [
-		['ops-critical-alerts', 'M'],
 		['stock-total', 'S'],
-		['ops-dte-kpi', 'S'],
 		['stock-females-kpi', 'S'],
+		['ops-dte-kpi', 'S'],
 		['ops-pending-orders-kpi', 'S'],
-		['stock-females-matrix', 'M'],
-		['stock-males-matrix', 'M'],
+		['ops-critical-alerts', 'L'],
+		['stock-herd-composition', 'L'],
 		['ops-orders-worklist', 'L'],
 		['ops-dte-status', 'L']
 	],

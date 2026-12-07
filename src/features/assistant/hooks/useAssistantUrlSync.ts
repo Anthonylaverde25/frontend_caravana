@@ -8,7 +8,7 @@ interface UseAssistantUrlSyncParams {
 	openConversation: (id: string) => Promise<boolean>;
 }
 
-/** Sets or clears ?c= and keeps every other query param (e.g. the open printable-sheets dialog). */
+/** Sets or clears ?c= and keeps every other query param. */
 function withConversation(id: string | null) {
 	return (current: URLSearchParams): URLSearchParams => {
 		const next = new URLSearchParams(current);

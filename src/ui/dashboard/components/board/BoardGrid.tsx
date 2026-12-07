@@ -12,8 +12,9 @@ import {
 } from '../../types/dashboard.types';
 import { getWidgetDefinition } from '../../registry/widgetRegistry';
 import { WidgetRenderer } from './WidgetRenderer';
-import { gridRowSpan, gridSpan } from './gridSpan';
+import { DASHBOARD_FOUR_COL_QUERY, DASHBOARD_TWO_COL_QUERY, gridPlacementSx } from './gridSpan';
 import { EditableWidgetFrame } from './EditableWidgetFrame';
+import { AskXimonProvider } from './AskXimonContext';
 import { cascadeEndMs, cascadeSx } from 'src/components/motion/entranceMotion';
 import { useEntranceOnce } from 'src/components/motion/useEntranceOnce';
 
@@ -113,20 +114,23 @@ export function BoardGrid({
 	};
 
 	return (
-		<Box
-			data-dashboard-grid="true"
-			sx={{
-				display: 'grid',
-				gridTemplateColumns: {
-					xs: '1fr',
-					sm: 'repeat(2, minmax(0, 1fr))',
-					lg: 'repeat(4, minmax(0, 1fr))'
-				},
-				gap: isEditing ? 3.5 : 2.5,
-				alignItems: 'stretch',
-				position: 'relative'
-			}}
-		>
+		<Box sx={{ containerType: 'inline-size', containerName: 'dashboard-grid', width: '100%' }}>
+			<Box
+				data-dashboard-grid="true"
+				sx={{
+					display: 'grid',
+					gridTemplateColumns: '1fr',
+					[DASHBOARD_TWO_COL_QUERY]: {
+						gridTemplateColumns: 'repeat(2, minmax(0, 1fr))'
+					},
+					[DASHBOARD_FOUR_COL_QUERY]: {
+						gridTemplateColumns: 'repeat(4, minmax(0, 1fr))'
+					},
+					gap: isEditing ? 3 : 2,
+					alignItems: 'stretch',
+					position: 'relative'
+				}}
+			>
 			{widgets.map((instance, index) => {
 				const definition = getWidgetDefinition(instance.widgetId);
 				const dims = getEffectiveDimensions(instance);
@@ -154,8 +158,7 @@ export function BoardGrid({
 								: undefined
 						}
 						sx={{
-							gridColumn: gridSpan(instance),
-							gridRow: gridRowSpan(instance),
+							...gridPlacementSx(instance),
 							minWidth: 0,
 							position: 'relative',
 							zIndex: isThisDragging ? 30 : 1,
@@ -191,10 +194,15 @@ export function BoardGrid({
 								/>
 							</EditableWidgetFrame>
 						) : (
-							<WidgetRenderer
-								instance={instance}
+							<AskXimonProvider
+								widgetName={instance.title ?? definition?.name ?? 'este widget'}
 								scope={scope}
-							/>
+							>
+								<WidgetRenderer
+									instance={instance}
+									scope={scope}
+								/>
+							</AskXimonProvider>
 						)}
 					</Box>
 				);
@@ -225,6 +233,7 @@ export function BoardGrid({
 					Agregar widget
 				</ButtonBase>
 			)}
+			</Box>
 		</Box>
 	);
 }

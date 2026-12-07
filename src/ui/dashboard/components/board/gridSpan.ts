@@ -6,7 +6,27 @@ export interface WidgetSpanInput {
 	rowSpan?: WidgetRowSpan;
 }
 
-/** Grid column span per size/colSpan and breakpoint: 1 column on phones, up to 2 on tablets, up to 4 on desktop. */
+/** Container query breakpoints so the grid responds to actual available width (sidebar open or closed). */
+export const DASHBOARD_TWO_COL_QUERY = '@container dashboard-grid (min-width: 560px)';
+export const DASHBOARD_FOUR_COL_QUERY = '@container dashboard-grid (min-width: 920px)';
+
+/** Responsive gridColumn + gridRow sx per widget footprint based on actual grid container width. */
+export function gridPlacementSx(input: WidgetSize | WidgetSpanInput) {
+	const dims = typeof input === 'string' ? getEffectiveDimensions({ size: input }) : getEffectiveDimensions(input);
+
+	return {
+		gridColumn: 'span 1',
+		gridRow: `span ${dims.rowSpan}`,
+		[DASHBOARD_TWO_COL_QUERY]: {
+			gridColumn: dims.colSpan === 1 ? 'span 1' : 'span 2'
+		},
+		[DASHBOARD_FOUR_COL_QUERY]: {
+			gridColumn: `span ${dims.colSpan}`
+		}
+	};
+}
+
+/** Backwards-compatible column span helper. */
 export function gridSpan(input: WidgetSize | WidgetSpanInput) {
 	const dims = typeof input === 'string' ? getEffectiveDimensions({ size: input }) : getEffectiveDimensions(input);
 

@@ -19,13 +19,13 @@ export function SheetFlowTab({ code, inReview }: SheetFlowTabProps) {
 				display: 'inline-flex',
 				alignItems: 'center',
 				gap: 0.75,
-				px: 1.5,
+				px: 1.25,
 				minHeight: 44,
 				flexShrink: 0,
-				borderBottom: '3px solid',
+				borderBottom: '2.5px solid',
 				borderBottomColor: '#16a34a',
 				color: 'text.primary',
-				bgcolor: 'action.hover'
+				bgcolor: 'transparent'
 			}}
 		>
 			<FuseSvgIcon size={15}>heroicons-outline:document-text</FuseSvgIcon>

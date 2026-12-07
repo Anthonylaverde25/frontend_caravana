@@ -3,7 +3,8 @@ import { WidgetRenderProps } from '../../types/dashboard.types';
 import { KpiCard } from '../../components/primitives/KpiCard';
 import { StatusPill } from '../../components/primitives/StatusPill';
 import { StackedBar } from '../../components/primitives/StackedBar';
-import { formatNumber } from '../../theme/formatters';
+import { DASHBOARD_COLORS } from '../../theme/dashboardTokens';
+import { formatNumber, formatPercent } from '../../theme/formatters';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 
@@ -41,42 +42,22 @@ export function StockTotalWidget({ instance }: WidgetRenderProps) {
 	const malePct = totalHeads > 0 ? Math.round((males / totalHeads) * 100) : 0;
 
 	const segments = [
-		{ label: 'Hembras', value: females, color: '#10B981' },
-		{ label: 'Machos', value: males, color: '#3B82F6' },
-		...(undefinedSex > 0 ? [{ label: 'S/D', value: undefinedSex, color: '#94A3B8' }] : [])
+		{ label: 'Hembras', value: females, color: DASHBOARD_COLORS.accent },
+		{ label: 'Machos', value: males, color: DASHBOARD_COLORS.info },
+		...(undefinedSex > 0 ? [{ label: 'S/D', value: undefinedSex, color: DASHBOARD_COLORS.neutral }] : [])
 	];
 
 	return (
 		<KpiCard
 			label={instance.title ?? 'Existencias del rodeo'}
+			accentColor={DASHBOARD_COLORS.accent}
 			status={
 				totalHeads > 0 ? (
-					<Box
-						sx={{
-							fontSize: '0.6875rem',
-							fontWeight: 600,
-							color: unassigned > 0 ? 'warning.main' : 'text.secondary',
-							bgcolor: unassigned > 0
-								? (theme) => (theme.palette.mode === 'dark' ? 'rgba(245,158,11,0.15)' : 'rgba(245,158,11,0.1)')
-								: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)'),
-							px: 0.875,
-							py: 0.25,
-							borderRadius: '4px',
-							display: 'inline-flex',
-							alignItems: 'center',
-							gap: 0.5
-						}}
-					>
-						<Box
-							sx={{
-								width: 5,
-								height: 5,
-								borderRadius: '50%',
-								bgcolor: unassigned > 0 ? 'warning.main' : 'success.main'
-							}}
-						/>
-						{unassigned > 0 ? `${unassigned} sin lote` : `${inBatch} en lote`}
-					</Box>
+					<StatusPill
+						tone={unassigned > 0 ? 'warn' : 'ok'}
+						label={unassigned > 0 ? `${unassigned} sin lote` : '100% lote'}
+						hideIcon
+					/>
 				) : null
 			}
 			value={formatNumber(totalHeads)}
@@ -84,7 +65,7 @@ export function StockTotalWidget({ instance }: WidgetRenderProps) {
 			visual={
 				totalHeads > 0 ? (
 					<StackedBar
-						height={4}
+						height={3}
 						showLegend={false}
 						segments={segments}
 					/>
@@ -92,58 +73,30 @@ export function StockTotalWidget({ instance }: WidgetRenderProps) {
 			}
 			context={
 				totalHeads > 0 ? (
-					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.875, pt: 0.25 }}>
-						<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-							<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-								<Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#10B981', flexShrink: 0 }} />
-								<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', fontWeight: 500 }}>
-									Hembras
-								</Typography>
-								<Typography sx={{ fontSize: '0.8125rem', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
-									{formatNumber(females)}{' '}
-									<Box component="span" sx={{ fontSize: '0.6875rem', fontWeight: 400, color: 'text.secondary' }}>
-										({femalePct}%)
-									</Box>
-								</Typography>
-							</Box>
-
-							<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-								<Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#3B82F6', flexShrink: 0 }} />
-								<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', fontWeight: 500 }}>
-									Machos
-								</Typography>
-								<Typography sx={{ fontSize: '0.8125rem', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
-									{formatNumber(males)}{' '}
-									<Box component="span" sx={{ fontSize: '0.6875rem', fontWeight: 400, color: 'text.secondary' }}>
-										({malePct}%)
-									</Box>
-								</Typography>
-							</Box>
+					<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', rowGap: 0.375, columnGap: 1 }}>
+						<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, whiteSpace: 'nowrap' }}>
+							<Box sx={{ width: 6, height: 6, borderRadius: '1px', bgcolor: DASHBOARD_COLORS.accent, flexShrink: 0 }} />
+							<Typography component="span" sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+								H
+							</Typography>
+							<Typography component="span" sx={{ fontSize: '0.74rem', fontWeight: 600, color: 'text.primary' }}>
+								{formatNumber(females)}
+							</Typography>
+							<Typography component="span" sx={{ fontSize: '0.69rem', color: 'text.secondary' }}>
+								({femalePct}%)
+							</Typography>
 						</Box>
 
-						<Box
-							sx={{
-								display: 'flex',
-								alignItems: 'center',
-								justifyContent: 'space-between',
-								pt: 0.75,
-								borderTop: '1px solid',
-								borderColor: (theme) =>
-									theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)'
-							}}
-						>
-							<Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary' }}>
-								Asignación a lotes
+						<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, whiteSpace: 'nowrap' }}>
+							<Box sx={{ width: 6, height: 6, borderRadius: '1px', bgcolor: DASHBOARD_COLORS.info, flexShrink: 0 }} />
+							<Typography component="span" sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+								M
 							</Typography>
-							<Typography
-								sx={{
-									fontSize: '0.75rem',
-									fontWeight: 600,
-									color: unassigned > 0 ? 'warning.main' : 'text.primary',
-									fontVariantNumeric: 'tabular-nums'
-								}}
-							>
-								{formatNumber(inBatch)} en lote {unassigned > 0 ? `· ${unassigned} sin lote` : `(100%)`}
+							<Typography component="span" sx={{ fontSize: '0.74rem', fontWeight: 600, color: 'text.primary' }}>
+								{formatNumber(males)}
+							</Typography>
+							<Typography component="span" sx={{ fontSize: '0.69rem', color: 'text.secondary' }}>
+								({malePct}%)
 							</Typography>
 						</Box>
 					</Box>
@@ -151,7 +104,6 @@ export function StockTotalWidget({ instance }: WidgetRenderProps) {
 					'Sin animales registrados para esta hacienda.'
 				)
 			}
-			footnote={<span>Hacienda activa en establecimiento</span>}
 		/>
 	);
 }
@@ -180,7 +132,7 @@ export function StockFemalesKpiWidget({ instance }: WidgetRenderProps) {
 	const totalHeads = caravans.length;
 	const females = caravans.filter((c) => c.sex === 'H');
 	const femalesCount = females.length;
-	const pctOfHerd = totalHeads > 0 ? ((femalesCount / totalHeads) * 100).toFixed(1) : '0';
+	const pctOfHerd = totalHeads > 0 ? (femalesCount / totalHeads) * 100 : 0;
 
 	let adultCows = 0;
 	let replacements = 0;
@@ -198,19 +150,29 @@ export function StockFemalesKpiWidget({ instance }: WidgetRenderProps) {
 	const repPct = femalesCount > 0 ? Math.round((replacements / femalesCount) * 100) : 0;
 
 	const segments = [
-		{ label: 'Vacas', value: adultCows, color: '#059669' },
-		{ label: 'Reposición', value: replacements, color: '#34D399' }
+		{ label: 'Vacas', value: adultCows, color: DASHBOARD_COLORS.accent },
+		{ label: 'Reposición', value: replacements, color: DASHBOARD_COLORS.accentMid }
 	];
 
 	return (
 		<KpiCard
 			label={instance.title ?? 'Vientres productivos'}
+			accentColor={DASHBOARD_COLORS.accent}
+			status={
+				femalesCount > 0 ? (
+					<StatusPill
+						tone="ok"
+						label={`${formatPercent(pctOfHerd, 1)} rodeo`}
+						hideIcon
+					/>
+				) : null
+			}
 			value={formatNumber(femalesCount)}
 			unit="vientres"
 			visual={
 				femalesCount > 0 ? (
 					<StackedBar
-						height={4}
+						height={3}
 						showLegend={false}
 						segments={segments}
 					/>
@@ -218,51 +180,30 @@ export function StockFemalesKpiWidget({ instance }: WidgetRenderProps) {
 			}
 			context={
 				femalesCount > 0 ? (
-					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.875, pt: 0.25 }}>
-						<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-							<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-								<Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#059669', flexShrink: 0 }} />
-								<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', fontWeight: 500 }}>
-									Vacas adultas
-								</Typography>
-								<Typography sx={{ fontSize: '0.8125rem', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
-									{formatNumber(adultCows)}{' '}
-									<Box component="span" sx={{ fontSize: '0.6875rem', fontWeight: 400, color: 'text.secondary' }}>
-										({cowPct}%)
-									</Box>
-								</Typography>
-							</Box>
-
-							<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-								<Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#34D399', flexShrink: 0 }} />
-								<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', fontWeight: 500 }}>
-									Reposición
-								</Typography>
-								<Typography sx={{ fontSize: '0.8125rem', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
-									{formatNumber(replacements)}{' '}
-									<Box component="span" sx={{ fontSize: '0.6875rem', fontWeight: 400, color: 'text.secondary' }}>
-										({repPct}%)
-									</Box>
-								</Typography>
-							</Box>
+					<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', rowGap: 0.375, columnGap: 1 }}>
+						<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, whiteSpace: 'nowrap' }}>
+							<Box sx={{ width: 6, height: 6, borderRadius: '1px', bgcolor: DASHBOARD_COLORS.accent, flexShrink: 0 }} />
+							<Typography component="span" sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+								Vacas
+							</Typography>
+							<Typography component="span" sx={{ fontSize: '0.74rem', fontWeight: 600, color: 'text.primary' }}>
+								{formatNumber(adultCows)}
+							</Typography>
+							<Typography component="span" sx={{ fontSize: '0.69rem', color: 'text.secondary' }}>
+								({cowPct}%)
+							</Typography>
 						</Box>
 
-						<Box
-							sx={{
-								display: 'flex',
-								alignItems: 'center',
-								justifyContent: 'space-between',
-								pt: 0.75,
-								borderTop: '1px solid',
-								borderColor: (theme) =>
-									theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)'
-							}}
-						>
-							<Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary' }}>
-								Impacto en rodeo general
+						<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, whiteSpace: 'nowrap' }}>
+							<Box sx={{ width: 6, height: 6, borderRadius: '1px', bgcolor: DASHBOARD_COLORS.accentMid, flexShrink: 0 }} />
+							<Typography component="span" sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+								Repos.
 							</Typography>
-							<Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: '#059669', fontVariantNumeric: 'tabular-nums' }}>
-								{pctOfHerd}% del total
+							<Typography component="span" sx={{ fontSize: '0.74rem', fontWeight: 600, color: 'text.primary' }}>
+								{formatNumber(replacements)}
+							</Typography>
+							<Typography component="span" sx={{ fontSize: '0.69rem', color: 'text.secondary' }}>
+								({repPct}%)
 							</Typography>
 						</Box>
 					</Box>
@@ -270,7 +211,6 @@ export function StockFemalesKpiWidget({ instance }: WidgetRenderProps) {
 					'Sin hembras registradas.'
 				)
 			}
-			footnote={<span>Fábrica de terneros y reposición</span>}
 		/>
 	);
 }
@@ -324,6 +264,7 @@ export function StockMalesKpiWidget({ instance }: WidgetRenderProps) {
 	return (
 		<KpiCard
 			label={instance.title ?? 'Invernada y toros'}
+			accentColor={DASHBOARD_COLORS.info}
 			value={formatNumber(malesCount)}
 			unit="machos"
 			visual={

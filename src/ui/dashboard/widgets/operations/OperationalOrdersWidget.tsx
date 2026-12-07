@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Box, CircularProgress, Typography } from '@mui/material';
 import { WidgetRenderProps } from '../../types/dashboard.types';
 import { WidgetCard } from '../../components/primitives/WidgetCard';
@@ -9,7 +9,7 @@ import { OperationalOrdersTable, DisplayOrderItem } from './components/Operation
 import { formatNumber } from '../../theme/formatters';
 
 export function OperationalOrdersWidget({ instance }: WidgetRenderProps) {
-	const { categories, summary, isLoading, isError } = useOperationalKpis();
+	const { categories, summary, isLoading } = useOperationalKpis();
 	const [activeTab, setActiveTab] = useState<OperationalCategoryKey | 'ALL'>('ALL');
 
 	const counts = useMemo(() => {
@@ -61,8 +61,8 @@ export function OperationalOrdersWidget({ instance }: WidgetRenderProps) {
 				title={instance.title ?? 'Bandeja de Órdenes Operativas'}
 				subtitle="Tareas de manga y campo pendientes de registro y cierre"
 			>
-				<Box sx={{ py: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
-					<CircularProgress size={24} />
+				<Box sx={{ py: 5, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.25 }}>
+					<CircularProgress size={22} />
 					<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
 						Cargando órdenes operativas...
 					</Typography>
@@ -80,20 +80,23 @@ export function OperationalOrdersWidget({ instance }: WidgetRenderProps) {
 	return (
 		<WidgetCard
 			title={instance.title ?? 'Bandeja de Órdenes Operativas'}
-			subtitle="Tareas de manga y campo pendientes de registro y cierre"
-			flush
-			footnote={
+			subtitle={
 				summary
-					? `${counts.all} órdenes activas involucrando ${formatNumber(totalPlannedHeads)} cabezas de hacienda`
-					: 'Sin órdenes activas'
+					? `${counts.all} órdenes pendientes · ${formatNumber(totalPlannedHeads)} cabezas involucradas`
+					: 'Tareas de manga y campo pendientes de registro y cierre'
 			}
+			flush
 		>
 			<OperationalOrdersTabs
 				activeTab={activeTab}
 				onSelectTab={setActiveTab}
 				counts={counts}
 			/>
-			<OperationalOrdersTable items={displayedItems} />
+			<OperationalOrdersTable
+				key={activeTab}
+				items={displayedItems}
+				totalCount={activeTab === 'ALL' ? counts.all : counts[activeTab]}
+			/>
 		</WidgetCard>
 	);
 }

@@ -119,27 +119,27 @@ export function CategoryWeightAreaPiecesPlot({
 					orient: 'horizontal',
 					left: 'center',
 					bottom: 0,
-					itemWidth: 12,
-					itemHeight: 12,
-					itemGap: 10,
+					itemWidth: 10,
+					itemHeight: 10,
+					itemGap: 12,
 					textStyle: { color: secondary, fontSize: 10.5 },
 					pieces: [
-						{ lte: 180, color: '#38BDF8', label: 'Destete (< 180)' },
-						{ gt: 180, lte: 280, color: '#10B981', label: 'Recría (180 - 280)' },
-						{ gt: 280, lte: 380, color: '#F59E0B', label: 'Entore (280 - 380)' },
-						{ gt: 380, lte: 500, color: '#2563EB', label: 'Adultos (380 - 500)' },
-						{ gt: 500, color: '#7C3AED', label: 'Toros (> 500)' }
+						{ lte: 180, color: '#86EFAC', label: 'Destete (<180)' },
+						{ gt: 180, lte: 280, color: '#34A867', label: 'Recría (180–280)' },
+						{ gt: 280, lte: 380, color: '#16A34A', label: 'Entore (280–380)' },
+						{ gt: 380, lte: 500, color: '#15803D', label: 'Adultos (380–500)' },
+						{ gt: 500, color: '#14532D', label: 'Toros (>500)' }
 					],
-					outOfRange: { color: '#9CA3AF' }
+					outOfRange: { color: '#94A3B8' }
 				},
 				series: [
 					isBar
 						? {
 								name: 'Kilogramos Promedio',
 								type: 'bar',
-								barMaxWidth: 46,
+								barMaxWidth: 42,
 								itemStyle: {
-									borderRadius: [6, 6, 0, 0]
+									borderRadius: [3, 3, 0, 0]
 								},
 								label: {
 									show: true,
@@ -147,7 +147,7 @@ export function CategoryWeightAreaPiecesPlot({
 									color: primary,
 									fontWeight: 600,
 									fontSize: 11,
-									formatter: (p: any) => (p.value > 0 ? `${p.value} kg` : '')
+									formatter: (p: any) => (p.value > 0 ? `${formatNumber(p.value)} kg` : '')
 								},
 								markLine: {
 									silent: true,
@@ -233,20 +233,20 @@ export function CategoryWeightAreaPiecesPlot({
 				textStyle: { color: secondary, fontSize: 10.5 },
 				pieces: [
 					{ lte: 5000, color: '#93C5FD', label: '< 5.000 kg' },
-					{ gt: 5000, lte: 15000, color: '#3B82F6', label: '5.000 - 15.000' },
-					{ gt: 15000, lte: 35000, color: '#1D4ED8', label: '15.000 - 35.000' },
+					{ gt: 5000, lte: 15000, color: '#3B82F6', label: '5.000–15.000' },
+					{ gt: 15000, lte: 35000, color: '#2563EB', label: '15.000–35.000' },
 					{ gt: 35000, color: '#1E3A8A', label: '> 35.000 kg' }
 				],
-				outOfRange: { color: '#9CA3AF' }
+				outOfRange: { color: '#94A3B8' }
 			},
 			series: [
 				isBar
 					? {
 							name: 'Biomasa Total',
 							type: 'bar',
-							barMaxWidth: 46,
+							barMaxWidth: 42,
 							itemStyle: {
-								borderRadius: [6, 6, 0, 0]
+								borderRadius: [3, 3, 0, 0]
 							},
 							label: {
 								show: true,

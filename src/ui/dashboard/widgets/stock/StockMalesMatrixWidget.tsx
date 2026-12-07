@@ -7,28 +7,25 @@ import {
 } from '@mui/material';
 import { WidgetRenderProps } from '../../types/dashboard.types';
 import { WidgetCard } from '../../components/primitives/WidgetCard';
+import { DASHBOARD_COLORS } from '../../theme/dashboardTokens';
 import { SexVolumeMatrixTable } from './components/HerdVolumeMatrixTable';
-import { SexVolumeBarAreaChart } from './components/SexVolumeBarAreaChart';
+import { SexCategoryBarList } from './components/SexCategoryBarList';
 import { useHerdVolumeData } from './hooks/useHerdVolumeData';
 import { formatNumber, formatPercent } from '../../theme/formatters';
 
 type ViewMode = 'chart' | 'table';
 
+const MALE_ACCENT = DASHBOARD_COLORS.info;
+
 export function StockMalesMatrixWidget({ instance }: WidgetRenderProps) {
 	const [viewMode, setViewMode] = useState<ViewMode>('chart');
-	const { hierarchy, isLoading } = useHerdVolumeData();
+	const { hierarchy, maxCategoryHeads, isLoading } = useHerdVolumeData();
 	const males = hierarchy.males;
 
 	return (
 		<WidgetCard
 			title={instance.title ?? 'Existencias · Machos'}
-			subtitle={
-				<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-					<span>{formatNumber(males.heads)} cabezas</span>
-					<span>·</span>
-					<span>{formatPercent(males.pctOfTotal, 1)} del rodeo general</span>
-				</Box>
-			}
+			subtitle={`${formatNumber(males.heads)} cabezas · ${formatPercent(males.pctOfTotal, 1)} del rodeo general`}
 			actions={
 				<ToggleButtonGroup
 					size="small"
@@ -38,37 +35,36 @@ export function StockMalesMatrixWidget({ instance }: WidgetRenderProps) {
 					aria-label="Modo de visualización"
 					sx={{
 						'& .MuiToggleButton-root': {
-							py: 0.35,
-							px: 1.25,
-							fontSize: '0.75rem',
+							py: 0.25,
+							px: 1,
+							fontSize: '0.72rem',
 							textTransform: 'none',
-							fontWeight: 600
+							fontWeight: 600,
+							borderRadius: '4px'
 						}
 					}}
 				>
-					<ToggleButton value="chart">Gráfico</ToggleButton>
+					<ToggleButton value="chart">Barras</ToggleButton>
 					<ToggleButton value="table">Detalle</ToggleButton>
 				</ToggleButtonGroup>
 			}
-			footnote="Torada reproductora, novillos y recría macho de engorde."
 		>
 			{isLoading ? (
-				<Box sx={{ p: 1.5 }}>
-					<Skeleton variant="rounded" height={260} />
+				<Box sx={{ py: 1 }}>
+					<Skeleton variant="rounded" height={160} />
 				</Box>
 			) : viewMode === 'table' ? (
 				<SexVolumeMatrixTable
 					data={males}
 					totalHerdHeads={hierarchy.totalHeads}
-					accentColor="#2563EB"
+					accentColor={MALE_ACCENT}
 					hideOuterHeader
 				/>
 			) : (
-				<SexVolumeBarAreaChart
+				<SexCategoryBarList
 					data={males}
-					totalHerdHeads={hierarchy.totalHeads}
-					accentColor="#2563EB"
-					height={260}
+					sharedMaxHeads={maxCategoryHeads}
+					accentColor={MALE_ACCENT}
 				/>
 			)}
 		</WidgetCard>

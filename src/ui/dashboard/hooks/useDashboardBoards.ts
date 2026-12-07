@@ -10,10 +10,19 @@ import {
 } from '../types/dashboard.types';
 import { SYSTEM_BOARDS, buildTemplateWidgets, newInstanceId } from '../registry/boardTemplates';
 import { getWidgetDefinition } from '../registry/widgetRegistry';
+import {
+	loadSystemOverrides,
+	readUserBoards,
+	saveSystemOverrides,
+	saveUserBoards
+} from '../storage/dashboardBoardsStorage';
 
-/** v8: integrated ops-critical-alerts as a draggable, resizable board widget. */
-const STORAGE_KEY = 'rxna_dashboard_boards_v8';
-const SYSTEM_OVERRIDE_KEY = 'rxna_dashboard_system_overrides_v8';
+function loadUserBoards(): DashboardBoard[] {
+	return readUserBoards().map((b) => ({
+		...b,
+		widgets: b.widgets.filter((w) => getWidgetDefinition(w.widgetId)?.component)
+	}));
+}
 
 export interface CreateBoardInput {
 	name: string;
@@ -29,55 +38,6 @@ export interface NewWidgetInput {
 	rowSpan?: WidgetRowSpan;
 	title?: string;
 	config?: Record<string, string>;
-}
-
-function isBoard(value: unknown): value is DashboardBoard {
-	const b = value as DashboardBoard;
-
-	return Boolean(b && typeof b.id === 'string' && typeof b.name === 'string' && Array.isArray(b.widgets) && b.scope);
-}
-
-/**
- * Boards saved before the service batch type was retired may still be scoped to 'SERVICE'.
- * That type no longer exists (a service is an order over a Cría batch), so they widen to all types.
- */
-function withKnownBatchType(scope: DashboardBoard['scope']): DashboardBoard['scope'] {
-	const code = scope.batchTypeCode as string | null;
-
-	return code === 'SERVICE' ? { ...scope, batchTypeCode: null } : scope;
-}
-
-function loadUserBoards(): DashboardBoard[] {
-	try {
-		const raw = localStorage.getItem(STORAGE_KEY);
-		const parsed: unknown = raw ? JSON.parse(raw) : [];
-
-		if (!Array.isArray(parsed)) return [];
-
-		return parsed.filter(isBoard).map((b) => ({
-			...b,
-			isSystem: false,
-			scope: withKnownBatchType(b.scope),
-			widgets: b.widgets.filter((w) => getWidgetDefinition(w.widgetId)?.component)
-		}));
-	} catch {
-		return [];
-	}
-}
-
-function loadSystemOverrides(): Record<string, BoardWidgetInstance[]> {
-	try {
-		const raw = localStorage.getItem(SYSTEM_OVERRIDE_KEY);
-		const parsed: unknown = raw ? JSON.parse(raw) : {};
-
-		if (parsed && typeof parsed === 'object') {
-			return parsed as Record<string, BoardWidgetInstance[]>;
-		}
-
-		return {};
-	} catch {
-		return {};
-	}
 }
 
 function move<T>(list: T[], from: number, to: number): T[] {
@@ -103,21 +63,9 @@ export function useDashboardBoards() {
 	const [draft, setDraft] = useState<BoardWidgetInstance[] | null>(null);
 	const [lastAddedId, setLastAddedId] = useState<string | null>(null);
 
-	useEffect(() => {
-		try {
-			localStorage.setItem(STORAGE_KEY, JSON.stringify(userBoards));
-		} catch {
-			// Storage can be unavailable (private mode)
-		}
-	}, [userBoards]);
+	useEffect(() => saveUserBoards(userBoards), [userBoards]);
 
-	useEffect(() => {
-		try {
-			localStorage.setItem(SYSTEM_OVERRIDE_KEY, JSON.stringify(systemOverrides));
-		} catch {
-			// Storage can be unavailable
-		}
-	}, [systemOverrides]);
+	useEffect(() => saveSystemOverrides(systemOverrides), [systemOverrides]);
 
 	const systemBoardsWithOverrides = useMemo(() => {
 		return SYSTEM_BOARDS.map((b) => {

@@ -1,5 +1,6 @@
 import { Navigate, useLocation, useParams } from 'react-router';
-import { PRINTABLE_SHEETS_PARAM, XIMON_ROUTE, ximonSheetPath } from '../ximonRoutes';
+import { settingsSectionPath } from '@/ui/settings/config/settingsNavigation';
+import { XIMON_ROUTE, ximonSheetPath } from '../ximonRoutes';
 
 /** /assistant?c=… → /ximon?c=… (saved links to a conversation keep working). */
 export function AssistantToXimonRedirect() {
@@ -13,14 +14,14 @@ export function AssistantToXimonRedirect() {
 	);
 }
 
-/** /work-templates → /ximon; its old gallery tab opens the "Planillas para imprimir" dialog. */
+/** /work-templates → /ximon; its old gallery tab goes to the printable sheets in Settings. */
 export function WorkTemplatesHubToXimonRedirect() {
 	const { search } = useLocation();
 	const showsGallery = new URLSearchParams(search).get('tab') === 'gallery';
 
 	return (
 		<Navigate
-			to={showsGallery ? `${XIMON_ROUTE}?${PRINTABLE_SHEETS_PARAM}=1` : XIMON_ROUTE}
+			to={showsGallery ? settingsSectionPath('work-templates') : XIMON_ROUTE}
 			replace
 		/>
 	);

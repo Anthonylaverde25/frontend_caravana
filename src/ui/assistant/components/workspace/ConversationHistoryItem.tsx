@@ -41,7 +41,7 @@ const rowSx = {
 	gap: 1
 } as const;
 
-/** Single row inside ConversationHistoryPopover with inline rename and delete confirmation. */
+/** Single row of the XIMON history page with inline rename and delete confirmation. */
 export function ConversationHistoryItem({
 	item,
 	isOpen,

@@ -11,7 +11,10 @@ export interface WidgetDimensions {
 	rowSpan?: WidgetRowSpan;
 }
 
-export type WidgetCategory = 'STOCK' | 'REPRODUCTIVE' | 'WEIGHTS' | 'HEALTH' | 'GENETICS_OPERATIONS';
+export type WidgetCategory = 'STOCK' | 'REPRODUCTIVE' | 'WEIGHTS' | 'HEALTH' | 'GENETICS_OPERATIONS' | 'XIMON';
+
+/** Categories of the widget library; XIMON widgets are pinned from an answer, never picked there. */
+export type CatalogWidgetCategory = Exclude<WidgetCategory, 'XIMON'>;
 
 /**
  * Where a widget's numbers come from today.

@@ -1,11 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
-import type { ConversationTurn } from '@/core/assistant/domain/AssistantTypes';
+import type { ConfirmationBlock, ConversationTurn } from '@/core/assistant/domain/AssistantTypes';
 import AnswerSummary from './AnswerSummary';
 import AssistantAnswer from './AssistantAnswer';
+import ConfirmationCard from './ConfirmationCard';
 import QuickPrompts from './QuickPrompts';
 import ThinkingIndicator from './ThinkingIndicator';
 import UserBubble from './UserBubble';
@@ -46,6 +47,32 @@ export function MessageList({
 	onOpenAllPrompts
 }: MessageListProps) {
 	const endRef = useRef<HTMLDivElement>(null);
+	const lastTurnId = turns.at(-1)?.id;
+
+	/** The answer's pending write, if any; its buttons send the next message, which the backend reads. */
+	const withConfirmation = (turn: ConversationTurn, answer: ReactNode) => {
+		const block =
+			turn.role === 'assistant'
+				? turn.response.blocks.find((b): b is ConfirmationBlock => b.type === 'confirmation')
+				: undefined;
+
+		if (!block) return answer;
+
+		// When the card says it all (the text only repeated it), the empty answer bubble is left out.
+		const cardOnly = turn.role === 'assistant' && turn.response.blocks.every((b) => b.type === 'confirmation');
+
+		return (
+			<Fragment key={turn.id}>
+				{!cardOnly && answer}
+				<ConfirmationCard
+					block={block}
+					active={turn.id === lastTurnId && !pending && !disablePrompts && !block.status}
+					onConfirm={() => onPick('Confirmar')}
+					onCancel={() => onPick('Cancelar')}
+				/>
+			</Fragment>
+		);
+	};
 
 	useEffect(() => {
 		endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -90,7 +117,8 @@ export function MessageList({
 					);
 
 				if (turn.role === 'assistant' && mode === 'workspace') {
-					return (
+					return withConfirmation(
+						turn,
 						<AnswerSummary
 							key={turn.id}
 							response={turn.response}
@@ -102,7 +130,8 @@ export function MessageList({
 				}
 
 				if (turn.role === 'assistant') {
-					return (
+					return withConfirmation(
+						turn,
 						<AssistantAnswer
 							key={turn.id}
 							response={turn.response}

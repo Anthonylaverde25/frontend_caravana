@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router';
-import { Box, Button, Stack } from '@mui/material';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { Box, Stack } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import ViewLayout from 'src/components/ViewLayout';
 import { useDashboardBoards } from '../hooks/useDashboardBoards';
 import { getWidgetDefinition } from '../registry/widgetRegistry';
 import { BoardTabs } from '../components/board/BoardTabs';
 import { BoardHeader } from '../components/board/BoardHeader';
+import { BoardHeaderActions } from '../components/board/BoardHeaderActions';
 import { BoardEditBar } from '../components/board/BoardEditBar';
 import { BoardGrid } from '../components/board/BoardGrid';
 import { EmptyBoardState } from '../components/board/EmptyBoardState';
@@ -15,9 +15,12 @@ import { CreateBoardDialog } from '../components/dialogs/create-board/CreateBoar
 import { AddWidgetDialog } from '../components/dialogs/add-widget/AddWidgetDialog';
 import GestationDashboardView from 'src/ui/gestation/views/GestationDashboardView';
 import { cascadeSx } from 'src/components/motion/entranceMotion';
+import HomeViewHeader from 'src/ui/home/components/HomeViewHeader';
+import { DASHBOARD_SURFACE } from '../theme/dashboardTokens';
 
 /**
- * Multi-board dashboard.
+ * Multi-board dashboard, one click away from XIMON (shared HomeViewHeader). Boards are tabs with a
+ * trailing "+" to create one, the same pattern as XIMON's flow tabs.
  * Uses keep-alive caching for visited boards to ensure instantaneous (0ms) switching between tabs.
  */
 export function DashboardView() {
@@ -57,37 +60,37 @@ export function DashboardView() {
 
 	return (
 		<ViewLayout
-			title="Dashboard"
-			subtitle="Indicadores del rodeo por tablero. Cada número dice sobre qué total se calcula y contra qué se compara."
+			showHeader={false}
 			className="p-0 sm:p-0"
-			actions={
-				<Button
-					variant="contained"
-					disabled={isEditing}
-					onClick={() => setIsCreateOpen(true)}
-					startIcon={<FuseSvgIcon size={20}>heroicons-outline:plus-circle</FuseSvgIcon>}
-					sx={{
-						bgcolor: 'primary.main',
-						borderRadius: '6px',
-						px: 2.5,
-						fontWeight: 700,
-						textTransform: 'none',
-						boxShadow: 'none',
-						'&:hover': { bgcolor: 'primary.dark' }
-					}}
-				>
-					Nuevo tablero
-				</Button>
-			}
-			subHeader={
-				<BoardTabs
-					boards={api.boards}
-					activeBoardId={activeBoard.id}
-					disabled={isEditing}
-					onSelect={handleSelectBoard}
-				/>
-			}
 		>
+			<HomeViewHeader
+				center={
+					<BoardTabs
+						embedded
+						boards={api.boards}
+						activeBoardId={activeBoard.id}
+						disabled={isEditing}
+						onSelect={handleSelectBoard}
+						onCreate={() => setIsCreateOpen(true)}
+					/>
+				}
+				actions={
+					<BoardHeaderActions
+						board={activeBoard}
+						isEditing={isEditing}
+						isCustomized={api.isCustomized}
+						onEdit={api.startEdit}
+						onReset={() => {
+							api.resetBoard(activeBoard.id);
+							enqueueSnackbar('Diseño original restablecido', { variant: 'info' });
+						}}
+						onDelete={() => {
+							api.deleteBoard(activeBoard.id);
+							enqueueSnackbar(`Tablero “${activeBoard.name}” eliminado`, { variant: 'info' });
+						}}
+					/>
+				}
+			/>
 			{isEditing && (
 				<BoardEditBar
 					boardName={activeBoard.name}
@@ -101,21 +104,20 @@ export function DashboardView() {
 					}}
 				/>
 			)}
-			<Stack sx={{ px: { xs: 2, sm: 3 }, pt: 2.5, pb: 5, gap: 2.5, width: '100%', maxWidth: 1900, mx: 'auto' }}>
+			<Box
+				sx={{
+					flex: 1,
+					minHeight: 0,
+					width: '100%',
+					bgcolor: (theme) =>
+						theme.palette.mode === 'dark' ? DASHBOARD_SURFACE.canvasDark : DASHBOARD_SURFACE.canvasLight
+				}}
+			>
+				<Stack sx={{ px: { xs: 2, sm: 3 }, pt: 1.75, pb: 4, gap: 1.75, width: '100%', maxWidth: 1900, mx: 'auto' }}>
 				<Box sx={cascadeSx({ block: 0 })}>
 					<BoardHeader
 						board={activeBoard}
-						isEditing={isEditing}
 						isCustomized={api.isCustomized}
-						onEdit={api.startEdit}
-						onReset={() => {
-							api.resetBoard(activeBoard.id);
-							enqueueSnackbar('Diseño original restablecido', { variant: 'info' });
-						}}
-						onDelete={() => {
-							api.deleteBoard(activeBoard.id);
-							enqueueSnackbar(`Tablero “${activeBoard.name}” eliminado`, { variant: 'info' });
-						}}
 					/>
 				</Box>
 
@@ -158,7 +160,8 @@ export function DashboardView() {
 							</Box>
 						);
 					})}
-			</Stack>
+				</Stack>
+			</Box>
 
 			{isCreateOpen && (
 				<CreateBoardDialog
