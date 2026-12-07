@@ -41,12 +41,14 @@ type ApiError = { response?: { data?: { message?: string; errors?: Record<string
 /**
  * Reading a document image and acting on what was recognized (Delivery F, part 05). Nothing is
  * created by itself: a known provider is preselected; a new one, or a missing role, waits for a click.
- * The lines read go to the sheet through `onLinesRead` (Delivery G).
+ * The lines read go to the sheet through `onLinesRead` (Delivery G), then the header through
+ * `onHeaderRead` (Delivery H), so a type change applies to the rows just loaded.
  */
 export function useImageRecognition(
 	selectedProviderId: number | null,
 	onPickProvider: (providerId: number | null) => void,
-	onLinesRead: (lines: ResolvedFiscalLine[]) => void
+	onLinesRead: (lines: ResolvedFiscalLine[]) => void,
+	onHeaderRead: (recognition: ProviderRecognition) => void = () => undefined
 ) {
 	const { enqueueSnackbar } = useSnackbar();
 	const read = useReadFiscalImage();
@@ -99,6 +101,7 @@ export function useImageRecognition(
 				if (result.status === 'MATCHED' && result.provider) pick(result.provider.id);
 
 				onLinesRead(result.lines);
+				onHeaderRead(result);
 			},
 			onError: (error) => {
 				if (axios.isCancel(error)) return;
@@ -136,10 +139,15 @@ export function useImageRecognition(
 
 	/** ISSUER_IS_OWN_COMPANY: the person accepts the other CUIT on the paper as the issuer's. */
 	const useSuggested = () => {
-		const cuit = recognition?.suggestedCuit;
+		if (recognition?.suggestedCuit) adoptCuit(recognition.suggestedCuit);
+	};
 
-		if (!cuit) return;
-
+	/**
+	 * The person says which CUIT is the issuer's: the suggested one, or either side of a printed / QR
+	 * difference (Delivery H, D4). Known with the role → selected; without it → asks for the role;
+	 * unknown → "Crear proveedor" with that CUIT.
+	 */
+	const adoptCuit = (cuit: string) => {
 		const known = allProviders.find((p) => p.cuit === cuit);
 
 		if (!known) return createProvider(cuit);
@@ -178,6 +186,7 @@ export function useImageRecognition(
 		dismiss: clear,
 		enableRole,
 		createProvider: () => createProvider(),
+		adoptCuit,
 		useSuggested,
 		closeDraft: () => setDraft(null),
 		providerCreated: (created: Partner) => {

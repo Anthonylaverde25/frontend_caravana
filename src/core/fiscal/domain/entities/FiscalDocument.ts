@@ -84,6 +84,14 @@ export interface FiscalDocument {
 	deliveryNotes: DeliveryNoteRef[];
 }
 
+/** A header field whose printed value and ARCA QR disagreed when read, and what the user chose (D8). */
+export interface ReadDiscrepancy {
+	field: 'type' | 'point_of_sale' | 'number' | 'issued_at' | 'issuer_cuit';
+	printed: string | null;
+	qr: string | null;
+	chosen: string | null;
+}
+
 export interface FiscalDocumentDetail extends FiscalDocument {
 	notes: string | null;
 	createdBy: string | null;
@@ -93,6 +101,8 @@ export interface FiscalDocumentDetail extends FiscalDocument {
 	taxSummary: { label: string; amount: string; isRecoverable: boolean }[];
 	/** Differences with delivery notes (DC7). */
 	discrepancies: { open: number; resolved: number; cancelled: number } | null;
+	/** Delivery H (D8): empty when typed by hand or every source agreed. */
+	readDiscrepancies: ReadDiscrepancy[];
 }
 
 export interface FiscalDocumentFilters {
@@ -141,6 +151,8 @@ export interface FiscalDocumentPayload {
 	document_taxes: TaxPayload[];
 	/** Delivery notes only: whether the paper carries prices. */
 	is_valued?: boolean | null;
+	/** Delivery H (D8): what the paper and its QR said when they disagreed, and the choice. */
+	read_discrepancies?: ReadDiscrepancy[];
 	/** An invoice converted from delivery notes (DC5). */
 	delivery_note_ids?: number[];
 }

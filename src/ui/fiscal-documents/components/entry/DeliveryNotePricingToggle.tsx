@@ -4,13 +4,20 @@ interface DeliveryNotePricingToggleProps {
 	value: boolean | null;
 	onChange: (value: boolean) => void;
 	error?: string;
+	/** Delivery H (D9): preselected from the prices read on the paper's lines. */
+	readByAi?: boolean;
 }
 
 /**
  * Whether the delivery note carries prices (DC14). No default: the operator says what the paper shows.
  * With prices, they enter the stock at them; without, the units wait for the invoice.
  */
-export default function DeliveryNotePricingToggle({ value, onChange, error }: DeliveryNotePricingToggleProps) {
+export default function DeliveryNotePricingToggle({
+	value,
+	onChange,
+	error,
+	readByAi = false
+}: DeliveryNotePricingToggleProps) {
 	return (
 		<Stack spacing={0.75}>
 			<Typography
@@ -41,11 +48,13 @@ export default function DeliveryNotePricingToggle({ value, onChange, error }: De
 				sx={{ mx: 0 }}
 			>
 				{error ??
-					(value === false
-						? 'La mercadería entra sin valor y lo toma de la factura.'
-						: value
-							? 'Entra al stock al precio del remito.'
-							: ' ')}
+					`${readByAi ? 'Leído por IA. ' : ''}${
+						value === false
+							? 'La mercadería entra sin valor y lo toma de la factura.'
+							: value
+								? 'Entra al stock al precio del remito.'
+								: ' '
+					}`}
 			</FormHelperText>
 		</Stack>
 	);

@@ -6,11 +6,13 @@ import {
 	CircularProgress,
 	Divider,
 	IconButton,
+	Link,
 	Popover,
 	Stack,
 	Tooltip,
 	Typography
 } from '@mui/material';
+import { Link as RouterLink } from 'react-router';
 import { alpha, Theme } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { formatCuit } from '@/core/shared/domain/cuit';
@@ -18,6 +20,7 @@ import { RecognitionStatus } from '@/core/fiscal/domain/entities/ProviderRecogni
 import { getLinesBreakdown, headline, notes, sourceLabel } from './imageReadCopy';
 import { ImageRecognition } from './useImageRecognition';
 import ImageThumbnail from './ImageThumbnail';
+import DuplicateReadChip from './DuplicateReadChip';
 
 const TONE: Record<RecognitionStatus, { color: 'success' | 'info' | 'warning' | 'error'; icon: string }> = {
 	MATCHED: { color: 'success', icon: 'heroicons-outline:check-circle' },
@@ -268,6 +271,8 @@ export default function ImageReadPanel({ image }: { image: ImageRecognition }) {
 						</Stack>
 					)}
 
+					{r.header?.duplicate && <DuplicateReadChip duplicate={r.header.duplicate} />}
+
 					{/* Warning chip if receiver mismatch */}
 					{r.receiverMismatch && r.receiver && (
 						<Tooltip
@@ -438,6 +443,14 @@ export default function ImageReadPanel({ image }: { image: ImageRecognition }) {
 									}}
 								>
 									• {note.text}
+									{note.link && (
+										<>
+											{' '}
+											<Link component={RouterLink} to={note.link.to} sx={{ fontWeight: 700 }}>
+												{note.link.label}
+											</Link>
+										</>
+									)}
 								</Typography>
 							))}
 						</Box>

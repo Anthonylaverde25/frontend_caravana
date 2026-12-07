@@ -2,7 +2,7 @@ import { dec, toApi } from '@/core/stock/domain/rules/decimal';
 import { inputSourcePayload } from '@/core/stock/domain/rules/lineConversion';
 import { FiscalDocumentType, Tax, VAT_CODE } from '@/core/fiscal/domain/entities/FiscalCatalog';
 import { FiscalDocumentPayload, TaxPayload } from '@/core/fiscal/domain/entities/FiscalDocument';
-import { LineMatchLevel } from '@/core/fiscal/domain/entities/ProviderRecognition';
+import { LineInputRead, LineMatchLevel, PaperUnit } from '@/core/fiscal/domain/entities/ProviderRecognition';
 
 export interface OtherTax {
 	taxId: number;
@@ -25,6 +25,10 @@ export interface LineRead {
 	note: 'MATCHER_UNAVAILABLE' | null;
 	/** The VAT read, kept apart so a type change does not lose it. */
 	vatRateId: number | null;
+	/** Delivery I: what the paper says about the unit. */
+	paperUnit: PaperUnit | null;
+	/** Delivery I: the unit read for itemId; it no longer applies once the item changes. */
+	input: (LineInputRead & { itemId: number }) | null;
 }
 
 /** A row of "3. Renglones", as typed. */

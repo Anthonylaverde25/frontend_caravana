@@ -3,6 +3,7 @@ import { Link } from '@mui/material';
 import { FiscalDocumentDetail } from '@/core/fiscal/domain/entities/FiscalDocument';
 import { formatDate, formatMoney } from '@/core/stock/domain/rules/quantityFormat';
 import { DrawerBlock, DrawerTotal, Facts, LinkCard } from './drawerParts';
+import ReadDiscrepanciesBlock from './ReadDiscrepanciesBlock';
 
 import { formatCuit } from '@/core/shared/domain/cuit';
 /**
@@ -35,6 +36,7 @@ export default function SummaryTab({ document: d }: { document: FiscalDocumentDe
 					]}
 				/>
 			</DrawerBlock>
+			<ReadDiscrepanciesBlock document={d} />
 			{d.related && (
 				<DrawerBlock title="Acredita">
 					<LinkCard to={`/fiscal-documents/${d.related.id}`} title={<>{kindOf(d.related.label)} <span style={{ fontFamily: 'monospace' }}>{number(d.related.label)}</span></>} />

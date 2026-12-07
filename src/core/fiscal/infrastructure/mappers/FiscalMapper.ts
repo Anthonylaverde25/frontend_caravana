@@ -77,6 +77,7 @@ export const FiscalMapper = {
 		return {
 			...FiscalMapper.document(raw),
 			notes: raw.notes ?? null,
+			readDiscrepancies: raw.read_discrepancies ?? [],
 			createdBy: raw.created_by ?? null,
 			createdAt: raw.created_at ?? null,
 			lines: (raw.lines ?? []).map((l: any) => ({

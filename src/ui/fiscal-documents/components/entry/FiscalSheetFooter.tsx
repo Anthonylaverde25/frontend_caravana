@@ -17,6 +17,8 @@ interface FiscalSheetFooterProps {
 	discriminates?: boolean;
 	showOtherTaxes?: boolean;
 	onToggleOtherTaxes?: (show: boolean) => void;
+	/** Delivery H (D6): the total "del papel" holds the one the QR carries. */
+	declaredTotalFromQr?: string | null;
 }
 
 /**
@@ -25,6 +27,7 @@ interface FiscalSheetFooterProps {
 export default function FiscalSheetFooter(props: FiscalSheetFooterProps) {
 	const { header, onChange, errors, mode, unpriced, summary, discriminates, showOtherTaxes, onToggleOtherTaxes } =
 		props;
+	const fromQr = !!props.declaredTotalFromQr && props.declaredTotalFromQr === header.declaredTotal;
 	const [notesOpen, setNotesOpen] = useState(false);
 
 	return (
@@ -58,6 +61,7 @@ export default function FiscalSheetFooter(props: FiscalSheetFooterProps) {
 						discriminates={discriminates}
 						showOtherTaxes={showOtherTaxes}
 						onToggleOtherTaxes={onToggleOtherTaxes}
+						declaredFromQr={fromQr}
 					/>
 				</Box>
 			)}

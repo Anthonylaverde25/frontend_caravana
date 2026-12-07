@@ -23,6 +23,8 @@ interface FiscalTotalsBoxProps {
 	discriminates?: boolean;
 	showOtherTaxes?: boolean;
 	onToggleOtherTaxes?: (show: boolean) => void;
+	/** Delivery H (D6): the total came from the paper's ARCA QR. */
+	declaredFromQr?: boolean;
 }
 
 const subtleBtnSx = {
@@ -90,7 +92,8 @@ export default function FiscalTotalsBox({
 	onClearNotes,
 	discriminates = false,
 	showOtherTaxes = false,
-	onToggleOtherTaxes
+	onToggleOtherTaxes,
+	declaredFromQr = false
 }: FiscalTotalsBoxProps) {
 	const declared = dec(declaredTotal);
 	const difference = declared === null ? null : sub(declared, total);
@@ -275,7 +278,9 @@ export default function FiscalTotalsBox({
 								}}
 							>
 								<Typography sx={{ fontSize: '0.74rem', color: 'text.secondary', lineHeight: 1.3 }}>
-									Copiá el total del papel para verificar la carga.
+									{declaredFromQr
+										? 'Total del QR de ARCA: se controla contra lo cargado.'
+										: 'Copiá el total del papel para verificar la carga.'}
 								</Typography>
 								<TextField
 									autoFocus

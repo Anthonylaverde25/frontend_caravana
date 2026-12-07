@@ -1,17 +1,32 @@
 import { Item } from '@/core/items/domain/entities/Item';
-import { ResolvedFiscalLine } from '@/core/fiscal/domain/entities/ProviderRecognition';
+import { LineInputRead, ResolvedFiscalLine } from '@/core/fiscal/domain/entities/ProviderRecognition';
+import { UnitOfMeasure } from '@/core/items/domain/entities/UnitOfMeasure';
+import { inputOptions } from '@/core/stock/domain/rules/lineConversion';
 import { emptyLine, FiscalLineState } from '../fiscalEntryState';
 
 /** "1250.0000" → "1250": the API's scale is not what the operator reads on the paper. */
 const plain = (value: string | null): string =>
 	value === null ? '' : value.includes('.') ? value.replace(/\.?0+$/, '') : value;
 
+/** "u:12" / "p:5" of a read unit (Delivery I). */
+export const inputValue = (input: Pick<LineInputRead, 'kind' | 'id'> | null): string =>
+	input?.id ? `${input.kind === 'PRESENTATION' ? 'p' : 'u'}:${input.id}` : '';
+
 /**
- * The unit of a read row (Delivery G, G7): the paper counts in its own units (bottles, bags), so the
- * item's base unit is assumed only when it is the only choice, i.e. the item has no presentations.
+ * The unit of a read row (Delivery I): only what the paper writes as a unit, or the item's only
+ * option. A suggestion from the description waits for the user; the item's unit is never assumed.
  */
-export const readInputSource = (item: Item | undefined, hasReadQuantity: boolean): string =>
-	!item?.unit || (hasReadQuantity && item.presentationsCount > 0) ? '' : `u:${item.unit.id}`;
+const readInputSource = (input: LineInputRead | null): string =>
+	input && (input.status === 'MATCHED' || input.status === 'SINGLE_OPTION') ? inputValue(input) : '';
+
+/**
+ * The item's only option (Delivery I): its unit, when it has no presentations and no other unit
+ * converts with it. Used when the operator changes the item of a read row.
+ */
+export const onlyInputSource = (item: Item | null | undefined, units: UnitOfMeasure[]): string =>
+	item?.unit && item.presentationsCount === 0 && inputOptions(item.unit.id, units, []).length === 1
+		? `u:${item.unit.id}`
+		: '';
 
 interface Context {
 	items: Item[];
@@ -33,7 +48,7 @@ export function linesFromRead(
 			...emptyLine(),
 			itemId,
 			inputQuantity: plain(line.quantity),
-			inputSource: itemId ? readInputSource(item, line.quantity !== null) : '',
+			inputSource: itemId ? readInputSource(line.input) : '',
 			unitPrice: unpriced ? '' : plain(line.unitPrice),
 			vatRateId: discriminates ? line.vatTaxRateId : null,
 			read: {
@@ -46,7 +61,9 @@ export function linesFromRead(
 				reason: line.resolution.reason,
 				suggestedItemId: line.resolution.suggestedItemId ?? (itemId ? null : line.resolution.itemId),
 				note: line.resolution.note,
-				vatRateId: line.vatTaxRateId
+				vatRateId: line.vatTaxRateId,
+				paperUnit: line.paperUnit,
+				input: itemId && line.input ? { ...line.input, itemId } : null
 			}
 		};
 	});

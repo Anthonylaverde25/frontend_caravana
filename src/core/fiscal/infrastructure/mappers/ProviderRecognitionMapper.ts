@@ -1,5 +1,10 @@
 import { PartnerMapper } from '@/core/partners/infrastructure/mappers/PartnerMapper';
-import { ProviderRecognition, ResolvedFiscalLine } from '../../domain/entities/ProviderRecognition';
+import {
+	ProviderRecognition,
+	ReadField,
+	ReadHeader,
+	ResolvedFiscalLine
+} from '../../domain/entities/ProviderRecognition';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export class ProviderRecognitionMapper {
@@ -22,7 +27,38 @@ export class ProviderRecognitionMapper {
 			receiverMismatch: Boolean(raw.receiver_mismatch),
 			companyCuit: raw.company_cuit ?? null,
 			companyCuitMissing: Boolean(raw.company_cuit_missing),
-			lines: (raw.lines ?? []).map(ProviderRecognitionMapper.lineToDomain)
+			lines: (raw.lines ?? []).map(ProviderRecognitionMapper.lineToDomain),
+			header: raw.header ? ProviderRecognitionMapper.headerToDomain(raw.header) : null
+		};
+	}
+
+	static headerToDomain(raw: any): ReadHeader {
+		const field = <T>(f: any): ReadField<T> => ({
+			qr: f?.qr ?? null,
+			printed: f?.printed ?? null,
+			status: f?.status ?? 'NONE'
+		});
+
+		return {
+			type: {
+				...field<number>(raw.type),
+				qrCode: raw.type?.qr_code ?? null,
+				printedText: raw.type?.printed_text ?? null
+			},
+			pointOfSale: field<number>(raw.point_of_sale),
+			number: field<number>(raw.number),
+			issuedAt: field<string>(raw.issued_at),
+			issuerCuit: {
+				...field<string>(raw.issuer_cuit),
+				printedProvider: raw.issuer_cuit?.printed_provider
+					? PartnerMapper.toDomain(raw.issuer_cuit.printed_provider)
+					: null
+			},
+			receiverCuit: field<string>(raw.receiver_cuit),
+			qrTotal: raw.qr_total ?? null,
+			duplicate: raw.duplicate
+				? { id: raw.duplicate.id, label: raw.duplicate.label, issuedAt: raw.duplicate.issued_at }
+				: null
 		};
 	}
 
@@ -42,7 +78,29 @@ export class ProviderRecognitionMapper {
 				reason: raw.resolution?.reason ?? null,
 				suggestedItemId: raw.resolution?.suggested_item_id ?? null,
 				note: raw.resolution?.note ?? null
-			}
+			},
+			paperUnit: raw.paper_unit
+				? {
+						printed: raw.paper_unit.printed ?? null,
+						described: raw.paper_unit.described ?? null,
+						content: raw.paper_unit.content
+							? {
+									quantity: Number(raw.paper_unit.content.quantity),
+									code: raw.paper_unit.content.code ?? null
+								}
+							: null
+					}
+				: null,
+			input: raw.input
+				? {
+						status: raw.input.status,
+						basis: raw.input.basis,
+						kind: raw.input.kind ?? null,
+						id: raw.input.id ?? null,
+						reason: raw.input.reason ?? null,
+						candidates: raw.input.candidates ?? []
+					}
+				: null
 		};
 	}
 }

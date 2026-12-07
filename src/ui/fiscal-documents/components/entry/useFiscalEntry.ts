@@ -11,7 +11,8 @@ import {
 	isBlankLine,
 	LineReadSource
 } from './fiscalEntryState';
-import { readInputSource } from './image/linesFromRead';
+import { useUnitsOfMeasure } from '@/features/items/hooks/useUnitsOfMeasure';
+import { onlyInputSource } from './image/linesFromRead';
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 
@@ -29,6 +30,7 @@ const withTrailingRow = (lines: FiscalLineState[]): FiscalLineState[] =>
  * again from each item's last invoice, or 21 % (DS18).
  */
 export function useFiscalEntry(initial: Partial<FiscalHeaderState>, types: FiscalDocumentType[], taxes: Tax[]) {
+	const { data: units = [] } = useUnitsOfMeasure();
 	const [header, setHeaderState] = useState<FiscalHeaderState>({
 		providerId: null,
 		typeId: null,
@@ -81,8 +83,8 @@ export function useFiscalEntry(initial: Partial<FiscalHeaderState>, types: Fisca
 
 	/**
 	 * A new item resets what depended on the previous one, and preloads its VAT (letter A). On a row
-	 * read from the paper, the paper's VAT wins, the unit is not assumed when the item has
-	 * presentations (G7), and the row records who chose the item.
+	 * read from the paper, the paper's VAT wins, the unit stays empty unless the item admits only one
+	 * (Delivery I: the paper was read for the other item), and the row records who chose the item.
 	 */
 	const pickItem = useCallback(
 		(key: string, item: Item | null, origin: Extract<LineReadSource, 'MANUAL' | 'LINKED'> = 'MANUAL') => {
@@ -100,11 +102,7 @@ export function useFiscalEntry(initial: Partial<FiscalHeaderState>, types: Fisca
 						return {
 							...l,
 							itemId: item?.id ?? null,
-							inputSource: read
-								? readInputSource(item ?? undefined, !!l.inputQuantity.trim())
-								: item?.unit
-									? `u:${item.unit.id}`
-									: '',
+							inputSource: read ? onlyInputSource(item, units) : item?.unit ? `u:${item.unit.id}` : '',
 							vatRateId,
 							batchId: null,
 							batchName: null,
@@ -115,7 +113,7 @@ export function useFiscalEntry(initial: Partial<FiscalHeaderState>, types: Fisca
 				)
 			);
 		},
-		[type, defaultRateId]
+		[type, defaultRateId, units]
 	);
 
 	/** Rows read from an image (Delivery G): instead of what was typed, or after it (Q1). */

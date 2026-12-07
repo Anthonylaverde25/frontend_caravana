@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSnackbar } from 'notistack';
 import { FiscalDocumentType, Tax } from '@/core/fiscal/domain/entities/FiscalCatalog';
-import { FiscalDocumentDetail } from '@/core/fiscal/domain/entities/FiscalDocument';
+import { FiscalDocumentDetail, ReadDiscrepancy } from '@/core/fiscal/domain/entities/FiscalDocument';
 import { useRegisterFiscalDocument } from '@/features/fiscal/hooks/useFiscalDocuments';
 import { useIdempotencyKey } from '@/features/stock/hooks/useIdempotencyKey';
 import { readApiErrors } from '@/ui/items/components/apiErrors';
@@ -23,6 +23,8 @@ interface Args {
 	documentTaxes: DocumentTaxState[];
 	type: FiscalDocumentType | undefined;
 	taxes: Tax[];
+	/** Delivery H (D8): the header fields whose paper and QR disagreed, and what was kept. */
+	readDiscrepancies?: ReadDiscrepancy[];
 	onDone: (document: FiscalDocumentDetail) => void;
 }
 
@@ -30,7 +32,15 @@ interface Args {
  * "Registrar comprobante": sends the sheet once, with an idempotency key kept across retries (DS8),
  * and marks in red every cell the backend objected to (never live).
  */
-export function useFiscalEntrySubmit({ header, lines, documentTaxes, type, taxes, onDone }: Args) {
+export function useFiscalEntrySubmit({
+	header,
+	lines,
+	documentTaxes,
+	type,
+	taxes,
+	readDiscrepancies = [],
+	onDone
+}: Args) {
 	const { enqueueSnackbar } = useSnackbar();
 	const { mutateAsync, isPending } = useRegisterFiscalDocument();
 	const [key, renewKey] = useIdempotencyKey();
@@ -39,7 +49,11 @@ export function useFiscalEntrySubmit({ header, lines, documentTaxes, type, taxes
 	const submit = async () => {
 		const built = buildPayload(header, lines, documentTaxes, type, taxes, key);
 		try {
-			const document = await mutateAsync(built.payload);
+			const document = await mutateAsync(
+				readDiscrepancies.length > 0
+					? { ...built.payload, read_discrepancies: readDiscrepancies }
+					: built.payload
+			);
 			setErrors(NONE);
 			renewKey();
 			const stock = document.stockOperation ? ` · movimiento de stock N.º ${document.stockOperation.number}` : '';

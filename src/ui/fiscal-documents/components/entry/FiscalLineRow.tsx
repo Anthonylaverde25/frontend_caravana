@@ -14,7 +14,10 @@ import { useItemInputOptions } from '@/ui/stock/components/cells/useItemInputOpt
 import { EntryMode, FiscalLineState, isBlankLine } from './fiscalEntryState';
 import LineOtherTaxesCell from './LineOtherTaxesCell';
 import FiscalLineItemCell from './FiscalLineItemCell';
+import FiscalLineQuantityCell from './FiscalLineQuantityCell';
 import LineVatCell from './LineVatCell';
+import ReadUnitCaption from './image/ReadUnitCaption';
+import { unitCaption } from './image/paperUnitCopy';
 
 interface FiscalLineRowProps {
 	index: number;
@@ -72,6 +75,7 @@ export default function FiscalLineRow(props: FiscalLineRowProps) {
 	const rowError = Object.values(errors)[0];
 	const inherited = line.deliveryNoteLineId !== null;
 	const outsideNotes = mode === 'conversion' && !inherited && !!item?.trackStock;
+	const readUnit = unitCaption(line.read, line.itemId, line.inputSource, options);
 
 	return (
 		<TableRow sx={line.removed ? { opacity: 0.45, '& td': { textDecoration: 'line-through' } } : undefined}>
@@ -99,25 +103,24 @@ export default function FiscalLineRow(props: FiscalLineRowProps) {
 					onCreateItem={onCreateItem}
 				/>
 			)}
-			<TableCell sx={{ ...cellSx, width: 90, ...ring('input_quantity') }}>
-				<Tooltip
-					title={line.read?.quantity ? `El papel dice: ${line.read.quantity} · ${line.read.description}` : ''}
-				>
-					<TextField
-						fullWidth
-						size="small"
-						value={line.inputQuantity}
-						sx={inputSx}
-						inputProps={{ inputMode: 'decimal' }}
-						onChange={(e) => onChange({ inputQuantity: e.target.value })}
-					/>
-				</Tooltip>
-			</TableCell>
+			<FiscalLineQuantityCell
+				line={line}
+				error={errors.input_quantity}
+				onChange={(inputQuantity) => onChange({ inputQuantity })}
+			/>
 			<InputUnitSelectCell
 				options={options}
 				value={line.inputSource}
 				onChange={(v) => onChange({ inputSource: v })}
 				error={errors.input_unit_id}
+				caption={
+					readUnit && (
+						<ReadUnitCaption
+							caption={readUnit}
+							onUse={(v) => onChange({ inputSource: v })}
+						/>
+					)
+				}
 			/>
 			<TableCell
 				sx={{

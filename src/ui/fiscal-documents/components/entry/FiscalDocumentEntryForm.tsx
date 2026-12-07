@@ -15,6 +15,9 @@ import FiscalSheetFooter from './FiscalSheetFooter';
 import FiscalLinesGrid from './FiscalLinesGrid';
 import { useImageRecognition } from './image/useImageRecognition';
 import { useReadLines } from './image/useReadLines';
+import { useHeaderRead } from './image/useHeaderRead';
+import { usePartners } from '@/features/partners/hooks/usePartners';
+import { ITEM_SELLERS } from '@/core/partners/domain/entities/PartnerRole';
 import FiscalEntryActions from './FiscalEntryActions';
 import ReplaceLinesDialog from './ReplaceLinesDialog';
 import ImageReadingOverlay from './image/ImageReadingOverlay';
@@ -99,10 +102,20 @@ export default function FiscalDocumentEntryForm({
 			entry.loadDraft(draft);
 		}
 	}, [draft, entry]);
+	// What the sheet starts with: a field still holding it is filled by a reading (Delivery H, D5).
+	const [startedAt] = useState(() => entry.header.issuedAt);
+	const defaults = useMemo(
+		() => ({ typeId: initial.typeId ?? null, issuedAt: startedAt }),
+		[initial.typeId, startedAt]
+	);
+	const headerRead = useHeaderRead(entry.header, entry.setHeader, types, defaults);
+	const { data: providers = [] } = usePartners(ITEM_SELLERS);
+	const providerCuit = providers.find((p) => p.id === entry.header.providerId)?.cuit ?? null;
 	const submit = useFiscalEntrySubmit({
 		...entry,
 		type: entry.type,
 		taxes,
+		readDiscrepancies: headerRead.discrepancies(providerCuit),
 		onDone
 	});
 	// A conversion inherits its provider from the delivery notes: there is no paper to read for it.
@@ -121,7 +134,8 @@ export default function FiscalDocumentEntryForm({
 	const image = useImageRecognition(
 		entry.header.providerId,
 		(providerId) => entry.setHeader({ providerId, relatedId: null }),
-		readLines.onLinesRead
+		readLines.onLinesRead,
+		headerRead.apply
 	);
 
 	const previews = useMemo(() => {
@@ -209,6 +223,9 @@ export default function FiscalDocumentEntryForm({
 						mode={mode}
 						draft={draft}
 						canClearProvider={canClearProvider}
+						marks={headerRead.marks}
+						read={headerRead.read}
+						onAdoptIssuerCuit={image.adoptCuit}
 					/>
 					<Box
 						sx={{
@@ -250,6 +267,7 @@ export default function FiscalDocumentEntryForm({
 						discriminates={discriminates}
 						showOtherTaxes={isOtherTaxesVisible}
 						onToggleOtherTaxes={setShowOtherTaxes}
+						declaredTotalFromQr={headerRead.marks.declaredTotal?.value ?? null}
 					/>
 				</Box>
 			)}

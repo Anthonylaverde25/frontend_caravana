@@ -30,6 +30,32 @@ export type LineResolutionSource = 'EXACT' | 'AI' | 'NONE';
 
 export type LineMatchLevel = 'EXACT' | 'HIGH' | 'MEDIUM' | 'NONE';
 
+/**
+ * What a line says about its unit (Delivery I): the unit printed in the unit column or next to the
+ * quantity, the counting word that opens the description, and what one container holds.
+ */
+export interface PaperUnit {
+	printed: string | null;
+	described: string | null;
+	content: { quantity: number; code: string | null } | null;
+}
+
+/**
+ * The unit chosen for the resolved item (Delivery I). MATCHED and SINGLE_OPTION are set on the row;
+ * SUGGESTED waits for the user's click; the rest leave it empty and say why (AGENTS.md §5.D).
+ */
+export type PaperUnitStatus = 'MATCHED' | 'SUGGESTED' | 'SINGLE_OPTION' | 'NOT_PRINTED' | 'NO_MATCH' | 'AMBIGUOUS';
+
+export interface LineInputRead {
+	status: PaperUnitStatus;
+	basis: 'PRINTED' | 'DESCRIBED' | 'NONE';
+	kind: 'UNIT' | 'PRESENTATION' | null;
+	id: number | null;
+	reason: 'UNKNOWN_UNIT' | 'INCOMPATIBLE_UNIT' | 'NO_PRESENTATION' | 'CONTENT_MISMATCH' | null;
+	/** Presentations of the container the paper names, when it did not decide among them. */
+	candidates: number[];
+}
+
 /** A line read from the paper, with the item it was resolved to. Quantity and prices as API decimals. */
 export interface ResolvedFiscalLine {
 	position: number;
@@ -48,6 +74,36 @@ export interface ResolvedFiscalLine {
 		suggestedItemId: number | null;
 		note: 'MATCHER_UNAVAILABLE' | null;
 	};
+	paperUnit: PaperUnit | null;
+	/** Null when no item was resolved. */
+	input: LineInputRead | null;
+}
+
+/**
+ * How one header field was read (Delivery H): MATCH (paper and ARCA QR agree), DIFFERENT (they
+ * disagree: both are shown and the user decides, AGENTS.md §5.D), or a single source.
+ */
+export type ReadFieldStatus = 'MATCH' | 'DIFFERENT' | 'QR_ONLY' | 'PRINTED_ONLY' | 'NONE';
+
+export interface ReadField<T> {
+	qr: T | null;
+	printed: T | null;
+	status: ReadFieldStatus;
+}
+
+/** The header of the paper per field and source; the type is already a catalog id. */
+export interface ReadHeader {
+	type: ReadField<number> & { qrCode: number | null; printedText: string | null };
+	pointOfSale: ReadField<number>;
+	number: ReadField<number>;
+	/** Y-m-d. */
+	issuedAt: ReadField<string>;
+	issuerCuit: ReadField<string> & { printedProvider: Partner | null };
+	receiverCuit: ReadField<string>;
+	/** The total the QR carries. */
+	qrTotal: string | null;
+	/** The same document already registered (D7). */
+	duplicate: { id: number; label: string; issuedAt: string } | null;
 }
 
 export interface ProviderRecognition {
@@ -63,4 +119,6 @@ export interface ProviderRecognition {
 	companyCuit: string | null;
 	companyCuitMissing: boolean;
 	lines: ResolvedFiscalLine[];
+	/** Null when neither the QR nor the paper gave a header. */
+	header: ReadHeader | null;
 }

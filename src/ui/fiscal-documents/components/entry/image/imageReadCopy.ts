@@ -28,17 +28,67 @@ export const headline = (r: ProviderRecognition): string => {
 	}
 };
 
-export const sourceLabel = (r: ProviderRecognition): string | null =>
-	r.issuer.source === 'qr' ? 'CUIT del QR de ARCA' : r.issuer.source === 'vision' ? 'CUIT leído por IA' : null;
+/** Where the issuer CUIT in use came from; on a printed / QR difference, the side the person chose (D4). */
+export const sourceLabel = (r: ProviderRecognition): string | null => {
+	const disputed = r.header?.issuerCuit;
 
-/** Non-blocking notes: shown in amber (warn) or grey (hint). Nothing is said about an absent receiver. */
-export const notes = (r: ProviderRecognition): { tone: 'warn' | 'hint'; text: string }[] => {
-	const list: { tone: 'warn' | 'hint'; text: string }[] = [];
+	if (disputed?.status === 'DIFFERENT' && r.provider?.cuit === disputed.printed) return 'CUIT impreso';
 
-	if (r.issuer.discrepancyCuit) {
+	return r.issuer.source === 'qr' ? 'CUIT del QR de ARCA' : r.issuer.source === 'vision' ? 'CUIT leído por IA' : null;
+};
+
+export interface ReadNote {
+	tone: 'warn' | 'hint';
+	text: string;
+	/** A record the note refers to (the duplicate, D7). */
+	link?: { to: string; label: string };
+}
+
+/**
+ * Non-blocking notes: shown in amber (warn) or grey (hint). Nothing is said about an absent receiver.
+ * A difference between the paper and its QR is never settled here: it says where the person decides
+ * (AGENTS.md §5.D).
+ */
+export const notes = (r: ProviderRecognition): ReadNote[] => {
+	const list: ReadNote[] = [];
+	const header = r.header;
+
+	if (header?.duplicate) {
 		list.push({
 			tone: 'warn',
-			text: `La IA leyó ${formatCuit(r.issuer.discrepancyCuit)}; se usa el del QR (${formatCuit(r.issuer.cuit)}).`
+			text: `Este comprobante ya está registrado (${header.duplicate.label}). Revisalo antes de cargarlo de nuevo.`,
+			link: { to: `/fiscal-documents/${header.duplicate.id}`, label: 'Ver el registrado' }
+		});
+	}
+
+	if (header?.issuerCuit.status === 'DIFFERENT') {
+		list.push({
+			tone: 'warn',
+			text: `El CUIT del emisor impreso (${formatCuit(header.issuerCuit.printed)}) y el del QR (${formatCuit(header.issuerCuit.qr)}) no coinciden: elegí cuál es junto al proveedor.`
+		});
+	} else if (r.issuer.discrepancyCuit) {
+		list.push({
+			tone: 'warn',
+			text: `La IA leyó ${formatCuit(r.issuer.discrepancyCuit)} y el QR dice ${formatCuit(r.issuer.cuit)}.`
+		});
+	}
+
+	if (header?.receiverCuit.status === 'DIFFERENT') {
+		list.push({
+			tone: 'warn',
+			text: `El receptor impreso (${formatCuit(header.receiverCuit.printed)}) y el del QR (${formatCuit(header.receiverCuit.qr)}) no coinciden.`
+		});
+	}
+
+	const fields = header
+		? [header.type, header.pointOfSale, header.number, header.issuedAt].filter((f) => f.status === 'DIFFERENT')
+				.length
+		: 0;
+
+	if (fields > 0) {
+		list.push({
+			tone: 'warn',
+			text: `${fields === 1 ? 'Un dato del encabezado no coincide' : `${fields} datos del encabezado no coinciden`} con el QR: están marcados en amarillo para que elijas.`
 		});
 	}
 
@@ -115,4 +165,3 @@ const linesSummary = (r: ProviderRecognition): { tone: 'warn' | 'hint'; text: st
 		text: `Se leyeron ${count(bd.total, 'renglón', 'renglones')}: ${parts.join(', ')}. Revisá los ítems, las unidades y los precios.`
 	};
 };
-
