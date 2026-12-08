@@ -17,6 +17,8 @@ interface HerdCaravanTableProps {
 	/** Row selection for bulk actions; the table is read-only without it. */
 	selectedIds?: number[];
 	onSelectionChange?: (ids: number[]) => void;
+	/** Caravans their batch type does not receive, by id, with the reason: tinted and labelled. */
+	outOfType?: Map<number, string>;
 }
 
 /**
@@ -35,7 +37,8 @@ export function HerdCaravanTable({
 	onSell,
 	onAbort,
 	selectedIds,
-	onSelectionChange
+	onSelectionChange,
+	outOfType
 }: HerdCaravanTableProps) {
 	const selectable = selectedIds !== undefined && onSelectionChange !== undefined;
 	const selected = new Set(selectedIds ?? []);
@@ -51,6 +54,7 @@ export function HerdCaravanTable({
 	const isDark = theme.palette.mode === 'dark';
 	const headerBg = isDark ? '#1e293b' : '#f8fafc';
 	const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa';
+	const outOfTypeBg = isDark ? 'rgba(245, 158, 11, 0.12)' : '#fff7ed';
 	const headerBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0';
 	const bodyBorder = isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9';
 
@@ -122,13 +126,16 @@ export function HerdCaravanTable({
 				<TableBody>
 					{rows.map((caravan, index) => {
 						const highlighted = caravan.id === highlightId;
+						const outOfTypeNote = outOfType?.get(caravan.id);
 						const rowBg = highlighted
 							? isDark
 								? 'rgba(99, 102, 241, 0.22)'
 								: '#e0e7ff'
-							: index % 2 === 1
-								? zebraBg
-								: 'inherit';
+							: outOfTypeNote
+								? outOfTypeBg
+								: index % 2 === 1
+									? zebraBg
+									: 'inherit';
 
 						return (
 							<HerdCaravanTableRow
@@ -147,6 +154,7 @@ export function HerdCaravanTable({
 								onDeath={onDeath}
 								onSell={onSell}
 								onAbort={onAbort}
+								outOfTypeNote={outOfTypeNote}
 							/>
 						);
 					})}

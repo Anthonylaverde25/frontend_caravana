@@ -50,6 +50,8 @@ export interface ChangeCaravanCategoryPayload {
 	cause: ManualCategoryChangeCause;
 	occurred_on: string;
 	notes: string | null;
+	/** The batch the animals move to in the same step, when theirs does not receive the new category. */
+	target_batch_id?: number | null;
 }
 
 export interface ChangeCaravanCategoryResult {
@@ -61,4 +63,9 @@ export interface ChangeCaravanCategoryResult {
 	to_subcategory_name: string | null;
 	/** False for an animal that already had that category. */
 	changed: boolean;
+	/** Where the animal ends, whether it moved there in this step and whether that batch receives it. */
+	batch_id: number | null;
+	batch_name: string | null;
+	moved: boolean;
+	fits_batch: boolean;
 }

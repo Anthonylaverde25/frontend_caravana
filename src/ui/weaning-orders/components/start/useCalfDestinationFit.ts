@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
-import { batchTypeAccepts } from '@/core/batch-types/domain/batchCategoryFit';
+import { batchTypeAccepts, sexOf } from '@/core/batch-types/domain/batchCategoryFit';
 import { useBatchTypes } from '@/features/batch-types/hooks/useBatchTypes';
 import type { BirthHistoryRecord } from '@/features/gestation/hooks/useBirthHistory';
 import { STAY_IN_PLACE_ID } from './weaningDestinationOptions';
@@ -42,7 +42,7 @@ export function useCalfDestinationFit({ batches, single, singleBatchId, refOf }:
 		if (!batch || !category) return true;
 
 		return batchTypeAccepts(batchTypes, batch.batch_type_id, [
-			{ categoryId: Number(category), subcategoryId: subcategory ? Number(subcategory) : null }
+			{ categoryId: Number(category), subcategoryId: subcategory ? Number(subcategory) : null, sex: sexOf(calf.calf_sex) }
 		]);
 	};
 

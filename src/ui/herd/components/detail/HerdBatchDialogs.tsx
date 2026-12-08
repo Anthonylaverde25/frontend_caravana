@@ -12,7 +12,7 @@ import DehorningDialog from '../dehorning/DehorningDialog';
 export type HerdBatchDialog =
 	| { kind: 'add' | 'weigh' | 'service' | 'consume' | 'tag' | 'management' | 'castrate' | 'dehorn' }
 	/** Without ids the transfer opens with nothing ticked; with them, those caravans ticked. */
-	| { kind: 'transfer'; caravanIds: number[] | undefined }
+	| { kind: 'transfer'; caravanIds: number[] | undefined; targetBatchId?: number }
 	| null;
 
 interface HerdBatchDialogsProps {
@@ -42,6 +42,7 @@ export function HerdBatchDialogs({ batch, dialog, onClose }: HerdBatchDialogsPro
 					onClose={onClose}
 					batch={batch}
 					initialSelectedIds={dialog.caravanIds}
+					initialTargetBatchId={dialog.targetBatchId}
 				/>
 			);
 		case 'weigh':

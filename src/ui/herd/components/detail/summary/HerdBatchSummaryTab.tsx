@@ -13,6 +13,8 @@ export interface HerdBatchSummaryActions {
 	onTagCalves: () => void;
 	onCastrate?: () => void;
 	onDehorn?: () => void;
+	/** Opens the transfer with the animals out of the batch type ticked. */
+	onMoveOutOfType?: (caravanIds: number[], targetBatchId?: number) => void;
 	onWeighBatch: () => void;
 	onWeighByCaravan: () => void;
 	onOpenService: () => void;
@@ -45,6 +47,7 @@ export function HerdBatchSummaryTab({ batch, overview, actions }: HerdBatchSumma
 				onTagCalves={actions.onTagCalves}
 				onCastrate={actions.onCastrate}
 				onDehorn={actions.onDehorn}
+				onMoveOutOfType={actions.onMoveOutOfType}
 			/>
 
 			<Box sx={{ flex: '999 1 560px', minWidth: 0, '& > * + *': { borderTop: 1, borderColor: 'divider' } }}>

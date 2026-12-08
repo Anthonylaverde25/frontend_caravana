@@ -37,6 +37,8 @@ interface BatchQuickTransferDialogProps {
   batch: any;
   /** Caravans ticked when the dialog opens (e.g. females excluded from breeding to set apart). */
   initialSelectedIds?: number[];
+  /** Destination preselected when the dialog opens (e.g. the only batch that receives them). */
+  initialTargetBatchId?: number;
 }
 
 export default function BatchQuickTransferDialog({
@@ -44,6 +46,7 @@ export default function BatchQuickTransferDialog({
   onClose,
   batch,
   initialSelectedIds,
+  initialTargetBatchId,
 }: BatchQuickTransferDialogProps) {
   const theme = useTheme();
   const { activeCompanyId } = useCompany();
@@ -68,6 +71,12 @@ export default function BatchQuickTransferDialog({
       setSelectedIds(initialSelectedIds);
     }
   }, [open, initialSelectedIds]);
+
+  useEffect(() => {
+    if (open && initialTargetBatchId) {
+      setTargetBatchId(String(initialTargetBatchId));
+    }
+  }, [open, initialTargetBatchId]);
 
   // Caravans belonging to this batch
   const batchCaravans = useMemo(() => {

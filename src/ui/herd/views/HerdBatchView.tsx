@@ -154,6 +154,7 @@ function HerdBatchView() {
 						onTagCalves: open('tag'),
 						onCastrate: open('castrate'),
 						onDehorn: open('dehorn'),
+						onMoveOutOfType: (caravanIds, targetBatchId) => setDialog({ kind: 'transfer', caravanIds, targetBatchId }),
 						onWeighBatch: open('weigh'),
 						onWeighByCaravan: () => navigate(`/herd/batches/${batch.id}/bulk-weight`),
 						onOpenService: () => serviceLink && navigate(serviceLink),

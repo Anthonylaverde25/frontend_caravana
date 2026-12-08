@@ -1,5 +1,6 @@
 import axiosInstance from '@/utils/axios';
 import { Batch, CreateBatchRequest } from '../../domain/entities/Batch';
+import type { AnimalOutOfBatchType } from '../../domain/entities/AnimalOutOfBatchType';
 import type { BatchCategoryWeightPoint, BatchOverview } from '../../domain/entities/BatchOverview';
 import { IBatchRepository } from '../../domain/repositories/IBatchRepository';
 import { BatchMapper } from '../mappers/BatchMapper';
@@ -14,6 +15,14 @@ export class ApiBatchRepository implements IBatchRepository {
     const rawList = Array.isArray(response.data) ? response.data : (response.data?.data ?? []);
     // Map raw DTOs to Rich Entities
     return rawList.map(BatchMapper.toDomain);
+  }
+
+  /** The animals whose batch type no longer receives them, of one batch or of all. */
+  async findAnimalsOutOfType(batchId?: number): Promise<AnimalOutOfBatchType[]> {
+    const response = await axiosInstance.get<{ data: AnimalOutOfBatchType[] }>('/batches/out-of-type', {
+      params: batchId ? { batch_id: batchId } : undefined
+    });
+    return response.data.data ?? [];
   }
 
   async findById(id: number): Promise<Batch> {

@@ -18,8 +18,8 @@ export interface BatchType {
    */
   is_selectable?: boolean;
   /**
-   * The animal categories this type is meant to receive (a null subcategory = the whole
-   * category). Used to suggest a destination batch; never a constraint. Empty when cross-cutting.
+   * The animal categories this type receives (a null subcategory = the whole category, a null
+   * sex = both sexes). An animal only enters a batch whose type receives it; empty when general.
    */
-  accepted_categories?: { category_id: number; subcategory_id: number | null }[];
+  accepted_categories?: { category_id: number; subcategory_id: number | null; sex?: 'M' | 'H' | null }[];
 }

@@ -21,6 +21,8 @@ import {
 } from '@/features/caravans/hooks/useChangeCaravanCategory';
 import { ChangeCategoryFields } from './ChangeCategoryFields';
 import { ChangeCategoryAnimalsGrid } from './ChangeCategoryAnimalsGrid';
+import { ChangeCategoryBatchField } from './ChangeCategoryBatchField';
+import { useCategoryChangeBatch } from './useCategoryChangeBatch';
 import {
 	buildPayload,
 	mapErrors,
@@ -66,6 +68,7 @@ export function ChangeCategoryDialog({ open, onClose, animals: selected, onDone 
 		[single, singleOptions, categories, animals]
 	);
 	const target = options.find((o) => o.key === targetKey) ?? null;
+	const batchField = useCategoryChangeBatch(animals, target);
 	const blockedReason = single ? (singleOptions?.blocked_reason ?? null) : null;
 	const loading = single ? loadingSingle : loadingCatalog;
 
@@ -103,7 +106,11 @@ export function ChangeCategoryDialog({ open, onClose, animals: selected, onDone 
 			return;
 		}
 
-		const payload = buildPayload(animals, target, cause, occurredOn, notes);
+		const targetBatchId = batchField.resolve();
+
+		if (targetBatchId === false) return;
+
+		const payload = buildPayload(animals, target, cause, occurredOn, notes, targetBatchId);
 		changeCategory.mutate(payload, {
 			onSuccess: () => {
 				onDone?.();
@@ -197,6 +204,12 @@ export function ChangeCategoryDialog({ open, onClose, animals: selected, onDone 
 							onOccurredOnChange={setOccurredOn}
 							onNotesChange={setNotes}
 						/>
+						{target && (
+							<ChangeCategoryBatchField
+								state={batchField}
+								targetLabel={target.label}
+							/>
+						)}
 						{generalError && (
 							<Alert
 								severity="error"

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Box, TablePagination, Typography } from '@mui/material';
 import type { CaravanSummarySort } from '@/core/caravans/domain/entities/CaravanSummary';
 import { useCaravansSummary } from '@/features/caravans/hooks/useCaravansSummary';
+import { useOutOfTypeNotes } from '../../hooks/useOutOfTypeNotes';
 import HerdCaravanTable from '../shared/HerdCaravanTable';
 import HerdCaravanTableSkeleton from '../shared/HerdCaravanTableSkeleton';
 import HerdCaravansToolbar, { type HerdSexFilter } from './HerdCaravansToolbar';
@@ -58,6 +59,7 @@ export function HerdBatchCaravansTable({
 		perPage
 	});
 	const rows = data?.data ?? [];
+	const outOfType = useOutOfTypeNotes(batchId === UNASSIGNED_BATCH ? null : batchId);
 	const total = data?.meta.total ?? null;
 	// A dead or sold animal is looked at, never operated on.
 	const selectedOperable = rows.filter((row) => selectedIds.includes(row.id) && !row.is_dead && !row.exit);
@@ -140,6 +142,7 @@ export function HerdBatchCaravansTable({
 						onAbort={dialogs.openAbort}
 						selectedIds={selectedIds}
 						onSelectionChange={setSelectedIds}
+						outOfType={outOfType}
 					/>
 				</Box>
 			)}

@@ -13,6 +13,8 @@ export interface CategoryChangeAnimal {
 	sex: 'M' | 'H' | null;
 	categoryName: string | null;
 	subcategoryName: string | null;
+	/** The batch the animal is in today: whether its type still receives the new category. */
+	batchId: number | null;
 }
 
 /** One value of the "Nueva categoría" select: a category, or a category with one subcategory. */
@@ -40,6 +42,7 @@ interface CaravanLike {
 	category?: string | null;
 	category_name?: string | null;
 	subcategory_name?: string | null;
+	batch_id?: number | null;
 }
 
 export const toChangeAnimal = (caravan: CaravanLike): CategoryChangeAnimal => ({
@@ -47,7 +50,8 @@ export const toChangeAnimal = (caravan: CaravanLike): CategoryChangeAnimal => ({
 	label: caravan.identification || caravan.label || `#${caravan.id}`,
 	sex: caravan.sex ?? null,
 	categoryName: caravan.category_name ?? caravan.category ?? null,
-	subcategoryName: caravan.subcategory_name ?? null
+	subcategoryName: caravan.subcategory_name ?? null,
+	batchId: caravan.batch_id != null ? Number(caravan.batch_id) : null
 });
 
 export const today = (): string => new Date().toISOString().slice(0, 10);
@@ -111,7 +115,8 @@ export function buildPayload(
 	target: TargetOption,
 	cause: ManualCategoryChangeCause,
 	occurredOn: string,
-	notes: string
+	notes: string,
+	targetBatchId: number | null = null
 ): ChangeCaravanCategoryPayload {
 	return {
 		caravan_ids: animals.map((a) => a.id),
@@ -119,7 +124,8 @@ export function buildPayload(
 		subcategory_id: target.subcategoryId,
 		cause,
 		occurred_on: occurredOn,
-		notes: notes.trim() || null
+		notes: notes.trim() || null,
+		target_batch_id: targetBatchId
 	};
 }
 

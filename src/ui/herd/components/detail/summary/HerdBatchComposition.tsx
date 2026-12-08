@@ -4,6 +4,7 @@ import type { Batch } from '@/core/batches/domain/entities/Batch';
 import type { BatchOverview } from '@/core/batches/domain/entities/BatchOverview';
 import HerdBatchCompositionTable from './HerdBatchCompositionTable';
 import HerdBatchBullsOnService from './HerdBatchBullsOnService';
+import HerdBatchOutOfType from './HerdBatchOutOfType';
 import { EMPTY_VALUE, formatPercent } from '../../../utils/herdFormat';
 
 interface HerdBatchCompositionProps {
@@ -12,6 +13,7 @@ interface HerdBatchCompositionProps {
 	onTagCalves: () => void;
 	onCastrate?: () => void;
 	onDehorn?: () => void;
+	onMoveOutOfType?: (caravanIds: number[], targetBatchId?: number) => void;
 }
 
 // Neutral on purpose: colour on this page means a category, and sex is not one.
@@ -21,7 +23,14 @@ const MALE_COLOR = 'action.disabled';
 const actionSx = { alignSelf: 'flex-start', p: 0, minWidth: 0, fontWeight: 600, textTransform: 'none' } as const;
 
 /** Who is in the batch: the sex split, each category with its head and its weight, and the bulls passing through. */
-export function HerdBatchComposition({ batch, overview, onTagCalves, onCastrate, onDehorn }: HerdBatchCompositionProps) {
+export function HerdBatchComposition({
+	batch,
+	overview,
+	onTagCalves,
+	onCastrate,
+	onDehorn,
+	onMoveOutOfType
+}: HerdBatchCompositionProps) {
 	const sex = overview?.sex_composition;
 	const sexTotal = sex ? sex.M + sex.H : 0;
 	const categories = overview?.category_composition ?? [];
@@ -88,6 +97,11 @@ export function HerdBatchComposition({ batch, overview, onTagCalves, onCastrate,
 			)}
 
 			<HerdBatchBullsOnService bulls={overview?.bulls_on_service ?? []} />
+
+			<HerdBatchOutOfType
+				batchId={batch.id as number}
+				onMove={onMoveOutOfType}
+			/>
 
 			{hasNotes && (
 				<Stack

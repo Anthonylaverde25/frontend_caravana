@@ -37,16 +37,24 @@ export function useChangeCaravanCategory() {
 				'caravan-category-changes',
 				'caravan-category-options',
 				'castration-candidates',
-				'activities'
+				'activities',
+				'batches-out-of-type'
 			].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
 
 			const changed = results.filter((r) => r.changed).length;
 			const unchanged = results.length - changed;
+			const moved = results.filter((r) => r.moved);
+			const outOfType = results.filter((r) => !r.fits_batch).length;
+			const details = [
+				unchanged > 0 ? `${unchanged} ya ${unchanged === 1 ? 'tenía' : 'tenían'} esa categoría.` : null,
+				moved.length > 0 ? `${moved.length === 1 ? 'Pasó' : `Pasaron ${moved.length}`} a «${moved[0].batch_name}».` : null,
+				outOfType > 0
+					? `${outOfType === 1 ? 'Quedó 1 animal' : `Quedaron ${outOfType} animales`} fuera del tipo de su lote: figura${outOfType === 1 ? '' : 'n'} en pendientes.`
+					: null
+			].filter(Boolean);
 			toast.success(
 				changed === 1 ? 'Categoría cambiada.' : `${changed} animales cambiaron de categoría.`,
-				unchanged > 0
-					? { description: `${unchanged} ya ${unchanged === 1 ? 'tenía' : 'tenían'} esa categoría.` }
-					: undefined
+				details.length > 0 ? { description: details.join(' ') } : undefined
 			);
 		}
 	});

@@ -1,10 +1,15 @@
 import type { BatchType } from './entities/BatchType';
 
-/** A category and, optionally, one of its subcategories. */
+/** A category and, optionally, one of its subcategories and the animal's sex. */
 export interface CategoryPair {
 	categoryId: number;
 	subcategoryId: number | null;
+	/** The animal's sex; null or absent when unknown (a row's sex is then not held against it). */
+	sex?: 'M' | 'H' | null;
 }
+
+/** "M" / "H" from whatever the API or a row carries; anything else is unknown. */
+export const sexOf = (value: unknown): 'M' | 'H' | null => (value === 'M' || value === 'H' ? value : null);
 
 /** The subcategories that some type receives by name. */
 export const claimedSubcategories = (batchTypes: BatchType[]): Set<string> =>
@@ -18,13 +23,16 @@ export const claimedSubcategories = (batchTypes: BatchType[]): Set<string> =>
 
 /**
  * How well a type receives a pair: 2 = that very subcategory, 1 = the whole category, 0 = not at all.
+ * A row with a sex only receives that sex ("Ternero en Recría Macho" names Ternero, male only).
  *
  * A subcategory some type claims for itself is not received by the types that take the whole
  * category: Vaquillona / Reposición belongs to "Vientres de Reposición", never to the commercial
  * "Vaquillonas de Recría", because replacement and commercial heifers are never mixed.
  */
 export function pairFit(type: BatchType, pair: CategoryPair, claimed: Set<string>): number {
-	const rows = (type.accepted_categories ?? []).filter((a) => a.category_id === pair.categoryId);
+	const rows = (type.accepted_categories ?? []).filter(
+		(a) => a.category_id === pair.categoryId && (a.sex == null || pair.sex == null || a.sex === pair.sex)
+	);
 
 	if (pair.subcategoryId != null && rows.some((a) => a.subcategory_id === pair.subcategoryId)) return 2;
 

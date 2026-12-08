@@ -23,6 +23,8 @@ interface HerdCaravanTableRowProps {
 	onDeath?: (caravan: CaravanSummary) => void;
 	onSell?: (caravan: CaravanSummary) => void;
 	onAbort?: (caravan: CaravanSummary) => void;
+	/** Why its batch type does not receive it (e.g. a novillo in Novillitos de Recría); absent when it fits. */
+	outOfTypeNote?: string;
 }
 
 /** One caravan of the herd table: identity, reproductive state, weight and row actions. */
@@ -40,7 +42,8 @@ export function HerdCaravanTableRow({
 	onBreeding,
 	onDeath,
 	onSell,
-	onAbort
+	onAbort,
+	outOfTypeNote
 }: HerdCaravanTableRowProps) {
 	const gestation = gestationLabel(caravan.gestation_status, caravan.calf_loss);
 	const withMilk = caravan.calf_loss?.code === 'calf_lost_lactating';
@@ -138,6 +141,16 @@ export function HerdCaravanTableRow({
 						variant="outlined"
 						title="Vaca de primer parto: parió una vez y todavía no volvió a parir"
 						sx={{ ...compactChipSx, mt: 0.25 }}
+					/>
+				)}
+				{outOfTypeNote && (
+					<Chip
+						label="Fuera de tipo"
+						size="small"
+						color="warning"
+						variant="outlined"
+						title={outOfTypeNote}
+						sx={{ ...compactChipSx, mt: 0.25, ml: caravan.is_primiparous ? 0.5 : 0 }}
 					/>
 				)}
 			</TableCell>

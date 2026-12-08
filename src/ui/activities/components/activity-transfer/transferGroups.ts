@@ -102,7 +102,7 @@ function rankedTiers(batchTypes: BatchType[], activityId: number | null, pairs: 
 export const pairsOf = (groups: TransferGroup[]): Pair[] =>
 	groups
 		.filter((g) => g.categoryId != null)
-		.map((g) => ({ categoryId: g.categoryId as number, subcategoryId: g.subcategoryId }));
+		.map((g) => ({ categoryId: g.categoryId as number, subcategoryId: g.subcategoryId, sex: g.sex }));
 
 /** Whether a batch may receive animals of these categories: its type takes them, or it is a general one. */
 export function batchAccepts(batchTypes: BatchType[], batch: ActivityBatch, groups: TransferGroup[]): boolean {
