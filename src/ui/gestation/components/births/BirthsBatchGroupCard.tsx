@@ -43,6 +43,7 @@ export const BirthsBatchGroupCard: React.FC<BirthsBatchGroupCardProps> = ({
 	const isDark = theme.palette.mode === 'dark';
 	const green = isDark ? '#4ade80' : '#2d6a4f';
 	const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+	const toggleExpanded = () => setIsExpanded((value) => !value);
 
 	const males = group.all.filter((r) => r.calf_sex === 'M').length;
 	const females = group.all.filter((r) => r.calf_sex === 'H').length;
@@ -62,17 +63,25 @@ export const BirthsBatchGroupCard: React.FC<BirthsBatchGroupCardProps> = ({
 				spacing={1.5}
 				flexWrap="wrap"
 				useFlexGap
+				// The whole band folds the batch, not only the chevron.
+				onClick={toggleExpanded}
 				sx={{
 					px: 1.75,
 					py: 1.5,
+					cursor: 'pointer',
+					userSelect: 'none',
 					bgcolor: alpha(green, isDark ? 0.12 : 0.06),
 					borderBottom: isExpanded ? '2px solid' : 0,
-					borderColor: alpha(green, 0.3)
+					borderColor: alpha(green, 0.3),
+					'&:hover': { bgcolor: alpha(green, isDark ? 0.18 : 0.1) }
 				}}
 			>
 				<IconButton
 					size="small"
-					onClick={() => setIsExpanded((value) => !value)}
+					onClick={(event) => {
+						event.stopPropagation();
+						toggleExpanded();
+					}}
 					aria-label={`${isExpanded ? 'Contraer' : 'Expandir'} ${group.batchName}`}
 					aria-expanded={isExpanded}
 					sx={{ borderRadius: '6px', bgcolor: isExpanded ? 'action.selected' : 'transparent' }}
@@ -92,7 +101,10 @@ export const BirthsBatchGroupCard: React.FC<BirthsBatchGroupCardProps> = ({
 							<Button
 								size="small"
 								variant="outlined"
-								onClick={() => onTagCalves({ id: group.batchId as number, name: group.batchName })}
+								onClick={(event) => {
+									event.stopPropagation();
+									onTagCalves({ id: group.batchId as number, name: group.batchName });
+								}}
 								sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', height: 30, bgcolor: 'background.paper' }}
 							>
 								Caravanear crías
