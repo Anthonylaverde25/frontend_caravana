@@ -38,6 +38,7 @@ export type BatchTypeCode =
 	| 'GROWING_REPLACEMENT_BULLS'
 	| 'GROWING_MALE_CALVES'
 	| 'GROWING_FEMALE_CALVES'
+	| 'GROWING_CALVES'
 	| 'GROWING_MIXED';
 
 /** Default scope declared by a board. Every widget on the board inherits it. */

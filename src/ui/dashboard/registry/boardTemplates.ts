@@ -19,6 +19,7 @@ export const BATCH_TYPE_SCOPE_OPTIONS: { value: BatchTypeCode; label: string; he
 	{ value: 'GROWING_STEERS', label: 'Novillitos de Recría', helper: 'Recría de machos e invernada' },
 	{ value: 'GROWING_MALE_CALVES', label: 'Ternero en Recría Macho', helper: 'Terneros machos que inician la recría' },
 	{ value: 'GROWING_FEMALE_CALVES', label: 'Ternero en Recría Hembra', helper: 'Terneras que inician la recría' },
+	{ value: 'GROWING_CALVES', label: 'Ternero en Recría', helper: 'Terneros de ambos sexos que inician la recría' },
 	{ value: 'WEANING', label: 'Lote de Destete', helper: 'Lotes de destete activo' }
 ];
 

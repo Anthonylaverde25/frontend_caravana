@@ -12,6 +12,7 @@ const SUGGESTIONS: Partial<Record<BatchTypeCode | 'ALL', string[]>> = {
 	GROWING_STEERS: ['stock-total', 'stock-males-matrix'],
 	GROWING_MALE_CALVES: ['stock-total', 'stock-males-matrix'],
 	GROWING_FEMALE_CALVES: ['stock-total', 'stock-females-matrix'],
+	GROWING_CALVES: ['stock-total', 'stock-by-breed'],
 	WEANING: ['stock-total', 'stock-by-breed', 'ops-dte-status']
 };
 
