@@ -69,7 +69,7 @@ export const FiscalMapper = {
 				label: c.label,
 				issuedAt: c.issued_at
 			})),
-			stockOperation: raw.stock_operation ?? null,
+			stockOperations: (raw.stock_operations ?? []).map((o: any) => ({ id: o.id, number: o.number, type: o.type })),
 			isValued: raw.is_valued ?? null,
 			deliveryNoteStatus: raw.delivery_note_status ?? null,
 			invoicedBy: raw.invoiced_by ?? null,

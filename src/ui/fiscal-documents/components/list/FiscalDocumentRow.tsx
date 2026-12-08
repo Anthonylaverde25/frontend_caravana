@@ -52,10 +52,14 @@ export default function FiscalDocumentRow({ document: d, index, onOpen, onOpenOp
 			</TableCell>
 			<TableCell sx={{ ...amountSx, fontWeight: 700 }} align="right">{money(d.totalAmount)}</TableCell>
 			<TableCell sx={textCellSx} onClick={(e) => e.stopPropagation()}>
-				{d.stockOperation ? (
-					<Link component="button" onClick={() => onOpenOperation(d.stockOperation!.id)} sx={{ fontWeight: 600, fontSize: '0.82rem' }}>
-						N.º {d.stockOperation.number}
-					</Link>
+				{d.stockOperations.length ? (
+					<Box component="span" sx={{ display: 'inline-flex', gap: 0.75, flexWrap: 'wrap' }}>
+						{d.stockOperations.map((o) => (
+							<Link key={o.id} component="button" onClick={() => onOpenOperation(o.id)} sx={{ fontWeight: 600, fontSize: '0.82rem' }}>
+								N.º {o.number}
+							</Link>
+						))}
+					</Box>
 				) : (
 					<Box component="span" sx={{ color: 'text.disabled' }}>—</Box>
 				)}

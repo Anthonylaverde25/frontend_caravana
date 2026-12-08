@@ -4,6 +4,7 @@ import { FiscalDocumentDetail } from '@/core/fiscal/domain/entities/FiscalDocume
 import { formatDate, formatMoney } from '@/core/stock/domain/rules/quantityFormat';
 import { DrawerBlock, DrawerTotal, Facts, LinkCard } from './drawerParts';
 import ReadDiscrepanciesBlock from './ReadDiscrepanciesBlock';
+import { stockOperationsOf } from '../stockOperations';
 
 import { formatCuit } from '@/core/shared/domain/cuit';
 /**
@@ -12,6 +13,7 @@ import { formatCuit } from '@/core/shared/domain/cuit';
  */
 export default function SummaryTab({ document: d }: { document: FiscalDocumentDetail }) {
 	const credit = d.type.sign < 0;
+	const operations = stockOperationsOf(d);
 	const sign = credit ? '−' : '';
 	const totalLabel = credit ? 'Total acreditado' : d.type.kind === 'DELIVERY_NOTE' ? 'Valor del remito' : 'Total';
 	const number = (label: string | null) => label?.split(' ').pop() ?? '';
@@ -56,9 +58,11 @@ export default function SummaryTab({ document: d }: { document: FiscalDocumentDe
 					))}
 				</DrawerBlock>
 			)}
-			{d.stockOperation && (
-				<DrawerBlock title="Movimiento de stock">
-					<LinkCard to={`/item-documents/${d.stockOperation.id}`} title={`N.º ${d.stockOperation.number}`} caption={d.lines.filter((l) => l.item.trackStock).map((l) => l.item.name).join(', ')} />
+			{operations.length > 0 && (
+				<DrawerBlock title={operations.length === 1 ? 'Movimiento de stock' : 'Movimientos de stock'}>
+					{operations.map((o) => (
+						<LinkCard key={o.id} to={`/item-documents/${o.id}`} title={`N.º ${o.number}`} caption={o.caption} />
+					))}
 				</DrawerBlock>
 			)}
 			{d.discrepancies && d.discrepancies.open + d.discrepancies.resolved > 0 && (

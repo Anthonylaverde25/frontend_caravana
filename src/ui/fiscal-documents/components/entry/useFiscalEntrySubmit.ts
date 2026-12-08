@@ -5,6 +5,7 @@ import { FiscalDocumentDetail, ReadDiscrepancy } from '@/core/fiscal/domain/enti
 import { useRegisterFiscalDocument } from '@/features/fiscal/hooks/useFiscalDocuments';
 import { useIdempotencyKey } from '@/features/stock/hooks/useIdempotencyKey';
 import { readApiErrors } from '@/ui/items/components/apiErrors';
+import { operationNumbers } from '../detail/stockOperations';
 import { buildPayload, cellOf, DocumentTaxState, FiscalHeaderState, FiscalLineState } from './fiscalEntryState';
 
 /** The backend's answer placed where the operator sees it: header fields, row cells, tax rows. */
@@ -59,7 +60,8 @@ export function useFiscalEntrySubmit({
 			);
 			setErrors(NONE);
 			renewKey();
-			const stock = document.stockOperation ? ` · movimiento de stock N.º ${document.stockOperation.number}` : '';
+			const operations = document.stockOperations;
+			const stock = operations.length ? ` · ${operations.length === 1 ? 'movimiento' : 'movimientos'} de stock ${operationNumbers(operations)}` : '';
 			const open = document.discrepancies?.open ?? 0;
 			enqueueSnackbar(
 				open > 0

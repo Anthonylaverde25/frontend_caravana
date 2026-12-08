@@ -1,6 +1,7 @@
 import { Box, Stack, Typography } from '@mui/material';
 import { FiscalDocumentDetail } from '@/core/fiscal/domain/entities/FiscalDocument';
 import { formatDate, formatMoney } from '@/core/stock/domain/rules/quantityFormat';
+import { stockOperationsOf } from '../stockOperations';
 
 export interface HistoryEvent {
 	title: string;
@@ -17,7 +18,7 @@ export function historyOf(d: FiscalDocumentDetail): HistoryEvent[] {
 			at: d.createdAt
 		}
 	];
-	if (d.stockOperation) events.push({ title: `Generó el movimiento de stock N.º ${d.stockOperation.number}`, detail: d.lines.filter((l) => l.item.trackStock).map((l) => l.item.name).join(', '), at: d.createdAt });
+	stockOperationsOf(d).forEach((o) => events.push({ title: `Generó el movimiento de stock N.º ${o.number}`, detail: o.caption, at: d.createdAt }));
 	if (d.creditedInvoices.length) events.push({ title: d.creditedInvoices.length === 1 ? `Acreditó la ${d.creditedInvoices[0].label}` : `Acreditó ${d.creditedInvoices.length} facturas`, detail: d.creditedInvoices.length === 1 ? '' : d.creditedInvoices.map((c) => c.label).join(', '), at: d.createdAt });
 	if (d.deliveryNotes.length) events.push({ title: `Convirtió ${d.deliveryNotes.length === 1 ? 'el remito' : 'los remitos'} en factura`, detail: d.deliveryNotes.map((n) => n.label).join(', '), at: d.createdAt });
 	if (d.invoicedBy) events.push({ title: `Facturado en la ${d.invoicedBy.label}`, detail: '', at: null });

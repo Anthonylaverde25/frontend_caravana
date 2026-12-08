@@ -11,6 +11,7 @@ import ReasonDialog from '@/ui/stock/components/dialogs/ReasonDialog';
 import FiscalPaperSheet from '../components/detail/paper/FiscalPaperSheet';
 import FiscalDetailDrawer from '../components/detail/drawer/FiscalDetailDrawer';
 import DeliveryNoteStatusBar from '../components/detail/DeliveryNoteStatusBar';
+import { stockOperationsOf } from '../components/detail/stockOperations';
 import DiscrepanciesSection from '../components/discrepancies/DiscrepanciesSection';
 
 const TEXT_BUTTON = { fontWeight: 600, textTransform: 'none' } as const;
@@ -55,7 +56,7 @@ export default function FiscalDocumentDetailView() {
 	}
 
 	const registered = document.status === 'REGISTERED';
-	const stockLines = document.lines.filter((l) => l.item.trackStock);
+	const operations = stockOperationsOf(document);
 	const batchLines = document.lines.filter((l) => l.batch);
 	const creditNoteCode =
 		document.type.kind === 'INVOICE' && document.type.letter ? `CREDIT_NOTE_${document.type.letter}` : null;
@@ -68,9 +69,11 @@ export default function FiscalDocumentDetailView() {
 					`${document.deliveryNotes.map((n) => n.label).join(', ')} ${document.deliveryNotes.length === 1 ? 'vuelve' : 'vuelven'} a quedar pendiente(s) de factura; lo que valorizó vuelve a quedar sin valor y sus diferencias se cancelan.`
 				]
 			: []),
-		...(stockLines.length
+		...(operations.length
 			? [
-					`Se revierte su movimiento de stock N.º ${document.stockOperation?.number} (${stockLines.map((l) => l.item.name).join(', ')}).`
+					operations.length === 1
+						? `Se revierte su movimiento de stock N.º ${operations[0].number} (${operations[0].items.join(', ')}).`
+						: `Se revierten sus movimientos de stock ${operations.map((o) => `N.º ${o.number} (${o.caption})`).join('; ')}.`
 				]
 			: []),
 		...(batchLines.length

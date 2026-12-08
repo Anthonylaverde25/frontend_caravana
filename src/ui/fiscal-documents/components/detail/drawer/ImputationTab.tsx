@@ -12,6 +12,8 @@ import { DrawerBlock, DrawerTotal, Facts, LinkCard } from './drawerParts';
  */
 export default function ImputationTab({ document: d }: { document: FiscalDocumentDetail }) {
 	const sign = d.type.sign < 0 ? '−' : '';
+	// The operation that moves units; a price credit has its own, linked from its line.
+	const unitsOperation = d.stockOperations.find((o) => o.type !== 'PRICE_CREDIT') ?? null;
 	const sumOf = (pick: (stocked: boolean) => boolean) =>
 		d.lines.filter((l) => pick(l.item.trackStock)).reduce((acc, l) => add(acc, dec(l.costAmount) ?? ZERO), ZERO);
 	const recoverable = d.taxSummary.filter((t) => t.isRecoverable).reduce((acc, t) => add(acc, dec(t.amount) ?? ZERO), ZERO);
@@ -56,8 +58,8 @@ export default function ImputationTab({ document: d }: { document: FiscalDocumen
 					{line.creditEffect === 'PRICE' && line.priceCredit?.operation ? (
 						<LinkCard to={`/item-documents/${line.priceCredit.operation.id}`} title={`Movimiento de stock N.º ${line.priceCredit.operation.number}`} caption="Bonificación: baja el costo, sin mover unidades" />
 					) : (
-						line.item.trackStock && d.stockOperation && (
-							<LinkCard to={`/item-documents/${d.stockOperation.id}`} title={`Movimiento de stock N.º ${d.stockOperation.number}`} caption={formatQuantity(line.quantity, line.item.unitSymbol)} />
+						line.item.trackStock && unitsOperation && (
+							<LinkCard to={`/item-documents/${unitsOperation.id}`} title={`Movimiento de stock N.º ${unitsOperation.number}`} caption={formatQuantity(line.quantity, line.item.unitSymbol)} />
 						)
 					)}
 				</DrawerBlock>
