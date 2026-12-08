@@ -1,19 +1,24 @@
 export type TaskUrgency = 'not_urgent' | 'urgent' | 'very_urgent';
 
+export type TaskStatus = 'pending' | 'completed';
+
 /** A to-do of the active company, optionally scheduled for an employee and a day. */
 export interface CompanyTask {
 	id: number;
 	description: string;
 	urgency: TaskUrgency;
+	status: TaskStatus;
 	providers: { id: number; name: string }[];
 	assignee: { id: number; name: string } | null;
 	/** YYYY-MM-DD */
 	scheduled_for: string | null;
+	completed_at: string | null;
 	created_at: string | null;
 	updated_at: string | null;
 }
 
 export interface TaskFilters {
+	status?: TaskStatus;
 	urgency?: TaskUrgency;
 	employee_id?: number;
 }

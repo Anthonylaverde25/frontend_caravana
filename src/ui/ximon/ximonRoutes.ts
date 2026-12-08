@@ -1,7 +1,7 @@
 /**
  * XIMON is the single AI workspace and the app's landing page: questions over the records (/ximon),
  * the saved conversations (/ximon/historial) and field sheets read from a photo or PDF
- * (/ximon/planilla/:code). The dashboard is one click away from the same header.
+ * (/ximon/planilla/:code). The dashboard and tasks are one click away from the same header.
  */
 export const XIMON_ROUTE = '/ximon';
 
@@ -10,6 +10,8 @@ export const XIMON_HISTORY_ROUTE = '/ximon/historial';
 export const XIMON_SHEET_ROUTE = '/ximon/planilla';
 
 export const DASHBOARD_ROUTE = '/dashboard';
+
+export const TASKS_ROUTE = '/tasks';
 
 /** File types the sheet reader accepts. */
 export const SHEET_FILE_TYPES = '.png,.jpg,.jpeg,.webp,.pdf';

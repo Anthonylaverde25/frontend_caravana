@@ -7,6 +7,16 @@ import { HeaderQuickAction } from './types';
  */
 export const QUICK_ACTIONS_REGISTRY: HeaderQuickAction[] = [
   {
+    id: 'qa-new-task',
+    category: 'Acciones rápidas',
+    title: 'Nueva Tarea',
+    subtitle: 'Registrar pendiente y asignar responsable o fecha',
+    icon: 'heroicons-outline:check-circle',
+    route: '/tasks?new=1',
+    color: '#16a34a',
+    keywords: 'tarea pendiente urgente asignar empleado recordatorio todo',
+  },
+  {
     id: 'qa-caravan',
     category: 'Acciones rápidas',
     title: 'Nueva Caravana',

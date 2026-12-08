@@ -101,6 +101,29 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = 
         };
       });
 
+    const homeSubScreens: HeaderQuickAction[] = [
+      {
+        id: 'nav-home-dashboard',
+        category: 'Ir a pantalla',
+        title: 'Dashboard',
+        subtitle: 'Inicio',
+        icon: 'heroicons-outline:squares-2x2',
+        route: '/dashboard',
+        color: '#0ea5e9',
+        keywords: '/dashboard inicio tablero indicadores kpi',
+      },
+      {
+        id: 'nav-home-tasks',
+        category: 'Ir a pantalla',
+        title: 'Tareas',
+        subtitle: 'Inicio',
+        icon: 'heroicons-outline:check-circle',
+        route: '/tasks',
+        color: '#0ea5e9',
+        keywords: '/tasks inicio tareas pendientes urgentes',
+      },
+    ];
+
     const settingsItems: HeaderQuickAction[] = SETTINGS_NAVIGATION_GROUPS.flatMap((group) =>
       group.items
         .filter((section) => satisfies(granted, section.permission))
@@ -116,7 +139,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = 
         }))
     );
 
-    return [...quickActions, ...navScreens, ...settingsItems];
+    return [...quickActions, ...navScreens, ...homeSubScreens, ...settingsItems];
   }, [flattenData, granted]);
 
   const filteredItems = useMemo(() => {

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { MenuItem, Stack, TextField } from '@mui/material';
 import { useSnackbar } from 'notistack';
+import { useCompany } from '@/contexts/CompanyContext';
 import CatalogDialogFrame from '@/ui/items/components/CatalogDialogFrame';
 import { readApiErrors } from '@/ui/items/components/apiErrors';
 import { useEmployeeOptions, useSaveTask } from '@/features/tasks/hooks/useTasks';
 import type { CompanyTask, TaskPayload } from '@/features/tasks/types';
 import { URGENCY_OPTIONS } from './taskFormat';
+import { isAssigneeLockedToSelf } from './taskPermissions';
 
 interface TaskDialogProps {
 	open: boolean;
@@ -17,28 +19,33 @@ interface TaskDialogProps {
 const inputSx = { bgcolor: 'action.hover' };
 const NOBODY = '';
 
-const draftOf = (task: CompanyTask | null): TaskPayload => ({
+const draftOf = (task: CompanyTask | null, lockedEmployeeId: number | null): TaskPayload => ({
 	description: task?.description ?? '',
 	urgency: task?.urgency ?? 'not_urgent',
-	employee_id: task?.assignee?.id ?? null,
+	employee_id: task ? (task.assignee?.id ?? null) : lockedEmployeeId,
 	scheduled_for: task?.scheduled_for ?? null
 });
 
 /** Creates or edits a task: what, how urgent, for whom and for which day (the last two optional). */
 export default function TaskDialog({ open, task, onClose }: TaskDialogProps) {
 	const { enqueueSnackbar } = useSnackbar();
+	const { activeCompanyId, activeEmployeeId, companies } = useCompany();
+	const activeRole = companies.find((c) => c.id === activeCompanyId)?.role ?? null;
+	const lockSelfAssignee = !task && isAssigneeLockedToSelf({ role: activeRole, employeeId: activeEmployeeId });
+	const lockedEmployeeId = lockSelfAssignee ? activeEmployeeId : null;
+
 	const save = useSaveTask();
 	const { data: employees = [] } = useEmployeeOptions();
-	const [draft, setDraft] = useState<TaskPayload>(draftOf(task));
+	const [draft, setDraft] = useState<TaskPayload>(() => draftOf(task, lockedEmployeeId));
 	const [errors, setErrors] = useState<Record<string, string>>({});
 	const [domain, setDomain] = useState<string | null>(null);
 
 	useEffect(() => {
 		if (!open) return;
-		setDraft(draftOf(task));
+		setDraft(draftOf(task, lockedEmployeeId));
 		setErrors({});
 		setDomain(null);
-	}, [open, task]);
+	}, [open, task, lockedEmployeeId]);
 
 	const set = <K extends keyof TaskPayload>(key: K, value: TaskPayload[K]) => {
 		setDraft((d) => ({ ...d, [key]: value }));
@@ -103,15 +110,23 @@ export default function TaskDialog({ open, task, onClose }: TaskDialogProps) {
 					label="Responsable"
 					variant="filled"
 					fullWidth
+					disabled={lockSelfAssignee}
 					value={draft.employee_id ?? NOBODY}
 					onChange={(e) => set('employee_id', e.target.value === NOBODY ? null : Number(e.target.value))}
 					InputProps={{ sx: inputSx }}
 					error={!!errors.employee_id}
-					helperText={errors.employee_id ?? 'Empleado de la empresa que la tiene que hacer.'}
+					helperText={
+						errors.employee_id ??
+						(lockSelfAssignee
+							? 'Como encargado, la tarea se asigna automáticamente a vos.'
+							: 'Empleado de la empresa que la tiene que hacer.')
+					}
 				>
-					<MenuItem value={NOBODY}>
-						<em>Sin asignar</em>
-					</MenuItem>
+					{!lockSelfAssignee && (
+						<MenuItem value={NOBODY}>
+							<em>Sin asignar</em>
+						</MenuItem>
+					)}
 					{employees.map((employee) => (
 						<MenuItem
 							key={employee.id}

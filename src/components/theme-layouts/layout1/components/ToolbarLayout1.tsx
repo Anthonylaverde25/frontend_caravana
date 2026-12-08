@@ -13,6 +13,7 @@ import ToolbarTheme from 'src/contexts/ToolbarTheme';
 import CompanySelector from '../../components/CompanySelector';
 import { useContrastTheme } from '@/contexts/ContrastThemeContext';
 import QuickActionsMenu from '../../components/header/QuickActionsMenu';
+import TasksToolbarButton from '../../components/tasks/TasksToolbarButton';
 import VirtualAssistantNavButton from '../../components/virtual-assistant/VirtualAssistantNavButton';
 import NotificationsMenu from '../../components/header/NotificationsMenu';
 import UserMenu from '../../components/UserMenu';
@@ -107,9 +108,11 @@ function ToolbarLayout1(props: ToolbarLayout1Props) {
             {/* ── Spacer ────────────────────────────────────────────── */}
             <div className="flex-1" />
 
-            {/* ── Right Zone: Quick Actions, Quick AI Chat, Settings, Notifications, Theme Toggle & User Identity ─ */}
+            {/* ── Right Zone: Quick Actions, Quick Tasks, Quick AI Chat, Settings, Notifications, Theme Toggle & User Identity ─ */}
             <div className="flex items-center gap-1 md:gap-2 px-2 md:px-3 shrink-0">
               <QuickActionsMenu />
+
+              <TasksToolbarButton />
 
               <VirtualAssistantNavButton toolbar />
 

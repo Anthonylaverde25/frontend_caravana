@@ -4,17 +4,22 @@ import Tooltip from '@mui/material/Tooltip';
 import { alpha } from '@mui/material/styles';
 import { Link, useLocation } from 'react-router';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { DASHBOARD_ROUTE, XIMON_ROUTE } from '@/ui/ximon/ximonRoutes';
+import { DASHBOARD_ROUTE, TASKS_ROUTE, XIMON_ROUTE } from '@/ui/ximon/ximonRoutes';
 
 const VIEWS = [
 	{ id: 'ximon', label: 'XIMON', icon: 'lucide:sparkles', to: XIMON_ROUTE },
-	{ id: 'dashboard', label: 'Dashboard', icon: 'heroicons-outline:squares-2x2', to: DASHBOARD_ROUTE }
+	{ id: 'dashboard', label: 'Dashboard', icon: 'heroicons-outline:squares-2x2', to: DASHBOARD_ROUTE },
+	{ id: 'tasks', label: 'Tareas', icon: 'heroicons-outline:check-circle', to: TASKS_ROUTE }
 ] as const;
 
-/** XIMON | Dashboard: compact icon-only segmented control, one click apart. */
+/** XIMON | Dashboard | Tareas: compact icon-only segmented control, one click apart. */
 export function HomeViewSwitcher() {
 	const { pathname } = useLocation();
-	const current = pathname.startsWith(DASHBOARD_ROUTE) ? 'dashboard' : 'ximon';
+	const current = pathname.startsWith(DASHBOARD_ROUTE)
+		? 'dashboard'
+		: pathname.startsWith(TASKS_ROUTE)
+			? 'tasks'
+			: 'ximon';
 
 	return (
 		<Box

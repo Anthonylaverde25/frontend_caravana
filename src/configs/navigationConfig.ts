@@ -17,20 +17,13 @@ i18n.addResourceBundle('ar', 'navigation', ar);
 const navigationConfig: FuseNavItemType[] = [
 	// ─── Home ────────────────────────────────────────────────────────────────
 	{
-		// Home lands on XIMON; the dashboard is one click away from its header (HomeViewSwitcher).
+		// Home lands on XIMON; Dashboard and Tasks live one click away in HomeViewSwitcher
+		// (and Tasks is also always reachable from the global toolbar quick drawer).
 		id: 'home',
 		title: 'Inicio',
 		type: 'item',
 		icon: 'heroicons-outline:home',
 		url: '/ximon'
-	},
-	{
-		// The company's to-dos, each optionally scheduled for an employee and a day.
-		id: 'tasks',
-		title: 'Tareas',
-		type: 'item',
-		icon: 'heroicons-outline:check-circle',
-		url: '/tasks'
 	},
 	{
 		id: 'nav-divider-modules',
