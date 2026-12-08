@@ -79,7 +79,7 @@ export function ItemDocumentEntityDrawer({ id, label, open, onClose, onNavigate 
 							{document.reason && <span>Motivo: {document.reason}</span>}
 						</Stack>
 					</Typography>
-					<ItemDocumentLinesGrid lines={document.lines} />
+					<ItemDocumentLinesGrid lines={document.lines} lowersCost={document.type === 'PRICE_CREDIT'} />
 				</Stack>
 			)}
 		</EntityDrawerShell>

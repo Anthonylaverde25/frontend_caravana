@@ -116,6 +116,7 @@ export default function FiscalDocumentEntryForm({
 		type: entry.type,
 		taxes,
 		readDiscrepancies: headerRead.discrepancies(providerCuit),
+		tracksStock: (itemId) => !!items.find((i) => i.id === itemId)?.trackStock,
 		onDone
 	});
 	// A conversion inherits its provider from the delivery notes: there is no paper to read for it.
@@ -133,7 +134,7 @@ export default function FiscalDocumentEntryForm({
 	});
 	const image = useImageRecognition(
 		entry.header.providerId,
-		(providerId) => entry.setHeader({ providerId, relatedId: null }),
+		(providerId) => entry.setHeader({ providerId, creditedIds: [] }),
 		readLines.onLinesRead,
 		headerRead.apply
 	);
@@ -254,6 +255,8 @@ export default function FiscalDocumentEntryForm({
 							notes={draft?.deliveryNotes ?? []}
 							showOtherTaxes={isOtherTaxesVisible}
 							onToggleOtherTaxes={setShowOtherTaxes}
+							creditNote={entry.type?.kind === 'CREDIT_NOTE'}
+							hasCredited={entry.header.creditedIds.length > 0}
 						/>
 					</Box>
 					<FiscalSheetFooter

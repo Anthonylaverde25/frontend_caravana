@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-import { Box, IconButton, TableBody, TableCell, TableHead, TableRow, Tooltip, Typography } from '@mui/material';
-import { alpha } from '@mui/material/styles';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import { SheetGrid } from 'src/components/sheet-grid/SheetGrid';
 import { SheetGridGroupRow } from 'src/components/sheet-grid/SheetGridGroupRow';
 import { useGridCellStyles } from 'src/components/sheet-grid/useGridCellStyles';
@@ -12,6 +10,7 @@ import { InvoiceDraft } from '@/core/fiscal/domain/entities/DeliveryNote';
 import { LinePreview } from '@/core/fiscal/domain/rules/fiscalPreview';
 import { EntryMode, FiscalLineState } from './fiscalEntryState';
 import FiscalLineRow from './FiscalLineRow';
+import OtherTaxesHeadCell from './OtherTaxesHeadCell';
 import ItemFormDialog from '@/ui/items/components/dialogs/ItemFormDialog';
 
 interface FiscalLinesGridProps {
@@ -33,6 +32,9 @@ interface FiscalLinesGridProps {
 	notes: InvoiceDraft['deliveryNotes'];
 	showOtherTaxes?: boolean;
 	onToggleOtherTaxes?: (show: boolean) => void;
+	/** A credit note: the "Efecto" column (H2), and whether it names a credited invoice. */
+	creditNote?: boolean;
+	hasCredited?: boolean;
 }
 
 interface Group {
@@ -76,13 +78,15 @@ export default function FiscalLinesGrid(props: FiscalLinesGridProps) {
 		unpriced,
 		notes,
 		showOtherTaxes = false,
-		onToggleOtherTaxes
+		onToggleOtherTaxes,
+		creditNote = false,
+		hasCredited = false
 	} = props;
 	const { headSx, indexSx } = useGridCellStyles();
 	const vat = taxes.find((t) => t.code === 'VAT');
 	const otherLineTaxes = taxes.filter((t) => t.appliesTo === 'LINE' && t.code !== 'VAT');
 	const converting = mode === 'conversion';
-	const columns = converting ? (showOtherTaxes ? 13 : 12) : (showOtherTaxes ? 12 : 11);
+	const columns = 11 + (converting ? 1 : 0) + (showOtherTaxes ? 1 : 0) + (creditNote ? 1 : 0);
 	const head = (label: string, width?: number, align?: 'right') => (
 		<TableCell
 			sx={{
@@ -123,13 +127,15 @@ export default function FiscalLinesGrid(props: FiscalLinesGridProps) {
 			mode={mode}
 			unpriced={unpriced}
 			showOtherTaxes={showOtherTaxes}
+			creditNote={creditNote}
+			hasCredited={hasCredited}
 		/>
 	);
 
 	return (
 		<>
 			<SheetGrid
-				minWidth={converting ? 1410 : 1300}
+				minWidth={(converting ? 1410 : 1300) + (creditNote ? 170 : 0)}
 				borderless
 			>
 				<TableHead>
@@ -141,6 +147,7 @@ export default function FiscalLinesGrid(props: FiscalLinesGridProps) {
 							#
 						</TableCell>
 						{head(converting ? 'Artículo o servicio (del remito)' : 'Artículo o servicio')}
+						{creditNote && head('Efecto', 170)}
 						{head('Cant.', 90)}
 						{head('Unidad o presentación', 190)}
 						{head(discriminates ? 'Precio u. (neto)' : 'Precio u.', 110)}
@@ -148,65 +155,7 @@ export default function FiscalLinesGrid(props: FiscalLinesGridProps) {
 						{head('IVA', 110)}
 						{head('Importe', 120, 'right')}
 						{showOtherTaxes && (
-							<TableCell
-								sx={{
-									...headSx,
-									width: 110,
-									p: 0,
-									px: 1,
-									whiteSpace: 'nowrap',
-									verticalAlign: 'middle',
-									boxSizing: 'border-box'
-								}}
-								align="right"
-							>
-								<Box
-									sx={{
-										display: 'inline-flex',
-										alignItems: 'center',
-										justifyContent: 'flex-end',
-										gap: 0.5,
-										whiteSpace: 'nowrap',
-										height: '100%'
-									}}
-								>
-									<Typography
-										component="span"
-										sx={{
-											fontSize: '0.74rem',
-											fontWeight: 700,
-											color: 'inherit',
-											whiteSpace: 'nowrap',
-											lineHeight: 1
-										}}
-									>
-										Otros imp.
-									</Typography>
-									{onToggleOtherTaxes && (
-										<Tooltip title="Ocultar columna de otros importes">
-											<IconButton
-												size="small"
-												aria-label="Ocultar columna de otros importes"
-												onClick={() => onToggleOtherTaxes(false)}
-												sx={{
-													width: 18,
-													height: 18,
-													p: 0,
-													color: 'text.secondary',
-													borderRadius: '4px',
-													transition: 'all 0.15s ease',
-													'&:hover': {
-														color: 'error.main',
-														bgcolor: (theme) => alpha(theme.palette.error.main, 0.1)
-													}
-												}}
-											>
-												<FuseSvgIcon size={12}>heroicons-outline:x-mark</FuseSvgIcon>
-											</IconButton>
-										</Tooltip>
-									)}
-								</Box>
-							</TableCell>
+							<OtherTaxesHeadCell onHide={onToggleOtherTaxes && (() => onToggleOtherTaxes(false))} />
 						)}
 						{head('Equivale a', 110)}
 						{head('Lote', 170)}

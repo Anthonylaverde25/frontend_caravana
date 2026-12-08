@@ -46,7 +46,12 @@ export const FiscalMapper = {
 			id: raw.id,
 			label: raw.label,
 			type: FiscalMapper.type(raw.type),
-			provider: { id: raw.provider?.id, name: raw.provider?.name ?? null, cuit: raw.provider?.cuit ?? null, location: raw.provider?.location ?? null },
+			provider: {
+				id: raw.provider?.id,
+				name: raw.provider?.name ?? null,
+				cuit: raw.provider?.cuit ?? null,
+				location: raw.provider?.location ?? null
+			},
 			formattedNumber: raw.formatted_number,
 			issuedAt: raw.issued_at,
 			linesAmount: raw.lines_amount,
@@ -59,7 +64,11 @@ export const FiscalMapper = {
 			status: raw.status,
 			voidReason: raw.void_reason ?? null,
 			voidedAt: raw.voided_at ?? null,
-			related: raw.related ?? null,
+			creditedInvoices: (raw.credited_invoices ?? []).map((c: any) => ({
+				id: c.id,
+				label: c.label,
+				issuedAt: c.issued_at
+			})),
 			stockOperation: raw.stock_operation ?? null,
 			isValued: raw.is_valued ?? null,
 			deliveryNoteStatus: raw.delivery_note_status ?? null,
@@ -104,6 +113,16 @@ export const FiscalMapper = {
 				deliveryNoteLineId: l.delivery_note_line_id ?? null,
 				deliveryNoteLabel: l.delivery_note_label ?? null,
 				sourceDescription: l.source_description ?? null,
+				creditEffect: l.credit_effect ?? null,
+				priceCredit: l.price_credit
+					? {
+							absorbed: l.price_credit.absorbed,
+							unabsorbed: l.price_credit.unabsorbed ?? null,
+							departedQuantity: l.price_credit.departed_quantity ?? null,
+							warehouseId: l.price_credit.warehouse_id,
+							operation: l.price_credit.operation ?? null
+						}
+					: null,
 				unvaluedLot: l.unvalued_lot
 					? {
 							status: l.unvalued_lot.status,

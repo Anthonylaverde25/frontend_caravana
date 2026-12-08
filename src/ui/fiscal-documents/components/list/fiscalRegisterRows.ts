@@ -14,7 +14,8 @@ export const letterOf = (d: FiscalDocument): string | null => d.type.letter ?? (
 /** "Nota de crédito · acredita 0001-00000123", "Factura · de 2 remitos", "Remito · Pendiente de factura". */
 export function captionOf(d: FiscalDocument): string {
 	const parts = [KIND_NAME[d.type.kind]];
-	if (d.related?.label) parts.push(`acredita ${d.related.label.split(' ').pop()}`);
+	if (d.creditedInvoices.length === 1) parts.push(`acredita ${d.creditedInvoices[0].label.split(' ').pop()}`);
+	if (d.creditedInvoices.length > 1) parts.push(`acredita ${d.creditedInvoices.length} facturas`);
 	if (d.deliveryNotes.length) parts.push(`de ${d.deliveryNotes.length} ${d.deliveryNotes.length === 1 ? 'remito' : 'remitos'}`);
 	if (d.deliveryNoteStatus && d.status === 'REGISTERED') parts.push(d.deliveryNoteStatus.label);
 	return parts.join(' · ');

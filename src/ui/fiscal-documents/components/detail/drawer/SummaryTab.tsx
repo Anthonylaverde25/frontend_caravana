@@ -37,9 +37,11 @@ export default function SummaryTab({ document: d }: { document: FiscalDocumentDe
 				/>
 			</DrawerBlock>
 			<ReadDiscrepanciesBlock document={d} />
-			{d.related && (
+			{d.creditedInvoices.length > 0 && (
 				<DrawerBlock title="Acredita">
-					<LinkCard to={`/fiscal-documents/${d.related.id}`} title={<>{kindOf(d.related.label)} <span style={{ fontFamily: 'monospace' }}>{number(d.related.label)}</span></>} />
+					{d.creditedInvoices.map((c) => (
+						<LinkCard key={c.id} to={`/fiscal-documents/${c.id}`} title={<>{kindOf(c.label)} <span style={{ fontFamily: 'monospace' }}>{number(c.label)}</span></>} />
+					))}
 				</DrawerBlock>
 			)}
 			{d.invoicedBy && (

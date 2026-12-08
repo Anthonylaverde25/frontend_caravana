@@ -21,7 +21,7 @@ export default function FiscalPaperHeader({ document: d }: { document: FiscalDoc
 	const { activeCompanyId, companies } = useCompany();
 	const company = companies.find((c) => c.id === activeCompanyId);
 	const letter = d.type.letter ?? (d.type.kind === 'DELIVERY_NOTE' ? 'R' : null);
-	const associated = d.related?.label ?? (d.deliveryNotes.length ? d.deliveryNotes.map((n) => n.label).join(', ') : null);
+	const associated = d.creditedInvoices.length ? d.creditedInvoices.map((c) => c.label).join(', ') : d.deliveryNotes.length ? d.deliveryNotes.map((n) => n.label).join(', ') : null;
 
 	return (
 		<>

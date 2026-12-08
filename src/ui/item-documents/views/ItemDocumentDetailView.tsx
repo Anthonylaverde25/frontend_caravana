@@ -123,7 +123,7 @@ export default function ItemDocumentDetailView() {
 					{document.reason && !document.reverses ? ` · Motivo: ${document.reason}` : ''}
 					{document.notes ? ` · ${document.notes}` : ''}
 				</Typography>
-				<ItemDocumentLinesGrid lines={document.lines} />
+				<ItemDocumentLinesGrid lines={document.lines} lowersCost={document.type === 'PRICE_CREDIT'} />
 			</Stack>
 
 			<ReasonDialog

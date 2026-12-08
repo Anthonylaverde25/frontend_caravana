@@ -1,6 +1,7 @@
 /**
  * Stock operations (DS14). Purchases, returns, delivery receipts and valuations come from a provider
- * document; a valuation adds value without moving units (delivery C). A transfer is an exit from one
+ * document; a valuation adds value without moving units (delivery C), and a provider bonus takes it
+ * away the same way (PRICE_CREDIT, delivery J). A transfer is an exit from one
  * warehouse and an entry into another, paired (delivery D).
  */
 export type ItemDocumentType =
@@ -12,6 +13,7 @@ export type ItemDocumentType =
 	| 'REVERSAL'
 	| 'DELIVERY_RECEIPT'
 	| 'VALUATION'
+	| 'PRICE_CREDIT'
 	| 'TRANSFER_OUT'
 	| 'TRANSFER_IN';
 
@@ -27,6 +29,7 @@ export const ITEM_DOCUMENT_TYPES: { value: ItemDocumentFilterType; label: string
 	{ value: 'REVERSAL', label: 'Anulación', filterLabel: 'Anulaciones' },
 	{ value: 'DELIVERY_RECEIPT', label: 'Ingreso por remito', filterLabel: 'Ingresos por remito' },
 	{ value: 'VALUATION', label: 'Valorización', filterLabel: 'Valorizaciones' },
+	{ value: 'PRICE_CREDIT', label: 'Bonificación de proveedor', filterLabel: 'Bonificaciones' },
 	{ value: 'TRANSFER', label: 'Transferencia', filterLabel: 'Transferencias' }
 ];
 

@@ -1,6 +1,4 @@
-import { IconButton, TableCell, TableRow, TextField, Tooltip } from '@mui/material';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { SheetGridStatusCell } from 'src/components/sheet-grid/SheetGridStatusCell';
+import { TableCell, TableRow, TextField } from '@mui/material';
 import { useGridCellStyles } from 'src/components/sheet-grid/useGridCellStyles';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import { Item } from '@/core/items/domain/entities/Item';
@@ -11,7 +9,10 @@ import { formatMoney, formatQuantity } from '@/core/stock/domain/rules/quantityF
 import InputUnitSelectCell from '@/ui/stock/components/cells/InputUnitSelectCell';
 import BatchPickerCell from '@/ui/stock/components/cells/BatchPickerCell';
 import { useItemInputOptions } from '@/ui/stock/components/cells/useItemInputOptions';
-import { EntryMode, FiscalLineState, isBlankLine } from './fiscalEntryState';
+import { EntryMode, FiscalLineState } from './fiscalEntryState';
+import CreditEffectCell from './CreditEffectCell';
+import FiscalLineStatusCell from './FiscalLineStatusCell';
+import FiscalLinePriceCell from './FiscalLinePriceCell';
 import LineOtherTaxesCell from './LineOtherTaxesCell';
 import FiscalLineItemCell from './FiscalLineItemCell';
 import FiscalLineQuantityCell from './FiscalLineQuantityCell';
@@ -38,6 +39,10 @@ interface FiscalLineRowProps {
 	/** A delivery note without prices: the price column stays grey (DC14). */
 	unpriced: boolean;
 	showOtherTaxes?: boolean;
+	/** A credit note: stocked rows say whether the goods went back or only the price changed (H2). */
+	creditNote?: boolean;
+	/** The note names at least one credited invoice. */
+	hasCredited?: boolean;
 }
 
 /**
@@ -61,13 +66,14 @@ export default function FiscalLineRow(props: FiscalLineRowProps) {
 		onRemove,
 		mode,
 		unpriced,
-		showOtherTaxes = false
+		showOtherTaxes = false,
+		creditNote = false,
+		hasCredited = false
 	} = props;
-	const { cellSx, indexSx, inputSx, textCellSx, errorRing } = useGridCellStyles();
+	const { cellSx, indexSx, inputSx, textCellSx } = useGridCellStyles();
 	const { options, unitSymbol } = useItemInputOptions(line.itemId);
 	const item = items.find((i) => i.id === line.itemId);
 	const chargesBatch = !!item && !item.trackStock;
-	const ring = (name: string) => (errors[name] ? errorRing : {});
 	const quantity = convertPreview(
 		line.inputQuantity,
 		options.find((o) => o.value === line.inputSource)
@@ -103,6 +109,15 @@ export default function FiscalLineRow(props: FiscalLineRowProps) {
 					onCreateItem={onCreateItem}
 				/>
 			)}
+			{creditNote && (
+				<CreditEffectCell
+					value={line.creditEffect}
+					applies={!!item?.trackStock}
+					hint={line.read?.creditHint ?? null}
+					error={errors.credit_effect}
+					onChange={(creditEffect) => onChange({ creditEffect })}
+				/>
+			)}
 			<FiscalLineQuantityCell
 				line={line}
 				error={errors.input_quantity}
@@ -122,24 +137,12 @@ export default function FiscalLineRow(props: FiscalLineRowProps) {
 					)
 				}
 			/>
-			<TableCell
-				sx={{
-					...cellSx,
-					width: 110,
-					bgcolor: unpriced ? 'action.hover' : undefined,
-					...ring('unit_price')
-				}}
-			>
-				<TextField
-					fullWidth
-					size="small"
-					value={unpriced ? '' : line.unitPrice}
-					disabled={unpriced}
-					sx={inputSx}
-					inputProps={{ inputMode: 'decimal' }}
-					onChange={(e) => onChange({ unitPrice: e.target.value })}
-				/>
-			</TableCell>
+			<FiscalLinePriceCell
+				value={line.unitPrice}
+				unpriced={unpriced}
+				error={errors.unit_price}
+				onChange={(unitPrice) => onChange({ unitPrice })}
+			/>
 			{mode === 'conversion' && (
 				<TableCell
 					sx={{
@@ -219,25 +222,17 @@ export default function FiscalLineRow(props: FiscalLineRowProps) {
 					onChange={(e) => onChange({ heads: e.target.value.replace(/\D/g, '') })}
 				/>
 			</TableCell>
-			<SheetGridStatusCell
+			<FiscalLineStatusCell
+				line={line}
 				error={rowError}
+				warning={
+					creditNote && line.creditEffect === 'PRICE' && !hasCredited
+						? 'Sólo precio sin factura asociada: ARCA pide identificar la factura de una diferencia de precio. Se registra igual.'
+						: undefined
+				}
 				info={outsideNotes ? 'No está en ningún remito: no entra al stock.' : undefined}
-			>
-				{!isBlankLine(line) && (
-					<Tooltip
-						title={line.removed ? 'Quedará como renglón sin facturar. Volver a incluir' : 'Quitar renglón'}
-					>
-						<IconButton
-							size="small"
-							onClick={onRemove}
-						>
-							<FuseSvgIcon size={16}>
-								{line.removed ? 'heroicons-outline:arrow-uturn-left' : 'heroicons-outline:x-mark'}
-							</FuseSvgIcon>
-						</IconButton>
-					</Tooltip>
-				)}
-			</SheetGridStatusCell>
+				onRemove={onRemove}
+			/>
 		</TableRow>
 	);
 }

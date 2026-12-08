@@ -77,6 +77,28 @@ export interface ResolvedFiscalLine {
 	paperUnit: PaperUnit | null;
 	/** Null when no item was resolved. */
 	input: LineInputRead | null;
+	/** Delivery J: what a credit note line says it is, by its words; used on credit notes only. */
+	creditHint: CreditHint | null;
+}
+
+/** RETURN ("Devolución"), PRICE ("Bonificación", "Diferencia de precio") or FINANCIAL ("pronto pago"). */
+export type CreditHint = 'RETURN' | 'PRICE' | 'FINANCIAL';
+
+/** An invoice the system found for what a credit note prints. */
+export interface ReadCreditedInvoice {
+	id: number;
+	label: string;
+	issuedAt: string;
+}
+
+/**
+ * Delivery J: what a credit note prints as credited (RG 4540/2019 art. 3): invoices, each looked up
+ * among the provider's registered ones, or a period, with the registered invoices within it.
+ */
+export interface ReadCredits {
+	printed: { label: string; issuedAt: string | null; invoice: ReadCreditedInvoice | null }[];
+	period: { from: string; to: string } | null;
+	inPeriod: ReadCreditedInvoice[];
 }
 
 /**
@@ -104,6 +126,8 @@ export interface ReadHeader {
 	qrTotal: string | null;
 	/** The same document already registered (D7). */
 	duplicate: { id: number; label: string; issuedAt: string } | null;
+	/** Credit notes only. */
+	credits: ReadCredits | null;
 }
 
 export interface ProviderRecognition {

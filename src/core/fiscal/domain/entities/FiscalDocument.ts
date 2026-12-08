@@ -35,6 +35,30 @@ export interface FiscalDocumentLine {
 	unvaluedLot: UnvaluedLot | null;
 	/** What the provider's paper said, when the line was read from an image (Delivery G). */
 	sourceDescription: string | null;
+	/** Credit notes, stocked items (H2): whether the goods went back or only the price changed. */
+	creditEffect: CreditEffect | null;
+	/**
+	 * A PRICE line once registered: the part of the credited purchase still in stock lowers its cost
+	 * (absorbed); the rest belongs to what had already left (unabsorbed, departedQuantity in the item's unit).
+	 */
+	priceCredit: {
+		absorbed: string;
+		unabsorbed: string | null;
+		departedQuantity: string | null;
+		warehouseId: number;
+		/** Its own stock operation: no units move, only value. */
+		operation: { id: number; number: number } | null;
+	} | null;
+}
+
+/** What a credit note line of a stocked item does (delivery J, H2). */
+export type CreditEffect = 'RETURN' | 'PRICE';
+
+/** An invoice a credit note credits. */
+export interface CreditedInvoice {
+	id: number;
+	label: string;
+	issuedAt: string;
 }
 
 export interface UnvaluedLot {
@@ -74,7 +98,8 @@ export interface FiscalDocument {
 	status: 'REGISTERED' | 'VOIDED';
 	voidReason: string | null;
 	voidedAt: string | null;
-	related: { id: number; label: string | null } | null;
+	/** Credit notes: the invoices it credits (RG 4540/2019 art. 3), oldest first. */
+	creditedInvoices: CreditedInvoice[];
 	stockOperation: { id: number; number: number } | null;
 	/** Delivery notes only (DC14). */
 	isValued: boolean | null;
@@ -134,6 +159,8 @@ export interface FiscalLinePayload {
 	taxes: TaxPayload[];
 	delivery_note_line_id?: number | null;
 	source_description?: string | null;
+	/** Credit notes, stocked items only. */
+	credit_effect?: CreditEffect | null;
 }
 
 export interface FiscalDocumentPayload {
@@ -144,7 +171,8 @@ export interface FiscalDocumentPayload {
 	reference: string | null;
 	issued_at: string;
 	declared_total: string | null;
-	related_fiscal_document_id: number | null;
+	/** Credit notes only: the invoices it credits. */
+	credited_invoice_ids: number[];
 	notes: string | null;
 	idempotency_key: string;
 	lines: FiscalLinePayload[];

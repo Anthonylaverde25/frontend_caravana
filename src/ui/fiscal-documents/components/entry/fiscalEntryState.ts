@@ -1,8 +1,18 @@
 import { dec, toApi } from '@/core/stock/domain/rules/decimal';
 import { inputSourcePayload } from '@/core/stock/domain/rules/lineConversion';
 import { FiscalDocumentType, Tax, VAT_CODE } from '@/core/fiscal/domain/entities/FiscalCatalog';
-import { FiscalDocumentPayload, TaxPayload } from '@/core/fiscal/domain/entities/FiscalDocument';
-import { LineInputRead, LineMatchLevel, PaperUnit } from '@/core/fiscal/domain/entities/ProviderRecognition';
+import {
+	CreditEffect,
+	FiscalDocument,
+	FiscalDocumentPayload,
+	TaxPayload
+} from '@/core/fiscal/domain/entities/FiscalDocument';
+import {
+	CreditHint,
+	LineInputRead,
+	LineMatchLevel,
+	PaperUnit
+} from '@/core/fiscal/domain/entities/ProviderRecognition';
 
 export interface OtherTax {
 	taxId: number;
@@ -29,6 +39,8 @@ export interface LineRead {
 	paperUnit: PaperUnit | null;
 	/** Delivery I: the unit read for itemId; it no longer applies once the item changes. */
 	input: (LineInputRead & { itemId: number }) | null;
+	/** Delivery J: what a credit note line says it is, by its words. */
+	creditHint: CreditHint | null;
 }
 
 /** A row of "3. Renglones", as typed. */
@@ -54,6 +66,8 @@ export interface FiscalLineState {
 	removed: boolean;
 	/** Read from an image; null when typed. */
 	read: LineRead | null;
+	/** Credit notes, stocked items (H2): never assumed; the AI only suggests it from the paper. */
+	creditEffect: CreditEffect | null;
 }
 
 /** A row of "4. Impuestos del comprobante". */
@@ -74,7 +88,8 @@ export interface FiscalHeaderState {
 	reference: string;
 	issuedAt: string;
 	declaredTotal: string;
-	relatedId: number | null;
+	/** Credit notes only: the invoices it credits (RG 4540/2019 art. 3). */
+	creditedIds: number[];
 	notes: string;
 	/** Delivery notes only: whether the paper carries prices (DC14); null until the operator says. */
 	isValued: boolean | null;
@@ -106,8 +121,17 @@ export const emptyLine = (): FiscalLineState => ({
 	deliveryNoteId: null,
 	notePrice: null,
 	removed: false,
-	read: null
+	read: null,
+	creditEffect: null
 });
+
+/** The effect a credit note line's words suggest: a prompt-payment discount has none (it is a concept). */
+export const effectFromHint = (hint: CreditHint | null | undefined): CreditEffect | null =>
+	hint === 'RETURN' || hint === 'PRICE' ? hint : null;
+
+/** ARCA (wsfev1, 10040): a credit note credits only registered documents of its own class (A with A, B with B). */
+export const creditableInvoices = (invoices: FiscalDocument[], letter: string | null | undefined): FiscalDocument[] =>
+	invoices.filter((d) => d.status === 'REGISTERED' && (!letter || !d.type.letter || d.type.letter === letter));
 
 export const emptyDocumentTax = (): DocumentTaxState => ({
 	key: rowKey(),
@@ -142,8 +166,11 @@ export function buildPayload(
 	documentTaxes: DocumentTaxState[],
 	type: FiscalDocumentType | undefined,
 	taxes: Tax[],
-	idempotencyKey: string
+	idempotencyKey: string,
+	/** Whether an item counts in a warehouse: only those lines of a credit note carry an effect. */
+	tracksStock: (itemId: number) => boolean = () => false
 ): BuiltPayload {
+	const isCreditNote = type?.kind === 'CREDIT_NOTE';
 	const vat = taxes.find((t) => t.code === VAT_CODE);
 	const discriminates = !!type?.discriminatesVat;
 	const mode = entryModeOf(header, type);
@@ -174,7 +201,7 @@ export function buildPayload(
 			reference: type?.requiresNumber ? null : header.reference.trim() || null,
 			issued_at: header.issuedAt,
 			declared_total: mode === 'delivery-note' ? null : optionalDecimal(header.declaredTotal, 4),
-			related_fiscal_document_id: type?.kind === 'CREDIT_NOTE' ? header.relatedId : null,
+			credited_invoice_ids: isCreditNote ? header.creditedIds : [],
 			notes: header.notes.trim() || null,
 			idempotency_key: idempotencyKey,
 			is_valued: mode === 'delivery-note' ? header.isValued : null,
@@ -188,7 +215,8 @@ export function buildPayload(
 				heads_treated: line.batchId && line.heads ? Number(line.heads) : null,
 				taxes: lineTaxes(line),
 				delivery_note_line_id: line.deliveryNoteLineId,
-				source_description: line.read?.description ?? null
+				source_description: line.read?.description ?? null,
+				credit_effect: isCreditNote && line.itemId && tracksStock(line.itemId) ? line.creditEffect : null
 			})),
 			document_taxes: sentTaxes.map((t) => ({
 				tax_id: t.taxId as number,

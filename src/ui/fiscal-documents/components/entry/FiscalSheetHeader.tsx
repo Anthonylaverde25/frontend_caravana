@@ -4,8 +4,9 @@ import { usePartners } from '@/features/partners/hooks/usePartners';
 import { useFiscalDocuments } from '@/features/fiscal/hooks/useFiscalDocuments';
 import { FiscalDocumentType } from '@/core/fiscal/domain/entities/FiscalCatalog';
 import { InvoiceDraft } from '@/core/fiscal/domain/entities/DeliveryNote';
-import { EntryMode, FiscalHeaderState } from './fiscalEntryState';
+import { creditableInvoices, EntryMode, FiscalHeaderState } from './fiscalEntryState';
 import ConversionOriginCard from './ConversionOriginCard';
+import CreditedInvoicesField from './CreditedInvoicesField';
 import DocumentNumberField from './DocumentNumberField';
 import DeliveryNotePricingToggle from './DeliveryNotePricingToggle';
 import PendingDeliveryNotesNotice from './PendingDeliveryNotesNotice';
@@ -44,7 +45,7 @@ const today = (): string => new Date().toISOString().slice(0, 10);
 /**
  * The top of the sheet, as the paper prints it: who issued it on the left, which paper it is on the
  * right (lienzo: FiscalDocumentEditor). A delivery note says whether it carries prices; a conversion
- * inherits provider and notes (DC5); a credit note names the invoice it credits.
+ * inherits provider and notes (DC5); a credit note names the invoices it credits (delivery J).
  */
 export default function FiscalSheetHeader({
 	header,
@@ -66,7 +67,8 @@ export default function FiscalSheetHeader({
 		providerId: header.providerId ?? undefined,
 		kind: 'INVOICE'
 	});
-	const relatedOptions = isCreditNote && header.providerId ? (invoices?.data ?? []) : [];
+	const creditedOptions =
+		isCreditNote && header.providerId ? creditableInvoices(invoices?.data ?? [], type?.letter) : [];
 	const field = (name: string) => ({
 		error: !!errors[name],
 		helperText: errors[name]
@@ -108,12 +110,12 @@ export default function FiscalSheetHeader({
 						<SelectedProviderCard
 							provider={provider}
 							canClear={canClearProvider}
-							onClear={() => onChange({ providerId: null, relatedId: null })}
+							onClear={() => onChange({ providerId: null, creditedIds: [] })}
 						/>
 					) : (
 						<ProviderSelectField
 							providers={providers}
-							onPick={(providerId) => onChange({ providerId, relatedId: null })}
+							onPick={(providerId) => onChange({ providerId, creditedIds: [] })}
 							error={errors.provider_id}
 						/>
 					)}
@@ -221,34 +223,20 @@ export default function FiscalSheetHeader({
 					/>
 				</Box>
 
-				{/* 5. Si es nota de crédito: Factura que acredita */}
+				{/* 5. Si es nota de crédito: Facturas que acredita (una, varias o ninguna) */}
 				{isCreditNote && (
 					<Box sx={{ gridColumn: { xs: 'span 12', md: 'span 6', lg: 'span 4' } }}>
-						<TextField
-							select
-							label="Factura que acredita"
-							variant="filled"
-							fullWidth
-							value={header.relatedId ?? ''}
-							InputProps={filledInputProps}
-							onChange={(e) =>
-								onChange({
-									relatedId: e.target.value === '' ? null : Number(e.target.value)
-								})
-							}
+						<CreditedInvoicesField
+							value={header.creditedIds}
+							onChange={(creditedIds) => onChange({ creditedIds })}
+							invoices={creditedOptions}
 							disabled={!header.providerId}
-							{...field('related_fiscal_document_id')}
-						>
-							<MenuItem value="">Ninguna en particular</MenuItem>
-							{relatedOptions.map((d) => (
-								<MenuItem
-									key={d.id}
-									value={d.id}
-								>
-									{d.label} · {d.issuedAt.split('-').reverse().join('/')}
-								</MenuItem>
-							))}
-						</TextField>
+							error={
+								errors.credited_invoice_ids ??
+								Object.entries(errors).find(([k]) => k.startsWith('credited_invoice_ids.'))?.[1]
+							}
+							read={read?.credits ?? null}
+						/>
 					</Box>
 				)}
 

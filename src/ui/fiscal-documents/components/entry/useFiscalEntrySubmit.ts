@@ -25,6 +25,8 @@ interface Args {
 	taxes: Tax[];
 	/** Delivery H (D8): the header fields whose paper and QR disagreed, and what was kept. */
 	readDiscrepancies?: ReadDiscrepancy[];
+	/** Whether an item counts in a warehouse (credit note effects). */
+	tracksStock?: (itemId: number) => boolean;
 	onDone: (document: FiscalDocumentDetail) => void;
 }
 
@@ -39,6 +41,7 @@ export function useFiscalEntrySubmit({
 	type,
 	taxes,
 	readDiscrepancies = [],
+	tracksStock,
 	onDone
 }: Args) {
 	const { enqueueSnackbar } = useSnackbar();
@@ -47,7 +50,7 @@ export function useFiscalEntrySubmit({
 	const [errors, setErrors] = useState<FiscalEntryErrors>(NONE);
 
 	const submit = async () => {
-		const built = buildPayload(header, lines, documentTaxes, type, taxes, key);
+		const built = buildPayload(header, lines, documentTaxes, type, taxes, key, tracksStock);
 		try {
 			const document = await mutateAsync(
 				readDiscrepancies.length > 0

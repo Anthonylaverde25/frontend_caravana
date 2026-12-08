@@ -7,6 +7,7 @@ import {
 	emptyDocumentTax,
 	emptyLine,
 	FiscalHeaderState,
+	effectFromHint,
 	FiscalLineState,
 	isBlankLine,
 	LineReadSource
@@ -39,7 +40,7 @@ export function useFiscalEntry(initial: Partial<FiscalHeaderState>, types: Fisca
 		reference: '',
 		issuedAt: today(),
 		declaredTotal: '',
-		relatedId: null,
+		creditedIds: [],
 		notes: '',
 		isValued: null,
 		deliveryNoteIds: [],
@@ -107,7 +108,9 @@ export function useFiscalEntry(initial: Partial<FiscalHeaderState>, types: Fisca
 							batchId: null,
 							batchName: null,
 							heads: '',
-							read: read ? { ...read, source: origin } : null
+							read: read ? { ...read, source: origin } : null,
+							// Only a stocked item carries it; the paper's words suggest it again for the new item.
+							creditEffect: item?.trackStock ? effectFromHint(read?.creditHint) : null
 						};
 					})
 				)
@@ -179,7 +182,7 @@ export function useFiscalEntry(initial: Partial<FiscalHeaderState>, types: Fisca
 			number: '',
 			reference: '',
 			declaredTotal: '',
-			relatedId: null,
+			creditedIds: [],
 			notes: ''
 		}));
 		setLines([emptyLine()]);

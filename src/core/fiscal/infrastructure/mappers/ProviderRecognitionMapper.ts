@@ -58,6 +58,23 @@ export class ProviderRecognitionMapper {
 			qrTotal: raw.qr_total ?? null,
 			duplicate: raw.duplicate
 				? { id: raw.duplicate.id, label: raw.duplicate.label, issuedAt: raw.duplicate.issued_at }
+				: null,
+			credits: raw.credits
+				? {
+						printed: (raw.credits.printed ?? []).map((p: any) => ({
+							label: p.label,
+							issuedAt: p.issued_at ?? null,
+							invoice: p.invoice
+								? { id: p.invoice.id, label: p.invoice.label, issuedAt: p.invoice.issued_at }
+								: null
+						})),
+						period: raw.credits.period ?? null,
+						inPeriod: (raw.credits.in_period ?? []).map((i: any) => ({
+							id: i.id,
+							label: i.label,
+							issuedAt: i.issued_at
+						}))
+					}
 				: null
 		};
 	}
@@ -79,6 +96,7 @@ export class ProviderRecognitionMapper {
 				suggestedItemId: raw.resolution?.suggested_item_id ?? null,
 				note: raw.resolution?.note ?? null
 			},
+			creditHint: raw.credit_hint ?? null,
 			paperUnit: raw.paper_unit
 				? {
 						printed: raw.paper_unit.printed ?? null,

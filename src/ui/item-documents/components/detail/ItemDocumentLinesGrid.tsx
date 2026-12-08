@@ -6,7 +6,14 @@ import { ItemDocumentLine } from '@/core/stock/domain/entities/ItemDocument';
 import { formatMoney, formatQuantity, formatUnitCost } from '@/core/stock/domain/rules/quantityFormat';
 
 /** The lines of a stock operation with the movement each one left (or none: a count without difference). */
-export default function ItemDocumentLinesGrid({ lines }: { lines: ItemDocumentLine[] }) {
+/** `lowersCost`: a provider bonus (PRICE_CREDIT, delivery J) takes value away instead of adding it. */
+export default function ItemDocumentLinesGrid({
+	lines,
+	lowersCost = false
+}: {
+	lines: ItemDocumentLine[];
+	lowersCost?: boolean;
+}) {
 	const { headSx, indexSx, textCellSx, zebraBg } = useGridCellStyles();
 
 	return (
@@ -53,7 +60,13 @@ export default function ItemDocumentLinesGrid({ lines }: { lines: ItemDocumentLi
 							<TableCell sx={{ ...textCellSx, fontWeight: 600 }}>
 								{line.item.name}
 								{line.semenLot && (
-									<Typography component="div" variant="caption" sx={{ color: 'text.secondary', fontSize: '0.66rem' }}>Partida {line.semenLot.code}</Typography>
+									<Typography
+										component="div"
+										variant="caption"
+										sx={{ color: 'text.secondary', fontSize: '0.66rem' }}
+									>
+										Partida {line.semenLot.code}
+									</Typography>
 								)}
 							</TableCell>
 							<TableCell sx={textCellSx}>
@@ -101,7 +114,8 @@ export default function ItemDocumentLinesGrid({ lines }: { lines: ItemDocumentLi
 										variant="caption"
 										sx={{ color: 'warning.dark', fontWeight: 600 }}
 									>
-										{formatMoney(line.unabsorbedCost)} sin stock que lo absorba
+										{formatMoney(line.unabsorbedCost)}{' '}
+										{lowersCost ? 'de lo que ya había salido' : 'sin stock que lo absorba'}
 									</Typography>
 								)}
 							</TableCell>
@@ -119,10 +133,12 @@ export default function ItemDocumentLinesGrid({ lines }: { lines: ItemDocumentLi
 							>
 								{m
 									? m.direction === 0
-										? `Valoriza ${formatMoney(line.totalCost)} · saldo ${formatQuantity(m.balanceAfter, symbol)} sin cambio`
+										? `${lowersCost ? 'Baja el costo en' : 'Valoriza'} ${formatMoney(line.totalCost)} · saldo ${formatQuantity(m.balanceAfter, symbol)} sin cambio`
 										: `${m.direction > 0 ? '+' : '−'}${formatQuantity(m.quantity, symbol)} → saldo ${formatQuantity(m.balanceAfter, symbol)}`
 									: line.unabsorbedCost
-										? 'Sin movimiento: no quedaba stock valorizado'
+										? lowersCost
+											? 'Sin movimiento: lo comprado ya había salido'
+											: 'Sin movimiento: no quedaba stock valorizado'
 										: 'Sin diferencia: sin movimiento'}
 							</TableCell>
 						</TableRow>

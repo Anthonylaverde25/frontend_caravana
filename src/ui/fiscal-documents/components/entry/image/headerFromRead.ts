@@ -121,6 +121,14 @@ export function headerFromRead(
 		if (current.declaredTotal.trim() === '') patch.declaredTotal = read.qrTotal;
 	}
 
+	// Delivery J: the invoices the credit note prints and the system found are preselected; a period
+	// only proposes its invoices (the user associates them).
+	if (type?.kind === 'CREDIT_NOTE' && read.credits && current.creditedIds.length === 0) {
+		const found = read.credits.printed.flatMap((p) => (p.invoice ? [p.invoice.id] : []));
+
+		if (found.length > 0) patch.creditedIds = [...new Set(found)];
+	}
+
 	const valued = type?.kind === 'DELIVERY_NOTE' ? pricing(lines) : null;
 
 	if (valued !== null) {

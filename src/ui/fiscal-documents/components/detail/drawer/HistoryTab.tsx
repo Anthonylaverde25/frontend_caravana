@@ -18,7 +18,7 @@ export function historyOf(d: FiscalDocumentDetail): HistoryEvent[] {
 		}
 	];
 	if (d.stockOperation) events.push({ title: `Generó el movimiento de stock N.º ${d.stockOperation.number}`, detail: d.lines.filter((l) => l.item.trackStock).map((l) => l.item.name).join(', '), at: d.createdAt });
-	if (d.related) events.push({ title: `Acreditó la ${d.related.label}`, detail: '', at: d.createdAt });
+	if (d.creditedInvoices.length) events.push({ title: d.creditedInvoices.length === 1 ? `Acreditó la ${d.creditedInvoices[0].label}` : `Acreditó ${d.creditedInvoices.length} facturas`, detail: d.creditedInvoices.length === 1 ? '' : d.creditedInvoices.map((c) => c.label).join(', '), at: d.createdAt });
 	if (d.deliveryNotes.length) events.push({ title: `Convirtió ${d.deliveryNotes.length === 1 ? 'el remito' : 'los remitos'} en factura`, detail: d.deliveryNotes.map((n) => n.label).join(', '), at: d.createdAt });
 	if (d.invoicedBy) events.push({ title: `Facturado en la ${d.invoicedBy.label}`, detail: '', at: null });
 	if (d.status === 'VOIDED') events.push({ title: 'Anulado', detail: d.voidReason ?? '', at: d.voidedAt });

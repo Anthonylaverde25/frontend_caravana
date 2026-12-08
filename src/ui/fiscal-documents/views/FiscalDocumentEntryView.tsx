@@ -34,7 +34,7 @@ export default function FiscalDocumentEntryView() {
 		() => ({
 			typeId,
 			providerId: Number(params.get('provider')) || null,
-			relatedId: Number(params.get('related')) || null
+			creditedIds: Number(params.get('related')) ? [Number(params.get('related'))] : []
 		}),
 		[typeId, params]
 	);
@@ -74,7 +74,7 @@ export default function FiscalDocumentEntryView() {
 
 	return (
 		<FiscalDocumentEntryForm
-			key={`${typeId}-${initial.providerId}-${initial.relatedId}-${noteIds.join('.')}`}
+			key={`${typeId}-${initial.providerId}-${initial.creditedIds.join('.')}-${noteIds.join('.')}`}
 			initial={initial}
 			draft={draft ?? null}
 			canClearProvider={canClearProvider}
@@ -85,4 +85,3 @@ export default function FiscalDocumentEntryView() {
 		/>
 	);
 }
-

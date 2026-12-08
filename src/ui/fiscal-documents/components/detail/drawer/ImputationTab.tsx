@@ -52,8 +52,13 @@ export default function ImputationTab({ document: d }: { document: FiscalDocumen
 							{ term: 'Destino', value: destination(line) }
 						]}
 					/>
-					{line.item.trackStock && d.stockOperation && (
-						<LinkCard to={`/item-documents/${d.stockOperation.id}`} title={`Movimiento de stock N.º ${d.stockOperation.number}`} caption={formatQuantity(line.quantity, line.item.unitSymbol)} />
+					{/* A price-only line (delivery J) has its own operation, which moves value and no units. */}
+					{line.creditEffect === 'PRICE' && line.priceCredit?.operation ? (
+						<LinkCard to={`/item-documents/${line.priceCredit.operation.id}`} title={`Movimiento de stock N.º ${line.priceCredit.operation.number}`} caption="Bonificación: baja el costo, sin mover unidades" />
+					) : (
+						line.item.trackStock && d.stockOperation && (
+							<LinkCard to={`/item-documents/${d.stockOperation.id}`} title={`Movimiento de stock N.º ${d.stockOperation.number}`} caption={formatQuantity(line.quantity, line.item.unitSymbol)} />
+						)
 					)}
 				</DrawerBlock>
 			))}

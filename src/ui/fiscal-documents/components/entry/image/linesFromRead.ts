@@ -2,7 +2,7 @@ import { Item } from '@/core/items/domain/entities/Item';
 import { LineInputRead, ResolvedFiscalLine } from '@/core/fiscal/domain/entities/ProviderRecognition';
 import { UnitOfMeasure } from '@/core/items/domain/entities/UnitOfMeasure';
 import { inputOptions } from '@/core/stock/domain/rules/lineConversion';
-import { emptyLine, FiscalLineState } from '../fiscalEntryState';
+import { effectFromHint, emptyLine, FiscalLineState } from '../fiscalEntryState';
 
 /** "1250.0000" → "1250": the API's scale is not what the operator reads on the paper. */
 const plain = (value: string | null): string =>
@@ -51,6 +51,8 @@ export function linesFromRead(
 			inputSource: itemId ? readInputSource(line.input) : '',
 			unitPrice: unpriced ? '' : plain(line.unitPrice),
 			vatRateId: discriminates ? line.vatTaxRateId : null,
+			// Delivery J: the paper's words suggest it on a stocked item; the sheet marks it "Leído por IA".
+			creditEffect: item?.trackStock ? effectFromHint(line.creditHint) : null,
 			read: {
 				description: line.description,
 				code: line.code,
@@ -63,7 +65,8 @@ export function linesFromRead(
 				note: line.resolution.note,
 				vatRateId: line.vatTaxRateId,
 				paperUnit: line.paperUnit,
-				input: itemId && line.input ? { ...line.input, itemId } : null
+				input: itemId && line.input ? { ...line.input, itemId } : null,
+				creditHint: line.creditHint
 			}
 		};
 	});
