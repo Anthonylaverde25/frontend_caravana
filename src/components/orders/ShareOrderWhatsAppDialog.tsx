@@ -14,9 +14,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { toast } from 'sonner';
 import { useEmployeeOptions } from '@/features/employees/hooks/useEmployeeOptions';
 
-export interface OrderWhatsAppSharePayload {
-	order_id: number;
-	order_code: string;
+export interface WhatsAppSharePayload {
 	employee: {
 		id: number;
 		name: string;
@@ -27,6 +25,11 @@ export interface OrderWhatsAppSharePayload {
 	whatsapp_url: string;
 }
 
+export interface OrderWhatsAppSharePayload extends WhatsAppSharePayload {
+	order_id: number;
+	order_code: string;
+}
+
 interface ShareOrderWhatsAppDialogProps {
 	open: boolean;
 	title?: string;
@@ -34,7 +37,7 @@ interface ShareOrderWhatsAppDialogProps {
 	employeeId: number | null;
 	onEmployeeChange: (employeeId: number | null) => void;
 	share: {
-		data?: OrderWhatsAppSharePayload;
+		data?: WhatsAppSharePayload;
 		isFetching: boolean;
 		isError: boolean;
 		error: unknown;

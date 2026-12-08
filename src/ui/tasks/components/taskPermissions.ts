@@ -9,13 +9,11 @@ export interface TaskActor {
 export const canManageAllTasks = (actor: TaskActor): boolean =>
 	actor.role === 'OWNER' || actor.role === 'ADMIN';
 
-/** OWNER/ADMIN create tasks for anyone; FOREMAN creates tasks assigned only to themselves. */
-export const canCreateTask = (actor: TaskActor): boolean =>
-	canManageAllTasks(actor) || (actor.role === 'FOREMAN' && actor.employeeId !== null);
+/** Only OWNER and ADMIN can create tasks; FOREMAN and other roles receive them. */
+export const canCreateTask = (actor: TaskActor): boolean => canManageAllTasks(actor);
 
-/** When true, TaskDialog locks the assignee selector to the signed-in foreman. */
-export const isAssigneeLockedToSelf = (actor: TaskActor): boolean =>
-	actor.role === 'FOREMAN' && actor.employeeId !== null;
+/** Only OWNER and ADMIN can share/notify tasks via WhatsApp. */
+export const canNotifyTaskWhatsApp = (actor: TaskActor): boolean => canManageAllTasks(actor);
 
 /** OWNER/ADMIN can complete/reopen any task; FOREMAN only their own assigned tasks. */
 export const canToggleTaskStatus = (actor: TaskActor, task: Pick<CompanyTask, 'assignee'>): boolean =>

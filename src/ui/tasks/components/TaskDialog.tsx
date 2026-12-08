@@ -1,62 +1,62 @@
 import { useEffect, useState } from 'react';
-import { MenuItem, Stack, TextField } from '@mui/material';
+import { Button, MenuItem, Stack, TextField } from '@mui/material';
 import { useSnackbar } from 'notistack';
-import { useCompany } from '@/contexts/CompanyContext';
+import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import CatalogDialogFrame from '@/ui/items/components/CatalogDialogFrame';
 import { readApiErrors } from '@/ui/items/components/apiErrors';
 import { useEmployeeOptions, useSaveTask } from '@/features/tasks/hooks/useTasks';
 import type { CompanyTask, TaskPayload } from '@/features/tasks/types';
 import { URGENCY_OPTIONS } from './taskFormat';
-import { isAssigneeLockedToSelf } from './taskPermissions';
 
 interface TaskDialogProps {
 	open: boolean;
 	/** The task to edit; none to create one. */
 	task: CompanyTask | null;
+	/** Optional callback invoked when the user chooses "Crear y WhatsApp" on a new task. */
+	onCreatedAndNotify?: (created: CompanyTask) => void;
 	onClose: () => void;
 }
 
 const inputSx = { bgcolor: 'action.hover' };
 const NOBODY = '';
 
-const draftOf = (task: CompanyTask | null, lockedEmployeeId: number | null): TaskPayload => ({
+const draftOf = (task: CompanyTask | null): TaskPayload => ({
 	description: task?.description ?? '',
 	urgency: task?.urgency ?? 'not_urgent',
-	employee_id: task ? (task.assignee?.id ?? null) : lockedEmployeeId,
+	employee_id: task?.assignee?.id ?? null,
 	scheduled_for: task?.scheduled_for ?? null
 });
 
 /** Creates or edits a task: what, how urgent, for whom and for which day (the last two optional). */
-export default function TaskDialog({ open, task, onClose }: TaskDialogProps) {
+export default function TaskDialog({ open, task, onCreatedAndNotify, onClose }: TaskDialogProps) {
 	const { enqueueSnackbar } = useSnackbar();
-	const { activeCompanyId, activeEmployeeId, companies } = useCompany();
-	const activeRole = companies.find((c) => c.id === activeCompanyId)?.role ?? null;
-	const lockSelfAssignee = !task && isAssigneeLockedToSelf({ role: activeRole, employeeId: activeEmployeeId });
-	const lockedEmployeeId = lockSelfAssignee ? activeEmployeeId : null;
 
 	const save = useSaveTask();
 	const { data: employees = [] } = useEmployeeOptions();
-	const [draft, setDraft] = useState<TaskPayload>(() => draftOf(task, lockedEmployeeId));
+	const [draft, setDraft] = useState<TaskPayload>(() => draftOf(task));
 	const [errors, setErrors] = useState<Record<string, string>>({});
 	const [domain, setDomain] = useState<string | null>(null);
 
 	useEffect(() => {
 		if (!open) return;
-		setDraft(draftOf(task, lockedEmployeeId));
+		setDraft(draftOf(task));
 		setErrors({});
 		setDomain(null);
-	}, [open, task, lockedEmployeeId]);
+	}, [open, task]);
 
 	const set = <K extends keyof TaskPayload>(key: K, value: TaskPayload[K]) => {
 		setDraft((d) => ({ ...d, [key]: value }));
 		setErrors(({ [key]: _cleared, ...rest }) => rest);
 	};
 
-	const submit = async () => {
+	const submit = async (notifyAfterCreate = false) => {
 		try {
-			await save.mutateAsync({ id: task?.id, payload: draft });
+			const saved = await save.mutateAsync({ id: task?.id, payload: draft });
 			enqueueSnackbar(task ? 'Tarea actualizada.' : 'Tarea creada.', { variant: 'success' });
 			onClose();
+			if (notifyAfterCreate && !task && onCreatedAndNotify) {
+				onCreatedAndNotify(saved);
+			}
 		} catch (error) {
 			const { fields, domain: message } = readApiErrors(error, 'No se pudo guardar la tarea.');
 			setErrors(fields);
@@ -69,10 +69,29 @@ export default function TaskDialog({ open, task, onClose }: TaskDialogProps) {
 			open={open}
 			title={task ? 'Editar tarea' : 'Nueva tarea'}
 			onClose={onClose}
-			onSubmit={submit}
+			onSubmit={() => void submit(false)}
 			submitLabel={task ? 'Guardar' : 'Crear tarea'}
 			pending={save.isPending}
 			error={domain}
+			extraActions={
+				!task && onCreatedAndNotify ? (
+					<Button
+						type="button"
+						variant="outlined"
+						disabled={save.isPending}
+						onClick={() => void submit(true)}
+						startIcon={<FuseSvgIcon size={16}>heroicons-outline:chat-bubble-left-ellipsis</FuseSvgIcon>}
+						sx={{
+							fontWeight: 600,
+							borderRadius: '6px',
+							textTransform: 'none',
+							px: 2
+						}}
+					>
+						Crear y WhatsApp
+					</Button>
+				) : undefined
+			}
 		>
 			<Stack spacing={2}>
 				<TextField
@@ -110,23 +129,15 @@ export default function TaskDialog({ open, task, onClose }: TaskDialogProps) {
 					label="Responsable"
 					variant="filled"
 					fullWidth
-					disabled={lockSelfAssignee}
 					value={draft.employee_id ?? NOBODY}
 					onChange={(e) => set('employee_id', e.target.value === NOBODY ? null : Number(e.target.value))}
 					InputProps={{ sx: inputSx }}
 					error={!!errors.employee_id}
-					helperText={
-						errors.employee_id ??
-						(lockSelfAssignee
-							? 'Como encargado, la tarea se asigna automáticamente a vos.'
-							: 'Empleado de la empresa que la tiene que hacer.')
-					}
+					helperText={errors.employee_id ?? 'Empleado de la empresa que la tiene que hacer.'}
 				>
-					{!lockSelfAssignee && (
-						<MenuItem value={NOBODY}>
-							<em>Sin asignar</em>
-						</MenuItem>
-					)}
+					<MenuItem value={NOBODY}>
+						<em>Sin asignar</em>
+					</MenuItem>
 					{employees.map((employee) => (
 						<MenuItem
 							key={employee.id}

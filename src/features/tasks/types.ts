@@ -13,8 +13,22 @@ export interface CompanyTask {
 	/** YYYY-MM-DD */
 	scheduled_for: string | null;
 	completed_at: string | null;
+	notified_employee: { id: number; name: string } | null;
+	notified_at: string | null;
 	created_at: string | null;
 	updated_at: string | null;
+}
+
+export interface TaskWhatsAppSharePayload {
+	task_id: number;
+	employee: {
+		id: number;
+		name: string;
+		phone: string;
+	};
+	whatsapp_phone: string;
+	message: string;
+	whatsapp_url: string;
 }
 
 export interface TaskFilters {

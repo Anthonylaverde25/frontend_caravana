@@ -1,4 +1,16 @@
-import { Box, Checkbox, Chip, TableBody, TableCell, TableHead, TableRow, Tooltip, Typography } from '@mui/material';
+import {
+	Box,
+	Checkbox,
+	Chip,
+	IconButton,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableRow,
+	Tooltip,
+	Typography
+} from '@mui/material';
+import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { SheetGrid } from 'src/components/sheet-grid/SheetGrid';
 import { SheetGridEmptyRow } from 'src/components/sheet-grid/SheetGridEmptyRow';
 import { SheetGridStatusCell } from 'src/components/sheet-grid/SheetGridStatusCell';
@@ -9,6 +21,7 @@ import { formatDay, isCompletedTask, isOverdueTask, localTodayIso, urgencyOf } f
 import {
 	canDeleteTask,
 	canEditTask,
+	canNotifyTaskWhatsApp,
 	canToggleTaskStatus,
 	type TaskActor,
 	toggleDisabledReason
@@ -21,16 +34,26 @@ interface TasksGridProps {
 	onToggleStatus: (task: CompanyTask) => void;
 	onEdit: (task: CompanyTask) => void;
 	onDelete: (task: CompanyTask) => void;
+	onNotifyWhatsApp: (task: CompanyTask) => void;
 }
 
 const COLUMNS = 6;
 
 /** One row per task, pending & most urgent first, enforcing assignee/role permissions on actions. */
-export default function TasksGrid({ tasks, actor, togglingId, onToggleStatus, onEdit, onDelete }: TasksGridProps) {
+export default function TasksGrid({
+	tasks,
+	actor,
+	togglingId,
+	onToggleStatus,
+	onEdit,
+	onDelete,
+	onNotifyWhatsApp
+}: TasksGridProps) {
 	const { headSx, indexSx, textCellSx } = useGridCellStyles();
 	const today = localTodayIso();
 	const allowEdit = canEditTask(actor);
 	const allowDelete = canDeleteTask(actor);
+	const allowNotify = canNotifyTaskWhatsApp(actor);
 
 	return (
 		<SheetGrid
@@ -42,9 +65,9 @@ export default function TasksGrid({ tasks, actor, togglingId, onToggleStatus, on
 					<TableCell sx={{ ...indexSx, width: 48 }}>✓</TableCell>
 					<TableCell sx={headSx}>Tarea</TableCell>
 					<TableCell sx={{ ...headSx, width: 130 }}>Urgencia</TableCell>
-					<TableCell sx={{ ...headSx, width: 200 }}>Responsable</TableCell>
+					<TableCell sx={{ ...headSx, width: 210 }}>Responsable</TableCell>
 					<TableCell sx={{ ...headSx, width: 150 }}>Programada</TableCell>
-					<TableCell sx={{ ...headSx, width: 48 }} />
+					<TableCell sx={{ ...headSx, width: allowNotify ? 84 : 48 }} />
 				</TableRow>
 			</TableHead>
 			<TableBody>
@@ -55,6 +78,7 @@ export default function TasksGrid({ tasks, actor, togglingId, onToggleStatus, on
 					const overdue = isOverdueTask(task, today);
 					const isToggling = togglingId === task.id;
 					const allowToggle = canToggleTaskStatus(actor, task);
+					const canShareThisTask = allowNotify && !completed;
 					const checkboxTooltip = allowToggle
 						? completed
 							? 'Reabrir tarea'
@@ -62,6 +86,9 @@ export default function TasksGrid({ tasks, actor, togglingId, onToggleStatus, on
 						: toggleDisabledReason(task);
 
 					const actions: RowAction[] = [
+						...(canShareThisTask
+							? [{ label: 'Notificar por WhatsApp', onClick: () => onNotifyWhatsApp(task) }]
+							: []),
 						...(allowToggle
 							? [
 									{
@@ -114,7 +141,19 @@ export default function TasksGrid({ tasks, actor, togglingId, onToggleStatus, on
 								/>
 							</TableCell>
 							<TableCell sx={{ ...textCellSx, color: task.assignee ? 'text.primary' : 'text.secondary' }}>
-								{task.assignee?.name ?? 'Sin asignar'}
+								<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+									<span>{task.assignee?.name ?? 'Sin asignar'}</span>
+									{task.notified_at && (
+										<Typography
+											component="span"
+											variant="caption"
+											color="success.main"
+											sx={{ fontSize: '0.68rem', lineHeight: 1.1 }}
+										>
+											WhatsApp {formatDay(task.notified_at)}
+										</Typography>
+									)}
+								</Box>
 							</TableCell>
 							<TableCell sx={textCellSx}>
 								<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
@@ -142,7 +181,26 @@ export default function TasksGrid({ tasks, actor, togglingId, onToggleStatus, on
 								</Box>
 							</TableCell>
 							<SheetGridStatusCell>
-								{actions.length > 0 ? <RowActionsMenu actions={actions} /> : null}
+								<Box sx={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+									{canShareThisTask && (
+										<Tooltip title="Notificar por WhatsApp">
+											<IconButton
+												size="small"
+												onClick={() => onNotifyWhatsApp(task)}
+												aria-label="Notificar por WhatsApp"
+												sx={{
+													color: task.notified_at ? 'success.main' : 'text.secondary',
+													'&:hover': { color: 'success.main' }
+												}}
+											>
+												<FuseSvgIcon size={16}>
+													heroicons-outline:chat-bubble-left-ellipsis
+												</FuseSvgIcon>
+											</IconButton>
+										</Tooltip>
+									)}
+									{actions.length > 0 ? <RowActionsMenu actions={actions} /> : null}
+								</Box>
 							</SheetGridStatusCell>
 						</TableRow>
 					);

@@ -15,6 +15,8 @@ interface CatalogDialogFrameProps {
 	maxWidth?: 'xs' | 'sm' | 'md';
 	/** False for a step the user cannot skip (a provisional password): no close mark, no "Cancelar". */
 	dismissible?: boolean;
+	/** Optional secondary action buttons placed next to the main submit button. */
+	extraActions?: ReactNode;
 	children: ReactNode;
 }
 
@@ -32,6 +34,7 @@ export default function CatalogDialogFrame({
 	error,
 	maxWidth = 'sm',
 	dismissible = true,
+	extraActions,
 	children
 }: CatalogDialogFrameProps) {
 	return (
@@ -80,23 +83,26 @@ export default function CatalogDialogFrame({
 					) : (
 						<span />
 					)}
-					<Button
-						type="submit"
-						variant="contained"
-						disabled={pending}
-						sx={{
-							bgcolor: 'primary.main',
-							color: 'primary.contrastText',
-							px: 3.5,
-							fontWeight: 700,
-							borderRadius: '6px',
-							textTransform: 'none',
-							boxShadow: 'none',
-							'&:hover': { bgcolor: 'primary.dark' }
-						}}
-					>
-						{pending ? 'Guardando...' : submitLabel}
-					</Button>
+					<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+						{extraActions}
+						<Button
+							type="submit"
+							variant="contained"
+							disabled={pending}
+							sx={{
+								bgcolor: 'primary.main',
+								color: 'primary.contrastText',
+								px: 3.5,
+								fontWeight: 700,
+								borderRadius: '6px',
+								textTransform: 'none',
+								boxShadow: 'none',
+								'&:hover': { bgcolor: 'primary.dark' }
+							}}
+						>
+							{pending ? 'Guardando...' : submitLabel}
+						</Button>
+					</Box>
 				</DialogActions>
 			</Box>
 		</Dialog>

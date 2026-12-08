@@ -10,6 +10,7 @@ import { headerActionCellsContainerSx, primaryHeaderActionCellSx } from '@/ui/ho
 import { useDeleteTask, useTasks, useToggleTaskStatus } from '@/features/tasks/hooks/useTasks';
 import type { CompanyTask, TaskUrgency } from '@/features/tasks/types';
 import DeleteTaskConfirmDialog from '../components/DeleteTaskConfirmDialog';
+import ShareTaskWhatsAppDialog from '../components/ShareTaskWhatsAppDialog';
 import TaskDialog from '../components/TaskDialog';
 import TasksAssigneeFilterBar from '../components/TasksAssigneeFilterBar';
 import TasksGrid from '../components/TasksGrid';
@@ -52,6 +53,7 @@ export default function TasksView() {
 	const [editing, setEditing] = useState<CompanyTask | null>(null);
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [deleting, setDeleting] = useState<CompanyTask | null>(null);
+	const [notifying, setNotifying] = useState<CompanyTask | null>(null);
 
 	const { data: tasks = [], isLoading, isError } = useTasks(EMPTY_FILTERS);
 	const toggleStatus = useToggleTaskStatus();
@@ -272,6 +274,7 @@ export default function TasksView() {
 						onToggleStatus={(task) => void handleToggleStatus(task)}
 						onEdit={open}
 						onDelete={setDeleting}
+						onNotifyWhatsApp={setNotifying}
 					/>
 				)}
 			</Box>
@@ -279,7 +282,13 @@ export default function TasksView() {
 			<TaskDialog
 				open={dialogOpen}
 				task={editing}
+				onCreatedAndNotify={setNotifying}
 				onClose={() => setDialogOpen(false)}
+			/>
+
+			<ShareTaskWhatsAppDialog
+				task={notifying}
+				onClose={() => setNotifying(null)}
 			/>
 
 			<DeleteTaskConfirmDialog

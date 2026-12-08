@@ -20,6 +20,7 @@ import {
 import {
 	canDeleteTask,
 	canEditTask,
+	canNotifyTaskWhatsApp,
 	canToggleTaskStatus,
 	type TaskActor,
 	toggleDisabledReason
@@ -33,6 +34,7 @@ interface TasksQuickListProps {
 	onToggleStatus: (task: CompanyTask) => void;
 	onEdit: (task: CompanyTask) => void;
 	onDelete: (task: CompanyTask) => void;
+	onNotifyWhatsApp: (task: CompanyTask) => void;
 }
 
 const EMPTY_MESSAGES: Record<TaskScopeFilter, string> = {
@@ -50,11 +52,13 @@ export function TasksQuickList({
 	togglingId,
 	onToggleStatus,
 	onEdit,
-	onDelete
+	onDelete,
+	onNotifyWhatsApp
 }: TasksQuickListProps) {
 	const today = localTodayIso();
 	const allowEdit = canEditTask(actor);
 	const allowDelete = canDeleteTask(actor);
+	const allowNotify = canNotifyTaskWhatsApp(actor);
 
 	if (tasks.length === 0) {
 		return (
@@ -182,6 +186,24 @@ export function TasksQuickList({
 									{dayLabel}
 								</Typography>
 							</Box>
+							{task.notified_at && (
+								<Box
+									sx={{
+										display: 'inline-flex',
+										alignItems: 'center',
+										gap: 0.35,
+										color: 'success.main'
+									}}
+								>
+									<FuseSvgIcon size={12}>heroicons-outline:chat-bubble-left-ellipsis</FuseSvgIcon>
+									<Typography
+										variant="caption"
+										sx={{ fontSize: '0.7rem' }}
+									>
+										Avisado
+									</Typography>
+								</Box>
+							)}
 						</Box>
 					</>
 				);
@@ -250,23 +272,38 @@ export function TasksQuickList({
 							</Box>
 						)}
 
-						{allowDelete && (
-							<Tooltip title="Eliminar tarea">
-								<IconButton
-									size="small"
-									onClick={() => onDelete(task)}
-									aria-label="Eliminar tarea"
-									sx={{
-										color: 'text.disabled',
-										flexShrink: 0,
-										mt: -0.1,
-										'&:hover': { color: 'error.main' }
-									}}
-								>
-									<FuseSvgIcon size={16}>heroicons-outline:trash</FuseSvgIcon>
-								</IconButton>
-							</Tooltip>
-						)}
+						<Box sx={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0, mt: -0.1 }}>
+							{allowNotify && !completed && (
+								<Tooltip title="Notificar por WhatsApp">
+									<IconButton
+										size="small"
+										onClick={() => onNotifyWhatsApp(task)}
+										aria-label="Notificar por WhatsApp"
+										sx={{
+											color: task.notified_at ? 'success.main' : 'text.disabled',
+											'&:hover': { color: 'success.main' }
+										}}
+									>
+										<FuseSvgIcon size={16}>heroicons-outline:chat-bubble-left-ellipsis</FuseSvgIcon>
+									</IconButton>
+								</Tooltip>
+							)}
+							{allowDelete && (
+								<Tooltip title="Eliminar tarea">
+									<IconButton
+										size="small"
+										onClick={() => onDelete(task)}
+										aria-label="Eliminar tarea"
+										sx={{
+											color: 'text.disabled',
+											'&:hover': { color: 'error.main' }
+										}}
+									>
+										<FuseSvgIcon size={16}>heroicons-outline:trash</FuseSvgIcon>
+									</IconButton>
+								</Tooltip>
+							)}
+						</Box>
 					</Box>
 				);
 			})}

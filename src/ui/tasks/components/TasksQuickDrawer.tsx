@@ -14,6 +14,7 @@ import { useDeleteTask, useTasks, useToggleTaskStatus } from '@/features/tasks/h
 import type { CompanyTask } from '@/features/tasks/types';
 import { TASKS_ROUTE } from '@/ui/ximon/ximonRoutes';
 import DeleteTaskConfirmDialog from './DeleteTaskConfirmDialog';
+import ShareTaskWhatsAppDialog from './ShareTaskWhatsAppDialog';
 import TaskDialog from './TaskDialog';
 import TasksDrawerHeader from './drawer/TasksDrawerHeader';
 import TasksQuickList from './drawer/TasksQuickList';
@@ -63,6 +64,7 @@ export function TasksQuickDrawer({ open, onClose }: TasksQuickDrawerProps) {
 	const [editing, setEditing] = useState<CompanyTask | null>(null);
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [deleting, setDeleting] = useState<CompanyTask | null>(null);
+	const [notifying, setNotifying] = useState<CompanyTask | null>(null);
 
 	const { data: tasks = [], isLoading, isError } = useTasks(EMPTY_FILTERS);
 	const toggleStatus = useToggleTaskStatus();
@@ -294,6 +296,7 @@ export function TasksQuickDrawer({ open, onClose }: TasksQuickDrawerProps) {
 							onToggleStatus={(task) => void handleToggleStatus(task)}
 							onEdit={openDialog}
 							onDelete={setDeleting}
+							onNotifyWhatsApp={setNotifying}
 						/>
 					)}
 				</Box>
@@ -302,7 +305,13 @@ export function TasksQuickDrawer({ open, onClose }: TasksQuickDrawerProps) {
 			<TaskDialog
 				open={dialogOpen}
 				task={editing}
+				onCreatedAndNotify={setNotifying}
 				onClose={() => setDialogOpen(false)}
+			/>
+
+			<ShareTaskWhatsAppDialog
+				task={notifying}
+				onClose={() => setNotifying(null)}
 			/>
 
 			<DeleteTaskConfirmDialog
