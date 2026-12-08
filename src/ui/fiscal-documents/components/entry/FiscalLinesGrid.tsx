@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import React, { useEffect, useRef, useState } from 'react';
+import { Box, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import { SheetGrid } from 'src/components/sheet-grid/SheetGrid';
 import { SheetGridGroupRow } from 'src/components/sheet-grid/SheetGridGroupRow';
 import { useGridCellStyles } from 'src/components/sheet-grid/useGridCellStyles';
@@ -107,6 +107,18 @@ export default function FiscalLinesGrid(props: FiscalLinesGridProps) {
 		name: string;
 	} | null>(null);
 
+	// H2-F1: the backend objects on click; bring the first offending row into view, wherever it is.
+	const frame = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		const first = lines.find((l) => Object.keys(errors[l.key] ?? {}).length > 0);
+
+		if (!first) return;
+
+		frame.current
+			?.querySelector(`[data-line-key="${CSS.escape(first.key)}"]`)
+			?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+	}, [errors]); // eslint-disable-line react-hooks/exhaustive-deps
+
 	let index = 0;
 	const row = (line: FiscalLineState) => (
 		<FiscalLineRow
@@ -133,7 +145,7 @@ export default function FiscalLinesGrid(props: FiscalLinesGridProps) {
 	);
 
 	return (
-		<>
+		<Box ref={frame} sx={{ display: 'contents' }}>
 			<SheetGrid
 				minWidth={(converting ? 1410 : 1300) + (creditNote ? 170 : 0)}
 				borderless
@@ -190,6 +202,6 @@ export default function FiscalLinesGrid(props: FiscalLinesGridProps) {
 					setCreating(null);
 				}}
 			/>
-		</>
+		</Box>
 	);
 }

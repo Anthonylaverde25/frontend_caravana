@@ -84,7 +84,7 @@ export default function FiscalLineRow(props: FiscalLineRowProps) {
 	const readUnit = unitCaption(line.read, line.itemId, line.inputSource, options);
 
 	return (
-		<TableRow sx={line.removed ? { opacity: 0.45, '& td': { textDecoration: 'line-through' } } : undefined}>
+		<TableRow data-line-key={line.key} sx={line.removed ? { opacity: 0.45, '& td': { textDecoration: 'line-through' } } : undefined}>
 			<TableCell
 				align="center"
 				sx={{

@@ -38,6 +38,9 @@ export interface FiscalDocumentEntryFormProps {
 	onDone: (document: FiscalDocumentDetail) => void;
 }
 
+/** Header (38) plus up to five rows (≈52 each, two lines with the paper's reading): the lines never shrink below that. */
+const linesMinHeight = (rows: number) => 40 + Math.min(Math.max(rows, 2), 5) * 52;
+
 const COPY: Record<EntryMode, { title: string; subtitle: string; primary: string }> = {
 	document: {
 		title: 'Cargar comprobante',
@@ -196,7 +199,9 @@ export default function FiscalDocumentEntryForm({
 						flex: '1 1 auto',
 						minHeight: 0,
 						height: '100%',
-						overflow: 'hidden',
+						// H2-F1: when the lines and the totals do not fit, the sheet scrolls; the lines never shrink to one row.
+						overflowY: 'auto',
+						overflowX: 'hidden',
 						p: 0,
 						bgcolor: 'background.paper',
 						border: 1,
@@ -230,8 +235,9 @@ export default function FiscalDocumentEntryForm({
 					/>
 					<Box
 						sx={{
+							// Fills what is left, and shrinks no further than a few rows (H2-F1).
 							flex: '1 1 auto',
-							minHeight: 0,
+							minHeight: linesMinHeight(entry.lines.length),
 							height: '100%',
 							display: 'flex',
 							flexDirection: 'column',
