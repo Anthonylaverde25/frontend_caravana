@@ -1,6 +1,6 @@
 import { Stack, Typography } from '@mui/material';
 import { FiscalDocumentDetail } from '@/core/fiscal/domain/entities/FiscalDocument';
-import { add, dec, ZERO } from '@/core/stock/domain/rules/decimal';
+import { add, dec, isZero, sub, ZERO } from '@/core/stock/domain/rules/decimal';
 import { formatMoney, formatQuantity, formatUnitCost } from '@/core/stock/domain/rules/quantityFormat';
 import { destination } from '../lineDestination';
 import { DrawerBlock, DrawerTotal, Facts, LinkCard } from './drawerParts';
@@ -16,6 +16,10 @@ export default function ImputationTab({ document: d }: { document: FiscalDocumen
 	const unitsOperation = d.stockOperations.find((o) => o.type !== 'PRICE_CREDIT') ?? null;
 	const sumOf = (pick: (stocked: boolean) => boolean) =>
 		d.lines.filter((l) => pick(l.item.trackStock)).reduce((acc, l) => add(acc, dec(l.costAmount) ?? ZERO), ZERO);
+	// H2-F4: a price-only credit lowers the stock only by the part of the purchase still there; the rest
+	// belongs to what had already left, and the header must not count it as "Al almacén".
+	const departed = d.lines.reduce((acc, l) => add(acc, (l.creditEffect === 'PRICE' && dec(l.priceCredit?.unabsorbed)) || ZERO), ZERO);
+	const toWarehouse = sub(sumOf((s) => s), departed);
 	const recoverable = d.taxSummary.filter((t) => t.isRecoverable).reduce((acc, t) => add(acc, dec(t.amount) ?? ZERO), ZERO);
 	// A zero carries no sign: "−$ 0,00" reads as a credit that is not there.
 	const money = (value: Parameters<typeof formatMoney>[0]) => {
@@ -28,7 +32,8 @@ export default function ImputationTab({ document: d }: { document: FiscalDocumen
 			<DrawerTotal label="Costo imputado" value={money(add(sumOf((s) => s), sumOf((s) => !s)))} tone={d.type.sign < 0 ? '#B42318' : undefined}>
 				<Facts
 					rows={[
-						{ term: 'Al almacén', value: money(sumOf((s) => s)) },
+						{ term: 'Al almacén', value: money(toWarehouse) },
+						...(isZero(departed) ? [] : [{ term: 'De lo ya consumido', value: money(departed) }]),
 						{ term: 'Gasto directo', value: money(sumOf((s) => !s)) },
 						{ term: 'IVA recuperable', value: money(recoverable) }
 					]}
