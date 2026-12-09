@@ -14,7 +14,7 @@ interface CalfDestinationFitInput {
 	refOf: (calfId: number) => string | null;
 }
 
-const batchIdOfRef = (ref: string | null): number | null => (ref && /^b-?\d+$/.test(ref) ? Number(ref.slice(1)) : null);
+export const batchIdOfRef = (ref: string | null): number | null => (ref && /^b-?\d+$/.test(ref) ? Number(ref.slice(1)) : null);
 
 /**
  * Whether the batch a calf is weaned into receives a category ("Categoría nueva" offers only those).
@@ -34,9 +34,7 @@ export function useCalfDestinationFit({ batches, single, singleBatchId, refOf }:
 		return batchId != null ? (batchById.get(Number(batchId)) ?? null) : null;
 	};
 
-	/** `key` is a category option key, "categoryId" or "categoryId:subcategoryId". */
-	const fits = (calf: BirthHistoryRecord, key: string): boolean => {
-		const batch = batchOf(calf);
+	const accepts = (batch: Batch | null, calf: BirthHistoryRecord, key: string): boolean => {
 		const [category, subcategory] = key.split(':');
 
 		if (!batch || !category) return true;
@@ -46,5 +44,15 @@ export function useCalfDestinationFit({ batches, single, singleBatchId, refOf }:
 		]);
 	};
 
-	return { fits, batchOf };
+	/** `key` is a category option key, "categoryId" or "categoryId:subcategoryId". */
+	const fits = (calf: BirthHistoryRecord, key: string): boolean => accepts(batchOf(calf), calf, key);
+
+	/** The same, against a batch not chosen yet: what the destination selectors offer. */
+	const fitsIn = (batchId: number, calf: BirthHistoryRecord, key: string): boolean => {
+		const id = batchId === STAY_IN_PLACE_ID ? calf.calf_batch_id : batchId;
+
+		return accepts(id != null ? (batchById.get(Number(id)) ?? null) : null, calf, key);
+	};
+
+	return { fits, fitsIn, batchOf };
 }

@@ -3,7 +3,7 @@ import { Alert, Button, MenuItem, Paper, Stack, TextField, Typography } from '@m
 import type { WeaningDestinationMode } from '@/features/weaning-orders/types';
 import type { DestinationDraft, WeaningFormMode } from '../../hooks/useWeaningOrderForm';
 import { filledInputProps, sectionTitleSx } from '../form/formStyles';
-import WeaningBatchSelectField, { type WeaningBatchOption } from './WeaningBatchSelectField';
+import WeaningBatchSelectField, { type WeaningBatchFit, type WeaningBatchOption } from './WeaningBatchSelectField';
 
 interface WeaningDestinationSectionProps {
 	mode: WeaningFormMode;
@@ -17,6 +17,8 @@ interface WeaningDestinationSectionProps {
 	onBatchIdsChange: (ids: number[]) => void;
 	pendingNew: DestinationDraft[];
 	onRemovePendingNew: (key: string) => void;
+	/** How each destination fits the picked calves, all of them to one batch or each to its own. */
+	fitOf: (batchId: number, single: boolean) => WeaningBatchFit;
 }
 
 /**
@@ -34,7 +36,8 @@ export const WeaningDestinationSection: React.FC<WeaningDestinationSectionProps>
 	batchIds,
 	onBatchIdsChange,
 	pendingNew,
-	onRemovePendingNew
+	onRemovePendingNew,
+	fitOf
 }) => {
 	const single = destinationMode === 'single';
 	const atChute = !single && lotsAtChute && mode === 'order';
@@ -95,6 +98,7 @@ export const WeaningDestinationSection: React.FC<WeaningDestinationSectionProps>
 					<WeaningBatchSelectField
 						batches={weaningBatches}
 						isLoading={isLoadingBatches}
+						fitOf={(id) => fitOf(id, true)}
 						value={batchIds[0] ?? null}
 						onChange={(id) => onBatchIdsChange(id == null ? [] : [id])}
 					/>
@@ -104,6 +108,7 @@ export const WeaningDestinationSection: React.FC<WeaningDestinationSectionProps>
 							multiple
 							batches={weaningBatches}
 							isLoading={isLoadingBatches}
+							fitOf={(id) => fitOf(id, false)}
 							value={batchIds}
 							onChange={onBatchIdsChange}
 						/>

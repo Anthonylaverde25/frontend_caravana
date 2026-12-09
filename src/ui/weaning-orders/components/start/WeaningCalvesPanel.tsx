@@ -29,6 +29,10 @@ interface WeaningCalvesPanelProps {
 	calfMeasures: ReturnType<typeof useCalfMeasures>;
 	calfCategories: ReturnType<typeof useCalfCategories>;
 	rowProblems: ReturnType<typeof useCalfRowProblems>;
+	/** Why a destination cannot take a calf, shown on its option of the row. */
+	refusalOf: (calf: BirthHistoryRecord, ref: string) => string | null;
+	/** One destination to many calves: those it does not take are left out, and the form says so. */
+	onAssignCalves: (calfIds: number[], ref: string | null) => void;
 	weighingIncident: WeighingIncidentDeclaration | null;
 	onWeighingIncidentChange: (incident: WeighingIncidentDeclaration | null) => void;
 }
@@ -53,6 +57,8 @@ export const WeaningCalvesPanel: React.FC<WeaningCalvesPanelProps> = ({
 	calfMeasures,
 	calfCategories,
 	rowProblems,
+	refusalOf,
+	onAssignCalves,
 	weighingIncident,
 	onWeighingIncidentChange
 }) => (
@@ -79,6 +85,7 @@ export const WeaningCalvesPanel: React.FC<WeaningCalvesPanelProps> = ({
 								choices,
 								emptyLabel,
 								refOf: calfDestinations.refOf,
+								refusalOf,
 								onChange: (id, ref) => calfDestinations.assign([id], ref)
 							}
 						: undefined
@@ -100,7 +107,7 @@ export const WeaningCalvesPanel: React.FC<WeaningCalvesPanelProps> = ({
 									emptyLabel={emptyLabel}
 									required={mode === 'register'}
 									refOf={calfDestinations.refOf}
-									onAssign={calfDestinations.assign}
+									onAssign={onAssignCalves}
 								/>
 							)}
 							{mode === 'register' && (

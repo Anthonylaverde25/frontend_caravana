@@ -116,6 +116,7 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
 						onBatchIdsChange={state.setBatchIds}
 						pendingNew={state.pendingNew}
 						onRemovePendingNew={state.removePendingNew}
+						fitOf={state.fitOf}
 					/>
 
 					<WeaningHowSection
@@ -167,6 +168,8 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
 					calfMeasures={state.calfMeasures}
 					calfCategories={state.calfCategories}
 					rowProblems={state.rowProblems}
+					refusalOf={state.refusalOf}
+					onAssignCalves={state.assignCalves}
 					weighingIncident={state.weighingIncident}
 					onWeighingIncidentChange={state.setWeighingIncident}
 				/>

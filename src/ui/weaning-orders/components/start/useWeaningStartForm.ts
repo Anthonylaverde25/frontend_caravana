@@ -21,6 +21,7 @@ import { useCalfMeasures } from './useCalfMeasures';
 import { useCalfCategories } from './useCalfCategories';
 import { useCalfRowProblems } from './useCalfRowProblems';
 import { useCalfDestinationFit } from './useCalfDestinationFit';
+import { useWeaningDestinationRules } from './useWeaningDestinationRules';
 
 export const todayIso = (): string => new Date().toISOString().slice(0, 10);
 
@@ -88,6 +89,14 @@ export function useWeaningStartForm(open: boolean, mode: WeaningFormMode, initia
 		() => calfIds.map((id) => recordsById.get(id)).filter((b) => b !== undefined),
 		[calfIds, recordsById]
 	);
+	const { fitOf, refusalOf, assignCalves } = useWeaningDestinationRules({
+		fitsIn: destinationFit.fitsIn,
+		weaningOptionsOf: calfCategories.weaningOptionsOf,
+		pickedCalves,
+		recordsById,
+		choices,
+		assign: calfDestinations.assign
+	});
 	const rowProblems = useCalfRowProblems(
 		(calf) =>
 			`${calfCategories.keyOf(calf)}|${calfDestinations.refOf(calf.calf_id) ?? ''}|${calfMeasures.valueOf(calf.calf_id).weight}|${calfMeasures.valueOf(calf.calf_id).notWeighed}|${destinationMode}|${batchIds.join(',')}`
@@ -259,6 +268,9 @@ export function useWeaningStartForm(open: boolean, mode: WeaningFormMode, initia
 		calfMeasures,
 		calfCategories,
 		rowProblems,
+		fitOf,
+		refusalOf,
+		assignCalves,
 		problems,
 		deviations,
 		proceed

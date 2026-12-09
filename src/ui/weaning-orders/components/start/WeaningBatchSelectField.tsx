@@ -15,9 +15,17 @@ export interface WeaningBatchOption {
   group?: string;
 }
 
+/** What a destination says about the picked calves: why it takes none (disabled), or how many it takes. */
+export interface WeaningBatchFit {
+  refusal: string | null;
+  note: string | null;
+}
+
 type WeaningBatchSelectFieldProps = {
   batches: WeaningBatchOption[];
   isLoading: boolean;
+  /** How each destination fits the picked calves; without it every batch is offered as is. */
+  fitOf?: (batchId: number) => WeaningBatchFit;
 } & (
   | { multiple?: false; value: number | null; onChange: (batchId: number | null) => void }
   | { multiple: true; value: number[]; onChange: (batchIds: number[]) => void }
@@ -40,8 +48,20 @@ export const managementLabel = (value: boolean | null | undefined) =>
  * list (the batch dialog, fixed to the weaning type).
  */
 export const WeaningBatchSelectField: React.FC<WeaningBatchSelectFieldProps> = (props) => {
-  const { batches, isLoading } = props;
+  const { batches, isLoading, fitOf } = props;
   const [isCreating, setIsCreating] = useState(false);
+  const fitOfOption = (b: WeaningBatchOption): WeaningBatchFit =>
+    b.id === CREATE_OPTION.id || !fitOf ? { refusal: null, note: null } : fitOf(b.id);
+  /** The reason under a batch: why it is disabled, or how many of the calves it takes. */
+  const fitCaption = (b: WeaningBatchOption) => {
+    const { refusal, note } = fitOfOption(b);
+
+    return refusal || note ? (
+      <Typography variant="caption" sx={{ color: refusal ? 'text.disabled' : 'warning.main', display: 'block', lineHeight: 1.3 }}>
+        {refusal ?? note}
+      </Typography>
+    ) : null;
+  };
   const byId = new Map([STAY_OPTION, ...batches].map((b) => [b.id, b]));
 
   const pick = (id: number) => {
@@ -56,6 +76,8 @@ export const WeaningBatchSelectField: React.FC<WeaningBatchSelectFieldProps> = (
     filterOptions: (options: WeaningBatchOption[], state: Parameters<typeof filter>[1]) => [...filter(options, state), CREATE_OPTION],
     getOptionLabel: (b: WeaningBatchOption) => b.name,
     isOptionEqualToValue: (a: WeaningBatchOption, b: WeaningBatchOption) => a.id === b.id,
+    // A batch that does not receive the picked calves stays listed, with its reason, but cannot be chosen.
+    getOptionDisabled: (b: WeaningBatchOption) => fitOfOption(b).refusal !== null,
     renderOption: ({ key, ...optionProps }: React.HTMLAttributes<HTMLLIElement> & { key: React.Key }, batch: WeaningBatchOption) =>
       batch.id === CREATE_OPTION.id ? (
         <Box
@@ -73,14 +95,18 @@ export const WeaningBatchSelectField: React.FC<WeaningBatchSelectFieldProps> = (
           <Typography variant="caption" color="text.secondary">
             Se destetan sin moverlas de lote
           </Typography>
+          {fitCaption(batch)}
         </Box>
       ) : (
-        <Box component="li" key={key} {...optionProps} sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-          <span>{batch.name}</span>
-          <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
-            {batch.caravans_count != null ? `${batch.caravans_count} animales · ` : ''}
-            {managementLabel(batch.is_confined)}
-          </Typography>
+        <Box component="li" key={key} {...optionProps} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch !important' }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+            <span>{batch.name}</span>
+            <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
+              {batch.caravans_count != null ? `${batch.caravans_count} animales · ` : ''}
+              {managementLabel(batch.is_confined)}
+            </Typography>
+          </Box>
+          {fitCaption(batch)}
         </Box>
       ),
     // The start dialog sits above the default popper layer.
@@ -89,6 +115,8 @@ export const WeaningBatchSelectField: React.FC<WeaningBatchSelectFieldProps> = (
 
   // No choice yet is empty — never "Quedan en su lote", whose id is a sentinel too.
   const single = props.multiple === true || props.value == null ? null : (byId.get(props.value) ?? null);
+  // Calves picked after the batch was chosen: the batch stays, and says what it does not take.
+  const singleRefusal = single ? fitOfOption(single).refusal : null;
 
   return (
     <>
@@ -141,8 +169,11 @@ export const WeaningBatchSelectField: React.FC<WeaningBatchSelectFieldProps> = (
               {...params}
               size="small"
               label="Destino de las crías"
+              FormHelperTextProps={singleRefusal ? { sx: { color: 'warning.main' } } : undefined}
               helperText={
-                single?.id === STAY_IN_PLACE_ID
+                singleRefusal
+                  ? `${singleRefusal}. Elegí otro destino o desmarcá esas crías.`
+                  : single?.id === STAY_IN_PLACE_ID
                   ? 'Se destetan sin moverlas de lote.'
                   : single
                     ? [single.activity ? `Actividad: ${single.activity}` : null, `Manejo: ${managementLabel(single.is_confined)}`]

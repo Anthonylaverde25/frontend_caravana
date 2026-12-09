@@ -144,7 +144,7 @@ export function useCalfCategories(fits?: (calf: BirthHistoryRecord, key: string)
       })
     );
 
-  return { reset, optionsOf, narrowedOf, bulkOptions, keyOf, currentLabelOf, isChanged, set, assign, apply };
+  return { reset, optionsOf, weaningOptionsOf, narrowedOf, bulkOptions, keyOf, currentLabelOf, isChanged, set, assign, apply };
 }
 
 export type CalfCategories = ReturnType<typeof useCalfCategories>;

@@ -16,6 +16,8 @@ export interface CalfDestinationCell {
 	/** What an empty cell means: decided at the chute (orders) or still to choose (registers). */
 	emptyLabel: string;
 	refOf: (calfId: number) => string | null;
+	/** Why a batch cannot take this calf: listed, disabled, with its reason. */
+	refusalOf?: (calf: BirthHistoryRecord, ref: string) => string | null;
 	onChange: (calfId: number, ref: string | null) => void;
 }
 
@@ -128,14 +130,28 @@ export const WeaningCalfSelectRow: React.FC<WeaningCalfSelectRowProps> = ({
 								{chosen ? destination.emptyLabel : ''}
 							</Typography>
 						</MenuItem>
-						{destination.choices.map((choice) => (
-							<MenuItem
-								key={choice.ref}
-								value={choice.ref}
-							>
-								{choice.label}
-							</MenuItem>
-						))}
+						{destination.choices.map((choice) => {
+							const refusal = chosen ? (destination.refusalOf?.(calf, choice.ref) ?? null) : null;
+
+							return (
+								<MenuItem
+									key={choice.ref}
+									value={choice.ref}
+									disabled={refusal !== null}
+									sx={{ flexDirection: 'column', alignItems: 'flex-start' }}
+								>
+									{choice.label}
+									{refusal && (
+										<Typography
+											variant="caption"
+											color="text.secondary"
+										>
+											{refusal}
+										</Typography>
+									)}
+								</MenuItem>
+							);
+						})}
 					</TextField>
 				</TableCell>
 			)}
