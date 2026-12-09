@@ -22,6 +22,8 @@ interface ConfirmActivityTransferDialogProps {
 	registered?: { movementDate: string; isToday: boolean; responsable: string | null; chuteSummary: string | null };
 	onClose: () => void;
 	onConfirm: () => void;
+	/** The paddock notice and question of this movement (P7). */
+	paddocks?: React.ReactNode;
 }
 
 /** Last stop before the animals move: from where, to which activities and batches, and what changes. */
@@ -33,7 +35,8 @@ export default function ConfirmActivityTransferDialog({
 	categoryChanges,
 	registered,
 	onClose,
-	onConfirm
+	onConfirm,
+	paddocks
 }: ConfirmActivityTransferDialogProps) {
 	const head = activities.reduce((sum, a) => sum + a.head, 0);
 	const dateLabel =
@@ -143,6 +146,7 @@ export default function ConfirmActivityTransferDialog({
 							{`Responsable: ${registered.responsable}.`}
 						</Typography>
 					)}
+					{paddocks}
 				</Stack>
 			</DialogContent>
 

@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Tab, Tabs, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 
-export type HerdHubTabKey = 'batches' | 'empty-batches' | 'production' | 'movements';
+export type HerdHubTabKey = 'batches' | 'empty-batches' | 'paddocks' | 'production' | 'movements';
 
 interface HerdHubSubheaderProps {
 	activeTab: HerdHubTabKey;
@@ -177,6 +177,22 @@ export default function HerdHubSubheader({
 									{emptyCount}
 								</Box>
 							)}
+						</Box>
+					}
+				/>
+
+				{/* Where every batch is today */}
+				<Tab
+					value="paddocks"
+					label={
+						<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
+							<FuseSvgIcon size={18}>heroicons-outline:map</FuseSvgIcon>
+							<Typography
+								component="span"
+								sx={{ fontSize: '0.88rem', fontWeight: 'inherit', color: 'inherit' }}
+							>
+								Potreros
+							</Typography>
 						</Box>
 					}
 				/>

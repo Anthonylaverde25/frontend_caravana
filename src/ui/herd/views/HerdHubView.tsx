@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import HerdHubSubheader, { HerdHubTabKey } from '../components/HerdHubSubheader';
 import HerdView from './HerdView';
+import PaddocksView from '@/ui/paddocks/views/PaddocksView';
 import ActivitiesView from '@/ui/activities/views/ActivitiesView';
 import CaravansMovements from '@/app/(control-panel)/livestock/records/CaravansMovements';
 import { useBatches } from '@/features/batches/hooks/useBatches';
@@ -41,6 +42,7 @@ export default function HerdHubView() {
 			rawTab === 'production' ||
 			rawTab === 'movements' ||
 			rawTab === 'empty-batches' ||
+			rawTab === 'paddocks' ||
 			rawTab === 'batches'
 		) {
 			return rawTab;
@@ -80,6 +82,10 @@ export default function HerdHubView() {
 
 	if (activeTab === 'movements') {
 		return <CaravansMovements subHeader={subHeader} hideBackButton />;
+	}
+
+	if (activeTab === 'paddocks') {
+		return <PaddocksView subHeader={subHeader} />;
 	}
 
 	if (activeTab === 'empty-batches') {

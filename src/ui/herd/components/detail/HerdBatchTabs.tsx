@@ -1,6 +1,6 @@
 import { Box, ButtonBase } from '@mui/material';
 
-export type HerdBatchTab = 'summary' | 'novelties' | 'caravans' | 'consumption';
+export type HerdBatchTab = 'summary' | 'novelties' | 'caravans' | 'paddocks' | 'consumption';
 
 interface HerdBatchTabsProps {
 	value: HerdBatchTab;
@@ -13,6 +13,7 @@ const TABS: { value: HerdBatchTab; label: string }[] = [
 	{ value: 'summary', label: 'Resumen' },
 	{ value: 'novelties', label: 'Novedades' },
 	{ value: 'caravans', label: 'Caravanas' },
+	{ value: 'paddocks', label: 'Potreros' },
 	{ value: 'consumption', label: 'Consumos y costos' }
 ];
 

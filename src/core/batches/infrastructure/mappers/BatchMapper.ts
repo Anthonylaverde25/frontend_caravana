@@ -49,6 +49,7 @@ export class BatchMapper {
       active_service_order: raw.active_service_order ?? null,
       unclosed_service_order: raw.unclosed_service_order ?? null,
       entry_order: raw.entry_order ?? null,
+      current_paddock: raw.current_paddock ?? null,
       created_at: raw.created_at,
     };
     return Batch.create(dto);
@@ -84,6 +85,7 @@ export class BatchMapper {
       is_in_service: entity.is_in_service,
       active_service_order: entity.active_service_order,
       unclosed_service_order: entity.unclosed_service_order,
+      current_paddock: entity.current_paddock,
       created_at: entity.created_at,
     };
   }

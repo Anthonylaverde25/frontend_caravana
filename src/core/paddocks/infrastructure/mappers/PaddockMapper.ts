@@ -1,0 +1,101 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { Paddock, PaddockDraft } from '../../domain/entities/Paddock';
+import { BatchPaddockStay } from '../../domain/entities/BatchPaddockStay';
+import { PaddockMove, PaddockMovementForecast } from '../../domain/entities/PaddockMove';
+import { OccupancyOverview, PaddockOccupancy } from '../../domain/entities/PaddockOccupancy';
+
+export const PaddockMapper = {
+	paddock(raw: any): Paddock {
+		return {
+			id: raw.id,
+			name: raw.name,
+			code: raw.code ?? null,
+			areaHa: raw.area_ha ?? null,
+			kind: raw.kind,
+			kindLabel: raw.kind_label,
+			isActive: !!raw.is_active,
+			notes: raw.notes ?? null
+		};
+	},
+
+	draft(draft: PaddockDraft): Record<string, unknown> {
+		return {
+			name: draft.name.trim(),
+			code: draft.code.trim() || null,
+			area_ha: draft.areaHa.trim() || null,
+			kind: draft.kind,
+			notes: draft.notes.trim() || null
+		};
+	},
+
+	stay(raw: any): BatchPaddockStay {
+		return {
+			id: raw.id,
+			batchId: raw.batch_id,
+			batchName: raw.batch_name ?? null,
+			paddockId: raw.paddock_id,
+			paddockName: raw.paddock_name ?? null,
+			enteredOn: raw.entered_on,
+			leftOn: raw.left_on ?? null,
+			days: raw.days ?? 0,
+			isCurrent: !!raw.is_current,
+			sourceLabel: raw.source_label,
+			exitSource: raw.exit_source ?? null,
+			exitSourceLabel: raw.exit_source_label ?? null
+		};
+	},
+
+	move(raw: any): PaddockMove {
+		return {
+			batch: raw.batch,
+			date: raw.date,
+			from: raw.from
+				? { paddockId: raw.from.paddock_id, paddockName: raw.from.paddock_name, enteredOn: raw.from.entered_on, days: raw.from.days }
+				: null,
+			to: raw.to ?? null,
+			sharesWith: raw.shares_with ?? [],
+			warnings: raw.warnings ?? []
+		};
+	},
+
+	occupancy(raw: any): OccupancyOverview {
+		return {
+			paddocks: (raw.paddocks ?? []).map(
+				(p: any): PaddockOccupancy => ({
+					...PaddockMapper.paddock(p),
+					isOccupied: !!p.is_occupied,
+					occupiedSince: p.occupied_since ?? null,
+					daysOccupied: p.days_occupied ?? null,
+					lastLeftOn: p.last_left_on ?? null,
+					daysResting: p.days_resting ?? null,
+					heads: p.heads ?? 0,
+					totalKg: p.total_kg ?? null,
+					headsPerHa: p.heads_per_ha ?? null,
+					batches: (p.batches ?? []).map((b: any) => ({
+						id: b.id,
+						name: b.name,
+						typeCode: b.type_code ?? null,
+						heads: b.heads ?? 0,
+						totalKg: b.total_kg ?? null,
+						since: b.since,
+						days: b.days ?? null
+					}))
+				})
+			),
+			withoutPaddock: (raw.without_paddock ?? []).map((b: any) => ({ id: b.id, name: b.name, typeCode: b.type_code ?? null, heads: b.heads ?? 0 }))
+		};
+	},
+
+	forecast(raw: any): PaddockMovementForecast {
+		return {
+			notices: (raw.notices ?? []).map((n: any) => ({
+				batchId: n.batch_id,
+				batchName: n.batch_name,
+				paddockId: n.paddock_id,
+				paddockName: n.paddock_name,
+				message: n.message
+			})),
+			prompts: (raw.prompts ?? []).map((p: any) => ({ batchId: p.batch_id, batchName: p.batch_name, lastPaddock: p.last_paddock ?? null }))
+		};
+	}
+};

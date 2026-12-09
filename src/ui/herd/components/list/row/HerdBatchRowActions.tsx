@@ -5,6 +5,8 @@ import { alpha } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import { herdBatchPath, SERVICE_COLOR } from '../../../utils/herdFormat';
+import { HerdBatchPaddockChip } from './HerdBatchPaddockChip';
+import { isTerminalBatchType } from '@/core/batch-types/domain/terminalBatchTypes';
 
 interface HerdBatchRowActionsProps {
 	batch: Batch;
@@ -49,6 +51,12 @@ export function HerdBatchRowActions({
 			alignItems="center"
 			sx={{ flexShrink: 0, pr: 1.5 }}
 		>
+			{/* The death and exit batches hold animals that are gone: they graze nowhere. */}
+			{!isTerminalBatchType(batch.batch_type_code) && (
+				<Box sx={{ mr: { xs: 0.5, sm: 1 } }}>
+					<HerdBatchPaddockChip batch={batch} />
+				</Box>
+			)}
 			<Box sx={{ width: 36, height: 36 }}>
 				{canStartService && (
 					<Tooltip title="Iniciar servicio">

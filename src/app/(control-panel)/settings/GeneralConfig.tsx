@@ -35,6 +35,8 @@ import DentitionScaleSection from '@/ui/settings/components/sections/DentitionSc
 import WeighingTypesSection from '@/ui/settings/components/sections/WeighingTypesSection';
 import MilestoneWeighingSection from '@/ui/settings/components/sections/MilestoneWeighingSection';
 import WarehousesSection from '@/ui/settings/components/sections/WarehousesSection';
+import PaddocksSection from '@/ui/settings/components/sections/PaddocksSection';
+import { usePaddocks } from '@/features/paddocks/hooks/usePaddocks';
 import ItemUnitsSection from '@/ui/settings/components/sections/ItemUnitsSection';
 import ItemCategoriesSection from '@/ui/settings/components/sections/ItemCategoriesSection';
 import AppearanceSection from '@/ui/settings/components/sections/AppearanceSection';
@@ -54,6 +56,7 @@ const SECTIONS: Record<SettingsSectionId, ComponentType> = {
   dentition: DentitionScaleSection,
   'weighing-types': WeighingTypesSection,
   'milestone-weighing': MilestoneWeighingSection,
+  paddocks: PaddocksSection,
   warehouses: WarehousesSection,
   'item-units': ItemUnitsSection,
   'item-categories': ItemCategoriesSection,
@@ -86,6 +89,7 @@ export default function GeneralConfig() {
   const { data: breeds = [] } = useBreeds();
   const { data: weighingTypes = [] } = useWeighingTypes(false);
   const { data: warehouses = [] } = useWarehouses();
+  const { data: paddocks = [] } = usePaddocks();
   const { data: units = [] } = useUnitsOfMeasure();
   const { data: itemCategories = [] } = useItemCategories();
   const { templates = [] } = useTemplateData();
@@ -100,13 +104,14 @@ export default function GeneralConfig() {
       dentition: DENTITION_SCALE.length,
       'weighing-types': weighingTypes.length,
       warehouses: warehouses.filter((w) => w.isActive).length,
+      paddocks: paddocks.filter((p) => p.isActive).length,
       'item-units': units.length,
       'item-categories': itemCategories.length,
       'work-templates': new Set(templates.map((t) => t.code)).size,
       ...(members ? { users: members.members.length } : {}),
       ...(employees ? { staff: employees.length } : {}),
     }),
-    [activities, categories.length, breeds.length, weighingTypes.length, warehouses, units.length, itemCategories.length, templates, members, employees]
+    [activities, categories.length, breeds.length, weighingTypes.length, warehouses, paddocks, units.length, itemCategories.length, templates, members, employees]
   );
 
   const group = settingsGroupOf(active);

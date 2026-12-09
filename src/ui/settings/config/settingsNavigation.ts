@@ -10,6 +10,7 @@ export type SettingsSectionId =
   | 'dentition'
   | 'weighing-types'
   | 'milestone-weighing'
+  | 'paddocks'
   | 'warehouses'
   | 'item-units'
   | 'item-categories'
@@ -82,6 +83,7 @@ export const SETTINGS_NAVIGATION_GROUPS: SettingsNavGroupConfig[] = [
         description: 'Hasta cuándo una cría que se pesa después da su peso al nacer o de destete.',
         permission: LIVESTOCK_VIEW,
       },
+      { id: 'paddocks', icon: 'heroicons-outline:map', title: 'Potreros', description: 'Potreros y corrales del campo, con su superficie.', permission: LIVESTOCK_VIEW },
       { id: 'work-templates', icon: 'heroicons-outline:document-text', title: 'Plantillas de trabajo', description: 'Catálogo de planillas zootécnicas y documentos de manga listos para imprimir.', permission: LIVESTOCK_VIEW },
     ],
   },

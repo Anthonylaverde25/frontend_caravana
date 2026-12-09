@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Box, Button, CircularProgress, Dialog, IconButton, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useBatches } from '@/features/batches/hooks/useBatches';
@@ -7,6 +7,9 @@ import type { WeaningRowProblem } from '@/features/weaning-orders/types';
 import { useWeaningOrderForm, WeaningFormMode, WeaningOrderStart } from '../../hooks/useWeaningOrderForm';
 import WeaningOrderConfirmSummary, { ConfirmDestinationLine } from './WeaningOrderConfirmSummary';
 import { useWeaningConfirmSubmit } from './useWeaningConfirmSubmit';
+import BatchEmptyingNotice from '@/ui/paddocks/components/shared/BatchEmptyingNotice';
+import DestinationPaddockField, { chosenPaddocks, DestinationPaddockChoices } from '@/ui/paddocks/components/shared/DestinationPaddockField';
+import { usePlaceRefilledBatches } from '@/features/paddocks/hooks/useMoveBatchToPaddock';
 import { useDestinationActivity } from './useDestinationActivity';
 
 interface WeaningOrderConfirmDialogProps {
@@ -43,7 +46,11 @@ export const WeaningOrderConfirmDialog: React.FC<WeaningOrderConfirmDialogProps>
   const { data: births = [] } = useBirthHistory();
   const { data: batches = [] } = useBatches(undefined, undefined, 'own');
   const draftId = start?.orderId ?? null;
-  const submit = useWeaningConfirmSubmit(form, draftId);
+  const [paddockChoices, setPaddockChoices] = useState<DestinationPaddockChoices>({});
+  const placeRefilled = usePlaceRefilledBatches();
+  useEffect(() => setPaddockChoices({}), [start]);
+  const destinationBatchIds = [...new Set(form.activeDestinations.filter((d) => d.kind !== 'stay' && d.kind !== 'new' && d.batchId).map((d) => Number(d.batchId)))];
+  const submit = useWeaningConfirmSubmit(form, draftId, () => placeRefilled(chosenPaddocks(paddockChoices), form.header.weaningDate));
   const activityOf = useDestinationActivity(batches);
   const register = mode === 'register';
   const source = start?.sourceOrder ?? null;
@@ -137,6 +144,13 @@ export const WeaningOrderConfirmDialog: React.FC<WeaningOrderConfirmDialogProps>
           remainingCount={remainingCount}
           categoryChanges={categoryChanges}
         />
+
+        {register && start !== null && (
+          <>
+            <BatchEmptyingNotice caravanIds={form.calfIds} destinationBatchIds={destinationBatchIds} />
+            <DestinationPaddockField destinationBatchIds={destinationBatchIds} value={paddockChoices} onChange={setPaddockChoices} />
+          </>
+        )}
 
         {submit.errorText && (
           <Alert severity="error" sx={{ borderRadius: '6px', fontSize: '0.8rem' }}>

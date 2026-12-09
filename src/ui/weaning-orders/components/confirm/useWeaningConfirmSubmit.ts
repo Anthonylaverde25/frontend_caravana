@@ -18,7 +18,8 @@ import type { WeaningOrderFormState } from '../../hooks/useWeaningOrderForm';
  * refusal that names calves is kept calf by calf (`rowProblems`), for the grid to mark each one: the
  * modal then only says how many and where to look.
  */
-export function useWeaningConfirmSubmit(form: WeaningOrderFormState, draftId: number | null) {
+/** `afterMove` runs once the calves moved (the paddock of an empty destination batch, P7). */
+export function useWeaningConfirmSubmit(form: WeaningOrderFormState, draftId: number | null, afterMove?: () => Promise<unknown>) {
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
   const create = useCreateWeaningOrder();
@@ -69,12 +70,12 @@ export function useWeaningConfirmSubmit(form: WeaningOrderFormState, draftId: nu
     if (source) {
       execute.mutate(
         { id: source.id, body: form.toExecuteBody() },
-        { onSuccess: () => (form.returnTo ? navigate(form.returnTo) : done(source.id)) }
+        { onSuccess: async () => { await afterMove?.(); return form.returnTo ? navigate(form.returnTo) : done(source.id); } }
       );
       return;
     }
 
-    register.mutate(form.toRegisterPayload(), { onSuccess: ({ order }) => done(order.id) });
+    register.mutate(form.toRegisterPayload(), { onSuccess: async ({ order }) => { await afterMove?.(); done(order.id); } });
   };
 
   return {

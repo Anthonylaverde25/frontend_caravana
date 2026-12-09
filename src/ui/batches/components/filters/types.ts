@@ -9,6 +9,8 @@ export interface BatchFiltersState {
   farmId: number | 'ALL';
   lifecycleStatus: BatchLifecycleStatus;
   operationalStatus: BatchOperationalStatus;
+  /** A paddock id, NONE (in no paddock) or ALL. */
+  paddockId: number | 'ALL' | 'NONE';
 }
 
 export interface BatchOptionCount {

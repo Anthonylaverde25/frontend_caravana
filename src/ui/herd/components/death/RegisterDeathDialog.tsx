@@ -15,6 +15,7 @@ import {
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useDeathBatches, useDeathCauses, useRegisterDeath } from '@/features/caravans/hooks/useRegisterDeath';
 import RegisterDeathAnimalsList from './RegisterDeathAnimalsList';
+import BatchEmptyingNotice from '@/ui/paddocks/components/shared/BatchEmptyingNotice';
 import RegisterDeathFields from './RegisterDeathFields';
 import { buildDeathPayload, deathFormProblem, emptyDeathForm, mapDeathErrors, type DyingAnimal } from './registerDeath';
 import type { RegisterDeathPayload } from '@/core/caravans/domain/entities/Death';
@@ -129,6 +130,7 @@ export function RegisterDeathDialog({ open, onClose, animals, onDone, submitter,
 								{notice}
 							</Alert>
 						)}
+						{open && <BatchEmptyingNotice caravanIds={animals.map((a) => a.id)} />}
 						{general.length > 0 && (
 							<Alert
 								severity="error"

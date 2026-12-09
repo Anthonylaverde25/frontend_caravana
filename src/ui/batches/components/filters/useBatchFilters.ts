@@ -18,6 +18,7 @@ export const INITIAL_BATCH_FILTERS: BatchFiltersState = {
   farmId: 'ALL',
   lifecycleStatus: 'ALL',
   operationalStatus: 'ALL',
+  paddockId: 'ALL',
 };
 
 interface UseBatchFiltersArgs {
@@ -71,6 +72,10 @@ export function useBatchFilters({
     setFilters((prev) => ({ ...prev, operationalStatus }));
   }, []);
 
+  const setPaddockId = useCallback((paddockId: number | 'ALL' | 'NONE') => {
+    setFilters((prev) => ({ ...prev, paddockId }));
+  }, []);
+
   const resetFilters = useCallback(() => {
     setFilters(INITIAL_BATCH_FILTERS);
   }, []);
@@ -84,6 +89,7 @@ export function useBatchFilters({
     if (filters.farmId !== 'ALL') count += 1;
     if (filters.lifecycleStatus !== 'ALL') count += 1;
     if (filters.operationalStatus !== 'ALL') count += 1;
+    if (filters.paddockId !== 'ALL') count += 1;
     return count;
   }, [filters]);
 
@@ -216,6 +222,24 @@ export function useBatchFilters({
     return options.filter((f) => f.count > 0 || safeFarms.length <= 5);
   }, [safeFarms, safeBatches]);
 
+  // Paddocks the batches are in today, with how many batches each; "Sin potrero" first.
+  const paddockOptions = useMemo<BatchOptionCount[]>(() => {
+    const byId = new Map<number, BatchOptionCount>();
+    let none = 0;
+    safeBatches.forEach((b) => {
+      const p = b?.current_paddock;
+      if (!p) {
+        none += 1;
+        return;
+      }
+      const option = byId.get(p.id) ?? { id: p.id, name: p.name, count: 0 };
+      option.count += 1;
+      byId.set(p.id, option);
+    });
+    const paddocks = Array.from(byId.values()).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    return byId.size === 0 ? [] : [...paddocks, { id: 0, name: 'Sin potrero', count: none, code: 'NONE' }];
+  }, [safeBatches]);
+
   // Filtering implementation
   const filteredBatches = useMemo(() => {
     const term = filters.search.trim().toLowerCase();
@@ -254,7 +278,11 @@ export function useBatchFilters({
       if (filters.lifecycleStatus === 'ACTIVE' && !batch.is_active) return false;
       if (filters.lifecycleStatus === 'INACTIVE' && batch.is_active) return false;
 
-      // 6. Operational status
+      // 6. Paddock
+      if (filters.paddockId === 'NONE' && batch.current_paddock) return false;
+      if (typeof filters.paddockId === 'number' && batch.current_paddock?.id !== filters.paddockId) return false;
+
+      // 7. Operational status
       if (filters.operationalStatus === 'IN_SERVICE') {
         const inService = Boolean(batch.is_in_service || batch.active_service_order);
         if (!inService) return false;
@@ -310,11 +338,13 @@ export function useBatchFilters({
     setFarmId,
     setLifecycleStatus,
     setOperationalStatus,
+    setPaddockId,
     resetFilters,
     activeFiltersCount,
     activityOptions,
     batchTypeOptions,
     farmOptions,
+    paddockOptions,
     filteredBatches,
     summaryKPIs,
   };

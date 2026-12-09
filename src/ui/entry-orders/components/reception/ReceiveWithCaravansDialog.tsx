@@ -17,6 +17,9 @@ import { sexCheckOf } from './sexCheck';
 import TriAttachment from './TriAttachment';
 import { type ReceptionSender, useDteReception } from './useDteReception';
 import { troopContextOf } from './useReceptionRows';
+import DestinationPaddockField from '@/ui/paddocks/components/shared/DestinationPaddockField';
+import { useDestinationPaddocks } from '@/ui/paddocks/components/shared/useDestinationPaddocks';
+import { receptionDestinationBatchIds } from './receptionPaddocks';
 import { dteLabel } from '../entryOrderFormat';
 
 /** The slide-up of the Material UI full-screen dialog. */
@@ -50,7 +53,16 @@ interface ReceiveWithCaravansDialogProps {
  * same screen on a DTE already received by count, to identify the head left without caravan.
  */
 export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps> = ({ order, dte, onClose, trip }) => {
-  const reception = useDteReception(order, dte, onClose, { withCaravansAlways: true, allTagged: trip != null, sender: trip?.sender });
+  const paddocks = useDestinationPaddocks();
+  const reception = useDteReception(
+    order,
+    dte,
+    () => {
+      void paddocks.placeOn(reception.arrivalDate ?? reception.receivedAt);
+      onClose();
+    },
+    { withCaravansAlways: true, allTagged: trip != null, sender: trip?.sender }
+  );
   const troop = useMemo(() => troopContextOf(order), [order]);
   const weights = useCategoryWeights(troop);
   const [confirmingClose, setConfirmingClose] = useState(false);
@@ -144,6 +156,13 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
               reception={reception}
               dteForm={trip?.dteForm}
               weighing={<EntryWeightsCard weights={weights} rows={reception.rows.rows} troop={troop} flat />}
+              paddocks={
+                <DestinationPaddockField
+                  destinationBatchIds={receptionDestinationBatchIds(reception.destination)}
+                  value={paddocks.choices}
+                  onChange={paddocks.setChoices}
+                />
+              }
             />
 
             <Paper variant="outlined" sx={{ p: 2, borderRadius: '8px', minWidth: 0 }}>

@@ -8,6 +8,9 @@ import { dteLabel } from '../entryOrderFormat';
 import ReceivedHeadsField, { HeadsComparison } from './ReceivedHeadsField';
 import HeadsByBatchField from './HeadsByBatchField';
 import ReceptionDestinationBlock from './ReceptionDestinationBlock';
+import DestinationPaddockField from '@/ui/paddocks/components/shared/DestinationPaddockField';
+import { useDestinationPaddocks } from '@/ui/paddocks/components/shared/useDestinationPaddocks';
+import { receptionDestinationBatchIds } from './receptionPaddocks';
 import { useDteReception } from './useDteReception';
 
 interface ReceiveDteDialogProps {
@@ -27,7 +30,12 @@ const filledSx = { '& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRa
  * Receiving and identifying at once is "Recibir y registrar caravanas", with the weights.
  */
 export const ReceiveDteDialog: React.FC<ReceiveDteDialogProps> = ({ order, dte, onClose }) => {
-  const reception = useDteReception(order, dte, onClose);
+  const paddocks = useDestinationPaddocks();
+  const reception = useDteReception(order, dte, () => {
+    void paddocks.placeOn(reception.arrivalDate ?? reception.receivedAt);
+    onClose();
+  });
+  const destinationBatchIds = receptionDestinationBatchIds(reception.destination);
   const { expected, received } = reception;
   const [confirmingClose, setConfirmingClose] = useState(false);
 
@@ -80,6 +88,7 @@ export const ReceiveDteDialog: React.FC<ReceiveDteDialogProps> = ({ order, dte, 
             />
           )}
           <ReceptionDestinationBlock order={order} destination={reception.destination} byCountOnly />
+          <DestinationPaddockField destinationBatchIds={destinationBatchIds} value={paddocks.choices} onChange={paddocks.setChoices} />
           {reception.splitBatches.length > 0 && (
             <HeadsByBatchField
               batches={reception.splitBatches}

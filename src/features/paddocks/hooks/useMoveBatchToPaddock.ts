@@ -1,0 +1,72 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useCompany } from '@/contexts/CompanyContext';
+import { MoveBatchToPaddockUseCase, RotatePaddockUseCase } from '@/core/paddocks/application/use-cases/PaddockUseCases';
+import { PaddockMoveSource } from '@/core/paddocks/domain/repositories/IPaddockRepository';
+import { paddockKeys } from './paddockKeys';
+import { paddockRepository } from './paddockRepository';
+
+/** After a move the batch list (its current paddock) and the occupancy are stale. */
+function useInvalidateAfterMove() {
+	const queryClient = useQueryClient();
+	const { activeCompanyId } = useCompany();
+
+	return () =>
+		Promise.all([
+			queryClient.invalidateQueries({ queryKey: paddockKeys.all(activeCompanyId) }),
+			queryClient.invalidateQueries({ queryKey: ['batches', activeCompanyId] }),
+			queryClient.invalidateQueries({ queryKey: ['batch'] })
+		]);
+}
+
+export const useMoveBatchToPaddock = () => {
+	const invalidate = useInvalidateAfterMove();
+	const useCase = new MoveBatchToPaddockUseCase(paddockRepository);
+
+	return useMutation({
+		mutationFn: (v: { batchId: number; paddockId: number | null; date: string; source?: PaddockMoveSource }) =>
+			useCase.execute(v.batchId, v.paddockId, v.date, v.source),
+		onSuccess: invalidate
+	});
+};
+
+export const useRotatePaddock = () => {
+	const invalidate = useInvalidateAfterMove();
+	const useCase = new RotatePaddockUseCase(paddockRepository);
+
+	return useMutation({
+		mutationFn: (v: { fromPaddockId: number; toPaddockId: number; batchIds: number[]; date: string }) =>
+			useCase.execute(v.fromPaddockId, v.toPaddockId, v.batchIds, v.date),
+		onSuccess: invalidate
+	});
+};
+
+/** Previews write nothing: plain calls, not cached. */
+export const paddockPreviews = {
+	move: (batchId: number, paddockId: number | null, date: string) => new MoveBatchToPaddockUseCase(paddockRepository).preview(batchId, paddockId, date),
+	rotation: (fromPaddockId: number, toPaddockId: number, batchIds: number[], date: string) =>
+		new RotatePaddockUseCase(paddockRepository).preview(fromPaddockId, toPaddockId, batchIds, date),
+	forecast: (caravanIds: number[], destinationBatchIds: number[]) => paddockRepository.movementForecast(caravanIds, destinationBatchIds)
+};
+
+/**
+ * After a confirmed transfer, weaning or reception: the empty destination batches enter the
+ * paddock the operator chose, on the day of the movement. A refusal is reported, never undoes it.
+ */
+export const usePlaceRefilledBatches = () => {
+	const invalidate = useInvalidateAfterMove();
+	const useCase = new MoveBatchToPaddockUseCase(paddockRepository);
+
+	return async (choices: [number, number][], date: string): Promise<string[]> => {
+		const problems: string[] = [];
+		for (const [batchId, paddockId] of choices) {
+			try {
+				await useCase.execute(batchId, paddockId, date, 'BATCH_REFILLED');
+			} catch (error) {
+				const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+				problems.push(message ?? 'No se pudo registrar el potrero del lote destino.');
+			}
+		}
+		if (choices.length > 0) await invalidate();
+		return problems;
+	};
+};

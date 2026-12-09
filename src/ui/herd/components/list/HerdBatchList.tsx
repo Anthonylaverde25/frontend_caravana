@@ -11,6 +11,7 @@ import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useCompany } from '@/contexts/CompanyContext';
 import { BatchFiltersBar } from 'src/ui/batches/components/filters/BatchFiltersBar';
 import { useBatchFilters } from 'src/ui/batches/components/filters/useBatchFilters';
+import BatchPaddockFilter from '@/ui/paddocks/components/shared/BatchPaddockFilter';
 import { OwnBatchesEmptyState } from 'src/ui/batches/components/own/OwnBatchesEmptyState';
 import AddCaravansDialog from 'src/ui/batches/components/AddCaravansDialog';
 import StartBatchServiceDialog from 'src/ui/batches/components/dialogs/StartBatchServiceDialog';
@@ -226,6 +227,7 @@ export function HerdBatchList({
 					summaryKPIs={filtersState.summaryKPIs}
 					totalAvailableBatches={ownBatches.length}
 					hideSummary
+					extraFilters={<BatchPaddockFilter value={filters.paddockId} options={filtersState.paddockOptions} onChange={filtersState.setPaddockId} />}
 				/>
 			</Box>
 

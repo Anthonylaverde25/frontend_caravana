@@ -1,3 +1,5 @@
+import type { CurrentPaddock } from '@/core/paddocks/domain/entities/Paddock';
+
 /**
  * The service running on a batch (DRAFT or APPROVED). A service is an order over the batch, not a
  * batch of its own: the batch keeps its animals and the order keeps the policies and the trace.
@@ -107,6 +109,8 @@ export interface BatchDTO {
   active_service_order?: ActiveServiceOrderSummary | null;
   unclosed_service_order?: UnclosedServiceOrderSummary | null;
   entry_order?: BatchEntryOrderSummary | null;
+  /** The paddock the batch is in today; null = in none (its own space). */
+  current_paddock?: CurrentPaddock | null;
   created_at?: string;
 }
 
@@ -175,7 +179,8 @@ export class Batch {
     public readonly unclosed_service_order: UnclosedServiceOrderSummary | null = null,
     public readonly bulls_on_service_count = 0,
     public readonly bulls_on_service_weighed_count = 0,
-    public readonly bulls_on_service_total_weight = 0
+    public readonly bulls_on_service_total_weight = 0,
+    public readonly current_paddock: CurrentPaddock | null = null
   ) {}
 
   public static create(dto: BatchDTO): Batch {
@@ -225,7 +230,8 @@ export class Batch {
       dto.unclosed_service_order ?? null,
       dto.bulls_on_service_count ?? 0,
       dto.bulls_on_service_weighed_count ?? 0,
-      dto.bulls_on_service_total_weight ?? 0
+      dto.bulls_on_service_total_weight ?? 0,
+      dto.current_paddock ?? null
     );
   }
 

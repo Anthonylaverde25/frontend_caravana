@@ -11,12 +11,13 @@ import HerdBatchSummaryTab from '../components/detail/summary/HerdBatchSummaryTa
 import HerdBatchNoveltiesTab from '../components/detail/HerdBatchNoveltiesTab';
 import HerdBatchCaravansTable from '../components/detail/HerdBatchCaravansTable';
 import HerdBatchConsumptionTab from '../components/detail/HerdBatchConsumptionTab';
+import HerdBatchPaddockHistoryTab from '../components/detail/HerdBatchPaddockHistoryTab';
 import HerdBatchDialogs, { type HerdBatchDialog } from '../components/detail/HerdBatchDialogs';
 import HerdCaravanDialogs from '../components/shared/HerdCaravanDialogs';
 import { useHerdCaravanDialogs } from '../hooks/useHerdCaravanDialogs';
 import { orderLink, UNASSIGNED_BATCH } from '../utils/herdFormat';
 
-const TABS: HerdBatchTab[] = ['summary', 'novelties', 'caravans', 'consumption'];
+const TABS: HerdBatchTab[] = ['summary', 'novelties', 'caravans', 'paddocks', 'consumption'];
 
 /**
  * The page of one batch as one sheet with three tabs: "Resumen" (the batch sheet and a section per
@@ -169,6 +170,7 @@ function HerdBatchView() {
 				<HerdBatchNoveltiesTab alerts={overview?.alerts ?? []} />
 			)}
 			{tab === 'caravans' && table}
+			{tab === 'paddocks' && <HerdBatchPaddockHistoryTab batch={batch} />}
 			{tab === 'consumption' && (
 				<HerdBatchConsumptionTab
 					batchId={batch.id as number}

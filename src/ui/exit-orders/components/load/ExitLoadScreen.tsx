@@ -22,6 +22,7 @@ import ExitDteDialog from './ExitDteDialog';
 import ExitDteCard from './ExitDteCard';
 import { ExitLoadMode, ExitLoadPrefill, NO_ERRORS, spreadErrors } from './exitRows';
 import { useCan } from '@/features/access/useCan';
+import BatchEmptyingNotice from '@/ui/paddocks/components/shared/BatchEmptyingNotice';
 import { Permission } from '@/core/access/permissions';
 
 interface ExitLoadScreenProps {
@@ -194,6 +195,9 @@ export const ExitLoadScreen: React.FC<ExitLoadScreenProps> = ({ mode, order, pre
 						orderCode={order?.code}
 						onEditPrice={setsPrices ? () => setPricingOpen(true) : undefined}
 					/>
+					{mode !== 'issue' && (
+						<BatchEmptyingNotice caravanIds={form.rows.filter((row) => row.leaves).map((row) => row.caravanId)} />
+					)}
 					{(serverProblem || (tried && form.problem)) && (
 						<Alert
 							severity="error"

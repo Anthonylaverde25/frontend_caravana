@@ -22,6 +22,14 @@ import {
 	type TransferSexFilter
 } from '../../components/activity-transfer/activityTransfer';
 import type { TransferSheetMode } from '../../hooks/useActivityTransferRoute';
+import BatchEmptyingNotice from '@/ui/paddocks/components/shared/BatchEmptyingNotice';
+import DestinationPaddockField, { chosenPaddocks, DestinationPaddockChoices } from '@/ui/paddocks/components/shared/DestinationPaddockField';
+import { usePlaceRefilledBatches } from '@/features/paddocks/hooks/useMoveBatchToPaddock';
+import { todayIso } from '@/core/paddocks/domain/rules/paddockRules';
+
+/** The existing batches the moving animals go to (a batch created by the transfer has no id yet). */
+const destinationIds = (assignments: Record<number, { batchId: number; isNew: boolean }>) =>
+	[...new Set(Object.values(assignments).filter((a) => !a.isNew && a.batchId > 0).map((a) => a.batchId))];
 import ConfirmActivityTransferDialog from './ConfirmActivityTransferDialog';
 
 const SlideUp = forwardRef(function SlideUp(
@@ -68,6 +76,9 @@ export default function ActivityTransferDialog({ open, onClose, batch, mode = 'o
 	/** The category is decided at the chute: the order is issued without it. */
 	const [atChute, setAtChute] = useState(false);
 	const [employeeId, setEmployeeId] = useState<number | null>(null);
+	/** The paddock chosen for each empty destination batch (P7), written once the animals moved. */
+	const [paddockChoices, setPaddockChoices] = useState<DestinationPaddockChoices>({});
+	const placeRefilled = usePlaceRefilledBatches();
 
 	const rows = useMemo(() => (batch ? toTransferRows(caravans, batch.id) : []), [caravans, batch]);
 	const visible = useMemo(() => filterTransferRows(rows, search, sex), [rows, search, sex]);
@@ -103,6 +114,7 @@ export default function ActivityTransferDialog({ open, onClose, batch, mode = 'o
 		employeeId,
 		onDone: (orderIds) => {
 			setIsConfirmOpen(false);
+			void placeRefilled(chosenPaddocks(paddockChoices), sheet.confirmSummary?.movementDate ?? todayIso());
 
 			// A registered movement is a record: it opens, so what was written is seen.
 			if (registering && orderIds.length > 0) navigate(`/transfer-orders?orderId=${orderIds[orderIds.length - 1]}`);
@@ -120,6 +132,7 @@ export default function ActivityTransferDialog({ open, onClose, batch, mode = 'o
 		setCreateRequest(null);
 		setAtChute(false);
 		setEmployeeId(null);
+		setPaddockChoices({});
 	}, [open, batch?.id, mode]);
 
 	// The whole batch is the usual move: every tagged animal starts ticked. A registration says
@@ -242,6 +255,12 @@ export default function ActivityTransferDialog({ open, onClose, batch, mode = 'o
 				activities={destination.totals.activities}
 				categoryChanges={submit.categoryChanges}
 				registered={registering ? sheet.confirmSummary : undefined}
+				paddocks={
+					<>
+						<BatchEmptyingNotice caravanIds={destination.moving.map((r) => r.id)} destinationBatchIds={destinationIds(destination.assignments)} />
+						<DestinationPaddockField destinationBatchIds={destinationIds(destination.assignments)} value={paddockChoices} onChange={setPaddockChoices} />
+					</>
+				}
 				onClose={() => setIsConfirmOpen(false)}
 				onConfirm={async () => {
 					await (registering ? submit.registerNow(sheet.extras) : submit.transferNow());

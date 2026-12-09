@@ -19,6 +19,8 @@ interface FullReceptionSidebarProps {
   weighing: React.ReactNode;
   /** "Registrar viaje": the DTE of the trip, written first when it was not loaded before. */
   dteForm?: React.ReactNode;
+  /** "¿A qué potrero va?" for the empty destination batches (P7). */
+  paddocks?: React.ReactNode;
 }
 
 const WEIGHING_INFO =
@@ -31,7 +33,7 @@ const WEIGHING_INFO =
  * arrived; identifying head already received ("Cargar caravanas") that day and count are fixed:
  * the caravans enter with the day their head arrived. Sticky, so it stays beside a long grid.
  */
-export const FullReceptionSidebar: React.FC<FullReceptionSidebarProps> = ({ order, dte, reception, weighing, dteForm }) => {
+export const FullReceptionSidebar: React.FC<FullReceptionSidebarProps> = ({ order, dte, reception, weighing, dteForm, paddocks }) => {
   const { expected, received, caravans, rows, identifying, byCaravans } = reception;
   const withoutCaravan = Math.max(0, (identifying ? expected : (received ?? 0)) - caravans);
   const injured = rows.counts.injured;
@@ -116,6 +118,7 @@ export const FullReceptionSidebar: React.FC<FullReceptionSidebarProps> = ({ orde
             deviatedCount={reception.deviatedCaravans}
             inStep
           />
+          {paddocks && <Box sx={{ mt: 1.5 }}>{paddocks}</Box>}
           {reception.splitBatches.length > 0 && (
             <Box sx={{ mt: 1.5 }}>
               <HeadsByBatchField
