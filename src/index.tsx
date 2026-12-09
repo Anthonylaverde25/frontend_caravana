@@ -24,7 +24,11 @@ if (!container) {
 	throw new Error('Failed to find the root element');
 }
 
-mockSetup().then(() => {
+// A browser that cannot register the mock worker (an embedded preview) still gets the app: every
+// request already bypasses the mocks it does not handle.
+mockSetup()
+	.catch((error) => console.warn('Mock worker unavailable, starting without it.', error))
+	.then(() => {
 	/**
 	 * The root component of the application.
 	 */
