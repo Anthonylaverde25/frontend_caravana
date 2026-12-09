@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import axiosInstance from '@/utils/axios';
-import type { Par01BreedOption } from '../components/scan/par01Catalog';
-import { parsePar01BreedLegend, resolveRowBreedFromLegend } from '../components/scan/par01BreedLegend';
+import type { Par01BreedOption } from '../components/scan/par01/par01Catalog';
+import { parsePar01BreedLegend, resolveRowBreedFromLegend } from '../components/scan/par01/par01BreedLegend';
 import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
 
 export const PAR01_CODE = 'PAR-01';

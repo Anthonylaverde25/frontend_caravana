@@ -2,7 +2,7 @@ import React from 'react';
 import { Alert, Box, Paper, Stack, Typography } from '@mui/material';
 import type { WeaningResult } from '@/features/weaning-orders/types';
 import TransferOrderStatusChip from '@/ui/transfer-orders/components/TransferOrderStatusChip';
-import ScanCact01Warnings from './ScanCact01Warnings';
+import ScanCact01Warnings from '../cact01/ScanCact01Warnings';
 
 const Line: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>

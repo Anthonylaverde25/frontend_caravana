@@ -1,7 +1,7 @@
 import React from 'react';
 import { Alert, Box, CircularProgress, Stack, Typography } from '@mui/material';
 import TransferOrderStatusChip from '@/ui/transfer-orders/components/TransferOrderStatusChip';
-import type { Dest01WeaningOrderState } from '../../hooks/useDest01WeaningOrder';
+import type { Dest01WeaningOrderState } from '../../../hooks/useDest01WeaningOrder';
 
 /**
  * The weaning order the sheet names, resolved. A sheet without a code was printed blank: confirming

@@ -8,14 +8,14 @@ import { useReceiveEntryOrder } from '@/features/entry-orders/hooks/useEntryOrde
 import { EntryOrder, EntryOrderApiError, EntryOrderResult, entryOrderApiError, entryOrderErrorMessage } from '@/features/entry-orders/types';
 import EntryOrderStatusChip from '@/ui/entry-orders/components/EntryOrderStatusChip';
 import MissingHeadPanel from '@/ui/entry-orders/components/reception/MissingHeadPanel';
-import type { Ing03PagesState } from '../../hooks/useIng03Pages';
-import Ing03ReviewTable, { OUTCOME_CHIP } from './ing03/Ing03ReviewTable';
-import { Ing03Outcome, resolveIng03, withServerRowErrors } from './ing03/ing03Resolution';
-import { ing03LayoutOf } from '../../templates/ing03/ing03Columns';
-import { fromEntryOrderErrors, fromLocalChecks, fromRowNotes, type ScanIssue } from './issues';
-import ScanDestinationStep, { type ScanDestination, scanDecidesDestination } from './ing03/ScanDestinationStep';
-import { ing03FooterOf, ing03FooterProposalOf } from './ing03/ing03Footer';
-import useIng03MissingHead from './ing03/useIng03MissingHead';
+import type { Ing03PagesState } from '../../../hooks/useIng03Pages';
+import Ing03ReviewTable, { OUTCOME_CHIP } from './Ing03ReviewTable';
+import { Ing03Outcome, resolveIng03, withServerRowErrors } from './ing03Resolution';
+import { ing03LayoutOf } from '../../../templates/ing03/ing03Columns';
+import { fromEntryOrderErrors, fromLocalChecks, fromRowNotes, type ScanIssue } from '../issues';
+import ScanDestinationStep, { type ScanDestination, scanDecidesDestination } from './ScanDestinationStep';
+import { ing03FooterOf, ing03FooterProposalOf } from './ing03Footer';
+import useIng03MissingHead from './useIng03MissingHead';
 
 const ACCEPTED_FILE_TYPES = '.png,.jpg,.jpeg,.webp,.pdf';
 

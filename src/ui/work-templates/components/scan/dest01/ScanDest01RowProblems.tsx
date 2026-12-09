@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
 import { ErrorOutline as ErrorOutlineIcon, WarningAmber as WarningAmberIcon } from '@mui/icons-material';
-import type { Dest01Error } from './types';
+import type { Dest01Error } from '../types';
 
 interface ScanDest01RowProblemsProps {
   errors: Dest01Error[];

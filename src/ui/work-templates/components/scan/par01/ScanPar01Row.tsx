@@ -6,7 +6,7 @@ import type { PaternitySireOption } from '@/features/paternity/hooks/usePendingP
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import { dueLabel } from '@/ui/birth-orders/components/birthOrderFormat';
 import type { BirthOrderAnimal } from '@/features/birth-orders/types';
-import type { Par01Row } from '../../hooks/usePar01Pages';
+import type { Par01Row } from '../../../hooks/usePar01Pages';
 import ScanPar01BreedCell from './ScanPar01BreedCell';
 import ScanPar01CoatCell from './ScanPar01CoatCell';
 import type { Par01BreedOption } from './par01Catalog';

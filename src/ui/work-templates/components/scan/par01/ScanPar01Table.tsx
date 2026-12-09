@@ -3,9 +3,9 @@ import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from
 import { type PaternitySireOption, usePaternitySireOptions } from '@/features/paternity/hooks/usePendingPaternities';
 import { useBreeds } from '@/features/breeds/hooks/useBreeds';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
-import type { Par01Row } from '../../hooks/usePar01Pages';
-import type { Par01BirthOrderState } from '../../hooks/usePar01BirthOrder';
-import type { Par01Problems } from '../../hooks/usePar01Submission';
+import type { Par01Row } from '../../../hooks/usePar01Pages';
+import type { Par01BirthOrderState } from '../../../hooks/usePar01BirthOrder';
+import type { Par01Problems } from '../../../hooks/usePar01Submission';
 import ScanPar01Row from './ScanPar01Row';
 import { toBreedOptions } from './par01Catalog';
 

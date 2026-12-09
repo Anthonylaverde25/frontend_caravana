@@ -14,7 +14,7 @@ import {
   ExpandMore as ExpandMoreIcon,
   ExpandLess as ExpandLessIcon,
 } from '@mui/icons-material';
-import { Tor01Metadata } from './types';
+import { Tor01Metadata } from '../types';
 
 interface ScanTor01MetadataHeaderProps {
   metadata: Tor01Metadata;

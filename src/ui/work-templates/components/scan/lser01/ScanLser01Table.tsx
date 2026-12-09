@@ -14,7 +14,7 @@ import {
   alpha,
 } from '@mui/material';
 import { Add as AddIcon, Delete as DeleteIcon, ErrorOutline as ErrorOutlineIcon } from '@mui/icons-material';
-import { Lser01Error, WorkTemplateScanRow } from './types';
+import { Lser01Error, WorkTemplateScanRow } from '../types';
 
 interface ScanLser01TableProps {
   rows: WorkTemplateScanRow[];

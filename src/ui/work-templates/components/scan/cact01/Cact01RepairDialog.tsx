@@ -15,15 +15,15 @@ import {
   Typography,
 } from '@mui/material';
 import { ArrowBack as ArrowBackIcon, Replay as ReplayIcon } from '@mui/icons-material';
-import { ScanIssuesChip, type ScanIssue } from './issues';
+import { ScanIssuesChip, type ScanIssue } from '../issues';
 import { ScanCact01MetadataHeader } from './ScanCact01MetadataHeader';
 import { ScanCact01DestinationsPanel } from './ScanCact01DestinationsPanel';
 import { ScanCact01Table } from './ScanCact01Table';
-import type { Cact01RepairState } from '../../hooks/useCact01Submission';
-import type { Cact01PagesState } from '../../hooks/useCact01Pages';
-import type { Cact01BatchOption, Cact01DestinationsState } from '../../hooks/useCact01Destinations';
-import type { Cact01Row } from './types';
-import type { Cact01SourceBatchState } from '../../hooks/useCact01SourceBatch';
+import type { Cact01RepairState } from '../../../hooks/useCact01Submission';
+import type { Cact01PagesState } from '../../../hooks/useCact01Pages';
+import type { Cact01BatchOption, Cact01DestinationsState } from '../../../hooks/useCact01Destinations';
+import type { Cact01Row } from '../types';
+import type { Cact01SourceBatchState } from '../../../hooks/useCact01SourceBatch';
 
 const FIELD_ERRORS = ['lote_origen', 'fecha_movimiento', 'destinations'];
 

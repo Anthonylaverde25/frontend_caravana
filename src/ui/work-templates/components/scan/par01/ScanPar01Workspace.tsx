@@ -7,9 +7,9 @@ import ScanPar01Table from './ScanPar01Table';
 import { toBreedOptions } from './par01Catalog';
 import { reconcilePar01Closing } from './par01BreedLegend';
 import { par01RowStatus } from './par01RowStatus';
-import type { Par01PagesState } from '../../hooks/usePar01Pages';
-import type { Par01BirthOrderState } from '../../hooks/usePar01BirthOrder';
-import type { Par01Problems } from '../../hooks/usePar01Submission';
+import type { Par01PagesState } from '../../../hooks/usePar01Pages';
+import type { Par01BirthOrderState } from '../../../hooks/usePar01BirthOrder';
+import type { Par01Problems } from '../../../hooks/usePar01Submission';
 import Par01WeighLaterBar from './Par01WeighLaterBar';
 
 const ACCEPTED_FILE_TYPES = '.png,.jpg,.jpeg,.webp,.pdf';

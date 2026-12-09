@@ -15,11 +15,11 @@ import {
   Typography,
 } from '@mui/material';
 import { ArrowBack as ArrowBackIcon, Replay as ReplayIcon } from '@mui/icons-material';
-import { ScanIssuesChip, type ScanIssue } from './issues';
+import { ScanIssuesChip, type ScanIssue } from '../issues';
 import { ScanLser01MetadataHeader } from './ScanLser01MetadataHeader';
 import { ScanLser01Table } from './ScanLser01Table';
-import { Lser01Metadata, WorkTemplateScanRow } from './types';
-import type { Lser01RepairState } from '../../hooks/useLser01Submission';
+import { Lser01Metadata, WorkTemplateScanRow } from '../types';
+import type { Lser01RepairState } from '../../../hooks/useLser01Submission';
 
 interface Lser01RepairDialogProps {
   open: boolean;

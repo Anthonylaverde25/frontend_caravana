@@ -17,7 +17,7 @@ import {
 import { Add as AddIcon, Delete as DeleteIcon, ErrorOutline as ErrorOutlineIcon } from '@mui/icons-material';
 import ScanCact01Totals from './ScanCact01Totals';
 import ScanCact01CategoryCell, { systemFilledInputSx } from './ScanCact01CategoryCell';
-import type { Cact01Destination, Cact01Error, Cact01Metadata, Cact01Row } from './types';
+import type { Cact01Destination, Cact01Error, Cact01Metadata, Cact01Row } from '../types';
 
 const SEX_FROM_TAG_HINT = 'Sexo del animal según su caravana. El de la planilla es sólo ilustrativo.';
 const SEX_UNKNOWN_HINT = 'Se completa cuando la caravana identifica a un animal del sistema.';

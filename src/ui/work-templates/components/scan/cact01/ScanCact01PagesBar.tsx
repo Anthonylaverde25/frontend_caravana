@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Alert, Box, Button, Chip, CircularProgress, Stack, Typography } from '@mui/material';
 import { NoteAdd as NoteAddIcon } from '@mui/icons-material';
-import { headerDifferences, type Cact01PagesState } from '../../hooks/useCact01Pages';
+import { headerDifferences, type Cact01PagesState } from '../../../hooks/useCact01Pages';
 
 const ACCEPTED_FILE_TYPES = '.png,.jpg,.jpeg,.webp,.pdf';
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Chip, Stack, Tooltip } from '@mui/material';
-import type { Cact01Metadata, Cact01Row } from './types';
+import type { Cact01Metadata, Cact01Row } from '../types';
 
 interface ScanCact01TotalsProps {
   rows: Cact01Row[];

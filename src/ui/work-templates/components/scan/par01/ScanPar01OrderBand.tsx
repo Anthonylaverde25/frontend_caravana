@@ -3,7 +3,7 @@ import { Alert, AlertTitle, Box, Button, CircularProgress, Stack, Typography, al
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import TransferOrderStatusChip, { useTransferOrderStatusColor } from '@/ui/transfer-orders/components/TransferOrderStatusChip';
 import { sheetUrl } from '@/ui/birth-orders/components/birthOrderFormat';
-import type { Par01BirthOrderState } from '../../hooks/usePar01BirthOrder';
+import type { Par01BirthOrderState } from '../../../hooks/usePar01BirthOrder';
 
 interface ScanPar01OrderBandProps {
   order: Par01BirthOrderState;

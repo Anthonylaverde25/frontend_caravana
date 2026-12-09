@@ -1,8 +1,8 @@
 import React from 'react';
 import { Alert, Box, Typography } from '@mui/material';
 import { ScanDest01BatchTarget } from './ScanDest01BatchTarget';
-import { emptyDest01Target, type Dest01PagesState } from '../../hooks/useDest01Pages';
-import type { Dest01HeaderError } from './types';
+import { emptyDest01Target, type Dest01PagesState } from '../../../hooks/useDest01Pages';
+import type { Dest01HeaderError } from '../types';
 
 interface ScanDest01PerAnimalTargetsProps {
   state: Dest01PagesState;

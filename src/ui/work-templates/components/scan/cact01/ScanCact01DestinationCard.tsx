@@ -1,8 +1,8 @@
 import React from 'react';
 import { Alert, Autocomplete, Box, Chip, MenuItem, Paper, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import ManagementSystemSelector from '@/ui/batches/components/create/ManagementSystemSelector';
-import type { Cact01BatchOption } from '../../hooks/useCact01Destinations';
-import type { Cact01Destination } from './types';
+import type { Cact01BatchOption } from '../../../hooks/useCact01Destinations';
+import type { Cact01Destination } from '../types';
 
 interface ActivityOption {
   id: number;

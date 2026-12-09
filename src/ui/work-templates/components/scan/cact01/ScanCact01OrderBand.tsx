@@ -4,7 +4,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import TransferOrderStatusChip, {
   useTransferOrderStatusColor
 } from '@/ui/transfer-orders/components/TransferOrderStatusChip';
-import type { Cact01TransferOrderState } from '../../hooks/useCact01TransferOrder';
+import type { Cact01TransferOrderState } from '../../../hooks/useCact01TransferOrder';
 
 interface ScanCact01OrderBandProps {
   state: Cact01TransferOrderState;

@@ -10,9 +10,9 @@ import { useAnimalCategories } from '@/features/categories/hooks/useAnimalCatego
 import { useBreeds } from '@/features/breeds/hooks/useBreeds';
 import type { EntryOrderResult, EntryOrderSummary } from '@/features/entry-orders/types';
 import CreateExternalBatchDialog from '@/ui/batches/components/external/CreateExternalBatchDialog';
-import { fromFieldNotes, type ScanIssue } from './issues';
+import { fromFieldNotes, type ScanIssue } from '../issues';
 import type { ExternalBatchFormInput } from '@/ui/batches/components/external/externalBatchSchema';
-import { ING02_CATEGORY_LINES, Ing02ScanReading, ing02ScanToForm } from './ing02/ing02ScanToForm';
+import { ING02_CATEGORY_LINES, Ing02ScanReading, ing02ScanToForm } from './ing02ScanToForm';
 import { LIVESTOCK_SELLERS } from '@/core/partners/domain/entities/PartnerRole';
 
 const READ_FIELDS: { key: string; label: string }[] = [

@@ -26,7 +26,7 @@ import {
   CheckCircle as CheckCircleIcon,
   Science as ScienceIcon,
 } from '@mui/icons-material';
-import { WorkTemplateScanRow } from './types';
+import { WorkTemplateScanRow } from '../types';
 
 interface ScanTor01TableProps {
   rows: WorkTemplateScanRow[];

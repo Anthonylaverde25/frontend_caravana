@@ -2,7 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import { Autocomplete, Box, Chip, Collapse, Stack, TextField, Typography } from '@mui/material';
 import { ExpandLess as ExpandLessIcon, ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
 import { useBatches } from '@/features/batches/hooks/useBatches';
-import { Lser01HeaderError, Lser01Metadata } from './types';
+import { Lser01HeaderError, Lser01Metadata } from '../types';
 
 interface ScanLser01MetadataHeaderProps {
   metadata: Lser01Metadata;

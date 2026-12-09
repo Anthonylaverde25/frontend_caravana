@@ -1,5 +1,5 @@
 import { parseBirthSheetMark } from '@/features/birth-orders/types';
-import type { Par01Page, Par01Row } from '../../hooks/usePar01Pages';
+import type { Par01Page, Par01Row } from '../../../hooks/usePar01Pages';
 import { findBreed, findCoat, normalizeCatalogName, type Par01BreedOption } from './par01Catalog';
 
 export interface DecodedBreedCoat {

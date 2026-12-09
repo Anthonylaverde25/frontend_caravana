@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Autocomplete, TextField, Tooltip } from '@mui/material';
 import { useAnimalCategories } from '@/features/categories/hooks/useAnimalCategories';
 import { categoryOptions } from '@/features/categories/categoryLabels';
-import type { Cact01Error } from './types';
+import type { Cact01Error } from '../types';
 
 interface ScanCact01CategoryCellProps {
   value: string;

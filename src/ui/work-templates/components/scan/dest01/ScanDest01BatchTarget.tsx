@@ -13,7 +13,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useBatches } from '@/features/batches/hooks/useBatches';
-import type { Dest01BatchTarget, Dest01HeaderError } from './types';
+import type { Dest01BatchTarget, Dest01HeaderError } from '../types';
 import { STAY_IN_PLACE_LABEL, weaningDestinationOptions } from '@/ui/weaning-orders/components/start/weaningDestinationOptions';
 
 /** CORRAL / PASTURA as marked on the sheet, as the three states of a batch. */

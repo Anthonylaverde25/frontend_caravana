@@ -2,7 +2,7 @@ import React from 'react';
 import { Alert, Box, Chip, Paper, Stack, Typography } from '@mui/material';
 import ScanCact01Warnings from './ScanCact01Warnings';
 import TransferOrderStatusChip from '@/ui/transfer-orders/components/TransferOrderStatusChip';
-import type { Cact01SuccessResult } from './types';
+import type { Cact01SuccessResult } from '../types';
 
 interface Cact01SuccessSummaryProps {
   result: Cact01SuccessResult;

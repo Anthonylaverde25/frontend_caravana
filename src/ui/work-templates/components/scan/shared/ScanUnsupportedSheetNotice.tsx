@@ -1,7 +1,7 @@
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import { useNavigate } from 'react-router';
-import { whereToLoadSheet } from '../../utils/scanSaveSupport';
+import { whereToLoadSheet } from '../../../utils/scanSaveSupport';
 
 type Props = {
 	templateCode: string;

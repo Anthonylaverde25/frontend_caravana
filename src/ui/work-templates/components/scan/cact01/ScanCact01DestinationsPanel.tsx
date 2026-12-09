@@ -1,8 +1,8 @@
 import React from 'react';
 import { Alert, Box, Stack, Typography } from '@mui/material';
 import ScanCact01DestinationCard from './ScanCact01DestinationCard';
-import type { Cact01BatchOption, Cact01DestinationsState } from '../../hooks/useCact01Destinations';
-import type { Cact01HeaderError } from './types';
+import type { Cact01BatchOption, Cact01DestinationsState } from '../../../hooks/useCact01Destinations';
+import type { Cact01HeaderError } from '../types';
 
 interface ActivityOption {
   id: number;

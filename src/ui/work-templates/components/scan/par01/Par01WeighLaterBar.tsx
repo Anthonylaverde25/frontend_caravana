@@ -1,7 +1,7 @@
 import React from 'react';
 import WeighLaterBar from '@/ui/milestone-weighings/components/WeighLaterBar';
-import type { Par01PagesState } from '../../hooks/usePar01Pages';
-import type { Par01BirthOrderState } from '../../hooks/usePar01BirthOrder';
+import type { Par01PagesState } from '../../../hooks/usePar01Pages';
+import type { Par01BirthOrderState } from '../../../hooks/usePar01BirthOrder';
 import { par01RowStatus } from './par01RowStatus';
 
 interface Par01WeighLaterBarProps {

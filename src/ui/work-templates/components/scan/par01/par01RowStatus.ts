@@ -6,7 +6,7 @@ import {
   parseBirthSheetMark
 } from '@/features/birth-orders/types';
 import { formatDate } from '@/ui/birth-orders/components/birthOrderFormat';
-import type { Par01Row } from '../../hooks/usePar01Pages';
+import type { Par01Row } from '../../../hooks/usePar01Pages';
 
 /**
  * Where one reviewed row stands against its order (R1), the mirror of the API's reconciliation:

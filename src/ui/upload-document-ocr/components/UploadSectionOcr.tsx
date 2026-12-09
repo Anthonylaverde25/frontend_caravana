@@ -38,7 +38,7 @@ import { REALISTIC_CARAVAN_MOCK, UPDATE_CARAVANS_MOCK } from './upload-section-o
 
 // Atomized Components & Types
 import { UploadResponse, UploadStatus } from './upload-section-ocr/types';
-import IntegrationCards from './upload-section-ocr/IntegrationCards';
+import IntegrationCards from '@/components/caravan/upload-section/IntegrationCards';
 import AnalysisSidebar from '@/components/caravan/upload-section/AnalysisSidebar';
 import ResultsPanel from '@/components/caravan/upload-section/ResultsPanel';
 

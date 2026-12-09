@@ -17,10 +17,10 @@ import {
   Pets as PetsIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router';
-import Cact01SuccessSummary from './Cact01SuccessSummary';
-import Dest01SuccessSummary from './Dest01SuccessSummary';
-import Par01SuccessSummary from './Par01SuccessSummary';
-import ScanCact01Warnings from './ScanCact01Warnings';
+import Cact01SuccessSummary from '../cact01/Cact01SuccessSummary';
+import Dest01SuccessSummary from '../dest01/Dest01SuccessSummary';
+import Par01SuccessSummary from '../par01/Par01SuccessSummary';
+import ScanCact01Warnings from '../cact01/ScanCact01Warnings';
 
 interface ScanSuccessDialogProps {
   open: boolean;

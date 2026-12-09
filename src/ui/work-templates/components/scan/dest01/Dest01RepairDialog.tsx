@@ -15,14 +15,14 @@ import {
   Typography,
 } from '@mui/material';
 import { ArrowBack as ArrowBackIcon, Replay as ReplayIcon } from '@mui/icons-material';
-import { ScanIssuesChip, type ScanIssue } from './issues';
+import { ScanIssuesChip, type ScanIssue } from '../issues';
 import { ScanDest01BatchTarget } from './ScanDest01BatchTarget';
 import { ScanDest01PerAnimalTargets } from './ScanDest01PerAnimalTargets';
 import { ScanDest01MetadataHeader } from './ScanDest01MetadataHeader';
 import { ScanDest01Table } from './ScanDest01Table';
-import type { Dest01RepairState } from '../../hooks/useDest01Submission';
-import type { Dest01PagesState } from '../../hooks/useDest01Pages';
-import type { Dest01Row } from './types';
+import type { Dest01RepairState } from '../../../hooks/useDest01Submission';
+import type { Dest01PagesState } from '../../../hooks/useDest01Pages';
+import type { Dest01Row } from '../types';
 
 const HEADER_FIELDS = ['lote_destete', 'fecha_destete', 'tipo_destete', 'orden_destete'];
 

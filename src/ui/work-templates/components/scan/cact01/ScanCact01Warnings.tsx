@@ -1,6 +1,6 @@
 import React from 'react';
 import { Alert, AlertTitle, Box, Stack, Typography } from '@mui/material';
-import type { Cact01Warning } from './types';
+import type { Cact01Warning } from '../types';
 
 interface ScanCact01WarningsProps {
   warnings: Cact01Warning[];

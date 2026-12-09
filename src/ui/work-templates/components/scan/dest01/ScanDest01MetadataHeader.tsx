@@ -1,9 +1,9 @@
 import React from 'react';
 import { Box, Chip, Collapse, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material';
 import { ExpandLess as ExpandLessIcon, ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
-import { Dest01HeaderError, Dest01Metadata, Dest01Row } from './types';
-import { systemFilledInputSx } from './ScanCact01CategoryCell';
-import { useDest01SourceBatch, type Dest01SourceBatch } from '../../hooks/useDest01SourceBatch';
+import { Dest01HeaderError, Dest01Metadata, Dest01Row } from '../types';
+import { systemFilledInputSx } from '../cact01/ScanCact01CategoryCell';
+import { useDest01SourceBatch, type Dest01SourceBatch } from '../../../hooks/useDest01SourceBatch';
 
 export const WEANING_TYPES = ['TRADICIONAL', 'ANTICIPADO', 'PRECOZ'] as const;
 
