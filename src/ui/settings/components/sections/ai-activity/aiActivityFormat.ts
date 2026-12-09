@@ -22,6 +22,8 @@ export const ACTIONS: { value: AiWriteActionCode; label: string }[] = [
 	{ value: 'abortion.record', label: 'Aborto' },
 	{ value: 'weaning.register', label: 'Destete' },
 	{ value: 'weaning.execute', label: 'Destete con orden' },
+	{ value: 'paddock.move', label: 'Cambio de potrero' },
+	{ value: 'paddock.rotate', label: 'Rotación de potrero' },
 	{ value: 'entry_dte.load', label: 'DTE de ingreso' },
 	{ value: 'entry_dte.correct', label: 'Corrección de cabezas del DTE' },
 	{ value: 'entry.receive', label: 'Recepción de hacienda' },
@@ -36,7 +38,8 @@ export const SUBJECT_TYPE_LABELS: Record<AiWriteSubjectType, string> = {
 	item_document: 'Comprobante de stock',
 	service_order: 'Orden de servicio',
 	entry_order: 'Orden de ingreso',
-	task: 'Tarea'
+	task: 'Tarea',
+	batch: 'Lote'
 };
 
 /** An ISO instant with its offset, shown in the viewer's local time: "16/11/2026" and "10:42". */
@@ -54,6 +57,9 @@ export function formatDateTime(value: string): { day: string; time: string } {
 /** Readable names for the keys an AI write keeps in its details; unknown keys are shown as they come. */
 const DETAIL_LABELS: Record<string, string> = {
 	identification: 'Caravana',
+	from_paddock: 'Potrero de origen',
+	to_paddock: 'Potrero destino',
+	heads: 'Cabezas',
 	weighing_date: 'Fecha de la pesada',
 	new_weight: 'Peso nuevo (kg)',
 	previous_weight: 'Peso anterior (kg)',

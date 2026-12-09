@@ -19,10 +19,12 @@ export type AiWriteActionCode =
 	| 'calf.tag'
 	| 'abortion.record'
 	| 'weaning.register'
-	| 'weaning.execute';
+	| 'weaning.execute'
+	| 'paddock.move'
+	| 'paddock.rotate';
 
 /** The record an AI write touched, as a person finds it. */
-export type AiWriteSubjectType = 'caravan' | 'item_document' | 'service_order' | 'entry_order' | 'task';
+export type AiWriteSubjectType = 'caravan' | 'item_document' | 'service_order' | 'entry_order' | 'task' | 'batch';
 
 /** One record created or changed by an AI channel (GET /ai-activity). */
 export interface AiClientWrite {
