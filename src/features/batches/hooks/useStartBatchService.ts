@@ -22,6 +22,12 @@ export interface StartBatchServicePayload {
   observations?: string;
   /** Include the females that would not rest enough after calving before the service ends. */
   accept_not_rested?: boolean;
+  /** Where the bulls go out (Potreros P12): a paddock, a place not registered, or where the batch is. */
+  paddock_id?: number | null;
+  unregistered_place?: 1;
+  served_batch_ids?: number[];
+  /** The answer to each group of the place review. */
+  place_decisions?: Array<{ group: string; action: string; destination_batch_id?: number; destination_paddock_id?: number; reason?: string }>;
 }
 
 export function useStartBatchService(batchId?: number) {

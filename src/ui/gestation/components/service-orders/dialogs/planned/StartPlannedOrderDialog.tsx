@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Alert, Box, Button, Dialog, IconButton, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Dialog, Divider, IconButton, Stack, TextField, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
 import { useStartPlannedServiceOrder } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { todayLocal } from '../create-order-v2/orderSheetDates';
+import PlanDifferencesPanel from '@/ui/gestation/components/service-place/PlanDifferencesPanel';
+import ServicePlaceSection from '@/ui/gestation/components/service-place/ServicePlaceSection';
+import { usePlannedStart } from './usePlannedStart';
 
 interface StartPlannedOrderDialogProps {
 	order: ServiceOrder;
@@ -12,30 +14,33 @@ interface StartPlannedOrderDialogProps {
 	onClose: () => void;
 }
 
-/** "Iniciar" a planned order on the day it really starts: its rules apply again on that day. */
+/**
+ * "Iniciar" a planned order on the day it really starts: its rules apply again on that day. A natural
+ * service shows what changed since the plan (P8) and reviews its place (P12) before the bulls go out.
+ */
 export default function StartPlannedOrderDialog({ order, open, onClose }: StartPlannedOrderDialogProps) {
 	const { enqueueSnackbar } = useSnackbar();
 	const start = useStartPlannedServiceOrder();
-	const [startDate, setStartDate] = useState(todayLocal());
+	const p = usePlannedStart(order, open);
+	const { startDate, setStartDate } = p;
 	const isAi = order.service_method === 'AI';
 
-	useEffect(() => {
-		if (open) setStartDate(order.planned_start_date < todayLocal() ? order.planned_start_date : todayLocal());
-	}, [open, order.planned_start_date]);
-
 	const handleStart = async () => {
-		if (!startDate) {
-			enqueueSnackbar('Indicá la fecha real de inicio.', { variant: 'warning' });
+		const missing = p.validate();
+		if (missing) {
+			enqueueSnackbar(missing, { variant: 'warning' });
 			return;
 		}
 
 		try {
-			const result = await start.mutateAsync({ id: order.id, startDate });
+			const result = await start.mutateAsync({ id: order.id, startDate, extra: p.payload() });
 			enqueueSnackbar(`Orden ${order.code} iniciada`, { variant: 'success' });
 			result.warnings.forEach((warning) => enqueueSnackbar(warning, { variant: 'warning' }));
 			onClose();
 		} catch (error) {
-			const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message;
+			const data = (error as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } }).response?.data;
+			p.place.decisions.takeServerErrors(data?.errors);
+			const message = data?.message;
 			enqueueSnackbar(message ?? 'No se pudo iniciar la orden.', { variant: 'error' });
 		}
 	};
@@ -44,7 +49,7 @@ export default function StartPlannedOrderDialog({ order, open, onClose }: StartP
 		<Dialog
 			open={open}
 			onClose={onClose}
-			maxWidth="sm"
+			maxWidth={p.reviewsPlace ? 'md' : 'sm'}
 			fullWidth
 			onClick={(event) => event.stopPropagation()}
 			PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}
@@ -84,7 +89,7 @@ export default function StartPlannedOrderDialog({ order, open, onClose }: StartP
 				>
 					{isAi
 						? 'Se vuelven a controlar los vientres y queda lista para cargar inseminaciones.'
-						: 'Se vuelven a controlar lote, toros y vientres. Los toros pasan al lote con esta fecha.'}
+						: 'Se vuelven a controlar lote, toros, vientres y el lugar donde salen los toros.'}
 				</Alert>
 				<TextField
 					fullWidth
@@ -97,6 +102,22 @@ export default function StartPlannedOrderDialog({ order, open, onClose }: StartP
 					inputProps={{ max: todayLocal() }}
 					sx={{ bgcolor: 'action.hover' }}
 				/>
+				{p.reviewsPlace && (
+					<>
+						<Divider />
+						<PlanDifferencesPanel
+							differences={p.differences}
+							place={p.place.place}
+							onChoosePlace={p.place.choose}
+							maleIds={p.maleIds}
+							bullAnswers={p.bullAnswers}
+							onBullAnswer={p.answerBull}
+							bullOptions={p.bullOptions}
+							errors={p.differenceErrors}
+						/>
+						<ServicePlaceSection step={p.place} hideChoice={!!p.movedPaddock} />
+					</>
+				)}
 			</Stack>
 			<Box
 				sx={{

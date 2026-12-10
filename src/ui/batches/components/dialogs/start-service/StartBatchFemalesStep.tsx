@@ -140,11 +140,21 @@ export const StartBatchFemalesStep: React.FC<StartBatchFemalesStepProps> = ({
         />
       )}
 
-      <ExcludedFemalesNotice
-        excludedFemales={excludedFemales}
-        isControlledService={picksIndividually}
-        onSetApart={onSetApart}
-      />
+      {/* A loose natural service decides on its unfit females in the place review (Potreros P12). */}
+      {picksIndividually ? (
+        <ExcludedFemalesNotice
+          excludedFemales={excludedFemales}
+          isControlledService={picksIndividually}
+          onSetApart={onSetApart}
+        />
+      ) : (
+        excludedFemales.length > 0 && (
+          <Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+            {excludedFemales.length === 1 ? '1 vientre no apto sigue' : `${excludedFemales.length} vientres no aptos siguen`} en el lote:
+            en «Lugar del servicio» decidís si se apartan o quedan con los toros.
+          </Alert>
+        )
+      )}
 
       <PendingTactoNotice
         females={femalesOwingTacto}

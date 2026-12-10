@@ -89,7 +89,7 @@ export const StartBatchParametersStep: React.FC<StartBatchParametersStepProps> =
 
           <Box>
             <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
-              Toros Incorporados
+              Toros en servicio
             </Typography>
             <Typography variant="body2" sx={{ fontWeight: 800, color: 'secondary.main' }}>
               {maleCount} toros ({ratio}%)
@@ -98,7 +98,7 @@ export const StartBatchParametersStep: React.FC<StartBatchParametersStepProps> =
 
           <Box>
             <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
-              Dotación Total
+              Cabezas en servicio
             </Typography>
             <Chip
               size="small"
@@ -113,8 +113,8 @@ export const StartBatchParametersStep: React.FC<StartBatchParametersStepProps> =
       {/* Formulario de Configuración del Entore */}
       <Stack spacing={2}>
         <Typography variant="caption" color="text.secondary">
-          No se crea ningún lote: el servicio queda registrado como una orden sobre {batchName}. Los vientres no se
-          mueven y los toros ingresan al lote.{' '}
+          No se crea ningún lote: el servicio queda registrado como una orden sobre {batchName}. Los toros no
+          cambian de lote: siguen en su Torada y salen con los vientres al lugar del servicio.{' '}
           <Box component="span" onClick={() => setIsWindowInfoOpen(true)} sx={{ color: 'primary.main', fontWeight: 700, cursor: 'pointer' }}>
             ¿Por qué una ventana de 60-90 días?
           </Box>

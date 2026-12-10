@@ -99,8 +99,9 @@ export function useStartPlannedServiceOrder() {
 	const refresh = useRefreshOrders();
 
 	return useMutation({
-		mutationFn: async ({ id, startDate }: { id: number; startDate: string }) => {
-			const response = await axiosInstance.post(`/service-orders/${id}/start`, { start_date: startDate });
+		// The place, the bulls of the day and the answers to the place review (Potreros P8, P12).
+		mutationFn: async ({ id, startDate, extra = {} }: { id: number; startDate: string; extra?: Record<string, unknown> }) => {
+			const response = await axiosInstance.post(`/service-orders/${id}/start`, { start_date: startDate, ...extra });
 			return response.data as { order: ServiceOrder; warnings: string[] };
 		},
 		onSuccess: refresh

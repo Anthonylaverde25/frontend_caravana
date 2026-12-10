@@ -110,7 +110,7 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
             Asignación de Torada (Reproductores)
           </Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            Los toros seleccionados ingresan al lote junto a sus vientres.
+            Los toros siguen en su Torada y salen con los vientres al lugar del servicio.
           </Typography>
         </Box>
 

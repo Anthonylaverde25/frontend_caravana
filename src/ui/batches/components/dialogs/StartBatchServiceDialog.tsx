@@ -4,8 +4,6 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  DialogActions,
-  Button,
   Box,
   Typography,
   Stack,
@@ -29,6 +27,9 @@ import { useStartServiceWizard } from './start-service/useStartServiceWizard';
 import { useStartServicePostpartumRest } from './start-service/useStartServicePostpartumRest';
 import PostpartumRestNotice from '@/ui/gestation/components/postpartum-rest/PostpartumRestNotice';
 import BatchQuickTransferDialog from '../details/BatchQuickTransferDialog';
+import StartServiceFooter from './start-service/StartServiceFooter';
+import ServicePlaceSection from '@/ui/gestation/components/service-place/ServicePlaceSection';
+import { useServicePlaceStep } from '@/ui/gestation/components/service-place/useServicePlaceStep';
 
 interface StartBatchServiceDialogProps {
   open: boolean;
@@ -51,10 +52,18 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
   const rest = useStartServicePostpartumRest(open, batch?.id, w);
   const [settingApart, setSettingApart] = useState<number[] | null>(null);
   const startMutation = useStartBatchService(batch?.id);
+  const onPlaceStep = w.reviewsPlace && w.activeStep === w.placeStepIndex;
+  const place = useServicePlaceStep({
+    enabled: open && onPlaceStep,
+    batchId: batch?.id,
+    startDate: w.plannedStartDate,
+    endDate: w.plannedEndDate,
+    maleIds: w.selectedMaleIds,
+  });
   const isLastStep = w.activeStep === w.steps.length - 1;
 
   const handleNext = () => {
-    const error = w.stepError();
+    const error = w.stepError() ?? (onPlaceStep ? place.validate() : null);
     if (error) {
       enqueueSnackbar(error, { variant: 'warning' });
       return;
@@ -69,8 +78,11 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
       return;
     }
     startMutation.mutate(
-      { id: batch.id, ...w.payload(), accept_not_rested: rest.accepted },
+      { id: batch.id, ...w.payload(), ...(w.reviewsPlace ? place.payload() : {}), accept_not_rested: rest.accepted },
       {
+        // The groups the backend objected to are shown on each block of the review.
+        onError: (err: unknown) =>
+          place.decisions.takeServerErrors((err as { response?: { data?: { errors?: Record<string, string[]> } } })?.response?.data?.errors),
         onSuccess: (order: { id: number; service_method?: string }) => {
           onClose();
           onSuccess?.();
@@ -194,6 +206,7 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
                   setObservations={w.setObservations}
                 />
               )}
+              {onPlaceStep && <ServicePlaceSection step={place} />}
               {isLastStep && (
                 <PostpartumRestNotice females={rest.taken} restDays={rest.restDays} accepted={rest.accepted} onAcceptedChange={rest.setAccepted} />
               )}
@@ -202,42 +215,15 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
         </Stack>
       </DialogContent>
 
-      <DialogActions sx={{ p: 2.5, borderTop: 1, borderColor: 'divider', justifyContent: 'space-between' }}>
-        <Button
-          variant="outlined"
-          onClick={() => w.setActiveStep((prev) => Math.max(0, prev - 1))}
-          disabled={w.activeStep === 0 || startMutation.isPending}
-          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
-        >
-          Atrás
-        </Button>
-        <Stack direction="row" spacing={1.5}>
-          <Button variant="text" onClick={onClose} disabled={startMutation.isPending} sx={{ textTransform: 'none', fontWeight: 600 }}>
-            Cancelar
-          </Button>
-          <Button
-            variant="contained"
-            onClick={handleNext}
-            disabled={startMutation.isPending}
-            sx={{
-              textTransform: 'none',
-              fontWeight: 700,
-              borderRadius: '6px',
-              bgcolor: isLastStep ? '#16a34a' : 'primary.main',
-              '&:hover': { bgcolor: isLastStep ? '#15803d' : 'primary.dark' },
-            }}
-            startIcon={
-              startMutation.isPending ? (
-                <CircularProgress size={16} color="inherit" />
-              ) : isLastStep ? (
-                <FuseSvgIcon size={18}>heroicons-outline:check-circle</FuseSvgIcon>
-              ) : undefined
-            }
-          >
-            {isLastStep ? (startMutation.isPending ? 'Iniciando Servicio...' : w.isAi ? 'Iniciar IA' : 'Iniciar Servicio') : 'Siguiente'}
-          </Button>
-        </Stack>
-      </DialogActions>
+      <StartServiceFooter
+        isFirstStep={w.activeStep === 0}
+        isLastStep={isLastStep}
+        isAi={w.isAi}
+        isPending={startMutation.isPending}
+        onBack={() => w.setActiveStep((prev) => Math.max(0, prev - 1))}
+        onCancel={onClose}
+        onNext={handleNext}
+      />
       <BatchQuickTransferDialog open={settingApart !== null} onClose={() => setSettingApart(null)} batch={batch} initialSelectedIds={settingApart ?? undefined} />
     </Dialog>
   );

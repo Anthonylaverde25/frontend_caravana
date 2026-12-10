@@ -7,6 +7,8 @@ import { PendingTactoFemale, usePendingTactoFemales } from '@/features/gestation
 export type ServiceMethod = 'NATURAL' | 'AI';
 
 const NATURAL_STEPS = ['Vientres del Lote', 'Selección de Torada', 'Parámetros del Servicio'];
+/** A loose natural service also says where the bulls go out and what stands there (Potreros P12). */
+const LOOSE_NATURAL_STEPS = [...NATURAL_STEPS, 'Lugar del servicio'];
 const AI_STEPS = ['Vientres y semen', 'Fecha y observaciones'];
 
 const isFemale = (c: Caravan) => c.sex === 'H' || (c.sex as string) === 'F' || (c.sex as string) === 'HEMBRA';
@@ -39,7 +41,10 @@ export function useStartServiceWizard(open: boolean, batchId: number | undefined
 
   const isAi = method === 'AI';
   const picksIndividually = isAi || isControlledService;
-  const steps = isAi ? AI_STEPS : NATURAL_STEPS;
+  // Controlled service and AI pick their females one by one: no place review.
+  const reviewsPlace = !picksIndividually;
+  const steps = isAi ? AI_STEPS : reviewsPlace ? LOOSE_NATURAL_STEPS : NATURAL_STEPS;
+  const placeStepIndex = reviewsPlace ? LOOSE_NATURAL_STEPS.length - 1 : -1;
 
   // Females of the batch: the empty ones are serviceable, the pregnant ones stay out.
   const batchFemales = useMemo(() => (batchId ? allCaravans.filter((c) => c.batch_id === batchId && isFemale(c)) : []), [allCaravans, batchId]);
@@ -87,7 +92,9 @@ export function useStartServiceWizard(open: boolean, batchId: number | undefined
   const stepError = (): string | null => {
     if (activeStep === 0 && exposedCount === 0) return 'No hay vientres vacíos para el servicio.';
     if (!isAi && activeStep === 1 && selectedMaleIds.length === 0) return 'Seleccioná al menos un toro.';
-    if (activeStep === steps.length - 1 && !plannedStartDate) return 'Indicá la fecha de inicio del servicio.';
+    // The date step: the last of AI, the parameters of a natural service (the place comes after it).
+    const dateStep = isAi ? steps.length - 1 : 2;
+    if (activeStep === dateStep && !plannedStartDate) return 'Indicá la fecha de inicio del servicio.';
     return null;
   };
 
@@ -112,7 +119,7 @@ export function useStartServiceWizard(open: boolean, batchId: number | undefined
         };
 
   return {
-    method, changeMethod, isAi, picksIndividually, steps, activeStep, setActiveStep,
+    method, changeMethod, isAi, picksIndividually, reviewsPlace, placeStepIndex, steps, activeStep, setActiveStep,
     isControlledService, setIsControlledService, selectedFemaleIds, setSelectedFemaleIds,
     selectedMaleIds, setSelectedMaleIds, plannedSemen, setPlannedSemen, plannedStraws,
     femaleSearch, setFemaleSearch, maleSearch, setMaleSearch,

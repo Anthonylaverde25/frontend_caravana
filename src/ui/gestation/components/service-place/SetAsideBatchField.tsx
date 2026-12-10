@@ -1,0 +1,64 @@
+import { useMemo, useState } from 'react';
+import { Button, FormHelperText, Stack } from '@mui/material';
+import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import OwnBatchPickerDialog from '@/ui/batches/components/external/OwnBatchPickerDialog';
+import { useBatches } from '@/features/batches/hooks/useBatches';
+
+interface SetAsideBatchFieldProps {
+	value: number | null;
+	label: string | null;
+	/** Batches that stay with the bulls: never a destination. */
+	excludeIds: number[];
+	subtitle: string;
+	error?: string;
+	onPick: (batchId: number, name: string) => void;
+}
+
+/** The batch the unfit females go to, chosen in the batch picker (never typed). */
+export default function SetAsideBatchField({
+	value,
+	label,
+	excludeIds,
+	subtitle,
+	error,
+	onPick
+}: SetAsideBatchFieldProps) {
+	const [open, setOpen] = useState(false);
+	const { data: batches = [] } = useBatches(undefined, undefined, 'own');
+	const options = useMemo(
+		() => batches.filter((b) => b.is_active && b.id != null && !excludeIds.includes(b.id)),
+		[batches, excludeIds]
+	);
+
+	return (
+		<Stack spacing={0.5}>
+			<Button
+				variant="outlined"
+				size="small"
+				onClick={() => setOpen(true)}
+				color={error ? 'error' : 'primary'}
+				startIcon={<FuseSvgIcon size={16}>heroicons-outline:arrow-right-circle</FuseSvgIcon>}
+				sx={{
+					alignSelf: 'flex-start',
+					textTransform: 'none',
+					fontWeight: value ? 700 : 500,
+					borderRadius: '6px'
+				}}
+			>
+				{value ? `A ${label}` : 'Elegir lote…'}
+			</Button>
+			{error && <FormHelperText error>{error}</FormHelperText>}
+			<OwnBatchPickerDialog
+				open={open}
+				batches={options}
+				selectedId={value ?? ''}
+				subtitle={subtitle}
+				onClose={() => setOpen(false)}
+				onPick={(batch) => {
+					onPick(batch.id!, batch.name);
+					setOpen(false);
+				}}
+			/>
+		</Stack>
+	);
+}
