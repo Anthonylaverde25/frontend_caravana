@@ -34,6 +34,7 @@ import BreedsCatalogSection from '@/ui/settings/components/sections/BreedsCatalo
 import DentitionScaleSection from '@/ui/settings/components/sections/DentitionScaleSection';
 import WeighingTypesSection from '@/ui/settings/components/sections/WeighingTypesSection';
 import MilestoneWeighingSection from '@/ui/settings/components/sections/MilestoneWeighingSection';
+import ServiceReminderSection from '@/ui/settings/components/sections/ServiceReminderSection';
 import WarehousesSection from '@/ui/settings/components/sections/WarehousesSection';
 import PaddocksSection from '@/ui/settings/components/sections/PaddocksSection';
 import { usePaddocks } from '@/features/paddocks/hooks/usePaddocks';
@@ -56,6 +57,7 @@ const SECTIONS: Record<SettingsSectionId, ComponentType> = {
   dentition: DentitionScaleSection,
   'weighing-types': WeighingTypesSection,
   'milestone-weighing': MilestoneWeighingSection,
+  'service-reminder': ServiceReminderSection,
   paddocks: PaddocksSection,
   warehouses: WarehousesSection,
   'item-units': ItemUnitsSection,

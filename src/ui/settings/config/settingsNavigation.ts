@@ -10,6 +10,7 @@ export type SettingsSectionId =
   | 'dentition'
   | 'weighing-types'
   | 'milestone-weighing'
+  | 'service-reminder'
   | 'paddocks'
   | 'warehouses'
   | 'item-units'
@@ -81,6 +82,13 @@ export const SETTINGS_NAVIGATION_GROUPS: SettingsNavGroupConfig[] = [
         icon: 'heroicons-outline:clock',
         title: 'Pesadas al nacer y al destete',
         description: 'Hasta cuándo una cría que se pesa después da su peso al nacer o de destete.',
+        permission: LIVESTOCK_VIEW,
+      },
+      {
+        id: 'service-reminder',
+        icon: 'heroicons-outline:chat-bubble-left-ellipsis',
+        title: 'Recordatorio de servicio',
+        description: 'Cada cuántos días se pregunta por WhatsApp si el servicio sigue en su potrero.',
         permission: LIVESTOCK_VIEW,
       },
       { id: 'paddocks', icon: 'heroicons-outline:map', title: 'Potreros', description: 'Potreros y corrales del campo, con su superficie.', permission: LIVESTOCK_VIEW },
