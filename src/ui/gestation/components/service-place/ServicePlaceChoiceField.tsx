@@ -8,6 +8,8 @@ interface ServicePlaceChoiceFieldProps {
 	/** Where the batch is today, for the first option; null = in no paddock, undefined = still reading. */
 	currentPaddockName: string | null | undefined;
 	error?: string;
+	/** A planned order keeps a paddock or where the batch is: «sin registrar» is decided at the start. */
+	allowUnregistered?: boolean;
 }
 
 /** «¿Dónde se hace el servicio?»: where the batch is (default), another paddock, or a place not registered. */
@@ -15,7 +17,8 @@ export default function ServicePlaceChoiceField({
 	value,
 	onChange,
 	currentPaddockName,
-	error
+	error,
+	allowUnregistered = true
 }: ServicePlaceChoiceFieldProps) {
 	const pick = (mode: string) => {
 		if (mode === 'PADDOCK') onChange({ mode: 'PADDOCK', paddockId: null });
@@ -68,11 +71,13 @@ export default function ServicePlaceChoiceField({
 						/>
 					</Box>
 				)}
-				<FormControlLabel
-					value="UNREGISTERED"
-					control={<Radio size="small" />}
-					label={<Typography variant="body2">En un lugar sin registrar</Typography>}
-				/>
+				{allowUnregistered && (
+					<FormControlLabel
+						value="UNREGISTERED"
+						control={<Radio size="small" />}
+						label={<Typography variant="body2">En un lugar sin registrar</Typography>}
+					/>
+				)}
 			</RadioGroup>
 		</Box>
 	);

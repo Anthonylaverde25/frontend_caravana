@@ -10,6 +10,11 @@ export interface IssueLotPayload {
 	/** Absent in a natural service: every empty female of the batch. */
 	selected_female_caravan_ids?: number[];
 	planned_semen?: { female_caravan_id: number; item_id: number }[];
+	/** Natural service (Potreros H2): where the bulls go out; a future start keeps it as the planned paddock. */
+	paddock_id?: number | null;
+	unregistered_place?: 1;
+	/** The answer to each group of the place review (P12). */
+	place_decisions?: { group: string; action: string; destination_batch_id?: number; destination_paddock_id?: number; reason?: string }[];
 }
 
 export interface IssueServiceOrdersPayload {

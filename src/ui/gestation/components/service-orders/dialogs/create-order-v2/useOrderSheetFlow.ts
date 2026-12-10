@@ -16,6 +16,7 @@ import { OrderSelection } from './useCreateOrderV2Wizard';
 import { OrderSheetDetails } from './useOrderSheetDetails';
 import { OrderSheetMode, ServiceMethodType } from './types';
 import type { OrderPostpartumRest } from './useOrderPostpartumRest';
+import { lotHasPlace, type LotPlaces } from './useLotPlaces';
 
 interface OrderSheetFlowParams {
 	open: boolean;
@@ -26,6 +27,7 @@ interface OrderSheetFlowParams {
 	batches: Batch[];
 	femalesByBatch: Map<number, LotFemales>;
 	postpartumRest: OrderPostpartumRest;
+	places: LotPlaces;
 	onClose: () => void;
 }
 
@@ -41,6 +43,7 @@ export function useOrderSheetFlow({
 	batches,
 	femalesByBatch,
 	postpartumRest,
+	places,
 	onClose
 }: OrderSheetFlowParams) {
 	const { enqueueSnackbar } = useSnackbar();
@@ -52,6 +55,8 @@ export function useOrderSheetFlow({
 
 	const lots = Array.from(selection.selectedBatches.values());
 	const planned = mode === 'issue' && isFutureDay(details.startDate);
+	/** The batches whose place is asked on the sheet: natural service with every empty female. */
+	const placeLots = mode === 'issue' ? lots.filter((lot) => lotHasPlace(type, lot)) : [];
 	const problems = orderSheetProblems({ mode, type, lots, batches, femalesByBatch, details, busyBulls });
 
 	useEffect(() => {
@@ -93,7 +98,11 @@ export function useOrderSheetFlow({
 					`${plural(orders.length, 'orden registrada', 'órdenes registradas')}: ${orders.map((o) => o.code).join(', ')}`
 				);
 			} else {
-				const result = await issue.mutateAsync(buildIssuePayload(type, lots, details, postpartumRest.accepted));
+				const result = await issue.mutateAsync(
+					buildIssuePayload(type, lots, details, postpartumRest.accepted, (batchId) =>
+						placeLots.some((lot) => lot.batchId === batchId) ? places.payloadOf(batchId) : {}
+					)
+				);
 				const codes = result.orders.map((o) => o.code).join(', ');
 				finish(
 					result.orders,
@@ -108,6 +117,7 @@ export function useOrderSheetFlow({
 				.response?.data;
 			const errors = data?.errors ?? {};
 			details.setErrors(errors);
+			places.takeServerErrors(lots, errors);
 			enqueueSnackbar(data?.message ?? 'No se pudo guardar la orden.', { variant: 'error' });
 
 			// What the server objected to is corrected on the sheet, where it shows in red.
@@ -121,11 +131,20 @@ export function useOrderSheetFlow({
 			return;
 		}
 
+		const placeProblem = places.validate(placeLots);
+
+		if (placeProblem) {
+			enqueueSnackbar(placeProblem, { variant: 'warning' });
+			return;
+		}
+
 		setConfirming(true);
 	};
 
 	return {
 		lots,
+		placeLots,
+		planned,
 		problems,
 		confirming,
 		proceed,

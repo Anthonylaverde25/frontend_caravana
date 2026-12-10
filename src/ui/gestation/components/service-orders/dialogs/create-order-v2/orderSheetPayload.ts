@@ -5,6 +5,7 @@ import type {
 import { LotFemales, EMPTY_LOT } from './lotFemales';
 import { OrderSheetDetails } from './useOrderSheetDetails';
 import { SelectedBatchState, ServiceMethodType } from './types';
+import type { LotPlacePayload } from './useLotPlaces';
 
 const serviceMethod = (type: ServiceMethodType) => (type === 'AI' ? 'AI' : 'NATURAL') as 'AI' | 'NATURAL';
 
@@ -17,7 +18,8 @@ export function buildIssuePayload(
 	type: ServiceMethodType,
 	lots: SelectedBatchState[],
 	details: OrderSheetDetails,
-	acceptNotRested = false
+	acceptNotRested = false,
+	placeOf: (batchId: number) => LotPlacePayload = () => ({})
 ): IssueServiceOrdersPayload {
 	const isAi = type === 'AI';
 
@@ -42,6 +44,7 @@ export function buildIssuePayload(
 							: 'multi',
 				is_controlled_service: !isAi && lot.mode === 'partial',
 				male_caravan_ids: bulls,
+				...placeOf(lot.batchId),
 				...(picks ? { selected_female_caravan_ids: lot.selectedCaravanIds } : {}),
 				...(isAi
 					? {

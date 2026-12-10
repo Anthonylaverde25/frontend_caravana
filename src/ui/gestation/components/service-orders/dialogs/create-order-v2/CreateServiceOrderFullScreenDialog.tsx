@@ -12,6 +12,8 @@ import { OrderSelection } from './useCreateOrderV2Wizard';
 import { OrderSheetDetails } from './useOrderSheetDetails';
 import { useOrderSheetFlow } from './useOrderSheetFlow';
 import { useOrderPostpartumRest } from './useOrderPostpartumRest';
+import { useLotPlaces } from './useLotPlaces';
+import LotPlacePanel from './components/LotPlacePanel';
 import { OrderSheetMode } from './types';
 import BullStaysPanel from './components/BullStaysPanel';
 import LotBullsPanel from './components/LotBullsPanel';
@@ -72,7 +74,8 @@ export const CreateServiceOrderFullScreenDialog: React.FC<CreateServiceOrderFull
 }) => {
 	const type = selection.serviceType;
 	const postpartumRest = useOrderPostpartumRest({ open, mode, type, selection, details, femalesByBatch });
-	const flow = useOrderSheetFlow({ open, mode, type, selection, details, batches, femalesByBatch, postpartumRest, onClose });
+	const places = useLotPlaces();
+	const flow = useOrderSheetFlow({ open, mode, type, selection, details, batches, femalesByBatch, postpartumRest, places, onClose });
 	const registering = mode === 'register';
 	const isAi = type === 'AI';
 	const plansSemen = !registering && isAi;
@@ -212,6 +215,16 @@ export const CreateServiceOrderFullScreenDialog: React.FC<CreateServiceOrderFull
 								/>
 							)}
 						</Paper>
+					)}
+
+					{!isLoading && (
+						<LotPlacePanel
+							lots={flow.placeLots}
+							batches={batches}
+							details={details}
+							planned={flow.planned}
+							places={places}
+						/>
 					)}
 				</Stack>
 			</Box>
