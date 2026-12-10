@@ -410,6 +410,9 @@ export interface DiagnosisFemale {
   identification: string;
   current_batch_id: number | null;
   current_batch_name: string | null;
+  /** The served batch she was with the bulls in (V14). */
+  exposed_batch_id?: number | null;
+  exposed_batch_name?: string | null;
   reproductive_status: FemaleReproductiveVerdict;
   diagnosed_at: string | null;
   exposed_from: string | null;
@@ -488,8 +491,30 @@ export interface ServiceOrderDiagnosis {
   rounds: DiagnosisRound[];
   females: DiagnosisFemale[];
   incidents: ServiceOrderIncident[];
+  /** The tacto per served batch, with its pregnancy rate (V14). */
+  by_batch?: DiagnosisBatchSummary[];
   /** Null when every cow entered with her rest completed. */
   postpartum_rest?: PostpartumRestOutcome | null;
+}
+
+/** The tacto of one served batch: pregnancy rate over the females that did not leave. */
+export interface DiagnosisBatchSummary {
+  batch_id: number | null;
+  batch_name: string | null;
+  females: number;
+  pregnant: number;
+  empty: number;
+  unchecked: number;
+  exited: number;
+  pregnancy_rate: number | null;
+}
+
+/**
+ * Every batch the order serves or served (Potreros P17), the one it started from included: a female
+ * in any of them is «in the service batch».
+ */
+export function servedBatchIds(order: Pick<ServiceOrder, 'batch_id' | 'batches'>): number[] {
+  return [...new Set([order.batch_id, ...(order.batches ?? []).map((b) => b.batch_id)])];
 }
 
 /**

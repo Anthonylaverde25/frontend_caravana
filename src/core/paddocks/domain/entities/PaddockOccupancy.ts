@@ -13,7 +13,7 @@ export interface PaddockIncident {
 	metadata: Record<string, unknown>;
 	status: 'OPEN' | 'RESOLVED';
 	status_label: string;
-	actions: Array<'SET_ASIDE' | 'VIEW_ORDER' | 'REGISTER_SERVICE' | 'ALREADY_SEPARATED'>;
+	actions: ('SET_ASIDE' | 'VIEW_ORDER' | 'REGISTER_SERVICE' | 'ALREADY_SEPARATED')[];
 	resolution: string | null;
 	resolved_at: string | null;
 	created_at: string | null;
@@ -27,6 +27,8 @@ export interface PaddockOccupant {
 	totalKg: number | null;
 	since: string;
 	days: number | null;
+	/** Females today: where the bulls can be let out. */
+	females: number;
 }
 
 /** A paddock today: its batches, or how long it rests. Load per ha only when it has a surface. */
@@ -40,6 +42,8 @@ export interface PaddockOccupancy extends Paddock {
 	totalKg: number | null;
 	headsPerHa: number | null;
 	batches: PaddockOccupant[];
+	/** The service order whose bulls are here today (P18). */
+	service: { orderId: number; code: string } | null;
 	/** Open incidents of the paddock, e.g. an unplanned crossing. */
 	openIncidents: PaddockIncident[];
 }

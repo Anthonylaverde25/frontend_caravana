@@ -72,7 +72,10 @@ export function useServicesQueue(
     const base = orders.filter(
       (order) =>
         isQueueOrder(order) &&
-        (filters.batchId === 'ALL' || order.batch_id === filters.batchId) &&
+        // An order serves every batch it lists (Potreros P17), not only the one it started from.
+        (filters.batchId === 'ALL' ||
+          order.batch_id === filters.batchId ||
+          (order.batches ?? []).some((b) => b.batch_id === filters.batchId)) &&
         matchesTraySearch(order, batchNameOf(order), filters.search)
     );
     const ofStage = (stage: QueueStage) => base.filter((order) => STAGE_OF[queuePhaseOf(order)] === stage);

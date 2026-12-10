@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSnackbar } from 'notistack';
 import { useCompany } from '@/contexts/CompanyContext';
-import { ServiceOrder, useCloseServiceOrderDiagnosis } from '@/features/gestation/hooks/useServiceOrders';
+import { ServiceOrder, servedBatchIds, useCloseServiceOrderDiagnosis } from '@/features/gestation/hooks/useServiceOrders';
 import { todayIso } from '@/ui/gestation/utils/reproductiveVerdict';
 import { apiErrorData } from '@/ui/gestation/utils/apiError';
 import { notifyConceptionWarnings } from '@/ui/gestation/utils/conceptionWarnings';
@@ -51,7 +51,7 @@ export function useCloseDiagnosisFlow(order: ServiceOrder, { entries = NO_ENTRIE
   const notInseminated = useNotInseminated(order);
   const needsBullDecision = order.status === 'APPROVED' && ctx.activeBullIds.length > 0;
   const projection = useMemo(
-    () => projectClosing(females, entries, decisions.closingDate, order.batch_id),
+    () => projectClosing(females, entries, decisions.closingDate, servedBatchIds(order)),
     [females, entries, decisions.closingDate, order.batch_id]
   );
 

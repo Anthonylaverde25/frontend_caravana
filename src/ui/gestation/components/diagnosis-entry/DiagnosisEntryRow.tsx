@@ -23,7 +23,8 @@ interface DiagnosisEntryRowProps {
   bulls: { id: number; identification: string }[];
   soleBull: { id: number; identification: string } | null;
   emptyDestinations: BatchOption[];
-  serviceBatchId: number;
+  /** Every batch the order serves (Potreros P17). */
+  serviceBatchIds: number[];
   allowNotDiagnosed: boolean;
   roundDate: string;
   onToggleSelected: () => void;
@@ -45,7 +46,7 @@ export default function DiagnosisEntryRow({
   bulls,
   soleBull,
   emptyDestinations,
-  serviceBatchId,
+  serviceBatchIds,
   allowNotDiagnosed,
   roundDate,
   onToggleSelected,
@@ -55,7 +56,7 @@ export default function DiagnosisEntryRow({
   const { cellSx, indexSx, zebraBg, selectedBg, errorRing } = useGridCellStyles();
   const current = verdictChip(female);
   const notices = previousVerdictNotices(female, value.result, roundDate);
-  const inServiceBatch = female.current_batch_id === serviceBatchId;
+  const inServiceBatch = female.current_batch_id !== null && serviceBatchIds.includes(female.current_batch_id);
   // Closing the order decides where the non-pregnant go; a round asks an exposed empty to leave.
   const mustLeave = !allowNotDiagnosed && stillExposedOn(female, roundDate);
 

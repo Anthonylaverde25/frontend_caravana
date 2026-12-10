@@ -14,8 +14,9 @@ export interface IPaddockRepository {
 	batchHistory(batchId: number): Promise<BatchPaddockStay[]>;
 	paddockHistory(paddockId: number): Promise<BatchPaddockStay[]>;
 	previewMove(batchId: number, paddockId: number | null, date: string): Promise<PaddockMove>;
-	move(batchId: number, paddockId: number | null, date: string, source: PaddockMoveSource): Promise<PaddockMove>;
+	/** bullsStay undefined: the bulls of a served batch follow the default (P22). */
+	move(batchId: number, paddockId: number | null, date: string, source: PaddockMoveSource, bullsStay?: boolean): Promise<PaddockMove>;
 	previewRotation(fromPaddockId: number, toPaddockId: number, batchIds: number[], date: string): Promise<PaddockMove[]>;
-	rotate(fromPaddockId: number, toPaddockId: number, batchIds: number[], date: string): Promise<PaddockMove[]>;
+	rotate(fromPaddockId: number, toPaddockId: number, batchIds: number[], date: string, bullsStay?: boolean): Promise<PaddockMove[]>;
 	movementForecast(caravanIds: number[], destinationBatchIds: number[]): Promise<PaddockMovementForecast>;
 }

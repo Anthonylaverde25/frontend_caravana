@@ -2,6 +2,7 @@ import { Paper, Stack, Typography } from '@mui/material';
 import { ServiceOrder, useServiceOrderDiagnosis } from '@/features/gestation/hooks/useServiceOrders';
 import { formatDay } from '@/ui/gestation/utils/reproductiveVerdict';
 import DiagnosisProgressBar from '../diagnosis-summary/DiagnosisProgressBar';
+import DiagnosisByBatchLines from '../diagnosis-summary/DiagnosisByBatchLines';
 import ServiceOrderIncidentsPanel from '../diagnosis-summary/ServiceOrderIncidentsPanel';
 import PostpartumRestOutcomeLine from '../postpartum-rest/PostpartumRestOutcomeLine';
 import { hasServiceEnded, isOpenStatus } from '../../utils/serviceOrderStatus';
@@ -31,6 +32,7 @@ export default function ServiceOrderDiagnosisPanel({ order, readOnly = false, sh
           isClosed={order.status === 'SUCCESS'}
           finalRate={order.final_pregnancy_rate ?? null}
         />
+        {diagnosis?.by_batch && <DiagnosisByBatchLines byBatch={diagnosis.by_batch} />}
         {hasServiceEnded(order.status) && order.suggested_diagnosis_date && (
           <Typography variant="caption" color="text.secondary">
             Toros retirados el {formatDay(order.actual_end_date)} · tacto sugerido desde el {formatDay(order.suggested_diagnosis_date)}

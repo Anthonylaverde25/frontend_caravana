@@ -76,15 +76,15 @@ export interface TactoFemaleGroup {
   females: DiagnosisFemale[];
 }
 
-/** Females by their current batch, the service batch first: an empty moved out stays reachable. */
-export function groupByBatch(females: DiagnosisFemale[], serviceBatchId: number): TactoFemaleGroup[] {
+/** Females by their current batch, the served batches first: an empty moved out stays reachable. */
+export function groupByBatch(females: DiagnosisFemale[], serviceBatchIds: number[]): TactoFemaleGroup[] {
   const groups = new Map<string, TactoFemaleGroup>();
   females.forEach((female) => {
     const key = String(female.current_batch_id ?? 'none');
     const group = groups.get(key) ?? {
       key,
       batchName: female.current_batch_name ?? 'Sin lote',
-      isServiceBatch: female.current_batch_id === serviceBatchId,
+      isServiceBatch: female.current_batch_id !== null && serviceBatchIds.includes(female.current_batch_id),
       females: [],
     };
     group.females.push(female);

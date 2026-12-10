@@ -54,7 +54,15 @@ export const PaddockMapper = {
 				: null,
 			to: raw.to ?? null,
 			sharesWith: raw.shares_with ?? [],
-			warnings: raw.warnings ?? []
+			warnings: raw.warnings ?? [],
+			service: raw.service
+				? {
+						orderId: raw.service.order_id,
+						code: raw.service.code,
+						servedBatches: raw.service.served_batches ?? [],
+						bullsGoByDefault: !!raw.service.bulls_go_by_default
+					}
+				: null
 		};
 	},
 
@@ -78,8 +86,10 @@ export const PaddockMapper = {
 						heads: b.heads ?? 0,
 						totalKg: b.total_kg ?? null,
 						since: b.since,
-						days: b.days ?? null
+						days: b.days ?? null,
+						females: b.females ?? 0
 					})),
+					service: p.service ? { orderId: p.service.order_id, code: p.service.code } : null,
 					openIncidents: p.open_incidents ?? []
 				})
 			),

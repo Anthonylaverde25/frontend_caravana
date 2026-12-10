@@ -14,7 +14,9 @@ function useInvalidateAfterMove() {
 		Promise.all([
 			queryClient.invalidateQueries({ queryKey: paddockKeys.all(activeCompanyId) }),
 			queryClient.invalidateQueries({ queryKey: ['batches', activeCompanyId] }),
-			queryClient.invalidateQueries({ queryKey: ['batch'] })
+			queryClient.invalidateQueries({ queryKey: ['batch'] }),
+			// A served batch can take its service order with it (P22).
+			queryClient.invalidateQueries({ queryKey: ['service-orders'] })
 		]);
 }
 
@@ -23,8 +25,8 @@ export const useMoveBatchToPaddock = () => {
 	const useCase = new MoveBatchToPaddockUseCase(paddockRepository);
 
 	return useMutation({
-		mutationFn: (v: { batchId: number; paddockId: number | null; date: string; source?: PaddockMoveSource }) =>
-			useCase.execute(v.batchId, v.paddockId, v.date, v.source),
+		mutationFn: (v: { batchId: number; paddockId: number | null; date: string; source?: PaddockMoveSource; bullsStay?: boolean }) =>
+			useCase.execute(v.batchId, v.paddockId, v.date, v.source, v.bullsStay),
 		onSuccess: invalidate
 	});
 };
@@ -34,8 +36,8 @@ export const useRotatePaddock = () => {
 	const useCase = new RotatePaddockUseCase(paddockRepository);
 
 	return useMutation({
-		mutationFn: (v: { fromPaddockId: number; toPaddockId: number; batchIds: number[]; date: string }) =>
-			useCase.execute(v.fromPaddockId, v.toPaddockId, v.batchIds, v.date),
+		mutationFn: (v: { fromPaddockId: number; toPaddockId: number; batchIds: number[]; date: string; bullsStay?: boolean }) =>
+			useCase.execute(v.fromPaddockId, v.toPaddockId, v.batchIds, v.date, v.bullsStay),
 		onSuccess: invalidate
 	});
 };

@@ -9,6 +9,7 @@ import { paddockPreviews, useMoveBatchToPaddock } from '@/features/paddocks/hook
 import CatalogDialogFrame from '@/ui/items/components/CatalogDialogFrame';
 import { readApiErrors } from '@/ui/items/components/apiErrors';
 import PaddockSelect, { NO_PADDOCK } from '../shared/PaddockSelect';
+import BullsGoWithBatchField from './BullsGoWithBatchField';
 import MovePreviewSummary from './MovePreviewSummary';
 
 interface MoveBatchToPaddockDialogProps {
@@ -27,7 +28,14 @@ const TEXT_BUTTON = { fontWeight: 600, color: 'primary.main', textTransform: 'no
  * "Cambiar de potrero": paddock and date (today, editable backwards), then a review of only what
  * changes. The main button validates on click; the backend answers each field.
  */
-export default function MoveBatchToPaddockDialog({ open, onClose, batch, initialPaddockId = null, initialDate, source = 'MANUAL' }: MoveBatchToPaddockDialogProps) {
+export default function MoveBatchToPaddockDialog({
+	open,
+	onClose,
+	batch,
+	initialPaddockId = null,
+	initialDate,
+	source = 'MANUAL'
+}: MoveBatchToPaddockDialogProps) {
 	const { enqueueSnackbar } = useSnackbar();
 	const { mutateAsync, isPending } = useMoveBatchToPaddock();
 	const [paddock, setPaddock] = useState('');
@@ -36,14 +44,18 @@ export default function MoveBatchToPaddockDialog({ open, onClose, batch, initial
 	const [errors, setErrors] = useState<Record<string, string>>({});
 	const [domain, setDomain] = useState<string | null>(null);
 	const [checking, setChecking] = useState(false);
+	// P22: null until the user changes the default answer for the bulls of a served batch.
+	const [bullsGo, setBullsGo] = useState<boolean | null>(null);
 
 	useEffect(() => {
 		if (!open) return;
+
 		setPaddock(initialPaddockId ? String(initialPaddockId) : '');
 		setDate(initialDate ?? todayIso());
 		setPreview(null);
 		setErrors({});
 		setDomain(null);
+		setBullsGo(null);
 	}, [open, initialPaddockId, initialDate]);
 
 	const paddockId = paddock === NO_PADDOCK || paddock === '' ? null : Number(paddock);
@@ -60,6 +72,7 @@ export default function MoveBatchToPaddockDialog({ open, onClose, batch, initial
 			setErrors({ paddock_id: 'Elegí a qué potrero va.' });
 			return;
 		}
+
 		setChecking(true);
 		try {
 			setPreview(await paddockPreviews.move(batch.id, paddockId, date));
@@ -74,8 +87,16 @@ export default function MoveBatchToPaddockDialog({ open, onClose, batch, initial
 
 	const confirm = async () => {
 		try {
-			const done = await mutateAsync({ batchId: batch.id, paddockId, date, source });
-			enqueueSnackbar(done.to ? `${batch.name} está en ${done.to.name}.` : `${batch.name} quedó sin potrero.`, { variant: 'success' });
+			const done = await mutateAsync({
+				batchId: batch.id,
+				paddockId,
+				date,
+				source,
+				bullsStay: bullsGo === null ? undefined : !bullsGo
+			});
+			enqueueSnackbar(done.to ? `${batch.name} está en ${done.to.name}.` : `${batch.name} quedó sin potrero.`, {
+				variant: 'success'
+			});
 			onClose();
 		} catch (error) {
 			fail(error);
@@ -83,19 +104,69 @@ export default function MoveBatchToPaddockDialog({ open, onClose, batch, initial
 	};
 
 	return (
-		<CatalogDialogFrame open={open} title={`Cambiar de potrero · ${batch.name}`} onClose={onClose} onSubmit={preview ? confirm : review}
-			submitLabel={preview ? 'Confirmar' : 'Revisar'} pending={isPending || checking} error={domain}
-			extraActions={preview && <Button variant="text" onClick={() => setPreview(null)} sx={TEXT_BUTTON}>Cambiar</Button>}>
+		<CatalogDialogFrame
+			open={open}
+			title={`Cambiar de potrero · ${batch.name}`}
+			onClose={onClose}
+			onSubmit={preview ? confirm : review}
+			submitLabel={preview ? 'Confirmar' : 'Revisar'}
+			pending={isPending || checking}
+			error={domain}
+			extraActions={
+				preview && (
+					<Button
+						variant="text"
+						onClick={() => setPreview(null)}
+						sx={TEXT_BUTTON}
+					>
+						Cambiar
+					</Button>
+				)
+			}
+		>
 			{preview ? (
-				<MovePreviewSummary moves={[preview]} />
+				<Stack spacing={2}>
+					<MovePreviewSummary moves={[preview]} />
+					<BullsGoWithBatchField
+						moves={[preview]}
+						value={bullsGo}
+						onChange={setBullsGo}
+					/>
+				</Stack>
 			) : (
 				<Stack spacing={2}>
-					<PaddockSelect value={paddock} onChange={(v) => { setPaddock(v); setErrors({}); }} label="A qué potrero va"
-						allowNone={batch.currentPaddock !== null} excludeId={batch.currentPaddock?.id ?? null} error={errors.paddock_id}
-						helperText={batch.currentPaddock ? `Hoy está en ${batch.currentPaddock.name}.` : 'Hoy no está en ningún potrero.'} />
-					<TextField type="date" label="Fecha" variant="filled" fullWidth value={date} onChange={(e) => { setDate(e.target.value); setErrors({}); }}
-						InputProps={{ sx: { bgcolor: 'action.hover' } }} inputProps={{ max: todayIso() }} InputLabelProps={{ shrink: true }}
-						error={!!errors.date} helperText={errors.date ?? 'Si lo movieron otro día, cambiá la fecha.'} />
+					<PaddockSelect
+						value={paddock}
+						onChange={(v) => {
+							setPaddock(v);
+							setErrors({});
+						}}
+						label="A qué potrero va"
+						allowNone={batch.currentPaddock !== null}
+						excludeId={batch.currentPaddock?.id ?? null}
+						error={errors.paddock_id}
+						helperText={
+							batch.currentPaddock
+								? `Hoy está en ${batch.currentPaddock.name}.`
+								: 'Hoy no está en ningún potrero.'
+						}
+					/>
+					<TextField
+						type="date"
+						label="Fecha"
+						variant="filled"
+						fullWidth
+						value={date}
+						onChange={(e) => {
+							setDate(e.target.value);
+							setErrors({});
+						}}
+						InputProps={{ sx: { bgcolor: 'action.hover' } }}
+						inputProps={{ max: todayIso() }}
+						InputLabelProps={{ shrink: true }}
+						error={!!errors.date}
+						helperText={errors.date ?? 'Si lo movieron otro día, cambiá la fecha.'}
+					/>
 				</Stack>
 			)}
 		</CatalogDialogFrame>

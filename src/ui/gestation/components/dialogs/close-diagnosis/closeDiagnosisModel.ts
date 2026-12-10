@@ -47,7 +47,7 @@ export function projectClosing(
   females: DiagnosisFemale[],
   state: DiagnosisEntryState,
   closingDate: string,
-  serviceBatchId: number
+  serviceBatchIds: number[]
 ): ProjectedClosing {
   const projection: ProjectedClosing = {
     pregnant: 0,
@@ -67,7 +67,7 @@ export function projectClosing(
 
     const verdict = projectedVerdict(female, state, closingDate);
     const leavesNow = value.result === 'EMPTY' && value.empty_destination_batch_id !== null;
-    const inServiceBatch = female.current_batch_id === serviceBatchId && !leavesNow;
+    const inServiceBatch = female.current_batch_id !== null && serviceBatchIds.includes(female.current_batch_id) && !leavesNow;
 
     switch (verdict) {
       case 'PREGNANT':

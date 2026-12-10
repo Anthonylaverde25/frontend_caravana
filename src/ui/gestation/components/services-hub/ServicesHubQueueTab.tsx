@@ -51,8 +51,17 @@ export default function ServicesHubQueueTab({ orders, batches, caravans, onSwitc
   const [detailOrderId, setDetailOrderId] = useState<number | null>(Number(searchParams.get('orderId')) || null);
 
   const batchNames = useMemo(() => new Map(batches.map((b) => [b.id, b.name])), [batches]);
+  // The batches the order serves today (P17); one that already left counts only when none is left.
   const batchNameOf = useCallback(
-    (order: ServiceOrder) => batchNames.get(order.batch_id) || order.batch_name || `Lote #${order.batch_id}`,
+    (order: ServiceOrder) => {
+      const served = order.batches ?? [];
+      const running = served.filter((b) => b.served_until === null);
+      const listed = running.length > 0 ? running : served;
+
+      if (listed.length > 0) return listed.map((b) => batchNames.get(b.batch_id) || b.batch_name || `Lote #${b.batch_id}`).join(' + ');
+
+      return batchNames.get(order.batch_id) || order.batch_name || `Lote #${order.batch_id}`;
+    },
     [batchNames]
   );
   const batchOptions = useMemo(() => batches.map((b) => ({ id: b.id as number, name: b.name as string })), [batches]);

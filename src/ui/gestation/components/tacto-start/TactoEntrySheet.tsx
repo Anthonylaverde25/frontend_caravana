@@ -4,7 +4,7 @@ import SheetGrid from '@/components/sheet-grid/SheetGrid';
 import SheetGridEmptyRow from '@/components/sheet-grid/SheetGridEmptyRow';
 import SheetGridGroupRow from '@/components/sheet-grid/SheetGridGroupRow';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
-import type { DiagnosisFemale } from '@/features/gestation/hooks/useServiceOrders';
+import type { DiagnosisBatchSummary, DiagnosisFemale } from '@/features/gestation/hooks/useServiceOrders';
 import DiagnosisEntryRow, { type BatchOption } from '../diagnosis-entry/DiagnosisEntryRow';
 import { entryOf } from '../diagnosis-entry/diagnosisEntryModel';
 import type { DiagnosisEntryController } from '../diagnosis-entry/useDiagnosisEntryState';
@@ -20,12 +20,24 @@ const COLUMNS: { label: string; minWidth: number }[] = [
   { label: 'Nota', minWidth: 160 },
 ];
 
+/** «3 vientre(s) · 2 preñadas · 66,7 %»: the rate of the served batch, counted over those that did not leave. */
+function groupCaption(count: number, summary?: DiagnosisBatchSummary): string {
+  const heads = `${count} vientre(s)`;
+  if (!summary || summary.pregnant + summary.empty === 0) return heads;
+
+  const rate = summary.pregnancy_rate === null ? '' : ` · ${summary.pregnancy_rate.toLocaleString('es-AR')} %`;
+  return `${heads} · ${summary.pregnant} preñada(s)${rate}`;
+}
+
 type Height = number | string | Partial<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl', number | string>>;
 
 interface TactoEntrySheetProps {
   females: DiagnosisFemale[];
   entry: DiagnosisEntryController;
-  serviceBatchId: number;
+  /** Every batch the order serves (Potreros P17). */
+  serviceBatchIds: number[];
+  /** The tacto per served batch, for the pregnancy rate of each group (V14). */
+  byBatch?: DiagnosisBatchSummary[];
   roundDate: string;
   bulls: { id: number; identification: string }[];
   soleBull: { id: number; identification: string } | null;
@@ -42,7 +54,8 @@ interface TactoEntrySheetProps {
 export default function TactoEntrySheet({
   females,
   entry,
-  serviceBatchId,
+  serviceBatchIds,
+  byBatch = [],
   roundDate,
   bulls,
   soleBull,
@@ -67,9 +80,9 @@ export default function TactoEntrySheet({
             matchesFilter(female, filter, roundDate, entryOf(entry.values, female.female_caravan_id).result !== 'UNCHECKED') &&
             (term === '' || female.identification.toLowerCase().includes(term))
         ),
-        serviceBatchId
+        serviceBatchIds
       ),
-    [females, filter, roundDate, term, serviceBatchId, entry.values]
+    [females, filter, roundDate, term, serviceBatchIds, entry.values]
   );
   const shownIds = groups.flatMap((group) => group.females.map((female) => female.female_caravan_id));
   const shownSelected = shownIds.filter((id) => entry.selected.has(id)).length;
@@ -127,7 +140,7 @@ export default function TactoEntrySheet({
                 <SheetGridGroupRow
                   colSpan={COLUMNS.length + 4}
                   name={group.batchName}
-                  caption={`${ids.length} vientre(s)`}
+                  caption={groupCaption(ids.length, byBatch.find((b) => String(b.batch_id) === group.key))}
                   check={{ checked: picked === ids.length, indeterminate: picked > 0 && picked < ids.length, onChange: (on) => entry.selectMany(ids, on) }}
                   trailing={
                     !group.isServiceBatch && (
@@ -149,7 +162,7 @@ export default function TactoEntrySheet({
                       bulls={bulls}
                       soleBull={soleBull}
                       emptyDestinations={emptyDestinations}
-                      serviceBatchId={serviceBatchId}
+                      serviceBatchIds={serviceBatchIds}
                       allowNotDiagnosed={allowNotDiagnosed}
                       roundDate={roundDate}
                       onToggleSelected={() => entry.toggleSelected(id)}

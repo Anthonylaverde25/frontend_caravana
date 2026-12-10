@@ -1,0 +1,56 @@
+import { Checkbox, FormControlLabel, Stack, Typography } from '@mui/material';
+import { PaddockMove } from '@/core/paddocks/domain/entities/PaddockMove';
+import { formatDate } from '@/core/paddocks/domain/rules/paddockRules';
+
+interface BullsGoWithBatchFieldProps {
+	moves: PaddockMove[];
+	/** null: nobody answered, each order follows its default. */
+	value: boolean | null;
+	onChange: (go: boolean) => void;
+}
+
+const names = (list: { name: string | null }[]) => list.map((b) => b.name ?? 'un lote').join(', ');
+
+/**
+ * P22: the bulls of the order serving the moved batches go with them, marked, unmarkable. The text
+ * says what each answer does: who stops being in service and from when.
+ */
+export default function BullsGoWithBatchField({ moves, value, onChange }: BullsGoWithBatchFieldProps) {
+	const services = [...new Map(moves.filter((m) => m.service).map((m) => [m.service!.orderId, m.service!])).values()];
+
+	if (services.length === 0) return null;
+
+	const movingIds = new Set(moves.map((m) => m.batch.id));
+	const go = value ?? services.every((s) => s.bullsGoByDefault);
+	const codes = services.map((s) => s.code).join(', ');
+	const leftBehind = services.flatMap((s) => s.servedBatches).filter((b) => !movingIds.has(b.id));
+	const moving = moves.filter((m) => m.service);
+	const date = formatDate(moves[0]?.date ?? null);
+	const from = moves[0]?.from?.paddockName ?? 'donde están';
+
+	const consequence = go
+		? leftBehind.length > 0
+			? `${names(leftBehind)} se queda sin toros: deja de estar en servicio desde el ${date}.`
+			: `El servicio sigue sin cortes en ${moves[0]?.to?.name ?? 'el potrero nuevo'}.`
+		: `Los toros se quedan en ${from}: ${names(moving.map((m) => m.batch))} deja de estar en servicio desde el ${date}.`;
+
+	return (
+		<Stack sx={{ px: 1.5, py: 1, borderRadius: '6px', bgcolor: 'action.hover' }}>
+			<FormControlLabel
+				control={
+					<Checkbox
+						size="small"
+						checked={go}
+						onChange={(e) => onChange(e.target.checked)}
+					/>
+				}
+				label={
+					<Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>
+						{`Los toros de ${codes} van con ${moving.length > 1 ? 'los lotes' : 'el lote'}`}
+					</Typography>
+				}
+			/>
+			<Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', pl: 4 }}>{consequence}</Typography>
+		</Stack>
+	);
+}

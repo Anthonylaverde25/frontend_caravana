@@ -16,6 +16,17 @@ export interface PaddockMove {
 	sharesWith: PaddockBatchRef[];
 	/** Informative: they never stop the move. */
 	warnings: string[];
+	/** The service order whose bulls are with the batch: the screen asks whether they go (P22). */
+	service: PaddockMoveService | null;
+}
+
+export interface PaddockMoveService {
+	orderId: number;
+	code: string;
+	/** The batches the order serves today. */
+	servedBatches: { id: number; name: string | null }[];
+	/** The bulls go when every served batch moves; otherwise they stay with the rest. */
+	bullsGoByDefault: boolean;
 }
 
 /** Which batch a movement of animals leaves empty, and which destination is in no paddock (P7). */

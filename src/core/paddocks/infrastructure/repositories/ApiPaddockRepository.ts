@@ -48,8 +48,13 @@ export class ApiPaddockRepository implements IPaddockRepository {
 		return PaddockMapper.move(response.data);
 	}
 
-	async move(batchId: number, paddockId: number | null, date: string, source: PaddockMoveSource): Promise<PaddockMove> {
-		const response = await axiosInstance.post<any>(`/batches/${batchId}/paddock-move`, { paddock_id: paddockId, date, source });
+	async move(batchId: number, paddockId: number | null, date: string, source: PaddockMoveSource, bullsStay?: boolean): Promise<PaddockMove> {
+		const response = await axiosInstance.post<any>(`/batches/${batchId}/paddock-move`, {
+			paddock_id: paddockId,
+			date,
+			source,
+			...(bullsStay === undefined ? {} : { bulls_stay: bullsStay })
+		});
 		return PaddockMapper.move(response.data);
 	}
 
@@ -58,8 +63,13 @@ export class ApiPaddockRepository implements IPaddockRepository {
 		return (response.data.moves ?? []).map(PaddockMapper.move);
 	}
 
-	async rotate(fromPaddockId: number, toPaddockId: number, batchIds: number[], date: string): Promise<PaddockMove[]> {
-		const response = await axiosInstance.post<any>(`/paddocks/${fromPaddockId}/rotate`, { to_paddock_id: toPaddockId, batch_ids: batchIds, date });
+	async rotate(fromPaddockId: number, toPaddockId: number, batchIds: number[], date: string, bullsStay?: boolean): Promise<PaddockMove[]> {
+		const response = await axiosInstance.post<any>(`/paddocks/${fromPaddockId}/rotate`, {
+			to_paddock_id: toPaddockId,
+			batch_ids: batchIds,
+			date,
+			...(bullsStay === undefined ? {} : { bulls_stay: bullsStay })
+		});
 		return (response.data.moves ?? []).map(PaddockMapper.move);
 	}
 

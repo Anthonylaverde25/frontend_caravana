@@ -50,6 +50,8 @@ export function useStartBatchService(batchId?: number) {
       queryClient.invalidateQueries({ queryKey: ['service-orders'] });
       queryClient.invalidateQueries({ queryKey: ['caravans'] });
       queryClient.invalidateQueries({ queryKey: ['gestation'] });
+      // The service takes a place: the paddock cards show it (P18).
+      queryClient.invalidateQueries({ queryKey: ['paddocks'] });
     },
     onError: (error: any) => {
       const msg = error.response?.data?.message || 'Error al iniciar el servicio';

@@ -1,7 +1,7 @@
 import React, { forwardRef, useMemo, useState } from 'react';
 import { Alert, Box, CircularProgress, Dialog, Paper, Slide, Stack, Typography } from '@mui/material';
 import type { TransitionProps } from '@mui/material/transitions';
-import { useServiceOrders } from '@/features/gestation/hooks/useServiceOrders';
+import { servedBatchIds, useServiceOrders } from '@/features/gestation/hooks/useServiceOrders';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import { useDiagnosisEntryState } from '../diagnosis-entry/useDiagnosisEntryState';
 import { useDiagnosisRoundContext } from '../diagnosis-entry/useDiagnosisRoundContext';
@@ -110,7 +110,8 @@ export default function TactoStartDialog({ orderId, mode, returnTo, onClose }: T
             <TactoEntrySheet
               females={females}
               entry={entry}
-              serviceBatchId={order.batch_id}
+              serviceBatchIds={servedBatchIds(order)}
+              byBatch={ctx.diagnosis?.by_batch}
               roundDate={roundDate}
               bulls={ctx.bulls}
               soleBull={ctx.soleBull}
