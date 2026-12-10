@@ -1,16 +1,18 @@
-import { Alert, Box, Button, Grid, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Grid, Paper, Stack, TextField, Typography } from '@mui/material';
 import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import type { ServiceOrderDiagnosis } from '@/features/gestation/hooks/useServiceOrders';
 import { formatDay, todayIso } from '@/ui/gestation/utils/reproductiveVerdict';
 import type { BatchOption } from '../../diagnosis-entry/DiagnosisEntryRow';
 import type { ClosingDecisions, ProjectedClosing } from './closeDiagnosisModel';
+import EmptiesDestinationFields from './EmptiesDestinationFields';
 
 interface CloseConfirmationStepProps {
   diagnosis: ServiceOrderDiagnosis;
   projection: ProjectedClosing;
   decisions: ClosingDecisions;
   onDecisions: (patch: Partial<ClosingDecisions>) => void;
-  destinations: BatchOption[];
+  /** The destinations that can take these females (never the Torada or a steer batch). */
+  destinationsFor: (femaleIds: number[]) => BatchOption[];
   /** Without bulls to decide on, moving the final empties is the only decision of the order. */
   offerEmptiesMove: boolean;
   /** No verdicts came with the closing: its day is chosen here. */
@@ -41,7 +43,7 @@ export default function CloseConfirmationStep({
   projection,
   decisions,
   onDecisions,
-  destinations,
+  destinationsFor,
   offerEmptiesMove,
   canChooseDate,
   onLoadPending,
@@ -116,23 +118,13 @@ export default function CloseConfirmationStep({
         </Alert>
       )}
 
-      {offerEmptiesMove && projection.emptiesInServiceBatch > 0 && (
-        <TextField
-          select
-          SelectProps={{ displayEmpty: true }}
-          fullWidth
-          variant="filled"
-          label={`Vacías que siguen en el lote de servicio (${projection.emptiesInServiceBatch})`}
-          InputLabelProps={{ shrink: true }}
-          value={decisions.emptiesTargetBatchId ?? ''}
-          onChange={(e) => onDecisions({ emptiesTargetBatchId: e.target.value === '' ? null : Number(e.target.value) })}
-          sx={{ bgcolor: 'action.hover' }}
-        >
-          <MenuItem value=""><em>Quedan en el lote</em></MenuItem>
-          {destinations.map((batch) => (
-            <MenuItem key={batch.id} value={batch.id}>Salen a: {batch.name}</MenuItem>
-          ))}
-        </TextField>
+      {offerEmptiesMove && projection.emptiesByBatch.length > 0 && (
+        <EmptiesDestinationFields
+          groups={projection.emptiesByBatch}
+          targets={decisions.emptiesTargets}
+          onChange={(emptiesTargets) => onDecisions({ emptiesTargets })}
+          destinationsFor={destinationsFor}
+        />
       )}
 
       <EmployeeAssigneeSelect

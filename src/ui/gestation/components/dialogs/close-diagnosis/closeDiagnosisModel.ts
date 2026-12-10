@@ -13,13 +13,21 @@ export type CloseStep = 'confirm' | 'bulls';
 export interface ClosingDecisions {
   closingDate: string;
   observations: string;
-  emptiesTargetBatchId: number | null;
+  /** Served batch id → batch its final empties leave to; a batch not listed keeps them. */
+  emptiesTargets: Record<number, number>;
   bullAction: ServiceClosureBullAction | null;
   bullDestinationBatchId: number | null;
   scheduledMovementDate: string;
   remainingAction: ServiceClosureRemainingFemalesAction | null;
   remainingTargetBatchId: number | null;
   completedByEmployeeId: number | null;
+}
+
+/** The final empties still in one served batch: each batch decides where its own go. */
+export interface EmptiesGroup {
+  batchId: number;
+  batchName: string;
+  femaleIds: number[];
 }
 
 export interface ProjectedClosing {
@@ -32,6 +40,10 @@ export interface ProjectedClosing {
   /** Empty or without diagnosis, still in the service batch after the closing. */
   nonPregnantInServiceBatch: number;
   emptiesInServiceBatch: number;
+  /** The same empties, per served batch they are in. */
+  emptiesByBatch: EmptiesGroup[];
+  /** Ids of the non-pregnant females still in a served batch. */
+  nonPregnantIds: number[];
   statedThisRound: number;
 }
 
@@ -58,8 +70,11 @@ export function projectClosing(
     rate: null,
     nonPregnantInServiceBatch: 0,
     emptiesInServiceBatch: 0,
+    emptiesByBatch: [],
+    nonPregnantIds: [],
     statedThisRound: 0,
   };
+  const groups = new Map<number, EmptiesGroup>();
 
   females.forEach((female) => {
     const value = entryOf(state, female.female_caravan_id);
@@ -75,14 +90,25 @@ export function projectClosing(
         break;
       case 'EMPTY':
         projection.empty++;
-        if (inServiceBatch) {
+        if (inServiceBatch && female.current_batch_id !== null) {
           projection.emptiesInServiceBatch++;
           projection.nonPregnantInServiceBatch++;
+          projection.nonPregnantIds.push(female.female_caravan_id);
+          const group = groups.get(female.current_batch_id) ?? {
+            batchId: female.current_batch_id,
+            batchName: female.current_batch_name ?? `Lote #${female.current_batch_id}`,
+            femaleIds: [],
+          };
+          group.femaleIds.push(female.female_caravan_id);
+          groups.set(female.current_batch_id, group);
         }
         break;
       case 'NOT_DIAGNOSED':
         projection.notDiagnosed++;
-        if (inServiceBatch) projection.nonPregnantInServiceBatch++;
+        if (inServiceBatch) {
+          projection.nonPregnantInServiceBatch++;
+          projection.nonPregnantIds.push(female.female_caravan_id);
+        }
         break;
       case 'EXITED':
         projection.exited++;
@@ -92,6 +118,7 @@ export function projectClosing(
     }
   });
 
+  projection.emptiesByBatch = [...groups.values()];
   const denominator = projection.pregnant + projection.empty;
   projection.rate = denominator > 0 ? Math.round((projection.pregnant * 10000) / denominator) / 100 : null;
 
@@ -135,7 +162,11 @@ export function buildClosePayload(
     observations: decisions.observations.trim() || null,
     diagnoses,
     not_diagnosed: notDiagnosed,
-    empties_target_batch_id: keepsBulls ? null : decisions.emptiesTargetBatchId,
+    empties_targets: keepsBulls
+      ? []
+      : projection.emptiesByBatch
+          .filter((group) => decisions.emptiesTargets[group.batchId] != null)
+          .map((group) => ({ batch_id: group.batchId, target_batch_id: decisions.emptiesTargets[group.batchId] })),
     bull_action: needsBullDecision ? decisions.bullAction : null,
     bull_destination_batch_id: needsBullDecision && decisions.bullAction !== 'STAY' ? decisions.bullDestinationBatchId : null,
     scheduled_movement_date: needsBullDecision && decisions.bullAction === 'SCHEDULE' ? decisions.scheduledMovementDate : null,

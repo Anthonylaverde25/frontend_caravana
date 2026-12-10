@@ -1,7 +1,9 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
+import { useBatchTypes } from '@/features/batch-types/hooks/useBatchTypes';
+import { destinationsForFemales } from '@/ui/gestation/utils/femaleDestinations';
 import { ServiceOrder, useServiceOrderDiagnosis, servesBatch } from '@/features/gestation/hooks/useServiceOrders';
 import type { BatchOption } from './DiagnosisEntryRow';
 
@@ -14,6 +16,7 @@ export function useDiagnosisRoundContext(order: ServiceOrder | null) {
   const diagnosis = useServiceOrderDiagnosis(order?.id);
   const { data: caravans = [] } = useCaravans(activeCompanyId);
   const { data: batches = [] } = useBatches(undefined, undefined, 'own');
+  const { data: batchTypes = [] } = useBatchTypes();
 
   const bulls = useMemo(() => {
     const ids = order?.all_male_caravan_ids?.length ? order.all_male_caravan_ids : (order?.male_caravan_ids ?? []);
@@ -36,8 +39,14 @@ export function useDiagnosisRoundContext(order: ServiceOrder | null) {
     () =>
       batches
         .filter((b) => b.isActive() && !b.provider_id && !b.is_system && !(order && servesBatch(order, b.id)))
-        .map((b) => ({ id: b.id, name: b.name })),
+        .map((b) => ({ id: b.id, name: b.name, batch_type_id: b.batch_type_id ?? null })),
     [batches, order]
+  );
+
+  /** The destinations that can take these females (never the Torada or a steer batch). */
+  const destinationsFor = useCallback(
+    (femaleIds: number[]) => destinationsForFemales(destinations, batchTypes, caravans, femaleIds),
+    [destinations, batchTypes, caravans]
   );
 
   return {
@@ -49,6 +58,7 @@ export function useDiagnosisRoundContext(order: ServiceOrder | null) {
     activeBullIds,
     soleBull,
     destinations,
+    destinationsFor,
     caravans,
   };
 }

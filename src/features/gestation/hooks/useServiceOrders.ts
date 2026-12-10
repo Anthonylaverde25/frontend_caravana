@@ -517,6 +517,14 @@ export function servedBatchIds(order: Pick<ServiceOrder, 'batches'>): number[] {
   return [...new Set((order.batches ?? []).map((b) => b.batch_id))];
 }
 
+/**
+ * The served batches still with the bulls: a batch that left the paddock stopped being served
+ * (the backend's servedBatchIdsOf). Its females are no longer "with the bulls" at the closing.
+ */
+export function batchesWithBullsIds(order: Pick<ServiceOrder, 'batches'>): number[] {
+  return [...new Set((order.batches ?? []).filter((b) => b.exit_reason !== 'LEFT_PADDOCK').map((b) => b.batch_id))];
+}
+
 /** The batch the order was started from: the first of its served batches. */
 export function firstServedBatchId(order: Pick<ServiceOrder, 'batches'> | null | undefined): number | null {
   return order?.batches?.[0]?.batch_id ?? null;
@@ -590,6 +598,8 @@ export interface CloseServiceOrderDiagnosisPayload {
   diagnoses: ScreenDiagnosisPayload[];
   not_diagnosed: NotDiagnosedPayload[];
   empties_target_batch_id?: number | null;
+  /** One destination per served batch for its final empties; a batch not listed keeps them. */
+  empties_targets?: { batch_id: number; target_batch_id: number }[];
   bull_action?: ServiceClosureBullAction | null;
   bull_destination_batch_id?: number | null;
   scheduled_movement_date?: string | null;

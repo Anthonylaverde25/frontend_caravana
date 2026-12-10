@@ -2,6 +2,7 @@ import { Alert, Box, FormControlLabel, MenuItem, Radio, RadioGroup, Stack, TextF
 import type { ServiceClosureBullAction, ServiceClosureRemainingFemalesAction } from '@/features/gestation/hooks/useServiceOrders';
 import type { BatchOption } from '../../diagnosis-entry/DiagnosisEntryRow';
 import type { ClosingDecisions, ProjectedClosing } from './closeDiagnosisModel';
+import EmptiesDestinationFields from './EmptiesDestinationFields';
 
 interface BullsDecisionStepProps {
   bulls: { id: number; identification: string }[];
@@ -9,6 +10,8 @@ interface BullsDecisionStepProps {
   decisions: ClosingDecisions;
   onDecisions: (patch: Partial<ClosingDecisions>) => void;
   destinations: BatchOption[];
+  /** The destinations that can take these females (never the Torada or a steer batch). */
+  destinationsFor: (femaleIds: number[]) => BatchOption[];
 }
 
 const BULL_OPTIONS: { value: ServiceClosureBullAction; label: string; help: string }[] = [
@@ -24,9 +27,9 @@ const fieldSx = { bgcolor: 'action.hover' };
  * they do not leave now, the non-pregnant females that would stay with them must leave the batch
  * or go on in a continuation order: otherwise they would be exposed with no order recording it.
  */
-export default function BullsDecisionStep({ bulls, projection, decisions, onDecisions, destinations }: BullsDecisionStepProps) {
+export default function BullsDecisionStep({ bulls, projection, decisions, onDecisions, destinations, destinationsFor }: BullsDecisionStepProps) {
   const keepsBulls = decisions.bullAction !== null && decisions.bullAction !== 'MOVE_NOW';
-  const batchSelect = (label: string, value: number | null, onChange: (id: number | null) => void) => (
+  const batchSelect = (label: string, value: number | null, onChange: (id: number | null) => void, options: BatchOption[] = destinations) => (
     <TextField
       select
       SelectProps={{ displayEmpty: true }}
@@ -37,7 +40,7 @@ export default function BullsDecisionStep({ bulls, projection, decisions, onDeci
       onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
       sx={fieldSx}
     >
-      {destinations.map((batch) => (
+      {options.map((batch) => (
         <MenuItem key={batch.id} value={batch.id}>{batch.name}</MenuItem>
       ))}
     </TextField>
@@ -77,23 +80,13 @@ export default function BullsDecisionStep({ bulls, projection, decisions, onDeci
       {decisions.bullAction === 'MOVE_NOW' && (
         <Stack spacing={2}>
           {batchSelect('Lote de destino de los toros', decisions.bullDestinationBatchId, (id) => onDecisions({ bullDestinationBatchId: id }))}
-          {projection.emptiesInServiceBatch > 0 && (
-            <TextField
-              select
-              SelectProps={{ displayEmpty: true }}
-              fullWidth
-              variant="filled"
-              label={`Vacías que siguen en el lote de servicio (${projection.emptiesInServiceBatch})`}
-              InputLabelProps={{ shrink: true }}
-              value={decisions.emptiesTargetBatchId ?? ''}
-              onChange={(e) => onDecisions({ emptiesTargetBatchId: e.target.value === '' ? null : Number(e.target.value) })}
-              sx={fieldSx}
-            >
-              <MenuItem value=""><em>Quedan en el lote</em></MenuItem>
-              {destinations.map((batch) => (
-                <MenuItem key={batch.id} value={batch.id}>Salen a: {batch.name}</MenuItem>
-              ))}
-            </TextField>
+          {projection.emptiesByBatch.length > 0 && (
+            <EmptiesDestinationFields
+              groups={projection.emptiesByBatch}
+              targets={decisions.emptiesTargets}
+              onChange={(emptiesTargets) => onDecisions({ emptiesTargets })}
+              destinationsFor={destinationsFor}
+            />
           )}
         </Stack>
       )}
@@ -135,7 +128,12 @@ export default function BullsDecisionStep({ bulls, projection, decisions, onDeci
             />
           </RadioGroup>
           {decisions.remainingAction === 'MOVE_OUT' &&
-            batchSelect('Lote al que salen', decisions.remainingTargetBatchId, (id) => onDecisions({ remainingTargetBatchId: id }))}
+            batchSelect(
+              'Lote al que salen',
+              decisions.remainingTargetBatchId,
+              (id) => onDecisions({ remainingTargetBatchId: id }),
+              destinationsFor(projection.nonPregnantIds)
+            )}
         </Box>
       )}
     </Stack>

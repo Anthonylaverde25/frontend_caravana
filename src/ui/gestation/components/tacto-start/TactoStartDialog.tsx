@@ -38,6 +38,8 @@ export default function TactoStartDialog({ orderId, mode, returnTo, onClose }: T
   const ctx = useDiagnosisRoundContext(order);
   const entry = useDiagnosisEntryState();
   const females = useMemo(() => diagnosableFemales(ctx.diagnosis?.females ?? []), [ctx.diagnosis]);
+  // An empty leaves to a batch that takes these females: never the Torada or a steer batch.
+  const emptyDestinations = useMemo(() => ctx.destinationsFor(females.map((f) => f.female_caravan_id)), [ctx.destinationsFor, females]);
   const [roundDate, setRoundDate] = useState(todayIso);
   const submit = useTactoSubmit({ order, mode, roundDate, returnTo, females, entry });
 
@@ -115,7 +117,7 @@ export default function TactoStartDialog({ orderId, mode, returnTo, onClose }: T
               roundDate={roundDate}
               bulls={ctx.bulls}
               soleBull={ctx.soleBull}
-              emptyDestinations={ctx.destinations}
+              emptyDestinations={emptyDestinations}
               allowNotDiagnosed={isClosing || hasServiceEnded(order.status)}
               maxHeight={{ xs: 520, lg: 'calc(100vh - 300px)' }}
             />

@@ -119,7 +119,7 @@ export default function CloseServiceOrderDiagnosisDialog({
             projection={flow.projection}
             decisions={decisions}
             onDecisions={flow.updateDecisions}
-            destinations={ctx.destinations}
+            destinationsFor={ctx.destinationsFor}
             offerEmptiesMove={!flow.needsBullDecision}
             canChooseDate={flow.canChooseDate}
             onLoadPending={loadPending}
@@ -133,6 +133,7 @@ export default function CloseServiceOrderDiagnosisDialog({
             decisions={decisions}
             onDecisions={flow.updateDecisions}
             destinations={ctx.destinations}
+            destinationsFor={ctx.destinationsFor}
           />
         )}
       </DialogContent>

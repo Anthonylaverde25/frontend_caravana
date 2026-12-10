@@ -13,6 +13,7 @@ import { type DiagnosisEntryValue, type EntryResult, stillExposedOn } from './di
 export interface BatchOption {
   id: number;
   name: string;
+  batch_type_id?: number | null;
 }
 
 interface DiagnosisEntryRowProps {
