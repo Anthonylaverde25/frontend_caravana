@@ -18,7 +18,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
 import { useCompany } from '@/contexts/CompanyContext';
 import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
-import { ServiceOrder, useCloseServiceOrderWithBullWithdrawal } from '@/features/gestation/hooks/useServiceOrders';
+import { ServiceOrder, useCloseServiceOrderWithBullWithdrawal, servesBatch } from '@/features/gestation/hooks/useServiceOrders';
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { useWithdrawalDestinations } from './withdraw-bulls/useWithdrawalDestinations';
@@ -54,8 +54,8 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
   const [showErrors, setShowErrors] = useState(false);
 
   const operationalBatches = useMemo(
-    () => batches.filter((b) => b.isActive() && !b.provider_id && !b.is_system && b.id !== order?.batch_id),
-    [batches, order?.batch_id]
+    () => batches.filter((b) => b.isActive() && !b.provider_id && !b.is_system && !(order && servesBatch(order, b.id))),
+    [batches, order]
   );
 
   const activeBulls = useMemo(() => {

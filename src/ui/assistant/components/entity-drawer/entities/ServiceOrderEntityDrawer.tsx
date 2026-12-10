@@ -1,5 +1,5 @@
 import { useBatch } from '@/features/batches/hooks/useBatch';
-import { useServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { useServiceOrder, firstServedBatchId, orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
 import ServiceOrderDiagnosisPanel from '@/ui/gestation/components/service-order-drawer/ServiceOrderDiagnosisPanel';
 import ServiceOrderObservations from '@/ui/gestation/components/service-order-drawer/ServiceOrderObservations';
 import { ServiceOrderStatusCard } from '@/ui/gestation/components/service-order-drawer/ServiceOrderStatusCard';
@@ -9,7 +9,7 @@ import type { EntityDrawerProps } from './entityDrawerProps';
 /** A service order's status and tacto progress; bulls and rounds are worked from its own drawer. */
 export function ServiceOrderEntityDrawer({ id, label, open, onClose, onNavigate }: EntityDrawerProps) {
 	const { data: order, isLoading, isError } = useServiceOrder(id);
-	const { data: batch } = useBatch(order?.batch_id);
+	const { data: batch } = useBatch(firstServedBatchId(order) ?? undefined);
 
 	return (
 		<EntityDrawerShell
@@ -19,7 +19,7 @@ export function ServiceOrderEntityDrawer({ id, label, open, onClose, onNavigate 
 			codeTitle
 			title={order?.code ?? label ?? 'Orden de servicio'}
 			subtitle={
-				order ? `Orden de servicio · lote ${batch?.name ?? order.batch_name ?? order.batch_id}` : undefined
+				order ? `Orden de servicio · lote ${orderBatchLabel(order)}` : undefined
 			}
 			isLoading={isLoading}
 			isError={isError}

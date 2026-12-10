@@ -5,7 +5,7 @@ import { useReactToPrint } from 'react-to-print';
 import html2pdf from 'html2pdf.js';
 import { useWorkTemplate } from '@/ui/work-templates/hooks/useWorkTemplate';
 import { useCompany } from '@/contexts/CompanyContext';
-import { useServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { useServiceOrder, firstServedBatchId } from '@/features/gestation/hooks/useServiceOrders';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useBatch } from '@/features/batches/hooks/useBatch';
 import { useFarms } from '@/features/partners/hooks/useFarms';
@@ -101,7 +101,7 @@ export const WorkTemplatePrintProvider: React.FC<{ children: React.ReactNode }> 
   const { activeCompanyId, companies } = useCompany();
   const { data: order, isLoading: isLoadingOrder } = useServiceOrder(orderId);
   const { data: fetchedCaravans = [], isLoading: isLoadingCaravans } = useCaravans(code === 'REP-01' ? activeCompanyId : null);
-  const { data: batch, isLoading: isLoadingBatch } = useBatch(batchId || order?.batch_id);
+  const { data: batch, isLoading: isLoadingBatch } = useBatch(batchId || (firstServedBatchId(order) ?? undefined));
   const { data: allFarms = [], isLoading: isLoadingFarms } = useFarms();
   const { data: providers = [], isLoading: isLoadingProviders } = usePartners(ANY_SUPPLIER);
   const { data: activities = [], isLoading: isLoadingActivities } = useActivities(activeCompanyId);

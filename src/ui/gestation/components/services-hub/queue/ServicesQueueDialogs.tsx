@@ -1,6 +1,6 @@
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
-import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { type ServiceOrder, firstServedBatchId } from '@/features/gestation/hooks/useServiceOrders';
 import CloseServiceOrderDialog from '../../dialogs/CloseServiceOrderDialog';
 import CloseServiceOrderDiagnosisDialog from '../../dialogs/close-diagnosis/CloseServiceOrderDiagnosisDialog';
 import ReplaceServiceBullDialog from '../../dialogs/replace-bull/ReplaceServiceBullDialog';
@@ -49,7 +49,7 @@ export default function ServicesQueueDialogs({
           open
           onClose={onWithdrawDone}
           order={withdrawing}
-          batch={batches.find((b) => b.id === withdrawing.batch_id) ?? null}
+          batch={batches.find((b) => b.id === firstServedBatchId(withdrawing)) ?? null}
           batches={batches}
           caravans={caravans}
           onSuccess={onWithdrawDone}

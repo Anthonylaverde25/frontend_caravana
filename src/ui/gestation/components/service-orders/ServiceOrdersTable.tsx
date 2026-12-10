@@ -8,12 +8,11 @@ import {
 	Typography,
 	useTheme
 } from '@mui/material';
-import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { type ServiceOrder, orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
 import ServiceOrdersTableRow from './ServiceOrdersTableRow';
 
 interface ServiceOrdersTableProps {
 	orders: ServiceOrder[];
-	batchMap: Map<number, string>;
 	onView: (order: ServiceOrder) => void;
 	onPrint: (order: ServiceOrder) => void;
 	onShareWhatsApp: (order: ServiceOrder) => void;
@@ -25,7 +24,6 @@ interface ServiceOrdersTableProps {
 
 export function ServiceOrdersTable({
 	orders,
-	batchMap,
 	onView,
 	onPrint,
 	onShareWhatsApp,
@@ -65,7 +63,7 @@ export function ServiceOrdersTable({
 	};
 
 	const getBatchName = (order: ServiceOrder) =>
-		order.batch_name || batchMap.get(order.batch_id) || `Lote #${order.batch_id}`;
+		orderBatchLabel(order);
 
 	if (orders.length === 0) {
 		return (

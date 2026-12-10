@@ -74,7 +74,6 @@ export function useServicesQueue(
         isQueueOrder(order) &&
         // An order serves every batch it lists (Potreros P17), not only the one it started from.
         (filters.batchId === 'ALL' ||
-          order.batch_id === filters.batchId ||
           (order.batches ?? []).some((b) => b.batch_id === filters.batchId)) &&
         matchesTraySearch(order, batchNameOf(order), filters.search)
     );

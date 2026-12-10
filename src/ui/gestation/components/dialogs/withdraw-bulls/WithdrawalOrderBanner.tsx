@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Chip, Paper, Typography } from '@mui/material';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
-import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { type ServiceOrder, orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
 import { computeServiceOrderTemporalStatus } from '@/ui/gestation/utils/serviceOrderTemporalStatus';
 
 interface WithdrawalOrderBannerProps {
@@ -27,7 +27,7 @@ export const WithdrawalOrderBanner: React.FC<WithdrawalOrderBannerProps> = ({ or
     >
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
         <Typography variant="body2" sx={{ fontWeight: 700 }}>
-          {order?.batch_name || batch?.name || `Lote #${order?.batch_id}`}
+          {order?.batch_name || batch?.name || orderBatchLabel(order)}
         </Typography>
         <Chip
           label={order?.code || 'ORDEN'}

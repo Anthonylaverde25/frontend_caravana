@@ -4,6 +4,7 @@ import { ExpandLess as ExpandLessIcon, ExpandMore as ExpandMoreIcon } from '@mui
 import { usePaddocks } from '@/features/paddocks/hooks/usePaddocks';
 import type { Lser01OrderSheet } from '../../../templates/lser01/useLser01Order';
 import { Lser01HeaderError, Lser01Metadata } from '../types';
+import { orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
 
 interface ScanLser01MetadataHeaderProps {
   metadata: Lser01Metadata;
@@ -68,7 +69,7 @@ export const ScanLser01MetadataHeader: React.FC<ScanLser01MetadataHeaderProps> =
         sx={{ gridColumn: { lg: 'span 2' } }}
         options={sheet.plannedOrders}
         value={order}
-        getOptionLabel={(option) => `${option.code} · ${option.batch_name ?? `Lote ${option.batch_id}`} (ID ${option.id})`}
+        getOptionLabel={(option) => `${option.code} · ${orderBatchLabel(option)} (ID ${option.id})`}
         isOptionEqualToValue={(option, value) => option.id === value.id}
         onChange={(_, value) => {
           onChange('service_order_id', value?.id ?? null);

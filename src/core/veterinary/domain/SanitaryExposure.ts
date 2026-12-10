@@ -20,7 +20,7 @@ export interface SanitaryExposureAlert {
 	id: number;
 	bull: { id: number; identification: string };
 	/** The order the bull is still working in: he must be taken out. */
-	bull_active_order: { service_order_id: number; code: string; batch_id: number } | null;
+	bull_active_order: { service_order_id: number; code: string; batch_ids: number[] } | null;
 	pathogen_code: string;
 	pathogen_name: string;
 	detected_on: string;

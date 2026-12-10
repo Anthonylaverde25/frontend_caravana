@@ -131,7 +131,7 @@ function SanitaryExposureAlertDialog({ alertId, onClose }: SanitaryExposureAlert
 						open={retiring}
 						onClose={() => setRetiring(false)}
 						bull={alert.bull}
-						order={alert.bull_active_order ? { id: alert.bull_active_order.service_order_id, code: alert.bull_active_order.code, batch_id: alert.bull_active_order.batch_id } : null}
+						order={alert.bull_active_order ? { id: alert.bull_active_order.service_order_id, code: alert.bull_active_order.code, batches: alert.bull_active_order.batch_ids.map((batchId) => ({ batch_id: batchId })) } : null}
 						batches={batches}
 						defaultReason="SANITARY_REJECTION"
 					/>

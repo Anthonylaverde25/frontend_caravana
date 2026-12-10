@@ -101,7 +101,7 @@ export interface ServiceOrderServedBatch {
 export interface ServiceOrder {
   id: number;
   company_id: number;
-  batch_id: number;
+  /** The served batches' names joined with « + » (Potreros P17). */
   batch_name?: string | null;
   /** The batches the bulls serve, with their dates (Potreros P17). */
   batches?: ServiceOrderServedBatch[];
@@ -510,11 +510,29 @@ export interface DiagnosisBatchSummary {
 }
 
 /**
- * Every batch the order serves or served (Potreros P17), the one it started from included: a female
+ * Every batch the order serves or served (Potreros P17), the one it started from first: a female
  * in any of them is «in the service batch».
  */
-export function servedBatchIds(order: Pick<ServiceOrder, 'batch_id' | 'batches'>): number[] {
-  return [...new Set([order.batch_id, ...(order.batches ?? []).map((b) => b.batch_id)])];
+export function servedBatchIds(order: Pick<ServiceOrder, 'batches'>): number[] {
+  return [...new Set((order.batches ?? []).map((b) => b.batch_id))];
+}
+
+/** The batch the order was started from: the first of its served batches. */
+export function firstServedBatchId(order: Pick<ServiceOrder, 'batches'> | null | undefined): number | null {
+  return order?.batches?.[0]?.batch_id ?? null;
+}
+
+/** Whether the order serves or served the batch (any of its served batches). */
+export function servesBatch(order: Pick<ServiceOrder, 'batches'>, batchId: number): boolean {
+  return (order.batches ?? []).some((b) => b.batch_id === batchId);
+}
+
+/** How a person names the order's batches: «Vientres 1 + Vientres 2». */
+export function orderBatchLabel(order: Pick<ServiceOrder, 'batch_name' | 'batches'> | null | undefined): string {
+  if (!order) return '—';
+  if (order.batch_name) return order.batch_name;
+  const names = [...new Set((order.batches ?? []).map((b) => b.batch_name ?? `Lote #${b.batch_id}`))];
+  return names.length > 0 ? names.join(' + ') : '—';
 }
 
 /**

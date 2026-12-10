@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Box, Typography, Paper, Stack, Chip, Alert } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { ServiceOrder, orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { computeServiceOrderTemporalStatus } from '@/ui/gestation/utils/serviceOrderTemporalStatus';
 
@@ -70,7 +70,7 @@ export const ServiceOrderBatchContext: React.FC<ServiceOrderBatchContextProps> =
               Lote:
             </Typography>
             <Typography variant="body2" sx={{ fontWeight: 700 }}>
-              {order?.batch_name || batch?.name || (order ? `Lote #${order.batch_id}` : '—')}
+              {order?.batch_name || batch?.name || orderBatchLabel(order)}
             </Typography>
           </Box>
 

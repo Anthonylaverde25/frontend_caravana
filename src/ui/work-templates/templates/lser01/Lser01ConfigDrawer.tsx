@@ -16,6 +16,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import { useLser01Header } from './Lser01HeaderContext';
 import { useLser01Order } from './useLser01Order';
+import { orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
 
 interface Lser01ConfigDrawerProps {
   open: boolean;
@@ -71,7 +72,7 @@ export const Lser01ConfigDrawer: React.FC<Lser01ConfigDrawerProps> = ({ open, on
             options={plannedOrders}
             loading={isLoading}
             value={plannedOrders.find((o) => o.id === header.service_order_id) ?? null}
-            getOptionLabel={(option) => `${option.code} · ${option.batch_name ?? `Lote ${option.batch_id}`}`}
+            getOptionLabel={(option) => `${option.code} · ${orderBatchLabel(option)}`}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             onChange={(_, value) => setHeaderField('service_order_id', value?.id ?? null)}
             renderInput={(params) => (

@@ -23,7 +23,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useReactToPrint } from 'react-to-print';
 // @ts-ignore
 import html2pdf from 'html2pdf.js';
-import { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { ServiceOrder, firstServedBatchId, orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
 import { useBatch } from '@/features/batches/hooks/useBatch';
 import { useFarms } from '@/features/partners/hooks/useFarms';
 import { usePartners } from '@/features/partners/hooks/usePartners';
@@ -62,7 +62,7 @@ const ServiceOrderPrintSheetDialog: React.FC<ServiceOrderPrintSheetDialogProps> 
   }, [companies, activeCompanyId]);
 
   // Fetch batch details from the order's batch_id
-  const { data: batch, isLoading: isLoadingBatch } = useBatch(order?.batch_id);
+  const { data: batch, isLoading: isLoadingBatch } = useBatch(firstServedBatchId(order) ?? undefined);
   const { data: allFarms = [], isLoading: isLoadingFarms } = useFarms();
   const { data: providers = [], isLoading: isLoadingProviders } = usePartners(ANY_SUPPLIER);
 
@@ -150,7 +150,7 @@ const ServiceOrderPrintSheetDialog: React.FC<ServiceOrderPrintSheetDialogProps> 
       });
       const pdfUrl = response.data.url;
 
-      const batchName = batch?.name || `Lote #${order.batch_id}`;
+      const batchName = orderBatchLabel(order);
       const farmName = batch?.farm_name || farm?.name || '';
       
       const bullsText = maleCaravans.length > 0

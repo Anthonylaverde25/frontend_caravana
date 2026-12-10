@@ -19,7 +19,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { Batch } from '@/core/batches/domain/entities/Batch';
-import { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { ServiceOrder, servesBatch, firstServedBatchId } from '@/features/gestation/hooks/useServiceOrders';
 import { useReplaceServiceBull } from '@/features/gestation/hooks/useReplaceServiceBull';
 
 import RetiredBullSummaryCard from './RetiredBullSummaryCard';
@@ -66,8 +66,8 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
 
   // Where the outgoing bull can go: any own active batch other than the one in service.
   const destinationBatches = useMemo(
-    () => batches.filter((b) => b.isActive() && !b.provider_id && !b.is_system && b.id !== order?.batch_id),
-    [batches, order?.batch_id]
+    () => batches.filter((b) => b.isActive() && !b.provider_id && !b.is_system && !(order && servesBatch(order, b.id))),
+    [batches, order]
   );
 
   // The batch the bull came from, as his movements record it; unknown stays unknown.
@@ -236,7 +236,7 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
               onSelectReplacementId={setReplacementMaleId}
               excludeCaravanIds={excludeCaravanIds}
               allCaravans={caravans}
-              batchId={order.batch_id}
+              batchId={firstServedBatchId(order) ?? undefined}
               femaleCaravanIds={activeFemaleIds}
             />
           </Stack>

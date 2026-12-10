@@ -1,6 +1,5 @@
 import { LinearProgress, Paper, Stack, Typography } from '@mui/material';
-import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
-import { useBatch } from '@/features/batches/hooks/useBatch';
+import { type ServiceOrder, orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import { formatDay } from '../../utils/reproductiveVerdict';
 
@@ -10,7 +9,6 @@ interface InseminationOrderContextCardProps {
 
 /** "1. Orden" of "Cargar inseminaciones", copied from the tacto's: what is served and how far it went. */
 export default function InseminationOrderContextCard({ order }: InseminationOrderContextCardProps) {
-  const { data: batch } = useBatch(order.batch_id);
   const summary = order.insemination_summary;
   const done = summary?.inseminated ?? 0;
   const total = summary?.females ?? order.female_caravan_ids.length;
@@ -22,7 +20,7 @@ export default function InseminationOrderContextCard({ order }: InseminationOrde
         <Stack spacing={0.25}>
           <Typography sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'primary.main' }}>{order.code} · IA</Typography>
           <Typography variant="body2" sx={{ fontWeight: 600 }}>
-            {batch?.name ?? order.batch_name ?? `Lote #${order.batch_id}`}
+            {orderBatchLabel(order)}
           </Typography>
           <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
             Inicio {formatDay(order.actual_start_date ?? order.planned_start_date)}

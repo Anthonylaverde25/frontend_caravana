@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Box, Paper, Stack, Typography } from '@mui/material';
-import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { type ServiceOrder, orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
 
 interface ServicesHistoryKpisProps {
   /** Orders of the history only: diagnosed, rejected or cancelled. */
@@ -45,7 +45,7 @@ export default function ServicesHistoryKpis({ orders }: ServicesHistoryKpisProps
       {
         title: 'Mejor orden',
         value: best ? `${best.final_pregnancy_rate!.toFixed(1)}%` : '—',
-        caption: best ? `${best.code} · ${best.batch_name ?? `Lote #${best.batch_id}`}` : 'sin órdenes diagnosticadas',
+        caption: best ? `${best.code} · ${orderBatchLabel(best)}` : 'sin órdenes diagnosticadas',
         color: 'info.main',
       },
     ];

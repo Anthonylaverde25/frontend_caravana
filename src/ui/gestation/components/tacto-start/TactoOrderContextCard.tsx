@@ -1,5 +1,5 @@
 import { Paper, Stack, Typography } from '@mui/material';
-import type { ServiceOrder, ServiceOrderDiagnosis } from '@/features/gestation/hooks/useServiceOrders';
+import { type ServiceOrder, type ServiceOrderDiagnosis, firstServedBatchId, orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
 import { useBatch } from '@/features/batches/hooks/useBatch';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import DiagnosisProgressBar from '../diagnosis-summary/DiagnosisProgressBar';
@@ -16,7 +16,7 @@ interface TactoOrderContextCardProps {
  * diagnosis went. Read-only.
  */
 export default function TactoOrderContextCard({ order, diagnosis }: TactoOrderContextCardProps) {
-  const { data: batch } = useBatch(order.batch_id);
+  const { data: batch } = useBatch(firstServedBatchId(order) ?? undefined);
   const phase = getServiceOrderPhase(order);
 
   return (
@@ -26,7 +26,7 @@ export default function TactoOrderContextCard({ order, diagnosis }: TactoOrderCo
         <Stack spacing={0.25}>
           <Typography sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'primary.main' }}>{order.code}</Typography>
           <Typography variant="body2" sx={{ fontWeight: 600 }}>
-            {batch?.name ?? order.batch_name ?? `Lote #${order.batch_id}`}
+            {orderBatchLabel(order)}
             {batch?.farm_name && (
               <Typography component="span" variant="body2" color="text.secondary">
                 {' '}

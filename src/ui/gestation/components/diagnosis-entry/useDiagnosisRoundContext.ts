@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
-import { ServiceOrder, useServiceOrderDiagnosis } from '@/features/gestation/hooks/useServiceOrders';
+import { ServiceOrder, useServiceOrderDiagnosis, servesBatch } from '@/features/gestation/hooks/useServiceOrders';
 import type { BatchOption } from './DiagnosisEntryRow';
 
 /**
@@ -35,9 +35,9 @@ export function useDiagnosisRoundContext(order: ServiceOrder | null) {
   const destinations: BatchOption[] = useMemo(
     () =>
       batches
-        .filter((b) => b.isActive() && !b.provider_id && !b.is_system && b.id !== order?.batch_id)
+        .filter((b) => b.isActive() && !b.provider_id && !b.is_system && !(order && servesBatch(order, b.id)))
         .map((b) => ({ id: b.id, name: b.name })),
-    [batches, order?.batch_id]
+    [batches, order]
   );
 
   return {

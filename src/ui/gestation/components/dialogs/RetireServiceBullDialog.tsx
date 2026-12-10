@@ -16,7 +16,8 @@ interface RetireServiceBullDialogProps {
   order: {
     id: number;
     code: string;
-    batch_id?: number | null;
+    /** The order's served batches: a retired bull never goes back to one of them. */
+    batches?: { batch_id: number }[];
     male_details?: { male_caravan_id: number; joined_at?: string | null }[];
   } | null;
   batches: Batch[];
@@ -46,8 +47,8 @@ export const RetireServiceBullDialog: React.FC<RetireServiceBullDialogProps> = (
   const joinedAt = order?.male_details?.find((m) => m.male_caravan_id === bull?.id)?.joined_at ?? null;
 
   const destinationBatches = useMemo(
-    () => batches.filter((b) => b.isActive() && !b.provider_id && !b.is_system && b.id !== order?.batch_id),
-    [batches, order?.batch_id]
+    () => batches.filter((b) => b.isActive() && !b.provider_id && !b.is_system && !(order?.batches ?? []).some((served) => served.batch_id === b.id)),
+    [batches, order]
   );
   // The batch the bull came from, as his movements record it; unknown stays unknown.
   const destination = useBullOriginDestination(open, order?.id, bull?.id, destinationBatches);

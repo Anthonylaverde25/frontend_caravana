@@ -3,7 +3,7 @@ import { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { useSearchParams } from 'react-router';
 import { Box, Paper, TablePagination, Typography } from '@mui/material';
-import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { type ServiceOrder, servesBatch, orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
 
 import ServiceOrdersToolbar, {
 	type ServiceOrderStatusFilter
@@ -73,21 +73,21 @@ export default function ServicesHubHistoryTab({
 
 	const filteredOrders = useMemo(() => {
 		return orders.filter((order) => {
-			if (urlBatchId && order.batch_id !== urlBatchId) return false;
-			if (!urlBatchId && batchFilter !== 'ALL' && order.batch_id !== batchFilter) return false;
+			if (urlBatchId && !servesBatch(order, urlBatchId)) return false;
+			if (!urlBatchId && batchFilter !== 'ALL' && !servesBatch(order, batchFilter)) return false;
 			if (statusFilter !== 'ALL' && getServiceOrderPhase(order).phase !== statusFilter) return false;
 
 			if (search.trim()) {
 				const q = search.toLowerCase().trim();
 				const codeMatch = order.code.toLowerCase().includes(q);
 				const obsMatch = (order.observations || '').toLowerCase().includes(q);
-				const batchName = (order.batch_name || batchMap.get(order.batch_id) || '').toLowerCase();
+				const batchName = orderBatchLabel(order).toLowerCase();
 				const batchMatch = batchName.includes(q);
 				if (!codeMatch && !obsMatch && !batchMatch) return false;
 			}
 			return true;
 		});
-	}, [orders, urlBatchId, batchFilter, statusFilter, search, batchMap]);
+	}, [orders, urlBatchId, batchFilter, statusFilter, search]);
 
 	const paginatedOrders = useMemo(() => {
 		return filteredOrders.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
@@ -134,7 +134,6 @@ export default function ServicesHubHistoryTab({
 				) : (
 					<ServiceOrdersTable
 						orders={paginatedOrders}
-						batchMap={batchMap}
 						onView={(order) => setSelectedOrderId(order.id)}
 						onPrint={(order) => {
 							setPrintOrder(order);

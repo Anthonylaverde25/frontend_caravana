@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useEffect, useState } from 'react';
 import { Drawer, Box, Divider } from '@mui/material';
-import { ServiceOrder, useAssignServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { ServiceOrder, useAssignServiceOrder, firstServedBatchId } from '@/features/gestation/hooks/useServiceOrders';
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { useBatches } from '@/features/batches/hooks/useBatches';
@@ -86,7 +86,7 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
       (can(Permission.BREEDING_SERVICES_WRITE) || can(Permission.BREEDING_DIAGNOSIS_WRITE) || can(Permission.HERD_ORDERS_EXECUTE))
   );
   const currentBatch = useMemo(
-    () => availableBatches.find((b) => b.id === currentOrder?.batch_id) ?? null,
+    () => availableBatches.find((b) => b.id === firstServedBatchId(currentOrder)) ?? null,
     [availableBatches, currentOrder]
   );
 

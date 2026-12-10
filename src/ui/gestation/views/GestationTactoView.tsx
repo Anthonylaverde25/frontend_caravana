@@ -6,7 +6,7 @@ import ViewLayout from 'src/components/ViewLayout';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useBatches } from '@/features/batches/hooks/useBatches';
-import { ServiceOrder, useServiceOrders } from '@/features/gestation/hooks/useServiceOrders';
+import { ServiceOrder, useServiceOrders, orderBatchLabel, firstServedBatchId } from '@/features/gestation/hooks/useServiceOrders';
 import DiagnosisTraySection from '../components/diagnosis-tray/DiagnosisTraySection';
 import DiagnosisTraySummary from '../components/diagnosis-tray/DiagnosisTraySummary';
 import DiagnosisTrayFilters from '../components/diagnosis-tray/DiagnosisTrayFilters';
@@ -48,11 +48,7 @@ function GestationTactoView() {
   const [highlightedOrderId, setHighlightedOrderId] = useState<number | null>(null);
   const [detailOrderId, setDetailOrderId] = useState<number | null>(null);
 
-  const batchNames = useMemo(() => new Map(batches.map((b) => [b.id, b.name])), [batches]);
-  const batchNameOf = useCallback(
-    (order: ServiceOrder) => batchNames.get(order.batch_id) || order.batch_name || `Lote #${order.batch_id}`,
-    [batchNames]
-  );
+  const batchNameOf = useCallback((order: ServiceOrder) => orderBatchLabel(order), []);
   const tray = useDiagnosisTrayFilters(orders, batchNameOf);
   const [viewMode, setViewMode] = useTrayViewMode();
   // Looked up on every render so the drawer follows the order after a mutation.
@@ -105,7 +101,7 @@ function GestationTactoView() {
     onWithdrawBulls: setWithdrawingOrder,
     onView: (order) => setDetailOrderId(order.id),
   };
-  const withdrawingBatch = withdrawingOrder ? batches.find((b) => b.id === withdrawingOrder.batch_id) ?? null : null;
+  const withdrawingBatch = withdrawingOrder ? batches.find((b) => b.id === firstServedBatchId(withdrawingOrder)) ?? null : null;
 
   return (
     <ViewLayout

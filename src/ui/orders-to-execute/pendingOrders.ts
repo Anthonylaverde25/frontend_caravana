@@ -1,7 +1,7 @@
 import type { BirthOrderSummary } from '@/features/birth-orders/types';
 import type { EntryOrderSummary } from '@/features/entry-orders/types';
 import type { ExitOrderSummary } from '@/features/exit-orders/types';
-import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { type ServiceOrder, orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
 import type { TransferOrderSummary } from '@/features/transfer-orders/types';
 import type { WeaningOrderSummary } from '@/features/weaning-orders/types';
 
@@ -180,7 +180,7 @@ const fromService = (order: ServiceOrder): PendingOrderRow | null => {
 				: 'Cerrar diagnóstico de preñez';
 	}
 
-	const batchLabel = order.batch_name ?? `Lote #${order.batch_id}`;
+	const batchLabel = orderBatchLabel(order);
 
 	return {
 		key: `SERVICE-${order.id}`,

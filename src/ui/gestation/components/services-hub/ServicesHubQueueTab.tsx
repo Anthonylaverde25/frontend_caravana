@@ -5,7 +5,7 @@ import { Box, Link, Paper, Stack, Typography } from '@mui/material';
 import { useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { useApproveServiceOrder, type ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { useApproveServiceOrder, type ServiceOrder, orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
 import ServiceOrderDetailDrawer from '../service-order-drawer/ServiceOrderDetailDrawer';
 import { useServiceOrderClosing } from '../dialogs/close-diagnosis/useServiceOrderClosing';
 import { defaultReturnTo, tactoStartPath, type TactoEntryState } from '../tacto-start/tactoStart';
@@ -60,7 +60,7 @@ export default function ServicesHubQueueTab({ orders, batches, caravans, onSwitc
 
       if (listed.length > 0) return listed.map((b) => batchNames.get(b.batch_id) || b.batch_name || `Lote #${b.batch_id}`).join(' + ');
 
-      return batchNames.get(order.batch_id) || order.batch_name || `Lote #${order.batch_id}`;
+      return orderBatchLabel(order);
     },
     [batchNames]
   );

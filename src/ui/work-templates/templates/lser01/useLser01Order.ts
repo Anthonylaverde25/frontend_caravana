@@ -56,7 +56,7 @@ export function useLser01Order(orderId: number | null): Lser01OrderSheet {
     const names = new Map((order.batches ?? []).map((b) => [b.batch_id, b.batch_name]));
     return servedBatchIds(order).map((id) => ({
       id,
-      name: names.get(id) ?? (id === order.batch_id ? order.batch_name : null) ?? `Lote ${id}`,
+      name: names.get(id) ?? `Lote ${id}`,
     }));
   }, [order]);
 
