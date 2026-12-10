@@ -1,4 +1,4 @@
-import { TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { TableBody, TableCell, TableFooter, TableHead, TableRow, Typography } from '@mui/material';
 import { isPositiveText } from '@/core/stock/domain/rules/decimal';
 import { SheetGrid } from 'src/components/sheet-grid/SheetGrid';
 import { useGridCellStyles } from 'src/components/sheet-grid/useGridCellStyles';
@@ -9,42 +9,44 @@ import { formatMoney, formatQuantity, formatUnitCost } from '@/core/stock/domain
 /** `lowersCost`: a provider bonus (PRICE_CREDIT, delivery J) takes value away instead of adding it. */
 export default function ItemDocumentLinesGrid({
 	lines,
-	lowersCost = false
+	lowersCost = false,
+	totalCost
 }: {
 	lines: ItemDocumentLine[];
 	lowersCost?: boolean;
+	totalCost?: string;
 }) {
-	const { headSx, indexSx, textCellSx, zebraBg } = useGridCellStyles();
+	const { headSx, indexSx, textCellSx, zebraBg, headerBg } = useGridCellStyles();
 
 	return (
 		<SheetGrid
-			minWidth={980}
+			minWidth={860}
 			maxHeight={{ xs: 520, lg: 'calc(100vh - 380px)' }}
 		>
 			<TableHead>
 				<TableRow>
 					<TableCell sx={indexSx}>#</TableCell>
 					<TableCell sx={headSx}>Artículo</TableCell>
-					<TableCell sx={{ ...headSx, width: 200 }}>Cargado</TableCell>
+					<TableCell sx={{ ...headSx, width: 150 }}>Cargado</TableCell>
 					<TableCell
-						sx={{ ...headSx, width: 130 }}
+						sx={{ ...headSx, width: 105 }}
 						align="right"
 					>
 						Cantidad
 					</TableCell>
 					<TableCell
-						sx={{ ...headSx, width: 120 }}
+						sx={{ ...headSx, width: 100 }}
 						align="right"
 					>
 						Costo u.
 					</TableCell>
 					<TableCell
-						sx={{ ...headSx, width: 130 }}
+						sx={{ ...headSx, width: 120 }}
 						align="right"
 					>
 						Costo
 					</TableCell>
-					<TableCell sx={{ ...headSx, width: 220 }}>Movimiento</TableCell>
+					<TableCell sx={{ ...headSx, minWidth: 215 }}>Movimiento</TableCell>
 				</TableRow>
 			</TableHead>
 			<TableBody>
@@ -145,6 +147,26 @@ export default function ItemDocumentLinesGrid({
 					);
 				})}
 			</TableBody>
+			{lines.length > 1 && totalCost !== undefined && (
+				<TableFooter>
+					<TableRow sx={{ bgcolor: headerBg }}>
+						<TableCell
+							colSpan={5}
+							sx={{ ...textCellSx, fontWeight: 700, color: 'text.primary' }}
+							align="right"
+						>
+							Total ({lines.length} renglones)
+						</TableCell>
+						<TableCell
+							sx={{ ...textCellSx, fontWeight: 700, color: 'text.primary', whiteSpace: 'nowrap' }}
+							align="right"
+						>
+							{formatMoney(totalCost)}
+						</TableCell>
+						<TableCell sx={textCellSx} />
+					</TableRow>
+				</TableFooter>
+			)}
 		</SheetGrid>
 	);
 }

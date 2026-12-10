@@ -1,4 +1,5 @@
 import { ItemDocumentFilters } from '@/core/stock/domain/entities/ItemDocument';
+import { StockAccountingFilters } from '@/core/stock/domain/entities/StockAccountingSummary';
 import { KardexFilters } from '@/core/stock/domain/entities/ItemStock';
 import { FiscalDocumentFilters } from '@/core/fiscal/domain/entities/FiscalDocument';
 import { DiscrepancyFilters } from '@/core/fiscal/domain/entities/DeliveryNote';
@@ -16,6 +17,8 @@ export const stockKeys = {
 	documents: (companyId: number | null) => ['item-documents', companyId] as const,
 	documentList: (companyId: number | null, filters: ItemDocumentFilters) =>
 		['item-documents', companyId, 'list', filters] as const,
+	accountingSummary: (companyId: number | null, filters: StockAccountingFilters) =>
+		['item-documents', companyId, 'accounting-summary', filters] as const,
 	document: (companyId: number | null, id: number) => ['item-documents', companyId, 'detail', id] as const,
 	itemStock: (companyId: number | null, itemId: number) => ['items', companyId, 'stock', itemId] as const,
 	kardex: (companyId: number | null, itemId: number, filters: KardexFilters) =>

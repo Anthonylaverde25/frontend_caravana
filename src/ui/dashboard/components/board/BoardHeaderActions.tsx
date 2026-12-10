@@ -34,7 +34,7 @@ export function BoardHeaderActions({
 
 	const showReset = Boolean(board.isSystem && isCustomized && onReset);
 	const showDelete = !board.isSystem;
-	const showCustomize = board.id !== 'sys_reproductive';
+	const showCustomize = board.id !== 'sys_reproductive' && board.id !== 'sys_accounting';
 
 	if (!showReset && !showDelete && !showCustomize) return null;
 

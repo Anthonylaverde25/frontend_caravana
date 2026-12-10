@@ -1,14 +1,31 @@
 import axiosInstance from '@/utils/axios';
 import { ConsumptionPayload, InitialStockPayload, ItemDocument, ItemDocumentFilters, Page, StockCountPayload, StockTransferPayload } from '../../domain/entities/ItemDocument';
+import { StockAccountingFilters, StockAccountingSummary } from '../../domain/entities/StockAccountingSummary';
 import { IItemDocumentRepository } from '../../domain/repositories/IItemDocumentRepository';
 import { StockMapper } from '../mappers/StockMapper';
 
 export class ApiItemDocumentRepository implements IItemDocumentRepository {
 	async search(filters: ItemDocumentFilters): Promise<Page<ItemDocument>> {
 		const response = await axiosInstance.get<any>('/item-documents', {
-			params: { type: filters.type, item_id: filters.itemId, batch_id: filters.batchId, from: filters.from, to: filters.to, page: filters.page }
+			params: {
+				type: filters.type,
+				direction: filters.direction,
+				warehouse_id: filters.warehouseId,
+				item_id: filters.itemId,
+				batch_id: filters.batchId,
+				from: filters.from,
+				to: filters.to,
+				page: filters.page
+			}
 		});
 		return StockMapper.page(response.data, StockMapper.document);
+	}
+
+	async accountingSummary(filters: StockAccountingFilters): Promise<StockAccountingSummary> {
+		const response = await axiosInstance.get<any>('/item-documents/accounting-summary', {
+			params: { from: filters.from, to: filters.to, warehouse_id: filters.warehouseId }
+		});
+		return StockMapper.accountingSummary(response.data);
 	}
 
 	async findById(id: number): Promise<ItemDocument> {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link as RouterLink, useParams } from 'react-router';
+import { Link as RouterLink, useLocation, useParams } from 'react-router';
 import { Alert, Box, Button, CircularProgress, Link, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
@@ -15,7 +15,9 @@ import ItemDocumentLinesGrid from '../components/detail/ItemDocumentLinesGrid';
 /** `/item-documents/:documentId`: a stock operation, its movements and "Anular" (DS11, E4). */
 export default function ItemDocumentDetailView() {
 	const { enqueueSnackbar } = useSnackbar();
+	const location = useLocation();
 	const { documentId } = useParams();
+	const backUrl = (location.state as { from?: string } | null)?.from || '/item-documents';
 	const id = /^\d+$/.test(documentId ?? '') ? Number(documentId) : null;
 	const { data: document, isLoading, isError } = useItemDocument(id);
 	const { mutateAsync: reverse, isPending } = useReverseItemDocument();
@@ -58,13 +60,20 @@ export default function ItemDocumentDetailView() {
 		}
 	};
 
+	const providerName = document.provider?.name ?? document.fiscalDocument?.provider ?? null;
+	const isGeneralConsumption = document.type === 'CONSUMPTION' && !document.batch && !document.serviceOrder;
+
 	return (
 		<ViewLayout
 			title={`${document.typeLabel} N.º ${document.number}`}
 			subtitle={`${formatDate(document.occurredAt)} · ${route ?? [document.warehouse.code, document.warehouse.name].filter(Boolean).join(' · ')}`}
-			backUrl="/item-documents"
+			backUrl={backUrl}
 			showBackButton
 			backTitle="Movimientos de stock"
+			breadcrumbs={[
+				{ title: 'Movimientos de stock', url: backUrl },
+				{ title: `N.º ${document.number}`, url: `/item-documents/${document.id}` }
+			]}
 			actions={
 				document.canReverse && (
 					<Button color="error" onClick={() => { setReverseError(null); setReversing(true); }}
@@ -117,13 +126,25 @@ export default function ItemDocumentDetailView() {
 							{' · '}
 						</>
 					)}
-					{document.provider ? `Proveedor ${document.provider.name} · ` : ''}
-					{document.batch ? `Lote ${document.batch.name} · ${document.headsTreated} cabezas · ` : ''}
+					{providerName ? `Proveedor ${providerName} · ` : ''}
+					{document.batch && (
+						<>
+							<Link component={RouterLink} to={`/herd/batches/${document.batch.id}`} sx={{ fontWeight: 600 }}>
+								Lote {document.batch.name}
+							</Link>
+							{` · ${document.headsTreated} cabezas · `}
+						</>
+					)}
+					{isGeneralConsumption ? 'Uso general · ' : ''}
 					{document.createdBy ? `Cargado por ${document.createdBy}` : 'Cargado'} el {formatDate(document.createdAt)}
 					{document.reason && !document.reverses ? ` · Motivo: ${document.reason}` : ''}
 					{document.notes ? ` · ${document.notes}` : ''}
 				</Typography>
-				<ItemDocumentLinesGrid lines={document.lines} lowersCost={document.type === 'PRICE_CREDIT'} />
+				<ItemDocumentLinesGrid
+					lines={document.lines}
+					lowersCost={document.type === 'PRICE_CREDIT'}
+					totalCost={document.totalCost}
+				/>
 			</Stack>
 
 			<ReasonDialog

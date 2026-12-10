@@ -1,5 +1,6 @@
 import { ItemDocument, ItemDocumentLine, Page, StockIncident, WarehouseRef } from '../../domain/entities/ItemDocument';
 import { BatchConsumptionHistory, ItemStockView, KardexRow, Warehouse, WarehouseStockView } from '../../domain/entities/ItemStock';
+import { StockAccountingBucket, StockAccountingSummary } from '../../domain/entities/StockAccountingSummary';
 
 export const StockMapper = {
 	incident(raw: any): StockIncident {
@@ -53,6 +54,8 @@ export const StockMapper = {
 			number: raw.number,
 			type: raw.type,
 			typeLabel: raw.type_label,
+			direction: raw.direction === 1 || raw.direction === 0 || raw.direction === -1 ? raw.direction : null,
+			hasUnvalued: !!raw.has_unvalued,
 			occurredAt: raw.occurred_at,
 			warehouse: StockMapper.warehouseRef(raw.warehouse),
 			provider: raw.provider ?? null,
@@ -60,7 +63,9 @@ export const StockMapper = {
 			paired: raw.paired
 				? { id: raw.paired.id, number: raw.paired.number, type: raw.paired.type, warehouse: StockMapper.warehouseRef(raw.paired.warehouse) }
 				: null,
-			fiscalDocument: raw.fiscal_document ?? null,
+			fiscalDocument: raw.fiscal_document
+				? { id: raw.fiscal_document.id, label: raw.fiscal_document.label, provider: raw.fiscal_document.provider ?? null }
+				: null,
 			batch: raw.batch ?? null,
 			headsTreated: raw.heads_treated ?? null,
 			reverses: raw.reverses ?? null,
@@ -207,6 +212,147 @@ export const StockMapper = {
 			averageCostAfter: raw.average_cost_after,
 			unvaluedQuantity: raw.unvalued_quantity ?? '0.0000',
 			unvaluedBalanceAfter: raw.unvalued_balance_after ?? '0.0000'
+		};
+	},
+
+	accountingSummary(raw: any): StockAccountingSummary {
+		const mapBucket = (b: any): StockAccountingBucket => ({
+			key: b.key,
+			label: b.label,
+			account: b.account,
+			documentarySupport: b.documentary_support,
+			attention: !!b.attention,
+			hasUnvalued: !!b.has_unvalued,
+			documentsCount: b.documents_count ?? 0,
+			amount: b.amount ?? '0.0000'
+		});
+
+		return {
+			period: {
+				from: raw.period.from,
+				to: raw.period.to,
+				scope: raw.period.scope === 'WAREHOUSE' ? 'WAREHOUSE' : 'COMPANY',
+				warehouse: raw.period.warehouse ?? null,
+				valuationBasis: raw.period.valuation_basis ?? ''
+			},
+			reconciliation: {
+				openingValue: raw.reconciliation.opening_value ?? '0.0000',
+				totalEntries: raw.reconciliation.total_entries ?? '0.0000',
+				totalExits: raw.reconciliation.total_exits ?? '0.0000',
+				totalAdjustments: raw.reconciliation.total_adjustments ?? '0.0000',
+				closingValue: raw.reconciliation.closing_value ?? '0.0000',
+				materializedValue: raw.reconciliation.materialized_value ?? null,
+				materializedDiff: raw.reconciliation.materialized_diff ?? null,
+				entries: (raw.reconciliation.entries ?? []).map(mapBucket),
+				exits: (raw.reconciliation.exits ?? []).map(mapBucket),
+				adjustments: (raw.reconciliation.adjustments ?? []).map(mapBucket)
+			},
+			health: {
+				unvaluedLots: {
+					documentsCount: raw.health?.unvalued_lots?.documents_count ?? 0,
+					lotsCount: raw.health?.unvalued_lots?.lots_count ?? 0,
+					items: (raw.health?.unvalued_lots?.items ?? []).map((x: any) => ({
+						documentId: x.document_id,
+						documentNumber: x.document_number,
+						occurredAt: x.occurred_at,
+						itemId: x.item_id,
+						itemName: x.item_name,
+						unitSymbol: x.unit_symbol ?? null,
+						warehouseCode: x.warehouse_code,
+						remainingQuantity: x.remaining_quantity,
+						consumedQuantity: x.consumed_quantity
+					}))
+				},
+				negativeBalances: {
+					count: raw.health?.negative_balances?.count ?? 0,
+					items: (raw.health?.negative_balances?.items ?? []).map((x: any) => ({
+						itemId: x.item_id,
+						itemName: x.item_name,
+						unitSymbol: x.unit_symbol ?? null,
+						warehouseId: x.warehouse_id,
+						warehouseCode: x.warehouse_code,
+						warehouseName: x.warehouse_name,
+						quantity: x.quantity
+					}))
+				},
+				zeroCostExits: {
+					count: raw.health?.zero_cost_exits?.count ?? 0,
+					items: (raw.health?.zero_cost_exits?.items ?? []).map((x: any) => ({
+						documentId: x.document_id,
+						documentNumber: x.document_number,
+						documentTypeLabel: x.document_type_label,
+						occurredAt: x.occurred_at,
+						itemName: x.item_name,
+						quantity: x.quantity,
+						unitSymbol: x.unit_symbol ?? null,
+						warehouseCode: x.warehouse_code
+					}))
+				},
+				unabsorbedCosts: {
+					linesCount: raw.health?.unabsorbed_costs?.lines_count ?? 0,
+					priceCreditAmount: raw.health?.unabsorbed_costs?.price_credit_amount ?? '0.0000',
+					valuationAmount: raw.health?.unabsorbed_costs?.valuation_amount ?? '0.0000',
+					netAmount: raw.health?.unabsorbed_costs?.net_amount ?? '0.0000',
+					items: (raw.health?.unabsorbed_costs?.items ?? []).map((x: any) => ({
+						documentId: x.document_id,
+						documentNumber: x.document_number,
+						type: x.type,
+						occurredAt: x.occurred_at,
+						itemName: x.item_name,
+						warehouseCode: x.warehouse_code,
+						amount: x.amount
+					}))
+				}
+			},
+			consumptionsByCategory: (raw.consumptions_by_category ?? []).map((c: any) => ({
+				categoryId: c.category_id ?? null,
+				categoryName: c.category_name,
+				productiveCost: c.productive_cost,
+				generalCost: c.general_cost,
+				totalCost: c.total_cost,
+				documentsCount: c.documents_count ?? 0
+			})),
+			items: (raw.items ?? []).map((it: any) => ({
+				itemId: it.item_id,
+				code: it.code ?? '',
+				name: it.name,
+				unitSymbol: it.unit_symbol ?? null,
+				category: it.category,
+				openingQuantity: it.opening_quantity,
+				openingValue: it.opening_value,
+				entriesQuantity: it.entries_quantity,
+				entriesValue: it.entries_value,
+				exitsQuantity: it.exits_quantity,
+				exitsValue: it.exits_value,
+				adjustmentsValue: it.adjustments_value,
+				closingQuantity: it.closing_quantity,
+				closingValue: it.closing_value,
+				unvaluedQuantity: it.unvalued_quantity ?? '0.0000',
+				isNegative: !!it.is_negative,
+				lastPurchaseUnitCost: it.last_purchase_unit_cost ?? null,
+				lastPurchaseDate: it.last_purchase_date ?? null,
+				lastPurchaseInBimestre: !!it.last_purchase_in_bimestre
+			})),
+			annexes: {
+				transfers: (raw.annexes?.transfers ?? []).map((t: any) => ({
+					documentId: t.document_id,
+					documentNumber: t.document_number,
+					occurredAt: t.occurred_at,
+					route: t.route,
+					amount: t.amount,
+					direction: t.direction
+				})),
+				reversals: (raw.annexes?.reversals ?? []).map((r: any) => ({
+					documentId: r.document_id,
+					documentNumber: r.document_number,
+					occurredAt: r.occurred_at,
+					reversesDocumentId: r.reverses_document_id,
+					reversesNumber: r.reverses_number,
+					reversesTypeLabel: r.reverses_type_label,
+					warehouseCode: r.warehouse_code,
+					amount: r.amount
+				}))
+			}
 		};
 	}
 };

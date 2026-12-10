@@ -1,7 +1,9 @@
 import { ConsumptionPayload, InitialStockPayload, ItemDocument, ItemDocumentFilters, Page, StockCountPayload, StockTransferPayload } from '../entities/ItemDocument';
+import { StockAccountingFilters, StockAccountingSummary } from '../entities/StockAccountingSummary';
 
 export interface IItemDocumentRepository {
 	search(filters: ItemDocumentFilters): Promise<Page<ItemDocument>>;
+	accountingSummary(filters: StockAccountingFilters): Promise<StockAccountingSummary>;
 	findById(id: number): Promise<ItemDocument>;
 	registerInitialStock(payload: InitialStockPayload): Promise<ItemDocument>;
 	registerConsumption(payload: ConsumptionPayload): Promise<ItemDocument>;

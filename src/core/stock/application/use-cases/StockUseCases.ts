@@ -1,4 +1,5 @@
 import { ConsumptionPayload, InitialStockPayload, ItemDocument, ItemDocumentFilters, Page, StockCountPayload, StockIncident, StockTransferPayload } from '../../domain/entities/ItemDocument';
+import { StockAccountingFilters, StockAccountingSummary } from '../../domain/entities/StockAccountingSummary';
 import {
 	BatchConsumptionHistory,
 	ItemStockView,
@@ -16,6 +17,14 @@ export class SearchItemDocumentsUseCase {
 
 	execute(filters: ItemDocumentFilters): Promise<Page<ItemDocument>> {
 		return this.repository.search(filters);
+	}
+}
+
+export class GetStockAccountingSummaryUseCase {
+	constructor(private repository: IItemDocumentRepository) {}
+
+	execute(filters: StockAccountingFilters): Promise<StockAccountingSummary> {
+		return this.repository.accountingSummary(filters);
 	}
 }
 

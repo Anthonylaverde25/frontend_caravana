@@ -105,20 +105,24 @@ export default function ItemKardexTab({ item }: { item: ItemDetail }) {
 								</TableCell>
 							)}
 							<TableCell
-								sx={{ ...textCellSx, color: 'success.main' }}
+								sx={{ ...textCellSx, color: row.direction === 0 ? 'info.main' : 'success.main' }}
 								align="right"
 							>
 								{row.direction > 0
 									? formatQuantity(row.quantity, symbol)
-									: row.direction === 0
+									: row.direction === 0 && row.documentType !== 'PRICE_CREDIT'
 										? `+ ${formatMoney(row.totalCost)}`
 										: ''}
 							</TableCell>
 							<TableCell
-								sx={{ ...textCellSx, color: 'error.main' }}
+								sx={{ ...textCellSx, color: row.direction === 0 ? 'info.main' : 'error.main' }}
 								align="right"
 							>
-								{row.direction < 0 ? formatQuantity(row.quantity, symbol) : ''}
+								{row.direction < 0
+									? formatQuantity(row.quantity, symbol)
+									: row.direction === 0 && row.documentType === 'PRICE_CREDIT'
+										? `− ${formatMoney(row.totalCost)}`
+										: ''}
 							</TableCell>
 							<TableCell
 								sx={{ ...textCellSx, fontWeight: 700 }}

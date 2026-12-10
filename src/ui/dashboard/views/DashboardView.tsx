@@ -14,6 +14,7 @@ import { EmptyBoardState } from '../components/board/EmptyBoardState';
 import { CreateBoardDialog } from '../components/dialogs/create-board/CreateBoardDialog';
 import { AddWidgetDialog } from '../components/dialogs/add-widget/AddWidgetDialog';
 import GestationDashboardView from 'src/ui/gestation/views/GestationDashboardView';
+import StockAccountingSummaryView from 'src/ui/item-documents/views/StockAccountingSummaryView';
 import { cascadeSx } from 'src/components/motion/entranceMotion';
 import HomeViewHeader from 'src/ui/home/components/HomeViewHeader';
 import { DASHBOARD_SURFACE } from '../theme/dashboardTokens';
@@ -136,6 +137,10 @@ export function DashboardView() {
 								{currentBoard.id === 'sys_reproductive' ? (
 									<Box sx={cascadeSx({ block: 1 })}>
 										<GestationDashboardView embedded />
+									</Box>
+								) : currentBoard.id === 'sys_accounting' ? (
+									<Box sx={cascadeSx({ block: 1 })}>
+										<StockAccountingSummaryView embedded />
 									</Box>
 								) : currentBoard.widgets.length === 0 && !currentBoard.isSystem ? (
 									<Box sx={{ py: 4, ...cascadeSx({ block: 1 }) }}>

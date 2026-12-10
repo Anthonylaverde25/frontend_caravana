@@ -76,6 +76,14 @@ export const SYSTEM_BOARDS: DashboardBoard[] = [
 		isSystem: true,
 		scope: DEFAULT_SCOPE,
 		widgets: []
+	},
+	{
+		id: 'sys_accounting',
+		name: 'Resumen Contable',
+		icon: 'heroicons-outline:calculator',
+		isSystem: true,
+		scope: DEFAULT_SCOPE,
+		widgets: []
 	}
 ];
 

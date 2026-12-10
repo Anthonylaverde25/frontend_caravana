@@ -70,8 +70,8 @@ export function saveSystemOverrides(overrides: Record<string, BoardWidgetInstanc
 	}
 }
 
-/** Boards built from widgets; the reproductive one is a fixed view and takes no pinned widgets. */
-const FIXED_VIEW_BOARDS = new Set(['sys_reproductive']);
+/** Boards built from fixed views (not widget grids) take no pinned widgets. */
+const FIXED_VIEW_BOARDS = new Set(['sys_reproductive', 'sys_accounting']);
 
 export interface PinTarget {
 	id: string;

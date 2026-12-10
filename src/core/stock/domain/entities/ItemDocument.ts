@@ -4,6 +4,8 @@
  * away the same way (PRICE_CREDIT, delivery J). A transfer is an exit from one
  * warehouse and an entry into another, paired (delivery D).
  */
+export type StockDirection = 1 | 0 | -1;
+
 export type ItemDocumentType =
 	| 'PURCHASE'
 	| 'INITIAL'
@@ -15,17 +17,19 @@ export type ItemDocumentType =
 	| 'VALUATION'
 	| 'PRICE_CREDIT'
 	| 'TRANSFER_OUT'
-	| 'TRANSFER_IN';
+	| 'TRANSFER_IN'
+	| 'SEMEN_RECEIPT';
 
 /** 'TRANSFER' lists both halves of every transfer. */
 export type ItemDocumentFilterType = ItemDocumentType | 'TRANSFER';
 
 export const ITEM_DOCUMENT_TYPES: { value: ItemDocumentFilterType; label: string; filterLabel: string }[] = [
-	{ value: 'PURCHASE', label: 'Ingreso por compra', filterLabel: 'Ingresos' },
+	{ value: 'PURCHASE', label: 'Ingreso por compra', filterLabel: 'Compras' },
 	{ value: 'CONSUMPTION', label: 'Consumo', filterLabel: 'Consumos' },
 	{ value: 'COUNT_ADJUSTMENT', label: 'Conteo', filterLabel: 'Conteos' },
 	{ value: 'RETURN_TO_PROVIDER', label: 'Devolución al proveedor', filterLabel: 'Devoluciones' },
 	{ value: 'INITIAL', label: 'Stock inicial', filterLabel: 'Stock inicial' },
+	{ value: 'SEMEN_RECEIPT', label: 'Ingreso de semen', filterLabel: 'Ingresos de semen' },
 	{ value: 'REVERSAL', label: 'Anulación', filterLabel: 'Anulaciones' },
 	{ value: 'DELIVERY_RECEIPT', label: 'Ingreso por remito', filterLabel: 'Ingresos por remito' },
 	{ value: 'VALUATION', label: 'Valorización', filterLabel: 'Valorizaciones' },
@@ -60,7 +64,7 @@ export interface PairedDocument {
 export interface StockMovement {
 	id: number;
 	/** 0: a valuation, value without units (delivery C). */
-	direction: 1 | 0 | -1;
+	direction: StockDirection;
 	quantity: string;
 	balanceAfter: string;
 	averageCostAfter: string;
@@ -92,11 +96,20 @@ export interface Ref {
 	label: string;
 }
 
+export interface FiscalDocumentRef {
+	id: number;
+	label: string;
+	provider?: string | null;
+}
+
 export interface ItemDocument {
 	id: number;
 	number: number;
 	type: ItemDocumentType;
 	typeLabel: string;
+	/** Effective stock direction: +1 inbound, -1 outbound, 0 value only, null when no movement occurred. */
+	direction: StockDirection | null;
+	hasUnvalued: boolean;
 	occurredAt: string;
 	warehouse: WarehouseRef;
 	/** Semen S-A: where a semen entry came from. */
@@ -104,7 +117,7 @@ export interface ItemDocument {
 	/** Semen S-B: the AI order whose inseminations took these straws out (only its voiding gives them back). */
 	serviceOrder: { id: number; code: string | null } | null;
 	paired: PairedDocument | null;
-	fiscalDocument: Ref | null;
+	fiscalDocument: FiscalDocumentRef | null;
 	batch: { id: number; name: string | null } | null;
 	headsTreated: number | null;
 	reverses: { id: number; number: number | null } | null;
@@ -146,6 +159,8 @@ export interface Page<T> {
 
 export interface ItemDocumentFilters {
 	type?: ItemDocumentFilterType;
+	direction?: StockDirection;
+	warehouseId?: number;
 	itemId?: number;
 	batchId?: number;
 	from?: string;

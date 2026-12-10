@@ -2,11 +2,13 @@ import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { useCompany } from '@/contexts/CompanyContext';
 import {
 	FindItemDocumentUseCase,
+	GetStockAccountingSummaryUseCase,
 	RegisterInitialStockUseCase,
 	ReverseItemDocumentUseCase,
 	SearchItemDocumentsUseCase
 } from '@/core/stock/application/use-cases/StockUseCases';
 import { InitialStockPayload, ItemDocumentFilters } from '@/core/stock/domain/entities/ItemDocument';
+import { StockAccountingFilters } from '@/core/stock/domain/entities/StockAccountingSummary';
 import { ApiItemDocumentRepository } from '@/core/stock/infrastructure/repositories/ApiItemDocumentRepository';
 import { stockKeys } from './stockKeys';
 import { useInvalidateStock } from './useInvalidateStock';
@@ -20,6 +22,17 @@ export const useItemDocuments = (filters: ItemDocumentFilters) => {
 		queryKey: stockKeys.documentList(activeCompanyId, filters),
 		queryFn: () => new SearchItemDocumentsUseCase(repository).execute(filters),
 		enabled: !!activeCompanyId,
+		placeholderData: keepPreviousData
+	});
+};
+
+export const useStockAccountingSummary = (filters: StockAccountingFilters) => {
+	const { activeCompanyId } = useCompany();
+
+	return useQuery({
+		queryKey: stockKeys.accountingSummary(activeCompanyId, filters),
+		queryFn: () => new GetStockAccountingSummaryUseCase(repository).execute(filters),
+		enabled: !!activeCompanyId && !!filters.from && !!filters.to,
 		placeholderData: keepPreviousData
 	});
 };

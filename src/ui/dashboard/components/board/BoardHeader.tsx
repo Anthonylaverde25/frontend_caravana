@@ -51,7 +51,11 @@ export function BoardHeader({ board, isCustomized }: BoardHeaderProps) {
 					component="span"
 					sx={{ fontSize: 'inherit', fontWeight: 500, color: 'text.secondary' }}
 				>
-					{board.id === 'sys_reproductive' ? 'Vientres y Gestación' : batchType}
+					{board.id === 'sys_reproductive'
+						? 'Vientres y Gestación'
+						: board.id === 'sys_accounting'
+							? 'Stock e Insumos · Neto de IVA (CPP)'
+							: batchType}
 				</Typography>
 				{board.isSystem && isCustomized && (
 					<>
