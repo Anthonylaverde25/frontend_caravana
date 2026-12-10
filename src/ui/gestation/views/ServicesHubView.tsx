@@ -26,7 +26,8 @@ export default function ServicesHubView() {
 	const { tab: urlTab } = useParams<{ tab?: string }>();
 	const [searchParams] = useSearchParams();
 	const { activeCompanyId } = useCompany();
-	const [orderSheetMode, setOrderSheetMode] = useState<OrderSheetMode | null>(null);
+	// ?issue=1 opens the issue sheet (e.g. a batch asked for an LSER-01 sheet without a planned order).
+	const [orderSheetMode, setOrderSheetMode] = useState<OrderSheetMode | null>(() => (searchParams.get('issue') ? 'issue' : null));
 
 	// Shared TanStack Query data
 	const { data: orders = [], isLoading: isLoadingOrders } = useServiceOrders();
@@ -155,6 +156,7 @@ export default function ServicesHubView() {
 				open={orderSheetMode !== null}
 				mode={orderSheetMode ?? 'issue'}
 				onClose={() => setOrderSheetMode(null)}
+				initialBatchId={searchParams.get('issue') && searchParams.get('batchId') ? Number(searchParams.get('batchId')) : null}
 			/>
 		</ViewLayout>
 	);

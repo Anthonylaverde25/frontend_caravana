@@ -99,7 +99,12 @@ export default function ServicesNextStepActions({ order, batchName, caravans, is
   );
 
   const workItems = notStarted
-    ? [isPlanned && item('Editar orden', 'heroicons-outline:pencil-square', planned.openEdit)].filter(Boolean)
+    ? [
+        isPlanned && item('Editar orden', 'heroicons-outline:pencil-square', planned.openEdit),
+        // Potreros 2.8: the LSER-01 sheet is printed from the planned order and starts it when scanned.
+        isPlanned && order.service_method !== 'AI' &&
+          item('Imprimir planilla LSER-01', 'heroicons-outline:printer', () => window.open(`/work-templates/LSER-01?orderId=${order.id}`, '_self')),
+      ].filter(Boolean)
     : [
         step !== 'TACTO' && item('Cargar tacto', TACTO_ICON, run.TACTO),
         ai.showsWithdrawal && step !== 'WITHDRAW_BULLS' && item('Retirar torada', WITHDRAW_ICON, run.WITHDRAW_BULLS),

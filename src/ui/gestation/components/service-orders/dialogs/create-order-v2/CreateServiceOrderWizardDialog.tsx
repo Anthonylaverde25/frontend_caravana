@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
@@ -15,13 +15,16 @@ interface CreateServiceOrderWizardDialogProps {
 	open: boolean;
 	mode: OrderSheetMode;
 	onClose: () => void;
+	/** Batch ticked when the sheet opens (e.g. a batch asked for an LSER-01 sheet without a planned order). */
+	initialBatchId?: number | null;
 }
 
 /** "Nueva orden" and "Registrar orden": the data and the state of the full-screen sheet. */
 export const CreateServiceOrderWizardDialog: React.FC<CreateServiceOrderWizardDialogProps> = ({
 	open,
 	mode,
-	onClose
+	onClose,
+	initialBatchId = null
 }) => {
 	const { activeCompanyId, activeEmployeeId } = useCompany();
 	const { data: allCaravans = [], isLoading: isLoadingCaravans } = useCaravans(open ? activeCompanyId : null, 'all');
@@ -42,6 +45,23 @@ export const CreateServiceOrderWizardDialog: React.FC<CreateServiceOrderWizardDi
 	}, [open, mode, activeEmployeeId, prepareFor, resetWizard]);
 
 	const femalesByBatch = useMemo(() => indexLotFemales(allCaravans, owingTacto), [allCaravans, owingTacto]);
+	const isLoading = isLoadingCaravans || isLoadingBatches || isLoadingTacto;
+
+	// Tick the requested batch once, after its females are known, as a complete natural service.
+	const initialApplied = useRef(false);
+	const { toggleBatch, selectedBatches } = selection;
+	useEffect(() => {
+		if (!open) {
+			initialApplied.current = false;
+			return;
+		}
+		if (initialApplied.current || initialBatchId === null || mode !== 'issue' || isLoading) return;
+		initialApplied.current = true;
+		const batch = batches.find((b) => b.id === initialBatchId);
+		if (!batch || selectedBatches.has(initialBatchId)) return;
+		const apt = femalesByBatch.get(initialBatchId)?.apt ?? [];
+		toggleBatch(initialBatchId, batch.name, apt.map((f) => f.id!), 'complete');
+	}, [open, initialBatchId, mode, isLoading, batches, femalesByBatch, selectedBatches, toggleBatch]);
 
 	if (!open) return null;
 
@@ -55,7 +75,7 @@ export const CreateServiceOrderWizardDialog: React.FC<CreateServiceOrderWizardDi
 			allCaravans={allCaravans}
 			femalesByBatch={femalesByBatch}
 			owingTacto={owingTacto}
-			isLoading={isLoadingCaravans || isLoadingBatches || isLoadingTacto}
+			isLoading={isLoading}
 			onClose={onClose}
 		/>
 	);

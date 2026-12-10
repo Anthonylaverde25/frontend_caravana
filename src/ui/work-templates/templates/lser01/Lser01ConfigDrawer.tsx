@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import {
   Autocomplete,
   Box,
@@ -14,9 +14,8 @@ import {
 import TuneIcon from '@mui/icons-material/Tune';
 import CloseIcon from '@mui/icons-material/Close';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
-import { usePreServiceBulls } from '@/features/gestation/hooks/usePreServiceBulls';
 import { useLser01Header } from './Lser01HeaderContext';
-import { useLser01Roster } from './useLser01Roster';
+import { useLser01Order } from './useLser01Order';
 
 interface Lser01ConfigDrawerProps {
   open: boolean;
@@ -32,19 +31,12 @@ const sectionTitleSx = {
 } as const;
 
 /**
- * Pre-fills the LSER-01 header before printing. The batch is picked from the own Cría batches
- * without a running service, and its empty females come pre-printed on the rows. Only APT bulls
- * are offered, since an unfit bull will be rejected when the sheet is loaded.
+ * Picks the planned natural order the LSER-01 sheet starts (Potreros 2.8). Batches, paddock, bulls
+ * and females come from the order: change them in the order, not here.
  */
 export const Lser01ConfigDrawer: React.FC<Lser01ConfigDrawerProps> = ({ open, onClose }) => {
   const { header, setHeaderField, resetHeader } = useLser01Header();
-  const { data: bulls = [], isLoading } = usePreServiceBulls();
-  const { eligibleBatches, batch, females } = useLser01Roster(header.lote_id);
-
-  const aptBullTags = useMemo(
-    () => bulls.filter((b) => b.is_apt).map((b) => b.caravan_number).sort(),
-    [bulls]
-  );
+  const { plannedOrders, order, batches, bullTags, females, isLoading } = useLser01Order(header.service_order_id);
 
   return (
     <Drawer
@@ -63,7 +55,7 @@ export const Lser01ConfigDrawer: React.FC<Lser01ConfigDrawerProps> = ({ open, on
               Configuración LSER-01
             </Typography>
             <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 500 }}>
-              Acta de inicio de servicio sobre un lote
+              Inicio de una orden de servicio planificada
             </Typography>
           </Box>
         </Stack>
@@ -74,40 +66,24 @@ export const Lser01ConfigDrawer: React.FC<Lser01ConfigDrawerProps> = ({ open, on
 
       <Box sx={{ p: 3, flexGrow: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 3 }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <Typography variant="subtitle2" sx={sectionTitleSx}>1. Lote y toro</Typography>
+          <Typography variant="subtitle2" sx={sectionTitleSx}>1. Orden planificada</Typography>
           <Autocomplete
-            options={eligibleBatches}
-            value={batch}
-            getOptionLabel={(option) => `${option.name} (ID ${option.id})`}
+            options={plannedOrders}
+            loading={isLoading}
+            value={plannedOrders.find((o) => o.id === header.service_order_id) ?? null}
+            getOptionLabel={(option) => `${option.code} · ${option.batch_name ?? `Lote ${option.batch_id}`}`}
             isOptionEqualToValue={(option, value) => option.id === value.id}
-            onChange={(_, value) => {
-              setHeaderField('lote_id', value?.id ?? null);
-              setHeaderField('lote', value?.name ?? '');
-            }}
+            onChange={(_, value) => setHeaderField('service_order_id', value?.id ?? null)}
             renderInput={(params) => (
               <TextField
                 {...params}
-                label="Lote de Cría que entra en servicio"
+                label="Orden de servicio natural planificada"
                 size="small"
                 helperText={
-                  batch
-                    ? `${females.length} vientre(s) vacío(s) se imprimen en la planilla`
-                    : `${eligibleBatches.length} lote(s) de Cría sin servicio en curso`
+                  order
+                    ? `${batches.map((b) => b.name).join(' + ')} · ${bullTags.length} toro(s) · ${females.length} vientre(s) se imprimen`
+                    : `${plannedOrders.length} orden(es) planificada(s) de monta natural`
                 }
-              />
-            )}
-          />
-          <Autocomplete
-            options={aptBullTags}
-            loading={isLoading}
-            value={header.toro_caravana || null}
-            onChange={(_, value) => setHeaderField('toro_caravana', value ?? '')}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Caravana del Toro"
-                size="small"
-                helperText={`${aptBullTags.length} toro(s) aptos disponibles`}
               />
             )}
           />
@@ -116,27 +92,7 @@ export const Lser01ConfigDrawer: React.FC<Lser01ConfigDrawerProps> = ({ open, on
         <Divider sx={{ borderColor: '#e2e8f0' }} />
 
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <Typography variant="subtitle2" sx={sectionTitleSx}>2. Servicio</Typography>
-          <Stack direction="row" spacing={1.5}>
-            <TextField
-              label="Fecha Inicio"
-              type="date"
-              size="small"
-              fullWidth
-              value={header.planned_start_date}
-              onChange={(e) => setHeaderField('planned_start_date', e.target.value)}
-              InputLabelProps={{ shrink: true }}
-            />
-            <TextField
-              label="Fecha Fin"
-              type="date"
-              size="small"
-              fullWidth
-              value={header.planned_end_date}
-              onChange={(e) => setHeaderField('planned_end_date', e.target.value)}
-              InputLabelProps={{ shrink: true }}
-            />
-          </Stack>
+          <Typography variant="subtitle2" sx={sectionTitleSx}>2. Manga</Typography>
           <TextField
             label="Responsable"
             size="small"
@@ -151,13 +107,13 @@ export const Lser01ConfigDrawer: React.FC<Lser01ConfigDrawerProps> = ({ open, on
             Al cargar la planilla
           </Typography>
           <Typography variant="caption" sx={{ color: '#64748b', display: 'block', lineHeight: 1.4, fontSize: '0.7rem' }}>
-            • Se crea la orden de servicio sobre el lote: no se crea ningún lote nuevo y los vientres no se mueven.
+            • Se inicia la orden planificada con la fecha y los toros anotados: los vientres no se mueven.
             <br />
-            • El toro ingresa al lote. Una caravana que no esté en el lote bloquea la carga.
+            • Un vientre que no esté en un lote de la orden bloquea la carga.
             <br />
-            • Un vientre del lote que no figure en la planilla queda igualmente en servicio (aviso).
+            • Un vientre de la orden que no figure en la planilla queda igualmente en servicio (aviso).
             <br />
-            • Si una fila tiene un problema no se guarda nada: se repara en una pantalla intermedia.
+            • Si el potrero pide una decisión (otro lote, machos enteros), se inicia desde la orden.
           </Typography>
         </Paper>
       </Box>

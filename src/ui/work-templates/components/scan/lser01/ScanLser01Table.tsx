@@ -1,36 +1,31 @@
 import React from 'react';
-import {
-  Box,
-  Button,
-  IconButton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  TextField,
-  Tooltip,
-  Typography,
-  alpha,
-} from '@mui/material';
-import { Add as AddIcon, Delete as DeleteIcon, ErrorOutline as ErrorOutlineIcon } from '@mui/icons-material';
+import { Button, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import { Add as AddIcon } from '@mui/icons-material';
+import SheetGrid from '@/components/sheet-grid/SheetGrid';
+import SheetGridEmptyRow from '@/components/sheet-grid/SheetGridEmptyRow';
+import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
+import type { Lser01SheetBatch } from '../../../templates/lser01/useLser01Order';
 import { Lser01Error, WorkTemplateScanRow } from '../types';
+import ScanLser01Row from './ScanLser01Row';
 
 interface ScanLser01TableProps {
   rows: WorkTemplateScanRow[];
-  onRowChange: (index: number, field: keyof WorkTemplateScanRow, value: any) => void;
+  /** The batches of the order: the values the «Lote» column takes. */
+  batches: Lser01SheetBatch[];
+  onRowChange: (index: number, field: keyof WorkTemplateScanRow, value: unknown) => void;
   onDeleteRow: (index: number) => void;
   onAddRow?: () => void;
-  /** Row errors keyed by row id; when set, only rows with errors are listed unless `showAll`. */
+  /** Row errors keyed by row id; with `onlyWithErrors` only those rows are listed. */
   rowErrorsById?: Record<string, Lser01Error[]>;
   editedRowIds?: Set<string>;
   onlyWithErrors?: boolean;
   rowKey: (row: WorkTemplateScanRow, index: number) => string;
 }
 
-/** Editable table of the females written on an LSER-01 sheet, with the problems of each row. */
+/** The females read on an LSER-01 sheet, each with the batch written next to her (Potreros 2.8). */
 export const ScanLser01Table: React.FC<ScanLser01TableProps> = ({
   rows,
+  batches,
   onRowChange,
   onDeleteRow,
   onAddRow,
@@ -39,103 +34,49 @@ export const ScanLser01Table: React.FC<ScanLser01TableProps> = ({
   onlyWithErrors = false,
   rowKey,
 }) => {
+  const { headSx, indexSx } = useGridCellStyles();
   const visible = rows
     .map((row, index) => ({ row, index, key: rowKey(row, index) }))
     .filter(({ key }) => !onlyWithErrors || rowErrorsById[key]);
 
   return (
-    <Box>
-      <Table size="small" sx={{ '& .MuiTableCell-root': { borderColor: 'divider' } }}>
+    <>
+      <SheetGrid minWidth={760} maxHeight="calc(100vh - 360px)">
         <TableHead>
           <TableRow>
-            <TableCell sx={{ width: 56, fontWeight: 800 }}>Fila</TableCell>
-            <TableCell sx={{ width: 220, fontWeight: 800 }}>Caravana del Vientre</TableCell>
-            <TableCell sx={{ fontWeight: 800 }}>Observaciones</TableCell>
-            <TableCell sx={{ width: 56 }} />
+            <TableCell sx={{ ...indexSx, fontWeight: 700 }}>#</TableCell>
+            <TableCell sx={{ ...headSx, minWidth: 200 }}>Caravana</TableCell>
+            <TableCell sx={{ ...headSx, minWidth: 220 }}>Lote</TableCell>
+            <TableCell sx={{ ...headSx, minWidth: 240 }}>Observaciones</TableCell>
+            <TableCell sx={{ ...headSx, width: 48, borderRight: 0 }} />
           </TableRow>
         </TableHead>
         <TableBody>
           {visible.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={4}>
-                <Typography variant="body2" color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>
-                  {onlyWithErrors ? 'No quedan filas con errores.' : 'Sin vientres cargados.'}
-                </Typography>
-              </TableCell>
-            </TableRow>
+            <SheetGridEmptyRow colSpan={5}>{onlyWithErrors ? 'No quedan filas con errores.' : 'Sin vientres cargados.'}</SheetGridEmptyRow>
           )}
-          {visible.map(({ row, index, key }) => {
-            const errors = rowErrorsById[key] ?? [];
-            const edited = editedRowIds.has(key);
-            const hasErrors = errors.length > 0;
-
-            return (
-              <React.Fragment key={key}>
-                <TableRow data-scan-row-id={key} sx={{ bgcolor: hasErrors && !edited ? (t) => alpha(t.palette.error.main, 0.06) : undefined }}>
-                  <TableCell sx={{ fontWeight: 700, color: 'text.secondary', borderBottom: hasErrors ? 'none' : undefined }}>
-                    {index + 1}
-                  </TableCell>
-                  <TableCell sx={{ borderBottom: hasErrors ? 'none' : undefined }}>
-                    <TextField
-                      value={row.caravana}
-                      onChange={(e) => onRowChange(index, 'caravana', e.target.value)}
-                      size="small"
-                      fullWidth
-                      error={hasErrors && !edited}
-                      InputProps={{ sx: { fontFamily: 'monospace', fontWeight: 800 } }}
-                    />
-                  </TableCell>
-                  <TableCell sx={{ borderBottom: hasErrors ? 'none' : undefined }}>
-                    <TextField
-                      value={row.observations ?? ''}
-                      onChange={(e) => onRowChange(index, 'observations', e.target.value)}
-                      size="small"
-                      fullWidth
-                    />
-                  </TableCell>
-                  <TableCell sx={{ borderBottom: hasErrors ? 'none' : undefined }}>
-                    <Tooltip title="Quitar fila">
-                      <IconButton size="small" onClick={() => onDeleteRow(index)}>
-                        <DeleteIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  </TableCell>
-                </TableRow>
-                {hasErrors && (
-                  <TableRow sx={{ bgcolor: !edited ? (t) => alpha(t.palette.error.main, 0.06) : undefined }}>
-                    <TableCell />
-                    <TableCell colSpan={3} sx={{ pt: 0 }}>
-                      {errors.map((error) => (
-                        <Box key={error.code} sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                          <ErrorOutlineIcon sx={{ fontSize: 16, color: edited ? 'text.disabled' : 'error.main' }} />
-                          <Typography
-                            variant="caption"
-                            sx={{ fontWeight: 600, color: edited ? 'text.disabled' : 'error.main', textDecoration: edited ? 'line-through' : 'none' }}
-                          >
-                            {error.message}
-                          </Typography>
-                        </Box>
-                      ))}
-                      {edited && (
-                        <Typography variant="caption" sx={{ color: 'info.main', fontWeight: 700 }}>
-                          Fila editada: se vuelve a validar al reintentar la carga.
-                        </Typography>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                )}
-              </React.Fragment>
-            );
-          })}
+          {visible.map(({ row, index, key }) => (
+            <ScanLser01Row
+              key={key}
+              index={index}
+              rowId={key}
+              row={row}
+              batches={batches}
+              errors={rowErrorsById[key] ?? []}
+              edited={editedRowIds.has(key)}
+              onChange={(field, value) => onRowChange(index, field, value)}
+              onDelete={() => onDeleteRow(index)}
+            />
+          ))}
         </TableBody>
-      </Table>
+      </SheetGrid>
 
       {onAddRow && (
         <Button startIcon={<AddIcon />} onClick={onAddRow} size="small" sx={{ mt: 1.5, textTransform: 'none', fontWeight: 700 }}>
           Agregar vientre
         </Button>
       )}
-    </Box>
+    </>
   );
 };
 

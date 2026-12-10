@@ -46,17 +46,20 @@ export function generateSimulationSvg(preset: SimulationPreset, pageNumber: numb
       ];
       break;
 
-    case 'LSER-01':
-      // Same grid as the printed record: the batch (name + pre-printed ID) and the single bull in
-      // the header, then one female per row with the chute notes.
-      secondaryContextText = `LOTE EN SERVICIO: [ ${context.lote || '—'}${context.lote_id ? ` • ID ${context.lote_id}` : ''} ] | TORO ÚNICO: [ ${context.toro_caravana || '—'} ] | INICIO: ${context.planned_start_date || date}`;
+    case 'LSER-01': {
+      // Same grid as the printed sheet (Potreros 2.8): the planned order, the paddock and the bull
+      // box in the header, then one female per row with the ID (or name) of her batch.
+      const bulls = Array.isArray(context.toros) ? context.toros.join(' · ') : String(context.toros || '—');
+      secondaryContextText = `ORDEN: [ ${context.orden || '—'}${context.service_order_id ? ` • ID ${context.service_order_id}` : ''} ] | POTRERO: [ ${context.potrero || 'el de la orden'} ] | TOROS: [ ${bulls || '—'} ] | SALIDA: ${context.start_date || date}`;
       columns = [
         { label: '#', width: 45, align: 'center' },
-        { label: 'CARAVANA DEL VIENTRE', width: 255, align: 'left' },
-        { label: 'OBSERVACIONES', width: 440, align: 'left' },
+        { label: 'CARAVANA DEL VIENTRE', width: 235, align: 'left' },
+        { label: 'LOTE (ID)', width: 160, align: 'center' },
+        { label: 'OBSERVACIONES', width: 300, align: 'left' },
       ];
-      formatRowCells = (r, idx) => [String(idx + 1), r.caravana || '', r.observations || ''];
+      formatRowCells = (r, idx) => [String(idx + 1), r.caravana || '', String(r.lote_id ?? ''), r.observations || ''];
       break;
+    }
 
     case 'DEST-01': {
       // Per animal: the header box names no batch, each row carries its own with its M letter.

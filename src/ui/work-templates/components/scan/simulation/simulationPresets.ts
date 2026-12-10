@@ -3,7 +3,7 @@ import { DEST01_SHEET_CASES } from './dest01SheetCasePresets';
 import { PAR01_SHEET_CASES, PAR01_WHOLE_ORDER } from './par01SheetCasePresets';
 import { ING02_PRESETS, ING02_SHEET_CASES } from './ing02SheetCasePresets';
 import { ING03_SHEET_CASES } from './ing03SheetCasePresets';
-import { LSER01_SHEET_CASES } from './lser01SheetCasePresets';
+import { LSER01_CULL, LSER01_PLAN_ORDER, LSER01_PLAN_ROWS, LSER01_SHEET_CASES, LSER01_TITLE, lser01Context, lser01Rows } from './lser01SheetCasePresets';
 import { REP01_PRESETS, REP01_SHEET_CASES } from './rep01SheetCasePresets';
 import { SimulationPreset, SimulationScenario, SimulationTemplateInfo } from './types';
 
@@ -46,11 +46,11 @@ export const AVAILABLE_SIMULATION_TEMPLATES: SimulationTemplateInfo[] = [
   },
   {
     code: 'LSER-01',
-    title: 'Acta de Inicio de Servicio — Toro Único',
+    title: 'Inicio de Servicio — Orden Planificada',
     category: 'REPRODUCTIVE',
     categoryLabel: 'Entore / Servicio',
     color: '#9333ea',
-    description: 'Inicio de servicio sobre un lote de Cría existente: el lote y sus vientres vienen preimpresos y el toro va en la cabecera. Genera la orden de servicio y el ingreso del toro; los vientres no se mueven.',
+    description: 'Planilla de una orden de monta natural planificada: lotes, potrero, toros y vientres vienen preimpresos. En la manga se tacha y se agrega; al cargarla inicia la orden.',
     availableScenarios: ['HAPPY_PATH', 'WARNINGS', 'REPAIR_ERROR', 'SHEET_CASES'],
   },
   {
@@ -282,100 +282,52 @@ export const SIMULATION_PRESETS: Record<string, Partial<Record<SimulationScenari
     MULTI_PAGE: {} as any,
   },
 
-  // Backed by ServiceOnOperationalBatchTestSeeder: "Srv Rodeo Listo" (SRV-LS-01..15, no service
-  // running) and the free APT bulls SRV-TR-03/04. Re-run the seeder after confirming the happy path:
-  // the batch is then in service and a second sheet is rejected (BATCH_NOT_ELIGIBLE).
+  // Backed by the planned orders of ServiceOnOperationalBatchTestSeeder (see lser01SheetCasePresets).
+  // Re-run the seeder after a clean sheet: its order is then started and a second sheet is rejected.
   'LSER-01': {
     HAPPY_PATH: {
       templateCode: 'LSER-01',
       scenario: 'HAPPY_PATH',
-      scenarioLabel: '🟢 Flujo Válido (Srv Rodeo Listo + toro SRV-TR-03)',
-      scenarioDescription: 'Los 15 vientres preimpresos del lote presentes en la manga y el toro apto en la cabecera: inicia el servicio sobre el lote.',
-      templateTitle: 'Acta de Inicio de Servicio — Toro Único',
+      scenarioLabel: '🟢 Flujo Válido (dos lotes de la orden + toro SRV-TR-09)',
+      scenarioDescription: 'Orden planificada sobre Srv Plan Vientres 1 + 2: los 9 vientres presentes con su lote y el toro planificado. Inicia la orden.',
+      templateTitle: LSER01_TITLE,
       category: 'REPRODUCTIVE',
-      context: {
-        lote_id: null,
-        lote: 'Srv Rodeo Listo',
-        toro_caravana: 'SRV-TR-03',
-        planned_start_date: new Date().toISOString().slice(0, 10),
-        planned_end_date: new Date(Date.now() + 90 * 24 * 3600 * 1000).toISOString().slice(0, 10),
-        responsable: 'Encargado de manga',
-        observaciones: 'Servicio natural de 90 días.',
-      },
-      rows: [
-        { id: 1, caravana: 'SRV-LS-01', observations: '', confidence: 0.98 },
-        { id: 2, caravana: 'SRV-LS-02', observations: '', confidence: 0.98 },
-        { id: 3, caravana: 'SRV-LS-03', observations: '', confidence: 0.98 },
-        { id: 4, caravana: 'SRV-LS-04', observations: '', confidence: 0.98 },
-        { id: 5, caravana: 'SRV-LS-05', observations: '', confidence: 0.98 },
-        { id: 6, caravana: 'SRV-LS-06', observations: '', confidence: 0.98 },
-        { id: 7, caravana: 'SRV-LS-07', observations: '', confidence: 0.98 },
-        { id: 8, caravana: 'SRV-LS-08', observations: '', confidence: 0.98 },
-        { id: 9, caravana: 'SRV-LS-09', observations: '', confidence: 0.98 },
-        { id: 10, caravana: 'SRV-LS-10', observations: '', confidence: 0.98 },
-        { id: 11, caravana: 'SRV-LS-11', observations: '', confidence: 0.98 },
-        { id: 12, caravana: 'SRV-LS-12', observations: '', confidence: 0.98 },
-        { id: 13, caravana: 'SRV-LS-13', observations: '', confidence: 0.98 },
-        { id: 14, caravana: 'SRV-LS-14', observations: '', confidence: 0.98 },
-        { id: 15, caravana: 'SRV-LS-15', observations: '', confidence: 0.98 },
-      ],
+      context: lser01Context(LSER01_PLAN_ORDER, ['SRV-TR-09'], 'Salieron los dos lotes juntos.'),
+      rows: lser01Rows(LSER01_PLAN_ROWS),
     },
     WARNINGS: {
       templateCode: 'LSER-01',
       scenario: 'WARNINGS',
-      scenarioLabel: '🟡 Flujo con Advertencias (3 vientres del lote tachados)',
-      scenarioDescription: 'SRV-LS-13..15 están en el lote pero no figuran en la hoja: la carga pasa y quedan igualmente en servicio (aviso IN_BATCH_NOT_LISTED).',
-      templateTitle: 'Acta de Inicio de Servicio — Toro Único',
+      scenarioLabel: '🟡 Flujo con Advertencias (vientre tachado y excluida en el lote)',
+      scenarioDescription: 'Orden sobre Srv Rodeo Descarte con el toro sin evaluación SRV-TR-06: SRV-DS-04 está tachada (IN_BATCH_NOT_LISTED) y SRV-DS-05, excluida, queda expuesta (BREEDING_EXCLUDED_EXPOSED). La carga pasa.',
+      templateTitle: LSER01_TITLE,
       category: 'REPRODUCTIVE',
-      context: {
-        lote_id: null,
-        lote: 'Srv Rodeo Listo',
-        toro_caravana: 'SRV-TR-04',
-        planned_start_date: new Date().toISOString().slice(0, 10),
-        responsable: 'Manga',
-        observaciones: 'Tres vientres no pasaron por la manga.',
-      },
-      rows: [
-        { id: 1, caravana: 'SRV-LS-01', observations: '', confidence: 0.98 },
-        { id: 2, caravana: 'SRV-LS-02', observations: '', confidence: 0.98 },
-        { id: 3, caravana: 'SRV-LS-03', observations: '', confidence: 0.98 },
-        { id: 4, caravana: 'SRV-LS-04', observations: '', confidence: 0.98 },
-        { id: 5, caravana: 'SRV-LS-05', observations: '', confidence: 0.98 },
-        { id: 6, caravana: 'SRV-LS-06', observations: '', confidence: 0.98 },
-        { id: 7, caravana: 'SRV-LS-07', observations: '', confidence: 0.98 },
-        { id: 8, caravana: 'SRV-LS-08', observations: '', confidence: 0.98 },
-        { id: 9, caravana: 'SRV-LS-09', observations: '', confidence: 0.98 },
-        { id: 10, caravana: 'SRV-LS-10', observations: '', confidence: 0.98 },
-        { id: 11, caravana: 'SRV-LS-11', observations: '', confidence: 0.98 },
-        { id: 12, caravana: 'SRV-LS-12', observations: '', confidence: 0.98 },
-      ],
+      context: lser01Context(LSER01_CULL, ['SRV-TR-06'], 'Una vaca no pasó por la manga.'),
+      rows: lser01Rows([
+        ['SRV-DS-01', LSER01_CULL],
+        ['SRV-DS-02', LSER01_CULL],
+        ['SRV-DS-03', LSER01_CULL],
+      ]),
     },
     REPAIR_ERROR: {
       templateCode: 'LSER-01',
       scenario: 'REPAIR_ERROR',
-      scenarioLabel: '🔴 Flujo de Reparación (toro inexistente y vientres fuera del lote)',
-      scenarioDescription: 'Toro inexistente, una vaca de otro rodeo (NOT_IN_BATCH), una preñada de otro rodeo y una caravana inexistente: abre Lser01RepairDialog con la guía de su barra.',
-      templateTitle: 'Acta de Inicio de Servicio — Toro Único',
+      scenarioLabel: '🔴 Flujo de Reparación (toro inexistente, vientres fuera de la orden)',
+      scenarioDescription: 'Toro inexistente, una vaca de un lote que no es de la orden, un ID de lote ajeno y una caravana inexistente: abre Lser01RepairDialog con la guía de su barra.',
+      templateTitle: LSER01_TITLE,
       category: 'REPRODUCTIVE',
-      context: {
-        lote_id: null,
-        lote: 'Srv Rodeo Listo',
-        toro_caravana: 'TORO-INEXISTENTE-999',
-        planned_start_date: new Date().toISOString().slice(0, 10),
-        responsable: 'Operador Manga',
-        observaciones: 'Prueba de bloqueo por todo o nada.',
-      },
-      rows: [
-        { id: 1, caravana: 'SRV-LS-01', observations: '', confidence: 0.98 },
-        { id: 2, caravana: 'SRV-VC-05', observations: 'Vaca de otro rodeo', confidence: 0.95 },
-        { id: 3, caravana: 'SRV-TC-01', observations: 'Preñada de otro rodeo', confidence: 0.95 },
-        { id: 4, caravana: 'VIENTRE-INEXISTENTE-01', observations: '', confidence: 0.9 },
-      ],
+      context: lser01Context(LSER01_PLAN_ORDER, ['TORO-INEXISTENTE-999'], 'Prueba de bloqueo por todo o nada.'),
+      rows: lser01Rows([
+        ['SRV-PV-01', 'Srv Plan Vientres 1'],
+        ['SRV-LS-01', 'Srv Plan Vientres 1'],
+        ['SRV-PQ-01', '999'],
+        ['VIENTRE-INEXISTENTE-01', 'Srv Plan Vientres 2'],
+      ]),
       mockErrors: {
-        headerErrors: [{ field: 'toro_caravana', code: 'BULL_NOT_FOUND', message: "No existe la caravana de toro 'TORO-INEXISTENTE-999'." }],
+        headerErrors: [{ field: 'toros', code: 'BULL_NOT_FOUND', message: "No existe la caravana de toro 'TORO-INEXISTENTE-999'." }],
         rowErrors: [
-          { row_index: 1, caravana: 'SRV-VC-05', errors: [{ code: 'NOT_IN_BATCH', message: "La hembra 'SRV-VC-05' no está en el lote. Transfiérala al lote antes de iniciar el servicio." }] },
-          { row_index: 2, caravana: 'SRV-TC-01', errors: [{ code: 'NOT_IN_BATCH', message: "La hembra 'SRV-TC-01' no está en el lote. Transfiérala al lote antes de iniciar el servicio." }, { code: 'PREGNANT', message: "La hembra 'SRV-TC-01' tiene una preñez activa." }] },
+          { row_index: 1, caravana: 'SRV-LS-01', errors: [{ code: 'NOT_IN_ORDER_BATCH', message: "La hembra 'SRV-LS-01' no está en ningún lote de la orden. Transferila a uno de ellos o borrá la fila." }] },
+          { row_index: 2, caravana: 'SRV-PQ-01', errors: [{ code: 'BATCH_NOT_IN_ORDER', message: "El lote 999 anotado para 'SRV-PQ-01' no es de esta orden." }] },
           { row_index: 3, caravana: 'VIENTRE-INEXISTENTE-01', errors: [{ code: 'NOT_FOUND', message: "No existe la caravana 'VIENTRE-INEXISTENTE-01'." }] },
         ],
       },

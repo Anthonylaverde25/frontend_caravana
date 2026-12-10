@@ -1,4 +1,5 @@
 import type { BatchReproductiveState } from '@/core/batches/domain/entities/BatchOverview';
+import Lser01SheetButton from '@/ui/batches/components/details/Lser01SheetButton';
 import HerdBatchSection, { HerdBatchSectionAction } from './HerdBatchSection';
 import { HerdBatchFigure, HerdBatchFigureRow } from './HerdBatchFigures';
 import { formatPercent } from '../../../utils/herdFormat';
@@ -9,6 +10,8 @@ interface HerdBatchReproductionPanelProps {
 	activeServiceCode: string | null;
 	onOpenService: () => void;
 	onStartService: (() => void) | null;
+	/** LSER-01 start sheet: printed from the batch's planned order, or asks to plan one. */
+	lser01SheetBatchId: number | null;
 }
 
 /** The females of a Cría batch: pregnant, without a pregnancy on record, and overdue births. */
@@ -16,26 +19,41 @@ export function HerdBatchReproductionPanel({
 	reproductive,
 	activeServiceCode,
 	onOpenService,
-	onStartService
+	onStartService,
+	lser01SheetBatchId
 }: HerdBatchReproductionPanelProps) {
 	return (
 		<HerdBatchSection
 			title="Reproducción"
 			actions={
-				activeServiceCode ? (
-					<HerdBatchSectionAction
-						label={`Servicio ${activeServiceCode}`}
-						onClick={onOpenService}
-						icon={null}
-					/>
-				) : (
-					onStartService && (
-						<HerdBatchSectionAction
-							label="Iniciar servicio"
-							onClick={onStartService}
+				<>
+					{lser01SheetBatchId !== null && (
+						<Lser01SheetButton
+							batchId={lser01SheetBatchId}
+							renderTrigger={(open, label) => (
+								<HerdBatchSectionAction
+									label={label}
+									onClick={open}
+									icon={null}
+								/>
+							)}
 						/>
-					)
-				)
+					)}
+					{activeServiceCode ? (
+						<HerdBatchSectionAction
+							label={`Servicio ${activeServiceCode}`}
+							onClick={onOpenService}
+							icon={null}
+						/>
+					) : (
+						onStartService && (
+							<HerdBatchSectionAction
+								label="Iniciar servicio"
+								onClick={onStartService}
+							/>
+						)
+					)}
+				</>
 			}
 		>
 			<HerdBatchFigureRow>

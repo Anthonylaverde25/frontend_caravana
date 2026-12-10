@@ -1,26 +1,15 @@
 import React, { createContext, useContext, useMemo, useState } from 'react';
 
 /**
- * Header of the LSER-01 service start record. The batch is picked with a selector (never typed)
- * and printed with its ID, so the scanned sheet points back at the exact batch.
+ * What the LSER-01 sheet is printed from (Potreros 2.8): a planned natural service order. Batches,
+ * paddock, bulls and females come from the order; only the person responsible is typed here.
  */
 export interface Lser01PrintHeader {
-  lote_id: number | null;
-  lote: string;
-  toro_caravana: string;
-  planned_start_date: string;
-  planned_end_date: string;
+  service_order_id: number | null;
   responsable: string;
 }
 
-const EMPTY_HEADER: Lser01PrintHeader = {
-  lote_id: null,
-  lote: '',
-  toro_caravana: '',
-  planned_start_date: '',
-  planned_end_date: '',
-  responsable: '',
-};
+const EMPTY_HEADER: Lser01PrintHeader = { service_order_id: null, responsable: '' };
 
 interface Lser01HeaderContextValue {
   header: Lser01PrintHeader;
@@ -30,7 +19,7 @@ interface Lser01HeaderContextValue {
 
 const Lser01HeaderContext = createContext<Lser01HeaderContextValue | null>(null);
 
-/** Shares the pre-filled LSER-01 header between the config drawer and the printable sheet. */
+/** Shares the order picked for LSER-01 between the config drawer and the printable sheet. */
 export const Lser01HeaderProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [header, setHeader] = useState<Lser01PrintHeader>(EMPTY_HEADER);
 

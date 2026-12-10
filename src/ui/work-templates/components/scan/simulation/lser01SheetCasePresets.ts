@@ -1,87 +1,100 @@
 import { SimulationPreset } from "./types";
 
 /**
- * LSER-01 cases of the breeding eligibility (the veterinary module is optional). They run against
- * ServiceOnOperationalBatchTestSeeder:
- *  - "Srv Rodeo Aptitud": SRV-AP-01..05, all eligible.
- *  - "Srv Rodeo Descarte": SRV-DS-01..04 eligible, SRV-DS-05 excluded by the owner (CUT).
- *  - Bulls in "Srv Torada Descanso": SRV-TR-06 never evaluated, SRV-TR-07 APT but excluded
- *    (RESTING), SRV-TR-08 UNFIT, SRV-TR-09 APT.
- * A clean sheet leaves the batch in service: rerun the seeder before repeating it.
+ * LSER-01 presets (Potreros 2.8): sheets printed from a planned natural service. They run against
+ * the planned orders of ServiceOnOperationalBatchTestSeeder:
+ *  - "Srv Plan Vientres 1" (SRV-PV-01..05) + "Srv Plan Vientres 2" (SRV-PQ-01..04) in
+ *    "Srv Potrero Plan", one order with bull SRV-TR-09.
+ *  - "Srv Rodeo Descarte" (SRV-DS-01..04 eligible, SRV-DS-05 excluded as CUT), bull SRV-TR-06
+ *    never evaluated.
+ *  - Free bulls in "Srv Torada Descanso": SRV-TR-04 APT, SRV-TR-07 APT but excluded (RESTING),
+ *    SRV-TR-08 UNFIT.
+ * Order codes and batch IDs change with each database, so the presets name the order by its batch
+ * and each row by its batch name: the review resolves both. A sheet that starts its order leaves it
+ * started: rerun the seeder before repeating it.
  *     php artisan tenants:seed --class=ServiceOnOperationalBatchTestSeeder
  */
 
 const REQUIRES = " Requiere ServiceOnOperationalBatchTestSeeder.";
+export const LSER01_TITLE = "Inicio de Servicio — Orden Planificada";
+const PLAN_1 = "Srv Plan Vientres 1";
+const PLAN_2 = "Srv Plan Vientres 2";
+export const LSER01_CULL = "Srv Rodeo Descarte";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-const rowsOf = (tags: string[]) =>
-  tags.map((caravana, index) => ({ id: index + 1, caravana, observations: "", confidence: 0.98 }));
+/** One row per female: [tag, batch written next to her]. */
+export const lser01Rows = (rows: [string, string][]) =>
+  rows.map(([caravana, lote], index) => ({ id: index + 1, caravana, lote_id: lote, observations: "", confidence: 0.98 }));
+
+export const lser01Context = (orden: string, toros: string[], observaciones: string) => ({
+  service_order_id: null,
+  orden,
+  start_date: today(),
+  paddock_id: null,
+  potrero: "",
+  toros,
+  responsable: "Encargado de manga",
+  observaciones,
+});
+
+/** The two batches of the planned order, every female present. */
+export const LSER01_PLAN_ROWS: [string, string][] = [
+  ...["SRV-PV-01", "SRV-PV-02", "SRV-PV-03", "SRV-PV-04", "SRV-PV-05"].map((t): [string, string] => [t, PLAN_1]),
+  ...["SRV-PQ-01", "SRV-PQ-02", "SRV-PQ-03", "SRV-PQ-04"].map((t): [string, string] => [t, PLAN_2]),
+];
+export const LSER01_PLAN_ORDER = PLAN_1;
 
 const sheetCase = (
   label: string,
   description: string,
-  lote: string,
-  toro: string,
-  tags: string[],
+  toros: string[],
+  rows: [string, string][],
   mockErrors?: SimulationPreset["mockErrors"],
 ): SimulationPreset => ({
   templateCode: "LSER-01",
   scenario: "SHEET_CASES",
   scenarioLabel: label,
   scenarioDescription: description + REQUIRES,
-  templateTitle: "Acta de Inicio de Servicio — Toro Único",
+  templateTitle: LSER01_TITLE,
   category: "REPRODUCTIVE",
-  context: {
-    lote_id: null,
-    lote,
-    toro_caravana: toro,
-    planned_start_date: today(),
-    responsable: "Encargado de manga",
-    observaciones: "Caso de aptitud reproductiva.",
-  },
-  rows: rowsOf(tags),
+  context: lser01Context(PLAN_1, toros, "Caso de prueba de la planilla de inicio."),
+  rows: lser01Rows(rows),
   mockErrors,
 });
 
-const APTITUD = ["SRV-AP-01", "SRV-AP-02", "SRV-AP-03", "SRV-AP-04", "SRV-AP-05"];
-
 export const LSER01_SHEET_CASES: SimulationPreset[] = [
   sheetCase(
-    "🟢 Toro sin evaluación veterinaria (SRV-TR-06)",
-    "El toro nunca fue evaluado: entra por decisión del ganadero y la orden lo registra sin certificación.",
-    "Srv Rodeo Aptitud",
-    "SRV-TR-06",
-    APTITUD,
+    "🟢 Toro cambiado en la manga (SRV-TR-09 tachado, SRV-TR-04 escrito)",
+    "El toro planificado no salió y se anotó otro a mano: la orden se inicia con SRV-TR-04.",
+    ["SRV-TR-04"],
+    LSER01_PLAN_ROWS,
   ),
   sheetCase(
-    "🟡 Vaca excluida que sigue en el lote (SRV-DS-05)",
-    "SRV-DS-05 está excluida (CUT) pero no se apartó: en servicio natural queda expuesta. Avisos IN_BATCH_NOT_LISTED y BREEDING_EXCLUDED_EXPOSED.",
-    "Srv Rodeo Descarte",
-    "SRV-TR-09",
-    ["SRV-DS-01", "SRV-DS-02", "SRV-DS-03", "SRV-DS-04"],
+    "🟡 Vientre anotado bajo el otro lote (SRV-PV-01 en Plan Vientres 2)",
+    "La hoja anota a SRV-PV-01 en Srv Plan Vientres 2, pero está en Srv Plan Vientres 1: manda el registro y queda el aviso BATCH_MISMATCH.",
+    ["SRV-TR-09"],
+    LSER01_PLAN_ROWS.map(([tag, lote]): [string, string] => [tag, tag === "SRV-PV-01" ? PLAN_2 : lote]),
   ),
   sheetCase(
     "🔴 Toro excluido por el ganadero (SRV-TR-07, descanso)",
-    "El toro está apto sanitariamente, pero el ganadero lo dejó en descanso: la hoja se bloquea hasta habilitarlo o cambiar de toro.",
-    "Srv Rodeo Aptitud",
-    "SRV-TR-07",
-    APTITUD,
+    "El toro está apto sanitariamente, pero el ganadero lo dejó en descanso: la hoja se bloquea hasta habilitarlo o quitarlo.",
+    ["SRV-TR-07"],
+    LSER01_PLAN_ROWS,
     {
       headerErrors: [
-        { field: "toro_caravana", code: "BULL_NOT_FIT", message: "El reproductor SRV-TR-07 está excluido de reproducción (Descanso). Habilítelo para incluirlo." },
+        { field: "toros", code: "BULL_NOT_FIT", message: "El reproductor SRV-TR-07 está excluido de reproducción (Descanso). Habilítelo para incluirlo." },
       ],
     },
   ),
   sheetCase(
     "🔴 Toro con rechazo sanitario (SRV-TR-08)",
     "El veterinario dictaminó NO APTO: el ganadero no puede saltear el bloqueo.",
-    "Srv Rodeo Aptitud",
-    "SRV-TR-08",
-    APTITUD,
+    ["SRV-TR-09", "SRV-TR-08"],
+    LSER01_PLAN_ROWS,
     {
       headerErrors: [
-        { field: "toro_caravana", code: "BULL_NOT_FIT", message: "El reproductor SRV-TR-08 no está apto para servicio. Estado: UNFIT." },
+        { field: "toros", code: "BULL_NOT_FIT", message: "El reproductor SRV-TR-08 no está apto para servicio. Estado: UNFIT." },
       ],
     },
   ),

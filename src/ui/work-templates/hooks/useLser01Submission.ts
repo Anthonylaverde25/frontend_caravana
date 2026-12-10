@@ -9,12 +9,11 @@ import type {
   WorkTemplateScanRow,
 } from '../components/scan/types';
 
-/** The service started on the batch: no batch is created, the order runs on the existing one. */
+/** The planned order the sheet started (Potreros 2.8): the females stay in their batches. */
 export interface Lser01SuccessResult {
-  batch_id: number;
-  batch_name: string;
   service_order_id: number;
   service_order_code: string;
+  batch_names: string[];
   females_count: number;
   warnings: Lser01Warning[];
 }
@@ -31,14 +30,22 @@ export interface Lser01RepairState {
 }
 
 export const emptyLser01Metadata = (): Lser01Metadata => ({
-  lote_id: null,
-  lote: '',
-  toro_caravana: '',
-  planned_start_date: new Date().toISOString().slice(0, 10),
-  planned_end_date: '',
+  service_order_id: null,
+  orden: '',
+  start_date: new Date().toISOString().slice(0, 10),
+  paddock_id: null,
+  potrero: '',
+  toros: [],
   responsable: '',
   observaciones: '',
 });
+
+/** The bull box as read: comma, semicolon or line separated tags. */
+export const splitBullTags = (value: unknown): string[] =>
+  String(value ?? '')
+    .split(/[,;\n]+/)
+    .map((tag) => tag.trim())
+    .filter(Boolean);
 
 const rowKey = (row: WorkTemplateScanRow, index: number): string => String(row.id ?? `idx-${index}`);
 
@@ -56,15 +63,16 @@ export function useLser01Submission() {
   const submit = useCallback(
     async (metadata: Lser01Metadata, rows: WorkTemplateScanRow[]): Promise<Lser01SuccessResult | null> => {
       const payload = {
-        batch_id: metadata.lote_id,
-        toro_caravana: metadata.toro_caravana.trim(),
-        planned_start_date: metadata.planned_start_date,
-        planned_end_date: metadata.planned_end_date || null,
+        service_order_id: metadata.service_order_id,
+        start_date: metadata.start_date,
+        paddock_id: metadata.paddock_id,
+        toros: metadata.toros.map((tag) => tag.trim()).filter(Boolean),
         responsable: metadata.responsable.trim() || null,
         observaciones: metadata.observaciones.trim() || null,
         // Every row is sent, blanks included: the backend reports errors by position in this array.
         rows: rows.map((r) => ({
           caravana: r.caravana.trim(),
+          lote_id: r.lote_id && /^\d+$/.test(r.lote_id.trim()) ? Number(r.lote_id.trim()) : null,
           observations: r.observations?.trim() || null,
         })),
       };

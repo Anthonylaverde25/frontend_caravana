@@ -16,7 +16,7 @@ const TEMPLATE_OPTIONS: { code: string; label: string }[] = [
 	{ code: 'ING-02', label: 'ING-02 • Orden de Ingreso Externo' },
 	{ code: 'ING-03', label: 'ING-03 • Recepción de DTE (anexo de ING-02)' },
 	{ code: 'TOR-01', label: 'TOR-01 • Revisación Andrológica & Manga' },
-	{ code: 'LSER-01', label: 'LSER-01 • Acta de Inicio de Servicio' },
+	{ code: 'LSER-01', label: 'LSER-01 • Inicio de Servicio (orden planificada)' },
 	{ code: 'DEST-01', label: 'DEST-01 • Destete y Lote de Destete' },
 	{ code: 'CACT-01', label: 'CACT-01 • Cambio de Actividad' },
 	{ code: 'REP-01', label: 'REP-01 • Tacto & Ecografía' },

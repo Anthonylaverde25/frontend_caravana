@@ -19,6 +19,7 @@ import {
 import { useNavigate } from 'react-router';
 import Cact01SuccessSummary from '../cact01/Cact01SuccessSummary';
 import Dest01SuccessSummary from '../dest01/Dest01SuccessSummary';
+import Lser01SuccessSummary from '../lser01/Lser01SuccessSummary';
 import Par01SuccessSummary from '../par01/Par01SuccessSummary';
 import ScanCact01Warnings from '../cact01/ScanCact01Warnings';
 
@@ -69,7 +70,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
           : isDest01
           ? '¡Destete Registrado Exitosamente!'
           : isLser01
-          ? '¡Servicio Iniciado sobre el Lote!'
+          ? '¡Servicio Iniciado!'
           : isTor01
             ? '¡Planilla Andrológica Procesada Exitosamente!'
             : '¡Tropa Ingresada Exitosamente!'}
@@ -83,37 +84,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
         ) : result && isDest01 ? (
           <Dest01SuccessSummary result={result} />
         ) : result && isLser01 ? (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <Alert severity="success" sx={{ borderRadius: '6px' }}>
-              Se inició el servicio <strong>{result.service_order_code}</strong> sobre el lote{' '}
-              <strong>{result.batch_name}</strong> con <strong>{result.females_count}</strong> vientre(s) expuesto(s). Los
-              vientres no se movieron y el toro ingresó al lote.
-            </Alert>
-            {(result.warnings ?? []).length > 0 && (
-              <Alert severity="warning" sx={{ borderRadius: '6px' }}>
-                {result.warnings.length} vientre(s) del lote no figuraban en la planilla y quedaron igualmente en servicio:{' '}
-                <strong>{result.warnings.map((w: any) => w.caravana).join(', ')}</strong>
-              </Alert>
-            )}
-            <Paper variant="outlined" sx={{ p: 2, borderRadius: '6px' }}>
-              <Stack spacing={1.2}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="body2" color="text.secondary">Lote en servicio:</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 800 }}>{result.batch_name}</Typography>
-                </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="body2" color="text.secondary">Orden de servicio:</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 800, fontFamily: 'monospace' }}>
-                    {result.service_order_code ?? '—'}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="body2" color="text.secondary">Vientres expuestos:</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 800 }}>{result.females_count}</Typography>
-                </Box>
-              </Stack>
-            </Paper>
-          </Box>
+          <Lser01SuccessSummary result={result} />
         ) : result && isTor01 ? (
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <Alert severity="success" sx={{ borderRadius: '6px' }}>
@@ -291,7 +262,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
           </Button>
         ) : isLser01 && result ? (
           <Button
-            onClick={() => navigate(`/gestation/services/conventional?batchId=${result.batch_id}&orderId=${result.service_order_id}`)}
+            onClick={() => navigate(`/gestation/services/conventional?orderId=${result.service_order_id}`)}
             variant="contained"
             color="primary"
             startIcon={<PetsIcon />}

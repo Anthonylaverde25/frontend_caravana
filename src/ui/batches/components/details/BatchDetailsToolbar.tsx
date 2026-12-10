@@ -1,6 +1,7 @@
 import { Box, Button, Chip, Stack, useTheme } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useNavigate } from 'react-router';
+import Lser01SheetButton from './Lser01SheetButton';
 
 interface BatchDetailsToolbarProps {
   batch: any;
@@ -132,15 +133,7 @@ export default function BatchDetailsToolbar({
         )}
 
         {isCria && !batch.unclosed_service_order && (
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<FuseSvgIcon size={18}>heroicons-outline:printer</FuseSvgIcon>}
-            onClick={() => navigate(`/work-templates/LSER-01?batchId=${batch.id}`)}
-            sx={{ fontWeight: 700, textTransform: 'none', borderRadius: '6px' }}
-          >
-            Acta de Servicio (LSER-01)
-          </Button>
+          <Lser01SheetButton batchId={batch.id} />
         )}
 
         <Button

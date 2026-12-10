@@ -28,15 +28,15 @@ const DOCUMENT_DEFINITIONS: Record<string, TemplateDocumentDefinition> = {
 		footerNotes: 'Umbral CE mínimo: 28.0 cm • Diagnóstico ETS por duplicado'
 	},
 	'LSER-01': {
-		officialTitle: 'ACTA DE INICIO DE SERVICIO — TORO ÚNICO',
+		officialTitle: 'INICIO DE SERVICIO — ORDEN PLANIFICADA',
 		headerBoxes: [
-			{ label: 'TORO PADRILLO ASIGNADO', value: 'TR-104 (Angus Negro)' },
-			{ label: 'LOTE DE ENTORE', value: 'Potrero 4 — Vaquillonas' },
-			{ label: 'FECHA INICIO', value: '15 / 10 / 2026' },
-			{ label: 'CARGA ESTIMADA', value: '3.2 % (1 Toro / 31 Vientres)' }
+			{ label: 'ORDEN DE SERVICIO', value: 'SO-2026-957 • ID 21' },
+			{ label: 'POTRERO', value: 'Potrero Sur • ID 4' },
+			{ label: 'TOROS QUE SALEN', value: 'TR-104 · TR-110' },
+			{ label: 'FECHA DE SALIDA', value: '__ / __ / ____' }
 		],
-		columns: ['ORD', 'CARAVANA DEL VIENTRE', 'CATEGORÍA', 'COND. CORP.', 'OBSERVACIONES'],
-		footerNotes: 'Asignación uniparental con fecha fija de inicio y retiro'
+		columns: ['ORD', 'CARAVANA DEL VIENTRE', 'LOTE (ID)', 'OBSERVACIONES'],
+		footerNotes: 'Tachar el que no sale • Agregar con el ID de su lote'
 	},
 	'MON-01': {
 		officialTitle: 'SERVICIO DE MONTA Y ENTORE A CAMPO',

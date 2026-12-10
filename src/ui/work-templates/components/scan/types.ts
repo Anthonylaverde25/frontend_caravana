@@ -24,6 +24,9 @@ export interface WorkTemplateScanRow {
   serology_collected?: boolean;
   serology_tube?: string;
   physical_verdict?: string; // 'A' | 'R' | 'T'
+
+  // LSER-01: the ID of the batch written next to the female.
+  lote_id?: string;
 }
 
 export interface Tor01Metadata {
@@ -45,15 +48,16 @@ export interface Ing01Metadata {
 }
 
 /**
- * LSER-01 header: the existing Cría batch that enters service (resolved to its id, the name is
- * what the paper said), the single bull and the dates.
+ * LSER-01 header (Potreros 2.8): the planned order the sheet starts (resolved to its id; the code is
+ * what the paper said), the day the bulls went out, the paddock and the bulls that went.
  */
 export interface Lser01Metadata {
-  lote_id: number | null;
-  lote: string;
-  toro_caravana: string;
-  planned_start_date: string;
-  planned_end_date: string;
+  service_order_id: number | null;
+  orden: string;
+  start_date: string;
+  paddock_id: number | null;
+  potrero: string;
+  toros: string[];
   responsable: string;
   observaciones: string;
 }

@@ -62,15 +62,15 @@ export const ZOOTECHNICAL_CATALOG: Record<string, ZootechnicalTemplateMeta> = {
 		stageBadgeBg: '#f5f3ff',
 		stageIcon: 'heroicons-outline:user-group',
 		zootechnicalSummary:
-			'Acta de inicio de servicio uniparental sobre un lote de Cría existente. Un toro específico ingresa al lote y sirve a sus vientres desde una fecha fija: el lote no cambia ni se crea otro, la orden registra la exposición de cada vientre. Otorga certeza de paternidad para selección genética y cálculo de DEPs, con una carga controlada (2.5 a 4% de toros) y sincronía en la preñez.',
+			'Planilla de una orden de monta natural planificada: los lotes servidos, el potrero, los toros y los vientres de cada lote vienen preimpresos. En la manga se tacha el que no sale y se agrega el que aparece; al escanearla se inicia la orden con los toros anotados, sin mover a los vientres de su lote.',
 		biologicalObjective:
-			'Trazabilidad genealógica paternal estricta y sincronización de curvas de preñez en grupos homogéneos de hembras.',
+			'Registrar el día real de salida de los toros y qué vientres quedaron expuestos a cada servicio, base de la parición, el tacto y la paternidad.',
 		fieldMetrics: [
-			{ label: 'Caravana del Toro', hint: 'Identificador del reproductor padre' },
-			{ label: 'Caravanas de Vientres', hint: 'Vientres del lote, preimpresos' },
-			{ label: 'Fecha Inicio Entore', hint: 'Inicio de la temporada de servicio' },
-			{ label: 'Fecha Estimada Retiro', hint: 'Fin de permanencia del reproductor' },
-			{ label: 'Lote en Servicio', hint: 'Lote de Cría existente (nombre e ID preimpresos)' }
+			{ label: 'Orden de servicio', hint: 'Código e ID preimpresos de la orden planificada' },
+			{ label: 'Toros que salen', hint: 'Preimpresos; se tacha o se agrega en la manga' },
+			{ label: 'Fecha de salida', hint: 'Día real en que los toros salen con los vientres' },
+			{ label: 'Caravanas de vientres', hint: 'Preimpresas, con el ID de su lote' },
+			{ label: 'Lote (ID)', hint: 'Uno de los lotes de la orden' }
 		],
 		orderContext: 'Inicio de Temporada de Entore',
 		hasScanAi: true,

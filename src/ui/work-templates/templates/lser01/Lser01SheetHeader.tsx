@@ -1,6 +1,9 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
-import { Lser01PrintHeader } from './Lser01HeaderContext';
+import type { Lser01SheetBatch } from './useLser01Order';
+
+/** Bull slots in the box: the planned ones pre-printed, the rest free for a bull added at the chute. */
+const BULL_SLOTS = 6;
 
 const headCellStyle: React.CSSProperties = {
   border: '1px solid #000',
@@ -14,13 +17,14 @@ const valueCellStyle: React.CSSProperties = {
   verticalAlign: 'middle',
 };
 
-const formatDate = (isoDate: string): string => {
-  const match = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  return match ? `${match[3]} / ${match[2]} / ${match[1]}` : '____ / ____ / ________';
-};
-
 const HeadLabel: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color = '#000' }) => (
   <Typography variant="caption" sx={{ fontWeight: 900, color, textTransform: 'uppercase', fontSize: '0.58rem', display: 'block' }}>
+    {children}
+  </Typography>
+);
+
+const Value: React.FC<{ children: React.ReactNode; mono?: boolean }> = ({ children, mono }) => (
+  <Typography sx={{ fontWeight: 800, fontSize: '0.82rem', color: '#002B49', fontFamily: mono ? 'monospace' : undefined }}>
     {children}
   </Typography>
 );
@@ -29,120 +33,115 @@ interface Lser01SheetHeaderProps {
   title: string;
   code: string;
   establishment: string;
-  header: Lser01PrintHeader;
+  orderCode: string | null;
+  orderId: number | null;
+  paddock: { id: number; name: string } | null;
+  batches: Lser01SheetBatch[];
+  bullTags: string[];
+  responsable: string;
 }
 
 /**
- * LSER-01 header: the batch that enters service (name + ID, pre-printed so the scan resolves the
- * exact batch), the single bull, the dates and the person responsible.
+ * LSER-01 header (Potreros 2.8): the planned order with its ID, the paddock, the legend of the
+ * served batches (the IDs the rows use) and the bull box. The operator writes the day the bulls go
+ * out, crosses out a bull that stays and writes one that goes in the free slots.
  */
-export const Lser01SheetHeader: React.FC<Lser01SheetHeaderProps> = ({ title, code, establishment, header }) => (
-  <>
-    <Box sx={{ mb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-      <Box>
-        <Typography variant="h4" sx={{ fontWeight: 900, color: '#000', letterSpacing: '-1px', textTransform: 'uppercase', fontSize: '1.4rem' }}>
-          {title}
+export const Lser01SheetHeader: React.FC<Lser01SheetHeaderProps> = ({
+  title,
+  code,
+  establishment,
+  orderCode,
+  orderId,
+  paddock,
+  batches,
+  bullTags,
+  responsable,
+}) => {
+  const slots = Array.from({ length: Math.max(BULL_SLOTS, bullTags.length) }, (_, i) => bullTags[i] ?? '');
+
+  return (
+    <>
+      <Box sx={{ mb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Box>
+          <Typography variant="h4" sx={{ fontWeight: 900, color: '#000', letterSpacing: '-1px', textTransform: 'uppercase', fontSize: '1.4rem' }}>
+            {title}
+          </Typography>
+          <Typography variant="body2" sx={{ color: '#444', fontWeight: 600, mt: -0.5, fontSize: '0.72rem' }}>
+            Al cargarse inicia la orden planificada con los toros que salieron
+          </Typography>
+        </Box>
+        <Box sx={{ border: '2px solid #000', px: 1.5, py: 0.5, textAlign: 'center' }}>
+          <Typography sx={{ fontWeight: 900, fontSize: '0.9rem', color: '#000', fontFamily: 'monospace', letterSpacing: '1px' }}>{code}</Typography>
+        </Box>
+      </Box>
+
+      <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '8px', border: '2px solid #000', color: '#000' }}>
+        <tbody>
+          <tr>
+            <td style={{ ...headCellStyle, width: '40%' }}><HeadLabel>Establecimiento</HeadLabel></td>
+            <td style={{ ...headCellStyle, width: '30%' }}><HeadLabel>Orden de servicio (ID)</HeadLabel></td>
+            <td style={{ ...headCellStyle, width: '30%' }}><HeadLabel>Potrero (ID)</HeadLabel></td>
+          </tr>
+          <tr style={{ height: 30 }}>
+            <td style={valueCellStyle}><Value>{establishment}</Value></td>
+            <td style={valueCellStyle}><Value mono>{orderCode ? `${orderCode}  •  ID ${orderId}` : ''}</Value></td>
+            <td style={valueCellStyle}><Value>{paddock ? `${paddock.name}  •  ID ${paddock.id}` : ''}</Value></td>
+          </tr>
+          <tr>
+            <td style={headCellStyle} colSpan={2}><HeadLabel>Lotes de la orden: el ID va en la columna «Lote» de cada vientre</HeadLabel></td>
+            <td style={headCellStyle}><HeadLabel>Fecha de salida de los toros</HeadLabel></td>
+          </tr>
+          <tr style={{ height: 30 }}>
+            <td style={valueCellStyle} colSpan={2}>
+              <Value>{batches.map((b) => `${b.name} = ${b.id}`).join('   •   ')}</Value>
+            </td>
+            <td style={valueCellStyle}>
+              <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', color: '#94a3b8', letterSpacing: '2px' }}>____ / ____ / ________</Typography>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '8px', border: '3px solid #000', color: '#000' }}>
+        <tbody>
+          <tr>
+            <td style={{ ...headCellStyle, backgroundColor: '#0f172a' }} colSpan={slots.length}>
+              <HeadLabel color="#fff">Toros que salen con los vientres: tachar el que no sale, escribir el que se agrega</HeadLabel>
+            </td>
+          </tr>
+          <tr style={{ height: 36 }}>
+            {slots.map((tag, i) => (
+              <td key={i} style={{ ...valueCellStyle, width: `${100 / slots.length}%`, backgroundColor: tag ? '#f8fafc' : '#fff' }}>
+                <Typography sx={{ fontWeight: 900, fontSize: '0.95rem', fontFamily: 'monospace', color: '#000', letterSpacing: '0.5px' }}>{tag}</Typography>
+              </td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+
+      <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '10px', border: '2px solid #000', color: '#000' }}>
+        <tbody>
+          <tr>
+            <td style={{ ...headCellStyle, width: '50%' }}><HeadLabel>Responsable / Firma</HeadLabel></td>
+            <td style={{ ...headCellStyle, width: '50%' }}><HeadLabel>Observaciones</HeadLabel></td>
+          </tr>
+          <tr style={{ height: 30 }}>
+            <td style={valueCellStyle}><Value>{responsable}</Value></td>
+            <td style={valueCellStyle} />
+          </tr>
+        </tbody>
+      </table>
+
+      <Box sx={{ border: '1.5px solid #000', bgcolor: '#fffbeb', p: '4px 8px', mb: 1.5 }}>
+        <Typography sx={{ fontSize: '0.58rem', fontWeight: 800, color: '#92400e' }}>
+          Los vientres de la orden vienen impresos con su lote • Tachar el que no salga • Agregar en los renglones libres el que aparezca, con el ID de su lote
         </Typography>
-        <Typography variant="body2" sx={{ color: '#444', fontWeight: 600, mt: -0.5, fontSize: '0.72rem' }}>
-          Inicio de servicio sobre el lote • Genera la orden de servicio y el ingreso del toro al cargarse
+        <Typography sx={{ fontSize: '0.52rem', color: '#78350f' }}>
+          Un vientre que no esté en un lote de la orden bloquea la carga: transferirlo antes. Los vientres no se mueven; un vientre que no figure queda igualmente en servicio.
         </Typography>
       </Box>
-      <Typography variant="caption" sx={{ fontWeight: 800, color: '#000', fontSize: '0.65rem', textAlign: 'right' }}>
-        DOCUMENTO DE REGISTRO OFICIAL
-      </Typography>
-    </Box>
-
-    <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '10px', border: '2px solid #000', color: '#000' }}>
-      <tbody>
-        <tr>
-          <td style={{ ...headCellStyle, width: '75%' }}>
-            <HeadLabel>Establecimiento ganadero</HeadLabel>
-          </td>
-          <td style={{ ...headCellStyle, backgroundColor: '#000', width: '25%', textAlign: 'center' }}>
-            <HeadLabel color="#fff">Template code</HeadLabel>
-          </td>
-        </tr>
-        <tr style={{ height: 28 }}>
-          <td style={valueCellStyle}>
-            <Typography sx={{ fontWeight: 800, fontSize: '0.85rem', color: '#000' }}>{establishment}</Typography>
-          </td>
-          <td style={{ ...valueCellStyle, textAlign: 'center', backgroundColor: '#fafafa' }}>
-            <Typography sx={{ fontWeight: 900, fontSize: '0.9rem', color: '#000', fontFamily: 'monospace', letterSpacing: '1px' }}>
-              {code}
-            </Typography>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-    <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '12px', border: '2px solid #000', color: '#000' }}>
-      <tbody>
-        <tr>
-          <td style={{ ...headCellStyle, width: '55%' }}>
-            <HeadLabel>Lote en servicio (ID)</HeadLabel>
-          </td>
-          <td style={{ ...headCellStyle, width: '45%', backgroundColor: '#0f172a' }}>
-            <HeadLabel color="#fff">Caravana del toro (único)</HeadLabel>
-          </td>
-        </tr>
-        <tr style={{ height: 40 }}>
-          <td style={valueCellStyle}>
-            <Typography sx={{ fontWeight: 800, fontSize: '0.9rem', color: '#002B49' }}>
-              {header.lote ? `${header.lote}  •  ID ${header.lote_id ?? ''}` : ''}
-            </Typography>
-          </td>
-          <td style={{ ...valueCellStyle, border: '3px solid #000', backgroundColor: '#f8fafc' }}>
-            <Typography sx={{ fontWeight: 900, fontSize: '1.15rem', fontFamily: 'monospace', color: '#000', letterSpacing: '1px' }}>
-              {header.toro_caravana || ''}
-            </Typography>
-          </td>
-        </tr>
-        <tr>
-          <td style={headCellStyle}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <tbody>
-                <tr>
-                  <td style={{ width: '50%' }}><HeadLabel>Fecha inicio de servicio</HeadLabel></td>
-                  <td style={{ width: '50%' }}><HeadLabel>Fecha fin de servicio</HeadLabel></td>
-                </tr>
-              </tbody>
-            </table>
-          </td>
-          <td style={headCellStyle}>
-            <HeadLabel>Responsable / Firma</HeadLabel>
-          </td>
-        </tr>
-        <tr style={{ height: 30 }}>
-          <td style={valueCellStyle}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <tbody>
-                <tr>
-                  <td style={{ width: '50%' }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', color: '#002B49' }}>{formatDate(header.planned_start_date)}</Typography>
-                  </td>
-                  <td style={{ width: '50%' }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', color: '#002B49' }}>{formatDate(header.planned_end_date)}</Typography>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </td>
-          <td style={valueCellStyle}>
-            <Typography sx={{ fontWeight: 700, fontSize: '0.8rem', color: '#002B49' }}>{header.responsable || ''}</Typography>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-    <Box sx={{ border: '1.5px solid #000', bgcolor: '#fffbeb', p: '4px 8px', mb: 1.5 }}>
-      <Typography sx={{ fontSize: '0.58rem', fontWeight: 800, color: '#92400e' }}>
-        UN SOLO TORO POR PLANILLA • Los vientres del lote vienen impresos: tachar el que no esté • Agregar en los renglones libres el que aparezca en la manga
-      </Typography>
-      <Typography sx={{ fontSize: '0.52rem', color: '#78350f' }}>
-        Una caravana que no pertenezca al lote bloquea la carga: transferirla antes. Los vientres no se mueven; el toro ingresa al lote y debe estar APTO.
-      </Typography>
-    </Box>
-  </>
-);
+    </>
+  );
+};
 
 export default Lser01SheetHeader;
