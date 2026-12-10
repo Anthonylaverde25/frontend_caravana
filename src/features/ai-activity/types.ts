@@ -21,7 +21,8 @@ export type AiWriteActionCode =
 	| 'weaning.register'
 	| 'weaning.execute'
 	| 'paddock.move'
-	| 'paddock.rotate';
+	| 'paddock.rotate'
+	| 'service_order.unplanned';
 
 /** The record an AI write touched, as a person finds it. */
 export type AiWriteSubjectType = 'caravan' | 'item_document' | 'service_order' | 'entry_order' | 'task' | 'batch';
