@@ -23,3 +23,14 @@ export const useBatchPaddockHistory = (batchId: number | null) => {
 		enabled: !!activeCompanyId && batchId !== null
 	});
 };
+
+/** Every stay a paddock has held, newest first: its movements. */
+export const usePaddockHistory = (paddockId: number | null) => {
+	const { activeCompanyId } = useCompany();
+
+	return useQuery({
+		queryKey: paddockKeys.paddockHistory(activeCompanyId, paddockId ?? 0),
+		queryFn: () => paddockRepository.paddockHistory(paddockId as number),
+		enabled: !!activeCompanyId && paddockId !== null
+	});
+};

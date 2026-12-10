@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import HerdHubSubheader, { HerdHubTabKey } from '../components/HerdHubSubheader';
 import HerdView from './HerdView';
+import HerdNavigatorView from './HerdNavigatorView';
 import PaddocksView from '@/ui/paddocks/views/PaddocksView';
 import ActivitiesView from '@/ui/activities/views/ActivitiesView';
 import CaravansMovements from '@/app/(control-panel)/livestock/records/CaravansMovements';
@@ -16,7 +17,12 @@ import { TRANSFER_BATCH_PARAM, TRANSFER_MODE_PARAM } from '@/ui/activities/hooks
  * - Tab 3: Planilla de Producción (Zootechnical stages: Cría, Recría, Invernada)
  * - Tab 4: Historial de Movimientos (Chronological traceability audit ledger)
  */
-export default function HerdHubView() {
+interface HerdHubViewProps {
+	/** «Lotes & Caravanas» as the expandable list (/herd) or as paddocks beside a detail sheet (/herd-b2). */
+	batchesLayout?: 'list' | 'navigator';
+}
+
+export default function HerdHubView({ batchesLayout = 'list' }: HerdHubViewProps = {}) {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { data: batches } = useBatches(undefined, undefined, 'own');
 
@@ -38,6 +44,7 @@ export default function HerdHubView() {
 
 	const activeTab: HerdHubTabKey = useMemo(() => {
 		const rawTab = searchParams.get('tab');
+
 		if (
 			rawTab === 'production' ||
 			rawTab === 'movements' ||
@@ -47,10 +54,12 @@ export default function HerdHubView() {
 		) {
 			return rawTab;
 		}
+
 		// Also support legacy ?tab=activities gracefully
 		if (rawTab === 'activities') {
 			return 'production';
 		}
+
 		return 'batches';
 	}, [searchParams]);
 
@@ -59,11 +68,13 @@ export default function HerdHubView() {
 		// The transfer modal belongs to the production tab: leaving the tab closes it.
 		next.delete(TRANSFER_BATCH_PARAM);
 		next.delete(TRANSFER_MODE_PARAM);
+
 		if (nextTab === 'batches') {
 			next.delete('tab');
 		} else {
 			next.set('tab', nextTab);
 		}
+
 		setSearchParams(next, { replace: true });
 	};
 
@@ -81,7 +92,12 @@ export default function HerdHubView() {
 	}
 
 	if (activeTab === 'movements') {
-		return <CaravansMovements subHeader={subHeader} hideBackButton />;
+		return (
+			<CaravansMovements
+				subHeader={subHeader}
+				hideBackButton
+			/>
+		);
 	}
 
 	if (activeTab === 'paddocks') {
@@ -89,8 +105,22 @@ export default function HerdHubView() {
 	}
 
 	if (activeTab === 'empty-batches') {
-		return <HerdView subHeader={subHeader} emptyBatchesOnly />;
+		return (
+			<HerdView
+				subHeader={subHeader}
+				emptyBatchesOnly
+			/>
+		);
 	}
 
-	return <HerdView subHeader={subHeader} stockedBatchesOnly />;
+	if (batchesLayout === 'navigator') {
+		return <HerdNavigatorView subHeader={subHeader} />;
+	}
+
+	return (
+		<HerdView
+			subHeader={subHeader}
+			stockedBatchesOnly
+		/>
+	);
 }

@@ -48,6 +48,16 @@ const navigationConfig: FuseNavItemType[] = [
 				permission: Permission.HERD_BATCHES_VIEW
 			},
 			{
+				// Design B2 under evaluation: paddocks with their batches beside a detail sheet.
+				id: 'herd.own-b2',
+				title: 'Hacienda Propia (B2)',
+				type: 'item',
+				icon: 'heroicons-outline:map',
+				url: '/herd-b2',
+				end: true,
+				permission: Permission.HERD_BATCHES_VIEW
+			},
+			{
 				// The foreman's place of work: what the commercial side issued and the field carries out.
 				id: 'herd.orders-to-execute',
 				title: 'Órdenes a ejecutar',
