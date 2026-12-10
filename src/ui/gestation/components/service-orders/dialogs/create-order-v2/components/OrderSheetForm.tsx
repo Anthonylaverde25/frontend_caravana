@@ -133,7 +133,7 @@ export const OrderSheetForm: React.FC<OrderSheetFormProps> = ({ mode, type, hasL
 								? 'Con fecha futura, la orden queda Planificada: no mueve animales ni ocupa el lote. Llegado el día, alguien la inicia con la fecha real.'
 								: type === 'AI'
 									? 'Con esta fecha, la inseminación empieza al confirmar.'
-									: 'Con esta fecha, el servicio empieza al confirmar y los toros pasan a cada lote.'}
+									: 'Con esta fecha, el servicio empieza al confirmar; los toros siguen en su Torada.'}
 					</Alert>
 				</Stack>
 			</Paper>

@@ -98,7 +98,7 @@ export function getServiceOrderPhase(order: ServiceOrder): ServiceOrderPhaseInfo
 
   const bullsWithdrawn = hasServiceEnded(status);
   const ai = order.service_method === 'AI' ? order.insemination_summary : null;
-  const bulls = ai ? inseminationDetail(ai, bullsWithdrawn) : bullsWithdrawn ? 'Toros retirados' : 'Toros en lote';
+  const bulls = ai ? inseminationDetail(ai, bullsWithdrawn) : bullsWithdrawn ? 'Toros retirados' : 'Toros en servicio';
   const summary = order.diagnosis_summary;
   const baseline: ServiceOrderPhase = bullsWithdrawn ? 'BULLS_WITHDRAWN' : ai ? 'INSEMINATING' : 'IN_SERVICE';
 

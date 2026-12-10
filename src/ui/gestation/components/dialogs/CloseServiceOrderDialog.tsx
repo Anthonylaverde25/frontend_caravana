@@ -202,7 +202,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
 
           <Alert severity="info" icon={<FuseSvgIcon size={20}>lucide:info</FuseSvgIcon>} sx={{ borderRadius: '6px' }}>
             <Typography variant="caption" sx={{ lineHeight: 1.4 }}>
-              <strong>Efecto en el rodeo:</strong> los toros se transfieren al lote de descanso con movimiento auditado. La orden queda <strong>esperando el diagnóstico</strong> (tacto sugerido 45 días después del retiro) y se cierra con &quot;Cerrar orden&quot;. Las vacías tactadas con los toros todavía en el lote vuelven a pendiente.
+              <strong>Efecto en el rodeo:</strong> los toros salen del servicio y quedan en el lote elegido (su Torada, si no se mueven). La orden queda <strong>esperando el diagnóstico</strong> (tacto sugerido 45 días después del retiro) y se cierra con &quot;Cerrar orden&quot;. Las vacías tactadas con los toros todavía en el lote vuelven a pendiente.
             </Typography>
           </Alert>
         </Stack>

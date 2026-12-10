@@ -42,10 +42,12 @@ export const ScanLser01MetadataHeader: React.FC<ScanLser01MetadataHeaderProps> =
 
   useEffect(() => {
     if (metadata.service_order_id !== null || !metadata.orden.trim()) return;
-    // The code printed on the sheet; a simulated sheet names the order by its batch instead.
+    // The code printed on the sheet; a simulated sheet names the order by one of its served batches.
     const byCode =
       sheet.plannedOrders.find((o) => same(o.code, metadata.orden)) ??
-      sheet.plannedOrders.find((o) => same(o.batch_name ?? '', metadata.orden));
+      sheet.plannedOrders.find(
+        (o) => same(o.batch_name ?? '', metadata.orden) || (o.batches ?? []).some((b) => same(b.batch_name ?? '', metadata.orden))
+      );
     if (byCode) onChange('service_order_id', byCode.id);
   }, [metadata.service_order_id, metadata.orden, sheet.plannedOrders, onChange]);
 

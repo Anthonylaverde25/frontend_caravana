@@ -231,7 +231,7 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
               {selectedMaleIds.length} {selectedMaleIds.length === 1 ? 'toro seleccionado' : 'toros seleccionados'} ({bullRatio}%)
             </Box>
             <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary' }}>
-              Reproductores asignados para ingresar al lote de servicio.
+              Toros que salen con los vientres; siguen en su Torada, marcados en servicio.
             </Typography>
           </Stack>
 

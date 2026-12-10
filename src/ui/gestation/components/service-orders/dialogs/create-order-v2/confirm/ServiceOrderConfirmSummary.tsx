@@ -152,7 +152,7 @@ export const ServiceOrderConfirmSummary: React.FC<ServiceOrderConfirmSummaryProp
 					)}
 					{!registering && !planned && !isAi && (
 						<Consequence icon="heroicons-outline:arrows-right-left">
-							Los toros pasan a cada lote.
+							Los toros siguen en su Torada, marcados en servicio, y salen con los vientres.
 						</Consequence>
 					)}
 					{!registering && !planned && isAi && lots.length === 1 && (

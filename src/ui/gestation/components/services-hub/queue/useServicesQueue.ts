@@ -34,7 +34,7 @@ function stageCaption(stage: QueueStage, orders: ServiceOrder[]): string {
     case 'DRAFT':
       return 'emitidas sin aprobar';
     case 'IN_SERVICE':
-      return `${orders.reduce((sum, o) => sum + activeBulls(o), 0)} toros en lote`;
+      return `${orders.reduce((sum, o) => sum + activeBulls(o), 0)} toros en servicio`;
     case 'INSEMINATING': {
       const done = orders.reduce((sum, o) => sum + (o.insemination_summary?.inseminated ?? 0), 0);
       const total = orders.reduce((sum, o) => sum + (o.insemination_summary?.females ?? 0), 0);

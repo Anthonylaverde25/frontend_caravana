@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
 	placeParams,
 	type PlaceGroup,
@@ -40,8 +40,69 @@ export function useServicePlaceStep({
 	// Where the batch is today, learnt from the review read on that choice.
 	const [currentPaddockName, setCurrentPaddockName] = useState<string | null | undefined>(undefined);
 
-	const review = useServiceStartReview({ batchId, serviceOrderId, startDate, endDate, place, maleIds, enabled });
-	const decisions = usePlaceDecisions(review.data?.place?.groups ?? NO_GROUPS);
+	// Other batches of the place the user adds to the service: read as served, so the review asks
+	// about their own unfit females too (the backend settles the start the same way).
+	const [includedIds, setIncludedIds] = useState<number[]>([]);
+	// The «another batch here» block of each batch, as last read: once added, the review lists the
+	// batch as served and no longer sends the block the user answered on.
+	const [remembered, setRemembered] = useState<Record<number, PlaceGroup>>({});
+
+	const review = useServiceStartReview({
+		batchId,
+		serviceOrderId,
+		startDate,
+		endDate,
+		place,
+		maleIds,
+		servedBatchIds: !serviceOrderId && batchId && includedIds.length > 0 ? [batchId, ...includedIds] : undefined,
+		enabled
+	});
+	const serverGroups = review.data?.place?.groups ?? NO_GROUPS;
+	const isPlaceholder = review.isPlaceholderData;
+
+	useEffect(() => {
+		if (isPlaceholder) return;
+
+		const fresh = serverGroups.filter((g) => g.kind === 'OTHER_BATCH' && g.batch);
+
+		if (fresh.length === 0) return;
+
+		setRemembered((prev) => {
+			const next = { ...prev };
+			fresh.forEach((g) => {
+				next[g.batch!.id] = g;
+			});
+			return next;
+		});
+	}, [serverGroups, isPlaceholder]);
+
+	const groups = useMemo(() => {
+		const keys = new Set(serverGroups.map((g) => g.key));
+		// Kept while added, and while the review is read again, so the answer given is not lost.
+		const kept = Object.values(remembered).filter(
+			(g) => !keys.has(g.key) && (isPlaceholder || includedIds.includes(g.batch!.id))
+		);
+		// A batch added is told by its own block: its «entran al servicio» line is not repeated.
+		const shown = serverGroups.filter((g) => !(g.kind === 'SERVED' && g.batch && includedIds.includes(g.batch.id)));
+		return [...kept, ...shown];
+	}, [serverGroups, remembered, includedIds, isPlaceholder]);
+
+	const decisions = usePlaceDecisions(groups);
+
+	useEffect(() => {
+		const next = groups
+			.filter((g) => g.kind === 'OTHER_BATCH' && g.batch && decisions.drafts[g.key]?.action === 'INCLUDE')
+			.map((g) => g.batch!.id)
+			.sort((a, b) => a - b);
+		setIncludedIds((prev) => (prev.length === next.length && prev.every((id, i) => id === next[i]) ? prev : next));
+	}, [groups, decisions.drafts]);
+
+	/** The review as the panel draws it: the groups read plus the blocks of the batches added. */
+	const shownReview = useMemo(
+		() =>
+			review.data?.place ? { ...review.data, place: { ...review.data.place, groups } } : review.data,
+		[review.data, groups]
+	);
 
 	useEffect(() => {
 		// A planned order that changed paddock says where the batch is today in its differences.
@@ -58,6 +119,8 @@ export function useServicePlaceStep({
 	const choose = (next: ServicePlace) => {
 		setPlace(next);
 		setPlaceError(undefined);
+		setIncludedIds([]);
+		setRemembered({});
 		decisions.setErrors({});
 	};
 
@@ -83,7 +146,7 @@ export function useServicePlaceStep({
 		place_decisions: decisions.payload()
 	});
 
-	return { place, choose, placeError, currentPaddockName, review, decisions, validate, payload };
+	return { place, choose, placeError, currentPaddockName, review, shownReview, decisions, validate, payload };
 }
 
 export type ServicePlaceStep = ReturnType<typeof useServicePlaceStep>;

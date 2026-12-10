@@ -173,7 +173,7 @@ export function queueProgress(order: ServiceOrder): QueueProgress {
     if (daysInService !== null && daysRemaining !== null) {
       return { title: `Día ${daysInService} de 90`, percent: Math.min(100, Math.round((daysInService / 90) * 100)), tone, caption: `sin tactar · 0 / ${total}` };
     }
-    return { title: 'Toros en lote', percent: null, tone, caption: `sin tactar · 0 / ${total}` };
+    return { title: 'Toros en servicio', percent: null, tone, caption: `sin tactar · 0 / ${total}` };
   }
 
   const from = order.suggested_diagnosis_date ? ` · tactar desde ${formatDay(order.suggested_diagnosis_date)}` : '';

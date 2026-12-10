@@ -44,7 +44,7 @@ export const WithdrawalDestinationsSection: React.FC<WithdrawalDestinationsSecti
 	const commonHelp = commonError
 		? 'Indicá a qué lote va la torada.'
 		: sharedOrigin !== null
-			? `Vuelven a ${nameOf(sharedOrigin)}, de donde vinieron.`
+			? `Siguen en ${nameOf(sharedOrigin)}, su lote: sólo salen del servicio.`
 			: 'Todos los toros activos irán juntos a este lote.';
 
 	return (

@@ -26,7 +26,7 @@ export default function ServicePlaceSection({
 				</>
 			)}
 			<PlaceReviewPanel
-				review={step.review.data}
+				review={step.shownReview}
 				isLoading={step.review.isLoading}
 				decisions={step.decisions}
 			/>
