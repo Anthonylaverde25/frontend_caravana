@@ -79,7 +79,8 @@ export const PaddockMapper = {
 						totalKg: b.total_kg ?? null,
 						since: b.since,
 						days: b.days ?? null
-					}))
+					})),
+					openIncidents: p.open_incidents ?? []
 				})
 			),
 			withoutPaddock: (raw.without_paddock ?? []).map((b: any) => ({ id: b.id, name: b.name, typeCode: b.type_code ?? null, heads: b.heads ?? 0 }))

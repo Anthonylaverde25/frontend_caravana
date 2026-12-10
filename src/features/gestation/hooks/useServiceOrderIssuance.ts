@@ -138,6 +138,13 @@ export interface BusyBull {
 	identification: string;
 	order_id: number;
 	order_code: string;
+	/** Day the bull joined the order. */
+	since?: string | null;
+	/** Where the service is today (P18); null with has_location = a place not registered. */
+	paddock_name?: string | null;
+	has_location?: boolean;
+	/** The bull's own batch (his Torada). */
+	batch_id?: number | null;
 }
 
 /** Bulls serving in an active order, by caravan id, so the sheets mark them before they are picked. */

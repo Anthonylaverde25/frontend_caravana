@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Box, TablePagination, Typography } from '@mui/material';
 import type { CaravanSummarySort } from '@/core/caravans/domain/entities/CaravanSummary';
 import { useCaravansSummary } from '@/features/caravans/hooks/useCaravansSummary';
@@ -9,6 +9,8 @@ import HerdCaravansToolbar, { type HerdSexFilter } from './HerdCaravansToolbar';
 import HerdCaravansSelectionBar from './HerdCaravansSelectionBar';
 import type { HerdCaravanDialogsState } from '../../hooks/useHerdCaravanDialogs';
 import { UNASSIGNED_BATCH } from '../../utils/herdFormat';
+import { useBusyBulls } from '@/features/gestation/hooks/useServiceOrderIssuance';
+import BatchBullsInServiceNotice from './BatchBullsInServiceNotice';
 
 const DEBOUNCE_MS = 300;
 
@@ -61,6 +63,12 @@ export function HerdBatchCaravansTable({
 	const rows = data?.data ?? [];
 	const outOfType = useOutOfTypeNotes(batchId === UNASSIGNED_BATCH ? null : batchId);
 	const total = data?.meta.total ?? null;
+	// Bulls of the batch serving in an order: they stay here, marked with where they serve (P19).
+	const { data: busyBulls } = useBusyBulls();
+	const bullsAway = useMemo(
+		() => [...(busyBulls?.values() ?? [])].filter((bull) => bull.batch_id === batchId),
+		[busyBulls, batchId]
+	);
 	// A dead or sold animal is looked at, never operated on.
 	const selectedOperable = rows.filter((row) => selectedIds.includes(row.id) && !row.is_dead && !row.exit);
 	const clearSelection = () => setSelectedIds([]);
@@ -76,6 +84,7 @@ export function HerdBatchCaravansTable({
 				onSexChange={setSex}
 				onSortChange={setSort}
 			/>
+			<BatchBullsInServiceNotice bulls={bullsAway} />
 			{selectedIds.length > 0 && (
 				<HerdCaravansSelectionBar
 					count={selectedIds.length}
@@ -143,6 +152,7 @@ export function HerdBatchCaravansTable({
 						selectedIds={selectedIds}
 						onSelectionChange={setSelectedIds}
 						outOfType={outOfType}
+						inService={busyBulls}
 					/>
 				</Box>
 			)}

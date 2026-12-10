@@ -1,6 +1,7 @@
 import { Box, Button, Chip, Stack, Typography } from '@mui/material';
 import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { formatHa, sinceLabel } from '@/core/paddocks/domain/rules/paddockRules';
+import ServiceIncidentCard from '@/ui/gestation/components/service-incidents/ServiceIncidentCard';
 
 interface PaddockOccupancyCardProps {
 	paddock: PaddockOccupancy;
@@ -60,6 +61,15 @@ export default function PaddockOccupancyCard({ paddock, canMove, onRotate, onMov
 								</Button>
 							)}
 						</Stack>
+					))}
+				</Stack>
+			)}
+
+			{/* Bulls and females together with no service: decided here (P13/P16). */}
+			{paddock.openIncidents.length > 0 && (
+				<Stack spacing={1} sx={{ mt: 1.5 }}>
+					{paddock.openIncidents.map((incident) => (
+						<ServiceIncidentCard key={incident.id} incident={incident} readOnly={!canMove} />
 					))}
 				</Stack>
 			)}

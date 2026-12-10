@@ -1,5 +1,24 @@
 import { Paddock } from './Paddock';
 
+/** An incident without an order that lives in the paddock: bulls and females together with no service (P13/P16). */
+export interface PaddockIncident {
+	id: number;
+	service_order_id: number | null;
+	type: string;
+	type_label: string;
+	female_caravan_id: number | null;
+	female_identification: string | null;
+	paddock: { id: number; name: string | null } | null;
+	detail: string;
+	metadata: Record<string, unknown>;
+	status: 'OPEN' | 'RESOLVED';
+	status_label: string;
+	actions: Array<'SET_ASIDE' | 'VIEW_ORDER' | 'REGISTER_SERVICE' | 'ALREADY_SEPARATED'>;
+	resolution: string | null;
+	resolved_at: string | null;
+	created_at: string | null;
+}
+
 export interface PaddockOccupant {
 	id: number;
 	name: string;
@@ -21,6 +40,8 @@ export interface PaddockOccupancy extends Paddock {
 	totalKg: number | null;
 	headsPerHa: number | null;
 	batches: PaddockOccupant[];
+	/** Open incidents of the paddock, e.g. an unplanned crossing. */
+	openIncidents: PaddockIncident[];
 }
 
 export interface OccupancyOverview {

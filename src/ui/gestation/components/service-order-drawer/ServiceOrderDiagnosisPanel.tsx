@@ -10,12 +10,14 @@ interface ServiceOrderDiagnosisPanelProps {
   order: ServiceOrder | null;
   /** Lists the incidents without the "Resolver" action. */
   readOnly?: boolean;
+  /** The order drawer lists the incidents in its place section, also during the service. */
+  showIncidents?: boolean;
 }
 
 /**
  * Diagnosis of the order in the drawer: progress, rate, rounds and incidents.
  */
-export default function ServiceOrderDiagnosisPanel({ order, readOnly = false }: ServiceOrderDiagnosisPanelProps) {
+export default function ServiceOrderDiagnosisPanel({ order, readOnly = false, showIncidents = true }: ServiceOrderDiagnosisPanelProps) {
   const showsDiagnosis = order !== null && (isOpenStatus(order.status) || order.status === 'SUCCESS');
   const { data: diagnosis } = useServiceOrderDiagnosis(showsDiagnosis ? order?.id : null);
 
@@ -47,7 +49,7 @@ export default function ServiceOrderDiagnosisPanel({ order, readOnly = false }: 
           </Typography>
         )}
         {diagnosis?.postpartum_rest && <PostpartumRestOutcomeLine outcome={diagnosis.postpartum_rest} />}
-        {diagnosis && <ServiceOrderIncidentsPanel orderId={order.id} incidents={diagnosis.incidents} readOnly={readOnly} />}
+        {diagnosis && showIncidents && <ServiceOrderIncidentsPanel orderId={order.id} incidents={diagnosis.incidents} readOnly={readOnly} />}
       </Stack>
     </Paper>
   );

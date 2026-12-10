@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { ServiceIncident } from './useServiceIncidents';
 import axiosInstance from '@/utils/axios';
 import type { OrderNotificationRef, OrderStaffRef } from '@/components/orders/OrderResponsibilityCard';
 
@@ -87,11 +88,25 @@ export interface ServiceOrderDiagnosisSummary {
  * A service is an order over an operational Cría batch (batch_id): the batch keeps its animals,
  * the order keeps the policies, the exposure of every female and the trace of the campaign.
  */
+/** A batch served by the order, from the day it joined to the day it left (Potreros P17). */
+export interface ServiceOrderServedBatch {
+  batch_id: number;
+  batch_name: string | null;
+  served_from: string | null;
+  served_until: string | null;
+  joined_after_start: boolean;
+  exit_reason: string | null;
+}
+
 export interface ServiceOrder {
   id: number;
   company_id: number;
   batch_id: number;
   batch_name?: string | null;
+  /** The batches the bulls serve, with their dates (Potreros P17). */
+  batches?: ServiceOrderServedBatch[];
+  /** Registered from a crossing nobody planned (Potreros P13/P16). */
+  is_unplanned?: boolean;
   code: string;
   status: string;
   /** Issued in the system, or registered after the service ended in the field. */
@@ -432,19 +447,8 @@ export interface DiagnosisFemale {
   is_empty_to_confirm?: boolean;
 }
 
-export interface ServiceOrderIncident {
-  id: number;
-  type: string;
-  type_label: string;
-  female_caravan_id: number | null;
-  female_identification: string | null;
-  detail: string;
-  status: 'OPEN' | 'RESOLVED';
-  status_label: string;
-  resolution: string | null;
-  resolved_at: string | null;
-  created_at: string | null;
-}
+/** The incidents of an order read as the service incidents of Potreros (with their actions). */
+export type ServiceOrderIncident = ServiceIncident;
 
 /** Tacto of one group of cows, by their rest after calving. */
 export interface PostpartumRestGroup {

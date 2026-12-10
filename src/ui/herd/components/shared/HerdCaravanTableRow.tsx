@@ -5,6 +5,8 @@ import { formatDate, formatKg, gestationLabel, sexLabel } from '../../utils/herd
 import BreedingEligibilityChip from './breeding-eligibility/BreedingEligibilityChip';
 import NotApplicable from './NotApplicable';
 import HerdCaravanRowActions from './HerdCaravanRowActions';
+import BullInServiceChip from './BullInServiceChip';
+import type { BusyBull } from '@/features/gestation/hooks/useServiceOrderIssuance';
 
 const compactChipSx = { height: 20, fontSize: '0.65rem', fontWeight: 700 };
 
@@ -25,6 +27,8 @@ interface HerdCaravanTableRowProps {
 	onAbort?: (caravan: CaravanSummary) => void;
 	/** Why its batch type does not receive it (e.g. a novillo in Novillitos de Recría); absent when it fits. */
 	outOfTypeNote?: string;
+	/** The order this bull serves in, while he stays in his Torada (P19). */
+	inService?: BusyBull;
 }
 
 /** One caravan of the herd table: identity, reproductive state, weight and row actions. */
@@ -43,7 +47,8 @@ export function HerdCaravanTableRow({
 	onDeath,
 	onSell,
 	onAbort,
-	outOfTypeNote
+	outOfTypeNote,
+	inService
 }: HerdCaravanTableRowProps) {
 	const gestation = gestationLabel(caravan.gestation_status, caravan.calf_loss);
 	const withMilk = caravan.calf_loss?.code === 'calf_lost_lactating';
@@ -168,6 +173,8 @@ export function HerdCaravanTableRow({
 						}
 						sx={compactChipSx}
 					/>
+				) : inService ? (
+					<BullInServiceChip bull={inService} />
 				) : (
 					<NotApplicable />
 				)}

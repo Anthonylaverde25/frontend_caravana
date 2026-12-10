@@ -22,6 +22,7 @@ import ReplaceServiceBullDialog from '../dialogs/replace-bull/ReplaceServiceBull
 import RetireServiceBullDialog from '../dialogs/RetireServiceBullDialog';
 import ServiceOrderDiagnosisPanel from './ServiceOrderDiagnosisPanel';
 import ServiceOrderInseminationsPanel from './ServiceOrderInseminationsPanel';
+import ServiceOrderPlaceSection from './ServiceOrderPlaceSection';
 
 function resolveCaravans(ids: number[], caravanMap: Map<number, Caravan>): Caravan[] {
   return ids.reduce<Caravan[]>((acc, id) => {
@@ -151,10 +152,11 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
               />
             </Box>
           )}
-          <ServiceOrderDiagnosisPanel order={currentOrder} />
+          <ServiceOrderDiagnosisPanel order={currentOrder} showIncidents={false} />
           <ServiceOrderZootechnicalBalance femaleCount={exposedCount} maleCount={activeMaleCaravans.length} ratio={ratio} />
           <Divider sx={{ my: 2.5 }} />
           <ServiceOrderBatchContext order={currentOrder} batch={currentBatch} daysInService={daysInService} />
+          <ServiceOrderPlaceSection order={currentOrder} />
           <Divider sx={{ my: 2.5 }} />
 
           {/* AI without repaso (semen S-B): no bull ever served the batch. */}

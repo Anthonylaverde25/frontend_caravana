@@ -1,6 +1,7 @@
 import { Checkbox, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, useTheme } from '@mui/material';
 import type { CaravanSummary } from '@/core/caravans/domain/entities/CaravanSummary';
 import HerdCaravanTableRow from './HerdCaravanTableRow';
+import type { BusyBull } from '@/features/gestation/hooks/useServiceOrderIssuance';
 
 interface HerdCaravanTableProps {
 	rows: CaravanSummary[];
@@ -19,6 +20,8 @@ interface HerdCaravanTableProps {
 	onSelectionChange?: (ids: number[]) => void;
 	/** Caravans their batch type does not receive, by id, with the reason: tinted and labelled. */
 	outOfType?: Map<number, string>;
+	/** Bulls serving in an order, by id: their row says where (P19). */
+	inService?: Map<number, BusyBull>;
 }
 
 /**
@@ -38,7 +41,8 @@ export function HerdCaravanTable({
 	onAbort,
 	selectedIds,
 	onSelectionChange,
-	outOfType
+	outOfType,
+	inService
 }: HerdCaravanTableProps) {
 	const selectable = selectedIds !== undefined && onSelectionChange !== undefined;
 	const selected = new Set(selectedIds ?? []);
@@ -155,6 +159,7 @@ export function HerdCaravanTable({
 								onSell={onSell}
 								onAbort={onAbort}
 								outOfTypeNote={outOfTypeNote}
+								inService={inService?.get(caravan.id)}
 							/>
 						);
 					})}
