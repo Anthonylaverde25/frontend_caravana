@@ -35,7 +35,12 @@ export const WeighingOrderDetailDrawer: React.FC<WeighingOrderDetailDrawerProps>
 			open={orderId != null}
 			onClose={onClose}
 			PaperProps={{
-				sx: { width: { xs: '100%', md: 640 }, boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }
+				sx: {
+					width: { xs: '100%', md: 640 },
+					boxSizing: 'border-box',
+					display: 'flex',
+					flexDirection: 'column'
+				}
 			}}
 		>
 			<Box
@@ -50,20 +55,37 @@ export const WeighingOrderDetailDrawer: React.FC<WeighingOrderDetailDrawerProps>
 			>
 				<FuseSvgIcon size={22}>heroicons-outline:scale</FuseSvgIcon>
 				<Box sx={{ flexGrow: 1, minWidth: 0 }}>
-					<Stack direction="row" spacing={1} alignItems="center">
+					<Stack
+						direction="row"
+						spacing={1}
+						alignItems="center"
+					>
 						<Typography sx={{ fontSize: '1.1rem', fontWeight: 700, fontFamily: 'monospace' }}>
 							{order?.code ?? 'Orden de pesaje'}
 						</Typography>
-						{order && <Chip size="small" label={order.status_label} variant="outlined" />}
+						{order && (
+							<Chip
+								size="small"
+								label={order.status_label}
+								variant="outlined"
+							/>
+						)}
 					</Stack>
 					{order && (
-						<Typography variant="caption" color="text.secondary">
+						<Typography
+							variant="caption"
+							color="text.secondary"
+						>
 							{order.weighing_type_name}
 							{order.batch_name ? ` · lote ${order.batch_name}` : ''}
 						</Typography>
 					)}
 				</Box>
-				<IconButton size="small" onClick={onClose} aria-label="Cerrar">
+				<IconButton
+					size="small"
+					onClick={onClose}
+					aria-label="Cerrar"
+				>
 					<FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
 				</IconButton>
 			</Box>
@@ -86,11 +108,20 @@ export const WeighingOrderDetailDrawer: React.FC<WeighingOrderDetailDrawerProps>
 								onAssign={(employeeId) => assign.mutate({ id: order.id, employee_id: employeeId })}
 							/>
 
-							<Paper variant="outlined" sx={{ p: 2, borderRadius: '8px' }}>
-								<Typography variant="overline" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+							<Paper
+								variant="outlined"
+								sx={{ p: 2, borderRadius: '8px' }}
+							>
+								<Typography
+									variant="overline"
+									sx={{ fontWeight: 800, color: 'text.secondary' }}
+								>
 									Resumen del pesaje
 								</Typography>
-								<Stack spacing={0.75} sx={{ mt: 1 }}>
+								<Stack
+									spacing={0.75}
+									sx={{ mt: 1 }}
+								>
 									<Typography variant="body2">
 										Fecha: <strong>{order.weighing_date}</strong>
 										{order.weighing_time ? ` (${order.weighing_time})` : ''}
@@ -115,7 +146,10 @@ export const WeighingOrderDetailDrawer: React.FC<WeighingOrderDetailDrawerProps>
 										</Typography>
 									)}
 									{order.observations && (
-										<Typography variant="body2" color="text.secondary">
+										<Typography
+											variant="body2"
+											color="text.secondary"
+										>
 											Observaciones: {order.observations}
 										</Typography>
 									)}

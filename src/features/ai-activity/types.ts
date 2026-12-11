@@ -22,6 +22,7 @@ export type AiWriteActionCode =
 	| 'weaning.execute'
 	| 'paddock.move'
 	| 'paddock.rotate'
+	| 'paddock.weighing'
 	| 'service_order.unplanned';
 
 /** The record an AI write touched, as a person finds it. */

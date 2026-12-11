@@ -11,6 +11,7 @@ import ConsumptionDialog from '@/ui/stock/components/consumption/ConsumptionDial
 import MoveBatchToPaddockDialog from '@/ui/paddocks/components/move/MoveBatchToPaddockDialog';
 import RotatePaddockDialog from '@/ui/paddocks/components/rotate/RotatePaddockDialog';
 import ReleaseBullsDialog from '@/ui/paddocks/components/release-bulls/ReleaseBullsDialog';
+import PaddockWeighingDialog from '@/ui/weighing/components/paddock-weighing/PaddockWeighingDialog';
 import TagCalvesDialog from '../tag-calves/TagCalvesDialog';
 import HerdCaravanDialogs from '../shared/HerdCaravanDialogs';
 import type { HerdCaravanDialogsState } from '../../hooks/useHerdCaravanDialogs';
@@ -86,6 +87,10 @@ export function HerdNavigatorDialogs({ actions, caravanDialogs, batches }: HerdN
 			<ReleaseBullsDialog
 				paddock={actions.releasingIn}
 				onClose={() => actions.releaseBulls(null)}
+			/>
+			<PaddockWeighingDialog
+				paddock={actions.weighingPaddock}
+				onClose={() => actions.weighPaddock(null)}
 			/>
 			<HerdCaravanDialogs
 				dialogs={caravanDialogs}

@@ -13,7 +13,9 @@ const STATUS_LABELS: Record<string, string> = {
 
 function formatDateTime(iso: string | null): string {
 	if (!iso) return '—';
+
 	const date = new Date(iso);
+
 	if (Number.isNaN(date.getTime())) return iso;
 
 	return date.toLocaleString('es-AR', {
@@ -30,7 +32,9 @@ function describeEntry(entry: WeighingOrderHistoryEntry): string {
 
 	if (meta?.action === 'assignee_changed') {
 		if (meta.to_name && meta.from_name) return `Responsable cambiado de ${meta.from_name} a ${meta.to_name}`;
+
 		if (meta.to_name) return `Responsable asignado: ${meta.to_name}`;
+
 		if (meta.from_name) return `Responsable quitado (era ${meta.from_name})`;
 
 		return 'Responsable actualizado';
@@ -66,12 +70,21 @@ export const WeighingOrderHistoryTimeline: React.FC<{ history: WeighingOrderHist
 
 	return (
 		<Box>
-			<Typography variant="overline" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+			<Typography
+				variant="overline"
+				sx={{ fontWeight: 800, color: 'text.secondary' }}
+			>
 				Historial
 			</Typography>
-			<Stack spacing={0} sx={{ mt: 0.5 }}>
+			<Stack
+				spacing={0}
+				sx={{ mt: 0.5 }}
+			>
 				{history.map((entry, index) => (
-					<Box key={entry.id} sx={{ display: 'flex', gap: 1.5 }}>
+					<Box
+						key={entry.id}
+						sx={{ display: 'flex', gap: 1.5 }}
+					>
 						<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', pt: 0.6 }}>
 							<Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: 'primary.main' }} />
 							{index < history.length - 1 && (
@@ -79,10 +92,16 @@ export const WeighingOrderHistoryTimeline: React.FC<{ history: WeighingOrderHist
 							)}
 						</Box>
 						<Box sx={{ pb: 1.5 }}>
-							<Typography variant="body2" sx={{ fontWeight: 700 }}>
+							<Typography
+								variant="body2"
+								sx={{ fontWeight: 700 }}
+							>
 								{describeEntry(entry)}
 							</Typography>
-							<Typography variant="caption" color="text.secondary">
+							<Typography
+								variant="caption"
+								color="text.secondary"
+							>
 								{formatDateTime(entry.created_at)}
 								{entry.action_user?.name ? ` · ${entry.action_user.name}` : ''}
 							</Typography>

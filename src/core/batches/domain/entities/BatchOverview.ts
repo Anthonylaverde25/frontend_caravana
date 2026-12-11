@@ -32,6 +32,15 @@ export interface BatchCategoryCount {
 	/** The head of the category with a weight on record, and their average. */
 	weighed_count: number;
 	average_weight: number | null;
+	/** A category of both sexes (Ternero), told per sex, males first; null for the others. */
+	sexes?: BatchCategorySex[] | null;
+}
+
+export interface BatchCategorySex {
+	sex: 'M' | 'H';
+	count: number;
+	weighed_count: number;
+	average_weight: number | null;
 }
 
 /**

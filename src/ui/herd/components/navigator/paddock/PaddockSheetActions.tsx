@@ -10,12 +10,15 @@ interface PaddockSheetActionsProps {
 	canStartService: boolean;
 	onRelease: () => void;
 	onRotate: () => void;
+	/** Absent when the user cannot record weighings. */
+	onWeigh?: () => void;
 	onOpenServiceOrder: (orderId: number) => void;
 }
 
 /**
  * What is done to the paddock as a whole (P18, P20, P21): its running service, or «Soltar toros»
- * on every batch with females (one order for all of them), and «Rotar» every batch at once.
+ * on every batch with females (one order for all of them), «Rotar» every batch at once, and «Pesar
+ * potrero»: every batch through the chute in one pass.
  */
 export function PaddockSheetActions({
 	paddock,
@@ -23,6 +26,7 @@ export function PaddockSheetActions({
 	canStartService,
 	onRelease,
 	onRotate,
+	onWeigh,
 	onOpenServiceOrder
 }: PaddockSheetActionsProps) {
 	const withFemales = paddock.batches.filter((b) => b.females > 0);
@@ -59,6 +63,17 @@ export function PaddockSheetActions({
 					sx={sheetButtonSx}
 				>
 					{paddock.batches.length > 1 ? 'Rotar potrero completo' : 'Rotar'}
+				</Button>
+			)}
+			{onWeigh && paddock.heads > 0 && (
+				<Button
+					variant="outlined"
+					color="inherit"
+					onClick={onWeigh}
+					startIcon={<FuseSvgIcon size={16}>heroicons-outline:scale</FuseSvgIcon>}
+					sx={sheetButtonSx}
+				>
+					Pesar potrero
 				</Button>
 			)}
 		</>

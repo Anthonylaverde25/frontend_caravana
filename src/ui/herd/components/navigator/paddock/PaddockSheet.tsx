@@ -8,6 +8,8 @@ import {
 	sinceLabel,
 	weighedCategories
 } from '@/core/paddocks/domain/rules/paddockRules';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 import ServiceIncidentCard from '@/ui/gestation/components/service-incidents/ServiceIncidentCard';
 import SheetHeader from '../SheetHeader';
 import SheetStatStrip, { SheetStat } from '../SheetStatStrip';
@@ -92,6 +94,7 @@ export function PaddockSheet({
 	actions,
 	onOpenBatch
 }: PaddockSheetProps) {
+	const canWeigh = useCan()(Permission.HERD_WEIGHINGS_WRITE);
 	const area = formatHa(paddock.areaHa);
 	const subtitle = paddock.isOccupied
 		? [
@@ -122,6 +125,7 @@ export function PaddockSheet({
 						canStartService={canStartService}
 						onRelease={() => actions.releaseBulls(paddock)}
 						onRotate={() => actions.rotate(paddock)}
+						onWeigh={canWeigh ? () => actions.weighPaddock(paddock) : undefined}
 						onOpenServiceOrder={actions.openServiceOrder}
 					/>
 				}
