@@ -1,4 +1,5 @@
 import { Divider, Stack } from '@mui/material';
+import PlaceBullRatioNote from './PlaceBullRatioNote';
 import PlaceReviewPanel from './PlaceReviewPanel';
 import ServicePlaceChoiceField from './ServicePlaceChoiceField';
 import type { ServicePlaceStep } from './useServicePlaceStep';
@@ -30,6 +31,7 @@ export default function ServicePlaceSection({
 				isLoading={step.review.isLoading}
 				decisions={step.decisions}
 			/>
+			<PlaceBullRatioNote exposure={step.exposure} />
 		</Stack>
 	);
 }

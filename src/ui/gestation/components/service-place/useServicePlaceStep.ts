@@ -26,6 +26,22 @@ interface ServicePlaceStepOptions {
 
 const NO_IDS: number[] = [];
 
+/** A batch whose empty females go out with the bulls, and how many of them. */
+export interface ExposedLot {
+	batchId: number;
+	name: string;
+	females: number;
+}
+
+/** What the bulls are let out with once the place is answered: the real ratio of the service (M2). */
+export interface PlaceExposure {
+	bulls: number;
+	females: number;
+	lots: ExposedLot[];
+	/** The review is being read again: the figures may still change. */
+	stale: boolean;
+}
+
 /**
  * The place of a natural service and its review (Potreros P12, P8): the place chosen, the groups
  * the API finds there, the answer to each, and the part of the start payload they make.
@@ -105,10 +121,38 @@ export function useServicePlaceStep({
 		setIncludedIds((prev) => (prev.length === next.length && prev.every((id, i) => id === next[i]) ? prev : next));
 	}, [groups, decisions.drafts]);
 
+	// Every batch served (read from the review) plus the ones added in this step and not read
+	// again yet: the ratio of the bull step only knew the batch the wizard started from.
+	const exposure = useMemo<PlaceExposure>(() => {
+		const lots = new Map<number, ExposedLot>();
+		serverGroups.forEach((g) => {
+			if (g.kind === 'SERVED' && g.batch) {
+				lots.set(g.batch.id, { batchId: g.batch.id, name: g.batch.name, females: g.counts?.apt ?? 0 });
+			}
+		});
+		groups.forEach((g) => {
+			if (
+				g.kind === 'OTHER_BATCH' &&
+				g.batch &&
+				decisions.drafts[g.key]?.action === 'INCLUDE' &&
+				!lots.has(g.batch.id)
+			) {
+				lots.set(g.batch.id, { batchId: g.batch.id, name: g.batch.name, females: g.counts?.apt ?? 0 });
+			}
+		});
+		const shown = [...lots.values()].filter((lot) => lot.females > 0);
+
+		return {
+			bulls: maleIds.length,
+			females: shown.reduce((sum, lot) => sum + lot.females, 0),
+			lots: shown,
+			stale: isPlaceholder || review.isFetching
+		};
+	}, [serverGroups, groups, decisions.drafts, maleIds.length, isPlaceholder, review.isFetching]);
+
 	/** The review as the panel draws it: the groups read plus the blocks of the batches added. */
 	const shownReview = useMemo(
-		() =>
-			review.data?.place ? { ...review.data, place: { ...review.data.place, groups } } : review.data,
+		() => (review.data?.place ? { ...review.data, place: { ...review.data.place, groups } } : review.data),
 		[review.data, groups]
 	);
 
@@ -154,7 +198,18 @@ export function useServicePlaceStep({
 		place_decisions: decisions.payload()
 	});
 
-	return { place, choose, placeError, currentPaddockName, review, shownReview, decisions, validate, payload };
+	return {
+		place,
+		choose,
+		placeError,
+		currentPaddockName,
+		review,
+		shownReview,
+		decisions,
+		exposure,
+		validate,
+		payload
+	};
 }
 
 export type ServicePlaceStep = ReturnType<typeof useServicePlaceStep>;
