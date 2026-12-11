@@ -20,8 +20,10 @@ export default function ServiceIncidentActions({ incident, currentOrderId = null
 	const a = useIncidentActions(incident);
 	const [registering, setRegistering] = useState(false);
 	const has = (action: string) => incident.actions.includes(action as never);
-	const showsOrder =
-		has('VIEW_ORDER') && incident.service_order_id !== null && incident.service_order_id !== currentOrderId;
+	// Two services together point at each other: «Ver orden» opens the other one.
+	const otherOrderId = Number(incident.metadata?.other_order_id) || null;
+	const orderToShow = otherOrderId ?? incident.service_order_id;
+	const showsOrder = has('VIEW_ORDER') && orderToShow !== null && orderToShow !== currentOrderId;
 
 	return (
 		<Box sx={{ mt: 1 }}>
@@ -67,7 +69,7 @@ export default function ServiceIncidentActions({ incident, currentOrderId = null
 							variant="text"
 							sx={buttonSx}
 							onClick={() =>
-								navigate(`/gestation/services/conventional?orderId=${incident.service_order_id}`)
+								navigate(`/gestation/services/conventional?orderId=${orderToShow}`)
 							}
 						>
 							Ver orden

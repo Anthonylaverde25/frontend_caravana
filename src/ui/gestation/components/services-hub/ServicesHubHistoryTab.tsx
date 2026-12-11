@@ -55,6 +55,11 @@ export default function ServicesHubHistoryTab({
 	const [selectedOrderId, setSelectedOrderId] = useState<number | null>(
 		Number(searchParams.get('orderId')) || null
 	);
+	// A link to another order while one is open («Ver orden» of an incident) switches the detail.
+	const urlOrderId = Number(searchParams.get('orderId')) || null;
+	useEffect(() => {
+		if (urlOrderId !== null) setSelectedOrderId(urlOrderId);
+	}, [urlOrderId]);
 	const selectedOrder = useMemo(
 		() => orders.find((o) => o.id === selectedOrderId) ?? null,
 		[orders, selectedOrderId]

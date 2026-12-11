@@ -49,6 +49,11 @@ export default function ServicesHubQueueTab({ orders, batches, caravans, onSwitc
   const [rejectingOrder, setRejectingOrder] = useState<ServiceOrder | null>(null);
   const [replacing, setReplacing] = useState<BullReplacement | null>(null);
   const [detailOrderId, setDetailOrderId] = useState<number | null>(Number(searchParams.get('orderId')) || null);
+  // A link to another order while one is open («Ver orden» of an incident) switches the detail.
+  const urlOrderId = Number(searchParams.get('orderId')) || null;
+  useEffect(() => {
+    if (urlOrderId !== null) setDetailOrderId(urlOrderId);
+  }, [urlOrderId]);
 
   const batchNames = useMemo(() => new Map(batches.map((b) => [b.id, b.name])), [batches]);
   // The batches the order serves today (P17); one that already left counts only when none is left.
