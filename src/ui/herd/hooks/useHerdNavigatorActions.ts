@@ -17,6 +17,7 @@ export function useHerdNavigatorActions() {
 	const [serviceFor, setServiceFor] = useState<NavigatorBatchRef | null>(null);
 	const [moving, setMoving] = useState<NavigatorMovingBatch | null>(null);
 	const [rotating, setRotating] = useState<PaddockOccupancy | null>(null);
+	const [releasingIn, setReleasingIn] = useState<PaddockOccupancy | null>(null);
 	const [serviceOrderId, setServiceOrderId] = useState<number | null>(null);
 
 	return {
@@ -27,6 +28,7 @@ export function useHerdNavigatorActions() {
 		serviceFor,
 		moving,
 		rotating,
+		releasingIn,
 		serviceOrderId,
 		addCaravans: setAddingTo,
 		weigh: setWeighing,
@@ -35,6 +37,7 @@ export function useHerdNavigatorActions() {
 		startService: setServiceFor,
 		move: setMoving,
 		rotate: setRotating,
+		releaseBulls: setReleasingIn,
 		openServiceOrder: setServiceOrderId,
 		close: () => {
 			setAddingTo(null);
@@ -44,6 +47,7 @@ export function useHerdNavigatorActions() {
 			setServiceFor(null);
 			setMoving(null);
 			setRotating(null);
+			setReleasingIn(null);
 			setServiceOrderId(null);
 		}
 	};

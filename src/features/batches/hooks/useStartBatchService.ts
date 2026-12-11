@@ -30,7 +30,8 @@ export interface StartBatchServicePayload {
   place_decisions?: Array<{ group: string; action: string; destination_batch_id?: number; destination_paddock_id?: number; reason?: string }>;
 }
 
-export function useStartBatchService(batchId?: number) {
+/** successMessage replaces the default note, e.g. for bulls let out on a whole paddock. */
+export function useStartBatchService(batchId?: number, successMessage?: string) {
   const queryClient = useQueryClient();
   const { enqueueSnackbar } = useSnackbar();
 
@@ -45,7 +46,7 @@ export function useStartBatchService(batchId?: number) {
       return response.data;
     },
     onSuccess: (order: { service_method?: string }) => {
-      enqueueSnackbar(order?.service_method === 'AI' ? 'Servicio de IA iniciado sobre el lote' : 'Servicio iniciado sobre el lote', { variant: 'success' });
+      enqueueSnackbar(successMessage ?? (order?.service_method === 'AI' ? 'Servicio de IA iniciado sobre el lote' : 'Servicio iniciado sobre el lote'), { variant: 'success' });
       queryClient.invalidateQueries({ queryKey: ['batches'] });
       queryClient.invalidateQueries({ queryKey: ['service-orders'] });
       queryClient.invalidateQueries({ queryKey: ['caravans'] });

@@ -20,7 +20,11 @@ interface ServicePlaceStepOptions {
 	maleIds: number[];
 	/** The place the step opens with (a planned order opens on its planned paddock). */
 	initialPlace?: ServicePlace;
+	/** Other batches served from the start, with batchId (bulls let out on a whole paddock). */
+	otherServedBatchIds?: number[];
 }
+
+const NO_IDS: number[] = [];
 
 /**
  * The place of a natural service and its review (Potreros P12, P8): the place chosen, the groups
@@ -33,7 +37,8 @@ export function useServicePlaceStep({
 	startDate,
 	endDate,
 	maleIds,
-	initialPlace
+	initialPlace,
+	otherServedBatchIds = NO_IDS
 }: ServicePlaceStepOptions) {
 	const [place, setPlace] = useState<ServicePlace>(initialPlace ?? WHERE_BATCH_IS);
 	const [placeError, setPlaceError] = useState<string | undefined>();
@@ -54,7 +59,10 @@ export function useServicePlaceStep({
 		endDate,
 		place,
 		maleIds,
-		servedBatchIds: !serviceOrderId && batchId && includedIds.length > 0 ? [batchId, ...includedIds] : undefined,
+		servedBatchIds:
+			!serviceOrderId && batchId && otherServedBatchIds.length + includedIds.length > 0
+				? [batchId, ...otherServedBatchIds, ...includedIds]
+				: undefined,
 		enabled
 	});
 	const serverGroups = review.data?.place?.groups ?? NO_GROUPS;

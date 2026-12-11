@@ -10,7 +10,7 @@ interface PaddockOccupancyCardProps {
 	onRotate: (p: PaddockOccupancy) => void;
 	onMoveBatch: (batchId: number, batchName: string, p: PaddockOccupancy) => void;
 	/** «Soltar toros» (P12): null when the user cannot start a service. */
-	onReleaseBulls: ((batch: { id: number; name: string }) => void) | null;
+	onReleaseBulls: ((p: PaddockOccupancy) => void) | null;
 }
 
 // No weighing yet is "no figure", never "0 kg".
@@ -129,7 +129,7 @@ export default function PaddockOccupancyCard({
 			<PaddockServiceLine
 				paddock={paddock}
 				canRelease={onReleaseBulls !== null}
-				onRelease={(b) => onReleaseBulls?.(b)}
+				onRelease={() => onReleaseBulls?.(paddock)}
 			/>
 
 			{canMove && paddock.batches.length > 0 && (

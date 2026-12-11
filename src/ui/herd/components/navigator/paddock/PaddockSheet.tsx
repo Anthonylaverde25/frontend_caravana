@@ -96,7 +96,7 @@ export function PaddockSheet({
 						paddock={paddock}
 						canMove={canMove}
 						canStartService={canStartService}
-						onRelease={actions.startService}
+						onRelease={() => actions.releaseBulls(paddock)}
 						onRotate={() => actions.rotate(paddock)}
 						onOpenServiceOrder={actions.openServiceOrder}
 					/>

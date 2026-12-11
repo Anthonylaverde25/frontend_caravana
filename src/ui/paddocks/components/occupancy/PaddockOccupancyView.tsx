@@ -8,7 +8,7 @@ import { usePaddockOccupancy } from '@/features/paddocks/hooks/usePaddockOccupan
 import MoveBatchToPaddockDialog from '../move/MoveBatchToPaddockDialog';
 import RotatePaddockDialog from '../rotate/RotatePaddockDialog';
 import PaddockOccupancyCard from './PaddockOccupancyCard';
-import StartBatchServiceDialog from '@/ui/batches/components/dialogs/StartBatchServiceDialog';
+import ReleaseBullsDialog from '../release-bulls/ReleaseBullsDialog';
 
 type MovingBatch = { id: number; name: string; currentPaddock: CurrentPaddock | null };
 
@@ -19,8 +19,8 @@ export default function PaddockOccupancyView() {
 	const [rotating, setRotating] = useState<PaddockOccupancy | null>(null);
 	const [moving, setMoving] = useState<MovingBatch | null>(null);
 	const canStartService = useCan()(Permission.BREEDING_SERVICES_WRITE);
-	// «Soltar toros»: the service starts where the batch is, this paddock (P12).
-	const [releasing, setReleasing] = useState<{ id: number; name: string } | null>(null);
+	// «Soltar toros»: one order for the batches of the whole paddock (P17, P20).
+	const [releasing, setReleasing] = useState<PaddockOccupancy | null>(null);
 
 	if (isLoading || !data) return null;
 
@@ -105,13 +105,10 @@ export default function PaddockOccupancyView() {
 					batch={moving}
 				/>
 			)}
-			{releasing && (
-				<StartBatchServiceDialog
-					open
-					onClose={() => setReleasing(null)}
-					batch={releasing}
-				/>
-			)}
+			<ReleaseBullsDialog
+				paddock={releasing}
+				onClose={() => setReleasing(null)}
+			/>
 		</Stack>
 	);
 }
