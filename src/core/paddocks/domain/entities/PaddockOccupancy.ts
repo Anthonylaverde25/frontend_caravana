@@ -53,8 +53,8 @@ export interface PaddockOccupancy extends Paddock {
 	/** The average is only told per category: one figure over cows and calves describes no animal. */
 	categoryWeights: PaddockCategoryWeight[];
 	batches: PaddockOccupant[];
-	/** The service order whose bulls are here today (P18). */
-	service: { orderId: number; code: string } | null;
+	/** The service order whose bulls are here today (P18); `together`: other orders sharing the paddock (a juntada). */
+	service: { orderId: number; code: string; together: { orderId: number; code: string }[] } | null;
 	/** Open incidents of the paddock, e.g. an unplanned crossing. */
 	openIncidents: PaddockIncident[];
 }

@@ -9,6 +9,8 @@ import CatalogDialogFrame from '@/ui/items/components/CatalogDialogFrame';
 import { readApiErrors } from '@/ui/items/components/apiErrors';
 import PaddockSelect from '../shared/PaddockSelect';
 import BullsGoWithBatchField from '../move/BullsGoWithBatchField';
+import JoinServiceChoiceField from '../move/JoinServiceChoiceField';
+import SplitBullsField from '../move/SplitBullsField';
 import MovePlaceReviewSection from '../move/MovePlaceReviewSection';
 import MovePreviewSummary from '../move/MovePreviewSummary';
 import { useMovePlaceStep } from '../move/useMovePlaceStep';
@@ -34,12 +36,17 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 	const [checking, setChecking] = useState(false);
 	// P22: null until the user changes the default answer for the bulls of a served batch.
 	const [bullsGo, setBullsGo] = useState<boolean | null>(null);
+	// A juntada in the target paddock: the service the batches without bulls join.
+	const [joinOrderId, setJoinOrderId] = useState<number | null>(null);
+	// Two services splitting up: the bulls that go, when not each order its own.
+	const [bullIdsGoing, setBullIdsGoing] = useState<number[] | null>(null);
 
 	const bullsStay = bullsGo === null ? undefined : !bullsGo;
 	const place = useMovePlaceStep({
 		target: { kind: 'rotation', fromPaddockId: paddock?.id ?? 0, toPaddockId: Number(target), batchIds: selected },
 		date,
 		bullsStay,
+		joinOrderId,
 		enabled: !!paddock && preview !== null && target !== '',
 		onAnswer: () => setDomain(null)
 	});
@@ -54,6 +61,8 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 		setErrors({});
 		setDomain(null);
 		setBullsGo(null);
+		setJoinOrderId(null);
+		setBullIdsGoing(null);
 	}, [paddock]);
 
 	if (!paddock) return null;
@@ -84,6 +93,11 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 	};
 
 	const confirm = async () => {
+		if (preview?.some((m) => m.joinChoice) && joinOrderId === null) {
+			setDomain('Elegí a qué servicio se suman los lotes sin toros.');
+			return;
+		}
+
 		const missing = place.validate();
 
 		if (missing) {
@@ -98,7 +112,8 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 				batchIds: selected,
 				date,
 				bullsStay,
-				placeDecisions: place.payload()
+				placeDecisions: place.payload(),
+				join: { joinOrderId, bullIdsGoing: bullIdsGoing ?? undefined }
 			});
 			enqueueSnackbar(
 				`${moves.length === 1 ? '1 lote pasó' : `${moves.length} lotes pasaron`} a ${moves[0]?.to?.name ?? 'su nuevo potrero'}.`,
@@ -135,6 +150,14 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 			{preview ? (
 				<Stack spacing={2}>
 					<MovePreviewSummary moves={preview} />
+					<JoinServiceChoiceField
+						moves={preview}
+						value={joinOrderId}
+						onChange={(id) => {
+							setJoinOrderId(id);
+							setDomain(null);
+						}}
+					/>
 					<BullsGoWithBatchField
 						moves={preview}
 						value={bullsGo}
@@ -143,6 +166,12 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 							// Who meets the bulls changes with this answer: what was missing may no longer be.
 							setDomain(null);
 						}}
+					/>
+					<SplitBullsField
+						moves={preview}
+						bullsGo={bullsGo ?? preview.filter((m) => m.service).every((m) => m.service!.bullsGoByDefault)}
+						value={bullIdsGoing}
+						onChange={setBullIdsGoing}
 					/>
 					<MovePlaceReviewSection step={place} />
 				</Stack>

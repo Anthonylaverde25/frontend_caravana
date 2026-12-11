@@ -46,7 +46,16 @@ export const PaddockMapper = {
 	},
 
 	move(raw: any): PaddockMove {
+		const join = raw.joins_service ?? null;
+		const options = (join?.options ?? []).map((o: any) => ({ orderId: o.order_id, code: o.code }));
+		const choosing = join !== null && join.order_id === null;
+		// The «elegí a qué servicio se suma» warning becomes the choice's prompt, not one more alert.
+		const warnings: string[] = raw.warnings ?? [];
 		return {
+			joinChoice:
+				options.length > 1
+					? { orderId: join.order_id ?? null, prompt: choosing ? (warnings[warnings.length - 1] ?? null) : null, options }
+					: null,
 			batch: raw.batch,
 			date: raw.date,
 			from: raw.from
@@ -54,13 +63,25 @@ export const PaddockMapper = {
 				: null,
 			to: raw.to ?? null,
 			sharesWith: raw.shares_with ?? [],
-			warnings: raw.warnings ?? [],
+			warnings: choosing ? warnings.slice(0, -1) : warnings,
 			service: raw.service
 				? {
 						orderId: raw.service.order_id,
 						code: raw.service.code,
 						servedBatches: raw.service.served_batches ?? [],
-						bullsGoByDefault: !!raw.service.bulls_go_by_default
+						bullsGoByDefault: !!raw.service.bulls_go_by_default,
+						joinings: (raw.service.joinings ?? []).map((j: any) => ({
+							orderId: j.order_id,
+							code: j.code,
+							message: j.message,
+							heiferWarnings: j.heifer_warnings ?? []
+						})),
+						separation: (raw.service.separation ?? []).map((s: any) => ({
+							orderId: s.order_id,
+							code: s.code,
+							ownBulls: s.own_bulls ?? [],
+							otherBulls: s.other_bulls ?? []
+						}))
 					}
 				: null
 		};
@@ -96,7 +117,13 @@ export const PaddockMapper = {
 						days: b.days ?? null,
 						females: b.females ?? 0
 					})),
-					service: p.service ? { orderId: p.service.order_id, code: p.service.code } : null,
+					service: p.service
+						? {
+								orderId: p.service.order_id,
+								code: p.service.code,
+								together: (p.service.together ?? []).map((t: any) => ({ orderId: t.order_id, code: t.code }))
+							}
+						: null,
 					openIncidents: p.open_incidents ?? []
 				})
 			),

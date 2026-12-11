@@ -18,6 +18,27 @@ export interface PaddockMove {
 	warnings: string[];
 	/** The service order whose bulls are with the batch: the screen asks whether they go (P22). */
 	service: PaddockMoveService | null;
+	/**
+	 * Two services' bulls in the target paddock and none of them with this batch: which one it joins.
+	 * orderId null = not chosen yet; the prompt says so.
+	 */
+	joinChoice: { orderId: number | null; prompt: string | null; options: { orderId: number; code: string }[] } | null;
+}
+
+/** Bulls of each side when two services split up: by default each order keeps its own. */
+export interface PaddockMoveSeparation {
+	orderId: number;
+	code: string;
+	ownBulls: { id: number; tag: string }[];
+	otherBulls: { id: number; tag: string }[];
+}
+
+/** Another order's bulls in the target paddock: if the bulls go, both services stay together (a juntada). */
+export interface PaddockMoveJoining {
+	orderId: number;
+	code: string;
+	message: string;
+	heiferWarnings: string[];
 }
 
 export interface PaddockMoveService {
@@ -27,6 +48,9 @@ export interface PaddockMoveService {
 	servedBatches: { id: number; name: string | null }[];
 	/** The bulls go when every served batch moves; otherwise they stay with the rest. */
 	bullsGoByDefault: boolean;
+	joinings: PaddockMoveJoining[];
+	/** The orders whose bulls share the paddock now: if the bulls go, the services split up. */
+	separation: PaddockMoveSeparation[];
 }
 
 /** Which batch a movement of animals leaves empty, and which destination is in no paddock (P7). */

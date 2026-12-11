@@ -10,6 +10,8 @@ import CatalogDialogFrame from '@/ui/items/components/CatalogDialogFrame';
 import { readApiErrors } from '@/ui/items/components/apiErrors';
 import PaddockSelect, { NO_PADDOCK } from '../shared/PaddockSelect';
 import BullsGoWithBatchField from './BullsGoWithBatchField';
+import JoinServiceChoiceField from './JoinServiceChoiceField';
+import SplitBullsField from './SplitBullsField';
 import MovePlaceReviewSection from './MovePlaceReviewSection';
 import MovePreviewSummary from './MovePreviewSummary';
 import { useMovePlaceStep } from './useMovePlaceStep';
@@ -48,6 +50,10 @@ export default function MoveBatchToPaddockDialog({
 	const [checking, setChecking] = useState(false);
 	// P22: null until the user changes the default answer for the bulls of a served batch.
 	const [bullsGo, setBullsGo] = useState<boolean | null>(null);
+	// A juntada in the target paddock: the service a batch without bulls joins.
+	const [joinOrderId, setJoinOrderId] = useState<number | null>(null);
+	// Two services splitting up: the bulls that go, when not each order its own.
+	const [bullIdsGoing, setBullIdsGoing] = useState<number[] | null>(null);
 
 	useEffect(() => {
 		if (!open) return;
@@ -58,6 +64,8 @@ export default function MoveBatchToPaddockDialog({
 		setErrors({});
 		setDomain(null);
 		setBullsGo(null);
+		setJoinOrderId(null);
+		setBullIdsGoing(null);
 	}, [open, initialPaddockId, initialDate]);
 
 	const paddockId = paddock === NO_PADDOCK || paddock === '' ? null : Number(paddock);
@@ -66,6 +74,7 @@ export default function MoveBatchToPaddockDialog({
 		target: { kind: 'move', batchId: batch.id, paddockId },
 		date,
 		bullsStay,
+		joinOrderId,
 		enabled: open && preview !== null && paddockId !== null,
 		onAnswer: () => setDomain(null)
 	});
@@ -96,6 +105,11 @@ export default function MoveBatchToPaddockDialog({
 	};
 
 	const confirm = async () => {
+		if (preview?.joinChoice && joinOrderId === null) {
+			setDomain('Elegí a qué servicio se suma el lote.');
+			return;
+		}
+
 		const missing = place.validate();
 
 		if (missing) {
@@ -110,7 +124,8 @@ export default function MoveBatchToPaddockDialog({
 				date,
 				source,
 				bullsStay,
-				placeDecisions: place.payload()
+				placeDecisions: place.payload(),
+				join: { joinOrderId, bullIdsGoing: bullIdsGoing ?? undefined }
 			});
 			enqueueSnackbar(done.to ? `${batch.name} está en ${done.to.name}.` : `${batch.name} quedó sin potrero.`, {
 				variant: 'success'
@@ -146,6 +161,14 @@ export default function MoveBatchToPaddockDialog({
 			{preview ? (
 				<Stack spacing={2}>
 					<MovePreviewSummary moves={[preview]} />
+					<JoinServiceChoiceField
+						moves={[preview]}
+						value={joinOrderId}
+						onChange={(id) => {
+							setJoinOrderId(id);
+							setDomain(null);
+						}}
+					/>
 					<BullsGoWithBatchField
 						moves={[preview]}
 						value={bullsGo}
@@ -154,6 +177,12 @@ export default function MoveBatchToPaddockDialog({
 							// Who meets the bulls changes with this answer: what was missing may no longer be.
 							setDomain(null);
 						}}
+					/>
+					<SplitBullsField
+						moves={[preview]}
+						bullsGo={bullsGo ?? [preview].filter((m) => m.service).every((m) => m.service!.bullsGoByDefault)}
+						value={bullIdsGoing}
+						onChange={setBullIdsGoing}
 					/>
 					<MovePlaceReviewSection step={place} />
 				</Stack>

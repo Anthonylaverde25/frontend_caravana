@@ -22,6 +22,8 @@ interface MovePlaceReviewParams {
 	bullsStay?: boolean;
 	/** Batches already added in the review: their own unfit females are asked about. */
 	includedBatchIds: number[];
+	/** Two services in the target paddock (a juntada): the one a batch without bulls joins. */
+	joinOrderId?: number | null;
 	enabled: boolean;
 }
 
@@ -29,16 +31,17 @@ interface MovePlaceReviewParams {
  * The place review of a move (follow-up of P12), read from the move's preview: read again when the
  * answer about the bulls or the batches added change. Null when the move brings nobody to the bulls.
  */
-export function useMovePlaceReview({ target, date, bullsStay, includedBatchIds, enabled }: MovePlaceReviewParams) {
+export function useMovePlaceReview({ target, date, bullsStay, includedBatchIds, joinOrderId, enabled }: MovePlaceReviewParams) {
 	const { activeCompanyId } = useCompany();
 
 	return useQuery({
-		queryKey: ['paddocks', 'move-place-review', activeCompanyId, target, date, bullsStay, includedBatchIds],
+		queryKey: ['paddocks', 'move-place-review', activeCompanyId, target, date, bullsStay, includedBatchIds, joinOrderId],
 		queryFn: async () => {
 			const common = {
 				date,
 				...(bullsStay === undefined ? {} : { bulls_stay: bullsStay }),
-				...(includedBatchIds.length > 0 ? { include_batch_ids: includedBatchIds } : {})
+				...(includedBatchIds.length > 0 ? { include_batch_ids: includedBatchIds } : {}),
+				...(joinOrderId ? { join_order_id: joinOrderId } : {})
 			};
 			const response =
 				target.kind === 'move'

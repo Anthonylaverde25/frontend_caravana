@@ -14,6 +14,15 @@ export interface MovePlaceDecision {
 	reason?: string;
 }
 
+/**
+ * Answers of a move that only a juntada asks (two services in one paddock): which service a batch
+ * without bulls joins, and which bulls go when two services split up.
+ */
+export interface MoveJoinAnswers {
+	joinOrderId?: number | null;
+	bullIdsGoing?: number[];
+}
+
 export interface IPaddockRepository {
 	list(onlyActive: boolean): Promise<Paddock[]>;
 	create(draft: PaddockDraft): Promise<Paddock>;
@@ -24,8 +33,8 @@ export interface IPaddockRepository {
 	paddockHistory(paddockId: number): Promise<BatchPaddockStay[]>;
 	previewMove(batchId: number, paddockId: number | null, date: string): Promise<PaddockMove>;
 	/** bullsStay undefined: the bulls of a served batch follow the default (P22). */
-	move(batchId: number, paddockId: number | null, date: string, source: PaddockMoveSource, bullsStay?: boolean, placeDecisions?: MovePlaceDecision[]): Promise<PaddockMove>;
+	move(batchId: number, paddockId: number | null, date: string, source: PaddockMoveSource, bullsStay?: boolean, placeDecisions?: MovePlaceDecision[], join?: MoveJoinAnswers): Promise<PaddockMove>;
 	previewRotation(fromPaddockId: number, toPaddockId: number, batchIds: number[], date: string): Promise<PaddockMove[]>;
-	rotate(fromPaddockId: number, toPaddockId: number, batchIds: number[], date: string, bullsStay?: boolean, placeDecisions?: MovePlaceDecision[]): Promise<PaddockMove[]>;
+	rotate(fromPaddockId: number, toPaddockId: number, batchIds: number[], date: string, bullsStay?: boolean, placeDecisions?: MovePlaceDecision[], join?: MoveJoinAnswers): Promise<PaddockMove[]>;
 	movementForecast(caravanIds: number[], destinationBatchIds: number[]): Promise<PaddockMovementForecast>;
 }

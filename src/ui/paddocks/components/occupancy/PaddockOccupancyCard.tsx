@@ -186,7 +186,7 @@ export default function PaddockOccupancyCard({ paddock, selected, onSelect }: Pa
 								component="span"
 								sx={{ fontSize: '0.62rem', fontFamily: 'monospace', fontWeight: 600, lineHeight: 1.3 }}
 							>
-								{paddock.service.code}
+								{[paddock.service.code, ...paddock.service.together.map((t) => t.code)].join(' + ')}
 							</Typography>
 						</Box>
 					)}

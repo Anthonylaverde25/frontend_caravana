@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCompany } from '@/contexts/CompanyContext';
 import { MoveBatchToPaddockUseCase, RotatePaddockUseCase } from '@/core/paddocks/application/use-cases/PaddockUseCases';
-import { MovePlaceDecision, PaddockMoveSource } from '@/core/paddocks/domain/repositories/IPaddockRepository';
+import { MoveJoinAnswers, MovePlaceDecision, PaddockMoveSource } from '@/core/paddocks/domain/repositories/IPaddockRepository';
 import { paddockKeys } from './paddockKeys';
 import { paddockRepository } from './paddockRepository';
 
@@ -32,7 +32,8 @@ export const useMoveBatchToPaddock = () => {
 			source?: PaddockMoveSource;
 			bullsStay?: boolean;
 			placeDecisions?: MovePlaceDecision[];
-		}) => useCase.execute(v.batchId, v.paddockId, v.date, v.source, v.bullsStay, v.placeDecisions),
+			join?: MoveJoinAnswers;
+		}) => useCase.execute(v.batchId, v.paddockId, v.date, v.source, v.bullsStay, v.placeDecisions, v.join),
 		onSuccess: invalidate
 	});
 };
@@ -49,7 +50,8 @@ export const useRotatePaddock = () => {
 			date: string;
 			bullsStay?: boolean;
 			placeDecisions?: MovePlaceDecision[];
-		}) => useCase.execute(v.fromPaddockId, v.toPaddockId, v.batchIds, v.date, v.bullsStay, v.placeDecisions),
+			join?: MoveJoinAnswers;
+		}) => useCase.execute(v.fromPaddockId, v.toPaddockId, v.batchIds, v.date, v.bullsStay, v.placeDecisions, v.join),
 		onSuccess: invalidate
 	});
 };

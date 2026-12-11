@@ -16,6 +16,8 @@ interface MovePlaceStepOptions {
 	target: MovePlaceTarget;
 	date: string;
 	bullsStay?: boolean;
+	/** Two services in the target paddock: the one chosen for a batch without bulls. */
+	joinOrderId?: number | null;
 	/** Read only while the move's confirmation is on screen. */
 	enabled: boolean;
 	/** Called when the user changes an answer: what was missing may no longer be. */
@@ -26,7 +28,7 @@ interface MovePlaceStepOptions {
  * The place review inside «Cambiar de potrero» and «Rotar»: the same groups and answers as
  * «Iniciar servicio» (PlaceReviewPanel), for the batches that meet the bulls in this move.
  */
-export function useMovePlaceStep({ target, date, bullsStay, enabled, onAnswer }: MovePlaceStepOptions) {
+export function useMovePlaceStep({ target, date, bullsStay, joinOrderId, enabled, onAnswer }: MovePlaceStepOptions) {
 	const [includedIds, setIncludedIds] = useState<number[]>([]);
 	// The «another batch here» block as last read: once added, the review asks about its unfit
 	// females instead, and the answer given on the block must stay on screen.
@@ -44,7 +46,7 @@ export function useMovePlaceStep({ target, date, bullsStay, enabled, onAnswer }:
 		setHeader(null);
 	}, [enabled]);
 
-	const query = useMovePlaceReview({ target, date, bullsStay, includedBatchIds: includedIds, enabled });
+	const query = useMovePlaceReview({ target, date, bullsStay, includedBatchIds: includedIds, joinOrderId, enabled });
 	const read = query.data ?? null;
 	const serverGroups = read?.groups ?? NO_GROUPS;
 	const isPlaceholder = query.isPlaceholderData;

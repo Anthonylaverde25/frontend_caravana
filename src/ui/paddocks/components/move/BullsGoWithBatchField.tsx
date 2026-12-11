@@ -1,4 +1,4 @@
-import { Checkbox, FormControlLabel, Stack, Typography } from '@mui/material';
+import { Alert, Checkbox, FormControlLabel, Stack, Typography } from '@mui/material';
 import { PaddockMove } from '@/core/paddocks/domain/entities/PaddockMove';
 import { formatDate } from '@/core/paddocks/domain/rules/paddockRules';
 
@@ -28,10 +28,19 @@ export default function BullsGoWithBatchField({ moves, value, onChange }: BullsG
 	const date = formatDate(moves[0]?.date ?? null);
 	const from = moves[0]?.from?.paddockName ?? 'donde están';
 
+	// Another order's bulls where they go: a juntada, told instead of «sigue sin cortes».
+	const joinings = services.flatMap((s) => s.joinings);
 	const consequence = go
-		? leftBehind.length > 0
-			? `${names(leftBehind)} se queda sin toros: deja de estar en servicio desde el ${date}.`
-			: `El servicio sigue sin cortes en ${moves[0]?.to?.name ?? 'el potrero nuevo'}.`
+		? joinings.length > 0
+			? [
+					...(leftBehind.length > 0
+						? [`${names(leftBehind)} se queda sin toros: deja de estar en servicio desde el ${date}.`]
+						: []),
+					...joinings.map((j) => j.message)
+				].join(' ')
+			: leftBehind.length > 0
+				? `${names(leftBehind)} se queda sin toros: deja de estar en servicio desde el ${date}.`
+				: `El servicio sigue sin cortes en ${moves[0]?.to?.name ?? 'el potrero nuevo'}.`
 		: `Los toros se quedan en ${from}: ${names(moving.map((m) => m.batch))} deja de estar en servicio desde el ${date}.`;
 
 	return (
@@ -51,6 +60,18 @@ export default function BullsGoWithBatchField({ moves, value, onChange }: BullsG
 				}
 			/>
 			<Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', pl: 4 }}>{consequence}</Typography>
+			{go &&
+				joinings
+					.flatMap((j) => j.heiferWarnings)
+					.map((w) => (
+						<Alert
+							key={w}
+							severity="warning"
+							sx={{ fontSize: '0.8rem', py: 0.5, mt: 1 }}
+						>
+							{w}
+						</Alert>
+					))}
 		</Stack>
 	);
 }

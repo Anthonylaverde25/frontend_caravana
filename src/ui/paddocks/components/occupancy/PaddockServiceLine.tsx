@@ -10,13 +10,20 @@ interface PaddockServiceBadgeProps {
 
 /**
  * "EN SERVICIO · code" tab sitting astride the top-right border of the paddock detail panel,
- * matching Hacienda Propia's HerdBatchServiceTab. Clickable to open the active service order.
+ * matching Hacienda Propia's HerdBatchServiceTab. Clickable to open the active service order. Two
+ * services sharing the paddock (a juntada) show both codes; the click opens the first.
  */
 export function PaddockServiceBadge({ service }: PaddockServiceBadgeProps) {
 	const navigate = useNavigate();
 
 	return (
-		<Tooltip title="Ver orden de servicio">
+		<Tooltip
+			title={
+				service.together.length > 0
+					? `Servicios juntos en este potrero: ${[service.code, ...service.together.map((t) => t.code)].join(' y ')}`
+					: 'Ver orden de servicio'
+			}
+		>
 			<ButtonBase
 				onClick={() => navigate(`/gestation/services/conventional?orderId=${service.orderId}`)}
 				sx={{
@@ -52,7 +59,7 @@ export function PaddockServiceBadge({ service }: PaddockServiceBadgeProps) {
 					component="span"
 					sx={{ fontSize: '0.68rem', fontFamily: 'monospace', fontWeight: 600 }}
 				>
-					{service.code}
+					{[service.code, ...service.together.map((t) => t.code)].join(' + ')}
 				</Typography>
 			</ButtonBase>
 		</Tooltip>
