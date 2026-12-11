@@ -1,147 +1,218 @@
-import { Box, Button, Chip, Stack, Typography } from '@mui/material';
+import { Box, ButtonBase, Chip, Stack, Typography } from '@mui/material';
+import { alpha } from '@mui/material/styles';
+import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { formatHa, sinceLabel } from '@/core/paddocks/domain/rules/paddockRules';
-import ServiceIncidentCard from '@/ui/gestation/components/service-incidents/ServiceIncidentCard';
-import PaddockServiceLine from './PaddockServiceLine';
 
 interface PaddockOccupancyCardProps {
 	paddock: PaddockOccupancy;
-	canMove: boolean;
-	onRotate: (p: PaddockOccupancy) => void;
-	onMoveBatch: (batchId: number, batchName: string, p: PaddockOccupancy) => void;
-	/** «Soltar toros» (P12): null when the user cannot start a service. */
-	onReleaseBulls: ((p: PaddockOccupancy) => void) | null;
+	selected: boolean;
+	onSelect: (paddockId: number) => void;
 }
 
-// No weighing yet is "no figure", never "0 kg".
-const kg = (value: number | null) => (!value ? null : `${Math.round(value).toLocaleString('es-AR')} kg`);
+const SERVICE_ACCENT = '#C2410C';
 
-/** A paddock today: its batches with heads and days, or how long it rests. */
-export default function PaddockOccupancyCard({
-	paddock,
-	canMove,
-	onRotate,
-	onMoveBatch,
-	onReleaseBulls
-}: PaddockOccupancyCardProps) {
-	const facts = [
-		formatHa(paddock.areaHa),
-		paddock.isOccupied ? `${paddock.heads.toLocaleString('es-AR')} cab.` : null,
-		paddock.isOccupied ? kg(paddock.totalKg) : null,
-		paddock.headsPerHa !== null ? `${paddock.headsPerHa} cab/ha` : null
-	].filter(Boolean);
+/**
+ * Compact selectable paddock card for the sidebar rail.
+ * Surfaces occupancy state, area, stock load, active service, and open alerts at a glance.
+ */
+export default function PaddockOccupancyCard({ paddock, selected, onSelect }: PaddockOccupancyCardProps) {
+	const area = formatHa(paddock.areaHa);
+	const secondaryMetrics = paddock.isOccupied
+		? [
+				area,
+				paddock.headsPerHa !== null ? `${paddock.headsPerHa.toLocaleString('es-AR')} cab/ha` : null
+			].filter(Boolean)
+		: [area, 'Sin lotes'].filter(Boolean);
+
+	const statusText = paddock.isOccupied
+		? `Ocupado · ${sinceLabel(paddock.daysOccupied ?? 0)}`
+		: paddock.daysResting !== null
+			? `Descansa · ${sinceLabel(paddock.daysResting)}`
+			: 'Sin uso';
+
+	const batchLabel =
+		paddock.batches.length === 1 ? '1 lote' : paddock.batches.length > 1 ? `${paddock.batches.length} lotes` : null;
 
 	return (
-		<Box sx={{ border: 1, borderColor: 'divider', borderRadius: '8px', p: 2, bgcolor: 'background.paper' }}>
+		<ButtonBase
+			component="button"
+			type="button"
+			onClick={() => onSelect(paddock.id)}
+			aria-pressed={selected}
+			sx={(theme) => ({
+				width: '100%',
+				display: 'block',
+				textAlign: 'left',
+				borderRadius: '8px',
+				p: 1.5,
+				border: 1,
+				borderColor: selected ? 'primary.main' : alpha(theme.palette.text.primary, 0.1),
+				bgcolor: selected
+					? alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.18 : 0.1)
+					: 'background.paper',
+				boxShadow: selected
+					? `0 2px 8px ${alpha(theme.palette.primary.main, 0.14)}`
+					: theme.palette.mode === 'dark'
+						? '0 1px 2px rgba(0,0,0,0.35)'
+						: '0 1px 2px rgba(15, 23, 42, 0.06)',
+				transition: theme.transitions.create(['border-color', 'background-color', 'box-shadow'], {
+					duration: theme.transitions.duration.shortest
+				}),
+				'&:hover': {
+					borderColor: selected ? 'primary.main' : alpha(theme.palette.text.primary, 0.22),
+					bgcolor: selected
+						? alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.22 : 0.13)
+						: theme.palette.mode === 'dark'
+							? 'rgba(255,255,255,0.06)'
+							: '#FFFFFF',
+					boxShadow: selected
+						? `0 2px 8px ${alpha(theme.palette.primary.main, 0.18)}`
+						: '0 2px 6px rgba(15, 23, 42, 0.09)'
+				},
+				'&:focus-visible': {
+					outline: `2px solid ${theme.palette.primary.main}`,
+					outlineOffset: 1
+				}
+			})}
+		>
 			<Stack
 				direction="row"
-				alignItems="center"
+				alignItems="flex-start"
 				justifyContent="space-between"
 				spacing={1}
 			>
-				<Box sx={{ minWidth: 0 }}>
+				<Stack
+					direction="row"
+					alignItems="center"
+					spacing={0.75}
+					sx={{ minWidth: 0 }}
+				>
 					<Typography
 						noWrap
-						sx={{ fontSize: '0.95rem', fontWeight: 700 }}
+						sx={{
+							fontSize: '0.88rem',
+							fontWeight: 700,
+							color: selected ? 'primary.main' : 'text.primary'
+						}}
 					>
 						{paddock.name}
-						{paddock.kind === 'PEN' && (
-							<Chip
-								label="Corral"
-								size="small"
-								sx={{ ml: 1, height: 20, fontSize: '0.68rem' }}
-							/>
-						)}
 					</Typography>
-					<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
-						{facts.join(' · ') || '—'}
-					</Typography>
-				</Box>
+					{paddock.kind === 'PEN' && (
+						<Chip
+							label="Corral"
+							size="small"
+							sx={{ height: 18, fontSize: '0.65rem', fontWeight: 600 }}
+						/>
+					)}
+				</Stack>
 				<Chip
 					size="small"
+					variant={paddock.isOccupied ? 'outlined' : 'filled'}
 					color={paddock.isOccupied ? 'primary' : 'default'}
-					variant="outlined"
-					label={
-						paddock.isOccupied
-							? `Ocupado · ${sinceLabel(paddock.daysOccupied ?? 0)}`
-							: paddock.daysResting !== null
-								? `Descansa · ${sinceLabel(paddock.daysResting)}`
-								: 'Sin uso registrado'
-					}
-					sx={{ height: 22, fontSize: '0.7rem', fontWeight: 600, flexShrink: 0 }}
+					label={statusText}
+					sx={{
+						height: 20,
+						fontSize: '0.66rem',
+						fontWeight: 600,
+						flexShrink: 0,
+						'& .MuiChip-label': { px: 0.75 }
+					}}
 				/>
 			</Stack>
 
-			{paddock.batches.length > 0 && (
+			<Typography
+				noWrap
+				sx={{ mt: 0.6, fontSize: '0.76rem', color: 'text.secondary' }}
+			>
+				{paddock.isOccupied && (
+					<Box
+						component="span"
+						sx={{
+							fontWeight: 700,
+							color: 'text.primary',
+							fontVariantNumeric: 'tabular-nums'
+						}}
+					>
+						{`${paddock.heads.toLocaleString('es-AR')} cab.`}
+					</Box>
+				)}
+				{paddock.isOccupied && secondaryMetrics.length > 0 ? ' · ' : ''}
+				{secondaryMetrics.join(' · ') || (paddock.isOccupied ? '' : '—')}
+			</Typography>
+
+			{(batchLabel || paddock.service || paddock.openIncidents.length > 0) && (
 				<Stack
-					spacing={0.5}
-					sx={{ mt: 1.5 }}
+					direction="row"
+					alignItems="center"
+					flexWrap="wrap"
+					useFlexGap
+					spacing={0.75}
+					sx={{ mt: 0.85 }}
 				>
-					{paddock.batches.map((b) => (
-						<Stack
-							key={b.id}
-							direction="row"
-							alignItems="center"
-							justifyContent="space-between"
-							spacing={1}
+					{batchLabel && (
+						<Typography sx={{ fontSize: '0.7rem', fontWeight: 600, color: 'text.secondary' }}>
+							{batchLabel}
+						</Typography>
+					)}
+					{paddock.service && (
+						<Box
+							sx={{
+								display: 'inline-flex',
+								alignItems: 'center',
+								gap: 0.45,
+								px: 0.75,
+								py: 0.15,
+								borderRadius: '4px',
+								bgcolor: SERVICE_ACCENT,
+								color: '#FFFFFF'
+							}}
 						>
+							<FuseSvgIcon size={11}>heroicons-outline:fire</FuseSvgIcon>
 							<Typography
-								noWrap
-								sx={{ fontSize: '0.82rem' }}
+								component="span"
+								sx={{ fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.04em', lineHeight: 1.3 }}
 							>
-								{`${b.name} · ${b.heads} cab.`}
-								<Typography
-									component="span"
-									sx={{ fontSize: '0.75rem', color: 'text.secondary' }}
-								>{` · ${sinceLabel(b.days ?? 0)}`}</Typography>
+								EN SERVICIO
 							</Typography>
-							{canMove && (
-								<Button
-									size="small"
-									variant="text"
-									onClick={() => onMoveBatch(b.id, b.name, paddock)}
-									sx={{ textTransform: 'none', fontWeight: 600, minWidth: 0 }}
-								>
-									Mover
-								</Button>
-							)}
-						</Stack>
-					))}
+							<Typography
+								component="span"
+								aria-hidden="true"
+								sx={{ fontSize: '0.62rem', opacity: 0.6 }}
+							>
+								·
+							</Typography>
+							<Typography
+								component="span"
+								sx={{ fontSize: '0.62rem', fontFamily: 'monospace', fontWeight: 600, lineHeight: 1.3 }}
+							>
+								{paddock.service.code}
+							</Typography>
+						</Box>
+					)}
+					{paddock.openIncidents.length > 0 && (
+						<Box
+							sx={(theme) => ({
+								display: 'inline-flex',
+								alignItems: 'center',
+								gap: 0.4,
+								px: 0.75,
+								py: 0.15,
+								borderRadius: '4px',
+								bgcolor: alpha(theme.palette.warning.main, 0.15),
+								color: theme.palette.warning.dark
+							})}
+						>
+							<FuseSvgIcon size={12}>heroicons-outline:exclamation-triangle</FuseSvgIcon>
+							<Typography sx={{ fontSize: '0.66rem', fontWeight: 700, lineHeight: 1.3 }}>
+								{paddock.openIncidents.length === 1
+									? '1 alerta'
+									: `${paddock.openIncidents.length} alertas`}
+							</Typography>
+						</Box>
+					)}
 				</Stack>
 			)}
-
-			{/* Bulls and females together with no service: decided here (P13/P16). */}
-			{paddock.openIncidents.length > 0 && (
-				<Stack
-					spacing={1}
-					sx={{ mt: 1.5 }}
-				>
-					{paddock.openIncidents.map((incident) => (
-						<ServiceIncidentCard
-							key={incident.id}
-							incident={incident}
-							readOnly={!canMove}
-						/>
-					))}
-				</Stack>
-			)}
-
-			<PaddockServiceLine
-				paddock={paddock}
-				canRelease={onReleaseBulls !== null}
-				onRelease={() => onReleaseBulls?.(paddock)}
-			/>
-
-			{canMove && paddock.batches.length > 0 && (
-				<Button
-					size="small"
-					variant="outlined"
-					onClick={() => onRotate(paddock)}
-					sx={{ mt: 1.5, textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
-				>
-					{paddock.batches.length > 1 ? 'Rotar potrero completo' : 'Rotar'}
-				</Button>
-			)}
-		</Box>
+		</ButtonBase>
 	);
 }

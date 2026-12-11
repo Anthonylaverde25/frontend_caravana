@@ -1,6 +1,63 @@
-import { Button, Stack, Typography } from '@mui/material';
+import { Button, ButtonBase, Tooltip, Typography } from '@mui/material';
 import { useNavigate } from 'react-router';
+import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
+import { SERVICE_COLOR } from '@/ui/herd/utils/herdFormat';
+
+interface PaddockServiceBadgeProps {
+	service: NonNullable<PaddockOccupancy['service']>;
+}
+
+/**
+ * "EN SERVICIO · code" tab sitting astride the top-right border of the paddock detail panel,
+ * matching Hacienda Propia's HerdBatchServiceTab. Clickable to open the active service order.
+ */
+export function PaddockServiceBadge({ service }: PaddockServiceBadgeProps) {
+	const navigate = useNavigate();
+
+	return (
+		<Tooltip title="Ver orden de servicio">
+			<ButtonBase
+				onClick={() => navigate(`/gestation/services/conventional?orderId=${service.orderId}`)}
+				sx={{
+					position: 'absolute',
+					top: -11,
+					right: 24,
+					zIndex: 3,
+					height: 22,
+					px: 1.25,
+					gap: 0.75,
+					borderRadius: '6px',
+					bgcolor: SERVICE_COLOR,
+					color: '#FFFFFF',
+					boxShadow: '0 1px 2px rgba(16,24,40,.18)',
+					'&:hover': { bgcolor: '#9A3412' }
+				}}
+			>
+				<FuseSvgIcon size={12}>heroicons-outline:fire</FuseSvgIcon>
+				<Typography
+					component="span"
+					sx={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.04em' }}
+				>
+					EN SERVICIO
+				</Typography>
+				<Typography
+					component="span"
+					aria-hidden="true"
+					sx={{ fontSize: '0.68rem', opacity: 0.55 }}
+				>
+					·
+				</Typography>
+				<Typography
+					component="span"
+					sx={{ fontSize: '0.68rem', fontFamily: 'monospace', fontWeight: 600 }}
+				>
+					{service.code}
+				</Typography>
+			</ButtonBase>
+		</Tooltip>
+	);
+}
 
 interface PaddockServiceLineProps {
 	paddock: PaddockOccupancy;
@@ -8,47 +65,33 @@ interface PaddockServiceLineProps {
 	onRelease: () => void;
 }
 
-const buttonSx = { textTransform: 'none', fontWeight: 600, borderRadius: '6px' } as const;
-
 /**
- * The service of a paddock (P18): the order whose bulls are here, or «Soltar toros» when it holds
- * females, which opens the release on the whole paddock: every batch there enters one order.
+ * «Soltar toros» action for a paddock with females and no running service (P18, P20).
  */
 export default function PaddockServiceLine({ paddock, canRelease, onRelease }: PaddockServiceLineProps) {
-	const navigate = useNavigate();
 	const withFemales = paddock.batches.filter((b) => b.females > 0);
 
-	if (paddock.service) {
-		return (
-			<Stack
-				direction="row"
-				alignItems="center"
-				justifyContent="space-between"
-				sx={{ mt: 1.5 }}
-			>
-				<Typography
-					sx={{ fontSize: '0.8rem', fontWeight: 700, color: 'info.main' }}
-				>{`Servicio en curso · ${paddock.service.code}`}</Typography>
-				<Button
-					size="small"
-					variant="text"
-					sx={buttonSx}
-					onClick={() => navigate(`/gestation/services/conventional?orderId=${paddock.service!.orderId}`)}
-				>
-					Ver orden
-				</Button>
-			</Stack>
-		);
-	}
-
-	if (!canRelease || withFemales.length === 0) return null;
+	if (paddock.service || !canRelease || withFemales.length === 0) return null;
 
 	return (
 		<Button
 			size="small"
-			variant="outlined"
+			variant="text"
+			startIcon={<FuseSvgIcon size={16}>heroicons-outline:heart</FuseSvgIcon>}
 			onClick={onRelease}
-			sx={{ ...buttonSx, mt: 1.5, mr: 1 }}
+			sx={{
+				height: 34,
+				px: 1.5,
+				fontSize: '0.8125rem',
+				fontWeight: 600,
+				textTransform: 'none',
+				borderRadius: '6px',
+				color: 'success.dark',
+				bgcolor: 'rgba(34, 197, 94, 0.1)',
+				'&:hover': {
+					bgcolor: 'rgba(34, 197, 94, 0.18)'
+				}
+			}}
 		>
 			Soltar toros
 		</Button>
