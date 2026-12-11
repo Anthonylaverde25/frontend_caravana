@@ -1,0 +1,120 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { MovePlaceDecision } from '@/core/paddocks/domain/repositories/IPaddockRepository';
+import type { PlaceGroup, ServiceStartReview } from '@/features/gestation/hooks/useServiceStartReview';
+import { useMovePlaceReview, type MovePlaceTarget } from '@/features/paddocks/hooks/useMovePlaceReview';
+import { usePaddocks } from '@/features/paddocks/hooks/usePaddocks';
+import { placeSummaryLines } from '@/ui/gestation/components/service-place/placeSummary';
+import { usePlaceDecisions } from '@/ui/gestation/components/service-place/usePlaceDecisions';
+
+const NO_GROUPS: PlaceGroup[] = [];
+
+interface MovePlaceStepOptions {
+	target: MovePlaceTarget;
+	date: string;
+	bullsStay?: boolean;
+	/** Read only while the move's confirmation is on screen. */
+	enabled: boolean;
+}
+
+/**
+ * The place review inside «Cambiar de potrero» and «Rotar»: the same groups and answers as
+ * «Iniciar servicio» (PlaceReviewPanel), for the batches that meet the bulls in this move.
+ */
+export function useMovePlaceStep({ target, date, bullsStay, enabled }: MovePlaceStepOptions) {
+	const [includedIds, setIncludedIds] = useState<number[]>([]);
+	// The «another batch here» block as last read: once added, the review asks about its unfit
+	// females instead, and the answer given on the block must stay on screen.
+	const [remembered, setRemembered] = useState<Record<number, PlaceGroup>>({});
+
+	// A new confirmation starts with nothing added.
+	useEffect(() => {
+		if (enabled) return;
+
+		setIncludedIds([]);
+		setRemembered({});
+	}, [enabled]);
+
+	const query = useMovePlaceReview({ target, date, bullsStay, includedBatchIds: includedIds, enabled });
+	const read = query.data ?? null;
+	const serverGroups = read?.groups ?? NO_GROUPS;
+	const isPlaceholder = query.isPlaceholderData;
+
+	useEffect(() => {
+		if (isPlaceholder) return;
+
+		const fresh = serverGroups.filter((g) => g.kind === 'OTHER_BATCH' && g.batch);
+
+		if (fresh.length === 0) return;
+
+		setRemembered((prev) => ({ ...prev, ...Object.fromEntries(fresh.map((g) => [g.batch!.id, g])) }));
+	}, [serverGroups, isPlaceholder]);
+
+	const groups = useMemo(() => {
+		const keys = new Set(serverGroups.map((g) => g.key));
+		const kept = Object.values(remembered).filter(
+			(g) => !keys.has(g.key) && (isPlaceholder || includedIds.includes(g.batch!.id))
+		);
+		return [...kept, ...serverGroups];
+	}, [serverGroups, remembered, includedIds, isPlaceholder]);
+
+	const decisions = usePlaceDecisions(groups);
+
+	useEffect(() => {
+		const next = groups
+			.filter((g) => g.kind === 'OTHER_BATCH' && g.batch && decisions.drafts[g.key]?.action === 'INCLUDE')
+			.map((g) => g.batch!.id)
+			.sort((a, b) => a - b);
+		setIncludedIds((prev) => (prev.length === next.length && prev.every((id, i) => id === next[i]) ? prev : next));
+	}, [groups, decisions.drafts]);
+
+	/** As PlaceReviewPanel draws it. */
+	const shownReview = useMemo<ServiceStartReview | undefined>(
+		() =>
+			read || groups.length > 0
+				? {
+						place: { paddock: read?.paddock?.name ? { id: read.paddock.id, name: read.paddock.name } : null, groups },
+						can_start: true,
+						blockers: []
+					}
+				: undefined,
+		[read, groups]
+	);
+
+	const { data: paddocks } = usePaddocks(true);
+	const summary = useMemo(
+		() =>
+			groups.length === 0
+				? []
+				: placeSummaryLines({
+						place: { mode: 'PADDOCK', paddockId: read?.paddock.id ?? null },
+						paddockName: read?.paddock.name ?? null,
+						groups,
+						drafts: decisions.drafts,
+						paddockNameOf: (id) => paddocks?.find((p) => p.id === id)?.name ?? null
+					}).slice(1),
+		[groups, read, decisions.drafts, paddocks]
+	);
+
+	/** Checked on the confirm click: the first thing still missing, or null. */
+	const validate = (): string | null => {
+		if (query.isLoading || query.isFetching) return 'Esperá a que termine la revisión del lugar.';
+
+		return Object.values(decisions.check())[0] ?? null;
+	};
+
+	const payload = (): MovePlaceDecision[] => decisions.payload();
+
+	return {
+		order: read?.order ?? null,
+		hasQuestions: groups.length > 0,
+		shownReview,
+		isLoading: query.isLoading,
+		stale: isPlaceholder || query.isFetching,
+		decisions,
+		summary,
+		validate,
+		payload
+	};
+}
+
+export type MovePlaceStep = ReturnType<typeof useMovePlaceStep>;

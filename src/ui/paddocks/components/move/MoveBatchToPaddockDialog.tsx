@@ -10,7 +10,9 @@ import CatalogDialogFrame from '@/ui/items/components/CatalogDialogFrame';
 import { readApiErrors } from '@/ui/items/components/apiErrors';
 import PaddockSelect, { NO_PADDOCK } from '../shared/PaddockSelect';
 import BullsGoWithBatchField from './BullsGoWithBatchField';
+import MovePlaceReviewSection from './MovePlaceReviewSection';
 import MovePreviewSummary from './MovePreviewSummary';
+import { useMovePlaceStep } from './useMovePlaceStep';
 
 interface MoveBatchToPaddockDialogProps {
 	open: boolean;
@@ -59,6 +61,13 @@ export default function MoveBatchToPaddockDialog({
 	}, [open, initialPaddockId, initialDate]);
 
 	const paddockId = paddock === NO_PADDOCK || paddock === '' ? null : Number(paddock);
+	const bullsStay = bullsGo === null ? undefined : !bullsGo;
+	const place = useMovePlaceStep({
+		target: { kind: 'move', batchId: batch.id, paddockId },
+		date,
+		bullsStay,
+		enabled: open && preview !== null && paddockId !== null
+	});
 
 	const fail = (error: unknown) => {
 		const { fields, domain: message } = readApiErrors(error, 'No se pudo cambiar de potrero.');
@@ -86,20 +95,29 @@ export default function MoveBatchToPaddockDialog({
 	};
 
 	const confirm = async () => {
+		const missing = place.validate();
+
+		if (missing) {
+			setDomain(missing);
+			return;
+		}
+
 		try {
 			const done = await mutateAsync({
 				batchId: batch.id,
 				paddockId,
 				date,
 				source,
-				bullsStay: bullsGo === null ? undefined : !bullsGo
+				bullsStay,
+				placeDecisions: place.payload()
 			});
 			enqueueSnackbar(done.to ? `${batch.name} está en ${done.to.name}.` : `${batch.name} quedó sin potrero.`, {
 				variant: 'success'
 			});
 			onClose();
 		} catch (error) {
-			fail(error);
+			// An answer of the place review the backend objected to stays on its block.
+			if (!place.decisions.takeServerErrors(readApiErrors(error).fields)) fail(error);
 		}
 	};
 
@@ -130,8 +148,13 @@ export default function MoveBatchToPaddockDialog({
 					<BullsGoWithBatchField
 						moves={[preview]}
 						value={bullsGo}
-						onChange={setBullsGo}
+						onChange={(go) => {
+							setBullsGo(go);
+							// Who meets the bulls changes with this answer: what was missing may no longer be.
+							setDomain(null);
+						}}
 					/>
+					<MovePlaceReviewSection step={place} />
 				</Stack>
 			) : (
 				<Stack spacing={2}>

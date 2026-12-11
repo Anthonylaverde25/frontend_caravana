@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCompany } from '@/contexts/CompanyContext';
 import { MoveBatchToPaddockUseCase, RotatePaddockUseCase } from '@/core/paddocks/application/use-cases/PaddockUseCases';
-import { PaddockMoveSource } from '@/core/paddocks/domain/repositories/IPaddockRepository';
+import { MovePlaceDecision, PaddockMoveSource } from '@/core/paddocks/domain/repositories/IPaddockRepository';
 import { paddockKeys } from './paddockKeys';
 import { paddockRepository } from './paddockRepository';
 
@@ -25,8 +25,14 @@ export const useMoveBatchToPaddock = () => {
 	const useCase = new MoveBatchToPaddockUseCase(paddockRepository);
 
 	return useMutation({
-		mutationFn: (v: { batchId: number; paddockId: number | null; date: string; source?: PaddockMoveSource; bullsStay?: boolean }) =>
-			useCase.execute(v.batchId, v.paddockId, v.date, v.source, v.bullsStay),
+		mutationFn: (v: {
+			batchId: number;
+			paddockId: number | null;
+			date: string;
+			source?: PaddockMoveSource;
+			bullsStay?: boolean;
+			placeDecisions?: MovePlaceDecision[];
+		}) => useCase.execute(v.batchId, v.paddockId, v.date, v.source, v.bullsStay, v.placeDecisions),
 		onSuccess: invalidate
 	});
 };
@@ -36,8 +42,14 @@ export const useRotatePaddock = () => {
 	const useCase = new RotatePaddockUseCase(paddockRepository);
 
 	return useMutation({
-		mutationFn: (v: { fromPaddockId: number; toPaddockId: number; batchIds: number[]; date: string; bullsStay?: boolean }) =>
-			useCase.execute(v.fromPaddockId, v.toPaddockId, v.batchIds, v.date, v.bullsStay),
+		mutationFn: (v: {
+			fromPaddockId: number;
+			toPaddockId: number;
+			batchIds: number[];
+			date: string;
+			bullsStay?: boolean;
+			placeDecisions?: MovePlaceDecision[];
+		}) => useCase.execute(v.fromPaddockId, v.toPaddockId, v.batchIds, v.date, v.bullsStay, v.placeDecisions),
 		onSuccess: invalidate
 	});
 };

@@ -9,7 +9,9 @@ import CatalogDialogFrame from '@/ui/items/components/CatalogDialogFrame';
 import { readApiErrors } from '@/ui/items/components/apiErrors';
 import PaddockSelect from '../shared/PaddockSelect';
 import BullsGoWithBatchField from '../move/BullsGoWithBatchField';
+import MovePlaceReviewSection from '../move/MovePlaceReviewSection';
 import MovePreviewSummary from '../move/MovePreviewSummary';
+import { useMovePlaceStep } from '../move/useMovePlaceStep';
 import RotateBatchChecklist from './RotateBatchChecklist';
 
 interface RotatePaddockDialogProps {
@@ -32,6 +34,14 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 	const [checking, setChecking] = useState(false);
 	// P22: null until the user changes the default answer for the bulls of a served batch.
 	const [bullsGo, setBullsGo] = useState<boolean | null>(null);
+
+	const bullsStay = bullsGo === null ? undefined : !bullsGo;
+	const place = useMovePlaceStep({
+		target: { kind: 'rotation', fromPaddockId: paddock?.id ?? 0, toPaddockId: Number(target), batchIds: selected },
+		date,
+		bullsStay,
+		enabled: !!paddock && preview !== null && target !== ''
+	});
 
 	useEffect(() => {
 		if (!paddock) return;
@@ -73,13 +83,21 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 	};
 
 	const confirm = async () => {
+		const missing = place.validate();
+
+		if (missing) {
+			setDomain(missing);
+			return;
+		}
+
 		try {
 			const moves = await mutateAsync({
 				fromPaddockId: paddock.id,
 				toPaddockId: Number(target),
 				batchIds: selected,
 				date,
-				bullsStay: bullsGo === null ? undefined : !bullsGo
+				bullsStay,
+				placeDecisions: place.payload()
 			});
 			enqueueSnackbar(
 				`${moves.length === 1 ? '1 lote pasó' : `${moves.length} lotes pasaron`} a ${moves[0]?.to?.name ?? 'su nuevo potrero'}.`,
@@ -87,7 +105,8 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 			);
 			onClose();
 		} catch (error) {
-			fail(error);
+			// An answer of the place review the backend objected to stays on its block.
+			if (!place.decisions.takeServerErrors(readApiErrors(error).fields)) fail(error);
 		}
 	};
 
@@ -118,8 +137,13 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 					<BullsGoWithBatchField
 						moves={preview}
 						value={bullsGo}
-						onChange={setBullsGo}
+						onChange={(go) => {
+							setBullsGo(go);
+							// Who meets the bulls changes with this answer: what was missing may no longer be.
+							setDomain(null);
+						}}
 					/>
+					<MovePlaceReviewSection step={place} />
 				</Stack>
 			) : (
 				<Stack spacing={2}>
