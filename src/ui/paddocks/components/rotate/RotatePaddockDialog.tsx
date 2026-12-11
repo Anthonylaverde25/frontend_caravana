@@ -40,7 +40,8 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 		target: { kind: 'rotation', fromPaddockId: paddock?.id ?? 0, toPaddockId: Number(target), batchIds: selected },
 		date,
 		bullsStay,
-		enabled: !!paddock && preview !== null && target !== ''
+		enabled: !!paddock && preview !== null && target !== '',
+		onAnswer: () => setDomain(null)
 	});
 
 	useEffect(() => {

@@ -66,7 +66,8 @@ export default function MoveBatchToPaddockDialog({
 		target: { kind: 'move', batchId: batch.id, paddockId },
 		date,
 		bullsStay,
-		enabled: open && preview !== null && paddockId !== null
+		enabled: open && preview !== null && paddockId !== null,
+		onAnswer: () => setDomain(null)
 	});
 
 	const fail = (error: unknown) => {

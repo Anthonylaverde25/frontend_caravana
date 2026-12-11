@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MovePlaceDecision } from '@/core/paddocks/domain/repositories/IPaddockRepository';
 import type { PlaceGroup, ServiceStartReview } from '@/features/gestation/hooks/useServiceStartReview';
 import {
@@ -18,13 +18,15 @@ interface MovePlaceStepOptions {
 	bullsStay?: boolean;
 	/** Read only while the move's confirmation is on screen. */
 	enabled: boolean;
+	/** Called when the user changes an answer: what was missing may no longer be. */
+	onAnswer?: () => void;
 }
 
 /**
  * The place review inside «Cambiar de potrero» and «Rotar»: the same groups and answers as
  * «Iniciar servicio» (PlaceReviewPanel), for the batches that meet the bulls in this move.
  */
-export function useMovePlaceStep({ target, date, bullsStay, enabled }: MovePlaceStepOptions) {
+export function useMovePlaceStep({ target, date, bullsStay, enabled, onAnswer }: MovePlaceStepOptions) {
 	const [includedIds, setIncludedIds] = useState<number[]>([]);
 	// The «another batch here» block as last read: once added, the review asks about its unfit
 	// females instead, and the answer given on the block must stay on screen.
@@ -72,6 +74,12 @@ export function useMovePlaceStep({ target, date, bullsStay, enabled }: MovePlace
 	}, [serverGroups, remembered, includedIds, isPlaceholder]);
 
 	const decisions = usePlaceDecisions(groups);
+
+	const onAnswerRef = useRef(onAnswer);
+	onAnswerRef.current = onAnswer;
+	useEffect(() => {
+		onAnswerRef.current?.();
+	}, [decisions.drafts]);
 
 	useEffect(() => {
 		const next = groups
