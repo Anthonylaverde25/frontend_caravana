@@ -1,6 +1,13 @@
 import { Box, Stack, Typography } from '@mui/material';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
-import { formatDate, formatHa, PADDOCK_KIND_LABEL, sinceLabel } from '@/core/paddocks/domain/rules/paddockRules';
+import {
+	categoryAveragesLabel,
+	formatDate,
+	formatHa,
+	PADDOCK_KIND_LABEL,
+	sinceLabel,
+	weighedCategories
+} from '@/core/paddocks/domain/rules/paddockRules';
 import ServiceIncidentCard from '@/ui/gestation/components/service-incidents/ServiceIncidentCard';
 import SheetHeader from '../SheetHeader';
 import SheetStatStrip, { SheetStat } from '../SheetStatStrip';
@@ -36,7 +43,23 @@ function paddockStats(p: PaddockOccupancy): SheetStat[] {
 		];
 	}
 
-	const perHead = p.totalKg && p.heads ? `${Math.round(p.totalKg / p.heads).toLocaleString('es-AR')} kg/cab` : '—';
+	// Never one average over the whole paddock: one per category weighed.
+	const categories = weighedCategories(p);
+	const weight: SheetStat =
+		categories.length > 1
+			? {
+					label: 'Peso por categoría',
+					value: `${categories.length} categorías`,
+					hint: categoryAveragesLabel(categories)
+				}
+			: {
+					label: 'Peso promedio',
+					value:
+						categories.length === 1
+							? `${Math.round(categories[0].averageKg ?? 0).toLocaleString('es-AR')} kg/cab`
+							: '—',
+					hint: categories.length === 1 ? (categories[0].name ?? 'Sin categoría') : 'sin pesadas'
+				};
 	return [
 		{
 			label: 'Cabezas',
@@ -48,9 +71,10 @@ function paddockStats(p: PaddockOccupancy): SheetStat[] {
 			value: kgLabel(p.totalKg),
 			hint: p.batches.length > 1 ? `suma de los ${p.batches.length} lotes` : null
 		},
-		p.headsPerHa !== null
-			? { label: 'Carga', value: `${p.headsPerHa.toLocaleString('es-AR')} cab/ha`, hint: area }
-			: { label: 'Peso promedio', value: perHead, hint: PADDOCK_KIND_LABEL[p.kind] },
+		weight,
+		...(p.headsPerHa !== null
+			? [{ label: 'Carga', value: `${p.headsPerHa.toLocaleString('es-AR')} cab/ha`, hint: area }]
+			: []),
 		{
 			label: 'Ocupación',
 			value: sinceLabel(p.daysOccupied ?? 0),

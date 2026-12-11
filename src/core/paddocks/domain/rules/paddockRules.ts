@@ -1,4 +1,5 @@
 import { PaddockKind } from '../entities/Paddock';
+import type { PaddockCategoryWeight, PaddockOccupancy } from '../entities/PaddockOccupancy';
 
 export const PADDOCK_KIND_LABEL: Record<PaddockKind, string> = {
 	PASTURE: 'Potrero',
@@ -32,6 +33,7 @@ export function sinceLabel(days: number): string {
 /** "120 ha", "12,5 ha": the area as the field reads it, never "120.00". */
 export function formatHa(area: string | null): string | null {
 	if (area === null || area === '') return null;
+
 	const value = Number(area);
 	return Number.isFinite(value) ? `${value.toLocaleString('es-AR', { maximumFractionDigits: 2 })} ha` : null;
 }
@@ -39,6 +41,21 @@ export function formatHa(area: string | null): string | null {
 /** "12/03/2026" from "2026-03-12". */
 export function formatDate(date: string | null): string {
 	if (!date) return '—';
+
 	const [y, m, d] = date.split('-');
 	return `${d}/${m}/${y}`;
+}
+
+/**
+ * The weight of a paddock as it can be told: the average of each weighed category. One category
+ * gives one average; several give one each, never a mixed figure (a cow's weight says nothing
+ * true about the calf beside her).
+ */
+export function weighedCategories(paddock: Pick<PaddockOccupancy, 'categoryWeights'>): PaddockCategoryWeight[] {
+	return paddock.categoryWeights.filter((c) => c.averageKg !== null && c.weighed > 0);
+}
+
+/** "Vaca Adulta 436 · Ternero 66 kg": the average of each weighed category in one line. */
+export function categoryAveragesLabel(categories: PaddockCategoryWeight[]): string {
+	return `${categories.map((c) => `${c.name ?? 'Sin categoría'} ${Math.round(c.averageKg ?? 0).toLocaleString('es-AR')}`).join(' · ')} kg`;
 }

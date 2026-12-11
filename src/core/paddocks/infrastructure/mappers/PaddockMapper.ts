@@ -79,6 +79,13 @@ export const PaddockMapper = {
 					heads: p.heads ?? 0,
 					totalKg: p.total_kg ?? null,
 					headsPerHa: p.heads_per_ha ?? null,
+					categoryWeights: (p.category_weights ?? []).map((c: any) => ({
+						categoryId: c.category_id ?? null,
+						name: c.name ?? null,
+						heads: c.heads ?? 0,
+						weighed: c.weighed ?? 0,
+						averageKg: c.average_kg ?? null
+					})),
 					batches: (p.batches ?? []).map((b: any) => ({
 						id: b.id,
 						name: b.name,

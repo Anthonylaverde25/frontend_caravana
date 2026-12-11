@@ -2,7 +2,14 @@ import { Box, Stack, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
-import { formatDate, formatHa, PADDOCK_KIND_LABEL, sinceLabel } from '@/core/paddocks/domain/rules/paddockRules';
+import {
+	categoryAveragesLabel,
+	formatDate,
+	formatHa,
+	PADDOCK_KIND_LABEL,
+	sinceLabel,
+	weighedCategories
+} from '@/core/paddocks/domain/rules/paddockRules';
 
 interface StatItem {
 	label: string;
@@ -11,6 +18,8 @@ interface StatItem {
 	icon: string;
 	accent: string;
 	valueColor?: string;
+	/** A hint that lists one figure per category wraps instead of being cut. */
+	wrapHint?: boolean;
 }
 
 const formatKg = (value: number | null) => (!value ? '—' : `${Math.round(value).toLocaleString('es-AR')} kg`);
@@ -45,12 +54,25 @@ function buildStats(paddock: PaddockOccupancy): StatItem[] {
 		];
 	}
 
-	const avgKg =
-		paddock.totalKg && paddock.heads
-			? `${Math.round(paddock.totalKg / paddock.heads).toLocaleString('es-AR')} kg/cab prom.`
+	// Never one average over the whole paddock: one per category weighed.
+	const categories = weighedCategories(paddock);
+	const singleAverage =
+		categories.length === 1
+			? `${Math.round(categories[0].averageKg ?? 0).toLocaleString('es-AR')} kg/cab prom. · ${categories[0].name ?? 'Sin categoría'}`
+			: null;
+	const byCategory: StatItem | null =
+		categories.length > 1
+			? {
+					label: 'Peso por categoría',
+					value: `${categories.length} categorías`,
+					hint: categoryAveragesLabel(categories),
+					icon: 'heroicons-outline:scale',
+					accent: '#0369A1',
+					wrapHint: true
+				}
 			: null;
 
-	return [
+	const stats: (StatItem | null)[] = [
 		{
 			label: 'Cabezas',
 			value: paddock.heads.toLocaleString('es-AR'),
@@ -62,10 +84,11 @@ function buildStats(paddock: PaddockOccupancy): StatItem[] {
 		{
 			label: 'Kg en pie',
 			value: formatKg(paddock.totalKg),
-			hint: avgKg,
+			hint: singleAverage ?? (paddock.batches.length > 1 ? `suma de los ${paddock.batches.length} lotes` : null),
 			icon: 'heroicons-outline:scale',
 			accent: '#0369A1'
 		},
+		byCategory,
 		paddock.headsPerHa !== null
 			? {
 					label: 'Carga',
@@ -89,6 +112,8 @@ function buildStats(paddock: PaddockOccupancy): StatItem[] {
 			accent: '#B45309'
 		}
 	];
+
+	return stats.filter((stat): stat is StatItem => stat !== null);
 }
 
 /** Contrasted KPI cards strip for the selected paddock's key figures. */
@@ -174,7 +199,7 @@ export default function PaddockDetailStats({ paddock }: { paddock: PaddockOccupa
 						</Typography>
 						{stat.hint && (
 							<Typography
-								noWrap
+								noWrap={!stat.wrapHint}
 								sx={{ fontSize: '0.73rem', color: 'text.secondary', mt: 0.35 }}
 							>
 								{stat.hint}

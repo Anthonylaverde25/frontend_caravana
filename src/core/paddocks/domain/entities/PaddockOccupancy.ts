@@ -31,6 +31,15 @@ export interface PaddockOccupant {
 	females: number;
 }
 
+/** One category of the animals in a paddock today, across its batches (bulls out on a service left out). */
+export interface PaddockCategoryWeight {
+	categoryId: number | null;
+	name: string | null;
+	heads: number;
+	weighed: number;
+	averageKg: number | null;
+}
+
 /** A paddock today: its batches, or how long it rests. Load per ha only when it has a surface. */
 export interface PaddockOccupancy extends Paddock {
 	isOccupied: boolean;
@@ -41,6 +50,8 @@ export interface PaddockOccupancy extends Paddock {
 	heads: number;
 	totalKg: number | null;
 	headsPerHa: number | null;
+	/** The average is only told per category: one figure over cows and calves describes no animal. */
+	categoryWeights: PaddockCategoryWeight[];
 	batches: PaddockOccupant[];
 	/** The service order whose bulls are here today (P18). */
 	service: { orderId: number; code: string } | null;
