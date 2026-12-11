@@ -31,7 +31,8 @@ const BLOCK_ORDER_PRIORITY: Record<AssistantBlock['type'], number> = {
 	timeline: 40,
 	table: 50,
 	action: 60,
-	confirmation: 70
+	confirmation: 70,
+	choice: 80
 };
 
 /**

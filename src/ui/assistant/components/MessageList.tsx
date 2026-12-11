@@ -3,9 +3,10 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
-import type { ConfirmationBlock, ConversationTurn } from '@/core/assistant/domain/AssistantTypes';
+import type { ChoiceBlock, ConfirmationBlock, ConversationTurn } from '@/core/assistant/domain/AssistantTypes';
 import AnswerSummary from './AnswerSummary';
 import AssistantAnswer from './AssistantAnswer';
+import ChoiceCard from './ChoiceCard';
 import ConfirmationCard from './ConfirmationCard';
 import QuickPrompts from './QuickPrompts';
 import ThinkingIndicator from './ThinkingIndicator';
@@ -32,6 +33,33 @@ const WELCOME =
 	'caravaneo de crías, destetes, cambios de categoría, muertes e ingresos de hacienda (DTE y recepción), siempre con tu confirmación; ' +
 	'lo demás se carga desde el sistema.';
 
+/**
+ * The turn whose question with options can still be answered: the newest card of the conversation, while no
+ * later message picked one of its options. A reply typed instead ("dale") leaves its buttons usable.
+ */
+function findOpenChoice(turns: ConversationTurn[]): string | null {
+	for (let i = turns.length - 1; i >= 0; i--) {
+		const turn = turns[i];
+
+		if (turn.role !== 'assistant') continue;
+
+		const blocks = turn.response.blocks;
+
+		if (blocks.some((b) => b.type === 'confirmation')) return null;
+
+		const choice = blocks.find((b): b is ChoiceBlock => b.type === 'choice');
+
+		if (!choice) continue;
+
+		const replies = new Set(choice.options.map((o) => o.reply));
+		const picked = turns.slice(i + 1).some((t) => t.role === 'user' && replies.has(t.text));
+
+		return picked ? null : turn.id;
+	}
+
+	return null;
+}
+
 /** The scrolling conversation; keeps the newest turn in view. */
 export function MessageList({
 	turns,
@@ -48,28 +76,40 @@ export function MessageList({
 }: MessageListProps) {
 	const endRef = useRef<HTMLDivElement>(null);
 	const lastTurnId = turns.at(-1)?.id;
+	const openChoiceTurnId = findOpenChoice(turns);
 
-	/** The answer's pending write, if any; its buttons send the next message, which the backend reads. */
+	/** The answer's card, if any (a pending write or a question with options); its buttons send the next message. */
 	const withConfirmation = (turn: ConversationTurn, answer: ReactNode) => {
-		const block =
-			turn.role === 'assistant'
-				? turn.response.blocks.find((b): b is ConfirmationBlock => b.type === 'confirmation')
-				: undefined;
+		if (turn.role !== 'assistant') return answer;
 
-		if (!block) return answer;
+		const blocks = turn.response.blocks;
+		const confirmation = blocks.find((b): b is ConfirmationBlock => b.type === 'confirmation');
+		const choice = blocks.find((b): b is ChoiceBlock => b.type === 'choice');
+
+		if (!confirmation && !choice) return answer;
 
 		// When the card says it all (the text only repeated it), the empty answer bubble is left out.
-		const cardOnly = turn.role === 'assistant' && turn.response.blocks.every((b) => b.type === 'confirmation');
+		const cardOnly = blocks.every((b) => b.type === 'confirmation' || b.type === 'choice');
+		const live = turn.id === lastTurnId && !pending && !disablePrompts;
 
 		return (
 			<Fragment key={turn.id}>
 				{!cardOnly && answer}
-				<ConfirmationCard
-					block={block}
-					active={turn.id === lastTurnId && !pending && !disablePrompts && !block.status}
-					onConfirm={() => onPick('Confirmar')}
-					onCancel={() => onPick('Cancelar')}
-				/>
+				{confirmation && (
+					<ConfirmationCard
+						block={confirmation}
+						active={live && !confirmation.status}
+						onConfirm={() => onPick('Confirmar')}
+						onCancel={() => onPick('Cancelar')}
+					/>
+				)}
+				{choice && (
+					<ChoiceCard
+						block={choice}
+						active={turn.id === openChoiceTurnId && !pending && !disablePrompts}
+						onPick={onPick}
+					/>
+				)}
 			</Fragment>
 		);
 	};

@@ -129,6 +129,23 @@ export interface ConfirmationBlock {
 	status?: ConfirmationStatus;
 }
 
+export interface ChoiceOption {
+	/** The button text. */
+	label: string;
+	/** What the button sends as the user's next message: the answer named in full. */
+	reply: string;
+}
+
+/**
+ * A question answered by picking one of a few options. It records nothing: the drawer sends the chosen
+ * option's `reply` as the next message, so the answer is the user's pick and never the model's reading.
+ */
+export interface ChoiceBlock {
+	type: 'choice';
+	question: string;
+	options: ChoiceOption[];
+}
+
 export type AssistantBlock =
 	| TextBlock
 	| KpisBlock
@@ -136,7 +153,8 @@ export type AssistantBlock =
 	| ChartBlock
 	| TimelineBlock
 	| ActionBlock
-	| ConfirmationBlock;
+	| ConfirmationBlock
+	| ChoiceBlock;
 
 /** How much room a block has: the drawer column or the workspace canvas. */
 export type BlockSize = 'compact' | 'full';

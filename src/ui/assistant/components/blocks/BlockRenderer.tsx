@@ -49,6 +49,7 @@ export function BlockRenderer({ block, size = 'compact', onNavigate }: BlockRend
 			);
 		// Rendered by MessageList under the answer, where its buttons can send the next message.
 		case 'confirmation':
+		case 'choice':
 		default:
 			return null;
 	}
