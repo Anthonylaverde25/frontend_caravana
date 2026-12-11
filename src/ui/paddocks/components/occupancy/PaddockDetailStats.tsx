@@ -1,9 +1,8 @@
-import { Box, Stack, Typography } from '@mui/material';
+import { Box, Stack, Tooltip, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import {
-	categoryAveragesLabel,
 	formatDate,
 	formatHa,
 	PADDOCK_KIND_LABEL,
@@ -18,8 +17,6 @@ interface StatItem {
 	icon: string;
 	accent: string;
 	valueColor?: string;
-	/** A hint that lists one figure per category wraps instead of being cut. */
-	wrapHint?: boolean;
 }
 
 const formatKg = (value: number | null) => (!value ? '—' : `${Math.round(value).toLocaleString('es-AR')} kg`);
@@ -54,25 +51,13 @@ function buildStats(paddock: PaddockOccupancy): StatItem[] {
 		];
 	}
 
-	// Never one average over the whole paddock: one per category weighed.
 	const categories = weighedCategories(paddock);
 	const singleAverage =
 		categories.length === 1
 			? `${Math.round(categories[0].averageKg ?? 0).toLocaleString('es-AR')} kg/cab prom. · ${categories[0].name ?? 'Sin categoría'}`
 			: null;
-	const byCategory: StatItem | null =
-		categories.length > 1
-			? {
-					label: 'Peso por categoría',
-					value: `${categories.length} categorías`,
-					hint: categoryAveragesLabel(categories),
-					icon: 'heroicons-outline:scale',
-					accent: '#0369A1',
-					wrapHint: true
-				}
-			: null;
 
-	const stats: (StatItem | null)[] = [
+	return [
 		{
 			label: 'Cabezas',
 			value: paddock.heads.toLocaleString('es-AR'),
@@ -88,7 +73,6 @@ function buildStats(paddock: PaddockOccupancy): StatItem[] {
 			icon: 'heroicons-outline:scale',
 			accent: '#0369A1'
 		},
-		byCategory,
 		paddock.headsPerHa !== null
 			? {
 					label: 'Carga',
@@ -112,13 +96,12 @@ function buildStats(paddock: PaddockOccupancy): StatItem[] {
 			accent: '#B45309'
 		}
 	];
-
-	return stats.filter((stat): stat is StatItem => stat !== null);
 }
 
-/** Contrasted KPI cards strip for the selected paddock's key figures. */
+/** Contrasted KPI cards strip + compact horizontal category-weight row when multiple categories are weighed. */
 export default function PaddockDetailStats({ paddock }: { paddock: PaddockOccupancy }) {
 	const stats = buildStats(paddock);
+	const categories = paddock.isOccupied ? weighedCategories(paddock) : [];
 
 	return (
 		<Box
@@ -199,7 +182,7 @@ export default function PaddockDetailStats({ paddock }: { paddock: PaddockOccupa
 						</Typography>
 						{stat.hint && (
 							<Typography
-								noWrap={!stat.wrapHint}
+								noWrap
 								sx={{ fontSize: '0.73rem', color: 'text.secondary', mt: 0.35 }}
 							>
 								{stat.hint}
@@ -208,6 +191,76 @@ export default function PaddockDetailStats({ paddock }: { paddock: PaddockOccupa
 					</Box>
 				))}
 			</Box>
+
+			{categories.length > 1 && (
+				<Box
+					sx={{
+						mt: 1.5,
+						pt: 1.25,
+						borderTop: 1,
+						borderColor: 'divider',
+						display: 'flex',
+						flexWrap: 'wrap',
+						alignItems: 'center',
+						columnGap: 1.5,
+						rowGap: 0.5
+					}}
+				>
+					<Typography
+						sx={{
+							fontSize: '0.7rem',
+							fontWeight: 700,
+							textTransform: 'uppercase',
+							letterSpacing: '0.04em',
+							color: 'text.secondary',
+							mr: 0.5
+						}}
+					>
+						Peso prom. por categoría
+					</Typography>
+
+					{categories.map((cat, index) => (
+						<Box
+							key={cat.categoryId ?? cat.name ?? index}
+							sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.5 }}
+						>
+							{index > 0 && (
+								<Typography
+									component="span"
+									aria-hidden="true"
+									sx={{ fontSize: '0.75rem', color: 'text.disabled' }}
+								>
+									·
+								</Typography>
+							)}
+							<Tooltip
+								title={`${cat.weighed.toLocaleString('es-AR')} ${cat.weighed === 1 ? 'cabeza pesada' : 'cabezas pesadas'}`}
+							>
+								<Typography
+									component="span"
+									sx={{
+										fontSize: '0.78rem',
+										color: 'text.secondary',
+										cursor: 'default'
+									}}
+								>
+									{`${cat.name ?? 'Sin categoría'} `}
+									<Box
+										component="span"
+										sx={{
+											fontWeight: 700,
+											color: 'text.primary',
+											fontVariantNumeric: 'tabular-nums'
+										}}
+									>
+										{`${Math.round(cat.averageKg ?? 0).toLocaleString('es-AR')} kg`}
+									</Box>
+								</Typography>
+							</Tooltip>
+						</Box>
+					))}
+				</Box>
+			)}
 		</Box>
 	);
 }

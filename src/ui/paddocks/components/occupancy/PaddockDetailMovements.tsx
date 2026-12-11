@@ -2,7 +2,7 @@ import { Box, Skeleton, Typography } from '@mui/material';
 import { formatDate } from '@/core/paddocks/domain/rules/paddockRules';
 import { usePaddockHistory } from '@/features/paddocks/hooks/usePaddockOccupancy';
 
-const MAX_SHOWN = 6;
+const MAX_SHOWN = 15;
 
 /** Recent entries and exits for the selected paddock, newest first. */
 export default function PaddockDetailMovements({ paddockId }: { paddockId: number }) {

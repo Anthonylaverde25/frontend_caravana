@@ -8,6 +8,7 @@ import {
 	TextField,
 	ToggleButton,
 	ToggleButtonGroup,
+	Tooltip,
 	Typography
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
@@ -23,6 +24,7 @@ interface PaddockSidebarListProps {
 	canMove: boolean;
 	onSelectPaddock: (paddockId: number) => void;
 	onAssignLooseBatch: (batch: { id: number; name: string }) => void;
+	onCollapse?: () => void;
 }
 
 const fold = (value: string) =>
@@ -49,7 +51,8 @@ export default function PaddockSidebarList({
 	selectedId,
 	canMove,
 	onSelectPaddock,
-	onAssignLooseBatch
+	onAssignLooseBatch,
+	onCollapse
 }: PaddockSidebarListProps) {
 	const [query, setQuery] = useState('');
 	const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -86,35 +89,61 @@ export default function PaddockSidebarList({
 			})}
 		>
 			<Box sx={{ p: 1.5, borderBottom: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
-				<TextField
-					size="small"
-					fullWidth
-					value={query}
-					onChange={(e) => setQuery(e.target.value)}
-					placeholder="Buscar potrero o lote..."
-					slotProps={{
-						input: {
-							startAdornment: (
-								<InputAdornment position="start">
-									<FuseSvgIcon size={16}>heroicons-outline:magnifying-glass</FuseSvgIcon>
-								</InputAdornment>
-							),
-							endAdornment: query ? (
-								<InputAdornment position="end">
-									<IconButton
-										size="small"
-										aria-label="Limpiar búsqueda"
-										onClick={() => setQuery('')}
-										edge="end"
-									>
-										<FuseSvgIcon size={14}>heroicons-outline:x-mark</FuseSvgIcon>
-									</IconButton>
-								</InputAdornment>
-							) : null
-						}
-					}}
-					sx={{ bgcolor: 'background.paper' }}
-				/>
+				<Stack
+					direction="row"
+					spacing={0.75}
+					alignItems="center"
+				>
+					<TextField
+						size="small"
+						fullWidth
+						value={query}
+						onChange={(e) => setQuery(e.target.value)}
+						placeholder="Buscar potrero o lote..."
+						slotProps={{
+							input: {
+								startAdornment: (
+									<InputAdornment position="start">
+										<FuseSvgIcon size={16}>heroicons-outline:magnifying-glass</FuseSvgIcon>
+									</InputAdornment>
+								),
+								endAdornment: query ? (
+									<InputAdornment position="end">
+										<IconButton
+											size="small"
+											aria-label="Limpiar búsqueda"
+											onClick={() => setQuery('')}
+											edge="end"
+										>
+											<FuseSvgIcon size={14}>heroicons-outline:x-mark</FuseSvgIcon>
+										</IconButton>
+									</InputAdornment>
+								) : null
+							}
+						}}
+						sx={{ bgcolor: 'background.paper' }}
+					/>
+					{onCollapse && (
+						<Tooltip title="Contraer lista de potreros">
+							<IconButton
+								size="small"
+								aria-label="Contraer lista de potreros"
+								onClick={onCollapse}
+								sx={{
+									width: 34,
+									height: 34,
+									borderRadius: '6px',
+									color: 'text.secondary',
+									bgcolor: 'action.hover',
+									flexShrink: 0,
+									'&:hover': { bgcolor: 'action.selected', color: 'text.primary' }
+								}}
+							>
+								<FuseSvgIcon size={16}>heroicons-outline:chevron-double-left</FuseSvgIcon>
+							</IconButton>
+						</Tooltip>
+					)}
+				</Stack>
 
 				<ToggleButtonGroup
 					exclusive

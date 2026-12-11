@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
+import { useNavigate } from 'react-router';
 import { Box, ButtonBase, Paper, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import { useCaravansSummary } from '@/features/caravans/hooks/useCaravansSummary';
 import { computeHerdKpis, type HerdKpis } from '../../utils/herdKpis';
-import { EMPTY_VALUE, formatKg, UNASSIGNED_ANCHOR, UNASSIGNED_BATCH } from '../../utils/herdFormat';
+import { EMPTY_VALUE, formatKg, herdBatchPath, UNASSIGNED_ANCHOR, UNASSIGNED_BATCH } from '../../utils/herdFormat';
 
 interface HerdKpiStripProps {
 	batches: Batch[];
@@ -64,12 +65,21 @@ function KpiCell({ label, value, detail, valueColor }: KpiCellProps) {
  * and the caravans in no batch as a shortcut to their row.
  */
 export function HerdKpiStrip({ batches }: HerdKpiStripProps) {
+	const navigate = useNavigate();
 	const kpis = useMemo(() => computeHerdKpis(batches), [batches]);
 	const { data } = useCaravansSummary({ batchId: UNASSIGNED_BATCH, perPage: 1 });
 	const unassigned = data?.meta.total ?? 0;
 
-	const goToUnassigned = () =>
-		document.getElementById(UNASSIGNED_ANCHOR)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+	const goToUnassigned = () => {
+		const target = document.getElementById(UNASSIGNED_ANCHOR);
+
+		if (target) {
+			target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			return;
+		}
+
+		navigate(herdBatchPath(UNASSIGNED_BATCH));
+	};
 
 	return (
 		<Paper

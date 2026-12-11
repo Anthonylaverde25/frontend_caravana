@@ -8,6 +8,7 @@ import TagCalvesDialog from '@/ui/herd/components/tag-calves/TagCalvesDialog';
 import MoveBatchToPaddockDialog from '../move/MoveBatchToPaddockDialog';
 import RotatePaddockDialog from '../rotate/RotatePaddockDialog';
 import ReleaseBullsDialog from '../release-bulls/ReleaseBullsDialog';
+import PaddockWeighingDialog from '@/ui/weighing/components/paddock-weighing/PaddockWeighingDialog';
 
 interface PaddockBatchDialogsProps {
 	actions: HerdNavigatorActions;
@@ -73,6 +74,10 @@ export default function PaddockBatchDialogs({ actions, batches }: PaddockBatchDi
 			<ReleaseBullsDialog
 				paddock={actions.releasingIn}
 				onClose={() => actions.releaseBulls(null)}
+			/>
+			<PaddockWeighingDialog
+				paddock={actions.weighingPaddock}
+				onClose={() => actions.weighPaddock(null)}
 			/>
 		</>
 	);

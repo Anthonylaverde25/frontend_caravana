@@ -1,10 +1,12 @@
+import { useEffect, useState } from 'react';
 import { Box, Stack, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
-import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
+import { PaddockOccupant, PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { sinceLabel } from '@/core/paddocks/domain/rules/paddockRules';
 import type { HerdNavigatorActions } from '@/ui/herd/hooks/useHerdNavigatorActions';
 import PaddockBatchActionsMenu from './PaddockBatchActionsMenu';
+import PaddockBatchQuickDrawer from './PaddockBatchQuickDrawer';
 
 interface PaddockDetailBatchesProps {
 	paddock: PaddockOccupancy;
@@ -16,7 +18,7 @@ interface PaddockDetailBatchesProps {
 
 const formatKg = (value: number | null) => (!value ? null : `${Math.round(value).toLocaleString('es-AR')} kg`);
 
-/** List of batches currently inside the selected paddock, with quick actions and overflow menu. */
+/** List of batches currently inside the selected paddock: clicking a card opens its quick-peek drawer. */
 export default function PaddockDetailBatches({
 	paddock,
 	batchesById,
@@ -24,15 +26,17 @@ export default function PaddockDetailBatches({
 	canStartService,
 	actions
 }: PaddockDetailBatchesProps) {
-	return (
-		<Box sx={{ px: 3, pt: 2.25 }}>
-			<Typography
-				component="h3"
-				sx={{ fontSize: '0.9rem', fontWeight: 700, mb: 1.25 }}
-			>
-				{`Lotes en este potrero (${paddock.batches.length})`}
-			</Typography>
+	const [inspectedId, setInspectedId] = useState<number | null>(null);
 
+	useEffect(() => {
+		setInspectedId(null);
+	}, [paddock.id]);
+
+	const inspectedOccupant: PaddockOccupant | null =
+		inspectedId === null ? null : (paddock.batches.find((b) => b.id === inspectedId) ?? null);
+
+	return (
+		<Box sx={{ px: 3, pb: 2.5 }}>
 			{paddock.batches.length > 0 ? (
 				<Stack
 					spacing={1}
@@ -50,7 +54,18 @@ export default function PaddockDetailBatches({
 						return (
 							<Box
 								key={occupant.id}
+								role="button"
+								tabIndex={0}
+								aria-label={`Ver resumen rápido de ${occupant.name}`}
+								onClick={() => setInspectedId(occupant.id)}
+								onKeyDown={(e) => {
+									if (e.key === 'Enter' || e.key === ' ') {
+										e.preventDefault();
+										setInspectedId(occupant.id);
+									}
+								}}
 								sx={(theme) => ({
+									cursor: 'pointer',
 									display: 'flex',
 									alignItems: 'center',
 									justifyContent: 'space-between',
@@ -71,6 +86,10 @@ export default function PaddockDetailBatches({
 												? 'rgba(255,255,255,0.07)'
 												: '#E9EFF6',
 										borderColor: alpha(theme.palette.text.primary, 0.18)
+									},
+									'&:focus-visible': {
+										outline: `2px solid ${theme.palette.primary.main}`,
+										outlineOffset: 1
 									}
 								})}
 							>
@@ -96,14 +115,19 @@ export default function PaddockDetailBatches({
 									</Typography>
 								</Box>
 
-								<PaddockBatchActionsMenu
-									occupant={occupant}
-									paddock={paddock}
-									batch={batchesById.get(occupant.id)}
-									canMove={canMove}
-									canStartService={canStartService}
-									actions={actions}
-								/>
+								<Box
+									onClick={(e) => e.stopPropagation()}
+									onKeyDown={(e) => e.stopPropagation()}
+								>
+									<PaddockBatchActionsMenu
+										occupant={occupant}
+										paddock={paddock}
+										batch={batchesById.get(occupant.id)}
+										canMove={canMove}
+										canStartService={canStartService}
+										actions={actions}
+									/>
+								</Box>
 							</Box>
 						);
 					})}
@@ -126,6 +150,15 @@ export default function PaddockDetailBatches({
 					</Typography>
 				</Box>
 			)}
+
+			<PaddockBatchQuickDrawer
+				occupant={inspectedOccupant}
+				paddock={paddock}
+				batch={inspectedOccupant ? batchesById.get(inspectedOccupant.id) : undefined}
+				canMove={canMove}
+				actions={actions}
+				onClose={() => setInspectedId(null)}
+			/>
 		</Box>
 	);
 }

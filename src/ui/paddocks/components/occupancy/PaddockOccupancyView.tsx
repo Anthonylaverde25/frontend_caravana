@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Alert, Box, Skeleton } from '@mui/material';
+import { Alert, Box, ButtonBase, IconButton, Skeleton, Tooltip, Typography } from '@mui/material';
+import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Permission } from '@/core/access/permissions';
 import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { useCan } from '@/features/access/useCan';
@@ -34,6 +35,7 @@ export default function PaddockOccupancyView() {
 	const canMove = useCan()(Permission.HERD_BATCHES_WRITE);
 	const canStartService = useCan()(Permission.BREEDING_SERVICES_WRITE);
 	const actions = useHerdNavigatorActions();
+	const [sidebarOpen, setSidebarOpen] = useState(true);
 
 	const ownBatches = useMemo(
 		() => (Array.isArray(batchData) ? batchData.filter((b) => b && b.provider_id == null) : []),
@@ -105,24 +107,27 @@ export default function PaddockOccupancyView() {
 					flexDirection: 'column',
 					[theme.breakpoints.up('md')]: {
 						flexDirection: 'row',
-						height: 'calc(100vh - 240px)',
-						minHeight: 520
+						height: 'calc(100vh - 340px)',
+						minHeight: 500
 					}
 				})}
 			>
 				<Box
 					sx={(theme) => ({
 						width: '100%',
-						maxHeight: 380,
+						maxHeight: sidebarOpen ? 380 : 'none',
 						borderBottom: `1px solid ${theme.palette.divider}`,
-						bgcolor: 'background.default',
+						bgcolor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.02)' : '#F1F5F9',
 						borderRadius: '7px 7px 0 0',
 						overflow: 'hidden',
 						display: 'flex',
 						flexDirection: 'column',
 						minHeight: 0,
+						transition: theme.transitions.create('width', {
+							duration: theme.transitions.duration.shorter
+						}),
 						[theme.breakpoints.up('md')]: {
-							width: 350,
+							width: sidebarOpen ? 350 : 48,
 							flexShrink: 0,
 							maxHeight: 'none',
 							height: '100%',
@@ -131,20 +136,83 @@ export default function PaddockOccupancyView() {
 							borderRight: `1px solid ${theme.palette.divider}`
 						},
 						[theme.breakpoints.up('lg')]: {
-							width: 380
+							width: sidebarOpen ? 380 : 48
 						}
 					})}
 				>
-					<PaddockSidebarList
-						paddocks={sortedPaddocks}
-						withoutPaddock={data.withoutPaddock}
-						selectedId={selectedPaddock?.id ?? null}
-						canMove={canMove}
-						onSelectPaddock={selectPaddock}
-						onAssignLooseBatch={(batch) =>
-							actions.move({ id: batch.id, name: batch.name, currentPaddock: null })
-						}
-					/>
+					{sidebarOpen ? (
+						<PaddockSidebarList
+							paddocks={sortedPaddocks}
+							withoutPaddock={data.withoutPaddock}
+							selectedId={selectedPaddock?.id ?? null}
+							canMove={canMove}
+							onSelectPaddock={selectPaddock}
+							onAssignLooseBatch={(batch) =>
+								actions.move({ id: batch.id, name: batch.name, currentPaddock: null })
+							}
+							onCollapse={() => setSidebarOpen(false)}
+						/>
+					) : (
+						<ButtonBase
+							component="button"
+							type="button"
+							aria-label="Mostrar lista de potreros"
+							onClick={() => setSidebarOpen(true)}
+							sx={(theme) => ({
+								width: '100%',
+								height: '100%',
+								px: 2,
+								py: 1,
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'space-between',
+								gap: 1,
+								'&:hover': { bgcolor: 'action.hover' },
+								[theme.breakpoints.up('md')]: {
+									flexDirection: 'column',
+									justifyContent: 'flex-start',
+									px: 0,
+									py: 1.5,
+									gap: 1.75
+								}
+							})}
+						>
+							<Tooltip
+								title={`Mostrar potreros (${sortedPaddocks.length})`}
+								placement="right"
+							>
+								<IconButton
+									component="span"
+									size="small"
+									sx={{
+										width: 32,
+										height: 32,
+										borderRadius: '6px',
+										bgcolor: 'background.paper',
+										color: 'text.primary',
+										boxShadow: '0 1px 2px rgba(15, 23, 42, 0.08)'
+									}}
+								>
+									<FuseSvgIcon size={16}>heroicons-outline:chevron-double-right</FuseSvgIcon>
+								</IconButton>
+							</Tooltip>
+							<Typography
+								sx={(theme) => ({
+									fontSize: '0.76rem',
+									fontWeight: 700,
+									color: 'text.secondary',
+									whiteSpace: 'nowrap',
+									[theme.breakpoints.up('md')]: {
+										writingMode: 'vertical-rl',
+										transform: 'rotate(180deg)',
+										letterSpacing: '0.03em'
+									}
+								})}
+							>
+								{`Potreros (${sortedPaddocks.length})`}
+							</Typography>
+						</ButtonBase>
+					)}
 				</Box>
 
 				<Box
