@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { MovePlaceDecision } from '@/core/paddocks/domain/repositories/IPaddockRepository';
 import type { PlaceGroup, ServiceStartReview } from '@/features/gestation/hooks/useServiceStartReview';
-import { useMovePlaceReview, type MovePlaceTarget } from '@/features/paddocks/hooks/useMovePlaceReview';
+import {
+	useMovePlaceReview,
+	type MovePlaceReview,
+	type MovePlaceTarget
+} from '@/features/paddocks/hooks/useMovePlaceReview';
 import { usePaddocks } from '@/features/paddocks/hooks/usePaddocks';
 import { placeSummaryLines } from '@/ui/gestation/components/service-place/placeSummary';
 import { usePlaceDecisions } from '@/ui/gestation/components/service-place/usePlaceDecisions';
@@ -25,6 +29,9 @@ export function useMovePlaceStep({ target, date, bullsStay, enabled }: MovePlace
 	// The «another batch here» block as last read: once added, the review asks about its unfit
 	// females instead, and the answer given on the block must stay on screen.
 	const [remembered, setRemembered] = useState<Record<number, PlaceGroup>>({});
+	// The order and the paddock as last read: once every batch is added and nothing is left to ask,
+	// the review comes back empty, and the blocks still on screen keep their heading.
+	const [header, setHeader] = useState<Pick<MovePlaceReview, 'order' | 'paddock'> | null>(null);
 
 	// A new confirmation starts with nothing added.
 	useEffect(() => {
@@ -32,12 +39,19 @@ export function useMovePlaceStep({ target, date, bullsStay, enabled }: MovePlace
 
 		setIncludedIds([]);
 		setRemembered({});
+		setHeader(null);
 	}, [enabled]);
 
 	const query = useMovePlaceReview({ target, date, bullsStay, includedBatchIds: includedIds, enabled });
 	const read = query.data ?? null;
 	const serverGroups = read?.groups ?? NO_GROUPS;
 	const isPlaceholder = query.isPlaceholderData;
+
+	useEffect(() => {
+		if (read) setHeader({ order: read.order, paddock: read.paddock });
+	}, [read]);
+
+	const place = read ?? header;
 
 	useEffect(() => {
 		if (isPlaceholder) return;
@@ -70,14 +84,14 @@ export function useMovePlaceStep({ target, date, bullsStay, enabled }: MovePlace
 	/** As PlaceReviewPanel draws it. */
 	const shownReview = useMemo<ServiceStartReview | undefined>(
 		() =>
-			read || groups.length > 0
+			place || groups.length > 0
 				? {
-						place: { paddock: read?.paddock?.name ? { id: read.paddock.id, name: read.paddock.name } : null, groups },
+						place: { paddock: place?.paddock?.name ? { id: place.paddock.id, name: place.paddock.name } : null, groups },
 						can_start: true,
 						blockers: []
 					}
 				: undefined,
-		[read, groups]
+		[place, groups]
 	);
 
 	const { data: paddocks } = usePaddocks(true);
@@ -86,13 +100,13 @@ export function useMovePlaceStep({ target, date, bullsStay, enabled }: MovePlace
 			groups.length === 0
 				? []
 				: placeSummaryLines({
-						place: { mode: 'PADDOCK', paddockId: read?.paddock.id ?? null },
-						paddockName: read?.paddock.name ?? null,
+						place: { mode: 'PADDOCK', paddockId: place?.paddock.id ?? null },
+						paddockName: place?.paddock.name ?? null,
 						groups,
 						drafts: decisions.drafts,
 						paddockNameOf: (id) => paddocks?.find((p) => p.id === id)?.name ?? null
 					}).slice(1),
-		[groups, read, decisions.drafts, paddocks]
+		[groups, place, decisions.drafts, paddocks]
 	);
 
 	/** Checked on the confirm click: the first thing still missing, or null. */
@@ -105,7 +119,7 @@ export function useMovePlaceStep({ target, date, bullsStay, enabled }: MovePlace
 	const payload = (): MovePlaceDecision[] => decisions.payload();
 
 	return {
-		order: read?.order ?? null,
+		order: place?.order ?? null,
 		hasQuestions: groups.length > 0,
 		shownReview,
 		isLoading: query.isLoading,
