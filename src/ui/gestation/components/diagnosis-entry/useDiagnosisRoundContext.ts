@@ -4,6 +4,7 @@ import { useBatches } from '@/features/batches/hooks/useBatches';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useBatchTypes } from '@/features/batch-types/hooks/useBatchTypes';
 import { destinationsForFemales } from '@/ui/gestation/utils/femaleDestinations';
+import { isTerminalBatchType } from '@/core/batch-types/domain/terminalBatchTypes';
 import { ServiceOrder, useServiceOrderDiagnosis, servesBatch } from '@/features/gestation/hooks/useServiceOrders';
 import type { BatchOption } from './DiagnosisEntryRow';
 
@@ -38,7 +39,14 @@ export function useDiagnosisRoundContext(order: ServiceOrder | null) {
   const destinations: BatchOption[] = useMemo(
     () =>
       batches
-        .filter((b) => b.isActive() && !b.provider_id && !b.is_system && !(order && servesBatch(order, b.id)))
+        .filter(
+          (b) =>
+            b.isActive() &&
+            !b.provider_id &&
+            !b.is_system &&
+            !isTerminalBatchType(b.batch_type_code) &&
+            !(order && servesBatch(order, b.id))
+        )
         .map((b) => ({ id: b.id, name: b.name, batch_type_id: b.batch_type_id ?? null })),
     [batches, order]
   );

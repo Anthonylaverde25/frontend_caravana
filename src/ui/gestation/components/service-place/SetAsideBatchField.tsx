@@ -3,6 +3,7 @@ import { Button, FormHelperText, Stack } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import OwnBatchPickerDialog from '@/ui/batches/components/external/OwnBatchPickerDialog';
 import { useBatches } from '@/features/batches/hooks/useBatches';
+import { isTerminalBatchType } from '@/core/batch-types/domain/terminalBatchTypes';
 
 interface SetAsideBatchFieldProps {
 	value: number | null;
@@ -14,7 +15,10 @@ interface SetAsideBatchFieldProps {
 	onPick: (batchId: number, name: string) => void;
 }
 
-/** The batch the unfit females go to, chosen in the batch picker (never typed). */
+/**
+ * The batch the unfit females go to, chosen in the batch picker (never typed). Never the death or
+ * exit batch: a death or a sale is declared through its own flow, not by setting animals aside.
+ */
 export default function SetAsideBatchField({
 	value,
 	label,
@@ -26,7 +30,11 @@ export default function SetAsideBatchField({
 	const [open, setOpen] = useState(false);
 	const { data: batches = [] } = useBatches(undefined, undefined, 'own');
 	const options = useMemo(
-		() => batches.filter((b) => b.is_active && b.id != null && !excludeIds.includes(b.id)),
+		() =>
+			batches.filter(
+				(b) =>
+					b.is_active && b.id != null && !excludeIds.includes(b.id) && !isTerminalBatchType(b.batch_type_code)
+			),
 		[batches, excludeIds]
 	);
 
