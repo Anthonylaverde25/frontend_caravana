@@ -14,6 +14,15 @@ export interface LotPlaceHandle {
 	validate: () => string | null;
 	payload: () => LotPlacePayload;
 	takeServerErrors: (errors: Record<string, string[]>) => void;
+	/** «Qué va a pasar» in the place of this batch (M5), for the confirmation. */
+	summary: () => string[];
+}
+
+/** The place summary of one batch of the sheet, as the confirmation reads it. */
+export interface LotPlaceSummary {
+	batchId: number;
+	batchName: string;
+	lines: string[];
 }
 
 /** A natural service with every empty female of the batch (not controlled, not AI) is reviewed by place (P12). */
@@ -44,6 +53,12 @@ export function useLotPlaces() {
 
 	const payloadOf = (batchId: number): LotPlacePayload => handles.current.get(batchId)?.payload() ?? {};
 
+	/** What will happen in each batch's place, for the lots whose place is reviewed (M5). */
+	const summaryOf = (lots: SelectedBatchState[]): LotPlaceSummary[] =>
+		lots
+			.map((lot) => ({ batchId: lot.batchId, batchName: lot.batchName, lines: handles.current.get(lot.batchId)?.summary() ?? [] }))
+			.filter((lot) => lot.lines.length > 0);
+
 	/** The server's lots.{i}.place_decisions.{key}, painted on the block of lot i. */
 	const takeServerErrors = (lots: SelectedBatchState[], errors: Record<string, string[]>) => {
 		lots.forEach((lot, index) => {
@@ -57,7 +72,7 @@ export function useLotPlaces() {
 		});
 	};
 
-	return { register, validate, payloadOf, takeServerErrors };
+	return { register, validate, payloadOf, takeServerErrors, summaryOf };
 }
 
 export type LotPlaces = ReturnType<typeof useLotPlaces>;

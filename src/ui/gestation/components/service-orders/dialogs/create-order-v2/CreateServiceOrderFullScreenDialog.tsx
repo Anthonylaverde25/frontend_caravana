@@ -12,7 +12,7 @@ import { OrderSelection } from './useCreateOrderV2Wizard';
 import { OrderSheetDetails } from './useOrderSheetDetails';
 import { useOrderSheetFlow } from './useOrderSheetFlow';
 import { useOrderPostpartumRest } from './useOrderPostpartumRest';
-import { useLotPlaces } from './useLotPlaces';
+import { lotHasPlace, useLotPlaces } from './useLotPlaces';
 import LotPlacePanel from './components/LotPlacePanel';
 import { OrderSheetMode } from './types';
 import BullStaysPanel from './components/BullStaysPanel';
@@ -238,6 +238,11 @@ export const CreateServiceOrderFullScreenDialog: React.FC<CreateServiceOrderFull
 				allCaravans={allCaravans}
 				femalesByBatch={femalesByBatch}
 				details={details}
+				placeSummaries={
+					flow.confirming && mode === 'issue'
+						? places.summaryOf(flow.lots.filter((lot) => lotHasPlace(type, lot)))
+						: undefined
+				}
 				postpartumRest={postpartumRest}
 				submitLabel={flow.submitLabel}
 				busy={flow.busy}

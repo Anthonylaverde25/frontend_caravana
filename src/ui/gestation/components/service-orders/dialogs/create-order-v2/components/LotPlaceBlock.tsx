@@ -47,6 +47,17 @@ export default function LotPlaceBlock({
 				planned ? (step.place.mode === 'PADDOCK' ? { paddock_id: step.place.paddockId } : {}) : step.payload(),
 			takeServerErrors: (errors) => {
 				step.decisions.takeServerErrors(errors);
+			},
+			summary: () => {
+				if (!planned) return step.summary.lines;
+
+				// Planned: only where; who else is there is reviewed when it starts.
+				const chosen = step.place.mode === 'PADDOCK' ? step.summary.chosenPaddockName : null;
+				const current = step.place.mode === 'WHERE_BATCH_IS' ? (batch?.current_paddock?.name ?? null) : null;
+
+				if (chosen) return [`El servicio se planifica en ${chosen}.`];
+
+				return current ? [`El servicio se planifica en ${current}, donde está el lote.`] : [];
 			}
 		});
 	});

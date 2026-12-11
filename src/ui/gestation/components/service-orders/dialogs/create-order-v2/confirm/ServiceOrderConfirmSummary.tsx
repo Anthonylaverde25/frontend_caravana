@@ -9,6 +9,7 @@ import { LotFemales } from '../lotFemales';
 import { formatShortDay, isFutureDay } from '../orderSheetDates';
 import { lotFemaleCount } from '../orderSheetPayload';
 import { OrderSheetDetails } from '../useOrderSheetDetails';
+import type { LotPlaceSummary } from '../useLotPlaces';
 import { BullStayRow, OrderSheetMode, SelectedBatchState, ServiceMethodType } from '../types';
 import ServiceOrderInbreedingNotice from './ServiceOrderInbreedingNotice';
 
@@ -20,6 +21,8 @@ export interface ServiceOrderConfirmSummaryProps {
 	allCaravans: Caravan[];
 	femalesByBatch: Map<number, LotFemales>;
 	details: OrderSheetDetails;
+	/** Where each batch's bulls go out and what the place review decided (M5). */
+	placeSummaries?: LotPlaceSummary[];
 }
 
 /** Read-only: what each batch gets, and what will happen once it is confirmed. */
@@ -30,7 +33,8 @@ export const ServiceOrderConfirmSummary: React.FC<ServiceOrderConfirmSummaryProp
 	batches,
 	allCaravans,
 	femalesByBatch,
-	details
+	details,
+	placeSummaries = []
 }) => {
 	const { headSx, textCellSx, zebraBg } = useGridCellStyles();
 	const nameOf = (id: number | '') => batches.find((batch) => batch.id === id)?.name ?? '—';
@@ -154,6 +158,16 @@ export const ServiceOrderConfirmSummary: React.FC<ServiceOrderConfirmSummaryProp
 						<Consequence icon="heroicons-outline:arrows-right-left">
 							Los toros siguen en su Torada, marcados en servicio, y salen con los vientres.
 						</Consequence>
+					)}
+					{placeSummaries.flatMap((lot) =>
+						lot.lines.map((line) => (
+							<Consequence
+								key={`${lot.batchId}:${line}`}
+								icon="heroicons-outline:map-pin"
+							>
+								{placeSummaries.length > 1 ? `${lot.batchName}: ${line}` : line}
+							</Consequence>
+						))
 					)}
 					{!registering && !planned && isAi && lots.length === 1 && (
 						<Consequence icon="heroicons-outline:document-text">

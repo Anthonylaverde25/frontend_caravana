@@ -5,6 +5,8 @@ import {
 	type ServicePlace,
 	useServiceStartReview
 } from '@/features/gestation/hooks/useServiceStartReview';
+import { usePaddocks } from '@/features/paddocks/hooks/usePaddocks';
+import { placeSummaryLines } from './placeSummary';
 import { usePlaceDecisions, type PlaceDecisionPayload } from './usePlaceDecisions';
 
 const NO_GROUPS: PlaceGroup[] = [];
@@ -150,6 +152,26 @@ export function useServicePlaceStep({
 		};
 	}, [serverGroups, groups, decisions.drafts, maleIds.length, isPlaceholder, review.isFetching]);
 
+	const { data: paddocks } = usePaddocks(true);
+
+	// «Qué va a pasar» in the place (M5): the place read plus each answer given in the review.
+	const summary = useMemo(() => {
+		const nameOf = (id: number) => paddocks?.find((p) => p.id === id)?.name ?? null;
+		const chosen = place.mode === 'PADDOCK' && place.paddockId ? nameOf(place.paddockId) : null;
+		return {
+			/** The paddock chosen in «¿Dónde se hace el servicio?», known before any review. */
+			chosenPaddockName: chosen,
+			lines: placeSummaryLines({
+				place,
+				paddockName: review.data?.place?.paddock?.name ?? chosen,
+				groups,
+				drafts: decisions.drafts,
+				paddockNameOf: nameOf
+			}),
+			stale: !review.data || isPlaceholder || review.isFetching
+		};
+	}, [paddocks, place, review.data, groups, decisions.drafts, isPlaceholder, review.isFetching]);
+
 	/** The review as the panel draws it: the groups read plus the blocks of the batches added. */
 	const shownReview = useMemo(
 		() => (review.data?.place ? { ...review.data, place: { ...review.data.place, groups } } : review.data),
@@ -207,6 +229,7 @@ export function useServicePlaceStep({
 		shownReview,
 		decisions,
 		exposure,
+		summary,
 		validate,
 		payload
 	};
