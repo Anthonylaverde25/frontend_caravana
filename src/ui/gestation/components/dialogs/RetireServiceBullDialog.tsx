@@ -6,6 +6,8 @@ import { useRetireServiceBull } from '@/features/gestation/hooks/useSanitaryExpo
 import ReplacementReasonSelector from './replace-bull/ReplacementReasonSelector';
 import ReplacementDestinationStep from './replace-bull/ReplacementDestinationStep';
 import { useBullOriginDestination } from './replace-bull/useBullOriginDestination';
+import { useServiceOrderJuntada } from '@/features/gestation/hooks/useServiceOrderJuntada';
+import { retireNotice } from './replace-bull/retireNotice';
 import { localDateTimeNow, stayCloseDateError } from './replace-bull/stayCloseDate';
 import { useSnackbar } from 'notistack';
 
@@ -18,7 +20,7 @@ interface RetireServiceBullDialogProps {
     code: string;
     /** The order's served batches: a retired bull never goes back to one of them. */
     batches?: { batch_id: number }[];
-    male_details?: { male_caravan_id: number; joined_at?: string | null }[];
+    male_details?: { male_caravan_id: number; status?: string; joined_at?: string | null }[];
   } | null;
   batches: Batch[];
   /** Preselected reason, e.g. SANITARY_REJECTION when opened from an exposure alert. */
@@ -44,6 +46,7 @@ export const RetireServiceBullDialog: React.FC<RetireServiceBullDialogProps> = (
   const [notes, setNotes] = useState('');
   const { mutate: retire, isPending } = useRetireServiceBull();
   const { enqueueSnackbar } = useSnackbar();
+  const { data: juntada } = useServiceOrderJuntada(order?.id, open);
   const joinedAt = order?.male_details?.find((m) => m.male_caravan_id === bull?.id)?.joined_at ?? null;
 
   const destinationBatches = useMemo(
@@ -109,7 +112,7 @@ export const RetireServiceBullDialog: React.FC<RetireServiceBullDialogProps> = (
       <DialogContent sx={{ p: 3 }}>
         <Stack spacing={2.5}>
           <Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
-            La orden sigue abierta con los demás toros. Si era el último, agregue uno o cierre el servicio.
+            {retireNotice({ orderCode: order.code, bullId: bull.id, males: order.male_details, juntada })}
           </Alert>
           <ReplacementReasonSelector selectedReason={reason} onSelectReason={setReason} />
           <ReplacementDestinationStep

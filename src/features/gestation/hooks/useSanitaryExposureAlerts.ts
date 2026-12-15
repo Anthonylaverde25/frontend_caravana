@@ -100,6 +100,8 @@ export function useRetireServiceBull() {
 			queryClient.invalidateQueries({ queryKey: ['caravans'] });
 			queryClient.invalidateQueries({ queryKey: ['batches'] });
 			queryClient.invalidateQueries({ queryKey: ['batch'] });
+			// A bull out of a juntada changes what the paddock shows.
+			queryClient.invalidateQueries({ queryKey: ['paddocks'] });
 			toast.success('Toro retirado del servicio');
 			if (data.warning) toast.warning(data.warning);
 		},

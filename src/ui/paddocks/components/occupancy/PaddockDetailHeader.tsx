@@ -3,6 +3,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { formatDate, formatHa, PADDOCK_KIND_LABEL, sinceLabel } from '@/core/paddocks/domain/rules/paddockRules';
 import PaddockServiceLine from './PaddockServiceLine';
+import PaddockBullsMenu from '../bulls/PaddockBullsMenu';
 
 interface PaddockDetailHeaderProps {
 	paddock: PaddockOccupancy;
@@ -116,6 +117,10 @@ export default function PaddockDetailHeader({
 					paddock={paddock}
 					canRelease={canStartService}
 					onRelease={onReleaseBulls}
+				/>
+				<PaddockBullsMenu
+					paddock={paddock}
+					canAct={canStartService}
 				/>
 				{canMove && paddock.batches.length > 0 && (
 					<Button

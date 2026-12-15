@@ -219,6 +219,8 @@ export function useCloseServiceOrderWithBullWithdrawal() {
       defaultDestinationBatchId,
       bullDestinations,
       completedByEmployeeId,
+      femalesAfterService,
+      femalesPaddockId,
     }: {
       id: number;
       withdrawalDate: string;
@@ -226,6 +228,9 @@ export function useCloseServiceOrderWithBullWithdrawal() {
       defaultDestinationBatchId?: number | null;
       bullDestinations?: { male_caravan_id: number; destination_batch_id: number }[];
       completedByEmployeeId?: number | null;
+      /** In a juntada: whether its females leave the paddock or stay with the other order's bulls. */
+      femalesAfterService?: 'MOVE_OUT' | 'STAY_WITH_BULLS' | null;
+      femalesPaddockId?: number | null;
     }) => {
       const response = await axiosInstance.post(`/service-orders/${id}/close-service`, {
         withdrawal_date: withdrawalDate,
@@ -233,6 +238,8 @@ export function useCloseServiceOrderWithBullWithdrawal() {
         default_destination_batch_id: defaultDestinationBatchId,
         bull_destinations: bullDestinations,
         completed_by_employee_id: completedByEmployeeId ?? null,
+        females_after_service: femalesAfterService ?? null,
+        females_paddock_id: femalesPaddockId ?? null,
       });
       return response.data;
     },
@@ -240,6 +247,8 @@ export function useCloseServiceOrderWithBullWithdrawal() {
       queryClient.invalidateQueries({ queryKey: ['service-orders'] });
       queryClient.invalidateQueries({ queryKey: ['batches'] });
       queryClient.invalidateQueries({ queryKey: ['caravans'] });
+      // The juntada and the females that left change the paddocks.
+      queryClient.invalidateQueries({ queryKey: ['paddocks'] });
     },
   });
 }

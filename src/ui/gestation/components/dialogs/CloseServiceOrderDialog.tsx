@@ -21,9 +21,12 @@ import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelec
 import { ServiceOrder, useCloseServiceOrderWithBullWithdrawal, servesBatch } from '@/features/gestation/hooks/useServiceOrders';
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
+import { todayLocal } from '../service-orders/dialogs/create-order-v2/orderSheetDates';
 import { useWithdrawalDestinations } from './withdraw-bulls/useWithdrawalDestinations';
 import WithdrawalDestinationsSection from './withdraw-bulls/WithdrawalDestinationsSection';
 import WithdrawalOrderBanner from './withdraw-bulls/WithdrawalOrderBanner';
+import JuntadaFemalesSection from './withdraw-bulls/JuntadaFemalesSection';
+import { useJuntadaFemalesChoice } from './withdraw-bulls/useJuntadaFemalesChoice';
 
 interface CloseServiceOrderDialogProps {
   open: boolean;
@@ -48,7 +51,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
   const { activeEmployeeId } = useCompany();
   const { mutate: closeService, isPending } = useCloseServiceOrderWithBullWithdrawal();
 
-  const [withdrawalDate, setWithdrawalDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [withdrawalDate, setWithdrawalDate] = useState(todayLocal);
   const [observations, setObservations] = useState('');
   const [completedByEmployeeId, setCompletedByEmployeeId] = useState<number | null>(null);
   const [showErrors, setShowErrors] = useState(false);
@@ -58,28 +61,34 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
     [batches, order]
   );
 
-  const activeBulls = useMemo(() => {
+  const activeBullIds = useMemo(() => {
     if (!order) return [];
-    const activeIds =
-      order.male_details && order.male_details.length > 0
-        ? order.male_details.filter((d) => d.status === 'ACTIVE').map((d) => d.male_caravan_id)
-        : order.active_male_caravan_ids && order.active_male_caravan_ids.length > 0
-          ? order.active_male_caravan_ids
-          : order.male_caravan_ids || [];
+    if (order.male_details && order.male_details.length > 0) {
+      return order.male_details.filter((d) => d.status === 'ACTIVE').map((d) => d.male_caravan_id);
+    }
+    return order.active_male_caravan_ids && order.active_male_caravan_ids.length > 0
+      ? order.active_male_caravan_ids
+      : order.male_caravan_ids || [];
+  }, [order]);
 
+  // Taken from the order, not from the caravans found: a list still loading is not "no bulls left".
+  const hasBulls = activeBullIds.length > 0;
+
+  const activeBulls = useMemo(() => {
     const caravanMap = new Map(caravans.map((c) => [c.id, c]));
-    return activeIds.reduce<Caravan[]>((acc, id) => {
+    return activeBullIds.reduce<Caravan[]>((acc, id) => {
       const found = caravanMap.get(id);
       if (found) acc.push(found);
       return acc;
     }, []);
-  }, [order, caravans]);
+  }, [activeBullIds, caravans]);
 
   const destinations = useWithdrawalDestinations(open, order?.id, activeBulls, operationalBatches);
+  const juntada = useJuntadaFemalesChoice(open, order?.id);
 
   useEffect(() => {
     if (open) {
-      setWithdrawalDate(new Date().toISOString().slice(0, 10));
+      setWithdrawalDate(todayLocal());
       setObservations('');
       setCompletedByEmployeeId(activeEmployeeId ?? order?.assignee?.id ?? null);
       setShowErrors(false);
@@ -88,7 +97,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
 
   const handleSubmit = () => {
     if (!order) return;
-    if (!withdrawalDate || destinations.missing.length > 0) {
+    if (!withdrawalDate || destinations.missing.length > 0 || juntada.missing) {
       setShowErrors(true);
       return;
     }
@@ -100,6 +109,8 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
       defaultDestinationBatchId?: number | null;
       bullDestinations?: { male_caravan_id: number; destination_batch_id: number }[];
       completedByEmployeeId?: number | null;
+      femalesAfterService?: 'MOVE_OUT' | 'STAY_WITH_BULLS' | null;
+      femalesPaddockId?: number | null;
     } = {
       id: order.id,
       withdrawalDate,
@@ -108,6 +119,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
     };
 
     if (activeBulls.length > 0) Object.assign(payload, destinations.payload);
+    Object.assign(payload, juntada.payload);
 
     closeService(payload, {
       onSuccess: () => {
@@ -166,13 +178,17 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
 
           <Divider />
 
-          <WithdrawalDestinationsSection
-            bulls={activeBulls}
-            batches={operationalBatches}
-            destinations={destinations}
-            showErrors={showErrors}
-            disabled={isPending}
-          />
+          {hasBulls && (
+            <WithdrawalDestinationsSection
+              bulls={activeBulls}
+              batches={operationalBatches}
+              destinations={destinations}
+              showErrors={showErrors}
+              disabled={isPending}
+            />
+          )}
+
+          <JuntadaFemalesSection state={juntada} showErrors={showErrors} disabled={isPending} />
 
           <EmployeeAssigneeSelect
             size="small"
@@ -185,7 +201,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
 
           <Box>
             <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: 'text.secondary', mb: 0.8, display: 'block' }}>
-              3. Observaciones Zootécnicas de Cierre
+              {hasBulls ? 3 : 2}. Observaciones Zootécnicas de Cierre
             </Typography>
             <TextField
               fullWidth
@@ -202,7 +218,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
 
           <Alert severity="info" icon={<FuseSvgIcon size={20}>lucide:info</FuseSvgIcon>} sx={{ borderRadius: '6px' }}>
             <Typography variant="caption" sx={{ lineHeight: 1.4 }}>
-              <strong>Efecto en el rodeo:</strong> los toros salen del servicio y quedan en el lote elegido (su Torada, si no se mueven). La orden queda <strong>esperando el diagnóstico</strong> (tacto sugerido 45 días después del retiro) y se cierra con &quot;Cerrar orden&quot;. Las vacías tactadas con los toros todavía en el lote vuelven a pendiente.
+              <strong>Efecto en el rodeo:</strong> {hasBulls ? 'los toros salen del servicio y quedan en el lote elegido (su Torada, si no se mueven).' : 'la orden ya no tiene toros propios: sólo termina el servicio.'} La orden queda <strong>esperando el diagnóstico</strong> (tacto sugerido 45 días después del retiro) y se cierra con &quot;Cerrar orden&quot;. Las vacías tactadas con los toros todavía en el lote vuelven a pendiente.
             </Typography>
           </Alert>
         </Stack>
