@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Box, Button, Stack, Typography } from '@mui/material';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { Box, Stack, Typography } from '@mui/material';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
-import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
+import type { LooseBatch, PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import ServiceIncidentCard from '@/ui/gestation/components/service-incidents/ServiceIncidentCard';
+import CreateBatchDialog from '@/ui/batches/components/CreateBatchDialog';
+import MalesAtRiskNotice from '@/ui/herd/components/males-at-risk/MalesAtRiskNotice';
 import type { HerdNavigatorActions } from '@/ui/herd/hooks/useHerdNavigatorActions';
 import { PaddockServiceBadge } from './PaddockServiceLine';
+import BringBatchesDialog from '../bring/BringBatchesDialog';
 import PaddockDetailHeader from './PaddockDetailHeader';
+import PaddockHeaderActions from './PaddockHeaderActions';
+import PaddockSectionTabs, { type PaddockSection } from './PaddockSectionTabs';
 import PaddockDetailStats from './PaddockDetailStats';
 import PaddockDetailBatches from './PaddockDetailBatches';
 import PaddockDetailMovements from './PaddockDetailMovements';
@@ -14,8 +18,11 @@ import PaddockDetailMovements from './PaddockDetailMovements';
 interface PaddockDetailPanelProps {
 	paddock: PaddockOccupancy;
 	batchesById: Map<number, Batch>;
+	/** Batches in no paddock today, the empty ones included. */
+	looseBatches: LooseBatch[];
 	canMove: boolean;
 	canStartService: boolean;
+	canWeigh: boolean;
 	actions: HerdNavigatorActions;
 }
 
@@ -23,14 +30,20 @@ interface PaddockDetailPanelProps {
 export default function PaddockDetailPanel({
 	paddock,
 	batchesById,
+	looseBatches,
 	canMove,
 	canStartService,
+	canWeigh,
 	actions
 }: PaddockDetailPanelProps) {
-	const [section, setSection] = useState<'batches' | 'movements'>('batches');
+	const [section, setSection] = useState<PaddockSection>('batches');
+	const [creatingBatch, setCreatingBatch] = useState(false);
+	const [bringing, setBringing] = useState(false);
 
 	useEffect(() => {
 		setSection('batches');
+		setCreatingBatch(false);
+		setBringing(false);
 	}, [paddock.id]);
 
 	return (
@@ -47,10 +60,20 @@ export default function PaddockDetailPanel({
 			>
 				<PaddockDetailHeader
 					paddock={paddock}
-					canMove={canMove}
-					canStartService={canStartService}
-					onReleaseBulls={() => actions.releaseBulls(paddock)}
-					onRotate={() => actions.rotate(paddock)}
+					actions={
+						<PaddockHeaderActions
+							paddock={paddock}
+							looseCount={looseBatches.length}
+							canMove={canMove}
+							canStartService={canStartService}
+							canWeigh={canWeigh}
+							onNewBatch={() => setCreatingBatch(true)}
+							onBringBatches={() => setBringing(true)}
+							onReleaseBulls={() => actions.releaseBulls(paddock)}
+							onRotate={() => actions.rotate(paddock)}
+							onWeigh={() => actions.weighPaddock(paddock)}
+						/>
+					}
 				/>
 
 				<PaddockDetailStats paddock={paddock} />
@@ -70,55 +93,16 @@ export default function PaddockDetailPanel({
 					</Stack>
 				)}
 
-				<Box
-					sx={{
-						px: 3,
-						pt: 2.25,
-						pb: 1.25,
-						display: 'flex',
-						alignItems: 'center',
-						justifyContent: 'space-between',
-						flexWrap: 'wrap',
-						gap: 1
-					}}
-				>
-					<Typography
-						component="h3"
-						sx={{ fontSize: '0.9rem', fontWeight: 700, color: 'text.primary' }}
-					>
-						{section === 'batches'
-							? `Lotes en este potrero (${paddock.batches.length})`
-							: 'Movimientos recientes'}
-					</Typography>
+				<MalesAtRiskNotice
+					paddockId={paddock.id}
+					batchOf={(id) => batchesById.get(id)}
+				/>
 
-					<Button
-						size="small"
-						variant="text"
-						onClick={() => setSection((prev) => (prev === 'batches' ? 'movements' : 'batches'))}
-						startIcon={
-							<FuseSvgIcon size={15}>
-								{section === 'batches'
-									? 'heroicons-outline:clock'
-									: 'heroicons-outline:rectangle-stack'}
-							</FuseSvgIcon>
-						}
-						sx={{
-							height: 30,
-							px: 1.25,
-							borderRadius: '6px',
-							textTransform: 'none',
-							fontSize: '0.78rem',
-							fontWeight: 600,
-							bgcolor: 'action.hover',
-							color: 'text.primary',
-							'&:hover': { bgcolor: 'action.selected' }
-						}}
-					>
-						{section === 'batches'
-							? 'Movimientos recientes'
-							: `Volver a lotes (${paddock.batches.length})`}
-					</Button>
-				</Box>
+				<PaddockSectionTabs
+					value={section}
+					batchCount={paddock.batches.length}
+					onChange={setSection}
+				/>
 
 				{section === 'batches' ? (
 					<>
@@ -147,6 +131,19 @@ export default function PaddockDetailPanel({
 					<PaddockDetailMovements paddockId={paddock.id} />
 				)}
 			</Box>
+
+			<CreateBatchDialog
+				open={creatingBatch}
+				onClose={() => setCreatingBatch(false)}
+				paddock={paddock}
+			/>
+			{bringing && (
+				<BringBatchesDialog
+					paddock={paddock}
+					batches={looseBatches}
+					onClose={() => setBringing(false)}
+				/>
+			)}
 		</Box>
 	);
 }

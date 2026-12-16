@@ -4,22 +4,43 @@ import Tooltip from '@mui/material/Tooltip';
 import { alpha } from '@mui/material/styles';
 import { Link, useLocation } from 'react-router';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { DASHBOARD_ROUTE, TASKS_ROUTE, XIMON_ROUTE } from '@/ui/ximon/ximonRoutes';
+import { Permission, type PermissionRequirement } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
+import { DASHBOARD_ROUTE, PADDOCKS_ROUTE, TASKS_ROUTE, XIMON_ROUTE } from '@/ui/ximon/ximonRoutes';
 
-const VIEWS = [
+interface HomeViewOption {
+	id: 'ximon' | 'dashboard' | 'tasks' | 'paddocks';
+	label: string;
+	icon: string;
+	to: string;
+	permission?: PermissionRequirement;
+}
+
+const VIEWS: readonly HomeViewOption[] = [
 	{ id: 'ximon', label: 'XIMON', icon: 'lucide:sparkles', to: XIMON_ROUTE },
 	{ id: 'dashboard', label: 'Dashboard', icon: 'heroicons-outline:squares-2x2', to: DASHBOARD_ROUTE },
-	{ id: 'tasks', label: 'Tareas', icon: 'heroicons-outline:check-circle', to: TASKS_ROUTE }
-] as const;
+	{ id: 'tasks', label: 'Tareas', icon: 'heroicons-outline:check-circle', to: TASKS_ROUTE },
+	{
+		id: 'paddocks',
+		label: 'Potreros',
+		icon: 'heroicons-outline:map',
+		to: PADDOCKS_ROUTE,
+		permission: Permission.HERD_BATCHES_VIEW
+	}
+];
 
-/** XIMON | Dashboard | Tareas: compact icon-only segmented control, one click apart. */
+/** XIMON | Dashboard | Tareas | Potreros: compact icon-only segmented control, one click apart. */
 export function HomeViewSwitcher() {
 	const { pathname } = useLocation();
+	const can = useCan();
+	const visibleViews = VIEWS.filter((view) => can(view.permission));
 	const current = pathname.startsWith(DASHBOARD_ROUTE)
 		? 'dashboard'
 		: pathname.startsWith(TASKS_ROUTE)
 			? 'tasks'
-			: 'ximon';
+			: pathname.startsWith(PADDOCKS_ROUTE)
+				? 'paddocks'
+				: 'ximon';
 
 	return (
 		<Box
@@ -37,7 +58,7 @@ export function HomeViewSwitcher() {
 					theme.palette.mode === 'dark' ? alpha(theme.palette.common.white, 0.06) : 'action.hover'
 			}}
 		>
-			{VIEWS.map((view) => {
+			{visibleViews.map((view) => {
 				const active = view.id === current;
 
 				return (

@@ -59,7 +59,17 @@ export interface PaddockOccupancy extends Paddock {
 	openIncidents: PaddockIncident[];
 }
 
+/** A batch that is in no paddock today. */
+export interface LooseBatch {
+	id: number;
+	name: string;
+	typeCode: string | null;
+	heads: number;
+}
+
 export interface OccupancyOverview {
 	paddocks: PaddockOccupancy[];
-	withoutPaddock: { id: number; name: string; typeCode: string | null; heads: number }[];
+	withoutPaddock: LooseBatch[];
+	/** Batches without animals: nothing to place, but they can be brought into a paddock too. */
+	emptyWithoutPaddock: LooseBatch[];
 }

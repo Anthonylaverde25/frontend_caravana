@@ -80,7 +80,9 @@ export function HomeViewHeader({ center, actions }: HomeViewHeaderProps) {
 						alignItems: 'stretch',
 						gap: 0.5,
 						minHeight: 48,
-						flexShrink: 0
+						minWidth: 0,
+						maxWidth: '100%',
+						flexShrink: center ? 0 : 1
 					}}
 				>
 					{actions}

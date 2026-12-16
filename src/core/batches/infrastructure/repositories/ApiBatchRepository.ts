@@ -1,5 +1,5 @@
 import axiosInstance from '@/utils/axios';
-import { Batch, CreateBatchRequest } from '../../domain/entities/Batch';
+import { Batch, BatchStartPlace } from '../../domain/entities/Batch';
 import type { AnimalOutOfBatchType } from '../../domain/entities/AnimalOutOfBatchType';
 import type { BatchCategoryWeightPoint, BatchOverview } from '../../domain/entities/BatchOverview';
 import { IBatchRepository } from '../../domain/repositories/IBatchRepository';
@@ -30,9 +30,9 @@ export class ApiBatchRepository implements IBatchRepository {
     return BatchMapper.toDomain(response.data);
   }
 
-  async create(batch: Batch): Promise<Batch> {
+  async create(batch: Batch, place?: BatchStartPlace): Promise<Batch> {
     const dto = BatchMapper.toDTO(batch);
-    const response = await axiosInstance.post<any>('/batches', dto);
+    const response = await axiosInstance.post<any>('/batches', { ...dto, ...place });
     return BatchMapper.toDomain(response.data);
   }
 

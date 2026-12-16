@@ -1,20 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Button, Stack, TextField } from '@mui/material';
 import { useSnackbar } from 'notistack';
-import { PaddockMove } from '@/core/paddocks/domain/entities/PaddockMove';
 import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { todayIso } from '@/core/paddocks/domain/rules/paddockRules';
 import { paddockPreviews, useRotatePaddock } from '@/features/paddocks/hooks/useMoveBatchToPaddock';
 import CatalogDialogFrame from '@/ui/items/components/CatalogDialogFrame';
 import { readApiErrors } from '@/ui/items/components/apiErrors';
 import PaddockSelect from '../shared/PaddockSelect';
-import BullsGoWithBatchField from '../move/BullsGoWithBatchField';
-import JoinServiceChoiceField from '../move/JoinServiceChoiceField';
-import SplitBullsField from '../move/SplitBullsField';
-import MovePlaceReviewSection from '../move/MovePlaceReviewSection';
-import MovePreviewSummary from '../move/MovePreviewSummary';
-import { useMovePlaceStep } from '../move/useMovePlaceStep';
-import RotateBatchChecklist from './RotateBatchChecklist';
+import GroupMoveReviewStep from '../move/GroupMoveReviewStep';
+import { useGroupMoveReview } from '../move/useGroupMoveReview';
+import BatchChecklist from '../shared/BatchChecklist';
 
 interface RotatePaddockDialogProps {
 	paddock: PaddockOccupancy | null;
@@ -30,24 +25,13 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 	const [target, setTarget] = useState('');
 	const [date, setDate] = useState(todayIso());
 	const [selected, setSelected] = useState<number[]>([]);
-	const [preview, setPreview] = useState<PaddockMove[] | null>(null);
 	const [errors, setErrors] = useState<Record<string, string>>({});
 	const [domain, setDomain] = useState<string | null>(null);
 	const [checking, setChecking] = useState(false);
-	// P22: null until the user changes the default answer for the bulls of a served batch.
-	const [bullsGo, setBullsGo] = useState<boolean | null>(null);
-	// A juntada in the target paddock: the service the batches without bulls join.
-	const [joinOrderId, setJoinOrderId] = useState<number | null>(null);
-	// Two services splitting up: the bulls that go, when not each order its own.
-	const [bullIdsGoing, setBullIdsGoing] = useState<number[] | null>(null);
-
-	const bullsStay = bullsGo === null ? undefined : !bullsGo;
-	const place = useMovePlaceStep({
+	const review = useGroupMoveReview({
 		target: { kind: 'rotation', fromPaddockId: paddock?.id ?? 0, toPaddockId: Number(target), batchIds: selected },
 		date,
-		bullsStay,
-		joinOrderId,
-		enabled: !!paddock && preview !== null && target !== '',
+		enabled: !!paddock && target !== '',
 		onAnswer: () => setDomain(null)
 	});
 
@@ -57,12 +41,10 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 		setTarget('');
 		setDate(todayIso());
 		setSelected(paddock.batches.map((b) => b.id));
-		setPreview(null);
 		setErrors({});
 		setDomain(null);
-		setBullsGo(null);
-		setJoinOrderId(null);
-		setBullIdsGoing(null);
+		review.reset();
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- only when the dialog opens for a paddock
 	}, [paddock]);
 
 	if (!paddock) return null;
@@ -71,10 +53,10 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 		const { fields, domain: message } = readApiErrors(error, 'No se pudo rotar el potrero.');
 		setErrors(fields);
 		setDomain(message);
-		setPreview(null);
+		review.setPreview(null);
 	};
 
-	const review = async () => {
+	const check = async () => {
 		if (target === '') {
 			setErrors({ to_paddock_id: 'Elegí a qué potrero van.' });
 			return;
@@ -82,7 +64,7 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 
 		setChecking(true);
 		try {
-			setPreview(await paddockPreviews.rotation(paddock.id, Number(target), selected, date));
+			review.setPreview(await paddockPreviews.rotation(paddock.id, Number(target), selected, date));
 			setErrors({});
 			setDomain(null);
 		} catch (error) {
@@ -93,12 +75,7 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 	};
 
 	const confirm = async () => {
-		if (preview?.some((m) => m.joinChoice) && joinOrderId === null) {
-			setDomain('Elegí a qué servicio se suman los lotes sin toros.');
-			return;
-		}
-
-		const missing = place.validate();
+		const missing = review.validate();
 
 		if (missing) {
 			setDomain(missing);
@@ -111,9 +88,7 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 				toPaddockId: Number(target),
 				batchIds: selected,
 				date,
-				bullsStay,
-				placeDecisions: place.payload(),
-				join: { joinOrderId, bullIdsGoing: bullIdsGoing ?? undefined }
+				...review.answers()
 			});
 			enqueueSnackbar(
 				`${moves.length === 1 ? '1 lote pasó' : `${moves.length} lotes pasaron`} a ${moves[0]?.to?.name ?? 'su nuevo potrero'}.`,
@@ -122,7 +97,7 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 			onClose();
 		} catch (error) {
 			// An answer of the place review the backend objected to stays on its block.
-			if (!place.decisions.takeServerErrors(readApiErrors(error).fields)) fail(error);
+			if (!review.place.decisions.takeServerErrors(readApiErrors(error).fields)) fail(error);
 		}
 	};
 
@@ -131,15 +106,15 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 			open
 			title={`Rotar ${paddock.name}`}
 			onClose={onClose}
-			onSubmit={preview ? confirm : review}
-			submitLabel={preview ? 'Confirmar' : 'Revisar'}
+			onSubmit={review.preview ? confirm : check}
+			submitLabel={review.preview ? 'Confirmar' : 'Revisar'}
 			pending={isPending || checking}
 			error={domain}
 			extraActions={
-				preview && (
+				review.preview && (
 					<Button
 						variant="text"
-						onClick={() => setPreview(null)}
+						onClick={() => review.setPreview(null)}
 						sx={TEXT_BUTTON}
 					>
 						Cambiar
@@ -147,34 +122,8 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 				)
 			}
 		>
-			{preview ? (
-				<Stack spacing={2}>
-					<MovePreviewSummary moves={preview} />
-					<JoinServiceChoiceField
-						moves={preview}
-						value={joinOrderId}
-						onChange={(id) => {
-							setJoinOrderId(id);
-							setDomain(null);
-						}}
-					/>
-					<BullsGoWithBatchField
-						moves={preview}
-						value={bullsGo}
-						onChange={(go) => {
-							setBullsGo(go);
-							// Who meets the bulls changes with this answer: what was missing may no longer be.
-							setDomain(null);
-						}}
-					/>
-					<SplitBullsField
-						moves={preview}
-						bullsGo={bullsGo ?? preview.filter((m) => m.service).every((m) => m.service!.bullsGoByDefault)}
-						value={bullIdsGoing}
-						onChange={setBullIdsGoing}
-					/>
-					<MovePlaceReviewSection step={place} />
-				</Stack>
+			{review.preview ? (
+				<GroupMoveReviewStep review={review} />
 			) : (
 				<Stack spacing={2}>
 					<PaddockSelect
@@ -203,7 +152,8 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 						error={!!errors.date}
 						helperText={errors.date}
 					/>
-					<RotateBatchChecklist
+					<BatchChecklist
+						title="Lotes que rotan"
 						batches={paddock.batches}
 						selected={selected}
 						onChange={setSelected}

@@ -34,5 +34,11 @@ export function useReleaseBullsRest(open: boolean, w: ReleaseBullsWizard) {
 		setAccepted(false);
 	}, [open, notFitCount]);
 
-	return { taken, restDays, accepted, setAccepted, blocks: notFitCount > 0 && !accepted };
+	return {
+		taken,
+		restDays,
+		accepted,
+		setAccepted,
+		blocks: notFitCount > 0 && !accepted
+	};
 }

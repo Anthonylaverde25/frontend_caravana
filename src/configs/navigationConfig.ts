@@ -17,7 +17,7 @@ i18n.addResourceBundle('ar', 'navigation', ar);
 const navigationConfig: FuseNavItemType[] = [
 	// ─── Home ────────────────────────────────────────────────────────────────
 	{
-		// Home lands on XIMON; Dashboard and Tasks live one click away in HomeViewSwitcher
+		// Home lands on XIMON; Dashboard, Tasks and Paddocks live one click away in HomeViewSwitcher
 		// (and Tasks is also always reachable from the global toolbar quick drawer).
 		id: 'home',
 		title: 'Inicio',

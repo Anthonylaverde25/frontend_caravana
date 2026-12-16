@@ -2,7 +2,9 @@
 import { Paddock, PaddockDraft } from '../../domain/entities/Paddock';
 import { BatchPaddockStay } from '../../domain/entities/BatchPaddockStay';
 import { PaddockMove, PaddockMovementForecast } from '../../domain/entities/PaddockMove';
-import { OccupancyOverview, PaddockOccupancy } from '../../domain/entities/PaddockOccupancy';
+import { LooseBatch, OccupancyOverview, PaddockOccupancy } from '../../domain/entities/PaddockOccupancy';
+
+const looseBatch = (b: any): LooseBatch => ({ id: b.id, name: b.name, typeCode: b.type_code ?? null, heads: b.heads ?? 0 });
 
 export const PaddockMapper = {
 	paddock(raw: any): Paddock {
@@ -127,7 +129,8 @@ export const PaddockMapper = {
 					openIncidents: p.open_incidents ?? []
 				})
 			),
-			withoutPaddock: (raw.without_paddock ?? []).map((b: any) => ({ id: b.id, name: b.name, typeCode: b.type_code ?? null, heads: b.heads ?? 0 }))
+			withoutPaddock: (raw.without_paddock ?? []).map(looseBatch),
+			emptyWithoutPaddock: (raw.empty_without_paddock ?? []).map(looseBatch)
 		};
 	},
 

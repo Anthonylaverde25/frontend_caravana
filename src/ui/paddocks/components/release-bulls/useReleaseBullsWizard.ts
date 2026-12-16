@@ -2,16 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import type { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCandidate';
+import { outOfServiceReason, type OutOfServiceReason } from '@/core/caravans/domain/rules/outOfServiceReason';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import type { StartBatchServicePayload } from '@/features/batches/hooks/useStartBatchService';
-
-export const RELEASE_STEPS = [
-	'Lotes del potrero',
-	'Selección de Torada',
-	'Parámetros del Servicio',
-	'Revisión del lugar'
-];
-export const PLACE_STEP = RELEASE_STEPS.length - 1;
 
 const isFemale = (c: Caravan) => c.sex === 'H' || (c.sex as string) === 'F' || (c.sex as string) === 'HEMBRA';
 const isMale = (c: Caravan) => c.sex === 'M' || (c.sex as string) === 'MACHO';
@@ -30,6 +23,8 @@ export interface PaddockServiceGroup {
 	empty: Caravan[];
 	/** Already pregnant: they share the paddock but stay out of the order. */
 	pregnant: Caravan[];
+	/** The rest of the batch (calves, males): they take no part in the service, each with why. */
+	others: { animal: Caravan; reason: OutOfServiceReason }[];
 	/** Why the batch cannot be served (not Cría, an order not closed yet); null when it can. */
 	blockedBy: string | null;
 }
@@ -59,7 +54,6 @@ export function useReleaseBullsWizard(
 	batches: Batch[],
 	allCaravans: Caravan[]
 ) {
-	const [activeStep, setActiveStep] = useState(0);
 	const [selectedBatchIds, setSelectedBatchIds] = useState<number[]>([]);
 	const [selectedMaleIds, setSelectedMaleIds] = useState<number[]>([]);
 	const [maleSearch, setMaleSearch] = useState('');
@@ -74,15 +68,21 @@ export function useReleaseBullsWizard(
 		return paddock.batches
 			.filter((b) => b.females > 0)
 			.map((occupant) => {
-				const females = allCaravans.filter(
-					(c) => c.batch_id === occupant.id && isFemale(c) && isBreedingCandidate(c)
-				);
+				const animals = allCaravans.filter((c) => c.batch_id === occupant.id);
+				const females = animals.filter((c) => isFemale(c) && isBreedingCandidate(c));
 
 				return {
 					batchId: occupant.id,
 					name: occupant.name,
 					empty: females.filter((c) => !c.active_gestation),
 					pregnant: females.filter((c) => !!c.active_gestation),
+					others: animals
+						.filter((c) => !females.includes(c))
+						.flatMap((animal) => {
+							const reason = outOfServiceReason(animal);
+
+							return reason ? [{ animal, reason }] : [];
+						}),
 					blockedBy: blockedBy(batches.find((b) => b.id === occupant.id))
 				};
 			});
@@ -95,7 +95,6 @@ export function useReleaseBullsWizard(
 	useEffect(() => {
 		if (!open) return;
 
-		setActiveStep(0);
 		setSelectedBatchIds(servable.map((g) => g.batchId));
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [open, paddock?.id, servableKey]);
@@ -120,15 +119,15 @@ export function useReleaseBullsWizard(
 	const toggleBatch = (batchId: number, on: boolean) =>
 		setSelectedBatchIds((prev) => (on ? [...new Set([...prev, batchId])] : prev.filter((id) => id !== batchId)));
 
-	// The primary button is never disabled for missing data: it validates on click.
-	const stepError = (): string | null => {
-		if (activeStep === 0 && servable.length === 0) return 'Ningún lote del potrero puede entrar a un servicio.';
+	/** The first thing still to load, told in the status and on the click of the primary button. */
+	const missing = (): string | null => {
+		if (servable.length === 0) return 'Ningún lote del potrero puede entrar a un servicio.';
 
-		if (activeStep === 0 && exposedCount === 0) return 'Marcá al menos un lote con vientres vacíos.';
+		if (exposedCount === 0) return 'Marcá al menos un lote con vientres vacíos.';
 
-		if (activeStep === 1 && selectedMaleIds.length === 0) return 'Seleccioná al menos un toro.';
+		if (selectedMaleIds.length === 0) return 'Seleccioná al menos un toro.';
 
-		if (activeStep === 2 && !plannedStartDate) return 'Indicá la fecha de inicio del servicio.';
+		if (!plannedStartDate) return 'Indicá la fecha de inicio del servicio.';
 
 		return null;
 	};
@@ -144,8 +143,6 @@ export function useReleaseBullsWizard(
 	});
 
 	return {
-		activeStep,
-		setActiveStep,
 		groups,
 		selectedBatchIds,
 		toggleBatch,
@@ -167,7 +164,7 @@ export function useReleaseBullsWizard(
 		setServiceType,
 		observations,
 		setObservations,
-		stepError,
+		missing: missing(),
 		payload
 	};
 }

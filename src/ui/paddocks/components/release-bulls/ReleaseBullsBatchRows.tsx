@@ -1,0 +1,93 @@
+import { Typography } from '@mui/material';
+import SheetGridGroupRow from '@/components/sheet-grid/SheetGridGroupRow';
+import PaddockFemaleRow from './PaddockFemaleRow';
+import type { PaddockServiceGroup } from './useReleaseBullsWizard';
+
+interface ReleaseBullsBatchRowsProps {
+	group: PaddockServiceGroup;
+	columns: number;
+	served: boolean;
+	/** The search, in lower case: it opens the batch on the animals that match. */
+	term: string;
+	opened: boolean;
+	onToggleOpen: () => void;
+	onToggleServed: (on: boolean) => void;
+}
+
+/** "Ternera destetada (2), Ternero (1)": who they are, told once per reason. */
+const tally = (labels: string[]): string => {
+	const counts = new Map<string, number>();
+	labels.forEach((label) => counts.set(label, (counts.get(label) ?? 0) + 1));
+
+	return [...counts].map(([label, count]) => `${label} (${count})`).join(', ');
+};
+
+/**
+ * A batch of the paddock and, unfolded, its animals. Every head is accounted for: the empty females
+ * the bulls serve and the ones left out with why, so its count matches the one of the paddock.
+ */
+export default function ReleaseBullsBatchRows(props: ReleaseBullsBatchRowsProps) {
+	const { group, columns, served, term, opened, onToggleOpen, onToggleServed } = props;
+	const canServe = group.blockedBy === null && group.empty.length > 0;
+	const open = term !== '' || opened;
+	const heads = group.empty.length + group.pregnant.length + group.others.length;
+	const leftOut = [...group.pregnant.map(() => 'Preñada'), ...group.others.map((o) => o.reason.label)];
+
+	const animals = [
+		...[...group.empty, ...group.pregnant].map((animal) => ({
+			animal,
+			reason: undefined
+		})),
+		...group.others
+	].filter(({ animal }) => term === '' || (animal.identification ?? animal.label).toLowerCase().includes(term));
+
+	const caption = [
+		`${heads} cab.`,
+		canServe ? `${group.empty.length} vacía(s)${served ? ' entran' : ''}` : null,
+		leftOut.length > 0 ? `${canServe ? `${leftOut.length} no entra(n): ` : ''}${tally(leftOut)}` : null
+	]
+		.filter(Boolean)
+		.join(' · ');
+
+	return (
+		<>
+			<SheetGridGroupRow
+				colSpan={columns}
+				name={group.name}
+				caption={caption}
+				check={{
+					checked: served,
+					indeterminate: false,
+					disabled: !canServe,
+					onChange: onToggleServed
+				}}
+				fold={{
+					open,
+					disabled: term !== '' || heads === 0,
+					onToggle: onToggleOpen
+				}}
+				trailing={
+					!canServe && (
+						<Typography
+							variant="caption"
+							color="warning.main"
+							sx={{ fontWeight: 600, textAlign: 'right' }}
+						>
+							{group.blockedBy ?? 'Sin vientres vacíos'}
+						</Typography>
+					)
+				}
+			/>
+			{open &&
+				animals.map(({ animal, reason }, index) => (
+					<PaddockFemaleRow
+						key={animal.id}
+						index={index}
+						female={animal}
+						served={served}
+						leftOut={reason}
+					/>
+				))}
+		</>
+	);
+}

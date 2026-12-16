@@ -18,11 +18,14 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCreateBatch } from '@/features/batches/hooks/useCreateBatch';
 import { useSnackbar } from 'notistack';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { todayIso } from '@/core/paddocks/domain/rules/paddockRules';
 import { batchSchema, BatchFormValues } from './BatchSchema';
 import BatchTypeSelector from './create/BatchTypeSelector';
 import ManagementSystemSelector from './create/ManagementSystemSelector';
 import { useBatchClassification } from './create/useBatchClassification';
+import NewBatchPaddockSection from './create/NewBatchPaddockSection';
+import { needsJoinChoice, type NewBatchPaddock } from './create/newBatchPaddock';
 
 interface CreateBatchDialogProps {
   open: boolean;
@@ -41,6 +44,8 @@ interface CreateBatchDialogProps {
   fixedActivityId?: number;
   /** Type preselected on opening (e.g. the one that fits the animals going there); still editable. */
   initialBatchTypeId?: number;
+  /** Creates the batch inside this paddock, from today. */
+  paddock?: NewBatchPaddock;
 }
 
 /**
@@ -54,10 +59,13 @@ function CreateBatchDialog({
   initialFarmId,
   batchTypeCode,
   fixedActivityId,
-  initialBatchTypeId
+  initialBatchTypeId,
+  paddock
 }: CreateBatchDialogProps) {
   const { enqueueSnackbar } = useSnackbar();
   const { mutate, isPending } = useCreateBatch();
+  const [joinOrderId, setJoinOrderId] = useState<number | null>(null);
+  const [showJoinError, setShowJoinError] = useState(false);
 
   const {
     register,
@@ -114,7 +122,18 @@ function CreateBatchDialog({
     if (open && initialBatchTypeId) setValue('batch_type_id', initialBatchTypeId);
   }, [open, fixedActivityId, initialBatchTypeId, setValue]);
 
+  const resetForm = () => {
+    reset();
+    setJoinOrderId(null);
+    setShowJoinError(false);
+  };
+
   const handleOnSuccess = (data: BatchFormValues) => {
+    if (needsJoinChoice(paddock) && joinOrderId === null) {
+      setShowJoinError(true);
+      return;
+    }
+
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { provider_id, is_own, farm_id, is_confined: declaredManagement, ...requestData } = data;
 
@@ -126,13 +145,14 @@ function CreateBatchDialog({
       // than with a "pasture" nobody stated.
       ...(declaredManagement === true || declaredManagement === false
         ? { is_confined: declaredManagement }
-        : {})
+        : {}),
+      ...(paddock ? { place: { paddock_id: paddock.id, paddock_date: todayIso(), join_order_id: joinOrderId } } : {})
     };
 
     mutate(payload as any, {
       onSuccess: (response: any) => {
-        enqueueSnackbar('Lote creado exitosamente', { variant: 'success' });
-        reset();
+        enqueueSnackbar(paddock ? `Lote creado en ${paddock.name}` : 'Lote creado exitosamente', { variant: 'success' });
+        resetForm();
         if (onSuccess) onSuccess(response);
         onClose();
       },
@@ -149,7 +169,7 @@ function CreateBatchDialog({
     declaresManagement && isConfined !== true && isConfined !== false;
 
   const handleClose = () => {
-    reset();
+    resetForm();
     onClose();
   };
 
@@ -181,6 +201,7 @@ function CreateBatchDialog({
       >
         <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
           {lockedType ? `Nuevo ${lockedType.name.toLowerCase()}` : 'Alta Rápida de Lote'}
+          {paddock ? ` en ${paddock.name}` : ''}
         </Typography>
         <IconButton onClick={handleClose} size="small" sx={{ color: 'primary.main' }}>
           <FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
@@ -190,6 +211,15 @@ function CreateBatchDialog({
       <form onSubmit={handleSubmit(handleOnSuccess)}>
         <DialogContent sx={{ p: 3, bgcolor: 'background.paper' }}>
           <Stack spacing={3}>
+            {paddock && (
+              <NewBatchPaddockSection
+                paddock={paddock}
+                joinOrderId={joinOrderId}
+                onJoinOrderChange={setJoinOrderId}
+                showError={showJoinError && joinOrderId === null}
+              />
+            )}
+
             <TextField
               {...register('name')}
               label="Nombre del Lote"

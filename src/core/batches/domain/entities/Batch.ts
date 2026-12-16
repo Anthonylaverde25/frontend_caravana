@@ -131,6 +131,17 @@ export interface CreateBatchRequest {
   is_confined?: boolean | null;
   age_in_months?: number | null;
   observaciones?: string;
+  /** Where the batch starts; without it, the batch is in no paddock. */
+  place?: BatchStartPlace;
+}
+
+/** The paddock a new batch is created in: its first stay, written with the batch. */
+export interface BatchStartPlace {
+  paddock_id: number;
+  /** Y-m-d, the user's day. */
+  paddock_date: string;
+  /** With two services in the paddock (a juntada), the one the batch joins. */
+  join_order_id?: number | null;
 }
 
 /**

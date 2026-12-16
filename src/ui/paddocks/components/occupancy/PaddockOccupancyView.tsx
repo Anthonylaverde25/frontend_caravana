@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router';
 import { Alert, Box, ButtonBase, IconButton, Skeleton, Tooltip, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Permission } from '@/core/access/permissions';
-import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { useCan } from '@/features/access/useCan';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import { usePaddockOccupancy } from '@/features/paddocks/hooks/usePaddockOccupancy';
@@ -11,29 +10,24 @@ import { useHerdNavigatorActions } from '@/ui/herd/hooks/useHerdNavigatorActions
 import PaddockSidebarList from './PaddockSidebarList';
 import PaddockDetailPanel from './PaddockDetailPanel';
 import PaddockBatchDialogs from './PaddockBatchDialogs';
+import { sortPaddocks } from './sortPaddocks';
 
-/**
- * Operational sort order: longest-occupied paddocks first (next to rotate),
- * followed by longest-resting paddocks (ready to receive stock), then unused.
- */
-function sortPaddocks(paddocks: PaddockOccupancy[]): PaddockOccupancy[] {
-	return [...paddocks].sort((a, b) => {
-		if (a.isOccupied !== b.isOccupied) return a.isOccupied ? -1 : 1;
-		if (a.isOccupied) return (b.daysOccupied ?? 0) - (a.daysOccupied ?? 0);
-		return (b.daysResting ?? -1) - (a.daysResting ?? -1);
-	});
+interface PaddockOccupancyViewProps {
+	/** Standalone /paddocks route moves KPIs to HomeViewHeader, reclaiming vertical height. */
+	homeMode?: boolean;
 }
 
 /**
- * "Potreros" tab in /herd and /herd-b2: selectable paddock cards in a left sidebar
+ * Paddocks split workspace: selectable paddock cards in a left sidebar
  * paired with the chosen paddock's detail sheet and operational actions on the right.
  */
-export default function PaddockOccupancyView() {
+export default function PaddockOccupancyView({ homeMode = false }: PaddockOccupancyViewProps = {}) {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { data, isLoading } = usePaddockOccupancy();
 	const { data: batchData } = useBatches(undefined, undefined, 'own');
 	const canMove = useCan()(Permission.HERD_BATCHES_WRITE);
 	const canStartService = useCan()(Permission.BREEDING_SERVICES_WRITE);
+	const canWeigh = useCan()(Permission.HERD_WEIGHINGS_WRITE);
 	const actions = useHerdNavigatorActions();
 	const [sidebarOpen, setSidebarOpen] = useState(true);
 
@@ -45,6 +39,11 @@ export default function PaddockOccupancyView() {
 	const batchesById = useMemo(() => new Map(ownBatches.map((b) => [b.id, b])), [ownBatches]);
 
 	const sortedPaddocks = useMemo(() => (data ? sortPaddocks(data.paddocks) : []), [data]);
+
+	const looseBatches = useMemo(
+		() => (data ? [...data.withoutPaddock, ...data.emptyWithoutPaddock] : []),
+		[data]
+	);
 
 	const rawParam = searchParams.get('paddock');
 	const paramId = rawParam && /^\d+$/.test(rawParam) ? Number(rawParam) : null;
@@ -107,7 +106,7 @@ export default function PaddockOccupancyView() {
 					flexDirection: 'column',
 					[theme.breakpoints.up('md')]: {
 						flexDirection: 'row',
-						height: 'calc(100vh - 340px)',
+						height: homeMode ? 'calc(100vh - 210px)' : 'calc(100vh - 340px)',
 						minHeight: 500
 					}
 				})}
@@ -228,8 +227,10 @@ export default function PaddockOccupancyView() {
 						<PaddockDetailPanel
 							paddock={selectedPaddock}
 							batchesById={batchesById}
+							looseBatches={looseBatches}
 							canMove={canMove}
 							canStartService={canStartService}
+							canWeigh={canWeigh}
 							actions={actions}
 						/>
 					)}

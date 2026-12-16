@@ -36,5 +36,8 @@ export interface IPaddockRepository {
 	move(batchId: number, paddockId: number | null, date: string, source: PaddockMoveSource, bullsStay?: boolean, placeDecisions?: MovePlaceDecision[], join?: MoveJoinAnswers): Promise<PaddockMove>;
 	previewRotation(fromPaddockId: number, toPaddockId: number, batchIds: number[], date: string): Promise<PaddockMove[]>;
 	rotate(fromPaddockId: number, toPaddockId: number, batchIds: number[], date: string, bullsStay?: boolean, placeDecisions?: MovePlaceDecision[], join?: MoveJoinAnswers): Promise<PaddockMove[]>;
+	previewBring(paddockId: number, batchIds: number[], date: string): Promise<PaddockMove[]>;
+	/** Batches that are in no paddock enter this one together, all or none. */
+	bring(paddockId: number, batchIds: number[], date: string, placeDecisions: MovePlaceDecision[], bullsStay?: boolean, join?: MoveJoinAnswers): Promise<PaddockMove[]>;
 	movementForecast(caravanIds: number[], destinationBatchIds: number[]): Promise<PaddockMovementForecast>;
 }

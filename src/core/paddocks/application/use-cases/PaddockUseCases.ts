@@ -61,3 +61,23 @@ export class RotatePaddockUseCase {
 		return this.repository.rotate(fromPaddockId, toPaddockId, batchIds, date, bullsStay, placeDecisions, join);
 	}
 }
+
+/** Batches that are in no paddock enter the chosen one together, on the same date. */
+export class BringBatchesToPaddockUseCase {
+	constructor(private repository: IPaddockRepository) {}
+
+	preview(paddockId: number, batchIds: number[], date: string): Promise<PaddockMove[]> {
+		return this.repository.previewBring(paddockId, batchIds, date);
+	}
+
+	execute(
+		paddockId: number,
+		batchIds: number[],
+		date: string,
+		placeDecisions: MovePlaceDecision[],
+		bullsStay?: boolean,
+		join?: MoveJoinAnswers
+	): Promise<PaddockMove[]> {
+		return this.repository.bring(paddockId, batchIds, date, placeDecisions, bullsStay, join);
+	}
+}

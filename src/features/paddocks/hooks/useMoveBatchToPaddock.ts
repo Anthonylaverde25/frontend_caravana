@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCompany } from '@/contexts/CompanyContext';
-import { MoveBatchToPaddockUseCase, RotatePaddockUseCase } from '@/core/paddocks/application/use-cases/PaddockUseCases';
+import { BringBatchesToPaddockUseCase, MoveBatchToPaddockUseCase, RotatePaddockUseCase } from '@/core/paddocks/application/use-cases/PaddockUseCases';
 import { MoveJoinAnswers, MovePlaceDecision, PaddockMoveSource } from '@/core/paddocks/domain/repositories/IPaddockRepository';
 import { paddockKeys } from './paddockKeys';
 import { paddockRepository } from './paddockRepository';
@@ -15,6 +15,8 @@ function useInvalidateAfterMove() {
 			queryClient.invalidateQueries({ queryKey: paddockKeys.all(activeCompanyId) }),
 			queryClient.invalidateQueries({ queryKey: ['batches', activeCompanyId] }),
 			queryClient.invalidateQueries({ queryKey: ['batch'] }),
+			// Who lives with whom changed.
+			queryClient.invalidateQueries({ queryKey: ['males-at-risk'] }),
 			// A served batch can take its service order with it (P22).
 			queryClient.invalidateQueries({ queryKey: ['service-orders'] })
 		]);
@@ -56,11 +58,29 @@ export const useRotatePaddock = () => {
 	});
 };
 
+export const useBringBatchesToPaddock = () => {
+	const invalidate = useInvalidateAfterMove();
+	const useCase = new BringBatchesToPaddockUseCase(paddockRepository);
+
+	return useMutation({
+		mutationFn: (v: {
+			paddockId: number;
+			batchIds: number[];
+			date: string;
+			placeDecisions: MovePlaceDecision[];
+			bullsStay?: boolean;
+			join?: MoveJoinAnswers;
+		}) => useCase.execute(v.paddockId, v.batchIds, v.date, v.placeDecisions, v.bullsStay, v.join),
+		onSuccess: invalidate
+	});
+};
+
 /** Previews write nothing: plain calls, not cached. */
 export const paddockPreviews = {
 	move: (batchId: number, paddockId: number | null, date: string) => new MoveBatchToPaddockUseCase(paddockRepository).preview(batchId, paddockId, date),
 	rotation: (fromPaddockId: number, toPaddockId: number, batchIds: number[], date: string) =>
 		new RotatePaddockUseCase(paddockRepository).preview(fromPaddockId, toPaddockId, batchIds, date),
+	bring: (paddockId: number, batchIds: number[], date: string) => new BringBatchesToPaddockUseCase(paddockRepository).preview(paddockId, batchIds, date),
 	forecast: (caravanIds: number[], destinationBatchIds: number[]) => paddockRepository.movementForecast(caravanIds, destinationBatchIds)
 };
 

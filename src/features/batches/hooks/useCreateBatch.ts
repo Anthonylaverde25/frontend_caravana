@@ -11,9 +11,15 @@ export function useCreateBatch() {
 
   return useMutation({
     mutationFn: (request: CreateBatchRequest) => createBatchUseCase.execute(request),
-    onSuccess: () => {
+    onSuccess: (_batch, request) => {
       queryClient.invalidateQueries({ queryKey: ['batches'] });
       queryClient.invalidateQueries({ queryKey: ['activities'] });
+
+      // Created in a paddock: its occupancy changes, and the service of the bulls there serves it.
+      if (request.place) {
+        queryClient.invalidateQueries({ queryKey: ['paddocks'] });
+        queryClient.invalidateQueries({ queryKey: ['service-orders'] });
+      }
     },
   });
 }

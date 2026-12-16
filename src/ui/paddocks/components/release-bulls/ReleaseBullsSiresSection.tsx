@@ -3,6 +3,7 @@ import {
 	Button,
 	Checkbox,
 	InputAdornment,
+	Paper,
 	Stack,
 	TableBody,
 	TableCell,
@@ -13,14 +14,15 @@ import {
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { Caravan } from '@/core/caravans/domain/entities/Caravan';
-import { partitionFitSires, resolveSireAdmission } from '@/core/caravans/domain/rules/resolveSireAdmission';
+import { partitionFitSires } from '@/core/caravans/domain/rules/resolveSireAdmission';
 import { usePreServiceBulls } from '@/features/gestation/hooks/usePreServiceBulls';
+import { useBusyBulls } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import SheetGrid from '@/components/sheet-grid/SheetGrid';
 import SheetGridEmptyRow from '@/components/sheet-grid/SheetGridEmptyRow';
-import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
-import SireAdmissionChip from '@/ui/batches/components/dialogs/start-service/SireAdmissionChip';
 import UnfitSiresNote from '@/ui/gestation/components/service-orders/UnfitSiresNote';
+import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
+import ReleaseBullsSireRow from './ReleaseBullsSireRow';
 
 interface ReleaseBullsSiresSectionProps {
 	availableMales: Caravan[];
@@ -32,6 +34,7 @@ interface ReleaseBullsSiresSectionProps {
 
 /**
  * Compact bull picker for «Soltar toros» using the canonical SheetGrid and existing sire fitness rules.
+ * A bull already out on another service is shown with its order and cannot be picked.
  */
 export default function ReleaseBullsSiresSection({
 	availableMales,
@@ -40,8 +43,9 @@ export default function ReleaseBullsSiresSection({
 	maleSearch,
 	setMaleSearch
 }: ReleaseBullsSiresSectionProps) {
-	const { headSx, indexSx, textCellSx, zebraBg, selectedBg } = useGridCellStyles();
+	const { headSx } = useGridCellStyles();
 	const { data: preServiceBulls = [] } = usePreServiceBulls();
+	const { data: busyBulls } = useBusyBulls();
 
 	const bullHealthMap = useMemo(() => new Map(preServiceBulls.map((b) => [b.caravan_id, b])), [preServiceBulls]);
 
@@ -63,7 +67,10 @@ export default function ReleaseBullsSiresSection({
 		);
 	}, [fitMales, maleSearch]);
 
-	const eligibleIds = useMemo(() => filteredMales.map((m) => m.id!), [filteredMales]);
+	const eligibleIds = useMemo(
+		() => filteredMales.filter((m) => !busyBulls?.has(m.id!)).map((m) => m.id!),
+		[filteredMales, busyBulls]
+	);
 	const allSelected = eligibleIds.length > 0 && eligibleIds.every((id) => selectedMaleIds.includes(id));
 	const someSelected = eligibleIds.some((id) => selectedMaleIds.includes(id)) && !allSelected;
 
@@ -78,192 +85,155 @@ export default function ReleaseBullsSiresSection({
 	};
 
 	return (
-		<Stack spacing={1.25}>
-			<Stack
-				direction="row"
-				alignItems="baseline"
-				justifyContent="space-between"
-				spacing={1}
-			>
-				<Typography sx={{ fontSize: '0.88rem', fontWeight: 700, color: 'text.primary' }}>
-					Toros a soltar
-				</Typography>
-				<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
-					{`${filteredMales.length} apto(s) · siguen en su Torada, marcados en servicio`}
-				</Typography>
-			</Stack>
-
-			<Stack
-				direction={{ xs: 'column', sm: 'row' }}
-				spacing={1}
-				alignItems={{ sm: 'center' }}
-			>
-				<TextField
-					size="small"
-					placeholder="Buscar toro por caravana, raza o lote…"
-					value={maleSearch}
-					onChange={(e) => setMaleSearch(e.target.value)}
-					sx={{ flex: 1 }}
-					InputProps={{
-						startAdornment: (
-							<InputAdornment position="start">
-								<FuseSvgIcon
-									size={16}
-									color="action"
-								>
-									heroicons-outline:magnifying-glass
-								</FuseSvgIcon>
-							</InputAdornment>
-						)
-					}}
-				/>
+		<Paper
+			variant="outlined"
+			sx={{ p: 2, borderRadius: '8px' }}
+		>
+			<Stack spacing={1.5}>
 				<Stack
 					direction="row"
-					spacing={0.5}
-					alignItems="center"
+					alignItems="baseline"
+					justifyContent="space-between"
+					flexWrap="wrap"
+					useFlexGap
+					spacing={1}
 				>
-					<Button
+					<Typography sx={sectionTitleSx}>4. Toros a soltar</Typography>
+					<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+						{`${eligibleIds.length} disponible(s) · siguen en su Torada, marcados en servicio`}
+					</Typography>
+				</Stack>
+
+				<Stack
+					direction={{ xs: 'column', sm: 'row' }}
+					spacing={1}
+					alignItems={{ sm: 'center' }}
+				>
+					<TextField
 						size="small"
-						variant="text"
-						disabled={eligibleIds.length === 0}
-						onClick={toggleAll}
-						sx={{
-							textTransform: 'none',
-							fontSize: '0.76rem',
-							fontWeight: 600,
-							borderRadius: '6px',
-							bgcolor: 'action.hover',
-							color: 'text.primary',
-							px: 1.25,
-							'&:hover': { bgcolor: 'action.selected' }
+						placeholder="Buscar toro por caravana, raza o lote…"
+						value={maleSearch}
+						onChange={(e) => setMaleSearch(e.target.value)}
+						sx={{ flex: 1 }}
+						InputProps={{
+							startAdornment: (
+								<InputAdornment position="start">
+									<FuseSvgIcon
+										size={16}
+										color="action"
+									>
+										heroicons-outline:magnifying-glass
+									</FuseSvgIcon>
+								</InputAdornment>
+							)
 						}}
+					/>
+					<Stack
+						direction="row"
+						spacing={0.5}
+						alignItems="center"
 					>
-						{allSelected ? 'Quitar visibles' : 'Marcar visibles'}
-					</Button>
-					{selectedMaleIds.length > 0 && (
 						<Button
 							size="small"
 							variant="text"
-							onClick={() => setSelectedMaleIds([])}
+							disabled={eligibleIds.length === 0}
+							onClick={toggleAll}
 							sx={{
 								textTransform: 'none',
 								fontSize: '0.76rem',
 								fontWeight: 600,
-								color: 'text.secondary',
-								borderRadius: '6px'
+								borderRadius: '6px',
+								bgcolor: 'action.hover',
+								color: 'text.primary',
+								px: 1.25,
+								'&:hover': { bgcolor: 'action.selected' }
 							}}
 						>
-							Limpiar
+							{allSelected ? 'Quitar visibles' : 'Marcar visibles'}
 						</Button>
-					)}
-				</Stack>
-			</Stack>
-
-			<UnfitSiresNote count={unfitCount} />
-
-			<SheetGrid
-				minWidth={560}
-				maxHeight={300}
-			>
-				<TableHead>
-					<TableRow>
-						<TableCell
-							align="center"
-							sx={{ ...headSx, width: 44, px: 0 }}
-						>
-							<Checkbox
+						{selectedMaleIds.length > 0 && (
+							<Button
 								size="small"
-								checked={allSelected}
-								indeterminate={someSelected}
-								disabled={eligibleIds.length === 0}
-								onChange={toggleAll}
-								sx={{ p: 0.25 }}
-							/>
-						</TableCell>
-						<TableCell sx={{ ...headSx, minWidth: 135 }}>Caravana</TableCell>
-						<TableCell sx={{ ...headSx, minWidth: 130 }}>Lote actual</TableCell>
-						<TableCell
-							align="right"
-							sx={{ ...headSx, width: 92 }}
-						>
-							Peso
-						</TableCell>
-						<TableCell
-							align="center"
-							sx={{ ...headSx, width: 82 }}
-						>
-							C.E.
-						</TableCell>
-						<TableCell
-							align="center"
-							sx={{ ...headSx, width: 130 }}
-						>
-							Aptitud
-						</TableCell>
-					</TableRow>
-				</TableHead>
-				<TableBody>
-					{filteredMales.length === 0 ? (
-						<SheetGridEmptyRow colSpan={6}>
-							No se encontraron toros aptos con el filtro actual.
-						</SheetGridEmptyRow>
-					) : (
-						filteredMales.map((male, index) => {
-							const checked = selectedMaleIds.includes(male.id!);
-							const health = bullHealthMap.get(male.id!);
-							const admission = resolveSireAdmission(male, health);
-							const caption =
-								[male.breed, male.teeth ? `${male.teeth}D` : null].filter(Boolean).join(' · ') ||
-								undefined;
+								variant="text"
+								onClick={() => setSelectedMaleIds([])}
+								sx={{
+									textTransform: 'none',
+									fontSize: '0.76rem',
+									fontWeight: 600,
+									color: 'text.secondary',
+									borderRadius: '6px'
+								}}
+							>
+								Limpiar
+							</Button>
+						)}
+					</Stack>
+				</Stack>
 
-							return (
-								<TableRow
+				<UnfitSiresNote count={unfitCount} />
+
+				<SheetGrid
+					minWidth={560}
+					maxHeight={380}
+				>
+					<TableHead>
+						<TableRow>
+							<TableCell
+								align="center"
+								sx={{ ...headSx, width: 44, px: 0 }}
+							>
+								<Checkbox
+									size="small"
+									checked={allSelected}
+									indeterminate={someSelected}
+									disabled={eligibleIds.length === 0}
+									onChange={toggleAll}
+									sx={{ p: 0.25 }}
+								/>
+							</TableCell>
+							<TableCell sx={{ ...headSx, minWidth: 135 }}>Caravana</TableCell>
+							<TableCell sx={{ ...headSx, minWidth: 130 }}>Lote actual</TableCell>
+							<TableCell
+								align="right"
+								sx={{ ...headSx, width: 92 }}
+							>
+								Peso
+							</TableCell>
+							<TableCell
+								align="center"
+								sx={{ ...headSx, width: 82 }}
+							>
+								C.E.
+							</TableCell>
+							<TableCell
+								align="center"
+								sx={{ ...headSx, width: 180 }}
+							>
+								Aptitud
+							</TableCell>
+						</TableRow>
+					</TableHead>
+					<TableBody>
+						{filteredMales.length === 0 ? (
+							<SheetGridEmptyRow colSpan={6}>
+								No se encontraron toros aptos con el filtro actual.
+							</SheetGridEmptyRow>
+						) : (
+							filteredMales.map((male, index) => (
+								<ReleaseBullsSireRow
 									key={male.id}
-									hover
-									onClick={() => toggleMale(male.id!)}
-									sx={{
-										cursor: 'pointer',
-										bgcolor: checked ? selectedBg : index % 2 === 1 ? zebraBg : undefined
-									}}
-								>
-									<TableCell sx={indexSx}>
-										<Checkbox
-											size="small"
-											checked={checked}
-											sx={{ p: 0.25 }}
-										/>
-									</TableCell>
-									<SheetGridTagCell
-										tag={male.identification}
-										caption={caption}
-									/>
-									<TableCell sx={textCellSx}>{male.batch_name ?? 'Torada General'}</TableCell>
-									<TableCell
-										align="right"
-										sx={{ ...textCellSx, fontVariantNumeric: 'tabular-nums' }}
-									>
-										{male.current_weight ? `${male.current_weight} kg` : '—'}
-									</TableCell>
-									<TableCell
-										align="center"
-										sx={{ ...textCellSx, fontVariantNumeric: 'tabular-nums' }}
-									>
-										{health?.scrotal_circumference_cm
-											? `${health.scrotal_circumference_cm} cm`
-											: '—'}
-									</TableCell>
-									<TableCell
-										align="center"
-										sx={{ ...textCellSx, px: 1 }}
-									>
-										<SireAdmissionChip admission={admission} />
-									</TableCell>
-								</TableRow>
-							);
-						})
-					)}
-				</TableBody>
-			</SheetGrid>
-		</Stack>
+									index={index}
+									male={male}
+									checked={selectedMaleIds.includes(male.id!)}
+									busy={busyBulls?.get(male.id!)}
+									health={bullHealthMap.get(male.id!)}
+									onToggle={() => toggleMale(male.id!)}
+								/>
+							))
+						)}
+					</TableBody>
+				</SheetGrid>
+			</Stack>
+		</Paper>
 	);
 }

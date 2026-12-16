@@ -3,7 +3,7 @@ import { Dialog, Box, Typography, alpha } from '@mui/material';
 import { useNavigate } from 'react-router';
 import useNavigationItems from '@/components/theme-layouts/components/navigation/hooks/useNavigationItems';
 import { useGrantedPermissions } from '@/features/access/useCan';
-import { satisfies } from '@/core/access/permissions';
+import { Permission, satisfies } from '@/core/access/permissions';
 import { SETTINGS_NAVIGATION_GROUPS, settingsSectionPath } from '@/ui/settings/config/settingsNavigation';
 import {
   HeaderQuickAction,
@@ -101,28 +101,41 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = 
         };
       });
 
-    const homeSubScreens: HeaderQuickAction[] = [
-      {
-        id: 'nav-home-dashboard',
-        category: 'Ir a pantalla',
-        title: 'Dashboard',
-        subtitle: 'Inicio',
-        icon: 'heroicons-outline:squares-2x2',
-        route: '/dashboard',
-        color: '#0ea5e9',
-        keywords: '/dashboard inicio tablero indicadores kpi',
-      },
-      {
-        id: 'nav-home-tasks',
-        category: 'Ir a pantalla',
-        title: 'Tareas',
-        subtitle: 'Inicio',
-        icon: 'heroicons-outline:check-circle',
-        route: '/tasks',
-        color: '#0ea5e9',
-        keywords: '/tasks inicio tareas pendientes urgentes',
-      },
-    ];
+    const homeSubScreens: HeaderQuickAction[] = (
+      [
+        {
+          id: 'nav-home-dashboard',
+          category: 'Ir a pantalla',
+          title: 'Dashboard',
+          subtitle: 'Inicio',
+          icon: 'heroicons-outline:squares-2x2',
+          route: '/dashboard',
+          color: '#0ea5e9',
+          keywords: '/dashboard inicio tablero indicadores kpi',
+        },
+        {
+          id: 'nav-home-tasks',
+          category: 'Ir a pantalla',
+          title: 'Tareas',
+          subtitle: 'Inicio',
+          icon: 'heroicons-outline:check-circle',
+          route: '/tasks',
+          color: '#0ea5e9',
+          keywords: '/tasks inicio tareas pendientes urgentes',
+        },
+        {
+          id: 'nav-home-paddocks',
+          category: 'Ir a pantalla',
+          title: 'Potreros',
+          subtitle: 'Inicio',
+          icon: 'heroicons-outline:map',
+          route: '/paddocks',
+          color: '#0ea5e9',
+          keywords: '/paddocks inicio potreros lotes rotacion pasturas',
+          permission: Permission.HERD_BATCHES_VIEW,
+        },
+      ] as HeaderQuickAction[]
+    ).filter((item) => satisfies(granted, item.permission));
 
     const settingsItems: HeaderQuickAction[] = SETTINGS_NAVIGATION_GROUPS.flatMap((group) =>
       group.items

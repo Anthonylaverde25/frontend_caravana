@@ -1,26 +1,16 @@
-import { Box, Button, Stack, Typography } from '@mui/material';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { ReactNode } from 'react';
+import { Box, Stack, Typography } from '@mui/material';
 import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { formatDate, formatHa, PADDOCK_KIND_LABEL, sinceLabel } from '@/core/paddocks/domain/rules/paddockRules';
-import PaddockServiceLine from './PaddockServiceLine';
-import PaddockBullsMenu from '../bulls/PaddockBullsMenu';
 
 interface PaddockDetailHeaderProps {
 	paddock: PaddockOccupancy;
-	canMove: boolean;
-	canStartService: boolean;
-	onReleaseBulls: () => void;
-	onRotate: () => void;
+	/** The paddock's buttons (PaddockHeaderActions). */
+	actions: ReactNode;
 }
 
 /** Header of the selected paddock panel: name, occupancy state, context line, and paddock-level actions. */
-export default function PaddockDetailHeader({
-	paddock,
-	canMove,
-	canStartService,
-	onReleaseBulls,
-	onRotate
-}: PaddockDetailHeaderProps) {
+export default function PaddockDetailHeader({ paddock, actions }: PaddockDetailHeaderProps) {
 	const area = formatHa(paddock.areaHa);
 
 	const subtitleParts = paddock.isOccupied
@@ -55,7 +45,7 @@ export default function PaddockDetailHeader({
 				gap: 2
 			}}
 		>
-			<Box sx={{ minWidth: 0, flex: '1 1 280px' }}>
+			<Box sx={{ minWidth: 0, flex: '1 1 220px' }}>
 				<Stack
 					direction="row"
 					alignItems="center"
@@ -106,45 +96,7 @@ export default function PaddockDetailHeader({
 				</Typography>
 			</Box>
 
-			<Stack
-				direction="row"
-				spacing={1}
-				flexWrap="wrap"
-				useFlexGap
-				alignItems="center"
-			>
-				<PaddockServiceLine
-					paddock={paddock}
-					canRelease={canStartService}
-					onRelease={onReleaseBulls}
-				/>
-				<PaddockBullsMenu
-					paddock={paddock}
-					canAct={canStartService}
-				/>
-				{canMove && paddock.batches.length > 0 && (
-					<Button
-						size="small"
-						variant="text"
-						color="inherit"
-						startIcon={<FuseSvgIcon size={16}>heroicons-outline:arrows-right-left</FuseSvgIcon>}
-						onClick={onRotate}
-						sx={{
-							height: 34,
-							px: 1.5,
-							fontSize: '0.8125rem',
-							fontWeight: 600,
-							textTransform: 'none',
-							borderRadius: '6px',
-							bgcolor: 'action.hover',
-							color: 'text.primary',
-							'&:hover': { bgcolor: 'action.selected' }
-						}}
-					>
-						{paddock.batches.length > 1 ? 'Rotar potrero completo' : 'Rotar'}
-					</Button>
-				)}
-			</Stack>
+			{actions}
 		</Box>
 	);
 }

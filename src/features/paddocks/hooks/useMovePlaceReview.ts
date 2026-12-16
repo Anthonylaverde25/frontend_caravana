@@ -10,10 +10,27 @@ export interface MovePlaceReview {
 	groups: PlaceGroup[];
 }
 
-/** A single batch's move, or a rotation of a paddock's batches. */
+/** A single batch's move, a rotation of a paddock's batches, or loose batches brought into a paddock. */
 export type MovePlaceTarget =
 	| { kind: 'move'; batchId: number; paddockId: number | null }
-	| { kind: 'rotation'; fromPaddockId: number; toPaddockId: number; batchIds: number[] };
+	| { kind: 'rotation'; fromPaddockId: number; toPaddockId: number; batchIds: number[] }
+	| { kind: 'bring'; toPaddockId: number; batchIds: number[] };
+
+function previewUrl(target: MovePlaceTarget): string {
+	if (target.kind === 'move') return `/batches/${target.batchId}/paddock-move/preview`;
+
+	return target.kind === 'rotation'
+		? `/paddocks/${target.fromPaddockId}/rotate/preview`
+		: `/paddocks/${target.toPaddockId}/bring/preview`;
+}
+
+function previewBody(target: MovePlaceTarget): Record<string, unknown> {
+	if (target.kind === 'move') return { paddock_id: target.paddockId };
+
+	return target.kind === 'rotation'
+		? { to_paddock_id: target.toPaddockId, batch_ids: target.batchIds }
+		: { batch_ids: target.batchIds };
+}
 
 interface MovePlaceReviewParams {
 	target: MovePlaceTarget;
@@ -43,17 +60,7 @@ export function useMovePlaceReview({ target, date, bullsStay, includedBatchIds, 
 				...(includedBatchIds.length > 0 ? { include_batch_ids: includedBatchIds } : {}),
 				...(joinOrderId ? { join_order_id: joinOrderId } : {})
 			};
-			const response =
-				target.kind === 'move'
-					? await axiosInstance.post(`/batches/${target.batchId}/paddock-move/preview`, {
-							paddock_id: target.paddockId,
-							...common
-						})
-					: await axiosInstance.post(`/paddocks/${target.fromPaddockId}/rotate/preview`, {
-							to_paddock_id: target.toPaddockId,
-							batch_ids: target.batchIds,
-							...common
-						});
+			const response = await axiosInstance.post(previewUrl(target), { ...previewBody(target), ...common });
 			return (response.data?.place_review ?? null) as MovePlaceReview | null;
 		},
 		// Who stands in the paddock changes outside this screen: read it fresh on every open.

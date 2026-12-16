@@ -93,6 +93,29 @@ export class ApiPaddockRepository implements IPaddockRepository {
 		return (response.data.moves ?? []).map(PaddockMapper.move);
 	}
 
+	async previewBring(paddockId: number, batchIds: number[], date: string): Promise<PaddockMove[]> {
+		const response = await axiosInstance.post<any>(`/paddocks/${paddockId}/bring/preview`, { batch_ids: batchIds, date });
+		return (response.data.moves ?? []).map(PaddockMapper.move);
+	}
+
+	async bring(
+		paddockId: number,
+		batchIds: number[],
+		date: string,
+		placeDecisions: MovePlaceDecision[],
+		bullsStay?: boolean,
+		join?: MoveJoinAnswers
+	): Promise<PaddockMove[]> {
+		const response = await axiosInstance.post<any>(`/paddocks/${paddockId}/bring`, {
+			batch_ids: batchIds,
+			date,
+			place_decisions: placeDecisions,
+			...(bullsStay === undefined ? {} : { bulls_stay: bullsStay }),
+			...joinPayload(join)
+		});
+		return (response.data.moves ?? []).map(PaddockMapper.move);
+	}
+
 	async movementForecast(caravanIds: number[], destinationBatchIds: number[]): Promise<PaddockMovementForecast> {
 		const response = await axiosInstance.post<any>('/paddocks/movement-forecast', { caravan_ids: caravanIds, destination_batch_ids: destinationBatchIds });
 		return PaddockMapper.forecast(response.data);

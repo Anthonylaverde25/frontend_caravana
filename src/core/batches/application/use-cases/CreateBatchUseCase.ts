@@ -4,10 +4,10 @@ import { Batch, CreateBatchRequest } from '../../domain/entities/Batch';
 export class CreateBatchUseCase {
   constructor(private batchRepository: IBatchRepository) {}
 
-  async execute(request: any): Promise<Batch> {
+  async execute({ place, ...request }: CreateBatchRequest): Promise<Batch> {
     // Domain Validation
-    const batchEntity = Batch.create(request);
-    
-    return this.batchRepository.create(batchEntity);
+    const batchEntity = Batch.create({ is_active: true, ...request });
+
+    return this.batchRepository.create(batchEntity, place);
   }
 }
