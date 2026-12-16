@@ -35,7 +35,8 @@ export function useRegisterCastration() {
 				'batch-overview',
 				'caravan-detail',
 				'caravan-category-changes',
-				'activities'
+				'activities',
+				'males-at-risk'
 			].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
 
 			toast.success(
@@ -66,7 +67,8 @@ export function useVoidCastration() {
 				'batch-overview',
 				'caravan-detail',
 				'caravan-category-changes',
-				'activities'
+				'activities',
+				'males-at-risk'
 			].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
 
 			toast.success('Castración anulada con éxito.');

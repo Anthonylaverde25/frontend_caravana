@@ -5,6 +5,7 @@ import type { BatchOverview } from '@/core/batches/domain/entities/BatchOverview
 import HerdBatchCompositionTable from './HerdBatchCompositionTable';
 import HerdBatchBullsOnService from './HerdBatchBullsOnService';
 import HerdBatchOutOfType from './HerdBatchOutOfType';
+import MalesAtRiskNotice from '../../males-at-risk/MalesAtRiskNotice';
 import { EMPTY_VALUE, formatPercent } from '../../../utils/herdFormat';
 
 interface HerdBatchCompositionProps {
@@ -101,6 +102,11 @@ export function HerdBatchComposition({
 			<HerdBatchOutOfType
 				batchId={batch.id as number}
 				onMove={onMoveOutOfType}
+			/>
+
+			<MalesAtRiskNotice
+				batchId={batch.id as number}
+				batchOf={(id) => (id === batch.id ? batch : undefined)}
 			/>
 
 			{hasNotes && (

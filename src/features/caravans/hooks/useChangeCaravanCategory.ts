@@ -38,7 +38,8 @@ export function useChangeCaravanCategory() {
 				'caravan-category-options',
 				'castration-candidates',
 				'activities',
-				'batches-out-of-type'
+				'batches-out-of-type',
+				'males-at-risk'
 			].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
 
 			const changed = results.filter((r) => r.changed).length;

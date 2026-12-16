@@ -56,6 +56,7 @@ export function useBulkTransferCaravans() {
       queryClient.invalidateQueries({ queryKey: ['batches'] });
       queryClient.invalidateQueries({ queryKey: ['batch'] });
       queryClient.invalidateQueries({ queryKey: ['batches-out-of-type'] });
+      queryClient.invalidateQueries({ queryKey: ['males-at-risk'] });
       queryClient.invalidateQueries({ queryKey: ['batch-weight-history'] });
       queryClient.invalidateQueries({ queryKey: ['caravan-movements'] });
       queryClient.invalidateQueries({ queryKey: ['activities'] });

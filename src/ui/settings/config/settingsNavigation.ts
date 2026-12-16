@@ -11,6 +11,7 @@ export type SettingsSectionId =
   | 'weighing-types'
   | 'milestone-weighing'
   | 'service-reminder'
+  | 'male-service-age'
   | 'paddocks'
   | 'warehouses'
   | 'item-units'
@@ -89,6 +90,13 @@ export const SETTINGS_NAVIGATION_GROUPS: SettingsNavGroupConfig[] = [
         icon: 'heroicons-outline:chat-bubble-left-ellipsis',
         title: 'Recordatorio de servicio',
         description: 'Cada cuántos días se pregunta por WhatsApp si el servicio sigue en su potrero.',
+        permission: LIVESTOCK_VIEW,
+      },
+      {
+        id: 'male-service-age',
+        icon: 'heroicons-outline:shield-exclamation',
+        title: 'Machos sin castrar',
+        description: 'Desde qué edad un macho puede servir y cuánto antes se avisa si está junto a hembras.',
         permission: LIVESTOCK_VIEW,
       },
       { id: 'paddocks', icon: 'heroicons-outline:map', title: 'Potreros', description: 'Potreros y corrales del campo, con su superficie.', permission: LIVESTOCK_VIEW },
