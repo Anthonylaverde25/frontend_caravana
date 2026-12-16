@@ -1,5 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import axiosInstance from '@/utils/axios';
+import type { MovePlaceReview } from '@/features/paddocks/hooks/useMovePlaceReview';
+import type { PlaceDecisionPayload } from './useServiceStartReview';
 
 export interface JuntadaBull {
 	id: number;
@@ -32,5 +34,26 @@ export function useServiceOrderJuntada(orderId: number | null | undefined, enabl
 		queryKey: ['service-orders', orderId, 'juntada'],
 		enabled: enabled && Boolean(orderId),
 		queryFn: async () => (await axiosInstance.get(`/service-orders/${orderId}/juntada`)).data as ServiceOrderJuntada
+	});
+}
+
+/** The paddock its females leave to may have the bulls of another service: how they stay with them. */
+export function useFemalesOutReview(
+	orderId: number | undefined,
+	paddockId: number | null,
+	date: string,
+	decisions: PlaceDecisionPayload[]
+) {
+	return useQuery({
+		queryKey: ['service-orders', orderId, 'juntada', 'females-out', paddockId, date, decisions],
+		enabled: Boolean(orderId) && paddockId !== null && !!date,
+		staleTime: 0,
+		placeholderData: keepPreviousData,
+		queryFn: async () => {
+			const response = await axiosInstance.get(`/service-orders/${orderId}/juntada`, {
+				params: { paddock_id: paddockId, date, place_decisions: decisions }
+			});
+			return (response.data.place_review ?? null) as MovePlaceReview | null;
+		}
 	});
 }

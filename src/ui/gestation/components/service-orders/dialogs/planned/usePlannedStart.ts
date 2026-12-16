@@ -93,7 +93,7 @@ export function usePlannedStart(order: ServiceOrder, open: boolean) {
 
 		if (maleIds.length === 0) return 'La orden se queda sin toros: cambiá alguno por otro toro.';
 
-		return place.validate();
+		return null;
 	};
 
 	const changedBulls = Object.keys(bullAnswers).length > 0;

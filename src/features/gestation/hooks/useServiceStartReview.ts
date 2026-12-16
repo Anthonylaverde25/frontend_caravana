@@ -3,20 +3,54 @@ import axiosInstance from '@/utils/axios';
 import { useCompany } from '@/contexts/CompanyContext';
 
 /** What a group of the place review asks for (Potreros P12). */
-export type PlaceAction = 'SET_ASIDE' | 'ACCEPT' | 'MOVE' | 'INCLUDE' | 'CHANGE_PLACE';
+export type PlaceAction = 'SET_ASIDE' | 'ACCEPT' | 'MOVE' | 'INCLUDE';
 
 /** A group of animals standing where the bulls go out, with what the start needs from the user. */
 export interface PlaceGroup {
 	key: string;
-	kind: 'OTHER_ORDER' | 'QUARANTINE' | 'FERTILE_MALES' | 'UNFIT_IN_SERVED' | 'OTHER_BATCH' | 'SERVED' | 'BYSTANDERS';
+	kind:
+		| 'OTHER_ORDER'
+		| 'QUARANTINE'
+		| 'FERTILE_MALES'
+		| 'UNFIT_IN_SERVED'
+		| 'OTHER_BATCH'
+		/** The paddock a batch is moved out to has the bulls of another service. */
+		| 'ENTRY_ELSEWHERE'
+		| 'SERVED'
+		| 'BYSTANDERS';
 	/** BLOCK stops the start, DECIDE waits for a decision, INFO is only shown. */
 	severity: 'BLOCK' | 'DECIDE' | 'INFO';
 	batch: { id: number; name: string } | null;
 	message: string;
 	caravans: { id: number; tag: string; reason?: string }[];
 	options: PlaceAction[];
+	/** Suggested, never marked: the user answers every question. */
 	default: PlaceAction | null;
 	counts: Record<string, number> | null;
+	/** Why an option is missing. */
+	note: string | null;
+	answer: PlaceAction | null;
+}
+
+/** The answer to one question, as the API takes it. */
+export interface PlaceDecisionPayload {
+	group: string;
+	action: PlaceAction;
+	destination_batch_id?: number;
+	destination_paddock_id?: number;
+	reason?: string;
+}
+
+/** A place read with the answers given so far: what is still missing and what will happen. */
+export interface PlaceReading {
+	groups: PlaceGroup[];
+	/** Group key → what its answer still needs; empty when it can go ahead. */
+	missing: Record<string, string>;
+	/** Who else is there and takes no part. */
+	notices: string[];
+	/** «Qué va a pasar», one sentence per consequence. */
+	outcome: string[];
+	exposure: { bulls: number; females: number };
 }
 
 /** What changed since a planned order was planned (P8). */
@@ -30,7 +64,7 @@ export interface PlanDifference {
 }
 
 export interface ServiceStartReview {
-	place: { paddock: { id: number; name: string } | null; groups: PlaceGroup[] } | null;
+	place: (PlaceReading & { paddock: { id: number; name: string } | null }) | null;
 	can_start: boolean;
 	blockers: { code: string; message: string; group?: string }[];
 	plan_differences?: PlanDifference[];
@@ -60,16 +94,19 @@ export interface ServiceStartReviewParams {
 	place: ServicePlace;
 	maleIds?: number[];
 	servedBatchIds?: number[];
+	/** The answers given so far: one may open another question. */
+	decisions?: PlaceDecisionPayload[];
 	enabled: boolean;
 }
 
 /**
  * The review before a natural service starts: the groups of the place (P12) and, for a planned
- * order, the differences with the plan. Read again whenever the place, the bulls or the date change.
+ * order, the differences with the plan. Read again whenever the place, the bulls, the date or an
+ * answer change.
  */
 export function useServiceStartReview(params: ServiceStartReviewParams) {
 	const { activeCompanyId } = useCompany();
-	const { batchId, serviceOrderId, startDate, endDate, place, maleIds = [], servedBatchIds = [], enabled } = params;
+	const { batchId, serviceOrderId, startDate, endDate, place, maleIds = [], servedBatchIds = [], decisions = [], enabled } = params;
 	const waitsForPaddock = place.mode === 'PADDOCK' && place.paddockId === null;
 
 	return useQuery({
@@ -83,20 +120,20 @@ export function useServiceStartReview(params: ServiceStartReviewParams) {
 			endDate,
 			place,
 			maleIds,
-			servedBatchIds
+			servedBatchIds,
+			decisions
 		],
 		queryFn: async () => {
-			const response = await axiosInstance.get('/service-orders/start-review', {
-				params: {
-					...(serviceOrderId
-						? { service_order_id: serviceOrderId }
-						: { batch_id: batchId, service_method: 'NATURAL' }),
-					start_date: startDate,
-					end_date: endDate || undefined,
-					...placeParams(place),
-					male_caravan_ids: maleIds.length > 0 ? maleIds : undefined,
-					served_batch_ids: servedBatchIds.length > 0 ? servedBatchIds : undefined
-				}
+			const response = await axiosInstance.post('/service-orders/start-review', {
+				...(serviceOrderId
+					? { service_order_id: serviceOrderId }
+					: { batch_id: batchId, service_method: 'NATURAL' }),
+				start_date: startDate,
+				...(endDate ? { end_date: endDate } : {}),
+				...placeParams(place),
+				...(maleIds.length > 0 ? { male_caravan_ids: maleIds } : {}),
+				...(servedBatchIds.length > 0 ? { served_batch_ids: servedBatchIds } : {}),
+				place_decisions: decisions
 			});
 			return response.data as ServiceStartReview;
 		},

@@ -89,6 +89,13 @@ export function useOrderSheetFlow({
 			return;
 		}
 
+		const unanswered = planned ? null : places.validateAnswers(placeLots);
+
+		if (unanswered) {
+			enqueueSnackbar(unanswered, { variant: 'warning' });
+			return;
+		}
+
 		details.setErrors({});
 		try {
 			if (mode === 'register') {
@@ -117,11 +124,11 @@ export function useOrderSheetFlow({
 				.response?.data;
 			const errors = data?.errors ?? {};
 			details.setErrors(errors);
-			places.takeServerErrors(lots, errors);
+			const asksAgain = places.takeServerErrors(lots, errors);
 			enqueueSnackbar(data?.message ?? 'No se pudo guardar la orden.', { variant: 'error' });
 
-			// What the server objected to is corrected on the sheet, where it shows in red.
-			if (Object.keys(errors).length > 0) setConfirming(false);
+			// A question is answered right here; anything else is corrected on the sheet, where it shows in red.
+			if (Object.keys(errors).length > 0 && !asksAgain) setConfirming(false);
 		}
 	};
 

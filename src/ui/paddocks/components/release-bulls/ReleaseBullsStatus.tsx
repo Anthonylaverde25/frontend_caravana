@@ -1,7 +1,6 @@
 import { Alert } from '@mui/material';
-import PlaceBullRatioNote from '@/ui/gestation/components/service-place/PlaceBullRatioNote';
-import PlaceSummaryNote from '@/ui/gestation/components/service-place/PlaceSummaryNote';
 import type { ServicePlaceStep } from '@/ui/gestation/components/service-place/useServicePlaceStep';
+import { BullRatioNote } from '@/ui/gestation/components/service-verification/VerificationOutcome';
 
 interface ReleaseBullsStatusProps {
 	/** The first thing still to load, or null when the review of the place can be read. */
@@ -9,16 +8,18 @@ interface ReleaseBullsStatusProps {
 	place: ServicePlaceStep;
 }
 
+const note = { borderRadius: '6px', fontSize: '0.8rem', py: 0.5 } as const;
+
 /**
- * The foot of the left column: what is still missing or, once there are batches and bulls, the
- * ratio of the service and what will happen in the paddock with the answers given.
+ * The foot of the left column: what is still missing or, once there are batches and bulls, what
+ * stops them from going out and the ratio of the service.
  */
 export default function ReleaseBullsStatus({ missing, place }: ReleaseBullsStatusProps) {
 	if (missing) {
 		return (
 			<Alert
 				severity="info"
-				sx={{ borderRadius: '6px' }}
+				sx={note}
 			>
 				{missing}
 			</Alert>
@@ -27,11 +28,19 @@ export default function ReleaseBullsStatus({ missing, place }: ReleaseBullsStatu
 
 	return (
 		<>
-			<PlaceBullRatioNote exposure={place.exposure} />
-			{!place.review.isLoading && (
-				<PlaceSummaryNote
-					lines={place.summary.lines}
-					stale={place.summary.stale}
+			{place.blocks.map((g) => (
+				<Alert
+					key={g.key}
+					severity="error"
+					sx={note}
+				>
+					{g.message}
+				</Alert>
+			))}
+			{place.reading && (
+				<BullRatioNote
+					exposure={place.reading.exposure}
+					stale={place.stale}
 				/>
 			)}
 		</>

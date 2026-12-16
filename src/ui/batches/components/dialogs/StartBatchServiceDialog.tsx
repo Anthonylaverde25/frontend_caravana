@@ -30,6 +30,8 @@ import BatchQuickTransferDialog from '../details/BatchQuickTransferDialog';
 import StartServiceFooter from './start-service/StartServiceFooter';
 import ServicePlaceSection from '@/ui/gestation/components/service-place/ServicePlaceSection';
 import { useServicePlaceStep } from '@/ui/gestation/components/service-place/useServicePlaceStep';
+import ServiceVerificationDialog from '@/ui/gestation/components/service-verification/ServiceVerificationDialog';
+import { useServiceVerification } from '@/ui/gestation/components/service-verification/useServiceVerification';
 
 interface StartBatchServiceDialogProps {
   open: boolean;
@@ -62,27 +64,15 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
   });
   const isLastStep = w.activeStep === w.steps.length - 1;
 
-  const handleNext = () => {
-    const error = w.stepError() ?? (onPlaceStep ? place.validate() : null);
-    if (error) {
-      enqueueSnackbar(error, { variant: 'warning' });
-      return;
-    }
-    if (!isLastStep) {
-      w.setActiveStep((prev) => prev + 1);
-      return;
-    }
+  const submit = () => {
     if (!batch?.id) return;
-    if (rest.blocks) {
-      enqueueSnackbar('Hay vientres que no llegan a estar aptos en este servicio: marcá la casilla para incluirlos igual, o sacalos del lote.', { variant: 'warning' });
-      return;
-    }
     startMutation.mutate(
       { id: batch.id, ...w.payload(), ...(w.reviewsPlace ? place.payload() : {}), accept_not_rested: rest.accepted },
       {
-        // The groups the backend objected to are shown on each block of the review.
-        onError: (err: unknown) =>
-          place.decisions.takeServerErrors((err as { response?: { data?: { errors?: Record<string, string[]> } } })?.response?.data?.errors),
+        // What the backend objected to is shown on each question of the window.
+        onError: (err: unknown) => {
+          verification.takeServerErrors((err as { response?: { data?: { errors?: Record<string, string[]> } } })?.response?.data?.errors);
+        },
         onSuccess: (order: { id: number; service_method?: string }) => {
           onClose();
           onSuccess?.();
@@ -93,6 +83,28 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
         },
       }
     );
+  };
+  const verification = useServiceVerification({ place, rest, submit });
+
+  const handleNext = () => {
+    const error = w.stepError() ?? (onPlaceStep ? place.validatePlace() : null);
+    if (error) {
+      enqueueSnackbar(error, { variant: 'warning' });
+      return;
+    }
+    if (!isLastStep) {
+      w.setActiveStep((prev) => prev + 1);
+      return;
+    }
+    if (w.reviewsPlace) {
+      verification.start();
+      return;
+    }
+    if (rest.blocks) {
+      enqueueSnackbar('Hay vientres que no llegan a estar aptos en este servicio: marcá la casilla para incluirlos igual, o sacalos del lote.', { variant: 'warning' });
+      return;
+    }
+    submit();
   };
 
   if (!batch) return null;
@@ -207,7 +219,8 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
                 />
               )}
               {onPlaceStep && <ServicePlaceSection step={place} />}
-              {isLastStep && (
+              {/* A natural service asks it in the verification window. */}
+              {isLastStep && !w.reviewsPlace && (
                 <PostpartumRestNotice females={rest.taken} restDays={rest.restDays} accepted={rest.accepted} onAcceptedChange={rest.setAccepted} />
               )}
             </>
@@ -224,6 +237,7 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
         onCancel={onClose}
         onNext={handleNext}
       />
+      <ServiceVerificationDialog verification={verification} submitLabel="Iniciar servicio" busy={startMutation.isPending} />
       <BatchQuickTransferDialog open={settingApart !== null} onClose={() => setSettingApart(null)} batch={batch} initialSelectedIds={settingApart ?? undefined} />
     </Dialog>
   );

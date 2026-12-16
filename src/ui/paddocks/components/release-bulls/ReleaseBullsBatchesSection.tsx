@@ -24,7 +24,7 @@ import type { ReleaseBullsWizard } from './useReleaseBullsWizard';
 const COLUMNS = 4;
 
 /**
- * "3. Lotes y vientres" of «Soltar toros»: the paddock by batch. The bulls loose here serve every
+ * "3. ¿Qué lotes entran al servicio?" of «Soltar toros»: the paddock by batch. The bulls loose here serve every
  * empty female of each batch marked, so the choice is by batch; the rows only show who enters.
  */
 export default function ReleaseBullsBatchesSection({ wizard }: { wizard: ReleaseBullsWizard }) {
@@ -42,7 +42,7 @@ export default function ReleaseBullsBatchesSection({ wizard }: { wizard: Release
 			variant="outlined"
 			sx={{ p: 2, borderRadius: '8px' }}
 		>
-			<Typography sx={{ ...sectionTitleSx, mb: 1.5 }}>3. Lotes y vientres</Typography>
+			<Typography sx={{ ...sectionTitleSx, mb: 1.5 }}>3. ¿Qué lotes entran al servicio?</Typography>
 			<Stack spacing={1.5}>
 				<Stack
 					direction={{ xs: 'column', sm: 'row' }}
@@ -117,12 +117,12 @@ export default function ReleaseBullsBatchesSection({ wizard }: { wizard: Release
 					</TableBody>
 				</SheetGrid>
 
-				{staying.length > 0 && (
+				{selectedBatchIds.length > 0 && staying.length > 0 && (
 					<Alert
-						severity="warning"
+						severity="info"
 						sx={{ fontSize: '0.8rem', py: 0.5, borderRadius: '6px' }}
 					>
-						{`${staying.map((g) => g.name).join(', ')} queda${staying.length > 1 ? 'n' : ''} en el potrero con los toros: en «5. Revisión» decidís sumarlo o moverlo.`}
+						{`${staying.map((g) => g.name).join(', ')} también ${staying.length > 1 ? 'están' : 'está'} en el potrero: al soltar los toros te preguntamos qué hacer.`}
 					</Alert>
 				)}
 			</Stack>

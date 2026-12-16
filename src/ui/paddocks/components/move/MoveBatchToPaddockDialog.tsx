@@ -106,7 +106,7 @@ export default function MoveBatchToPaddockDialog({
 
 	const confirm = async () => {
 		if (preview?.joinChoice && joinOrderId === null) {
-			setDomain('Elegí a qué servicio se suma el lote.');
+			setDomain('Elegí con qué toros queda el lote.');
 			return;
 		}
 

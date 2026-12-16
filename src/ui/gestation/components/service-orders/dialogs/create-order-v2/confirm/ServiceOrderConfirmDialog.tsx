@@ -11,6 +11,8 @@ interface ServiceOrderConfirmDialogProps extends ServiceOrderConfirmSummaryProps
 	busy: boolean;
 	/** Females entering without their rest after calving, and the user's word for the ones not fit in it. */
 	postpartumRest?: OrderPostpartumRest;
+	/** Where each batch's place draws its questions: who else would be with the bulls. */
+	questionsSlotRef?: (element: HTMLElement | null) => void;
 	/** "Volver": back to the sheet, with everything still declared there. */
 	onClose: () => void;
 	onConfirm: () => void;
@@ -18,7 +20,8 @@ interface ServiceOrderConfirmDialogProps extends ServiceOrderConfirmSummaryProps
 
 /**
  * The confirmation over the sheet, read back as a whole: what each batch gets and what will happen.
- * Nothing is edited here; "Volver" goes back to the dialog that declared it.
+ * Only the questions of the place are answered here; "Volver" goes back to the dialog that declared
+ * the rest.
  */
 export const ServiceOrderConfirmDialog: React.FC<ServiceOrderConfirmDialogProps> = ({
 	open,
@@ -27,6 +30,7 @@ export const ServiceOrderConfirmDialog: React.FC<ServiceOrderConfirmDialogProps>
 	onClose,
 	onConfirm,
 	postpartumRest,
+	questionsSlotRef,
 	...summary
 }) => {
 	const registering = summary.mode === 'register';
@@ -77,6 +81,10 @@ export const ServiceOrderConfirmDialog: React.FC<ServiceOrderConfirmDialogProps>
 
 			<Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
 				<ServiceOrderConfirmSummary {...summary} />
+				<Box
+					ref={questionsSlotRef}
+					sx={{ display: 'flex', flexDirection: 'column', gap: 2, '&:empty': { display: 'none' } }}
+				/>
 				{!registering && postpartumRest && (
 					<PostpartumRestNotice
 						females={postpartumRest.taken}

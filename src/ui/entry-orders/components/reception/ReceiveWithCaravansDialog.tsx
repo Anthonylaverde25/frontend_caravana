@@ -18,6 +18,7 @@ import TriAttachment from './TriAttachment';
 import { type ReceptionSender, useDteReception } from './useDteReception';
 import { troopContextOf } from './useReceptionRows';
 import DestinationPaddockField from '@/ui/paddocks/components/shared/DestinationPaddockField';
+import PendingDestinationPaddockDialog from '@/ui/paddocks/components/shared/PendingDestinationPaddockDialog';
 import { useDestinationPaddocks } from '@/ui/paddocks/components/shared/useDestinationPaddocks';
 import { receptionDestinationBatchIds } from './receptionPaddocks';
 import { dteLabel } from '../entryOrderFormat';
@@ -118,6 +119,7 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
   };
 
   return (
+    <>
     <Dialog fullScreen open={dte != null} onClose={requestClose} TransitionComponent={SlideUp} PaperProps={{ sx: { borderRadius: 0, bgcolor: 'background.default' } }}>
       <FullScreenEntryBar
         title={title}
@@ -215,6 +217,8 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
         }}
       />
     </Dialog>
+    <PendingDestinationPaddockDialog pending={paddocks.pending} onClose={paddocks.donePending} />
+    </>
   );
 };
 

@@ -39,7 +39,7 @@ export default function LotPlacePanel({ lots, batches, details, planned, places 
 			>
 				{planned
 					? 'Dónde se planifica el servicio de cada lote. Quién más está ahí se revisa cuando la orden se inicie.'
-					: 'Dónde salen los toros de cada lote y qué pasa con los otros animales de ese lugar.'}
+					: 'Dónde salen los toros de cada lote. Al iniciar te preguntamos por los otros animales de ese lugar.'}
 			</Typography>
 			{lots.length > 1 && (
 				<LotTabs
@@ -60,6 +60,7 @@ export default function LotPlacePanel({ lots, batches, details, planned, places 
 						planned={planned}
 						visible={lot.batchId === (active ?? lots[0].batchId)}
 						places={places}
+						named={lots.length > 1}
 					/>
 				))}
 			</Box>

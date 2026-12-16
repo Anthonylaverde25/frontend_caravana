@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ServiceIncident } from './useServiceIncidents';
 import axiosInstance from '@/utils/axios';
+import type { PlaceDecisionPayload } from './useServiceStartReview';
 import type { ServiceEntryKind } from '@/core/batches/domain/entities/Batch';
 import type { OrderNotificationRef, OrderStaffRef } from '@/components/orders/OrderResponsibilityCard';
 
@@ -224,6 +225,7 @@ export function useCloseServiceOrderWithBullWithdrawal() {
       completedByEmployeeId,
       femalesAfterService,
       femalesPaddockId,
+      placeDecisions,
     }: {
       id: number;
       withdrawalDate: string;
@@ -234,6 +236,8 @@ export function useCloseServiceOrderWithBullWithdrawal() {
       /** In a juntada: whether its females leave the paddock or stay with the other order's bulls. */
       femalesAfterService?: 'MOVE_OUT' | 'STAY_WITH_BULLS' | null;
       femalesPaddockId?: number | null;
+      /** How they stay with the bulls of the paddock they leave to. */
+      placeDecisions?: PlaceDecisionPayload[];
     }) => {
       const response = await axiosInstance.post(`/service-orders/${id}/close-service`, {
         withdrawal_date: withdrawalDate,
@@ -243,6 +247,7 @@ export function useCloseServiceOrderWithBullWithdrawal() {
         completed_by_employee_id: completedByEmployeeId ?? null,
         females_after_service: femalesAfterService ?? null,
         females_paddock_id: femalesPaddockId ?? null,
+        place_decisions: placeDecisions ?? [],
       });
       return response.data;
     },

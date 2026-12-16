@@ -243,6 +243,7 @@ export const CreateServiceOrderFullScreenDialog: React.FC<CreateServiceOrderFull
 						? places.summaryOf(flow.lots.filter((lot) => lotHasPlace(type, lot)))
 						: undefined
 				}
+				questionsSlotRef={places.setQuestionsSlot}
 				postpartumRest={postpartumRest}
 				submitLabel={flow.submitLabel}
 				busy={flow.busy}

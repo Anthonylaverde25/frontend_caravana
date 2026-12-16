@@ -1,6 +1,7 @@
 import { Alert, Box, FormControlLabel, FormHelperText, MenuItem, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { usePaddocks } from '@/features/paddocks/hooks/usePaddocks';
 import type { FemalesAfterService } from '@/features/gestation/hooks/useServiceOrderJuntada';
+import VerificationQuestions from '@/ui/gestation/components/service-verification/VerificationQuestions';
 import type { JuntadaFemalesChoice } from './useJuntadaFemalesChoice';
 
 interface JuntadaFemalesSectionProps {
@@ -63,6 +64,14 @@ export default function JuntadaFemalesSection({ state, showErrors, disabled }: J
 							</MenuItem>
 						))}
 					</TextField>
+				)}
+				{state.choice === 'MOVE_OUT' && state.reading && (
+					<Box sx={{ ml: 3.5, mb: 1 }}>
+						<Typography variant="body2" sx={{ mb: 1 }}>
+							{`En ${state.reading.paddock.name ?? 'ese potrero'} están los toros de ${state.reading.order.code}. ¿Qué hacemos?`}
+						</Typography>
+						<VerificationQuestions reading={state.reading} placePaddockId={state.reading.paddock.id} decisions={state.decisions} disabled={disabled} />
+					</Box>
 				)}
 				<FormControlLabel
 					value="STAY_WITH_BULLS"

@@ -1,13 +1,12 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import axiosInstance from '@/utils/axios';
 import { useCompany } from '@/contexts/CompanyContext';
-import type { PlaceGroup } from '@/features/gestation/hooks/useServiceStartReview';
+import type { PlaceDecisionPayload, PlaceReading } from '@/features/gestation/hooks/useServiceStartReview';
 
 /** Who meets the bulls in a move's target paddock and what must be answered for each. */
-export interface MovePlaceReview {
+export interface MovePlaceReview extends PlaceReading {
 	order: { id: number; code: string };
 	paddock: { id: number; name: string | null };
-	groups: PlaceGroup[];
 }
 
 /** A single batch's move, a rotation of a paddock's batches, or loose batches brought into a paddock. */
@@ -37,8 +36,8 @@ interface MovePlaceReviewParams {
 	date: string;
 	/** undefined: the bulls follow their default (they go when every served batch moves). */
 	bullsStay?: boolean;
-	/** Batches already added in the review: their own unfit females are asked about. */
-	includedBatchIds: number[];
+	/** The answers given so far: one may open another question. */
+	decisions: PlaceDecisionPayload[];
 	/** Two services in the target paddock (a juntada): the one a batch without bulls joins. */
 	joinOrderId?: number | null;
 	enabled: boolean;
@@ -46,18 +45,25 @@ interface MovePlaceReviewParams {
 
 /**
  * The place review of a move (follow-up of P12), read from the move's preview: read again when the
- * answer about the bulls or the batches added change. Null when the move brings nobody to the bulls.
+ * answer about the bulls or any other changes. Null when the move brings nobody to the bulls.
  */
-export function useMovePlaceReview({ target, date, bullsStay, includedBatchIds, joinOrderId, enabled }: MovePlaceReviewParams) {
+export function useMovePlaceReview({
+	target,
+	date,
+	bullsStay,
+	decisions,
+	joinOrderId,
+	enabled
+}: MovePlaceReviewParams) {
 	const { activeCompanyId } = useCompany();
 
 	return useQuery({
-		queryKey: ['paddocks', 'move-place-review', activeCompanyId, target, date, bullsStay, includedBatchIds, joinOrderId],
+		queryKey: ['paddocks', 'move-place-review', activeCompanyId, target, date, bullsStay, decisions, joinOrderId],
 		queryFn: async () => {
 			const common = {
 				date,
 				...(bullsStay === undefined ? {} : { bulls_stay: bullsStay }),
-				...(includedBatchIds.length > 0 ? { include_batch_ids: includedBatchIds } : {}),
+				...(decisions.length > 0 ? { place_decisions: decisions } : {}),
 				...(joinOrderId ? { join_order_id: joinOrderId } : {})
 			};
 			const response = await axiosInstance.post(previewUrl(target), { ...previewBody(target), ...common });

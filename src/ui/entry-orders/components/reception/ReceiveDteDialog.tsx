@@ -9,6 +9,7 @@ import ReceivedHeadsField, { HeadsComparison } from './ReceivedHeadsField';
 import HeadsByBatchField from './HeadsByBatchField';
 import ReceptionDestinationBlock from './ReceptionDestinationBlock';
 import DestinationPaddockField from '@/ui/paddocks/components/shared/DestinationPaddockField';
+import PendingDestinationPaddockDialog from '@/ui/paddocks/components/shared/PendingDestinationPaddockDialog';
 import { useDestinationPaddocks } from '@/ui/paddocks/components/shared/useDestinationPaddocks';
 import { receptionDestinationBatchIds } from './receptionPaddocks';
 import { useDteReception } from './useDteReception';
@@ -46,6 +47,7 @@ export const ReceiveDteDialog: React.FC<ReceiveDteDialogProps> = ({ order, dte, 
   };
 
   return (
+    <>
     <Dialog open={dte != null} onClose={requestClose} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
       <Box sx={{ py: 1.5, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
         <Box>
@@ -145,6 +147,8 @@ export const ReceiveDteDialog: React.FC<ReceiveDteDialogProps> = ({ order, dte, 
         }}
       />
     </Dialog>
+    <PendingDestinationPaddockDialog pending={paddocks.pending} onClose={paddocks.donePending} />
+    </>
   );
 };
 

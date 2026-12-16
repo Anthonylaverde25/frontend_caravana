@@ -45,7 +45,7 @@ export function useGroupMoveReview({ target, date, enabled, onAnswer }: GroupMov
 	/** Checked on the confirm click: the first thing still missing, or null. */
 	const validate = (): string | null =>
 		preview?.some((m) => m.joinChoice) && joinOrderId === null
-			? 'Elegí a qué servicio se suman los lotes sin toros.'
+			? 'Elegí con qué toros quedan los lotes.'
 			: place.validate();
 
 	const answers = () => ({

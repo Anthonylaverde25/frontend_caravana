@@ -84,6 +84,13 @@ export const paddockPreviews = {
 	forecast: (caravanIds: number[], destinationBatchIds: number[]) => paddockRepository.movementForecast(caravanIds, destinationBatchIds)
 };
 
+/** A destination batch that could not enter the paddock chosen for it, and why. */
+export interface RefilledBatchProblem {
+	batchId: number;
+	paddockId: number;
+	message: string;
+}
+
 /**
  * After a confirmed transfer, weaning or reception: the empty destination batches enter the
  * paddock the operator chose, on the day of the movement. A refusal is reported, never undoes it.
@@ -92,14 +99,18 @@ export const usePlaceRefilledBatches = () => {
 	const invalidate = useInvalidateAfterMove();
 	const useCase = new MoveBatchToPaddockUseCase(paddockRepository);
 
-	return async (choices: [number, number][], date: string): Promise<string[]> => {
-		const problems: string[] = [];
+	return async (choices: [number, number][], date: string): Promise<RefilledBatchProblem[]> => {
+		const problems: RefilledBatchProblem[] = [];
 		for (const [batchId, paddockId] of choices) {
 			try {
 				await useCase.execute(batchId, paddockId, date, 'BATCH_REFILLED');
 			} catch (error) {
 				const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
-				problems.push(message ?? 'No se pudo registrar el potrero del lote destino.');
+				problems.push({
+					batchId,
+					paddockId,
+					message: message ?? 'No se pudo registrar el potrero del lote destino.'
+				});
 			}
 		}
 		if (choices.length > 0) await invalidate();

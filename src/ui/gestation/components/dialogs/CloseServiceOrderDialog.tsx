@@ -19,6 +19,7 @@ import { useSnackbar } from 'notistack';
 import { useCompany } from '@/contexts/CompanyContext';
 import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { ServiceOrder, useCloseServiceOrderWithBullWithdrawal, servesBatch } from '@/features/gestation/hooks/useServiceOrders';
+import type { PlaceDecisionPayload } from '@/features/gestation/hooks/useServiceStartReview';
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { todayLocal } from '../service-orders/dialogs/create-order-v2/orderSheetDates';
@@ -84,7 +85,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
   }, [activeBullIds, caravans]);
 
   const destinations = useWithdrawalDestinations(open, order?.id, activeBulls, operationalBatches);
-  const juntada = useJuntadaFemalesChoice(open, order?.id);
+  const juntada = useJuntadaFemalesChoice(open, order?.id, withdrawalDate);
 
   useEffect(() => {
     if (open) {
@@ -101,6 +102,11 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
       setShowErrors(true);
       return;
     }
+    const placeProblem = juntada.checkPlace();
+    if (placeProblem) {
+      enqueueSnackbar(placeProblem, { variant: 'warning' });
+      return;
+    }
 
     const payload: {
       id: number;
@@ -111,6 +117,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
       completedByEmployeeId?: number | null;
       femalesAfterService?: 'MOVE_OUT' | 'STAY_WITH_BULLS' | null;
       femalesPaddockId?: number | null;
+      placeDecisions?: PlaceDecisionPayload[];
     } = {
       id: order.id,
       withdrawalDate,
@@ -127,7 +134,8 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
         onClose();
         onSuccess?.();
       },
-      onError: (err: { response?: { data?: { message?: string } }; message?: string }) => {
+      onError: (err: { response?: { data?: { message?: string; errors?: Record<string, string[]> } }; message?: string }) => {
+        juntada.decisions.takeServerErrors(err?.response?.data?.errors);
         enqueueSnackbar(err?.response?.data?.message || err?.message || 'Error al retirar la torada', { variant: 'error' });
       },
     });

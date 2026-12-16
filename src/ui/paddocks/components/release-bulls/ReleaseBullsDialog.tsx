@@ -9,9 +9,10 @@ import { useBatches } from '@/features/batches/hooks/useBatches';
 import { useStartBatchService } from '@/features/batches/hooks/useStartBatchService';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useServicePlaceStep } from '@/ui/gestation/components/service-place/useServicePlaceStep';
+import ServiceVerificationDialog from '@/ui/gestation/components/service-verification/ServiceVerificationDialog';
+import { useServiceVerification } from '@/ui/gestation/components/service-verification/useServiceVerification';
 import ReleaseBullsBatchesSection from './ReleaseBullsBatchesSection';
 import ReleaseBullsContextCard from './ReleaseBullsContextCard';
-import ReleaseBullsReviewPanel from './ReleaseBullsReviewPanel';
 import ReleaseBullsServiceCard from './ReleaseBullsServiceCard';
 import ReleaseBullsSiresSection from './ReleaseBullsSiresSection';
 import ReleaseBullsStatus from './ReleaseBullsStatus';
@@ -40,7 +41,8 @@ type ServerErrors = {
 /**
  * «Soltar toros en el potrero» (Potreros P17/P20), full screen like the other entry sheets.
  * Left: the paddock, the dates of the service and where it stands. Right: the sheets worked on,
- * in order: batches, bulls and the review (place and postpartum rest). The business rules live in the hooks.
+ * batches and bulls. Who else would be with the bulls, and who calved too recently, is asked in the
+ * verification window on the start click. The business rules live in the hooks.
  */
 function ReleaseBullsSheet({ paddock, onClose }: { paddock: PaddockOccupancy; onClose: () => void }) {
 	const { activeCompanyId } = useCompany();
@@ -48,7 +50,7 @@ function ReleaseBullsSheet({ paddock, onClose }: { paddock: PaddockOccupancy; on
 	const { data: allCaravans = [], isLoading } = useCaravans(activeCompanyId, 'all');
 	const { data: batchData } = useBatches(undefined, undefined, 'own');
 	const batches = useMemo(() => (Array.isArray(batchData) ? batchData : []), [batchData]);
-	const w = useReleaseBullsWizard(true, paddock, batches, allCaravans);
+	const w = useReleaseBullsWizard(paddock, batches, allCaravans);
 	const rest = useReleaseBullsRest(true, w);
 	const startMutation = useStartBatchService(w.anchorId, `Toros soltados en ${paddock.name}`);
 
@@ -61,22 +63,7 @@ function ReleaseBullsSheet({ paddock, onClose }: { paddock: PaddockOccupancy; on
 		otherServedBatchIds: w.otherServedIds
 	});
 
-	const handleSubmit = () => {
-		const error = w.missing ?? place.validate();
-
-		if (error) {
-			enqueueSnackbar(error, { variant: 'warning' });
-			return;
-		}
-
-		if (rest.blocks) {
-			enqueueSnackbar(
-				'Hay vientres que no llegan a estar aptos en este servicio: marcá la casilla para incluirlos igual.',
-				{ variant: 'warning' }
-			);
-			return;
-		}
-
+	const submit = () =>
 		startMutation.mutate(
 			{
 				id: w.anchorId,
@@ -85,12 +72,18 @@ function ReleaseBullsSheet({ paddock, onClose }: { paddock: PaddockOccupancy; on
 				accept_not_rested: rest.accepted
 			},
 			{
-				// The groups the backend objected to are shown on each block of the review.
-				onError: (err: unknown) =>
-					place.decisions.takeServerErrors((err as ServerErrors)?.response?.data?.errors),
+				// What the backend objected to is shown on each question of the window.
+				onError: (err: unknown) => {
+					verification.takeServerErrors((err as ServerErrors)?.response?.data?.errors);
+				},
 				onSuccess: () => onClose()
 			}
 		);
+	const verification = useServiceVerification({ place, rest, submit });
+
+	const handleSubmit = () => {
+		if (w.missing) enqueueSnackbar(w.missing, { variant: 'warning' });
+		else verification.start();
 	};
 
 	const bullCount = w.selectedMaleIds.length;
@@ -110,7 +103,7 @@ function ReleaseBullsSheet({ paddock, onClose }: { paddock: PaddockOccupancy; on
 		>
 			<FullScreenEntryBar
 				title={`Soltar toros · ${paddock.name}`}
-				subtitle="Qué lotes entran, qué toros salen y qué se hace con los demás animales del potrero. Al soltarlos se abre la orden de servicio."
+				subtitle="Marcá los lotes que entran y los toros que salen. Al soltarlos se abre la orden de servicio."
 				primaryLabel={submitLabel}
 				primaryIcon="heroicons-outline:check"
 				busy={startMutation.isPending}
@@ -159,14 +152,14 @@ function ReleaseBullsSheet({ paddock, onClose }: { paddock: PaddockOccupancy; on
 							maleSearch={w.maleSearch}
 							setMaleSearch={w.setMaleSearch}
 						/>
-						<ReleaseBullsReviewPanel
-							hasBulls={bullCount > 0}
-							place={place}
-							rest={rest}
-						/>
 					</Stack>
 				</Box>
 			)}
+			<ServiceVerificationDialog
+				verification={verification}
+				submitLabel={submitLabel}
+				busy={startMutation.isPending}
+			/>
 		</Dialog>
 	);
 }

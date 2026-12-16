@@ -1,65 +1,98 @@
-import { Alert, FormControlLabel, Radio, RadioGroup, Stack, Typography } from '@mui/material';
-import type { NewBatchPaddock } from './newBatchPaddock';
+import { FormControlLabel, Radio, RadioGroup, Stack, Typography } from '@mui/material';
+import type { NewBatchEntry, NewBatchPaddock } from './newBatchPaddock';
 
 interface NewBatchPaddockSectionProps {
 	paddock: NewBatchPaddock;
-	/** The service the batch joins when two share the paddock; null until the user picks one. */
+	/** The service the batch is with when two share the paddock; null until the user picks one. */
 	joinOrderId: number | null;
 	onJoinOrderChange: (orderId: number) => void;
+	/** Whether its females enter that service; null until the user says it. */
+	entry: NewBatchEntry | null;
+	onEntryChange: (entry: NewBatchEntry) => void;
 	showError: boolean;
 }
 
+const ENTRY_LABEL: Record<NewBatchEntry, string> = {
+	INCLUDE: 'Entran al servicio',
+	ACCEPT: 'Quedan con los toros, pero no lo planifiqué'
+};
+
+const optionSx = { fontSize: '0.85rem' } as const;
+
 /**
- * What it means to create a batch where bulls are loose: it enters their service. With two services
- * in the paddock (a juntada) only the user knows which one.
+ * What it means to create a batch where bulls are loose: the females that go into it are with them.
+ * The user says if they enter the service and, with two services in the paddock, which one.
  */
 export default function NewBatchPaddockSection({
 	paddock,
 	joinOrderId,
 	onJoinOrderChange,
+	entry,
+	onEntryChange,
 	showError
 }: NewBatchPaddockSectionProps) {
 	const { service } = paddock;
 
 	if (!service) return null;
 
-	if (service.together.length === 0) {
-		return (
-			<Alert
-				severity="warning"
-				sx={{ fontSize: '0.8rem', py: 0.5 }}
-			>
-				{`En ${paddock.name} están los toros de ${service.code}. El lote se suma a ese servicio: las hembras que entren quedan con esos toros.`}
-			</Alert>
-		);
-	}
-
 	const options = [service, ...service.together];
 
 	return (
-		<Stack sx={{ px: 1.5, py: 1, borderRadius: '6px', bgcolor: 'action.hover' }}>
+		<Stack
+			spacing={0.5}
+			sx={{ px: 1.5, py: 1, borderRadius: '6px', bgcolor: 'action.hover' }}
+		>
 			<Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>
-				{`En ${paddock.name} están los toros de ${options.map((o) => o.code).join(' y ')}: ¿a qué servicio se suma el lote?`}
+				{`En ${paddock.name} están los toros de ${options.map((o) => o.code).join(' y ')}.`}
 			</Typography>
+			{options.length > 1 && (
+				<>
+					<Typography sx={optionSx}>¿Con cuáles queda el lote?</Typography>
+					<RadioGroup
+						row
+						value={joinOrderId === null ? '' : String(joinOrderId)}
+						onChange={(e) => onJoinOrderChange(Number(e.target.value))}
+					>
+						{options.map((o) => (
+							<FormControlLabel
+								key={o.orderId}
+								value={String(o.orderId)}
+								control={<Radio size="small" />}
+								label={<Typography sx={{ ...optionSx, fontFamily: 'monospace' }}>{o.code}</Typography>}
+							/>
+						))}
+					</RadioGroup>
+					{showError && joinOrderId === null && (
+						<Typography sx={{ fontSize: '0.78rem', color: 'error.main' }}>
+							Elegí con qué toros queda el lote.
+						</Typography>
+					)}
+				</>
+			)}
+			<Typography sx={optionSx}>¿Qué hacemos con las hembras que entren a este lote?</Typography>
 			<RadioGroup
-				row
-				value={joinOrderId === null ? '' : String(joinOrderId)}
-				onChange={(e) => onJoinOrderChange(Number(e.target.value))}
+				value={entry ?? ''}
+				onChange={(e) => onEntryChange(e.target.value as NewBatchEntry)}
 			>
-				{options.map((o) => (
+				{(Object.keys(ENTRY_LABEL) as NewBatchEntry[]).map((option) => (
 					<FormControlLabel
-						key={o.orderId}
-						value={String(o.orderId)}
-						control={<Radio size="small" />}
-						label={<Typography sx={{ fontSize: '0.85rem', fontFamily: 'monospace' }}>{o.code}</Typography>}
+						key={option}
+						value={option}
+						control={
+							<Radio
+								size="small"
+								sx={{ py: 0.5 }}
+							/>
+						}
+						label={<Typography sx={optionSx}>{ENTRY_LABEL[option]}</Typography>}
 					/>
 				))}
 			</RadioGroup>
-			<Typography sx={{ fontSize: '0.78rem', color: showError ? 'error.main' : 'text.secondary' }}>
-				{showError
-					? 'Elegí a qué servicio se suma el lote.'
-					: 'Las hembras que entren al lote quedan en ese servicio.'}
-			</Typography>
+			{showError && entry === null && (
+				<Typography sx={{ fontSize: '0.78rem', color: 'error.main' }}>
+					Decí si entran al servicio.
+				</Typography>
+			)}
 		</Stack>
 	);
 }

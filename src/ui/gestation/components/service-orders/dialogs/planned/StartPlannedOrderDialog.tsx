@@ -6,6 +6,8 @@ import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { todayLocal } from '../create-order-v2/orderSheetDates';
 import PlanDifferencesPanel from '@/ui/gestation/components/service-place/PlanDifferencesPanel';
 import ServicePlaceSection from '@/ui/gestation/components/service-place/ServicePlaceSection';
+import ServiceVerificationDialog from '@/ui/gestation/components/service-verification/ServiceVerificationDialog';
+import { useServiceVerification } from '@/ui/gestation/components/service-verification/useServiceVerification';
 import { usePlannedStart } from './usePlannedStart';
 
 interface StartPlannedOrderDialogProps {
@@ -25,13 +27,7 @@ export default function StartPlannedOrderDialog({ order, open, onClose }: StartP
 	const { startDate, setStartDate } = p;
 	const isAi = order.service_method === 'AI';
 
-	const handleStart = async () => {
-		const missing = p.validate();
-		if (missing) {
-			enqueueSnackbar(missing, { variant: 'warning' });
-			return;
-		}
-
+	const submit = async () => {
 		try {
 			const result = await start.mutateAsync({ id: order.id, startDate, extra: p.payload() });
 			enqueueSnackbar(`Orden ${order.code} iniciada`, { variant: 'success' });
@@ -39,10 +35,19 @@ export default function StartPlannedOrderDialog({ order, open, onClose }: StartP
 			onClose();
 		} catch (error) {
 			const data = (error as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } }).response?.data;
-			p.place.decisions.takeServerErrors(data?.errors);
+			verification.takeServerErrors(data?.errors);
 			const message = data?.message;
 			enqueueSnackbar(message ?? 'No se pudo iniciar la orden.', { variant: 'error' });
 		}
+	};
+	const verification = useServiceVerification({ place: p.place, submit: () => void submit() });
+
+	const handleStart = () => {
+		const missing = p.validate();
+
+		if (missing) enqueueSnackbar(missing, { variant: 'warning' });
+		else if (p.reviewsPlace) verification.start();
+		else void submit();
 	};
 
 	return (
@@ -156,6 +161,11 @@ export default function StartPlannedOrderDialog({ order, open, onClose }: StartP
 					Iniciar
 				</Button>
 			</Box>
+			<ServiceVerificationDialog
+				verification={verification}
+				submitLabel={`Iniciar ${order.code}`}
+				busy={start.isPending}
+			/>
 		</Dialog>
 	);
 }

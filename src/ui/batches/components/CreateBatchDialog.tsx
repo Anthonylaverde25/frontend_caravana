@@ -25,7 +25,7 @@ import BatchTypeSelector from './create/BatchTypeSelector';
 import ManagementSystemSelector from './create/ManagementSystemSelector';
 import { useBatchClassification } from './create/useBatchClassification';
 import NewBatchPaddockSection from './create/NewBatchPaddockSection';
-import { needsJoinChoice, type NewBatchPaddock } from './create/newBatchPaddock';
+import { asksServiceEntry, needsJoinChoice, newBatchPlace, type NewBatchEntry, type NewBatchPaddock } from './create/newBatchPaddock';
 
 interface CreateBatchDialogProps {
   open: boolean;
@@ -65,6 +65,7 @@ function CreateBatchDialog({
   const { enqueueSnackbar } = useSnackbar();
   const { mutate, isPending } = useCreateBatch();
   const [joinOrderId, setJoinOrderId] = useState<number | null>(null);
+  const [serviceEntry, setServiceEntry] = useState<NewBatchEntry | null>(null);
   const [showJoinError, setShowJoinError] = useState(false);
 
   const {
@@ -122,14 +123,18 @@ function CreateBatchDialog({
     if (open && initialBatchTypeId) setValue('batch_type_id', initialBatchTypeId);
   }, [open, fixedActivityId, initialBatchTypeId, setValue]);
 
+  // The bulls of the paddock only matter to a batch that can hold females to serve.
+  const asksEntry = asksServiceEntry(paddock, selectedActivity?.code);
+
   const resetForm = () => {
     reset();
     setJoinOrderId(null);
+    setServiceEntry(null);
     setShowJoinError(false);
   };
 
   const handleOnSuccess = (data: BatchFormValues) => {
-    if (needsJoinChoice(paddock) && joinOrderId === null) {
+    if (asksEntry && (serviceEntry === null || (needsJoinChoice(paddock) && joinOrderId === null))) {
       setShowJoinError(true);
       return;
     }
@@ -146,7 +151,7 @@ function CreateBatchDialog({
       ...(declaredManagement === true || declaredManagement === false
         ? { is_confined: declaredManagement }
         : {}),
-      ...(paddock ? { place: { paddock_id: paddock.id, paddock_date: todayIso(), join_order_id: joinOrderId } } : {})
+      ...(paddock ? { place: newBatchPlace(paddock, todayIso(), joinOrderId, asksEntry ? serviceEntry : null) } : {})
     };
 
     mutate(payload as any, {
@@ -211,15 +216,6 @@ function CreateBatchDialog({
       <form onSubmit={handleSubmit(handleOnSuccess)}>
         <DialogContent sx={{ p: 3, bgcolor: 'background.paper' }}>
           <Stack spacing={3}>
-            {paddock && (
-              <NewBatchPaddockSection
-                paddock={paddock}
-                joinOrderId={joinOrderId}
-                onJoinOrderChange={setJoinOrderId}
-                showError={showJoinError && joinOrderId === null}
-              />
-            )}
-
             <TextField
               {...register('name')}
               label="Nombre del Lote"
@@ -266,6 +262,17 @@ function CreateBatchDialog({
               error={errors.batch_type_id?.message?.toString()}
             />
             </>
+            )}
+
+            {paddock && asksEntry && (
+              <NewBatchPaddockSection
+                paddock={paddock}
+                joinOrderId={joinOrderId}
+                onJoinOrderChange={setJoinOrderId}
+                entry={serviceEntry}
+                onEntryChange={setServiceEntry}
+                showError={showJoinError}
+              />
             )}
 
             {declaresManagement && (

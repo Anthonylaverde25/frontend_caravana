@@ -46,12 +46,11 @@ const blockedBy = (batch: Batch | undefined): string | null => {
 };
 
 /**
- * State of «Soltar toros en el potrero»: the paddock's batches with females, all of those that can
- * be served marked, then the bulls, the dates and the review of the place. One order serves every
- * batch marked (Potreros P17, P20); a natural service exposes every empty female of each.
+ * State of «Soltar toros en el potrero»: the paddock's batches with females, none marked (D5: the
+ * user says which ones enter), then the bulls and the dates. One order serves every batch marked
+ * (Potreros P17, P20); a natural service exposes every empty female of each.
  */
 export function useReleaseBullsWizard(
-	open: boolean,
 	paddock: PaddockOccupancy | null,
 	batches: Batch[],
 	allCaravans: Caravan[]
@@ -91,15 +90,6 @@ export function useReleaseBullsWizard(
 	}, [paddock, batches, allCaravans]);
 
 	const servable = useMemo(() => groups.filter((g) => g.blockedBy === null && g.empty.length > 0), [groups]);
-	const servableKey = servable.map((g) => g.batchId).join(',');
-
-	// Every batch that can be served starts marked: the bulls go out to all of them.
-	useEffect(() => {
-		if (!open) return;
-
-		setSelectedBatchIds(servable.map((g) => g.batchId));
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [open, paddock?.id, servableKey]);
 
 	useEffect(() => {
 		if (selectedMaleIds.length === 1) setServiceType('single');
@@ -125,7 +115,7 @@ export function useReleaseBullsWizard(
 	const missing = (): string | null => {
 		if (servable.length === 0) return 'Ningún lote del potrero puede entrar a un servicio.';
 
-		if (exposedCount === 0) return 'Marcá al menos un lote con vientres vacíos.';
+		if (exposedCount === 0) return 'Marcá al menos un lote que entre al servicio.';
 
 		if (selectedMaleIds.length === 0) return 'Seleccioná al menos un toro.';
 

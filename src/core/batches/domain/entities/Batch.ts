@@ -150,6 +150,8 @@ export interface BatchStartPlace {
   paddock_date: string;
   /** With two services in the paddock (a juntada), the one the batch joins. */
   join_order_id?: number | null;
+  /** The paddock has bulls: whether the batch enters that service (group «batch:new»). */
+  place_decisions?: { group: string; action: string }[];
 }
 
 /**

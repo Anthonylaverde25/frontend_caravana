@@ -11,7 +11,7 @@ interface JoinServiceChoiceFieldProps {
 
 /**
  * Two services share the target paddock (a juntada) and the batch brings no bulls of its own: it
- * joins one of them, and only the user knows which. Asked once for the whole move.
+ * is with one of them, and only the user knows which. Asked once for the whole move.
  */
 export default function JoinServiceChoiceField({ moves, value, onChange, error }: JoinServiceChoiceFieldProps) {
 	const asking = moves.filter((m) => m.joinChoice);
@@ -24,7 +24,7 @@ export default function JoinServiceChoiceField({ moves, value, onChange, error }
 	return (
 		<Stack sx={{ px: 1.5, py: 1, borderRadius: '6px', bgcolor: 'action.hover' }}>
 			<Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>
-				{`Ahí están los toros de ${options.map((o) => o.code).join(' y ')}: ¿a qué servicio se suma ${names}?`}
+				{`Ahí están los toros de ${options.map((o) => o.code).join(' y ')}: ¿con cuáles queda ${names}?`}
 			</Typography>
 			<RadioGroup
 				row
