@@ -53,8 +53,8 @@ export function useCloseDiagnosisFlow(order: ServiceOrder, { entries = NO_ENTRIE
   const needsBullDecision = order.status === 'APPROVED' && ctx.activeBullIds.length > 0;
   const conception = useConceptionOrigins(order.id, decisions.closingDate, entries);
   const projection = useMemo(
-    () => projectClosing(females, entries, decisions.closingDate, batchesWithBullsIds(order), conception.beforeCount),
-    [females, entries, decisions.closingDate, order, conception.beforeCount]
+    () => projectClosing(females, entries, decisions.closingDate, batchesWithBullsIds(order), conception.beforeIds),
+    [females, entries, decisions.closingDate, order, conception.beforeIds]
   );
 
   const updateDecisions = (patch: Partial<ClosingDecisions>) => setDecisions((prev) => ({ ...prev, ...patch }));

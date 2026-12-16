@@ -12,7 +12,7 @@ function sentence(kind: OtherOrderKind, count: number): string {
 		case 'CHECKED_THERE':
 			return `${heads(count)} se ${count === 1 ? 'tactó' : 'tactaron'} en`;
 		default:
-			return `${heads(count)} ya ${count === 1 ? 'estaba preñada' : 'estaban preñadas'} al empezar, desde`;
+			return `${heads(count)} ya ${count === 1 ? 'estaba preñado' : 'estaban preñados'} al empezar, desde`;
 	}
 }
 

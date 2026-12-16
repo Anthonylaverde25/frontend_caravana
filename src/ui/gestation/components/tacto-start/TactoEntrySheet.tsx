@@ -20,9 +20,12 @@ const COLUMNS: { label: string; minWidth: number }[] = [
   { label: 'Nota', minWidth: 160 },
 ];
 
-/** «3 vientre(s) · 2 preñadas · 66,7 %»: the rate of the served batch, counted over those that did not leave. */
-function groupCaption(count: number, summary?: DiagnosisBatchSummary): string {
-  const heads = `${count} vientre(s)`;
+/** «3 vientre(s) · 2 preñadas · 66,7 %»: the rate of the served batch, counted over its diagnosed ones. */
+function groupCaption(count: number, groups: DiagnosisBatchSummary[]): string {
+  // A batch can hold females chosen for the service and others left with the bulls: the rate is the chosen ones'.
+  const summary = groups.find((b) => b.entry_kind === 'CHOSEN') ?? groups[0];
+  const unplanned = groups.find((b) => b.entry_kind === 'UNPLANNED');
+  const heads = `${count} vientre(s)${unplanned ? ` · ${unplanned.females} sin planificar` : ''}`;
   if (!summary || summary.pregnant + summary.empty === 0) return heads;
 
   const rate = summary.pregnancy_rate === null ? '' : ` · ${summary.pregnancy_rate.toLocaleString('es-AR')} %`;
@@ -140,7 +143,7 @@ export default function TactoEntrySheet({
                 <SheetGridGroupRow
                   colSpan={COLUMNS.length + 4}
                   name={group.batchName}
-                  caption={groupCaption(ids.length, byBatch.find((b) => String(b.batch_id) === group.key))}
+                  caption={groupCaption(ids.length, byBatch.filter((b) => String(b.batch_id) === group.key))}
                   check={{ checked: picked === ids.length, indeterminate: picked > 0 && picked < ids.length, onChange: (on) => entry.selectMany(ids, on) }}
                   trailing={
                     !group.isServiceBatch && (

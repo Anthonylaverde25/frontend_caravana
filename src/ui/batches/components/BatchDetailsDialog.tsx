@@ -45,8 +45,9 @@ export function BatchDetailsDialog({ open, onClose, batch, onStartService }: Bat
     const [testerOpen, setTesterOpen] = useState(false);
 
     // A service is an order over this batch: its history and the running one live on the batch.
+    // Out of Cría it is shown only when there is one to tell: a Recría batch in service, a batch left with bulls.
     const isCria = (batch?.activity_code ?? '').toUpperCase() === 'CRIA';
-    const { data: serviceOrders = [], isLoading: isLoadingServices } = useBatchServiceOrders(open && isCria ? batch?.id : null);
+    const { data: serviceOrders = [], isLoading: isLoadingServices } = useBatchServiceOrders(open ? batch?.id : null);
     const [openServiceOrderId, setOpenServiceOrderId] = useState<number | null>(null);
     const openServiceOrder = useMemo(
         () => serviceOrders.find((o) => o.id === openServiceOrderId) ?? null,
@@ -157,8 +158,9 @@ export function BatchDetailsDialog({ open, onClose, batch, onStartService }: Bat
                             <BatchWeightLogTable history={history} />
                         </Box>
 
-                        {isCria && (
+                        {(isCria || serviceOrders.length > 0) && (
                             <BatchServiceHistory
+                                batchId={batch.id as number}
                                 orders={serviceOrders}
                                 isLoading={isLoadingServices}
                                 onOpenOrder={(order) => setOpenServiceOrderId(order.id)}

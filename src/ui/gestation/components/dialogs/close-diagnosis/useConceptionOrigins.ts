@@ -42,7 +42,7 @@ export function useConceptionOrigins(orderId: number, closingDate: string, entri
 		validate,
 		flag,
 		/** Answered as pregnant before this service: out of its figures. */
-		beforeCount: asked.filter((id) => answers[id] === 'BEFORE').length,
+		beforeIds: asked.filter((id) => answers[id] === 'BEFORE'),
 		payload: asked.map((id) => ({ female_caravan_id: id, origin: answers[id] }))
 	};
 }

@@ -4,6 +4,7 @@ import type {
   FemaleReproductiveVerdict,
   ServiceClosureBullAction,
   ServiceClosureRemainingFemalesAction,
+  UnplannedExposureSummary,
 } from '@/features/gestation/hooks/useServiceOrders';
 import { DiagnosisEntryState, entryOf, isPendingOn, toPayload } from '../../diagnosis-entry/diagnosisEntryModel';
 
@@ -31,11 +32,16 @@ export interface EmptiesGroup {
 }
 
 export interface ProjectedClosing {
+  /** Pregnant and empty among the females chosen for the service: what the rate is made of. */
   pregnant: number;
   empty: number;
   notDiagnosed: number;
+  /** Their verdict counts in another order they were also in. */
+  inOtherOrder: number;
   exited: number;
   stillPending: number;
+  /** The females left with the bulls without planning it; null when everybody entered the same way. */
+  unplanned: UnplannedExposureSummary | null;
   rate: number | null;
   /** Empty or without diagnosis, still in the service batch after the closing. */
   nonPregnantInServiceBatch: number;
@@ -61,14 +67,16 @@ export function projectClosing(
   closingDate: string,
   serviceBatchIds: number[],
   /** Pregnant since before this service, as the user said: out of its figures. */
-  pregnantBefore = 0
+  pregnantBefore: number[] = []
 ): ProjectedClosing {
   const projection: ProjectedClosing = {
     pregnant: 0,
     empty: 0,
     notDiagnosed: 0,
+    inOtherOrder: 0,
     exited: 0,
     stillPending: 0,
+    unplanned: null,
     rate: null,
     nonPregnantInServiceBatch: 0,
     emptiesInServiceBatch: 0,
@@ -77,6 +85,11 @@ export function projectClosing(
     statedThisRound: 0,
   };
   const groups = new Map<number, EmptiesGroup>();
+  const before = new Set(pregnantBefore);
+  const unplannedTotal = females.filter((female) => female.entry_kind === 'UNPLANNED').length;
+  // Nobody chosen: the whole order is an unplanned exposure and its rate is the only one there is.
+  const apart = unplannedTotal > 0 && unplannedTotal < females.length;
+  const unplanned: UnplannedExposureSummary = { total: unplannedTotal, pregnant: 0, empty: 0, pending: 0, other: 0 };
 
   females.forEach((female) => {
     const value = entryOf(state, female.female_caravan_id);
@@ -86,12 +99,21 @@ export function projectClosing(
     const leavesNow = value.result === 'EMPTY' && value.empty_destination_batch_id !== null;
     const inServiceBatch = female.current_batch_id !== null && serviceBatchIds.includes(female.current_batch_id) && !leavesNow;
 
+    const figures = apart && female.entry_kind === 'UNPLANNED' ? unplanned : projection;
+
+    if (figures === unplanned && (before.has(female.female_caravan_id) || verdict === 'NOT_DIAGNOSED' || verdict === 'EXITED')) unplanned.other++;
+
+    if (figures === unplanned && verdict === 'UNCHECKED') unplanned.pending++;
+
     switch (verdict) {
       case 'PREGNANT':
-        projection.pregnant++;
+        if (!before.has(female.female_caravan_id)) figures.pregnant++;
+        else projection.inOtherOrder++;
+
         break;
       case 'EMPTY':
-        projection.empty++;
+        figures.empty++;
+
         if (inServiceBatch && female.current_batch_id !== null) {
           projection.emptiesInServiceBatch++;
           projection.nonPregnantInServiceBatch++;
@@ -106,7 +128,9 @@ export function projectClosing(
         }
         break;
       case 'NOT_DIAGNOSED':
-        projection.notDiagnosed++;
+        if (female.other_order) projection.inOtherOrder++;
+        else projection.notDiagnosed++;
+
         if (inServiceBatch) {
           projection.nonPregnantInServiceBatch++;
           projection.nonPregnantIds.push(female.female_caravan_id);
@@ -121,8 +145,7 @@ export function projectClosing(
   });
 
   projection.emptiesByBatch = [...groups.values()];
-  projection.pregnant -= pregnantBefore;
-  projection.notDiagnosed += pregnantBefore;
+  projection.unplanned = apart ? unplanned : null;
   const denominator = projection.pregnant + projection.empty;
   projection.rate = denominator > 0 ? Math.round((projection.pregnant * 10000) / denominator) / 100 : null;
 

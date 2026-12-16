@@ -34,6 +34,18 @@ function averageDetail(kpis: HerdKpis): string {
 		: `${weighed} · al pie sin pesar`;
 }
 
+/** The running orders, and the females with bulls that nobody planned: they are not in the figure. */
+function serviceDetail(kpis: HerdKpis): string {
+	const parts = [
+		...(kpis.serviceCodes.length > 0 ? [kpis.serviceCodes.join(', ')] : []),
+		...(kpis.unplannedFemales > 0
+			? [`${kpis.unplannedFemales.toLocaleString('es-AR')} con toros sin planificar`]
+			: [])
+	];
+
+	return parts.length > 0 ? parts.join(' · ') : 'Ningún lote en servicio';
+}
+
 /** Shared KPI labels, values, and breakdowns for both HerdKpiStrip and compact header strips. */
 export function buildHerdKpiSummary(batches: Batch[], unassignedCount: number): HerdKpiSummary {
 	const kpis = computeHerdKpis(batches);
@@ -61,12 +73,9 @@ export function buildHerdKpiSummary(batches: Batch[], unassignedCount: number): 
 				id: 'inService',
 				label: 'En servicio',
 				compactLabel: 'En servicio',
-				value: kpis.serviceHeads > 0 ? `${kpis.serviceHeads.toLocaleString('es-AR')} cab.` : EMPTY_VALUE,
-				valueColor: kpis.serviceHeads > 0 ? '#9A3412' : undefined,
-				detail:
-					kpis.serviceCodes.length > 0
-						? `${plural(kpis.serviceCodes.length, 'lote', 'lotes')} · ${kpis.serviceCodes.join(', ')}`
-						: 'Ningún lote en servicio'
+				value: kpis.serviceFemales > 0 ? plural(kpis.serviceFemales, 'hembra', 'hembras') : EMPTY_VALUE,
+				valueColor: kpis.serviceFemales > 0 ? '#9A3412' : undefined,
+				detail: serviceDetail(kpis)
 			},
 			{
 				id: 'averageWeight',

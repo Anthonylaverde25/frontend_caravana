@@ -49,6 +49,8 @@ export class BatchMapper {
       active_service_order: raw.active_service_order ?? null,
       unclosed_service_order: raw.unclosed_service_order ?? null,
       serviceable_females_count: raw.serviceable_females_count ?? 0,
+      service_females_count: raw.service_females_count ?? 0,
+      unplanned_females_count: raw.unplanned_females_count ?? 0,
       entry_order: raw.entry_order ?? null,
       current_paddock: raw.current_paddock ?? null,
       created_at: raw.created_at,
@@ -87,6 +89,8 @@ export class BatchMapper {
       active_service_order: entity.active_service_order,
       unclosed_service_order: entity.unclosed_service_order,
       serviceable_females_count: entity.serviceable_females_count,
+      service_females_count: entity.service_females_count,
+      unplanned_females_count: entity.unplanned_females_count,
       current_paddock: entity.current_paddock,
       created_at: entity.created_at,
     };

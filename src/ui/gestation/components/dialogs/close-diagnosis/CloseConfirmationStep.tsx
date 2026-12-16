@@ -2,6 +2,7 @@ import { Alert, Box, Button, Grid, Paper, Stack, TextField, Typography } from '@
 import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import type { ServiceOrderDiagnosis } from '@/features/gestation/hooks/useServiceOrders';
 import { formatDay, todayIso } from '@/ui/gestation/utils/reproductiveVerdict';
+import { unplannedExposureText } from '@/ui/gestation/utils/unplannedExposure';
 import type { BatchOption } from '../../diagnosis-entry/DiagnosisEntryRow';
 import type { ClosingDecisions, ProjectedClosing } from './closeDiagnosisModel';
 import type { ConceptionOriginsController } from './useConceptionOrigins';
@@ -54,6 +55,7 @@ export default function CloseConfirmationStep({
   onLoadPending,
 }: CloseConfirmationStepProps) {
   const openIncidents = diagnosis.incidents.filter((incident) => incident.status === 'OPEN');
+  const unplanned = unplannedExposureText(projection.unplanned);
 
   return (
     <Stack spacing={2.5}>
@@ -103,6 +105,20 @@ export default function CloseConfirmationStep({
           <Figure label="Preñez final" value={projection.rate !== null ? `${projection.rate.toFixed(1)}%` : '—'} tone="primary.main" />
         </Grid>
       </Grid>
+
+      {unplanned && (
+        <Typography variant="body2" color="text.secondary">
+          {unplanned}. Queda aparte de la preñez final.
+        </Typography>
+      )}
+
+      {projection.inOtherOrder > 0 && (
+        <Typography variant="body2" color="text.secondary">
+          {projection.inOtherOrder === 1
+            ? '1 hembra cuenta en la otra orden: queda aparte de la preñez final.'
+            : `${projection.inOtherOrder} hembras cuentan en la otra orden: quedan aparte de la preñez final.`}
+        </Typography>
+      )}
 
       <Typography variant="caption" color="text.secondary">
         La tasa es preñadas sobre preñadas + vacías: los vientres sin diagnóstico y las salidas quedan fuera.

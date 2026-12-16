@@ -1,5 +1,6 @@
 import { Box, LinearProgress, Stack, Tooltip, Typography } from '@mui/material';
 import type { InseminationSummary, ServiceOrderDiagnosisSummary } from '@/features/gestation/hooks/useServiceOrders';
+import { ratedEmpty, ratedPregnant, unplannedExposureText } from '../../utils/unplannedExposure';
 
 interface WorkCardDiagnosisProps {
   summary: ServiceOrderDiagnosisSummary | null | undefined;
@@ -44,7 +45,8 @@ export default function WorkCardDiagnosis({ summary, totalFemales, insemination 
   const breakdown =
     scanned === 0 || !summary
       ? 'Sin tactar'
-      : `${summary.pregnant} preñadas · ${summary.empty} vacías${provisional ? ` · ${provisional} prov.` : ''}`;
+      : `${ratedPregnant(summary)} preñadas · ${ratedEmpty(summary)} vacías${provisional ? ` · ${provisional} prov.` : ''}`;
+  const unplanned = unplannedExposureText(summary?.unplanned);
   const excluded = summary
     ? [
         summary.not_diagnosed > 0 && `${summary.not_diagnosed} sin diagnóstico`,
@@ -77,6 +79,7 @@ export default function WorkCardDiagnosis({ summary, totalFemales, insemination 
           </Typography>
         </Tooltip>
       </Stack>
+      {unplanned && <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{unplanned}</Typography>}
     </Stack>
   );
 }

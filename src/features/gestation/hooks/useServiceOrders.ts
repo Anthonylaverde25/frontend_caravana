@@ -71,6 +71,16 @@ export interface InseminationSummary {
  * Where the pregnancy diagnosis of the order stands, computed by the backend from the verdict of
  * every female. A provisional empty (scanned while still with the bulls) counts as pending.
  */
+/** Females left with the bulls without planning it: told apart, out of the rate of the order. */
+export interface UnplannedExposureSummary {
+  total: number;
+  pregnant: number;
+  empty: number;
+  pending: number;
+  /** No diagnosis here: checked in another order, not gathered, or she left. */
+  other: number;
+}
+
 export interface ServiceOrderDiagnosisSummary {
   total: number;
   unchecked: number;
@@ -83,8 +93,13 @@ export interface ServiceOrderDiagnosisSummary {
   pending: number;
   pending_female_ids: number[];
   provisional_empty_female_ids: number[];
-  /** Pregnant over pregnant + final empty, in percent; null while nobody has a final verdict. */
+  /** Pregnant over pregnant + final empty of the females chosen for the service; null while none is final. */
   partial_rate: number | null;
+  /** What the rate is made of. */
+  rated_pregnant: number;
+  rated_empty: number;
+  /** Null when everybody entered the same way. */
+  unplanned: UnplannedExposureSummary | null;
   /** Final empties scanned before an early pregnancy is detectable: re-check suggested, never holding the closing. */
   empty_to_confirm?: number;
   empty_to_confirm_female_ids?: number[];
@@ -439,6 +454,7 @@ export interface DiagnosisFemale {
   /** The served batch she was with the bulls in (V14). */
   exposed_batch_id?: number | null;
   exposed_batch_name?: string | null;
+  entry_kind?: ServiceEntryKind;
   reproductive_status: FemaleReproductiveVerdict;
   diagnosed_at: string | null;
   exposed_from: string | null;
@@ -525,14 +541,19 @@ export interface ServiceOrderDiagnosis {
   postpartum_rest?: PostpartumRestOutcome | null;
 }
 
-/** The tacto of one served batch: pregnancy rate over the females that did not leave. */
+/** The tacto of one served batch and how it entered: pregnancy rate over its diagnosed females. */
 export interface DiagnosisBatchSummary {
   batch_id: number | null;
   batch_name: string | null;
+  entry_kind: ServiceEntryKind;
   females: number;
   pregnant: number;
   empty: number;
+  provisional_empty: number;
   unchecked: number;
+  not_diagnosed: number;
+  /** Of the not diagnosed, the ones whose verdict counts in another order. */
+  in_other_order: number;
   exited: number;
   pregnancy_rate: number | null;
 }

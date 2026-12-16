@@ -1,8 +1,10 @@
 import { Box, Chip, CircularProgress, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { unplannedExposureText } from '@/ui/gestation/utils/unplannedExposure';
 
 interface BatchServiceHistoryProps {
+  batchId: number;
   orders: ServiceOrder[];
   isLoading: boolean;
   onOpenOrder: (order: ServiceOrder) => void;
@@ -20,7 +22,7 @@ const STATUS_LABELS: Record<string, { label: string; color: 'default' | 'info' |
  * Every service the batch went through (one per campaign, newest first). Each service is an
  * order over this batch: the row shows its window and how the exposed group changed while it ran.
  */
-export default function BatchServiceHistory({ orders, isLoading, onOpenOrder }: BatchServiceHistoryProps) {
+export default function BatchServiceHistory({ batchId, orders, isLoading, onOpenOrder }: BatchServiceHistoryProps) {
   return (
     <Box>
       <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -53,11 +55,20 @@ export default function BatchServiceHistory({ orders, isLoading, onOpenOrder }: 
               const exposures = order.female_exposures ?? [];
               const joined = exposures.filter((e) => e.joined_after_start).length;
               const left = exposures.filter((e) => e.exit_reason === 'TRANSFERRED_OUT' || e.exit_reason === 'DEATH' || e.exit_reason === 'SALE').length;
+              const unplannedHere = order.batches?.find((b) => b.batch_id === batchId)?.entry_kind === 'UNPLANNED';
+              const unplanned = unplannedExposureText(order.diagnosis_summary?.unplanned);
               const status = STATUS_LABELS[order.status] ?? { label: order.status, color: 'default' as const };
 
               return (
                 <TableRow key={order.id} hover sx={{ cursor: 'pointer' }} onClick={() => onOpenOrder(order)}>
-                  <TableCell sx={{ fontFamily: 'monospace', fontWeight: 700, color: 'primary.main' }}>{order.code}</TableCell>
+                  <TableCell sx={{ fontFamily: 'monospace', fontWeight: 700, color: 'primary.main' }}>
+                    {order.code}
+                    {unplannedHere && (
+                      <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
+                        Con toros, sin planificar
+                      </Typography>
+                    )}
+                  </TableCell>
                   <TableCell>
                     <Chip label={status.label} color={status.color} size="small" variant="outlined" sx={{ fontWeight: 700, height: 22 }} />
                   </TableCell>
@@ -68,7 +79,14 @@ export default function BatchServiceHistory({ orders, isLoading, onOpenOrder }: 
                   </TableCell>
                   <TableCell align="right">{order.female_caravan_ids.length}</TableCell>
                   <TableCell align="right">{`${joined} / ${left}`}</TableCell>
-                  <TableCell align="right">{order.final_pregnancy_rate != null ? `${order.final_pregnancy_rate}%` : '—'}</TableCell>
+                  <TableCell align="right">
+                    {order.final_pregnancy_rate != null && !(unplannedHere && unplanned) ? `${order.final_pregnancy_rate}%` : '—'}
+                    {unplanned && (
+                      <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
+                        {unplanned}
+                      </Typography>
+                    )}
+                  </TableCell>
                 </TableRow>
               );
             })}

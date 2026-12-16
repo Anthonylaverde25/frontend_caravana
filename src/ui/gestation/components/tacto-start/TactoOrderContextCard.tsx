@@ -40,7 +40,7 @@ export default function TactoOrderContextCard({ order, diagnosis }: TactoOrderCo
             </Typography>
           )}
         </Stack>
-        <DiagnosisProgressBar summary={diagnosis.summary} />
+        <DiagnosisProgressBar summary={diagnosis.summary} byBatch={diagnosis.by_batch} />
         <ExposedFemalesTactoNotice femaleIds={order.female_caravan_ids} />
       </Stack>
     </Paper>

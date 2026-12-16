@@ -32,6 +32,7 @@ export default function ServiceOrderDiagnosisPanel({ order, readOnly = false, sh
           summary={order.diagnosis_summary}
           isClosed={order.status === 'SUCCESS'}
           finalRate={order.final_pregnancy_rate ?? null}
+          byBatch={diagnosis?.by_batch}
         />
         {diagnosis && <OtherOrderNotice females={diagnosis.females} />}
         {diagnosis?.by_batch && <DiagnosisByBatchLines byBatch={diagnosis.by_batch} />}

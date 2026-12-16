@@ -6,7 +6,11 @@ export interface HerdKpis {
 	stockedBatches: number;
 	activeBatches: number;
 	emptyBatches: number;
-	serviceHeads: number;
+	/** Females with the bulls (or under AI) today, chosen for the service of their batch. */
+	serviceFemales: number;
+	/** Females with bulls today without planning it: told apart. */
+	unplannedFemales: number;
+	/** The orders of `serviceFemales`, each one once. */
 	serviceCodes: string[];
 	/** Calves at foot inside `heads`: born into their mother's batch, counted apart from the adults. */
 	calves: number;
@@ -30,8 +34,9 @@ export function computeHerdKpis(batches: Batch[]): HerdKpis {
 	let stockedBatches = 0;
 	let activeBatches = 0;
 	let emptyBatches = 0;
-	let serviceHeads = 0;
-	const serviceCodes: string[] = [];
+	let serviceFemales = 0;
+	let unplannedFemales = 0;
+	const serviceCodes = new Set<string>();
 	let calves = 0;
 	let weightSum = 0;
 	let weighedHeads = 0;
@@ -48,9 +53,11 @@ export function computeHerdKpis(batches: Batch[]): HerdKpis {
 
 		if (batch.is_active) activeBatches += 1;
 
-		if (batch.active_service_order) {
-			serviceHeads += batchHeads;
-			serviceCodes.push(batch.active_service_order.code);
+		serviceFemales += batch.service_females_count;
+		unplannedFemales += batch.unplanned_females_count;
+
+		if (batch.active_service_order && batch.service_females_count > 0) {
+			serviceCodes.add(batch.active_service_order.code);
 		}
 
 		weightSum += batch.bulls_on_service_total_weight;
@@ -74,8 +81,9 @@ export function computeHerdKpis(batches: Batch[]): HerdKpis {
 		stockedBatches,
 		activeBatches,
 		emptyBatches,
-		serviceHeads,
-		serviceCodes,
+		serviceFemales,
+		unplannedFemales,
+		serviceCodes: [...serviceCodes],
 		calves,
 		averageKg: weighedHeads > 0 ? oneDecimal(weightSum / weighedHeads) : null,
 		weighedHeads,

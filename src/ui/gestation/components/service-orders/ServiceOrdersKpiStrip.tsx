@@ -1,6 +1,7 @@
 import { Box, Link, Paper, Stack, Typography } from '@mui/material';
 import { useMemo, type ReactNode } from 'react';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { ratedEmpty, ratedPregnant } from '@/ui/gestation/utils/unplannedExposure';
 
 interface ServiceOrdersKpiStripProps {
 	orders: ServiceOrder[];
@@ -71,8 +72,8 @@ export function ServiceOrdersKpiStrip({ orders, onOpenTray }: ServiceOrdersKpiSt
 	const metrics = useMemo(() => {
 		const open = orders.filter((o) => OPEN_STATUSES.has(o.status));
 		const closed = orders.filter((o) => o.status === 'SUCCESS');
-		const pregnant = closed.reduce((sum, o) => sum + (o.diagnosis_summary?.pregnant ?? 0), 0);
-		const empty = closed.reduce((sum, o) => sum + (o.diagnosis_summary?.empty ?? 0), 0);
+		const pregnant = closed.reduce((sum, o) => sum + ratedPregnant(o.diagnosis_summary), 0);
+		const empty = closed.reduce((sum, o) => sum + ratedEmpty(o.diagnosis_summary), 0);
 		const activeMales = open.reduce(
 			(sum, o) =>
 				sum +

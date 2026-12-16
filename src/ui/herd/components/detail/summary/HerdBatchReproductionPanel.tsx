@@ -14,7 +14,7 @@ interface HerdBatchReproductionPanelProps {
 	lser01SheetBatchId: number | null;
 }
 
-/** The females of a Cría batch: pregnant, without a pregnancy on record, and overdue births. */
+/** The females of a batch that breeds or was in a service: pregnant, without a pregnancy on record, and overdue births. */
 export function HerdBatchReproductionPanel({
 	reproductive,
 	activeServiceCode,

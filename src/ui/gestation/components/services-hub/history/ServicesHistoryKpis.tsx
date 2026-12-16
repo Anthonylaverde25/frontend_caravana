@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Box, Paper, Stack, Typography } from '@mui/material';
 import { type ServiceOrder, orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
+import { ratedEmpty, ratedPregnant } from '@/ui/gestation/utils/unplannedExposure';
 
 interface ServicesHistoryKpisProps {
   /** Orders of the history only: diagnosed, rejected or cancelled. */
@@ -16,15 +17,17 @@ interface Kpi {
 
 /**
  * Results of the closed orders. The pregnancy rate is weighted over all of them (pregnant over
- * pregnant + empty), never an average of each order's rate.
+ * pregnant + empty), never an average of each order's rate. Females nobody chose for a service are
+ * told in the caption, out of the rate.
  */
 export default function ServicesHistoryKpis({ orders }: ServicesHistoryKpisProps) {
   const kpis = useMemo<Kpi[]>(() => {
     const diagnosed = orders.filter((o) => o.status === 'SUCCESS');
     const rejected = orders.filter((o) => o.status === 'REJECTED').length;
-    const pregnant = diagnosed.reduce((sum, o) => sum + (o.diagnosis_summary?.pregnant ?? 0), 0);
-    const empty = diagnosed.reduce((sum, o) => sum + (o.diagnosis_summary?.empty ?? 0), 0);
+    const pregnant = diagnosed.reduce((sum, o) => sum + ratedPregnant(o.diagnosis_summary), 0);
+    const empty = diagnosed.reduce((sum, o) => sum + ratedEmpty(o.diagnosis_summary), 0);
     const rate = pregnant + empty > 0 ? (pregnant * 100) / (pregnant + empty) : null;
+    const unplanned = diagnosed.reduce((sum, o) => sum + (o.diagnosis_summary?.unplanned?.total ?? 0), 0);
     const best = diagnosed
       .filter((o) => o.final_pregnancy_rate !== null && o.final_pregnancy_rate !== undefined)
       .sort((a, b) => (b.final_pregnancy_rate ?? 0) - (a.final_pregnancy_rate ?? 0))[0];
@@ -39,7 +42,7 @@ export default function ServicesHistoryKpis({ orders }: ServicesHistoryKpisProps
       {
         title: 'Preñez final ponderada',
         value: rate !== null ? `${rate.toFixed(1)}%` : '—',
-        caption: `${pregnant} de ${pregnant + empty} diagnosticadas`,
+        caption: `${pregnant} de ${pregnant + empty} diagnosticadas${unplanned > 0 ? ` · ${unplanned} sin planificar, aparte` : ''}`,
         color: 'success.main',
       },
       {

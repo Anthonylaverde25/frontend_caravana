@@ -4,6 +4,7 @@ import { isOpenStatus } from './serviceOrderStatus';
 import { computeServiceOrderTemporalStatus } from './serviceOrderTemporalStatus';
 import { groupOrdersForTray, trayTimeLabel } from './diagnosisTray';
 import { formatDay } from './reproductiveVerdict';
+import { ratedEmpty, ratedPregnant, unplannedExposureText } from './unplannedExposure';
 
 /**
  * Work queue of /gestation/services: every order with work left (planned to start, emitted to
@@ -145,9 +146,11 @@ export function queueProgress(order: ServiceOrder): QueueProgress {
   }
 
   if (summary && scanned > 0) {
-    const parts = [plural(summary.pregnant, 'preñada'), plural(summary.empty, 'vacía')];
+    const parts = [plural(ratedPregnant(summary), 'preñada'), plural(ratedEmpty(summary), 'vacía')];
     if (provisional > 0) parts.push(`${provisional} prov.`);
     if (summary.partial_rate !== null && summary.partial_rate !== undefined) parts.push(`preñez parcial ${summary.partial_rate.toFixed(1)}%`);
+    const unplanned = unplannedExposureText(summary.unplanned);
+    if (unplanned) parts.push(unplanned.toLowerCase());
     return {
       title: `Tactados ${scanned} / ${total}`,
       percent: total > 0 ? Math.round((scanned / total) * 100) : 0,

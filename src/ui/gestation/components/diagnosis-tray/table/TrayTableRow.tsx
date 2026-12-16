@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react';
-import { alpha, Box, LinearProgress, Link, TableCell, TableRow, Typography } from '@mui/material';
+import { alpha, Box, LinearProgress, Link, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
@@ -8,6 +8,7 @@ import FemalesVerdictDialog from '../../service-order-work-card/FemalesVerdictDi
 import { getTrayDeadline, trayCardId, trayTimeLabel } from '../../../utils/diagnosisTray';
 import { formatDay } from '../../../utils/reproductiveVerdict';
 import type { TrayOrderHandlers } from './DiagnosisTrayTable';
+import { ratedEmpty, ratedPregnant, unplannedExposureText } from '../../../utils/unplannedExposure';
 import { orderHeadline } from '../../../utils/serviceOrderPhase';
 
 interface TrayTableRowProps extends TrayOrderHandlers {
@@ -33,6 +34,7 @@ export default function TrayTableRow({ order, batchName, caravans, zebra, highli
   const progress = total > 0 ? Math.round((scanned / total) * 100) : 0;
   const untouched = scanned === 0 || !summary;
   const rate = summary?.partial_rate;
+  const unplanned = unplannedExposureText(summary?.unplanned);
 
   const deadline = getTrayDeadline(order);
   const urgent = deadline === 'OVERDUE' || deadline === 'CLOSING_SOON';
@@ -112,11 +114,18 @@ export default function TrayTableRow({ order, batchName, caravans, zebra, highli
         />
       </TableCell>
 
-      <TableCell sx={numberCell(summary?.pregnant ?? 0, 'success.main')}>{untouched ? EMPTY : summary.pregnant}</TableCell>
-      <TableCell sx={numberCell(summary?.empty ?? 0, 'text.primary')}>{untouched ? EMPTY : summary.empty}</TableCell>
+      <TableCell sx={numberCell(ratedPregnant(summary), 'success.main')}>{untouched ? EMPTY : ratedPregnant(summary)}</TableCell>
+      <TableCell sx={numberCell(ratedEmpty(summary), 'text.primary')}>{untouched ? EMPTY : ratedEmpty(summary)}</TableCell>
       <TableCell sx={numberCell(provisional, 'warning.dark')}>{untouched ? EMPTY : provisional}</TableCell>
       <TableCell sx={{ ...cell, ...monoSx, textAlign: 'right', fontSize: '0.875rem', fontWeight: 700 }}>
         {rate !== null && rate !== undefined ? `${rate.toFixed(1)}%` : EMPTY}
+        {unplanned && (
+          <Tooltip title={unplanned}>
+            <FuseSvgIcon size={14} sx={{ ml: 0.5, color: 'text.secondary', display: 'inline-block', verticalAlign: 'middle' }}>
+              heroicons-outline:information-circle
+            </FuseSvgIcon>
+          </Tooltip>
+        )}
       </TableCell>
 
       <TableCell sx={{ ...cell, px: 1.25 }}>

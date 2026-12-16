@@ -116,6 +116,10 @@ export interface BatchDTO {
   unclosed_service_order?: UnclosedServiceOrderSummary | null;
   /** Females that could start a service today: not pregnant and of a breeding category. */
   serviceable_females_count?: number | null;
+  /** Females with the bulls (or under AI) today, chosen for the service. */
+  service_females_count?: number | null;
+  /** Females with bulls today without planning it. */
+  unplanned_females_count?: number | null;
   entry_order?: BatchEntryOrderSummary | null;
   /** The paddock the batch is in today; null = in none (its own space). */
   current_paddock?: CurrentPaddock | null;
@@ -202,7 +206,9 @@ export class Batch {
     public readonly bulls_on_service_weighed_count = 0,
     public readonly bulls_on_service_total_weight = 0,
     public readonly current_paddock: CurrentPaddock | null = null,
-    public readonly serviceable_females_count = 0
+    public readonly serviceable_females_count = 0,
+    public readonly service_females_count = 0,
+    public readonly unplanned_females_count = 0
   ) {}
 
   public static create(dto: BatchDTO): Batch {
@@ -254,7 +260,9 @@ export class Batch {
       dto.bulls_on_service_weighed_count ?? 0,
       dto.bulls_on_service_total_weight ?? 0,
       dto.current_paddock ?? null,
-      dto.serviceable_females_count ?? 0
+      dto.serviceable_females_count ?? 0,
+      dto.service_females_count ?? 0,
+      dto.unplanned_females_count ?? 0
     );
   }
 
