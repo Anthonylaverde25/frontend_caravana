@@ -4,6 +4,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import SheetGrid, { type SheetGridHeight } from '@/components/sheet-grid/SheetGrid';
 import { type PaternitySireOption, usePaternitySireOptions } from '@/features/paternity/hooks/usePendingPaternities';
 import { useBreeds } from '@/features/breeds/hooks/useBreeds';
+import BirthBulkBar from './BirthBulkBar';
 import BirthRollGridBody from './BirthRollGridBody';
 import WeighLaterBar from '@/ui/milestone-weighings/components/WeighLaterBar';
 import type { BirthCellError, BirthRollFemale } from './birthRollTypes';
@@ -102,6 +103,8 @@ export const BirthRollGrid: React.FC<BirthRollGridProps> = ({
           </Stack>
         )}
       </Stack>
+
+      {females.length > 0 && <BirthBulkBar females={females} state={state} allowOverdue={allowOverdue} />}
 
       <WeighLaterBar
         milestone="BIRTH"
