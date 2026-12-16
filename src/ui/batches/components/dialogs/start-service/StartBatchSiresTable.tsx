@@ -11,6 +11,8 @@ import {
   Typography,
 } from '@mui/material';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
+import type { BusyBull } from '@/features/gestation/hooks/useServiceOrderIssuance';
+import BusyBullChip from '@/ui/gestation/components/service-orders/BusyBullChip';
 import { BullHealthEvaluation } from '@/core/pre-service/domain/BullHealthEvaluation';
 import { resolveSireAdmission } from '@/core/caravans/domain/rules/resolveSireAdmission';
 import SireAdmissionChip from './SireAdmissionChip';
@@ -19,6 +21,8 @@ import { useStartServiceTableStyles } from './useStartServiceTableStyles';
 interface StartBatchSiresTableProps {
   males: Caravan[];
   bullHealthMap: Map<number, BullHealthEvaluation>;
+  /** Bulls serving in another active order: shown, not pickable. */
+  busyBulls?: Map<number, BusyBull>;
   selectedMaleIds: number[];
   onToggleMale: (male: Caravan) => void;
   onToggleAllEligible: () => void;
@@ -35,6 +39,7 @@ interface StartBatchSiresTableProps {
 export const StartBatchSiresTable: React.FC<StartBatchSiresTableProps> = ({
   males,
   bullHealthMap,
+  busyBulls,
   selectedMaleIds,
   onToggleMale,
   onToggleAllEligible,
@@ -131,6 +136,7 @@ export const StartBatchSiresTable: React.FC<StartBatchSiresTableProps> = ({
               males.map((male, index) => {
                 const isChecked = selectedMaleIds.includes(male.id!);
                 const health = bullHealthMap.get(male.id!);
+                const busy = busyBulls?.get(male.id!);
                 const admission = resolveSireAdmission(male, health);
 
                 const rowBg = isChecked
@@ -142,10 +148,11 @@ export const StartBatchSiresTable: React.FC<StartBatchSiresTableProps> = ({
                 return (
                   <TableRow
                     key={male.id}
-                    hover
-                    onClick={() => onToggleMale(male)}
+                    hover={!busy}
+                    onClick={busy ? undefined : () => onToggleMale(male)}
                     sx={{
-                      cursor: 'pointer',
+                      cursor: busy ? 'not-allowed' : 'pointer',
+                      opacity: busy ? 0.6 : 1,
                       bgcolor: rowBg,
                       transition: 'background-color 0.15s ease',
                     }}
@@ -154,6 +161,7 @@ export const StartBatchSiresTable: React.FC<StartBatchSiresTableProps> = ({
                       <Checkbox
                         size="small"
                         checked={isChecked}
+                        disabled={!!busy}
                         sx={{ p: 0.5 }}
                       />
                     </TableCell>
@@ -212,7 +220,7 @@ export const StartBatchSiresTable: React.FC<StartBatchSiresTableProps> = ({
                     </TableCell>
 
                     <TableCell sx={{ ...bodyCellStyle, textAlign: 'center', borderRight: 0 }}>
-                      <SireAdmissionChip admission={admission} />
+                      {busy ? <BusyBullChip busy={busy} /> : <SireAdmissionChip admission={admission} />}
                     </TableCell>
                   </TableRow>
                 );

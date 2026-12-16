@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
+import { useBusyBulls } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import { usePreServiceBulls } from '@/features/gestation/hooks/usePreServiceBulls';
 import { assessBullRatio, bullRatioChipColor } from '@/core/caravans/domain/rules/assessBullRatio';
 import { partitionFitSires } from '@/core/caravans/domain/rules/resolveSireAdmission';
@@ -33,7 +34,8 @@ interface StartBatchSiresStepProps {
  * StartBatchSiresStep
  * Step 1 coordinator: manages bull selection, andrological evaluation mapping (ADR-5),
  * live ratio calculations, search bar and delegates table to StartBatchSiresTable.
- * Only fit bulls are offered: one the owner excluded or the vet ruled out is just counted.
+ * Only fit bulls are offered: one the owner excluded or the vet ruled out is just counted, and
+ * one serving in another active order is shown with its order and cannot be picked.
  */
 export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
   availableMales,
@@ -45,6 +47,7 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
 }) => {
   const { isDark, active } = useStartServiceTableStyles();
   const { data: preServiceBulls = [] } = usePreServiceBulls();
+  const { data: busyBulls } = useBusyBulls();
 
   const bullHealthMap = useMemo(
     () => new Map(preServiceBulls.map((b) => [b.caravan_id, b])),
@@ -69,7 +72,10 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
 
   const { ratio: bullRatio, level: ratioLevel, warning: ratioWarning } = assessBullRatio(selectedMaleIds.length, femaleCount);
 
-  const eligibleMaleIds = useMemo(() => filteredMales.map((m) => m.id!), [filteredMales]);
+  const eligibleMaleIds = useMemo(
+    () => filteredMales.filter((m) => !busyBulls?.has(m.id!)).map((m) => m.id!),
+    [filteredMales, busyBulls]
+  );
 
   const allEligibleSelected = eligibleMaleIds.length > 0 && eligibleMaleIds.every((id) => selectedMaleIds.includes(id));
   const someEligibleSelected = eligibleMaleIds.some((id) => selectedMaleIds.includes(id)) && !allEligibleSelected;
@@ -175,7 +181,7 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
           <Chip
             size="small"
             variant="outlined"
-            label={`${filteredMales.length} disponibles`}
+            label={`${eligibleMaleIds.length} disponibles`}
             sx={{ height: 28, px: 0.5, fontWeight: 700, fontSize: '0.75rem' }}
           />
 
@@ -250,6 +256,7 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
       <StartBatchSiresTable
         males={filteredMales}
         bullHealthMap={bullHealthMap}
+        busyBulls={busyBulls}
         selectedMaleIds={selectedMaleIds}
         onToggleMale={handleToggleMale}
         onToggleAllEligible={handleToggleAllEligible}

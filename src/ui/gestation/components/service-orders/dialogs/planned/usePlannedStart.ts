@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { usePreServiceBulls } from '@/features/gestation/hooks/usePreServiceBulls';
+import { useBusyBulls } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCandidate';
 import { partitionFitSires } from '@/core/caravans/domain/rules/resolveSireAdmission';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
@@ -40,15 +41,16 @@ export function usePlannedStart(order: ServiceOrder, open: boolean) {
 	const differences = place.review.data?.plan_differences ?? [];
 	const movedPaddock = differences.find((d) => d.code === 'PADDOCK');
 
-	// Replacements follow the same fitness rule as the bull step of a new service.
+	// Replacements follow the same rule as the bull step of a new service: fit, and not serving in another order.
 	const { data: caravans = [] } = useCaravans(open && reviewsPlace ? activeCompanyId : null, 'all');
 	const { data: bullHealth = [] } = usePreServiceBulls();
+	const { data: busyBulls } = useBusyBulls(open && reviewsPlace);
 	const bullOptions: BullOption[] = useMemo(() => {
 		const males = caravans.filter((c) => isMale(c.sex as string) && isBreedingCandidate(c) && c.id != null);
 		const { fit } = partitionFitSires(males, new Map(bullHealth.map((b) => [b.caravan_id, b])));
 
-		return fit.map((c) => ({ id: c.id!, tag: c.identification }));
-	}, [caravans, bullHealth]);
+		return fit.filter((c) => !busyBulls?.has(c.id!)).map((c) => ({ id: c.id!, tag: c.identification }));
+	}, [caravans, bullHealth, busyBulls]);
 
 	useEffect(() => {
 		if (open) {
