@@ -3,7 +3,15 @@ import axiosInstance from '@/utils/axios';
 import { useCompany } from '@/contexts/CompanyContext';
 
 /** What a group of the place review asks for (Potreros P12). */
-export type PlaceAction = 'SET_ASIDE' | 'ACCEPT' | 'MOVE' | 'INCLUDE' | 'BULL_GOES' | 'BULL_STAYS';
+export type PlaceAction =
+	| 'SET_ASIDE'
+	| 'ACCEPT'
+	| 'MOVE'
+	| 'INCLUDE'
+	| 'BULL_GOES'
+	| 'BULL_STAYS'
+	| 'TO_REPLACEMENT'
+	| 'DECIDE_LATER';
 
 /** A group of animals standing where the bulls go out, with what the start needs from the user. */
 export interface PlaceGroup {
@@ -18,6 +26,9 @@ export interface PlaceGroup {
 		| 'ENTRY_ELSEWHERE'
 		/** A bull of the planned service the batch gives up by going in with other bulls. */
 		| 'PLAN_BULL'
+		/** Heifers with another destination on record, or none: what they are for now. */
+		| 'HEIFERS'
+		| 'HEIFER_WEIGHT'
 		| 'SERVED'
 		| 'BYSTANDERS';
 	/** BLOCK stops the start, DECIDE waits for a decision, INFO is only shown. */
@@ -96,6 +107,11 @@ export interface ServiceStartReviewParams {
 	place: ServicePlace;
 	maleIds?: number[];
 	servedBatchIds?: number[];
+	serviceMethod?: 'NATURAL' | 'AI';
+	/** Kept for later: its place is reviewed on the day, only the heifers are asked about now. */
+	planning?: boolean;
+	/** The females picked one by one (AI, controlled service): only they are asked about. */
+	pickedFemaleIds?: number[];
 	/** The answers given so far: one may open another question. */
 	decisions?: PlaceDecisionPayload[];
 	enabled: boolean;
@@ -109,6 +125,7 @@ export interface ServiceStartReviewParams {
 export function useServiceStartReview(params: ServiceStartReviewParams) {
 	const { activeCompanyId } = useCompany();
 	const { batchId, serviceOrderId, startDate, endDate, place, maleIds = [], servedBatchIds = [], decisions = [], enabled } = params;
+	const { serviceMethod = 'NATURAL', planning = false, pickedFemaleIds } = params;
 	const waitsForPaddock = place.mode === 'PADDOCK' && place.paddockId === null;
 
 	return useQuery({
@@ -123,18 +140,28 @@ export function useServiceStartReview(params: ServiceStartReviewParams) {
 			place,
 			maleIds,
 			servedBatchIds,
+			serviceMethod,
+			planning,
+			pickedFemaleIds,
 			decisions
 		],
 		queryFn: async () => {
 			const response = await axiosInstance.post('/service-orders/start-review', {
 				...(serviceOrderId
 					? { service_order_id: serviceOrderId }
-					: { batch_id: batchId, service_method: 'NATURAL' }),
+					: { batch_id: batchId, service_method: serviceMethod }),
 				start_date: startDate,
 				...(endDate ? { end_date: endDate } : {}),
 				...placeParams(place),
 				...(maleIds.length > 0 ? { male_caravan_ids: maleIds } : {}),
 				...(servedBatchIds.length > 0 ? { served_batch_ids: servedBatchIds } : {}),
+				...(planning ? { planning: true } : {}),
+				...(pickedFemaleIds
+					? {
+							is_controlled_service: serviceMethod === 'NATURAL',
+							selected_female_caravan_ids: pickedFemaleIds
+						}
+					: {}),
 				place_decisions: decisions
 			});
 			return response.data as ServiceStartReview;

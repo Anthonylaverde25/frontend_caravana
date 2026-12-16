@@ -18,8 +18,11 @@ import SheetGridEmptyRow from '@/components/sheet-grid/SheetGridEmptyRow';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import { useToggleSet } from '@/ui/weighing/components/batch-weighing/useToggleSet';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
+import PassToGrowingDialog from '@/ui/batches/components/pass-to-growing/PassToGrowingDialog';
 import ReleaseBullsBatchRows from './ReleaseBullsBatchRows';
-import type { ReleaseBullsWizard } from './useReleaseBullsWizard';
+import type { PaddockServiceGroup, ReleaseBullsWizard } from './useReleaseBullsWizard';
 
 const COLUMNS = 4;
 
@@ -27,11 +30,13 @@ const COLUMNS = 4;
  * "3. ¿Qué lotes entran al servicio?" of «Soltar toros»: the paddock by batch. The bulls loose here serve every
  * empty female of each batch marked, so the choice is by batch; the rows only show who enters.
  */
-export default function ReleaseBullsBatchesSection({ wizard }: { wizard: ReleaseBullsWizard }) {
+export default function ReleaseBullsBatchesSection({ wizard, paddockId }: { wizard: ReleaseBullsWizard; paddockId: number }) {
 	const { groups, selectedBatchIds, toggleBatch, exposedCount } = wizard;
 	const { headSx } = useGridCellStyles();
 	const [search, setSearch] = useState('');
 	const opened = useToggleSet();
+	const canTransfer = useCan()(Permission.HERD_TRANSFERS_WRITE);
+	const [passing, setPassing] = useState<PaddockServiceGroup | null>(null);
 	const term = search.trim().toLowerCase();
 	const staying = groups.filter(
 		(g) => g.blockedBy === null && g.empty.length > 0 && !selectedBatchIds.includes(g.batchId)
@@ -112,6 +117,7 @@ export default function ReleaseBullsBatchesSection({ wizard }: { wizard: Release
 									opened.toggle(String(group.batchId), !opened.keys.has(String(group.batchId)))
 								}
 								onToggleServed={(on) => toggleBatch(group.batchId, on)}
+								onPassToGrowing={canTransfer ? () => setPassing(group) : undefined}
 							/>
 						))}
 					</TableBody>
@@ -126,6 +132,19 @@ export default function ReleaseBullsBatchesSection({ wizard }: { wizard: Release
 					</Alert>
 				)}
 			</Stack>
+			{passing && (
+				<PassToGrowingDialog
+					source={{ id: passing.batchId, name: passing.name }}
+					paddockId={paddockId}
+					heifers={passing.passable}
+					onClose={() => setPassing(null)}
+					// The only batch the system marks: the user has just asked for it.
+					onDone={(result) => {
+						toggleBatch(result.batch_id, true);
+						setPassing(null);
+					}}
+				/>
+			)}
 		</Paper>
 	);
 }

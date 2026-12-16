@@ -55,7 +55,7 @@ export function useOrderSheetFlow({
 
 	const lots = Array.from(selection.selectedBatches.values());
 	const planned = mode === 'issue' && isFutureDay(details.startDate);
-	/** The batches whose place is asked on the sheet: natural service with every empty female. */
+	/** The batches whose place is asked on the sheet: natural service with every empty female. The rest only answer about their heifers. */
 	const placeLots = mode === 'issue' ? lots.filter((lot) => lotHasPlace(type, lot)) : [];
 	const problems = orderSheetProblems({ mode, type, lots, batches, femalesByBatch, details, busyBulls });
 
@@ -89,7 +89,7 @@ export function useOrderSheetFlow({
 			return;
 		}
 
-		const unanswered = planned ? null : places.validateAnswers(placeLots);
+		const unanswered = mode === 'issue' ? places.validateAnswers(lots) : null;
 
 		if (unanswered) {
 			enqueueSnackbar(unanswered, { variant: 'warning' });
@@ -106,9 +106,7 @@ export function useOrderSheetFlow({
 				);
 			} else {
 				const result = await issue.mutateAsync(
-					buildIssuePayload(type, lots, details, postpartumRest.accepted, (batchId) =>
-						placeLots.some((lot) => lot.batchId === batchId) ? places.payloadOf(batchId) : {}
-					)
+					buildIssuePayload(type, lots, details, postpartumRest.accepted, places.payloadOf)
 				);
 				const codes = result.orders.map((o) => o.code).join(', ');
 				finish(

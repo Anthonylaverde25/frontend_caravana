@@ -25,6 +25,11 @@ interface ServicePlaceStepOptions {
 	initialPlace?: ServicePlace;
 	/** Other batches served from the start, with batchId (bulls let out on a whole paddock). */
 	otherServedBatchIds?: number[];
+	serviceMethod?: 'NATURAL' | 'AI';
+	/** Planned for later: only what the heifers are for is asked now. */
+	planning?: boolean;
+	/** The females picked one by one (AI, controlled service): the place is not reviewed. */
+	pickedFemaleIds?: number[];
 }
 
 /**
@@ -39,7 +44,10 @@ export function useServicePlaceStep({
 	endDate,
 	maleIds,
 	initialPlace,
-	otherServedBatchIds = NO_IDS
+	otherServedBatchIds = NO_IDS,
+	serviceMethod,
+	planning,
+	pickedFemaleIds
 }: ServicePlaceStepOptions) {
 	const [place, setPlace] = useState<ServicePlace>(initialPlace ?? WHERE_BATCH_IS);
 	const [placeError, setPlaceError] = useState<string | undefined>();
@@ -56,6 +64,9 @@ export function useServicePlaceStep({
 		maleIds,
 		servedBatchIds:
 			!serviceOrderId && batchId && otherServedBatchIds.length > 0 ? [batchId, ...otherServedBatchIds] : undefined,
+		serviceMethod,
+		planning,
+		pickedFemaleIds,
 		decisions: decisions.forReview,
 		enabled
 	});

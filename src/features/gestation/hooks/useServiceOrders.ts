@@ -106,6 +106,8 @@ export interface ServiceOrderServedBatch {
   served_until: string | null;
   joined_after_start: boolean;
   entry_kind?: ServiceEntryKind;
+  /** What the order said of the heifers it took from this Recría batch; null when nothing was asked. */
+  heifer_destination?: 'REPLACEMENT' | 'UNDECIDED' | null;
   exit_reason: string | null;
 }
 

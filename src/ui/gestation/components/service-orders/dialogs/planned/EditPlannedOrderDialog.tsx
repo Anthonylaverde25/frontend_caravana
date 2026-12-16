@@ -8,6 +8,8 @@ import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCand
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useUpdatePlannedServiceOrder } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import VerificationQuestions from '@/ui/gestation/components/service-verification/VerificationQuestions';
+import { useServicePlaceStep } from '@/ui/gestation/components/service-place/useServicePlaceStep';
 import { isMale } from '../create-order-v2/lotFemales';
 
 interface EditPlannedOrderDialogProps {
@@ -32,6 +34,10 @@ export default function EditPlannedOrderDialog({ order, open, onClose }: EditPla
 	const [maleIds, setMaleIds] = useState<number[]>(order.male_caravan_ids);
 	const [employeeId, setEmployeeId] = useState<number | null>(order.assignee?.id ?? null);
 
+	// What the heifers are for now: the answer given when planning, still to change until it starts.
+	const heifers = useServicePlaceStep({ enabled: open, planning: true, serviceOrderId: order.id, startDate, maleIds });
+	const resetAnswers = heifers.decisions.reset;
+
 	useEffect(() => {
 		if (!open) return;
 
@@ -40,6 +46,8 @@ export default function EditPlannedOrderDialog({ order, open, onClose }: EditPla
 		setObservations(order.observations ?? '');
 		setMaleIds(order.male_caravan_ids);
 		setEmployeeId(order.assignee?.id ?? null);
+		resetAnswers();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [open, order]);
 
 	const males = useMemo(() => caravans.filter((c) => isMale(c) && isBreedingCandidate(c)), [caravans]);
@@ -47,6 +55,13 @@ export default function EditPlannedOrderDialog({ order, open, onClose }: EditPla
 	const handleSave = async () => {
 		if (!startDate) {
 			enqueueSnackbar('Indicá la fecha de inicio.', { variant: 'warning' });
+			return;
+		}
+
+		const unanswered = heifers.validate();
+
+		if (unanswered) {
+			enqueueSnackbar(unanswered, { variant: 'warning' });
 			return;
 		}
 
@@ -58,15 +73,17 @@ export default function EditPlannedOrderDialog({ order, open, onClose }: EditPla
 					end_date: endDate || null,
 					observations: observations.trim() || null,
 					employee_id: employeeId,
-					male_caravan_ids: maleIds
+					male_caravan_ids: maleIds,
+					place_decisions: heifers.payload().place_decisions
 				}
 			});
 			enqueueSnackbar(`Orden ${order.code} actualizada`, { variant: 'success' });
 			result.warnings.forEach((warning) => enqueueSnackbar(warning, { variant: 'warning' }));
 			onClose();
 		} catch (error) {
-			const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message;
-			enqueueSnackbar(message ?? 'No se pudo actualizar la orden.', { variant: 'error' });
+			const data = (error as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } }).response?.data;
+			heifers.decisions.takeServerErrors(data?.errors);
+			enqueueSnackbar(data?.message ?? 'No se pudo actualizar la orden.', { variant: 'error' });
 		}
 	};
 
@@ -147,6 +164,12 @@ export default function EditPlannedOrderDialog({ order, open, onClose }: EditPla
 						)}
 					/>
 				)}
+				<VerificationQuestions
+					reading={heifers.reading}
+					placePaddockId={null}
+					decisions={heifers.decisions}
+					disabled={update.isPending}
+				/>
 				<EmployeeAssigneeSelect
 					size="small"
 					label="Responsable asignado (opcional)"

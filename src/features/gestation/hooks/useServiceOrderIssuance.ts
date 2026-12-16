@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axiosInstance from '@/utils/axios';
+import type { PlaceDecisionPayload } from './useServiceStartReview';
 import type { ServiceMethod, ServiceOrder } from './useServiceOrders';
 
 export interface IssueLotPayload {
@@ -61,6 +62,8 @@ export interface UpdatePlannedPayload {
 	observations: string | null;
 	employee_id?: number | null;
 	male_caravan_ids: number[];
+	/** What the heifers are for now, when the review asks it. */
+	place_decisions?: PlaceDecisionPayload[];
 }
 
 function useRefreshOrders() {

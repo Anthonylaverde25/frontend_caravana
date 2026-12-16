@@ -1,13 +1,10 @@
 import { useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { Stack, Typography } from '@mui/material';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import ServicePlaceChoiceField from '@/ui/gestation/components/service-place/ServicePlaceChoiceField';
 import ServicePlaceSection from '@/ui/gestation/components/service-place/ServicePlaceSection';
-import VerificationOutcome from '@/ui/gestation/components/service-verification/VerificationOutcome';
-import VerificationQuestions from '@/ui/gestation/components/service-verification/VerificationQuestions';
 import { useServicePlaceStep } from '@/ui/gestation/components/service-place/useServicePlaceStep';
 import type { LotPlaces } from '../useLotPlaces';
+import LotQuestionsPortal from './LotQuestionsPortal';
 
 interface LotPlaceBlockProps {
 	batch: Batch | undefined;
@@ -15,7 +12,7 @@ interface LotPlaceBlockProps {
 	startDate: string;
 	endDate: string;
 	maleIds: number[];
-	/** A future start: only the planned paddock is kept, the place is reviewed when it starts. */
+	/** A future start: the planned paddock and what the heifers are for; the place is reviewed when it starts. */
 	planned: boolean;
 	/** Only the block of the tab on screen is drawn; every block stays mounted and registered. */
 	visible: boolean;
@@ -40,7 +37,14 @@ export default function LotPlaceBlock({
 	places,
 	named
 }: LotPlaceBlockProps) {
-	const step = useServicePlaceStep({ enabled: !planned, batchId, startDate, endDate: endDate || undefined, maleIds });
+	const step = useServicePlaceStep({
+		enabled: true,
+		planning: planned,
+		batchId,
+		startDate,
+		endDate: endDate || undefined,
+		maleIds
+	});
 
 	useEffect(() => {
 		places.register(batchId, {
@@ -49,9 +53,10 @@ export default function LotPlaceBlock({
 
 				return step.place.mode === 'PADDOCK' && !step.place.paddockId ? 'Elegí el potrero del servicio.' : null;
 			},
-			validateAnswers: () => (planned ? null : step.validate()),
+			validateAnswers: () => step.validate(),
 			payload: () =>
-				planned ? (step.place.mode === 'PADDOCK' ? { paddock_id: step.place.paddockId } : {}) : step.payload(),
+				// «Sin registrar» does not exist in a plan: the step goes back to where the batch is.
+				step.payload(),
 			takeServerErrors: (errors) => step.decisions.takeServerErrors(errors),
 			summary: () => {
 				if (!planned) return [];
@@ -75,28 +80,13 @@ export default function LotPlaceBlock({
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [planned]);
 
-	const questions =
-		!planned && places.questionsSlot
-			? createPortal(
-					<Stack spacing={1.5}>
-						{named && step.reading && (
-							<Typography sx={{ fontSize: '0.875rem', fontWeight: 700 }}>
-								{`${batch?.name ?? 'Lote'}${step.reading.paddock ? ` · ${step.reading.paddock.name}` : ''}`}
-							</Typography>
-						)}
-						<VerificationQuestions
-							reading={step.reading}
-							placePaddockId={step.reading?.paddock?.id ?? null}
-							decisions={step.decisions}
-						/>
-						<VerificationOutcome
-							reading={step.reading}
-							stale={step.stale}
-						/>
-					</Stack>,
-					places.questionsSlot
-				)
-			: null;
+	const questions = (
+		<LotQuestionsPortal
+			slot={places.questionsSlot}
+			step={step}
+			batchName={named ? (batch?.name ?? 'Lote') : null}
+		/>
+	);
 
 	if (!visible) return questions;
 
@@ -110,12 +100,15 @@ export default function LotPlaceBlock({
 	}
 
 	return (
-		<ServicePlaceChoiceField
-			value={step.place}
-			onChange={step.choose}
-			currentPaddockName={step.currentPaddockName ?? batch?.current_paddock?.name ?? null}
-			error={step.placeError}
-			allowUnregistered={false}
-		/>
+		<>
+			<ServicePlaceChoiceField
+				value={step.place}
+				onChange={step.choose}
+				currentPaddockName={step.currentPaddockName ?? batch?.current_paddock?.name ?? null}
+				error={step.placeError}
+				allowUnregistered={false}
+			/>
+			{questions}
+		</>
 	);
 }

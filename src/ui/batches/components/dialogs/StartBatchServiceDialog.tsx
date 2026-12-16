@@ -25,7 +25,6 @@ import { StartBatchParametersStep } from './start-service/StartBatchParametersSt
 import AiParametersStep from './start-service/AiParametersStep';
 import { useStartServiceWizard } from './start-service/useStartServiceWizard';
 import { useStartServicePostpartumRest } from './start-service/useStartServicePostpartumRest';
-import PostpartumRestNotice from '@/ui/gestation/components/postpartum-rest/PostpartumRestNotice';
 import BatchQuickTransferDialog from '../details/BatchQuickTransferDialog';
 import StartServiceFooter from './start-service/StartServiceFooter';
 import ServicePlaceSection from '@/ui/gestation/components/service-place/ServicePlaceSection';
@@ -55,19 +54,22 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
   const [settingApart, setSettingApart] = useState<number[] | null>(null);
   const startMutation = useStartBatchService(batch?.id);
   const onPlaceStep = w.reviewsPlace && w.activeStep === w.placeStepIndex;
+  const isLastStep = w.activeStep === w.steps.length - 1;
+  // An insemination or a controlled service has no place to review: only its heifers are asked about.
   const place = useServicePlaceStep({
-    enabled: open && onPlaceStep,
+    enabled: open && (onPlaceStep || (isLastStep && !w.reviewsPlace)),
     batchId: batch?.id,
     startDate: w.plannedStartDate,
     endDate: w.plannedEndDate,
     maleIds: w.selectedMaleIds,
+    serviceMethod: w.isAi ? 'AI' : 'NATURAL',
+    pickedFemaleIds: w.reviewsPlace ? undefined : w.selectedFemaleIds,
   });
-  const isLastStep = w.activeStep === w.steps.length - 1;
 
   const submit = () => {
     if (!batch?.id) return;
     startMutation.mutate(
-      { id: batch.id, ...w.payload(), ...(w.reviewsPlace ? place.payload() : {}), accept_not_rested: rest.accepted },
+      { id: batch.id, ...w.payload(), ...place.payload(), accept_not_rested: rest.accepted },
       {
         // What the backend objected to is shown on each question of the window.
         onError: (err: unknown) => {
@@ -96,15 +98,7 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
       w.setActiveStep((prev) => prev + 1);
       return;
     }
-    if (w.reviewsPlace) {
-      verification.start();
-      return;
-    }
-    if (rest.blocks) {
-      enqueueSnackbar('Hay vientres que no llegan a estar aptos en este servicio: marcá la casilla para incluirlos igual, o sacalos del lote.', { variant: 'warning' });
-      return;
-    }
-    submit();
+    verification.start();
   };
 
   if (!batch) return null;
@@ -219,10 +213,6 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
                 />
               )}
               {onPlaceStep && <ServicePlaceSection step={place} />}
-              {/* A natural service asks it in the verification window. */}
-              {isLastStep && !w.reviewsPlace && (
-                <PostpartumRestNotice females={rest.taken} restDays={rest.restDays} accepted={rest.accepted} onAcceptedChange={rest.setAccepted} />
-              )}
             </>
           )}
         </Stack>

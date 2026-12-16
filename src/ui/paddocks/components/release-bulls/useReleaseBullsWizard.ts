@@ -25,14 +25,14 @@ export interface PaddockServiceGroup {
 	pregnant: Caravan[];
 	/** The rest of the batch (calves, males): they take no part in the service, each with why. */
 	others: { animal: Caravan; reason: OutOfServiceReason }[];
+	/** Fattening batch with empty heifers: they can pass to Recría from here, and then enter. */
+	passable: Caravan[];
 	/** Why the batch cannot be served (its activity, an order not closed yet); null when it can. */
 	blockedBy: string | null;
 }
 
 /** Why a batch cannot enter a service, as the backend's ServiceStartPolicy says it. */
-const blockedBy = (batch: Batch | undefined): string | null => {
-	if (!batch) return 'No se encontró el lote.';
-
+const blockedBy = (batch: Batch): string | null => {
 	if (!batch.canEnterService()) {
 		return `Es de ${batch.activity_name ?? 'otra actividad'}: sólo entran lotes de Cría o de Recría.`;
 	}
@@ -66,16 +66,19 @@ export function useReleaseBullsWizard(
 	const groups = useMemo<PaddockServiceGroup[]>(() => {
 		if (!paddock) return [];
 
-		return paddock.batches
-			.filter((b) => b.females > 0)
-			.map((occupant) => {
-				const animals = allCaravans.filter((c) => c.batch_id === occupant.id);
+		// Read from the batches and not from the card that opened the sheet: one may be created from here.
+		return batches
+			.filter((b) => b.is_active && b.current_paddock?.id === paddock.id)
+			.map((batch) => ({ batch, animals: allCaravans.filter((c) => c.batch_id === batch.id) }))
+			.filter(({ animals }) => animals.some(isFemale))
+			.map(({ batch, animals }) => {
 				const females = animals.filter((c) => isFemale(c) && isBreedingCandidate(c));
+				const empty = females.filter((c) => !c.active_gestation);
 
 				return {
-					batchId: occupant.id,
-					name: occupant.name,
-					empty: females.filter((c) => !c.active_gestation),
+					batchId: batch.id!,
+					name: batch.name,
+					empty,
 					pregnant: females.filter((c) => !!c.active_gestation),
 					others: animals
 						.filter((c) => !females.includes(c))
@@ -84,7 +87,11 @@ export function useReleaseBullsWizard(
 
 							return reason ? [{ animal, reason }] : [];
 						}),
-					blockedBy: blockedBy(batches.find((b) => b.id === occupant.id))
+					passable:
+						(batch.activity_code ?? '').toUpperCase() === 'INVERNADA'
+							? empty.filter((c) => c.category_code === 'VAQUILLONA')
+							: [],
+					blockedBy: blockedBy(batch)
 				};
 			});
 	}, [paddock, batches, allCaravans]);

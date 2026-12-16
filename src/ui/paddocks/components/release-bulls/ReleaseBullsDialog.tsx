@@ -144,7 +144,10 @@ function ReleaseBullsSheet({ paddock, onClose }: { paddock: PaddockOccupancy; on
 						spacing={2.5}
 						sx={{ minWidth: 0 }}
 					>
-						<ReleaseBullsBatchesSection wizard={w} />
+						<ReleaseBullsBatchesSection
+							wizard={w}
+							paddockId={paddock.id}
+						/>
 						<ReleaseBullsSiresSection
 							availableMales={w.availableMales}
 							selectedMaleIds={w.selectedMaleIds}

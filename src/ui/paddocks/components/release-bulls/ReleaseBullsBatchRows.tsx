@@ -1,4 +1,4 @@
-import { Typography } from '@mui/material';
+import { Button, Stack, Typography } from '@mui/material';
 import SheetGridGroupRow from '@/components/sheet-grid/SheetGridGroupRow';
 import PaddockFemaleRow from './PaddockFemaleRow';
 import type { PaddockServiceGroup } from './useReleaseBullsWizard';
@@ -12,6 +12,8 @@ interface ReleaseBullsBatchRowsProps {
 	opened: boolean;
 	onToggleOpen: () => void;
 	onToggleServed: (on: boolean) => void;
+	/** «Pasar a Recría» for the heifers of a fattening batch; absent without the permission to transfer. */
+	onPassToGrowing?: () => void;
 }
 
 /** "Ternera destetada (2), Ternero (1)": who they are, told once per reason. */
@@ -27,7 +29,8 @@ const tally = (labels: string[]): string => {
  * the bulls serve and the ones left out with why, so its count matches the one of the paddock.
  */
 export default function ReleaseBullsBatchRows(props: ReleaseBullsBatchRowsProps) {
-	const { group, columns, served, term, opened, onToggleOpen, onToggleServed } = props;
+	const { group, columns, served, term, opened, onToggleOpen, onToggleServed, onPassToGrowing } = props;
+	const canPass = group.passable.length > 0;
 	const canServe = group.blockedBy === null && group.empty.length > 0;
 	const open = term !== '' || opened;
 	const heads = group.empty.length + group.pregnant.length + group.others.length;
@@ -68,13 +71,32 @@ export default function ReleaseBullsBatchRows(props: ReleaseBullsBatchRowsProps)
 				}}
 				trailing={
 					!canServe && (
-						<Typography
-							variant="caption"
-							color="warning.main"
-							sx={{ fontWeight: 600, textAlign: 'right' }}
+						<Stack
+							direction="row"
+							spacing={1}
+							alignItems="center"
 						>
-							{group.blockedBy ?? 'Sin vientres vacíos'}
-						</Typography>
+							<Typography
+								variant="caption"
+								color="warning.main"
+								sx={{ fontWeight: 600, textAlign: 'right' }}
+							>
+								{group.blockedBy ?? 'Sin vientres vacíos'}
+								{canPass && !onPassToGrowing
+									? ' Para que entren hay que pasarlas a Recría: lo hace quien tiene permiso de transferencias.'
+									: ''}
+							</Typography>
+							{canPass && onPassToGrowing && (
+								<Button
+									size="small"
+									variant="outlined"
+									onClick={onPassToGrowing}
+									sx={{ flexShrink: 0, textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
+								>
+									Pasar a Recría
+								</Button>
+							)}
+						</Stack>
 					)
 				}
 			/>

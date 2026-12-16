@@ -17,6 +17,10 @@ export function answerLabel(action: PlaceAction, kind: PlaceGroup['kind']): stri
 			return 'Las aparto a otro lote';
 		case 'BULL_GOES':
 			return 'Va con ellas';
+		case 'TO_REPLACEMENT':
+			return 'Reposición: quedan como futuras madres';
+		case 'DECIDE_LATER':
+			return 'Por ahora siguen igual: lo decido después del tacto';
 		case 'BULL_STAYS':
 			return 'No va: quedan con los toros que ya están ahí';
 		default:
@@ -80,7 +84,7 @@ export default function VerificationQuestion({
 				</Stack>
 			)}
 			<RadioGroup
-				value={draft?.action ?? ''}
+				value={draft?.action ?? group.answer ?? ''}
 				onChange={(e) => onChange({ action: e.target.value as PlaceAction })}
 				sx={{ mt: 0.5 }}
 			>
@@ -139,7 +143,7 @@ export default function VerificationQuestion({
 			</RadioGroup>
 			{group.note && (
 				<Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', mt: 0.5 }}>
-					{`No puede entrar al servicio: ${group.note}`}
+					{group.kind === 'HEIFERS' ? group.note : `No puede entrar al servicio: ${group.note}`}
 				</Typography>
 			)}
 			{error && (

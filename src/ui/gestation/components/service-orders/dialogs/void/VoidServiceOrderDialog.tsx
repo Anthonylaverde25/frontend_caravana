@@ -23,6 +23,9 @@ export default function VoidServiceOrderDialog({ order, batchName, open, onClose
 	const [reasonError, setReasonError] = useState<string | null>(null);
 	const [serverError, setServerError] = useState<string | null>(null);
 	const voidOrder = useVoidServiceOrder();
+	const replacementBatches = (order.batches ?? [])
+		.filter((served) => served.heifer_destination === 'REPLACEMENT')
+		.map((served) => served.batch_name ?? 'su lote');
 
 	useEffect(() => {
 		if (open) {
@@ -93,6 +96,15 @@ export default function VoidServiceOrderDialog({ order, batchName, open, onClose
 					vinieron y se borran sus movimientos de esta orden. La orden queda anulada en el historial, con su
 					motivo.
 				</Alert>
+				{replacementBatches.length > 0 && (
+					<Alert
+						severity="info"
+						sx={{ fontSize: '0.8rem', py: 0.5 }}
+					>
+						Las vaquillonas de {replacementBatches.join(' y ')} que pasaron a Reposición siguen en
+						Reposición. Si ya no van a ser madres, cambiales la categoría desde el lote.
+					</Alert>
+				)}
 				<Typography
 					variant="body2"
 					color="text.secondary"

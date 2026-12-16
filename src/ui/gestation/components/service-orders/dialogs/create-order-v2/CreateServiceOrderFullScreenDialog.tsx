@@ -17,6 +17,7 @@ import LotPlacePanel from './components/LotPlacePanel';
 import { OrderSheetMode } from './types';
 import BullStaysPanel from './components/BullStaysPanel';
 import LotBullsPanel from './components/LotBullsPanel';
+import LotsWithoutPlaceQuestions from './components/LotsWithoutPlaceQuestions';
 import LotFemalesSelector from './components/LotFemalesSelector';
 import LotFemalesWithSemen from './components/LotFemalesWithSemen';
 import OrderSheetForm from './components/OrderSheetForm';
@@ -221,6 +222,15 @@ export const CreateServiceOrderFullScreenDialog: React.FC<CreateServiceOrderFull
 						<LotPlacePanel
 							lots={flow.placeLots}
 							batches={batches}
+							details={details}
+							planned={flow.planned}
+							places={places}
+						/>
+					)}
+					{!registering && (
+						<LotsWithoutPlaceQuestions
+							lots={flow.lots}
+							type={type}
 							details={details}
 							planned={flow.planned}
 							places={places}

@@ -23,6 +23,7 @@ export default function ServiceVerificationDialog({ verification, submitLabel, b
 	const { reading, questions } = place;
 	const paddock = reading?.paddock ?? null;
 	const served = (reading?.groups ?? []).filter((g) => g.kind === 'SERVED' && g.batch);
+	const title = reading && !paddock && reading.exposure.bulls === 0 ? 'Antes de iniciar el servicio' : 'Antes de soltar los toros';
 	const otherBatches = questions.some((g) => g.kind === 'OTHER_BATCH');
 
 	return (
@@ -49,7 +50,7 @@ export default function ServiceVerificationDialog({ verification, submitLabel, b
 					variant="h6"
 					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
 				>
-					{otherBatches ? `Hay otros lotes en ${paddock?.name ?? 'el lugar'}` : 'Antes de soltar los toros'}
+					{otherBatches ? `Hay otros lotes en ${paddock?.name ?? 'el lugar'}` : title}
 				</Typography>
 				<IconButton
 					onClick={back}
