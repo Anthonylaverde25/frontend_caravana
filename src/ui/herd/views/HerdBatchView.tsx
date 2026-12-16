@@ -159,7 +159,7 @@ function HerdBatchView() {
 						onWeighBatch: open('weigh'),
 						onWeighByCaravan: () => navigate(`/herd/batches/${batch.id}/bulk-weight`),
 						onOpenService: () => serviceLink && navigate(serviceLink),
-						onStartService: batch.isCria() && !batch.hasUnclosedServiceOrder() ? open('service') : null,
+						onStartService: batch.canStartService() ? open('service') : null,
 						onConsume: open('consume'),
 						onShowConsumption: () => changeTab('consumption'),
 						onShowNovelties: () => changeTab('novelties')

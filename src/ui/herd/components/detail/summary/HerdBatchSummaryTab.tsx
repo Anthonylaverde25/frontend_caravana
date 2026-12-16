@@ -38,7 +38,7 @@ interface HerdBatchSummaryTabProps {
 export function HerdBatchSummaryTab({ batch, overview, actions }: HerdBatchSummaryTabProps) {
 	const reproductive = overview?.reproductive ?? null;
 	// LSER-01 starts a planned order, so it is offered while nothing runs on the batch.
-	const lser01SheetBatchId = batch.isCria() && !batch.hasUnclosedServiceOrder() ? (batch.id as number) : null;
+	const lser01SheetBatchId = batch.canEnterService() && !batch.hasUnclosedServiceOrder() ? batch.id : null;
 
 	return (
 		<Box sx={{ flex: 1, display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', bgcolor: 'background.paper' }}>

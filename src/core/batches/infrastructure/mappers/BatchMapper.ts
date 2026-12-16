@@ -48,6 +48,7 @@ export class BatchMapper {
       is_in_service: Boolean(raw.is_in_service),
       active_service_order: raw.active_service_order ?? null,
       unclosed_service_order: raw.unclosed_service_order ?? null,
+      serviceable_females_count: raw.serviceable_females_count ?? 0,
       entry_order: raw.entry_order ?? null,
       current_paddock: raw.current_paddock ?? null,
       created_at: raw.created_at,
@@ -85,6 +86,7 @@ export class BatchMapper {
       is_in_service: entity.is_in_service,
       active_service_order: entity.active_service_order,
       unclosed_service_order: entity.unclosed_service_order,
+      serviceable_females_count: entity.serviceable_females_count,
       current_paddock: entity.current_paddock,
       created_at: entity.created_at,
     };

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ServiceIncident } from './useServiceIncidents';
 import axiosInstance from '@/utils/axios';
+import type { ServiceEntryKind } from '@/core/batches/domain/entities/Batch';
 import type { OrderNotificationRef, OrderStaffRef } from '@/components/orders/OrderResponsibilityCard';
 
 export interface ServiceOrderHistory {
@@ -33,6 +34,7 @@ export interface ServiceOrderFemaleExposure {
   exit_reason: ServiceExposureExitReason | null;
   /** Entered the batch with the service already running. */
   joined_after_start: boolean;
+  entry_kind?: ServiceEntryKind;
   reproductive_status?: FemaleReproductiveVerdict;
   diagnosed_at?: string | null;
   /** AI only (semen S-B): latest live insemination; null = not inseminated. */
@@ -95,6 +97,7 @@ export interface ServiceOrderServedBatch {
   served_from: string | null;
   served_until: string | null;
   joined_after_start: boolean;
+  entry_kind?: ServiceEntryKind;
   exit_reason: string | null;
 }
 

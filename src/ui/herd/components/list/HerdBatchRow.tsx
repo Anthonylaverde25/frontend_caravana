@@ -7,7 +7,7 @@ import HerdBatchRowHeader from './row/HerdBatchRowHeader';
 import HerdBatchRowActions from './row/HerdBatchRowActions';
 import HerdBatchServiceTab from './row/HerdBatchServiceTab';
 import HerdBatchExpandedPanel from './row/HerdBatchExpandedPanel';
-import { SERVICE_COLOR } from '../../utils/herdFormat';
+import { serviceEntryColor } from '@/ui/gestation/components/service-entry/ServiceEntryChip';
 import { scrollToBatchElement } from '../../utils/herdScroll';
 
 interface HerdBatchRowProps {
@@ -76,7 +76,7 @@ export function HerdBatchRow({
 				borderLeftColor: (theme) =>
 					expanded
 						? service
-							? SERVICE_COLOR
+							? serviceEntryColor(service.entry_kind)
 							: theme.palette.primary.main
 						: 'transparent',
 				boxShadow: (theme) =>
@@ -91,6 +91,7 @@ export function HerdBatchRow({
 			{service && (
 				<HerdBatchServiceTab
 					code={service.code}
+					entryKind={service.entry_kind}
 					onOpen={openServiceOrder}
 				/>
 			)}

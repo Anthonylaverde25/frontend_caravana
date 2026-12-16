@@ -2,6 +2,7 @@ import { Box, Button, Chip, Stack, useTheme } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useNavigate } from 'react-router';
 import Lser01SheetButton from './Lser01SheetButton';
+import ServiceEntryChip from '@/ui/gestation/components/service-entry/ServiceEntryChip';
 
 interface BatchDetailsToolbarProps {
   batch: any;
@@ -39,8 +40,6 @@ export default function BatchDetailsToolbar({
   const theme = useTheme();
   const navigate = useNavigate();
 
-  // A Cría batch enters service itself: no separate service batch exists.
-  const isCria = (batch.activity_code ?? '').toUpperCase() === 'CRIA';
   const activeService = batch.active_service_order ?? null;
 
   return (
@@ -91,28 +90,17 @@ export default function BatchDetailsToolbar({
           />
         )}
         {activeService && (
-          <Chip
-            icon={<FuseSvgIcon size={16} sx={{ color: '#ea580c !important' }}>heroicons-outline:fire</FuseSvgIcon>}
-            label={`${activeService.status === 'DRAFT' ? 'Servicio planificado' : 'En servicio'} · ${activeService.code}`}
-            size="small"
-            onClick={onOpenActiveService}
-            sx={{
-              cursor: onOpenActiveService ? 'pointer' : 'default',
-              fontWeight: 800,
-              px: 0.5,
-              bgcolor: 'rgba(234, 88, 12, 0.1)',
-              color: '#ea580c',
-              borderColor: 'rgba(234, 88, 12, 0.3)',
-              borderWidth: 1,
-              borderStyle: 'solid'
-            }}
+          <ServiceEntryChip
+            code={activeService.code}
+            entryKind={activeService.entry_kind}
+            onOpen={onOpenActiveService}
           />
         )}
       </Stack>
 
       {/* Action buttons */}
       <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
-        {onStartService && isCria && !batch.unclosed_service_order && (
+        {onStartService && batch.canStartService() && (
           <Button
             variant="contained"
             size="small"
@@ -132,7 +120,7 @@ export default function BatchDetailsToolbar({
           </Button>
         )}
 
-        {isCria && !batch.unclosed_service_order && (
+        {batch.canEnterService() && !batch.hasUnclosedServiceOrder() && (
           <Lser01SheetButton batchId={batch.id} />
         )}
 

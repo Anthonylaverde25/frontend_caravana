@@ -25,7 +25,7 @@ export interface PaddockServiceGroup {
 	pregnant: Caravan[];
 	/** The rest of the batch (calves, males): they take no part in the service, each with why. */
 	others: { animal: Caravan; reason: OutOfServiceReason }[];
-	/** Why the batch cannot be served (not Cría, an order not closed yet); null when it can. */
+	/** Why the batch cannot be served (its activity, an order not closed yet); null when it can. */
 	blockedBy: string | null;
 }
 
@@ -33,7 +33,9 @@ export interface PaddockServiceGroup {
 const blockedBy = (batch: Batch | undefined): string | null => {
 	if (!batch) return 'No se encontró el lote.';
 
-	if (!batch.isCria()) return 'No es de Cría: no entra a un servicio.';
+	if (!batch.canEnterService()) {
+		return `Es de ${batch.activity_name ?? 'otra actividad'}: sólo entran lotes de Cría o de Recría.`;
+	}
 
 	if (batch.hasUnclosedServiceOrder()) {
 		const code = batch.unclosed_service_order?.code ?? batch.active_service_order?.code;

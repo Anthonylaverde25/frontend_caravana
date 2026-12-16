@@ -43,7 +43,7 @@ export default function PaddockBatchActionsMenu({
 	const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
 	const showStartService = Boolean(
-		canStartService && !paddock.service && batch?.isCria() && !batch.hasUnclosedServiceOrder()
+		canStartService && !paddock.service && batch?.canStartService()
 	);
 
 	const runAndClose = (callback: () => void) => {

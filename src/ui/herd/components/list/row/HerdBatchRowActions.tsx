@@ -35,7 +35,7 @@ export function HerdBatchRowActions({
 }: HerdBatchRowActionsProps) {
 	const navigate = useNavigate();
 	const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
-	const canStartService = batch.isCria() && !batch.hasUnclosedServiceOrder();
+	const canStartService = batch.canStartService();
 
 	const go = (path: string) => {
 		setMenuAnchor(null);

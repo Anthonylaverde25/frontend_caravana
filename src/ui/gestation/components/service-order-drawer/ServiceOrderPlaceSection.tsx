@@ -3,6 +3,7 @@ import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { useServiceOrderPlace } from '@/features/gestation/hooks/useServiceIncidents';
 import { formatDay } from '@/ui/gestation/utils/reproductiveVerdict';
 import ServiceOrderIncidentsPanel from '../diagnosis-summary/ServiceOrderIncidentsPanel';
+import ServedBatchList from './ServedBatchList';
 
 const sectionTitleSx = { color: 'text.secondary', fontWeight: 700, letterSpacing: 1 } as const;
 
@@ -23,52 +24,17 @@ export default function ServiceOrderPlaceSection({ order }: { order: ServiceOrde
 			spacing={2}
 			sx={{ mb: 2.5 }}
 		>
-			{isNatural && batches.length > 0 && (
-				<Box>
-					<Typography
-						variant="overline"
-						sx={sectionTitleSx}
-					>
-						Lotes servidos
-					</Typography>
-					<Stack
-						spacing={0.75}
-						sx={{ mt: 0.5 }}
-					>
-						{batches.map((b) => (
-							<Stack
-								key={b.batch_id}
-								direction="row"
-								alignItems="center"
-								justifyContent="space-between"
-								spacing={1}
-							>
-								<Typography
-									variant="body2"
-									sx={{ fontWeight: 700 }}
-								>
-									{b.batch_name ?? `Lote #${b.batch_id}`}
-									{b.joined_after_start && (
-										<Chip
-											label="Se sumó después"
-											size="small"
-											color="warning"
-											variant="outlined"
-											sx={{ ml: 1, height: 18, fontSize: '0.62rem' }}
-										/>
-									)}
-								</Typography>
-								<Typography
-									variant="caption"
-									sx={{ color: 'text.secondary', flexShrink: 0 }}
-								>
-									{b.served_from ? `desde ${formatDay(b.served_from)}` : 'sin iniciar'}
-									{b.served_until ? ` hasta ${formatDay(b.served_until)}` : ''}
-								</Typography>
-							</Stack>
-						))}
-					</Stack>
-				</Box>
+			{isNatural && (
+				<>
+					<ServedBatchList
+						title="Lotes en servicio"
+						batches={batches.filter((b) => b.entry_kind !== 'UNPLANNED')}
+					/>
+					<ServedBatchList
+						title="Exposición no planificada"
+						batches={batches.filter((b) => b.entry_kind === 'UNPLANNED')}
+					/>
+				</>
 			)}
 
 			{isNatural && locations.length > 0 && (

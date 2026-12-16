@@ -3,7 +3,7 @@ import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { EMPTY_LOT, LotFemales } from './lotFemales';
 import { SelectedBatchState } from './types';
 
-/** One Cría batch of the sheet, as the grid shows it. */
+/** One batch of the sheet (Cría or Recría), as the grid shows it. */
 export interface LotGroup {
 	batch: Batch;
 	females: LotFemales;
@@ -29,7 +29,7 @@ const matches = (female: Caravan, term: string) =>
 	female.category_name?.toLowerCase().includes(term) ||
 	female.breed?.toLowerCase().includes(term);
 
-/** The Cría batches that match the search: by name, or by a female of a batch already marked. */
+/** The batches that can enter a service and match the search: by name, or by a female of one marked. */
 export function buildLotGroups({
 	batches,
 	femalesByBatch,
@@ -39,7 +39,7 @@ export function buildLotGroups({
 	term
 }: LotGroupsParams): LotGroup[] {
 	return batches
-		.filter((batch) => batch.isCria())
+		.filter((batch) => batch.canEnterService())
 		.map((batch) => {
 			const females = femalesByBatch.get(batch.id) ?? EMPTY_LOT;
 			const state = selected.get(batch.id);

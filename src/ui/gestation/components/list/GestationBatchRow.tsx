@@ -3,7 +3,7 @@ import { Box, Collapse, Paper, Stack } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import type { CaravanSummary } from '@/core/caravans/domain/entities/CaravanSummary';
 import HerdBatchServiceTab from '@/ui/herd/components/list/row/HerdBatchServiceTab';
-import { SERVICE_COLOR } from '@/ui/herd/utils/herdFormat';
+import { serviceEntryColor } from '@/ui/gestation/components/service-entry/ServiceEntryChip';
 import { scrollToBatchElement } from '@/ui/herd/utils/herdScroll';
 import { computeGestationBatchStats, type GestationBatchGroup } from './gestationListUtils';
 import GestationBatchRowHeader from './row/GestationBatchRowHeader';
@@ -75,7 +75,7 @@ export function GestationBatchRow({
 						? group.isUnassigned
 							? theme.palette.warning.main
 							: service
-								? SERVICE_COLOR
+								? serviceEntryColor(service.entry_kind)
 								: theme.palette.primary.main
 						: 'transparent',
 				boxShadow: (theme) =>
@@ -90,6 +90,7 @@ export function GestationBatchRow({
 			{service && (
 				<HerdBatchServiceTab
 					code={service.code}
+					entryKind={service.entry_kind}
 					onOpen={openServiceOrder}
 				/>
 			)}

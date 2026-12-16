@@ -37,8 +37,11 @@ export const Mon01ConfigDrawer: React.FC<Mon01ConfigDrawerProps> = ({ open, onCl
 
   const { data: batches = [] } = useBatches(undefined, undefined, 'own');
 
-  // Mounts are recorded on Cría batches (the batch in service).
-  const availableBatches = useMemo(() => batches.filter((b) => b.isCria()), [batches]);
+  // Mounts are recorded on the batch in service: of Cría, or of Recría while a service runs on it.
+  const availableBatches = useMemo(
+    () => batches.filter((b) => b.isCria() || (b.canEnterService() && b.hasActiveService())),
+    [batches]
+  );
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

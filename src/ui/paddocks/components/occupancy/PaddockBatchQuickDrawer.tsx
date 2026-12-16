@@ -4,7 +4,8 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import type { PaddockOccupant, PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import type { HerdNavigatorActions } from '@/ui/herd/hooks/useHerdNavigatorActions';
-import { herdBatchPath, SERVICE_COLOR } from '@/ui/herd/utils/herdFormat';
+import { herdBatchPath } from '@/ui/herd/utils/herdFormat';
+import ServiceEntryChip from '@/ui/gestation/components/service-entry/ServiceEntryChip';
 import PaddockBatchQuickDrawerBody from './PaddockBatchQuickDrawerBody';
 
 interface PaddockBatchQuickDrawerProps {
@@ -110,26 +111,10 @@ export default function PaddockBatchQuickDrawer({
 									{occupant.name}
 								</Typography>
 								{service && (
-									<Box
-										sx={{
-											display: 'inline-flex',
-											alignItems: 'center',
-											gap: 0.45,
-											px: 0.8,
-											py: 0.2,
-											borderRadius: '5px',
-											bgcolor: SERVICE_COLOR,
-											color: '#FFFFFF'
-										}}
-									>
-										<FuseSvgIcon size={11}>heroicons-outline:fire</FuseSvgIcon>
-										<Typography
-											component="span"
-											sx={{ fontSize: '0.64rem', fontWeight: 700, letterSpacing: '0.04em' }}
-										>
-											{`EN SERVICIO · ${service.code}`}
-										</Typography>
-									</Box>
+									<ServiceEntryChip
+										code={service.code}
+										entryKind={service.entry_kind}
+									/>
 								)}
 							</Stack>
 						</Box>

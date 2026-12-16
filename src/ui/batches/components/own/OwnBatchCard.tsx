@@ -13,6 +13,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { useNavigate } from 'react-router';
 import BatchHeadCount from '../BatchHeadCount';
+import ServiceEntryChip from '@/ui/gestation/components/service-entry/ServiceEntryChip';
 
 interface OwnBatchCardProps {
   batch: Batch;
@@ -31,8 +32,7 @@ export const OwnBatchCard: React.FC<OwnBatchCardProps> = ({
 }) => {
   const navigate = useNavigate();
 
-  // Only a Cría batch with every order closed can start a service.
-  const isCria = (batch.activity_code ?? '').toUpperCase() === 'CRIA' && !batch.unclosed_service_order;
+  const canStartService = batch.canStartService();
 
   return (
     <Paper
@@ -124,39 +124,11 @@ export const OwnBatchCard: React.FC<OwnBatchCardProps> = ({
             )}
 
             {batch.active_service_order && (
-              <Tooltip
-                title={
-                  onOpenService
-                    ? `Servicio ${batch.active_service_order.code} sobre este lote. Clic para ver detalles y gestionar servicio`
-                    : `Servicio ${batch.active_service_order.code} sobre este lote`
-                }
-              >
-                <Chip
-                  icon={
-                    <FuseSvgIcon size={14} sx={{ color: '#ea580c !important' }}>
-                      heroicons-outline:fire
-                    </FuseSvgIcon>
-                  }
-                  label={`En servicio (${batch.active_service_order.code})`}
-                  size="small"
-                  onClick={onOpenService ? () => onOpenService(batch.active_service_order!.id) : undefined}
-                  sx={{
-                    height: 20,
-                    fontSize: '0.65rem',
-                    fontWeight: 800,
-                    bgcolor: alpha('#ea580c', 0.12),
-                    color: '#ea580c',
-                    border: '1px solid',
-                    borderColor: alpha('#ea580c', 0.35),
-                    cursor: onOpenService ? 'pointer' : 'default',
-                    '&:hover': onOpenService
-                      ? {
-                          bgcolor: alpha('#ea580c', 0.22),
-                        }
-                      : undefined,
-                  }}
-                />
-              </Tooltip>
+              <ServiceEntryChip
+                code={batch.active_service_order.code}
+                entryKind={batch.active_service_order.entry_kind}
+                onOpen={onOpenService ? () => onOpenService(batch.active_service_order!.id) : undefined}
+              />
             )}
           </Stack>
         </Box>
@@ -181,7 +153,7 @@ export const OwnBatchCard: React.FC<OwnBatchCardProps> = ({
           </Tooltip>
         )}
 
-        {isCria && (
+        {canStartService && (
           <Tooltip title="Iniciar Servicio de Entore (Vientres + Torada)">
             <IconButton
               size="small"

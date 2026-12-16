@@ -19,7 +19,7 @@ export function BatchSheetActions({ batch, canMove, actions }: BatchSheetActions
 	const navigate = useNavigate();
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 	const service = batch.active_service_order;
-	const canStartService = batch.isCria() && !batch.hasUnclosedServiceOrder();
+	const canStartService = batch.canStartService();
 	const item = (icon: string, label: string, onClick: () => void) => (
 		<MenuItem
 			onClick={() => {

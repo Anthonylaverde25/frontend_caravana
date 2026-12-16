@@ -1,5 +1,8 @@
 import type { CurrentPaddock } from '@/core/paddocks/domain/entities/Paddock';
 
+/** Why a batch is in a service: the user chose it, or it was left with the bulls without planning it. */
+export type ServiceEntryKind = 'CHOSEN' | 'UNPLANNED';
+
 /**
  * The service running on a batch (DRAFT or APPROVED). A service is an order over the batch, not a
  * batch of its own: the batch keeps its animals and the order keeps the policies and the trace.
@@ -10,6 +13,7 @@ export interface ActiveServiceOrderSummary {
   status: 'DRAFT' | 'APPROVED';
   planned_start_date?: string | null;
   is_controlled_service: boolean;
+  entry_kind?: ServiceEntryKind;
 }
 
 /** The order that keeps a batch from starting another: running, or waiting for its diagnosis. */
@@ -17,6 +21,8 @@ export interface UnclosedServiceOrderSummary {
   id: number;
   code: string;
   status: string;
+  /** UNPLANNED: it is with those bulls right now without planning it; moving it away frees the batch. */
+  entry_kind?: ServiceEntryKind;
 }
 
 /** The entry order an external batch was born from (a purchase waiting for, or fed by, its DTEs). */
@@ -108,6 +114,8 @@ export interface BatchDTO {
   is_in_service?: boolean;
   active_service_order?: ActiveServiceOrderSummary | null;
   unclosed_service_order?: UnclosedServiceOrderSummary | null;
+  /** Females that could start a service today: not pregnant and of a breeding category. */
+  serviceable_females_count?: number | null;
   entry_order?: BatchEntryOrderSummary | null;
   /** The paddock the batch is in today; null = in none (its own space). */
   current_paddock?: CurrentPaddock | null;
@@ -191,7 +199,8 @@ export class Batch {
     public readonly bulls_on_service_count = 0,
     public readonly bulls_on_service_weighed_count = 0,
     public readonly bulls_on_service_total_weight = 0,
-    public readonly current_paddock: CurrentPaddock | null = null
+    public readonly current_paddock: CurrentPaddock | null = null,
+    public readonly serviceable_females_count = 0
   ) {}
 
   public static create(dto: BatchDTO): Batch {
@@ -242,7 +251,8 @@ export class Batch {
       dto.bulls_on_service_count ?? 0,
       dto.bulls_on_service_weighed_count ?? 0,
       dto.bulls_on_service_total_weight ?? 0,
-      dto.current_paddock ?? null
+      dto.current_paddock ?? null,
+      dto.serviceable_females_count ?? 0
     );
   }
 
@@ -268,9 +278,18 @@ export class Batch {
     return this.is_active;
   }
 
-  /** A Cría batch is the only kind that can enter service. */
   public isCria(): boolean {
     return (this.activity_code ?? '').toUpperCase() === 'CRIA';
+  }
+
+  /** The user can choose it for a service: own, of Cría or of Recría (heifers are served where raised). */
+  public canEnterService(): boolean {
+    return !this.provider_id && ['CRIA', 'RECRIA'].includes((this.activity_code ?? '').toUpperCase());
+  }
+
+  /** «Iniciar servicio» makes sense today: it can enter one, has females to serve and no order open. */
+  public canStartService(): boolean {
+    return this.canEnterService() && this.serviceable_females_count > 0 && !this.hasUnclosedServiceOrder();
   }
 
   /** A service (DRAFT or APPROVED) is open on the batch, so another one cannot start. */
