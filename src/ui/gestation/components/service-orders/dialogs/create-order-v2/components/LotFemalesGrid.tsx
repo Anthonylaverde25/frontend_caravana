@@ -96,8 +96,8 @@ export const LotFemalesGrid: React.FC<LotFemalesGridProps> = ({
 				{groups.length === 0 ? (
 					<SheetGridEmptyRow colSpan={columns}>
 						{searching
-							? 'Ningún lote o caravana coincide con la búsqueda.'
-							: 'No se encontraron lotes de Cría.'}
+							? 'Ningún lote de Cría o de Recría coincide. Si las vaquillonas están en Invernada, pasalas a Recría con «Soltar toros», en su potrero.'
+							: 'No se encontraron lotes de Cría ni de Recría.'}
 					</SheetGridEmptyRow>
 				) : (
 					groups.map((group) => (

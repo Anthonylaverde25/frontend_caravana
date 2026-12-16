@@ -38,7 +38,7 @@ export const BullStaysPanel: React.FC<BullStaysPanelProps> = ({ lots, batches, a
 				severity="info"
 				sx={{ fontSize: '0.8rem', py: 0.5 }}
 			>
-				Marcá un lote de cría para indicar qué toros estuvieron.
+				Marcá un lote para indicar qué toros estuvieron.
 			</Alert>
 		);
 	}

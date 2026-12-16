@@ -53,7 +53,7 @@ function datesError({ mode, type, lots, batches, femalesByBatch, details }: Shee
 }
 
 function lotsError({ lots }: SheetContext): string | null {
-	if (lots.length === 0) return 'Elegí al menos un lote de cría.';
+	if (lots.length === 0) return 'Elegí al menos un lote.';
 
 	const empty = lots.find((lot) => lot.mode === 'partial' && lot.selectedCaravanIds.length === 0);
 	return empty ? `Elegí al menos un vientre en ${empty.batchName}.` : null;

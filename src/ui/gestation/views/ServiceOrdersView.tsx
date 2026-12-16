@@ -116,7 +116,7 @@ export function ServiceOrdersView() {
 	return (
 		<ViewLayout
 			title="Órdenes de servicio"
-			subtitle="Registro de los servicios de cada lote de Cría: aprobá y consultá cómo terminó cada orden. Las órdenes nuevas se emiten en Servicios y las abiertas se trabajan en la bandeja de tacto."
+			subtitle="Registro de los servicios de cada lote: aprobá y consultá cómo terminó cada orden. Las órdenes nuevas se emiten en Servicios y las abiertas se trabajan en la bandeja de tacto."
 		>
 			<Box
 				component="main"

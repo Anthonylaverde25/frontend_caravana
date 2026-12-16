@@ -79,7 +79,7 @@ export const LotBullsPanel: React.FC<LotBullsPanelProps> = ({ lots, allCaravans,
 				severity="info"
 				sx={{ fontSize: '0.8rem', py: 0.5 }}
 			>
-				Marcá un lote de cría para elegir sus toros.
+				Marcá un lote para elegir sus toros.
 			</Alert>
 		);
 	}

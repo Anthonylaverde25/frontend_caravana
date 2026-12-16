@@ -165,7 +165,7 @@ export const CreateServiceOrderFullScreenDialog: React.FC<CreateServiceOrderFull
 							top: 0
 						}}
 					>
-						<Typography sx={sectionTitleSx}>3. Lotes de cría y vientres</Typography>
+						<Typography sx={sectionTitleSx}>3. Lotes y vientres</Typography>
 						<Typography
 							variant="caption"
 							component="p"
