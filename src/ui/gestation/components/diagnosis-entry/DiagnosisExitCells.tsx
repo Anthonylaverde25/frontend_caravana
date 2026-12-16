@@ -1,7 +1,7 @@
 import { MenuItem, TableCell, TextField } from '@mui/material';
-import type { NotDiagnosedReason } from '@/features/gestation/hooks/useServiceOrders';
+import type { DeclarableReason } from '@/features/gestation/hooks/useServiceOrders';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
-import { NOT_DIAGNOSED_REASON_LABELS } from '@/ui/gestation/utils/reproductiveVerdict';
+import { DECLARABLE_REASONS, NOT_DIAGNOSED_REASON_LABELS } from '@/ui/gestation/utils/reproductiveVerdict';
 import type { DiagnosisEntryValue } from './diagnosisEntryModel';
 import type { BatchOption } from './DiagnosisEntryRow';
 
@@ -32,13 +32,13 @@ export default function DiagnosisExitCells({ value, onChange, emptyDestinations,
             fullWidth
             SelectProps={{ displayEmpty: true }}
             value={value.not_diagnosed_reason ?? ''}
-            onChange={(e) => onChange({ not_diagnosed_reason: (e.target.value || null) as NotDiagnosedReason | null })}
+            onChange={(e) => onChange({ not_diagnosed_reason: (e.target.value || null) as DeclarableReason | null })}
             sx={inputSx}
           >
             <MenuItem value="">
               <em>Motivo…</em>
             </MenuItem>
-            {(Object.keys(NOT_DIAGNOSED_REASON_LABELS) as NotDiagnosedReason[]).map((reason) => (
+            {DECLARABLE_REASONS.map((reason) => (
               <MenuItem key={reason} value={reason}>
                 {NOT_DIAGNOSED_REASON_LABELS[reason]}
               </MenuItem>

@@ -9,6 +9,7 @@ import CloseServiceOrderDiagnosisDialog from '../dialogs/close-diagnosis/CloseSe
 import { todayIso } from '../../utils/reproductiveVerdict';
 import { hasServiceEnded } from '../../utils/serviceOrderStatus';
 import FullScreenEntryBar from '@/components/FullScreenEntryBar';
+import OtherOrderNotice from '../diagnosis-summary/OtherOrderNotice';
 import TactoOrderContextCard from './TactoOrderContextCard';
 import TactoRoundCard from './TactoRoundCard';
 import TactoEntrySheet from './TactoEntrySheet';
@@ -109,6 +110,9 @@ export default function TactoStartDialog({ orderId, mode, returnTo, onClose }: T
 
           <Paper variant="outlined" sx={{ p: 2, borderRadius: '8px', position: { lg: 'sticky' }, top: 0 }}>
             <Typography sx={{ ...sectionTitleSx, mb: 1.5 }}>3. Vientres</Typography>
+            <Box sx={{ mb: 1.5, '&:empty': { display: 'none' } }}>
+              <OtherOrderNotice females={females} />
+            </Box>
             <TactoEntrySheet
               females={females}
               entry={entry}

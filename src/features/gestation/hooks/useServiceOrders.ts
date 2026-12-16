@@ -25,7 +25,14 @@ export type ServiceExposureExitReason = 'TRANSFERRED_OUT' | 'BULLS_WITHDRAWN' | 
  */
 export type FemaleReproductiveVerdict = 'UNCHECKED' | 'PREGNANT' | 'EMPTY' | 'NOT_DIAGNOSED' | 'EXITED';
 
-export type NotDiagnosedReason = 'NOT_GATHERED' | 'NOT_FOUND' | 'OTHER';
+/** The ones a person can declare. */
+export type DeclarableReason = 'NOT_GATHERED' | 'NOT_FOUND' | 'OTHER';
+
+/** The last two are written by the system: what happened to her is recorded in another order. */
+export type NotDiagnosedReason = DeclarableReason | 'CHECKED_IN_OTHER_ORDER' | 'PREGNANT_BEFORE_SERVICE';
+
+/** Her tacto has to be loaded there, was loaded there, or she was pregnant from there. */
+export type OtherOrderKind = 'LOAD_THERE' | 'CHECKED_THERE' | 'PREGNANT_BEFORE';
 
 /** Exposure window of a female: from the day she shared the paddock with the bulls until she left. */
 export interface ServiceOrderFemaleExposure {
@@ -448,6 +455,8 @@ export interface DiagnosisFemale {
   confirmed_semen_sire_id?: number | null;
   confirmed_sire_label?: string | null;
   suggested_sire?: SuggestedSire | null;
+  /** The other order her tacto is a matter of: she was with the bulls of both. */
+  other_order?: { id: number; code: string; kind: OtherOrderKind } | null;
   /** The verdict before the current one (or the last one, when she was reopened as pending). */
   previous_diagnosis: { verdict: FemaleReproductiveVerdict; round_number: number | null; round_date: string | null } | null;
   diagnoses_count: number;
@@ -614,6 +623,8 @@ export interface CloseServiceOrderDiagnosisPayload {
   observations?: string | null;
   diagnoses: ScreenDiagnosisPayload[];
   not_diagnosed: NotDiagnosedPayload[];
+  /** When the ones that were with other bulls before this service got pregnant. */
+  conception_origins?: { female_caravan_id: number; origin: 'BEFORE' | 'IN_SERVICE' }[];
   empties_target_batch_id?: number | null;
   /** One destination per served batch for its final empties; a batch not listed keeps them. */
   empties_targets?: { batch_id: number; target_batch_id: number }[];

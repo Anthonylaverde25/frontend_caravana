@@ -4,11 +4,15 @@ import type { ServiceOrderDiagnosis } from '@/features/gestation/hooks/useServic
 import { formatDay, todayIso } from '@/ui/gestation/utils/reproductiveVerdict';
 import type { BatchOption } from '../../diagnosis-entry/DiagnosisEntryRow';
 import type { ClosingDecisions, ProjectedClosing } from './closeDiagnosisModel';
+import type { ConceptionOriginsController } from './useConceptionOrigins';
+import ConceptionOriginQuestion from './ConceptionOriginQuestion';
 import EmptiesDestinationFields from './EmptiesDestinationFields';
 
 interface CloseConfirmationStepProps {
   diagnosis: ServiceOrderDiagnosis;
   projection: ProjectedClosing;
+  /** When the ones that were with other bulls before got pregnant: only the user knows. */
+  conception: ConceptionOriginsController;
   decisions: ClosingDecisions;
   onDecisions: (patch: Partial<ClosingDecisions>) => void;
   /** The destinations that can take these females (never the Torada or a steer batch). */
@@ -41,6 +45,7 @@ function Figure({ label, value, tone }: { label: string; value: string | number;
 export default function CloseConfirmationStep({
   diagnosis,
   projection,
+  conception,
   decisions,
   onDecisions,
   destinationsFor,
@@ -78,6 +83,16 @@ export default function CloseConfirmationStep({
           Con cierre el {formatDay(decisions.closingDate)} quedan {projection.stillPending} vientre(s) sin veredicto final.
         </Alert>
       )}
+
+      {conception.questions.map((question) => (
+        <ConceptionOriginQuestion
+          key={question.key}
+          question={question}
+          answers={conception.answers}
+          onAnswer={conception.answer}
+          error={conception.errors[question.key]}
+        />
+      ))}
 
       <Grid container spacing={1.5}>
         <Grid size={{ xs: 6, md: 2.4 }}><Figure label="Preñadas" value={projection.pregnant} tone="success.main" /></Grid>

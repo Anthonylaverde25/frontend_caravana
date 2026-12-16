@@ -1,13 +1,13 @@
 import { Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
-import type { NotDiagnosedReason } from '@/features/gestation/hooks/useServiceOrders';
+import type { DeclarableReason } from '@/features/gestation/hooks/useServiceOrders';
 import { NOT_DIAGNOSED_REASON_LABELS } from '@/ui/gestation/utils/reproductiveVerdict';
 import type { EntryResult } from './diagnosisEntryModel';
 
 interface DiagnosisBulkBarProps {
   selectedCount: number;
   allowNotDiagnosed: boolean;
-  onApply: (result: EntryResult, reason?: NotDiagnosedReason) => void;
+  onApply: (result: EntryResult, reason?: DeclarableReason) => void;
 }
 
 /**
@@ -15,7 +15,7 @@ interface DiagnosisBulkBarProps {
  * paddock scanned pregnant...). Each row can still be corrected afterwards.
  */
 export default function DiagnosisBulkBar({ selectedCount, allowNotDiagnosed, onApply }: DiagnosisBulkBarProps) {
-  const [reason, setReason] = useState<NotDiagnosedReason>('NOT_GATHERED');
+  const [reason, setReason] = useState<DeclarableReason>('NOT_GATHERED');
 
   if (selectedCount === 0) return null;
 
@@ -41,10 +41,10 @@ export default function DiagnosisBulkBar({ selectedCount, allowNotDiagnosed, onA
               variant="filled"
               hiddenLabel
               value={reason}
-              onChange={(e) => setReason(e.target.value as NotDiagnosedReason)}
+              onChange={(e) => setReason(e.target.value as DeclarableReason)}
               sx={{ bgcolor: 'action.hover', minWidth: 170, '& .MuiInputBase-input': { fontSize: '0.8rem', py: 0.8 } }}
             >
-              {(['NOT_GATHERED', 'NOT_FOUND'] as NotDiagnosedReason[]).map((option) => (
+              {(['NOT_GATHERED', 'NOT_FOUND'] as DeclarableReason[]).map((option) => (
                 <MenuItem key={option} value={option}>
                   {NOT_DIAGNOSED_REASON_LABELS[option]}
                 </MenuItem>

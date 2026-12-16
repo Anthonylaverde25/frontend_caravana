@@ -117,6 +117,7 @@ export default function CloseServiceOrderDiagnosisDialog({
           <CloseConfirmationStep
             diagnosis={ctx.diagnosis}
             projection={flow.projection}
+            conception={flow.conception}
             decisions={decisions}
             onDecisions={flow.updateDecisions}
             destinationsFor={ctx.destinationsFor}
@@ -139,14 +140,14 @@ export default function CloseServiceOrderDiagnosisDialog({
       </DialogContent>
 
       <Box sx={{ p: 2, px: 3, bgcolor: 'background.default', borderTop: 1, borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Button variant="text" sx={secondarySx} disabled={flow.isSubmitting} onClick={() => (step === 'confirm' ? onClose() : flow.setStep('confirm'))}>
+        <Button variant="text" sx={secondarySx} disabled={flow.isSubmitting} onClick={() => (step === 'confirm' ? onClose() : flow.back())}>
           {step === 'confirm' ? 'Cancelar' : 'Atrás'}
         </Button>
         <Button
           variant="contained"
           sx={primarySx}
-          onClick={() => (isLastStep ? flow.submit() : flow.setStep('bulls'))}
-          disabled={flow.isSubmitting || !ctx.diagnosis}
+          onClick={() => (isLastStep ? flow.submit() : flow.next())}
+          disabled={flow.isSubmitting || !ctx.diagnosis || flow.conception.isLoading}
         >
           {flow.isSubmitting ? 'Cerrando…' : isLastStep ? 'Cerrar orden' : 'Siguiente'}
         </Button>

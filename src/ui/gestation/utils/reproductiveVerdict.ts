@@ -1,4 +1,4 @@
-import type { FemaleReproductiveVerdict, NotDiagnosedReason } from '@/features/gestation/hooks/useServiceOrders';
+import type { DeclarableReason, DiagnosisFemale, FemaleReproductiveVerdict, NotDiagnosedReason } from '@/features/gestation/hooks/useServiceOrders';
 
 export type ChipColor = 'success' | 'error' | 'default' | 'warning' | 'info';
 
@@ -12,7 +12,11 @@ export const NOT_DIAGNOSED_REASON_LABELS: Record<NotDiagnosedReason, string> = {
   NOT_GATHERED: 'No bajó a manga',
   NOT_FOUND: 'No se encontró',
   OTHER: 'Otro motivo',
+  CHECKED_IN_OTHER_ORDER: 'Se tactó en otra orden',
+  PREGNANT_BEFORE_SERVICE: 'Ya estaba preñada al empezar',
 };
+
+export const DECLARABLE_REASONS: DeclarableReason[] = ['NOT_GATHERED', 'NOT_FOUND', 'OTHER'];
 
 /** Stage label, or null when the producer did not declare it ("Preñada" alone is valid). */
 export function stageLabel(stage?: string | null): string | null {
@@ -33,6 +37,7 @@ interface VerdictInput {
   is_provisional_empty?: boolean;
   is_empty_to_confirm?: boolean;
   empty_confirm_from?: string | null;
+  other_order?: DiagnosisFemale['other_order'];
 }
 
 /**
@@ -56,6 +61,8 @@ export function verdictChip(female: VerdictInput): { label: string; color: ChipC
       }
       return { label: 'Vacía', color: 'error' };
     case 'NOT_DIAGNOSED':
+      if (female.other_order?.kind === 'CHECKED_THERE') return { label: `Se tactó en ${female.other_order.code}`, color: 'default' };
+      if (female.other_order?.kind === 'PREGNANT_BEFORE') return { label: `Ya estaba preñada al empezar · ${female.other_order.code}`, color: 'default' };
       return {
         label: female.not_diagnosed_reason
           ? `Sin diagnóstico · ${NOT_DIAGNOSED_REASON_LABELS[female.not_diagnosed_reason]}`
@@ -65,6 +72,7 @@ export function verdictChip(female: VerdictInput): { label: string; color: ChipC
     case 'EXITED':
       return { label: 'Salió (muerte / venta)', color: 'default' };
     default:
+      if (female.other_order?.kind === 'LOAD_THERE') return { label: `Su tacto va en ${female.other_order.code}`, color: 'warning' };
       return { label: 'Pendiente de tacto', color: 'info' };
   }
 }

@@ -3,6 +3,7 @@ import { ServiceOrder, useServiceOrderDiagnosis } from '@/features/gestation/hoo
 import { formatDay } from '@/ui/gestation/utils/reproductiveVerdict';
 import DiagnosisProgressBar from '../diagnosis-summary/DiagnosisProgressBar';
 import DiagnosisByBatchLines from '../diagnosis-summary/DiagnosisByBatchLines';
+import OtherOrderNotice from '../diagnosis-summary/OtherOrderNotice';
 import ServiceOrderIncidentsPanel from '../diagnosis-summary/ServiceOrderIncidentsPanel';
 import PostpartumRestOutcomeLine from '../postpartum-rest/PostpartumRestOutcomeLine';
 import { hasServiceEnded, isOpenStatus } from '../../utils/serviceOrderStatus';
@@ -32,6 +33,7 @@ export default function ServiceOrderDiagnosisPanel({ order, readOnly = false, sh
           isClosed={order.status === 'SUCCESS'}
           finalRate={order.final_pregnancy_rate ?? null}
         />
+        {diagnosis && <OtherOrderNotice females={diagnosis.females} />}
         {diagnosis?.by_batch && <DiagnosisByBatchLines byBatch={diagnosis.by_batch} />}
         {hasServiceEnded(order.status) && order.suggested_diagnosis_date && (
           <Typography variant="caption" color="text.secondary">

@@ -8,6 +8,7 @@ import { notifyConceptionWarnings } from '@/ui/gestation/utils/conceptionWarning
 import type { DiagnosisEntryState } from '../../diagnosis-entry/diagnosisEntryModel';
 import { useDiagnosisRoundContext } from '../../diagnosis-entry/useDiagnosisRoundContext';
 import { useNotInseminated } from '../../insemination-entry/useNotInseminated';
+import { useConceptionOrigins } from './useConceptionOrigins';
 import { ClosingDecisions, CloseStep, buildClosePayload, decisionsProblem, projectClosing } from './closeDiagnosisModel';
 
 const NO_ENTRIES: DiagnosisEntryState = {};
@@ -50,14 +51,23 @@ export function useCloseDiagnosisFlow(order: ServiceOrder, { entries = NO_ENTRIE
   const females = useMemo(() => (ctx.diagnosis?.females ?? []).filter((f) => !f.is_not_inseminated), [ctx.diagnosis]);
   const notInseminated = useNotInseminated(order);
   const needsBullDecision = order.status === 'APPROVED' && ctx.activeBullIds.length > 0;
+  const conception = useConceptionOrigins(order.id, decisions.closingDate, entries);
   const projection = useMemo(
-    () => projectClosing(females, entries, decisions.closingDate, batchesWithBullsIds(order)),
-    [females, entries, decisions.closingDate, order]
+    () => projectClosing(females, entries, decisions.closingDate, batchesWithBullsIds(order), conception.beforeCount),
+    [females, entries, decisions.closingDate, order, conception.beforeCount]
   );
 
   const updateDecisions = (patch: Partial<ClosingDecisions>) => setDecisions((prev) => ({ ...prev, ...patch }));
 
+  /** The confirmation step is complete: every question on when they got pregnant has its answer. */
+  const confirmed = (): boolean => {
+    if (conception.validate()) return true;
+    enqueueSnackbar('Falta decir cuándo se preñaron.', { variant: 'warning' });
+    return false;
+  };
+
   const submit = async () => {
+    if (!confirmed()) return;
     const problem = decisionsProblem(decisions, needsBullDecision, projection);
     if (problem) {
       enqueueSnackbar(problem, { variant: 'warning' });
@@ -67,7 +77,7 @@ export function useCloseDiagnosisFlow(order: ServiceOrder, { entries = NO_ENTRIE
     try {
       const result = await closeMutation.mutateAsync({
         id: order.id,
-        payload: { ...buildClosePayload(entries, decisions, needsBullDecision, projection), not_inseminated_reasons: notInseminated.payload() },
+        payload: { ...buildClosePayload(entries, decisions, needsBullDecision, projection), not_inseminated_reasons: notInseminated.payload(), conception_origins: conception.payload },
       });
       const extras = [
         result.continuation_order && `continúa en la orden ${result.continuation_order.code}`,
@@ -84,6 +94,7 @@ export function useCloseDiagnosisFlow(order: ServiceOrder, { entries = NO_ENTRIE
         onPending(data.pending_female_ids ?? [], data.message || 'Faltan diagnósticos para cerrar la orden.');
         return;
       }
+      if (conception.flag(data.errors)) setStep('confirm');
       enqueueSnackbar(data.message || 'No se pudo cerrar la orden.', { variant: data.code ? 'warning' : 'error' });
     }
   };
@@ -91,7 +102,11 @@ export function useCloseDiagnosisFlow(order: ServiceOrder, { entries = NO_ENTRIE
   return {
     ctx,
     step,
-    setStep,
+    back: () => setStep('confirm'),
+    next: () => {
+      if (confirmed()) setStep('bulls');
+    },
+    conception,
     decisions,
     updateDecisions,
     projection,

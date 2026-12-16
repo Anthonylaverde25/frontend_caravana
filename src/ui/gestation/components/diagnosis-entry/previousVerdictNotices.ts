@@ -20,6 +20,10 @@ export function previousVerdictNotices(female: DiagnosisFemale, result: EntryRes
   let info: string | undefined;
   const previous = female.previous_diagnosis;
 
+  if (female.other_order?.kind === 'LOAD_THERE') {
+    warnings.push(`Su servicio es ${female.other_order.code}: el tacto se carga en esa orden.`);
+  }
+
   if (female.reproductive_status === 'UNCHECKED' && previous?.verdict === 'EMPTY') {
     warnings.push(`Vacía el ${formatDay(previous.round_date)} · siguió expuesta: re-tactar.`);
   } else if (female.reproductive_status === 'UNCHECKED' && previous?.verdict === 'PREGNANT') {

@@ -59,7 +59,9 @@ export function projectClosing(
   females: DiagnosisFemale[],
   state: DiagnosisEntryState,
   closingDate: string,
-  serviceBatchIds: number[]
+  serviceBatchIds: number[],
+  /** Pregnant since before this service, as the user said: out of its figures. */
+  pregnantBefore = 0
 ): ProjectedClosing {
   const projection: ProjectedClosing = {
     pregnant: 0,
@@ -119,6 +121,8 @@ export function projectClosing(
   });
 
   projection.emptiesByBatch = [...groups.values()];
+  projection.pregnant -= pregnantBefore;
+  projection.notDiagnosed += pregnantBefore;
   const denominator = projection.pregnant + projection.empty;
   projection.rate = denominator > 0 ? Math.round((projection.pregnant * 10000) / denominator) / 100 : null;
 

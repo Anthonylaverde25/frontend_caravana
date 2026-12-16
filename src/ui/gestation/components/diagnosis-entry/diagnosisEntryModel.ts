@@ -1,7 +1,7 @@
 import type {
   DiagnosisFemale,
   NotDiagnosedPayload,
-  NotDiagnosedReason,
+  DeclarableReason,
   ScreenDiagnosisPayload,
 } from '@/features/gestation/hooks/useServiceOrders';
 
@@ -18,7 +18,7 @@ export interface DiagnosisEntryValue {
   gestation_months: number | null;
   /** Empty female leaving the service batch at the chute. */
   empty_destination_batch_id: number | null;
-  not_diagnosed_reason: NotDiagnosedReason | null;
+  not_diagnosed_reason: DeclarableReason | null;
   not_diagnosed_notes: string;
 }
 

@@ -1,6 +1,6 @@
 import { Button, Chip, InputAdornment, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import type { NotDiagnosedReason } from '@/features/gestation/hooks/useServiceOrders';
+import type { DeclarableReason } from '@/features/gestation/hooks/useServiceOrders';
 import DiagnosisBulkBar from '../diagnosis-entry/DiagnosisBulkBar';
 import type { EntryResult } from '../diagnosis-entry/diagnosisEntryModel';
 import { TACTO_FILTER_LABELS, type TactoFemaleFilter } from './tactoStart';
@@ -19,7 +19,7 @@ interface TactoSheetToolbarProps {
   allowNotDiagnosed: boolean;
   onSelectShown: () => void;
   onClearSelection: () => void;
-  onApply: (result: EntryResult, reason?: NotDiagnosedReason) => void;
+  onApply: (result: EntryResult, reason?: DeclarableReason) => void;
 }
 
 const toggleSx = { px: 1.25, py: 0.5, textTransform: 'none', fontWeight: 600, fontSize: '0.8rem' } as const;

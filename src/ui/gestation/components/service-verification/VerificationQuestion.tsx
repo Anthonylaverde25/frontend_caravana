@@ -15,6 +15,10 @@ export function answerLabel(action: PlaceAction, kind: PlaceGroup['kind']): stri
 			return 'Los muevo a otro potrero';
 		case 'SET_ASIDE':
 			return 'Las aparto a otro lote';
+		case 'BULL_GOES':
+			return 'Va con ellas';
+		case 'BULL_STAYS':
+			return 'No va: quedan con los toros que ya están ahí';
 		default:
 			return kind === 'UNFIT_IN_SERVED'
 				? 'Quedan con los toros igual'

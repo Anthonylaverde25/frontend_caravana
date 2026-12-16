@@ -3,7 +3,7 @@ import axiosInstance from '@/utils/axios';
 import { useCompany } from '@/contexts/CompanyContext';
 
 /** What a group of the place review asks for (Potreros P12). */
-export type PlaceAction = 'SET_ASIDE' | 'ACCEPT' | 'MOVE' | 'INCLUDE';
+export type PlaceAction = 'SET_ASIDE' | 'ACCEPT' | 'MOVE' | 'INCLUDE' | 'BULL_GOES' | 'BULL_STAYS';
 
 /** A group of animals standing where the bulls go out, with what the start needs from the user. */
 export interface PlaceGroup {
@@ -16,6 +16,8 @@ export interface PlaceGroup {
 		| 'OTHER_BATCH'
 		/** The paddock a batch is moved out to has the bulls of another service. */
 		| 'ENTRY_ELSEWHERE'
+		/** A bull of the planned service the batch gives up by going in with other bulls. */
+		| 'PLAN_BULL'
 		| 'SERVED'
 		| 'BYSTANDERS';
 	/** BLOCK stops the start, DECIDE waits for a decision, INFO is only shown. */

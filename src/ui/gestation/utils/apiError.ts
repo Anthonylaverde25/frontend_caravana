@@ -3,6 +3,8 @@ export interface ApiErrorData {
   message?: string;
   code?: string;
   pending_female_ids?: number[];
+  /** Field errors, by the key of what was sent. */
+  errors?: Record<string, string[]>;
 }
 
 export function apiErrorData(error: unknown): ApiErrorData {
