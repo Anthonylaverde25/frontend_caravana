@@ -192,13 +192,14 @@ export interface ServiceOrder {
 /**
  * Hook to fetch all service orders of the current tenant company.
  */
-export function useServiceOrders() {
+export function useServiceOrders({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery<ServiceOrder[]>({
     queryKey: ['service-orders'],
     queryFn: async () => {
       const response = await axiosInstance.get('/service-orders');
       return response.data;
-    }
+    },
+    enabled
   });
 }
 

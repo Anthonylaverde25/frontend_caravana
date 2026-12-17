@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Paper,
   Box,
@@ -17,6 +17,8 @@ import {
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import CaravanDetailDrawer from 'src/components/caravan/CaravanDetailDrawer';
+import { getDaysLeft, getRiskDetails, getStageLabel } from '../list/gestationListUtils';
 
 // Caravan interface matches the structure used in dashboard
 interface Caravan {
@@ -36,9 +38,6 @@ interface GestationActiveGroupedListProps {
   gestatingCaravans: Caravan[];
   isDark: boolean;
   navigate: (path: string) => void;
-  getDaysLeft: (dueDateStr?: string | null) => number;
-  getRiskDetails: (category: string | null, daysLeft: number) => { risk: string; label: string };
-  getStageLabel: (stage?: string) => string;
 }
 
 export default function GestationActiveGroupedList({
@@ -46,12 +45,10 @@ export default function GestationActiveGroupedList({
   filteredAnimals,
   gestatingCaravans,
   isDark,
-  navigate,
-  getDaysLeft,
-  getRiskDetails,
-  getStageLabel
+  navigate
 }: GestationActiveGroupedListProps) {
   const theme = useTheme();
+  const [viewing, setViewing] = useState<Caravan | null>(null);
 
   return (
     <Paper
@@ -100,14 +97,6 @@ export default function GestationActiveGroupedList({
             }}
           >
             Ver Listado Completo
-          </Button>
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<FuseSvgIcon size={16}>heroicons-outline:arrow-down-tray</FuseSvgIcon>}
-            sx={{ textTransform: 'none', py: 0.5, px: 1.5, fontSize: '0.75rem', borderRadius: '4px' }}
-          >
-            Exportar
           </Button>
         </Stack>
       </Box>
@@ -278,7 +267,7 @@ export default function GestationActiveGroupedList({
                         </TableCell>
                         <TableCell align="center" sx={{ py: 1 }}>
                           <Chip
-                            label={getStageLabel(activeGestation?.gestation_stage)}
+                            label={getStageLabel(activeGestation?.gestation_stage) ?? '-'}
                             size="small"
                             sx={{
                               fontWeight: 700,
@@ -316,7 +305,7 @@ export default function GestationActiveGroupedList({
                           align="right"
                           sx={{ fontWeight: 700, fontSize: '0.75rem', py: 1 }}
                         >
-                          {daysLeft} d
+                          {daysLeft !== null ? `${daysLeft} d` : '-'}
                         </TableCell>
                         <TableCell sx={{ py: 1 }}>
                           <Chip
@@ -350,9 +339,9 @@ export default function GestationActiveGroupedList({
                           />
                         </TableCell>
                         <TableCell align="center" sx={{ py: 0.5 }}>
-                          <Tooltip title="Ver Ficha / Editar">
-                            <IconButton size="small" color="primary" sx={{ p: 0.25 }}>
-                              <FuseSvgIcon size={16}>heroicons-outline:pencil-square</FuseSvgIcon>
+                          <Tooltip title="Ver ficha">
+                            <IconButton size="small" color="primary" sx={{ p: 0.25 }} onClick={() => setViewing(row)}>
+                              <FuseSvgIcon size={16}>heroicons-outline:eye</FuseSvgIcon>
                             </IconButton>
                           </Tooltip>
                         </TableCell>
@@ -365,6 +354,13 @@ export default function GestationActiveGroupedList({
           </TableBody>
         </Table>
       </TableContainer>
+
+      <CaravanDetailDrawer
+        open={viewing !== null}
+        onClose={() => setViewing(null)}
+        caravanId={viewing?.id ?? null}
+        caravanIdentification={viewing?.identification ?? null}
+      />
     </Paper>
   );
 }

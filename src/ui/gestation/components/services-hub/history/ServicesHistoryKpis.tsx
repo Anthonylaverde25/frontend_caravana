@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Box, Paper, Stack, Typography } from '@mui/material';
 import { type ServiceOrder, orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
-import { ratedEmpty, ratedPregnant } from '@/ui/gestation/utils/unplannedExposure';
+import { weightedPregnancyRate } from '@/ui/gestation/utils/weightedPregnancyRate';
 
 interface ServicesHistoryKpisProps {
   /** Orders of the history only: diagnosed, rejected or cancelled. */
@@ -24,9 +24,7 @@ export default function ServicesHistoryKpis({ orders }: ServicesHistoryKpisProps
   const kpis = useMemo<Kpi[]>(() => {
     const diagnosed = orders.filter((o) => o.status === 'SUCCESS');
     const rejected = orders.filter((o) => o.status === 'REJECTED').length;
-    const pregnant = diagnosed.reduce((sum, o) => sum + ratedPregnant(o.diagnosis_summary), 0);
-    const empty = diagnosed.reduce((sum, o) => sum + ratedEmpty(o.diagnosis_summary), 0);
-    const rate = pregnant + empty > 0 ? (pregnant * 100) / (pregnant + empty) : null;
+    const { pregnant, diagnosed: diagnosedFemales, rate } = weightedPregnancyRate(orders);
     const unplanned = diagnosed.reduce((sum, o) => sum + (o.diagnosis_summary?.unplanned?.total ?? 0), 0);
     const best = diagnosed
       .filter((o) => o.final_pregnancy_rate !== null && o.final_pregnancy_rate !== undefined)
@@ -42,7 +40,7 @@ export default function ServicesHistoryKpis({ orders }: ServicesHistoryKpisProps
       {
         title: 'Preñez final ponderada',
         value: rate !== null ? `${rate.toFixed(1)}%` : '—',
-        caption: `${pregnant} de ${pregnant + empty} diagnosticadas${unplanned > 0 ? ` · ${unplanned} sin planificar, aparte` : ''}`,
+        caption: `${pregnant} de ${diagnosedFemales} diagnosticadas${unplanned > 0 ? ` · ${unplanned} sin planificar, aparte` : ''}`,
         color: 'success.main',
       },
       {

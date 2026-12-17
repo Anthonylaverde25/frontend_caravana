@@ -8,55 +8,26 @@ import {
   Button,
   Tabs,
   Tab,
-  CircularProgress,
-  Divider
+  CircularProgress
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ViewLayout from 'src/components/ViewLayout';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
+import { useServiceOrders } from '@/features/gestation/hooks/useServiceOrders';
+import { useCan } from '@/features/access/useCan';
+import { Permission } from '@/core/access/permissions';
 import React from 'react';
 import { useNavigate } from 'react-router';
 import GestationFilterBar from '../components/dashboard/GestationFilterBar';
 import { PregnancyStatusChart, PregnancyStageChart, CalvingCalendarChart } from '../components/dashboard/GestationCharts';
 import GestationActiveGroupedList from '../components/dashboard/GestationActiveGroupedList';
+import { getDaysLeft } from '../components/list/gestationListUtils';
+import { weightedPregnancyRate } from '../utils/weightedPregnancyRate';
 
-// Helper to compute remaining days of pregnancy
-const getDaysLeft = (dueDateStr?: string | null) => {
-  if (!dueDateStr) return 0;
-  const dueDate = new Date(dueDateStr);
-  const today = new Date();
-  dueDate.setHours(0, 0, 0, 0);
-  today.setHours(0, 0, 0, 0);
-  const diffTime = dueDate.getTime() - today.getTime();
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  return diffDays > 0 ? diffDays : 0;
-};
-
-// Helper to resolve risk based on category and days left
-const getRiskDetails = (category: string | null, daysLeft: number) => {
-  const catNormalized = (category || '').toLowerCase();
-  if (catNormalized.includes('vaquillona') || catNormalized.includes('vaquilla')) {
-    if (daysLeft <= 45) {
-      return { risk: 'High', label: 'Alto (1er Parto Temprano)' };
-    }
-    return { risk: 'Medium', label: 'Medio (Vaquillona)' };
-  }
-  if (daysLeft <= 30) {
-    return { risk: 'Medium', label: 'Medio (Parto Próximo)' };
-  }
-  return { risk: 'Low', label: 'Bajo' };
-};
-
-// Helper to get Spanish labels for gestation stages
-const getStageLabel = (stage?: string) => {
-  switch (stage) {
-    case 'head': return 'Cabeza';
-    case 'body': return 'Cuerpo';
-    case 'tail': return 'Cola';
-    default: return '-';
-  }
-};
+// Same permissions the destination routes ask for.
+const SERVICES_ACCESS = [Permission.BREEDING_SERVICES_VIEW, Permission.BREEDING_DIAGNOSIS_VIEW];
+const TRANSFERS_ACCESS = [Permission.HERD_TRANSFERS_VIEW, Permission.HERD_ORDERS_VIEW];
 
 interface GestationDashboardViewProps {
   embedded?: boolean;
@@ -70,6 +41,26 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
 
   // Fetch caravans from active company
   const { data: caravans = [], isLoading } = useCaravans(activeCompanyId);
+
+  // The pregnancy rate comes from the closed service orders, as in the services history.
+  const can = useCan();
+  const canSeeServices = can(SERVICES_ACCESS);
+  const canSeeTransfers = can(TRANSFERS_ACCESS);
+  const {
+    data: serviceOrders,
+    isLoading: isLoadingOrders,
+    isError: isOrdersError
+  } = useServiceOrders({ enabled: canSeeServices });
+  const pregnancy = useMemo(() => weightedPregnancyRate(serviceOrders ?? []), [serviceOrders]);
+  const pregnancyCaption = !canSeeServices
+    ? 'Sin permiso para ver los servicios'
+    : isOrdersError
+      ? 'No se pudieron cargar los servicios'
+      : isLoadingOrders
+        ? 'Cargando servicios…'
+        : pregnancy.rate === null
+          ? 'Sin servicios cerrados con tacto'
+          : `${pregnancy.pregnant} de ${pregnancy.diagnosed} diagnosticadas en servicios cerrados`;
 
   // State for Smart Filter Bar
   const [searchQuery, setSearchQuery] = useState('');
@@ -110,10 +101,7 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
 
   // Calculate dynamic stats
   const stats = useMemo(() => {
-    const exposed = caravans.filter(c => c.sex === 'H').length;
     const pregnant = gestatingCaravans.length;
-    const empty = exposed - pregnant;
-    const pregnancyRate = exposed > 0 ? ((pregnant / exposed) * 100).toFixed(1) + '%' : '0.0%';
 
     const headCount = gestatingCaravans.filter(c => c.active_gestation?.gestation_stage === 'head').length;
     const headRate = pregnant > 0 ? ((headCount / pregnant) * 100).toFixed(1) + '%' : '0.0%';
@@ -126,27 +114,20 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
 
     // Upcoming births (FPP in next 30 days)
     const upcomingBirths30d = gestatingCaravans.filter(c => {
-      if (!c.active_gestation?.estimated_due_date) return false;
-      const daysLeft = getDaysLeft(c.active_gestation.estimated_due_date);
-      return daysLeft >= 0 && daysLeft <= 30;
+      const daysLeft = getDaysLeft(c.active_gestation?.estimated_due_date);
+      return daysLeft !== null && daysLeft <= 30;
     }).length;
 
     return {
-      exposed,
-      pregnant,
-      empty,
-      pregnancyRate,
       headCount,
       headRate,
       bodyCount,
       bodyRate,
       tailCount,
       tailRate,
-      upcomingBirths30d,
-      abortions: 0,
-      abortionRate: '0.0%'
+      upcomingBirths30d
     };
-  }, [caravans, gestatingCaravans]);
+  }, [gestatingCaravans]);
 
   // Dynamically filter animal records
   const filteredAnimals = useMemo(() => {
@@ -229,15 +210,13 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
     return gestatingCaravans.filter(c => {
       if (c.active_gestation?.gestation_stage !== 'head') return false;
       const daysLeft = getDaysLeft(c.active_gestation.estimated_due_date);
-      return daysLeft >= 0 && daysLeft <= 15;
+      return daysLeft !== null && daysLeft <= 15;
     }).length;
   }, [gestatingCaravans]);
 
-  const hasPregnantVaquillonas = useMemo(() => {
-    return gestatingCaravans.some(c => (c.category || '').toLowerCase().includes('vaquillona'));
+  const pregnantHeifersCount = useMemo(() => {
+    return gestatingCaravans.filter(c => (c.category || '').toLowerCase().includes('vaquillona')).length;
   }, [gestatingCaravans]);
-
-
 
   if (isLoading) {
     return (
@@ -269,14 +248,6 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
         sx={{ textTransform: 'none', fontWeight: 700 }}
       >
         {filterBarExpanded ? 'Ocultar Filtros' : 'Mostrar Filtros'}
-      </Button>
-      <Button
-        variant="contained"
-        size={embedded ? 'small' : 'medium'}
-        startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus</FuseSvgIcon>}
-        sx={{ textTransform: 'none', fontWeight: 800, bgcolor: 'primary.main', color: '#fff' }}
-      >
-        Nuevo Tacto
       </Button>
     </Stack>
   );
@@ -345,12 +316,12 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
               </Typography>
               <Stack direction="row" alignItems="baseline" spacing={1} sx={{ mt: 1 }}>
                 <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary' }}>
-                  {stats.pregnancyRate}
+                  {pregnancy.rate !== null ? `${pregnancy.rate.toFixed(1)}%` : '—'}
                 </Typography>
               </Stack>
             </Box>
             <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
-              {stats.pregnant} de {stats.exposed} expuestas
+              {pregnancyCaption}
             </Typography>
           </Paper>
 
@@ -429,16 +400,13 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
                 Merma Tacto-Parto
               </Typography>
               <Stack direction="row" alignItems="baseline" spacing={1} sx={{ mt: 1 }}>
-                <Typography variant="h4" sx={{ fontWeight: 800, color: '#ef4444' }}>
-                  {stats.abortionRate}
-                </Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
-                  Abortos / Pérdidas
+                <Typography variant="h5" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+                  Pendiente
                 </Typography>
               </Stack>
             </Box>
             <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
-              {stats.abortions} pérdidas registradas
+              Todavía no se calcula en este tablero
             </Typography>
           </Paper>
 
@@ -547,7 +515,15 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
                       Preñadas vs Vacías
                     </Typography>
                     <Box sx={{ height: 220 }}>
-                      <PregnancyStatusChart pregnant={stats.pregnant} empty={stats.empty} />
+                      {pregnancy.rate !== null ? (
+                        <PregnancyStatusChart pregnant={pregnancy.pregnant} empty={pregnancy.empty} />
+                      ) : (
+                        <Stack sx={{ height: '100%', alignItems: 'center', justifyContent: 'center' }}>
+                          <Typography variant="caption" sx={{ color: 'text.secondary', textAlign: 'center' }}>
+                            {pregnancyCaption}
+                          </Typography>
+                        </Stack>
+                      )}
                     </Box>
                   </Box>
                   <Box sx={{ p: 1, border: 1, borderColor: 'divider', borderRadius: '4px', bgcolor: isDark ? 'background.default' : '#fafafa' }}>
@@ -558,7 +534,15 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
                       Cabeza / Cuerpo / Cola
                     </Typography>
                     <Box sx={{ height: 220 }}>
-                      <PregnancyStageChart headCount={stats.headCount} bodyCount={stats.bodyCount} tailCount={stats.tailCount} />
+                      {stats.headCount + stats.bodyCount + stats.tailCount > 0 ? (
+                        <PregnancyStageChart headCount={stats.headCount} bodyCount={stats.bodyCount} tailCount={stats.tailCount} />
+                      ) : (
+                        <Stack sx={{ height: '100%', alignItems: 'center', justifyContent: 'center' }}>
+                          <Typography variant="caption" sx={{ color: 'text.secondary', textAlign: 'center' }}>
+                            Sin datos de estadio
+                          </Typography>
+                        </Stack>
+                      )}
                     </Box>
                   </Box>
                 </Box>
@@ -586,9 +570,6 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
               gestatingCaravans={gestatingCaravans}
               isDark={isDark}
               navigate={navigate}
-              getDaysLeft={getDaysLeft}
-              getRiskDetails={getRiskDetails}
-              getStageLabel={getStageLabel}
             />
           </Stack>
 
@@ -638,108 +619,76 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
                   </Typography>
                 </Box>
 
-                <Box
-                  sx={{
-                    p: 1.5,
-                    border: 1,
-                    borderColor: 'divider',
-                    borderLeft: '4px solid #f59e0b',
-                    borderRadius: '2px',
-                    bgcolor: isDark ? 'background.default' : '#fffbeb'
-                  }}
-                >
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.78rem', color: '#b45309', display: 'flex', alignItems: 'center' }}>
-                    <FuseSvgIcon size={16} sx={{ mr: 0.5 }}>heroicons-outline:exclamation-triangle</FuseSvgIcon>
-                    Baja Condición Corporal (Nutrición)
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.5, lineHeight: 1.4 }}>
-                    <strong>7 vientres preñados</strong> registran condición corporal inferior a 2.5. Apartar para suplementación preferencial.
-                  </Typography>
-                </Box>
-
-                <Box
-                  sx={{
-                    p: 1.5,
-                    border: 1,
-                    borderColor: 'divider',
-                    borderLeft: '4px solid #ef4444',
-                    borderRadius: '2px',
-                    bgcolor: isDark ? 'background.default' : '#fef2f2'
-                  }}
-                >
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.78rem', color: '#dc2626', display: 'flex', alignItems: 'center' }}>
-                    <FuseSvgIcon size={16} sx={{ mr: 0.5 }}>heroicons-outline:beaker</FuseSvgIcon>
-                    Protocolo Vacunación Vencido
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.5, lineHeight: 1.4 }}>
-                    {hasPregnantVaquillonas ? (
-                      <>Lote de <strong>Vaquillonas</strong> registrado debe iniciar inmunización para Diarrea Neonatal Ternero (DNT) en los próximos 10 días.</>
-                    ) : (
-                      <>No se registran lotes de vaquillonas gestantes que requieran inicio de protocolo de inmunización DNT inmediato.</>
-                    )}
-                  </Typography>
-                </Box>
+                {pregnantHeifersCount > 0 && (
+                  <Box
+                    sx={{
+                      p: 1.5,
+                      border: 1,
+                      borderColor: 'divider',
+                      borderLeft: '4px solid #f59e0b',
+                      borderRadius: '2px',
+                      bgcolor: isDark ? 'background.default' : '#fffbeb'
+                    }}
+                  >
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.78rem', color: '#b45309', display: 'flex', alignItems: 'center' }}>
+                      <FuseSvgIcon size={16} sx={{ mr: 0.5 }}>heroicons-outline:beaker</FuseSvgIcon>
+                      Vacunación de Vaquillonas Preñadas
+                    </Typography>
+                    <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.5, lineHeight: 1.4 }}>
+                      <strong>{pregnantHeifersCount} {pregnantHeifersCount === 1 ? 'vaquillona preñada' : 'vaquillonas preñadas'}</strong>. Consulte con su veterinario si corresponde vacunar contra la Diarrea Neonatal del Ternero (DNT): el sistema no registra vacunaciones.
+                    </Typography>
+                  </Box>
+                )}
               </Stack>
             </Paper>
 
             {/* Quick Actions Panel */}
-            <Paper
-              elevation={0}
-              sx={{
-                p: 2.5,
-                border: 1,
-                borderColor: 'divider',
-                borderRadius: '4px',
-                bgcolor: 'background.paper',
-              }}
-            >
-              <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2, borderBottom: 1, borderColor: 'divider', pb: 1 }}>
-                <FuseSvgIcon size={18} sx={{ color: 'primary.main' }}>heroicons-outline:bolt</FuseSvgIcon>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                  Acciones Rápidas
-                </Typography>
-              </Stack>
+            {(canSeeServices || canSeeTransfers) && (
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 2.5,
+                  border: 1,
+                  borderColor: 'divider',
+                  borderRadius: '4px',
+                  bgcolor: 'background.paper',
+                }}
+              >
+                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2, borderBottom: 1, borderColor: 'divider', pb: 1 }}>
+                  <FuseSvgIcon size={18} sx={{ color: 'primary.main' }}>heroicons-outline:bolt</FuseSvgIcon>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                    Acciones Rápidas
+                  </Typography>
+                </Stack>
 
-              <Stack spacing={1.5}>
-                <Button
-                  fullWidth
-                  variant="outlined"
-                  color="primary"
-                  startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus</FuseSvgIcon>}
-                  sx={{ textTransform: 'none', justifyContent: 'flex-start', py: 1, fontWeight: 700, borderRadius: '4px', fontSize: '0.8rem' }}
-                >
-                  Registrar Nuevo Tacto
-                </Button>
-                <Button
-                  fullWidth
-                  variant="outlined"
-                  color="primary"
-                  startIcon={<FuseSvgIcon size={18}>heroicons-outline:calendar-days</FuseSvgIcon>}
-                  sx={{ textTransform: 'none', justifyContent: 'flex-start', py: 1, fontWeight: 700, borderRadius: '4px', fontSize: '0.8rem' }}
-                >
-                  Programar Alertas Sanitarias
-                </Button>
-                <Button
-                  fullWidth
-                  variant="outlined"
-                  color="primary"
-                  startIcon={<FuseSvgIcon size={18}>heroicons-outline:arrows-right-left</FuseSvgIcon>}
-                  sx={{ textTransform: 'none', justifyContent: 'flex-start', py: 1, fontWeight: 700, borderRadius: '4px', fontSize: '0.8rem' }}
-                >
-                  Movimiento de Lote Gestante
-                </Button>
-                <Divider sx={{ my: 0.5 }} />
-                <Button
-                  fullWidth
-                  variant="contained"
-                  color="primary"
-                  startIcon={<FuseSvgIcon size={18} sx={{ color: '#fff' }}>heroicons-outline:arrow-down-tray</FuseSvgIcon>}
-                  sx={{ textTransform: 'none', py: 1, fontWeight: 800, borderRadius: '4px', fontSize: '0.8rem', color: '#fff' }}
-                >
-                  Descargar Reporte FPP
-                </Button>
-              </Stack>
-            </Paper>
+                <Stack spacing={1.5}>
+                  {canSeeServices && (
+                    <Button
+                      fullWidth
+                      variant="outlined"
+                      color="primary"
+                      startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus</FuseSvgIcon>}
+                      onClick={() => navigate('/gestation/services/conventional')}
+                      sx={{ textTransform: 'none', justifyContent: 'flex-start', py: 1, fontWeight: 700, borderRadius: '4px', fontSize: '0.8rem' }}
+                    >
+                      Registrar Nuevo Tacto
+                    </Button>
+                  )}
+                  {canSeeTransfers && (
+                    <Button
+                      fullWidth
+                      variant="outlined"
+                      color="primary"
+                      startIcon={<FuseSvgIcon size={18}>heroicons-outline:arrows-right-left</FuseSvgIcon>}
+                      onClick={() => navigate('/transfer-orders')}
+                      sx={{ textTransform: 'none', justifyContent: 'flex-start', py: 1, fontWeight: 700, borderRadius: '4px', fontSize: '0.8rem' }}
+                    >
+                      Movimiento de Lote Gestante
+                    </Button>
+                  )}
+                </Stack>
+              </Paper>
+            )}
           </Stack>
         </Box>
       </Stack>
