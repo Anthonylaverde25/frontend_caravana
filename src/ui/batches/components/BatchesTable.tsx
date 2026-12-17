@@ -34,7 +34,8 @@ import BatchHeadCount from './BatchHeadCount';
 import { ANY_SUPPLIER } from '@/core/partners/domain/entities/PartnerRole';
 
 interface BatchesTableProps {
-	filter?: 'own' | 'external' | 'all';
+	/** Own batches alone are `OwnBatchesContainer`: the caller renders it directly. */
+	filter?: 'external' | 'all';
 	onCreateBatch?: () => void;
 }
 
@@ -43,9 +44,6 @@ interface BatchesTableProps {
  * Displays the list of own batches and providers with their associated batches in a detail panel.
  */
 export function BatchesTable({ filter = 'all', onCreateBatch }: BatchesTableProps) {
-	if (filter === 'own') {
-		return <OwnBatchesContainer onCreateBatch={onCreateBatch} />;
-	}
 	const navigate = useNavigate();
 	const theme = useTheme();
 	const isDark = theme.palette.mode === 'dark';

@@ -30,7 +30,11 @@ import StartServiceFooter from './start-service/StartServiceFooter';
 import ServicePlaceSection from '@/ui/gestation/components/service-place/ServicePlaceSection';
 import { useServicePlaceStep } from '@/ui/gestation/components/service-place/useServicePlaceStep';
 import ServiceVerificationDialog from '@/ui/gestation/components/service-verification/ServiceVerificationDialog';
+import type { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { useServiceVerification } from '@/ui/gestation/components/service-verification/useServiceVerification';
+
+/** One same empty list: the wizard reacts to a new one, and the closed dialog asks for no caravans. */
+const NO_CARAVANS: Caravan[] = [];
 
 interface StartBatchServiceDialogProps {
   open: boolean;
@@ -47,7 +51,7 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
   const { activeCompanyId } = useCompany();
   const { enqueueSnackbar } = useSnackbar();
   const navigate = useNavigate();
-  const { data: allCaravans = [], isLoading: isLoadingCaravans } = useCaravans(open ? activeCompanyId : null, 'all');
+  const { data: allCaravans = NO_CARAVANS, isLoading: isLoadingCaravans } = useCaravans(open ? activeCompanyId : null, 'all');
   const semen = useSemenOptions();
   const w = useStartServiceWizard(open, batch?.id, allCaravans);
   const rest = useStartServicePostpartumRest(open, batch?.id, w);
