@@ -1,226 +1,39 @@
-import { useState, useMemo } from 'react';
-import {
-  Paper,
-  Typography,
-  Box,
-  Stack,
-  useTheme,
-  Button,
-  Tabs,
-  Tab,
-  CircularProgress
-} from '@mui/material';
+import { Box, Button, CircularProgress, Stack, Typography, useTheme } from '@mui/material';
+import { useNavigate } from 'react-router';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ViewLayout from 'src/components/ViewLayout';
-import { useCompany } from '@/contexts/CompanyContext';
-import { useCaravans } from '@/features/caravans/hooks/useCaravans';
-import { useServiceOrders } from '@/features/gestation/hooks/useServiceOrders';
-import { useCan } from '@/features/access/useCan';
-import { Permission } from '@/core/access/permissions';
-import React from 'react';
-import { useNavigate } from 'react-router';
-import GestationFilterBar from '../components/dashboard/GestationFilterBar';
-import { PregnancyStatusChart, PregnancyStageChart, CalvingCalendarChart } from '../components/dashboard/GestationCharts';
 import GestationActiveGroupedList from '../components/dashboard/GestationActiveGroupedList';
-import { getDaysLeft } from '../components/list/gestationListUtils';
-import { weightedPregnancyRate } from '../utils/weightedPregnancyRate';
-
-// Same permissions the destination routes ask for.
-const SERVICES_ACCESS = [Permission.BREEDING_SERVICES_VIEW, Permission.BREEDING_DIAGNOSIS_VIEW];
-const TRANSFERS_ACCESS = [Permission.HERD_TRANSFERS_VIEW, Permission.HERD_ORDERS_VIEW];
+import GestationAlertsPanel from '../components/dashboard/GestationAlertsPanel';
+import GestationAnalysisPanel from '../components/dashboard/GestationAnalysisPanel';
+import GestationFilterBar from '../components/dashboard/GestationFilterBar';
+import GestationKpiRow from '../components/dashboard/GestationKpiRow';
+import GestationQuickActions from '../components/dashboard/GestationQuickActions';
+import { useGestationDashboard } from '../components/dashboard/useGestationDashboard';
+import { useGestationFilters } from '../components/dashboard/useGestationFilters';
 
 interface GestationDashboardViewProps {
   embedded?: boolean;
 }
 
+/** Reproductive board: a thin shell over the data hook, the filters and the panels. */
 export function GestationDashboardView({ embedded = false }: GestationDashboardViewProps) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
-  const { activeCompanyId } = useCompany();
+  const isDark = useTheme().palette.mode === 'dark';
   const navigate = useNavigate();
+  const board = useGestationDashboard();
+  const { filterBar, toggleFilterBar, filteredAnimals, groupedAnimals } = useGestationFilters(board.gestatingCaravans);
+  const { stats, pregnancy, pregnancyCaption } = board;
 
-  // Fetch caravans from active company
-  const { data: caravans = [], isLoading } = useCaravans(activeCompanyId);
-
-  // The pregnancy rate comes from the closed service orders, as in the services history.
-  const can = useCan();
-  const canSeeServices = can(SERVICES_ACCESS);
-  const canSeeTransfers = can(TRANSFERS_ACCESS);
-  const {
-    data: serviceOrders,
-    isLoading: isLoadingOrders,
-    isError: isOrdersError
-  } = useServiceOrders({ enabled: canSeeServices });
-  const pregnancy = useMemo(() => weightedPregnancyRate(serviceOrders ?? []), [serviceOrders]);
-  const pregnancyCaption = !canSeeServices
-    ? 'Sin permiso para ver los servicios'
-    : isOrdersError
-      ? 'No se pudieron cargar los servicios'
-      : isLoadingOrders
-        ? 'Cargando servicios…'
-        : pregnancy.rate === null
-          ? 'Sin servicios cerrados con tacto'
-          : `${pregnancy.pregnant} de ${pregnancy.diagnosed} diagnosticadas en servicios cerrados`;
-
-  // State for Smart Filter Bar
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedStage, setSelectedStage] = useState('all');
-  const [selectedBatch, setSelectedBatch] = useState('all');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [filterBarExpanded, setFilterBarExpanded] = useState(true);
-  const [activeAnalysisTab, setActiveAnalysisTab] = useState(0);
-
-  // Theme-aware styles and colors
-  const textColor = theme.palette.text.primary;
-  const secondaryTextColor = theme.palette.text.secondary;
-  const gridLineColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.06)';
-
-  // Reset filter inputs
-  const handleResetFilters = () => {
-    setSearchQuery('');
-    setSelectedStage('all');
-    setSelectedBatch('all');
-    setSelectedCategory('all');
-  };
-
-  // Filter only pregnant caravans (active_gestation is not null)
-  const gestatingCaravans = useMemo(() => {
-    return caravans.filter(c => c.active_gestation !== null);
-  }, [caravans]);
-
-  // Dynamically extract batches and categories from gestating caravans for filters
-  const batches = useMemo<string[]>(() => {
-    const set = new Set<string>(gestatingCaravans.map(c => String(c.batch_name || 'Sin Lote')));
-    return Array.from(set).sort();
-  }, [gestatingCaravans]);
-
-  const categories = useMemo<string[]>(() => {
-    const set = new Set<string>(gestatingCaravans.map(c => String(c.category || 'Sin Categoría')));
-    return Array.from(set).sort();
-  }, [gestatingCaravans]);
-
-  // Calculate dynamic stats
-  const stats = useMemo(() => {
-    const pregnant = gestatingCaravans.length;
-
-    const headCount = gestatingCaravans.filter(c => c.active_gestation?.gestation_stage === 'head').length;
-    const headRate = pregnant > 0 ? ((headCount / pregnant) * 100).toFixed(1) + '%' : '0.0%';
-
-    const bodyCount = gestatingCaravans.filter(c => c.active_gestation?.gestation_stage === 'body').length;
-    const bodyRate = pregnant > 0 ? ((bodyCount / pregnant) * 100).toFixed(1) + '%' : '0.0%';
-
-    const tailCount = gestatingCaravans.filter(c => c.active_gestation?.gestation_stage === 'tail').length;
-    const tailRate = pregnant > 0 ? ((tailCount / pregnant) * 100).toFixed(1) + '%' : '0.0%';
-
-    // Upcoming births (FPP in next 30 days)
-    const upcomingBirths30d = gestatingCaravans.filter(c => {
-      const daysLeft = getDaysLeft(c.active_gestation?.estimated_due_date);
-      return daysLeft !== null && daysLeft <= 30;
-    }).length;
-
-    return {
-      headCount,
-      headRate,
-      bodyCount,
-      bodyRate,
-      tailCount,
-      tailRate,
-      upcomingBirths30d
-    };
-  }, [gestatingCaravans]);
-
-  // Dynamically filter animal records
-  const filteredAnimals = useMemo(() => {
-    return gestatingCaravans.filter((animal) => {
-      const activeGestation = animal.active_gestation;
-      
-      const matchesSearch = 
-        animal.identification.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (animal.category || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (animal.batch_name || '').toLowerCase().includes(searchQuery.toLowerCase());
-      
-      const matchesStage = selectedStage === 'all' || activeGestation?.gestation_stage === selectedStage;
-      const matchesBatch = selectedBatch === 'all' || (animal.batch_name || 'Sin Lote') === selectedBatch;
-      const matchesCategory = selectedCategory === 'all' || (animal.category || 'Sin Categoría') === selectedCategory;
-      
-      return matchesSearch && matchesStage && matchesBatch && matchesCategory;
-    });
-  }, [gestatingCaravans, searchQuery, selectedStage, selectedBatch, selectedCategory]);
-
-  // Group filtered animals by batch
-  const groupedAnimals = useMemo(() => {
-    const groups: Record<string, typeof caravans> = {};
-    filteredAnimals.forEach(c => {
-      const batchName = c.batch_name || 'Sin Lote';
-      if (!groups[batchName]) {
-        groups[batchName] = [];
-      }
-      groups[batchName].push(c);
-    });
-    return groups;
-  }, [filteredAnimals]);
-
-  // Generate next 5 months for calving projection
-  const next5Months = useMemo(() => {
-    const list = [];
-    const now = new Date();
-    const formatter = new Intl.DateTimeFormat('es-ES', { month: 'long' });
-    for (let i = 0; i < 5; i++) {
-      const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
-      const label = formatter.format(d);
-      list.push({
-        year: d.getFullYear(),
-        month: d.getMonth(),
-        label: label.charAt(0).toUpperCase() + label.slice(1)
-      });
-    }
-    return list;
-  }, []);
-
-  // Compute calving calendar monthly data
-  const calvingCalendarData = useMemo(() => {
-    const headData = [0, 0, 0, 0, 0];
-    const bodyData = [0, 0, 0, 0, 0];
-    const tailData = [0, 0, 0, 0, 0];
-
-    gestatingCaravans.forEach(c => {
-      if (!c.active_gestation?.estimated_due_date) return;
-      const dueDate = new Date(c.active_gestation.estimated_due_date);
-      const dueYear = dueDate.getFullYear();
-      const dueMonth = dueDate.getMonth();
-
-      const index = next5Months.findIndex(m => m.year === dueYear && m.month === dueMonth);
-      if (index !== -1) {
-        const stage = c.active_gestation.gestation_stage;
-        if (stage === 'head') {
-          headData[index]++;
-        } else if (stage === 'body') {
-          bodyData[index]++;
-        } else if (stage === 'tail') {
-          tailData[index]++;
-        }
-      }
-    });
-
-    return { headData, bodyData, tailData };
-  }, [gestatingCaravans, next5Months]);
-
-  // Alert computations
-  const upcomingTransferCount = useMemo(() => {
-    return gestatingCaravans.filter(c => {
-      if (c.active_gestation?.gestation_stage !== 'head') return false;
-      const daysLeft = getDaysLeft(c.active_gestation.estimated_due_date);
-      return daysLeft !== null && daysLeft <= 15;
-    }).length;
-  }, [gestatingCaravans]);
-
-  const pregnantHeifersCount = useMemo(() => {
-    return gestatingCaravans.filter(c => (c.category || '').toLowerCase().includes('vaquillona')).length;
-  }, [gestatingCaravans]);
-
-  if (isLoading) {
+  if (board.isLoading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: embedded ? 400 : '100vh', gap: 2 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: embedded ? 400 : '100vh',
+          gap: 2
+        }}
+      >
         <CircularProgress />
         <Typography variant="body1" color="text.secondary" sx={{ fontWeight: 600 }}>
           Cargando datos gestacionales...
@@ -244,10 +57,10 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
         variant="outlined"
         size={embedded ? 'small' : 'medium'}
         startIcon={<FuseSvgIcon size={18}>heroicons-outline:funnel</FuseSvgIcon>}
-        onClick={() => setFilterBarExpanded(!filterBarExpanded)}
+        onClick={toggleFilterBar}
         sx={{ textTransform: 'none', fontWeight: 700 }}
       >
-        {filterBarExpanded ? 'Ocultar Filtros' : 'Mostrar Filtros'}
+        {filterBar.filterBarExpanded ? 'Ocultar Filtros' : 'Mostrar Filtros'}
       </Button>
     </Stack>
   );
@@ -255,443 +68,36 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
   const mainContent = (
     <Stack spacing={3}>
       {embedded && (
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', mb: 0.5 }}>
-          {actionButtons}
-        </Box>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', mb: 0.5 }}>{actionButtons}</Box>
       )}
-      {/* SAP Fiori Smart Filter Bar */}
-      <GestationFilterBar
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-          selectedStage={selectedStage}
-          setSelectedStage={setSelectedStage}
-          selectedBatch={selectedBatch}
-          setSelectedBatch={setSelectedBatch}
-          selectedCategory={selectedCategory}
-          setSelectedCategory={setSelectedCategory}
-          batches={batches}
-          categories={categories}
-          filterBarExpanded={filterBarExpanded}
-          handleResetFilters={handleResetFilters}
-          isDark={isDark}
-        />
+      <GestationFilterBar {...filterBar} isDark={isDark} />
+      <GestationKpiRow stats={stats} pregnancy={pregnancy} pregnancyCaption={pregnancyCaption} />
 
-        {/* Fiori KPI Tiles Row */}
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(4, 1fr)' },
-            gap: 3
-          }}
-        >
-          <Paper
-            elevation={0}
-            sx={{
-              position: 'relative',
-              p: 2,
-              border: 1,
-              borderColor: 'divider',
-              borderRadius: '4px',
-              bgcolor: 'background.paper',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              height: 110,
-              '&::before': {
-                content: '""',
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                height: '3px',
-                bgcolor: '#0a6ed1',
-                borderTopLeftRadius: '4px',
-                borderTopRightRadius: '4px'
-              }
-            }}
-          >
-            <Box>
-              <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.7rem', letterSpacing: '0.5px' }}>
-                Tasa de Preñez
-              </Typography>
-              <Stack direction="row" alignItems="baseline" spacing={1} sx={{ mt: 1 }}>
-                <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary' }}>
-                  {pregnancy.rate !== null ? `${pregnancy.rate.toFixed(1)}%` : '—'}
-                </Typography>
-              </Stack>
-            </Box>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
-              {pregnancyCaption}
-            </Typography>
-          </Paper>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '8fr 4fr' }, gap: 3 }}>
+        <Stack spacing={3}>
+          <GestationAnalysisPanel
+            stats={stats}
+            pregnancy={pregnancy}
+            pregnancyCaption={pregnancyCaption}
+            calvingMonths={board.calvingMonths}
+            calvingCalendar={board.calvingCalendar}
+            isDark={isDark}
+          />
+          <GestationActiveGroupedList
+            groupedAnimals={groupedAnimals}
+            filteredAnimals={filteredAnimals}
+            gestatingCaravans={board.gestatingCaravans}
+            isDark={isDark}
+            navigate={navigate}
+          />
+        </Stack>
 
-          <Paper
-            elevation={0}
-            sx={{
-              position: 'relative',
-              p: 2,
-              border: 1,
-              borderColor: 'divider',
-              borderRadius: '4px',
-              bgcolor: 'background.paper',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              height: 110,
-              '&::before': {
-                content: '""',
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                height: '3px',
-                bgcolor: '#10b981',
-                borderTopLeftRadius: '4px',
-                borderTopRightRadius: '4px'
-              }
-            }}
-          >
-            <Box>
-              <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.7rem', letterSpacing: '0.5px' }}>
-                Cabeza de Parición
-              </Typography>
-              <Stack direction="row" alignItems="baseline" spacing={1} sx={{ mt: 1 }}>
-                <Typography variant="h4" sx={{ fontWeight: 800, color: '#10b981' }}>
-                  {stats.headRate}
-                </Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
-                  Estadio Temprano
-                </Typography>
-              </Stack>
-            </Box>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
-              {stats.headCount} vientres confirmados
-            </Typography>
-          </Paper>
-
-          <Paper
-            elevation={0}
-            sx={{
-              position: 'relative',
-              p: 2,
-              border: 1,
-              borderColor: 'divider',
-              borderRadius: '4px',
-              bgcolor: 'background.paper',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              height: 110,
-              '&::before': {
-                content: '""',
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                height: '3px',
-                bgcolor: '#ef4444',
-                borderTopLeftRadius: '4px',
-                borderTopRightRadius: '4px'
-              }
-            }}
-          >
-            <Box>
-              <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.7rem', letterSpacing: '0.5px' }}>
-                Merma Tacto-Parto
-              </Typography>
-              <Stack direction="row" alignItems="baseline" spacing={1} sx={{ mt: 1 }}>
-                <Typography variant="h5" sx={{ fontWeight: 800, color: 'text.secondary' }}>
-                  Pendiente
-                </Typography>
-              </Stack>
-            </Box>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
-              Todavía no se calcula en este tablero
-            </Typography>
-          </Paper>
-
-          <Paper
-            elevation={0}
-            sx={{
-              position: 'relative',
-              p: 2,
-              border: 1,
-              borderColor: 'divider',
-              borderRadius: '4px',
-              bgcolor: 'background.paper',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              height: 110,
-              '&::before': {
-                content: '""',
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                height: '3px',
-                bgcolor: '#f59e0b',
-                borderTopLeftRadius: '4px',
-                borderTopRightRadius: '4px'
-              }
-            }}
-          >
-            <Box>
-              <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.7rem', letterSpacing: '0.5px' }}>
-                Partos Próximos (30d)
-              </Typography>
-              <Stack direction="row" alignItems="baseline" spacing={1} sx={{ mt: 1 }}>
-                <Typography variant="h4" sx={{ fontWeight: 800, color: '#f59e0b' }}>
-                  {stats.upcomingBirths30d}
-                </Typography>
-                <Typography variant="caption" sx={{ color: '#f59e0b', fontWeight: 700 }}>
-                  Crítico
-                </Typography>
-              </Stack>
-            </Box>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
-              Mover a potrero de maternidad
-            </Typography>
-          </Paper>
-        </Box>
-
-        {/* Content Split Layout */}
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', lg: '8fr 4fr' },
-            gap: 3
-          }}
-        >
-          {/* Main analytical dashboard column */}
-          <Stack spacing={3}>
-            {/* Fiori Tabbed Analytics Box */}
-            <Paper
-              elevation={0}
-              sx={{
-                p: 2.5,
-                border: 1,
-                borderColor: 'divider',
-                borderRadius: '4px',
-                bgcolor: 'background.paper',
-              }}
-            >
-              <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
-                <Tabs
-                  value={activeAnalysisTab}
-                  onChange={(_e, v) => setActiveAnalysisTab(v)}
-                  sx={{
-                    minHeight: 0,
-                    '& .MuiTab-root': {
-                      textTransform: 'none',
-                      fontWeight: 700,
-                      fontSize: '0.85rem',
-                      py: 1.5,
-                      minHeight: 0,
-                    }
-                  }}
-                >
-                  <Tab label="Distribución y Estadio" />
-                  <Tab label="Proyección de Nacimientos" />
-                </Tabs>
-                <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
-                  Estadísticas de Preñez
-                </Typography>
-              </Stack>
-
-              {activeAnalysisTab === 0 && (
-                <Box
-                  sx={{
-                    display: 'grid',
-                    gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-                    gap: 2
-                  }}
-                >
-                  <Box sx={{ p: 1, border: 1, borderColor: 'divider', borderRadius: '4px', bgcolor: isDark ? 'background.default' : '#fafafa' }}>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5, textAlign: 'center' }}>
-                      Tasa de Preñez
-                    </Typography>
-                    <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', textAlign: 'center', mb: 1 }}>
-                      Preñadas vs Vacías
-                    </Typography>
-                    <Box sx={{ height: 220 }}>
-                      {pregnancy.rate !== null ? (
-                        <PregnancyStatusChart pregnant={pregnancy.pregnant} empty={pregnancy.empty} />
-                      ) : (
-                        <Stack sx={{ height: '100%', alignItems: 'center', justifyContent: 'center' }}>
-                          <Typography variant="caption" sx={{ color: 'text.secondary', textAlign: 'center' }}>
-                            {pregnancyCaption}
-                          </Typography>
-                        </Stack>
-                      )}
-                    </Box>
-                  </Box>
-                  <Box sx={{ p: 1, border: 1, borderColor: 'divider', borderRadius: '4px', bgcolor: isDark ? 'background.default' : '#fafafa' }}>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5, textAlign: 'center' }}>
-                      Distribución por Estadio
-                    </Typography>
-                    <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', textAlign: 'center', mb: 1 }}>
-                      Cabeza / Cuerpo / Cola
-                    </Typography>
-                    <Box sx={{ height: 220 }}>
-                      {stats.headCount + stats.bodyCount + stats.tailCount > 0 ? (
-                        <PregnancyStageChart headCount={stats.headCount} bodyCount={stats.bodyCount} tailCount={stats.tailCount} />
-                      ) : (
-                        <Stack sx={{ height: '100%', alignItems: 'center', justifyContent: 'center' }}>
-                          <Typography variant="caption" sx={{ color: 'text.secondary', textAlign: 'center' }}>
-                            Sin datos de estadio
-                          </Typography>
-                        </Stack>
-                      )}
-                    </Box>
-                  </Box>
-                </Box>
-              )}
-
-              {activeAnalysisTab === 1 && (
-                <Box sx={{ p: 1, border: 1, borderColor: 'divider', borderRadius: '4px', bgcolor: isDark ? 'background.default' : '#fafafa' }}>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5, textAlign: 'center' }}>
-                    Calendario Estimado de Partos
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', textAlign: 'center', mb: 1 }}>
-                    Nacimientos proyectados por mes y estadio (siguientes 5 meses)
-                  </Typography>
-                  <Box sx={{ height: 220 }}>
-                    <CalvingCalendarChart next5Months={next5Months} calvingCalendarData={calvingCalendarData} />
-                  </Box>
-                </Box>
-              )}
-            </Paper>
-
-            {/* Fiori-style Worklist Table */}
-            <GestationActiveGroupedList
-              groupedAnimals={groupedAnimals}
-              filteredAnimals={filteredAnimals}
-              gestatingCaravans={gestatingCaravans}
-              isDark={isDark}
-              navigate={navigate}
-            />
-          </Stack>
-
-          {/* Right side operational/alerts column */}
-          <Stack spacing={3}>
-            {/* Actionable Fiori Alerts */}
-            <Paper
-              elevation={0}
-              sx={{
-                p: 2.5,
-                border: 1,
-                borderColor: 'divider',
-                borderRadius: '4px',
-                bgcolor: 'background.paper',
-              }}
-            >
-              <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2, borderBottom: 1, borderColor: 'divider', pb: 1 }}>
-                <FuseSvgIcon size={18} sx={{ color: 'error.main' }}>heroicons-outline:shield-exclamation</FuseSvgIcon>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                  Notificaciones Operativas
-                </Typography>
-              </Stack>
-
-              <Stack spacing={2.5}>
-                <Box
-                  sx={{
-                    p: 1.5,
-                    border: 1,
-                    borderColor: 'divider',
-                    borderLeft: '4px solid #0a6ed1',
-                    borderRadius: '2px',
-                    bgcolor: isDark ? 'background.default' : '#f8fafc'
-                  }}
-                >
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.78rem', color: '#0a6ed1', display: 'flex', alignItems: 'center' }}>
-                    <FuseSvgIcon size={16} sx={{ mr: 0.5 }}>heroicons-outline:truck</FuseSvgIcon>
-                    Traslado Requerido (Manejo)
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.5, lineHeight: 1.4 }}>
-                    {upcomingTransferCount > 0 ? (
-                      <>
-                        <strong>{upcomingTransferCount} vientres</strong> en categoría <strong>Cabeza</strong> estimadas para parto en los próximos 15 días. Trasladar al potrero de maternidad.
-                      </>
-                    ) : (
-                      <>No hay traslados críticos de vientres en estadio Cabeza programados para los próximos 15 días.</>
-                    )}
-                  </Typography>
-                </Box>
-
-                {pregnantHeifersCount > 0 && (
-                  <Box
-                    sx={{
-                      p: 1.5,
-                      border: 1,
-                      borderColor: 'divider',
-                      borderLeft: '4px solid #f59e0b',
-                      borderRadius: '2px',
-                      bgcolor: isDark ? 'background.default' : '#fffbeb'
-                    }}
-                  >
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.78rem', color: '#b45309', display: 'flex', alignItems: 'center' }}>
-                      <FuseSvgIcon size={16} sx={{ mr: 0.5 }}>heroicons-outline:beaker</FuseSvgIcon>
-                      Vacunación de Vaquillonas Preñadas
-                    </Typography>
-                    <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.5, lineHeight: 1.4 }}>
-                      <strong>{pregnantHeifersCount} {pregnantHeifersCount === 1 ? 'vaquillona preñada' : 'vaquillonas preñadas'}</strong>. Consulte con su veterinario si corresponde vacunar contra la Diarrea Neonatal del Ternero (DNT): el sistema no registra vacunaciones.
-                    </Typography>
-                  </Box>
-                )}
-              </Stack>
-            </Paper>
-
-            {/* Quick Actions Panel */}
-            {(canSeeServices || canSeeTransfers) && (
-              <Paper
-                elevation={0}
-                sx={{
-                  p: 2.5,
-                  border: 1,
-                  borderColor: 'divider',
-                  borderRadius: '4px',
-                  bgcolor: 'background.paper',
-                }}
-              >
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2, borderBottom: 1, borderColor: 'divider', pb: 1 }}>
-                  <FuseSvgIcon size={18} sx={{ color: 'primary.main' }}>heroicons-outline:bolt</FuseSvgIcon>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                    Acciones Rápidas
-                  </Typography>
-                </Stack>
-
-                <Stack spacing={1.5}>
-                  {canSeeServices && (
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      color="primary"
-                      startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus</FuseSvgIcon>}
-                      onClick={() => navigate('/gestation/services/conventional')}
-                      sx={{ textTransform: 'none', justifyContent: 'flex-start', py: 1, fontWeight: 700, borderRadius: '4px', fontSize: '0.8rem' }}
-                    >
-                      Registrar Nuevo Tacto
-                    </Button>
-                  )}
-                  {canSeeTransfers && (
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      color="primary"
-                      startIcon={<FuseSvgIcon size={18}>heroicons-outline:arrows-right-left</FuseSvgIcon>}
-                      onClick={() => navigate('/transfer-orders')}
-                      sx={{ textTransform: 'none', justifyContent: 'flex-start', py: 1, fontWeight: 700, borderRadius: '4px', fontSize: '0.8rem' }}
-                    >
-                      Movimiento de Lote Gestante
-                    </Button>
-                  )}
-                </Stack>
-              </Paper>
-            )}
-          </Stack>
-        </Box>
-      </Stack>
+        <Stack spacing={3}>
+          <GestationAlertsPanel stats={stats} isDark={isDark} />
+          <GestationQuickActions canSeeServices={board.canSeeServices} canSeeTransfers={board.canSeeTransfers} />
+        </Stack>
+      </Box>
+    </Stack>
   );
 
   if (embedded) {
