@@ -44,7 +44,10 @@ import { useAssignExternalCaravans } from '@/features/batches/hooks/useAssignExt
 import CreateBatchDialog from 'src/ui/batches/components/CreateBatchDialog';
 import OwnBatchPickerDialog from 'src/ui/batches/components/external/OwnBatchPickerDialog';
 import { searchableTag } from '@/core/caravans/domain/services/animalLabel';
+import { apiErrorMessage } from '@/core/veterinary/domain/apiErrorMessage';
 import { ANY_SUPPLIER } from '@/core/partners/domain/entities/PartnerRole';
+
+const ASSIGN_ERROR = 'No se pudieron asignar las caravanas. Intente de nuevo.';
 
 export interface ExternalBatchAssignmentViewProps {
   subHeader?: React.ReactNode;
@@ -98,12 +101,17 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
   const [targetOwnBatchId, setTargetOwnBatchId] = useState<number | ''>('');
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  // Shown inside the confirmation while it is open, otherwise above the list.
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isCreateBatchOpen, setIsCreateBatchOpen] = useState(false);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'flat' | 'hierarchy'>('flat');
 
   const handleCreateBatchSuccess = async (createdBatch: any) => {
     if (createdBatch && createdBatch.id && selectedCaravanIds.length > 0) {
+      setSuccessMessage(null);
+      setErrorMessage(null);
+
       try {
         const res = await assignMutation.mutateAsync({
           caravan_ids: selectedCaravanIds,
@@ -114,7 +122,8 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
         setSuccessMessage(res.message || `Se han transferido ${selectedCaravanIds.length} caravanas con éxito al lote "${createdBatch.name}".`);
         setSelectedCaravanIds([]);
       } catch (err) {
-        console.error(err);
+        // The batch exists already: creating it again would leave two.
+        setErrorMessage(`El lote se creó, pero las caravanas no se asignaron: ${apiErrorMessage(err, ASSIGN_ERROR)}`);
       }
     }
   };
@@ -290,6 +299,9 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
   const handleConfirmTransfer = async () => {
     if (!targetOwnBatchId || selectedCaravanIds.length === 0) return;
 
+    setSuccessMessage(null);
+    setErrorMessage(null);
+
     try {
       const res = await assignMutation.mutateAsync({
         caravan_ids: selectedCaravanIds,
@@ -301,8 +313,13 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
       setIsConfirmOpen(false);
       setSelectedCaravanIds([]);
     } catch (err) {
-      console.error(err);
+      setErrorMessage(apiErrorMessage(err, ASSIGN_ERROR));
     }
+  };
+
+  const handleCloseConfirm = () => {
+    setIsConfirmOpen(false);
+    setErrorMessage(null);
   };
 
   const targetOwnBatch = ownBatches.find((b) => b.id === targetOwnBatchId);
@@ -319,6 +336,11 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
         {successMessage && (
           <Alert severity="success" sx={{ mb: 3 }} onClose={() => setSuccessMessage(null)}>
             {successMessage}
+          </Alert>
+        )}
+        {errorMessage && !isConfirmOpen && (
+          <Alert severity="error" sx={{ mb: 3 }} onClose={() => setErrorMessage(null)}>
+            {errorMessage}
           </Alert>
         )}
 
@@ -1011,7 +1033,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
         )}
 
         {/* Modal de Confirmación */}
-        <Dialog open={isConfirmOpen} onClose={() => setIsConfirmOpen(false)}>
+        <Dialog open={isConfirmOpen} onClose={handleCloseConfirm}>
           <DialogTitle sx={{ fontWeight: 700 }}>Confirmar Asignación a Lote Propio</DialogTitle>
           <DialogContent dividers>
             <Typography variant="body2" sx={{ mb: 2 }}>
@@ -1025,9 +1047,14 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
             <Typography variant="caption" color="text.secondary" display="block">
               &bull; Se registrará el movimiento de compra y se conservará el RENSPA/lote de procedencia en los metadatos.
             </Typography>
+            {errorMessage && (
+              <Alert severity="error" sx={{ mt: 2 }}>
+                {errorMessage}
+              </Alert>
+            )}
           </DialogContent>
           <DialogActions>
-            <Button onClick={() => setIsConfirmOpen(false)} color="inherit">
+            <Button onClick={handleCloseConfirm} color="inherit">
               Cancelar
             </Button>
             <Button
@@ -1050,6 +1077,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
           onPick={(batch) => {
             setTargetOwnBatchId(batch.id);
             setIsPickerOpen(false);
+            setErrorMessage(null);
             setIsConfirmOpen(true);
           }}
           onCreate={() => {
