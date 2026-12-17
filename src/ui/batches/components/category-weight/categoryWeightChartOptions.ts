@@ -1,5 +1,5 @@
 import type { Theme } from '@mui/material/styles';
-import { CategoryCurve, dayToTime, formatDay, formatWeight, massAsOf, pointAsOf } from './categoryWeightModel';
+import { CategoryCurve, categoryTotalsAsOf, dayToTime, formatDay, formatWeight, massAsOf, pointAsOf } from './categoryWeightModel';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A lone weighing still needs a span of time around it to read as a date. */
@@ -20,6 +20,25 @@ export function nearestDay(days: string[], time: number): string | null {
 			closest === null || Math.abs(dayToTime(day) - time) < Math.abs(dayToTime(closest) - time) ? day : closest,
 		null
 	);
+}
+
+/** The calves whole, under the lines of each sex: the figure nobody should have to add up by hand. */
+function categoryTotalRows(curves: CategoryCurve[], day: string, theme: Theme): string {
+	const { primary, secondary } = theme.palette.text;
+
+	return categoryTotalsAsOf(curves, day)
+		.map(
+			(
+				total
+			) => `<div style="display:flex;justify-content:space-between;gap:16px;margin-top:10px;padding-top:8px;border-top:1px solid ${theme.palette.divider}">
+			<div>
+				<div style="color:${primary};font-weight:500">${total.name} · total</div>
+				<div style="color:${secondary};font-size:11px">${total.weighed} de ${total.heads} pesadas · prom. ${formatWeight(total.average)} kg/cab</div>
+			</div>
+			<span style="color:${primary};font-weight:600;white-space:nowrap">${formatWeight(total.kilos, 0)} kg</span>
+		</div>`
+		)
+		.join('');
 }
 
 function tooltipRows(curves: CategoryCurve[], day: string, theme: Theme): string {
@@ -46,6 +65,7 @@ function tooltipRows(curves: CategoryCurve[], day: string, theme: Theme): string
 	return `<div style="font-size:12px;min-width:200px;white-space:normal">
 		<div style="color:${secondary};font-weight:500">${formatDay(day)}</div>
 		${rows}
+		${categoryTotalRows(curves, day, theme)}
 		<div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid ${theme.palette.divider}">
 			<span style="color:${secondary}">Kilos totales</span>
 			<span style="color:${primary};font-weight:600">${formatWeight(massAsOf(curves, day), 0)} kg</span>
@@ -54,7 +74,7 @@ function tooltipRows(curves: CategoryCurve[], day: string, theme: Theme): string
 }
 
 /**
- * One axis, one 2px line per category and the last value at the end of its line. The legend is not
+ * One axis, one 2px line per category (per sex in the calves) and the last value at the end of its line. The legend is not
  * here: it is HTML beside the plot, so it can never take room from it. A stretch where the number of
  * animals weighed changed is dashed, since that move is not a gain. No second scale for the mass,
  * which is in the tooltip: two scales on one plot would suggest a relation their alignment made up.
@@ -259,6 +279,7 @@ function biomassStackedTooltipRows(curves: CategoryCurve[], day: string, theme: 
 			<span style="color:${secondary};font-size:11px;font-weight:500">Biomasa Apilada</span>
 		</div>
 		${rows}
+		${categoryTotalRows(curves, day, theme)}
 		<div style="margin-top:10px;padding-top:8px;border-top:1px solid ${hairline}">
 			<div style="display:flex;justify-content:space-between">
 				<span style="color:${secondary};font-weight:500">Biomasa total</span>

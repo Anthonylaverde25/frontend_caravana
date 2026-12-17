@@ -2,9 +2,16 @@
 import { Paddock, PaddockDraft } from '../../domain/entities/Paddock';
 import { BatchPaddockStay } from '../../domain/entities/BatchPaddockStay';
 import { PaddockMove, PaddockMovementForecast } from '../../domain/entities/PaddockMove';
-import { LooseBatch, OccupancyOverview, PaddockOccupancy } from '../../domain/entities/PaddockOccupancy';
+import { LooseBatch, OccupancyOverview, PaddockOccupancy, PaddockWeightFigures } from '../../domain/entities/PaddockOccupancy';
 
 const looseBatch = (b: any): LooseBatch => ({ id: b.id, name: b.name, typeCode: b.type_code ?? null, heads: b.heads ?? 0 });
+
+const weightFigures = (w: any): PaddockWeightFigures => ({
+	heads: w.heads ?? 0,
+	weighed: w.weighed ?? 0,
+	averageKg: w.average_kg ?? null,
+	totalKg: w.total_kg ?? null
+});
 
 export const PaddockMapper = {
 	paddock(raw: any): Paddock {
@@ -105,9 +112,8 @@ export const PaddockMapper = {
 					categoryWeights: (p.category_weights ?? []).map((c: any) => ({
 						categoryId: c.category_id ?? null,
 						name: c.name ?? null,
-						heads: c.heads ?? 0,
-						weighed: c.weighed ?? 0,
-						averageKg: c.average_kg ?? null
+						...weightFigures(c),
+						sexes: c.sexes?.map((s: any) => ({ sex: s.sex, ...weightFigures(s) })) ?? null
 					})),
 					batches: (p.batches ?? []).map((b: any) => ({
 						id: b.id,

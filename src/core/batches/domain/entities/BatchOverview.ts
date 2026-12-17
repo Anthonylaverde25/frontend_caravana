@@ -29,9 +29,10 @@ export interface BatchCategoryCount {
 	category_id: number | null;
 	name: string | null;
 	count: number;
-	/** The head of the category with a weight on record, and their average. */
+	/** The head of the category with a weight on record, their average and the kilos they add up to. */
 	weighed_count: number;
 	average_weight: number | null;
+	total_weight: number | null;
 	/** A category of both sexes (Ternero), told per sex, males first; null for the others. */
 	sexes?: BatchCategorySex[] | null;
 }
@@ -41,16 +42,19 @@ export interface BatchCategorySex {
 	count: number;
 	weighed_count: number;
 	average_weight: number | null;
+	total_weight: number | null;
 }
 
 /**
- * GET /batches/{id}/weights/by-category: one row per day a category was weighed. The average takes
+ * GET /batches/{id}/weights/by-category: one row per day a category was weighed; a category of both
+ * sexes (Ternero) has one row per sex. The average takes
  * the latest weight of each animal in the batch today, so moves never bend a curve.
  */
 export interface BatchCategoryWeightPoint {
 	weighing_date: string;
 	category_id: number | null;
 	category_name: string | null;
+	sex: 'M' | 'H' | null;
 	average_weight: number;
 	weighed_count: number;
 	head_count: number;

@@ -1,7 +1,8 @@
-import { Box, Stack, Tooltip, Typography } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
+import { categoryTitle, sexBreakdown } from '@/core/batches/domain/rules/categorySexes';
 import {
 	formatDate,
 	formatHa,
@@ -9,6 +10,7 @@ import {
 	sinceLabel,
 	weighedCategories
 } from '@/core/paddocks/domain/rules/paddockRules';
+import PaddockCategoryWeights from './PaddockCategoryWeights';
 
 interface StatItem {
 	label: string;
@@ -54,7 +56,7 @@ function buildStats(paddock: PaddockOccupancy): StatItem[] {
 	const categories = weighedCategories(paddock);
 	const singleAverage =
 		categories.length === 1
-			? `${Math.round(categories[0].averageKg ?? 0).toLocaleString('es-AR')} kg/cab prom. · ${categories[0].name ?? 'Sin categoría'}`
+			? `${Math.round(categories[0].averageKg ?? 0).toLocaleString('es-AR')} kg/cab prom. · ${categoryTitle(categories[0])}`
 			: null;
 
 	return [
@@ -98,7 +100,7 @@ function buildStats(paddock: PaddockOccupancy): StatItem[] {
 	];
 }
 
-/** Contrasted KPI cards strip + compact horizontal category-weight row when multiple categories are weighed. */
+/** Contrasted KPI cards strip + the weight per category when there are several, or calves of both sexes. */
 export default function PaddockDetailStats({ paddock }: { paddock: PaddockOccupancy }) {
 	const stats = buildStats(paddock);
 	const categories = paddock.isOccupied ? weighedCategories(paddock) : [];
@@ -192,74 +194,8 @@ export default function PaddockDetailStats({ paddock }: { paddock: PaddockOccupa
 				))}
 			</Box>
 
-			{categories.length > 1 && (
-				<Box
-					sx={{
-						mt: 1.5,
-						pt: 1.25,
-						borderTop: 1,
-						borderColor: 'divider',
-						display: 'flex',
-						flexWrap: 'wrap',
-						alignItems: 'center',
-						columnGap: 1.5,
-						rowGap: 0.5
-					}}
-				>
-					<Typography
-						sx={{
-							fontSize: '0.7rem',
-							fontWeight: 700,
-							textTransform: 'uppercase',
-							letterSpacing: '0.04em',
-							color: 'text.secondary',
-							mr: 0.5
-						}}
-					>
-						Peso prom. por categoría
-					</Typography>
-
-					{categories.map((cat, index) => (
-						<Box
-							key={cat.categoryId ?? cat.name ?? index}
-							sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.5 }}
-						>
-							{index > 0 && (
-								<Typography
-									component="span"
-									aria-hidden="true"
-									sx={{ fontSize: '0.75rem', color: 'text.disabled' }}
-								>
-									·
-								</Typography>
-							)}
-							<Tooltip
-								title={`${cat.weighed.toLocaleString('es-AR')} ${cat.weighed === 1 ? 'cabeza pesada' : 'cabezas pesadas'}`}
-							>
-								<Typography
-									component="span"
-									sx={{
-										fontSize: '0.78rem',
-										color: 'text.secondary',
-										cursor: 'default'
-									}}
-								>
-									{`${cat.name ?? 'Sin categoría'} `}
-									<Box
-										component="span"
-										sx={{
-											fontWeight: 700,
-											color: 'text.primary',
-											fontVariantNumeric: 'tabular-nums'
-										}}
-									>
-										{`${Math.round(cat.averageKg ?? 0).toLocaleString('es-AR')} kg`}
-									</Box>
-								</Typography>
-							</Tooltip>
-						</Box>
-					))}
-				</Box>
+			{(categories.length > 1 || categories.some((c) => sexBreakdown(c).length > 0)) && (
+				<PaddockCategoryWeights categories={categories} />
 			)}
 		</Box>
 	);

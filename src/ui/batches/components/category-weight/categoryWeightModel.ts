@@ -1,8 +1,12 @@
+import { darken, lighten } from '@mui/material/styles';
 import type { BatchCategoryWeightPoint } from '@/core/batches/domain/entities/BatchOverview';
+import { categorySexLabel } from '@/core/weighing/domain/rules/categorySexLabel';
 
 export interface CategoryCurve {
 	key: string;
 	categoryId: number | null;
+	/** The category alone; `name` adds the sex when the curve is of one. */
+	categoryName: string;
 	name: string;
 	headCount: number;
 	color: string;
@@ -24,6 +28,15 @@ export function categoryColor(categoryId: number | null, dark: boolean): string 
 	return series[(categoryId - 1) % series.length];
 }
 
+/** Two tones of the category's color, apart in lightness: males the darker one, females the lighter. */
+export function categorySexColor(categoryId: number | null, sex: 'M' | 'H', dark: boolean): string {
+	const color = categoryColor(categoryId, dark);
+
+	if (sex === 'M') return dark ? color : darken(color, 0.4);
+
+	return lighten(color, dark ? 0.5 : 0.25);
+}
+
 /** Read as a local day: as UTC, a date prints as the day before west of Greenwich. */
 export const dayToTime = (date: string) => new Date(`${date.slice(0, 10)}T00:00:00`).getTime();
 
@@ -33,20 +46,30 @@ export const formatDay = (date: string) => {
 	return `${day}/${month}/${year}`;
 };
 
-export const formatWeight = (value: number, digits = 1) => value.toLocaleString('es-AR', { maximumFractionDigits: digits });
+export const formatWeight = (value: number, digits = 1) =>
+	value.toLocaleString('es-AR', { maximumFractionDigits: digits });
 
-/** One curve per category, heaviest first: the order of the lines on the chart, top to bottom. */
+/**
+ * One curve per category, and per sex in the calves, heaviest first: the order of the lines on the
+ * chart, top to bottom.
+ */
 export function buildCategoryCurves(points: BatchCategoryWeightPoint[], dark: boolean): CategoryCurve[] {
 	const curves = new Map<string, CategoryCurve>();
+	const sexesOf = (categoryId: number | null) =>
+		new Set(points.filter((point) => point.category_id === categoryId).map((point) => point.sex)).size;
 
 	points.forEach((point) => {
-		const key = String(point.category_id ?? 'none');
+		const key = `${point.category_id ?? 'none'}${point.sex ? `:${point.sex}` : ''}`;
 		const curve = curves.get(key) ?? {
 			key,
 			categoryId: point.category_id,
-			name: point.category_name ?? 'Sin categoría',
+			categoryName: point.category_name ?? 'Sin categoría',
+			name: categorySexLabel(point.category_name, point.sex),
 			headCount: point.head_count,
-			color: categoryColor(point.category_id, dark),
+			color:
+				point.sex && sexesOf(point.category_id) > 1
+					? categorySexColor(point.category_id, point.sex, dark)
+					: categoryColor(point.category_id, dark),
 			points: []
 		};
 
@@ -66,6 +89,39 @@ export const weighingDays = (points: BatchCategoryWeightPoint[]) =>
 /** Where a category stood on a day: its point of that day or, if not weighed then, its last one. */
 export function pointAsOf(curve: CategoryCurve, day: string): BatchCategoryWeightPoint | null {
 	return [...curve.points].reverse().find((point) => point.weighing_date <= day) ?? null;
+}
+
+export interface CategoryTotal {
+	name: string;
+	weighed: number;
+	heads: number;
+	kilos: number;
+	average: number;
+}
+
+/** The categories drawn as two curves (calves), whole again: their kilos and their average on a day. */
+export function categoryTotalsAsOf(curves: CategoryCurve[], day: string): CategoryTotal[] {
+	const byCategory = new Map<number | null, CategoryCurve[]>();
+	curves.forEach((curve) => byCategory.set(curve.categoryId, [...(byCategory.get(curve.categoryId) ?? []), curve]));
+
+	return [...byCategory.values()].flatMap((group) => {
+		const points = group.map((curve) => pointAsOf(curve, day)).filter((point) => point !== null);
+
+		if (points.length < 2) return [];
+
+		const weighed = points.reduce((sum, point) => sum + point.weighed_count, 0);
+		const kilos = massAsOf(group, day);
+
+		return [
+			{
+				name: group[0].categoryName,
+				weighed,
+				heads: points.reduce((sum, point) => sum + point.head_count, 0),
+				kilos,
+				average: kilos / weighed
+			}
+		];
+	});
 }
 
 /** The kilos of the animals weighed so far on a day: mass adds up where averages do not. */

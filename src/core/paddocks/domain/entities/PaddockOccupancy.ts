@@ -31,13 +31,20 @@ export interface PaddockOccupant {
 	females: number;
 }
 
-/** One category of the animals in a paddock today, across its batches (bulls out on a service left out). */
-export interface PaddockCategoryWeight {
-	categoryId: number | null;
-	name: string | null;
+export interface PaddockWeightFigures {
 	heads: number;
 	weighed: number;
 	averageKg: number | null;
+	/** The kilos of the animals with a weight on record: the others add nothing. */
+	totalKg: number | null;
+}
+
+/** One category of the animals in a paddock today, across its batches (bulls out on a service left out). */
+export interface PaddockCategoryWeight extends PaddockWeightFigures {
+	categoryId: number | null;
+	name: string | null;
+	/** A category of both sexes (Ternero), told per sex, males first; null for the others. */
+	sexes: (PaddockWeightFigures & { sex: 'M' | 'H' })[] | null;
 }
 
 /** A paddock today: its batches, or how long it rests. Load per ha only when it has a surface. */

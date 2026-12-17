@@ -2,7 +2,7 @@ import { Alert, Box, Paper, Stack, Typography } from '@mui/material';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import type { BatchWeighingEntry, PaddockWeighingCompositionRow } from '@/core/weighing/domain/entities/Weighing';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
-import { sexLabel } from '../batch-weighing/weighingSexRows';
+import { categorySexLabel } from '@/core/weighing/domain/rules/categorySexLabel';
 
 interface PaddockWeighingContextCardProps {
 	paddock: PaddockOccupancy;
@@ -69,7 +69,7 @@ export function PaddockWeighingContextCard({ paddock, rows, entry }: PaddockWeig
 								component="div"
 							>
 								{batch.categories
-									.map((c) => `${sexLabel(c.category_name, c.sex)} ${c.heads}`)
+									.map((c) => `${categorySexLabel(c.category_name, c.sex)} ${c.heads}`)
 									.join(' · ')}
 							</Typography>
 						</Box>

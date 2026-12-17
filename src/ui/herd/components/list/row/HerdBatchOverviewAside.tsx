@@ -1,5 +1,6 @@
 import { Box, Skeleton, Stack, Typography } from '@mui/material';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
+import { categoryTitle, sexBreakdown, sexPlural } from '@/core/batches/domain/rules/categorySexes';
 import { useBatchOverview } from '@/features/batches/hooks/useBatchOverview';
 import { useCaravansSummary } from '@/features/caravans/hooks/useCaravansSummary';
 import BatchHeadCount from 'src/ui/batches/components/BatchHeadCount';
@@ -136,9 +137,20 @@ export function HerdBatchOverviewAside({ batch }: HerdBatchOverviewAsideProps) {
 							.map((category) => (
 								<Fact
 									key={category.category_id ?? 'none'}
-									label={category.name ?? 'Sin categoría'}
+									label={categoryTitle(category)}
 								>
 									{formatKg(category.average_weight)}
+									{sexBreakdown(category)
+										.filter((part) => part.average_weight !== null)
+										.map((part) => (
+											<Box
+												key={part.sex}
+												component="span"
+												sx={{ display: 'block', fontWeight: 400, color: 'text.secondary' }}
+											>
+												{`${sexPlural(part.sex)} ${formatKg(part.average_weight)}`}
+											</Box>
+										))}
 								</Fact>
 							))}
 						<Fact label="Kg totales">{formatKg(batch.total_weight)}</Fact>

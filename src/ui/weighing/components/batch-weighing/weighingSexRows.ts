@@ -1,17 +1,7 @@
 import type { BatchCategoryCount } from '@/core/batches/domain/entities/BatchOverview';
 import type { WeighingRowSex } from '@/core/weighing/domain/entities/Weighing';
+import { categorySexLabel } from '@/core/weighing/domain/rules/categorySexLabel';
 import type { BatchWeighingFormState, WeighingSheetCategory } from './batchWeighingFormModel';
-
-/** "Ternero · machos", "Ternero · hembras", or the category name for both sexes. */
-export const sexLabel = (name: string | null, sex?: WeighingRowSex | null) => {
-	const category = name ?? 'Sin categoría';
-
-	if (sex === 'M') return `${category} · machos`;
-
-	if (sex === 'H') return `${category} · hembras`;
-
-	return category;
-};
 
 /** A category whose animals of both sexes are present: the operator says whether they went together. */
 export interface SexSplitCategory {
@@ -49,7 +39,7 @@ export function batchSheetRows(categories: BatchCategoryCount[], sexesTogether: 
 			...category,
 			key: `${key}:${part.sex}`,
 			sex: part.sex,
-			name: sexLabel(category.name, part.sex),
+			name: categorySexLabel(category.name, part.sex),
 			count: part.count,
 			weighed_count: part.weighed_count,
 			average_weight: part.average_weight

@@ -1,5 +1,6 @@
 import { Box, Skeleton, Stack, Typography } from '@mui/material';
 import type { BatchOverview } from '@/core/batches/domain/entities/BatchOverview';
+import { categoryTitle, sexBreakdown, sexPlural } from '@/core/batches/domain/rules/categorySexes';
 import { formatKg } from '@/ui/herd/utils/herdFormat';
 
 interface PaddockBatchCompositionSectionProps {
@@ -10,10 +11,7 @@ interface PaddockBatchCompositionSectionProps {
 const MALE_COLOR = '#93B4E6';
 
 /** Sex distribution bar and per-category breakdown inside the batch quick-peek drawer. */
-export default function PaddockBatchCompositionSection({
-	overview,
-	isLoading
-}: PaddockBatchCompositionSectionProps) {
+export default function PaddockBatchCompositionSection({ overview, isLoading }: PaddockBatchCompositionSectionProps) {
 	const females = overview?.sex_composition.H ?? 0;
 	const males = overview?.sex_composition.M ?? 0;
 	const sexTotal = females + males;
@@ -49,7 +47,12 @@ export default function PaddockBatchCompositionSection({
 							}}
 						>
 							<Box sx={{ width: `${femalePct}%`, bgcolor: 'primary.main' }} />
-							<Box sx={{ width: `${sexTotal > 0 ? 100 - femalePct : 0}%`, bgcolor: MALE_COLOR }} />
+							<Box
+								sx={{
+									width: `${sexTotal > 0 ? 100 - femalePct : 0}%`,
+									bgcolor: MALE_COLOR
+								}}
+							/>
 						</Box>
 						<Stack
 							direction="row"
@@ -61,7 +64,14 @@ export default function PaddockBatchCompositionSection({
 								spacing={0.75}
 								alignItems="center"
 							>
-								<Box sx={{ width: 8, height: 8, borderRadius: '2px', bgcolor: 'primary.main' }} />
+								<Box
+									sx={{
+										width: 8,
+										height: 8,
+										borderRadius: '2px',
+										bgcolor: 'primary.main'
+									}}
+								/>
 								<span>{`${females.toLocaleString('es-AR')} hembras`}</span>
 							</Stack>
 							<Stack
@@ -69,7 +79,14 @@ export default function PaddockBatchCompositionSection({
 								spacing={0.75}
 								alignItems="center"
 							>
-								<Box sx={{ width: 8, height: 8, borderRadius: '2px', bgcolor: MALE_COLOR }} />
+								<Box
+									sx={{
+										width: 8,
+										height: 8,
+										borderRadius: '2px',
+										bgcolor: MALE_COLOR
+									}}
+								/>
 								<span>{`${males.toLocaleString('es-AR')} machos`}</span>
 							</Stack>
 						</Stack>
@@ -86,34 +103,58 @@ export default function PaddockBatchCompositionSection({
 								borderColor: 'divider'
 							})}
 						>
-							{categories.map((cat) => (
-								<Stack
-									key={cat.category_id ?? 'none'}
-									direction="row"
-									alignItems="center"
-									justifyContent="space-between"
-									spacing={1}
-								>
-									<Typography sx={{ fontSize: '0.8rem', fontWeight: 600 }}>
-										{cat.name ?? 'Sin categoría'}
-									</Typography>
-									<Typography
-										sx={{
-											fontSize: '0.78rem',
-											color: 'text.secondary',
-											fontVariantNumeric: 'tabular-nums'
-										}}
+							{categories
+								.flatMap((cat) => [
+									{
+										key: `${cat.category_id ?? 'none'}`,
+										title: categoryTitle(cat),
+										isSex: false,
+										row: cat
+									},
+									...sexBreakdown(cat).map((part) => ({
+										key: `${cat.category_id}:${part.sex}`,
+										title: sexPlural(part.sex),
+										isSex: true,
+										row: part
+									}))
+								])
+								.map(({ key, title, isSex, row }) => (
+									<Stack
+										key={key}
+										direction="row"
+										alignItems="center"
+										justifyContent="space-between"
+										spacing={1}
 									>
-										<Box
-											component="span"
-											sx={{ fontWeight: 700, color: 'text.primary' }}
+										<Typography
+											sx={{
+												fontSize: isSex ? '0.76rem' : '0.8rem',
+												fontWeight: isSex ? 400 : 600,
+												color: isSex ? 'text.secondary' : 'text.primary',
+												pl: isSex ? 1.5 : 0
+											}}
 										>
-											{`${cat.count.toLocaleString('es-AR')} cab.`}
-										</Box>
-										{cat.average_weight !== null ? ` · ${formatKg(cat.average_weight)} prom.` : ''}
-									</Typography>
-								</Stack>
-							))}
+											{title}
+										</Typography>
+										<Typography
+											sx={{
+												fontSize: '0.78rem',
+												color: 'text.secondary',
+												fontVariantNumeric: 'tabular-nums'
+											}}
+										>
+											<Box
+												component="span"
+												sx={{ fontWeight: 700, color: 'text.primary' }}
+											>
+												{`${row.count.toLocaleString('es-AR')} cab.`}
+											</Box>
+											{row.average_weight !== null
+												? ` · ${formatKg(row.average_weight)} prom. · ${formatKg(row.total_weight, 0)}`
+												: ''}
+										</Typography>
+									</Stack>
+								))}
 						</Stack>
 					)}
 				</Stack>

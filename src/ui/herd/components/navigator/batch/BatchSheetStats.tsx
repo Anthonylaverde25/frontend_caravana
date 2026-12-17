@@ -1,8 +1,13 @@
 import type { Batch } from '@/core/batches/domain/entities/Batch';
-import type { BatchOverview } from '@/core/batches/domain/entities/BatchOverview';
+import type { BatchCategoryCount, BatchOverview } from '@/core/batches/domain/entities/BatchOverview';
 import { useCaravansSummary } from '@/features/caravans/hooks/useCaravansSummary';
 import SheetStatStrip, { SheetStat } from '../SheetStatStrip';
-import { formatDate, formatKg, hasMixedWeights, RECENT_COUNT } from '../../../utils/herdFormat';
+import { categoryTitle, sexBreakdown } from '@/core/batches/domain/rules/categorySexes';
+import { categoryAverageLabel, formatDate, formatKg, hasMixedWeights, RECENT_COUNT } from '../../../utils/herdFormat';
+
+/** The figure is already the value of the stat: its hint only adds the sexes of the calves. */
+const mainLabel = (category: BatchCategoryCount) =>
+	sexBreakdown(category).length > 0 ? categoryAverageLabel(category) : categoryTitle(category);
 
 const num = (n: number) => n.toLocaleString('es-AR');
 
@@ -21,7 +26,7 @@ export function BatchSheetStats({ batch, overview }: { batch: Batch; overview: B
 	let average: SheetStat = {
 		label: 'Peso promedio',
 		value: formatKg(batch.current_weight),
-		hint: weighed[0]?.name ?? null
+		hint: weighed[0] ? mainLabel(weighed[0]) : null
 	};
 
 	if (hasMixedWeights(batch) && weighed.length > 0) {
@@ -30,8 +35,8 @@ export function BatchSheetStats({ batch, overview }: { batch: Batch; overview: B
 			label: 'Peso promedio',
 			value: formatKg(main.average_weight),
 			hint: [
-				main.name,
-				...rest.map((c) => `${(c.name ?? 'sin categoría').toLowerCase()} ${formatKg(c.average_weight)}`)
+				mainLabel(main),
+				...rest.map(categoryAverageLabel)
 			].join(' · ')
 		};
 	}

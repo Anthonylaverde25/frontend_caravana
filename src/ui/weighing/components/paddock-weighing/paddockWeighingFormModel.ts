@@ -11,7 +11,7 @@ import {
 	toGroupInput,
 	WeighingSheetCategory
 } from '../batch-weighing/batchWeighingFormModel';
-import { sexLabel } from '../batch-weighing/weighingSexRows';
+import { categorySexLabel } from '@/core/weighing/domain/rules/categorySexLabel';
 
 /** A row of a paddock weighing: one category of one batch, or of several batches weighed together. */
 export interface PaddockSheetRow extends WeighingSheetCategory {
@@ -34,7 +34,7 @@ const FAR_APART_RATIO = 1.15;
 /** What may go through together across batches: one category, or one sex of a category of both. */
 const categoryOf = (row: Pick<PaddockWeighingCompositionRow, 'category_id' | 'sex'>) =>
 	`${row.category_id ?? 'none'}:${row.sex ?? ''}`;
-const categoryName = (row: PaddockWeighingCompositionRow) => sexLabel(row.category_name, row.sex);
+const categoryName = (row: PaddockWeighingCompositionRow) => categorySexLabel(row.category_name, row.sex);
 
 /**
  * The composition with the sexes of a category merged back into one row per batch, for the

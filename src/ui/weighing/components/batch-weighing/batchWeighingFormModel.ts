@@ -66,7 +66,10 @@ const today = localToday;
  * of several weighed together), which is why a row may bring its own key. A category of both sexes
  * comes one row per sex unless males and females were weighed together.
  */
-export type WeighingSheetCategory = BatchCategoryCount & { key?: string; sex?: WeighingRowSex | null };
+export type WeighingSheetCategory = Omit<BatchCategoryCount, 'total_weight'> & {
+	key?: string;
+	sex?: WeighingRowSex | null;
+};
 
 export const categoryKey = (category: Pick<WeighingSheetCategory, 'category_id' | 'key'>) =>
 	category.key ?? String(category.category_id ?? 'none');

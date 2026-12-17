@@ -3,6 +3,7 @@ import type { Batch } from '@/core/batches/domain/entities/Batch';
 import type { BatchOverview } from '@/core/batches/domain/entities/BatchOverview';
 import HerdKpiCard from './HerdKpiCard';
 import {
+	categoryAverageLabel,
 	EMPTY_VALUE,
 	formatDate,
 	formatKg,
@@ -64,7 +65,7 @@ export function HerdBatchKpiGrid({ batch, overview }: HerdBatchKpiGridProps) {
 					value={`${batch.weighed_category_count} categorías`}
 					hint={(overview?.category_composition ?? [])
 						.filter((category) => category.average_weight !== null)
-						.map((category) => `${category.name ?? 'Sin categoría'} ${formatKg(category.average_weight)}`)
+						.map(categoryAverageLabel)
 						.join(' · ')}
 				/>
 			) : (

@@ -1,5 +1,6 @@
 import { Box, Stack, Typography } from '@mui/material';
-import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
+import { categoryTitle, sexBreakdown } from '@/core/batches/domain/rules/categorySexes';
+import type { PaddockCategoryWeight, PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import {
 	categoryAveragesLabel,
 	formatDate,
@@ -29,6 +30,13 @@ interface PaddockSheetProps {
 }
 
 const sectionTitleSx = { px: 3, pt: 2.25, pb: 1, fontSize: '0.9rem', fontWeight: 700 } as const;
+
+/** One category needs no figure beside its name, unless it is told per sex. */
+function singleCategoryHint(categories: PaddockCategoryWeight[]): string {
+	if (categories.length === 0) return 'sin pesadas';
+
+	return sexBreakdown(categories[0]).length > 0 ? categoryAveragesLabel(categories) : categoryTitle(categories[0]);
+}
 
 function paddockStats(p: PaddockOccupancy): SheetStat[] {
 	const area = formatHa(p.areaHa);
@@ -60,7 +68,7 @@ function paddockStats(p: PaddockOccupancy): SheetStat[] {
 						categories.length === 1
 							? `${Math.round(categories[0].averageKg ?? 0).toLocaleString('es-AR')} kg/cab`
 							: '—',
-					hint: categories.length === 1 ? (categories[0].name ?? 'Sin categoría') : 'sin pesadas'
+					hint: singleCategoryHint(categories)
 				};
 	return [
 		{

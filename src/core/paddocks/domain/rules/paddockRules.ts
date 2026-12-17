@@ -1,4 +1,5 @@
 import { PaddockKind } from '../entities/Paddock';
+import { categoryTitle, sexBreakdown, sexPlural } from '@/core/batches/domain/rules/categorySexes';
 import type { PaddockCategoryWeight, PaddockOccupancy } from '../entities/PaddockOccupancy';
 
 export const PADDOCK_KIND_LABEL: Record<PaddockKind, string> = {
@@ -55,7 +56,16 @@ export function weighedCategories(paddock: Pick<PaddockOccupancy, 'categoryWeigh
 	return paddock.categoryWeights.filter((c) => c.averageKg !== null && c.weighed > 0);
 }
 
-/** "Vaca Adulta 436 · Ternero 66 kg": the average of each weighed category in one line. */
+const averageOf = (averageKg: number | null) => Math.round(averageKg ?? 0).toLocaleString('es-AR');
+
+/** "Vaca Adulta 436 · Ternero 84 (machos 90, hembras 78) kg": the average of each weighed category in one line. */
 export function categoryAveragesLabel(categories: PaddockCategoryWeight[]): string {
-	return `${categories.map((c) => `${c.name ?? 'Sin categoría'} ${Math.round(c.averageKg ?? 0).toLocaleString('es-AR')}`).join(' · ')} kg`;
+	const told = categories.map((category) => {
+		const sexes = sexBreakdown(category).filter((part) => part.averageKg !== null);
+		const detail = sexes.map((part) => `${sexPlural(part.sex)} ${averageOf(part.averageKg)}`).join(', ');
+
+		return `${categoryTitle(category)} ${averageOf(category.averageKg)}${detail ? ` (${detail})` : ''}`;
+	});
+
+	return `${told.join(' · ')} kg`;
 }

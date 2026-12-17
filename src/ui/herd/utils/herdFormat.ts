@@ -1,3 +1,5 @@
+import type { BatchCategoryCount } from '@/core/batches/domain/entities/BatchOverview';
+import { categoryTitle, sexBreakdown, sexPlural } from '@/core/batches/domain/rules/categorySexes';
 import type { CaravanSummary } from '@/core/caravans/domain/entities/CaravanSummary';
 
 /** Route parameter for the caravans in no batch. */
@@ -35,6 +37,15 @@ export function formatKg(value: number | null | undefined, digits = 1): string {
 	if (value === null || value === undefined) return EMPTY_VALUE;
 
 	return `${value.toLocaleString('es-AR', { maximumFractionDigits: digits })} kg`;
+}
+
+/** "Ternero 84 kg (machos 90 kg, hembras 78 kg)": the average of a category, and of each sex of the calves. */
+export function categoryAverageLabel(category: BatchCategoryCount): string {
+	const sexes = sexBreakdown(category)
+		.filter((part) => part.average_weight !== null)
+		.map((part) => `${sexPlural(part.sex)} ${formatKg(part.average_weight)}`);
+
+	return `${categoryTitle(category)} ${formatKg(category.average_weight)}${sexes.length > 0 ? ` (${sexes.join(', ')})` : ''}`;
 }
 
 /**
