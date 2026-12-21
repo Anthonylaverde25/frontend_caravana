@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import {
   Dialog,
@@ -41,13 +41,15 @@ interface StartBatchServiceDialogProps {
   onClose: () => void;
   batch: { id?: number; name?: string; farm_name?: string } | null;
   onSuccess?: () => void;
+  /** Bulls and start day already known (a new order for bulls an ended service left alone). */
+  preset?: { maleIds: number[]; startDate: string };
 }
 
 /**
  * "Iniciar servicio" (orchestrator): steps by method, validation on click and the mutation. An AI
  * service starting today or earlier goes straight to loading its inseminations (semen S-B, DB3).
  */
-export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = ({ open, onClose, batch, onSuccess }) => {
+export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = ({ open, onClose, batch, onSuccess, preset }) => {
   const { activeCompanyId } = useCompany();
   const { enqueueSnackbar } = useSnackbar();
   const navigate = useNavigate();
@@ -55,6 +57,13 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
   const semen = useSemenOptions();
   const w = useStartServiceWizard(open, batch?.id, allCaravans);
   const rest = useStartServicePostpartumRest(open, batch?.id, w);
+  useEffect(() => {
+    if (!open || !preset) return;
+    w.setSelectedMaleIds(preset.maleIds);
+    w.setPlannedStartDate(preset.startDate);
+    // Only when it opens: afterwards the user may change them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
   const [settingApart, setSettingApart] = useState<number[] | null>(null);
   const startMutation = useStartBatchService(batch?.id);
   const onPlaceStep = w.reviewsPlace && w.activeStep === w.placeStepIndex;

@@ -136,7 +136,9 @@ export const StartBatchSiresTable: React.FC<StartBatchSiresTableProps> = ({
               males.map((male, index) => {
                 const isChecked = selectedMaleIds.includes(male.id!);
                 const health = bullHealthMap.get(male.id!);
-                const busy = busyBulls?.get(male.id!);
+                const marked = busyBulls?.get(male.id!);
+                // Left alone by an ended service: pickable, the chip tells what taking him does.
+                const busy = marked?.left_alone ? undefined : marked;
                 const admission = resolveSireAdmission(male, health);
 
                 const rowBg = isChecked
@@ -220,7 +222,7 @@ export const StartBatchSiresTable: React.FC<StartBatchSiresTableProps> = ({
                     </TableCell>
 
                     <TableCell sx={{ ...bodyCellStyle, textAlign: 'center', borderRight: 0 }}>
-                      {busy ? <BusyBullChip busy={busy} /> : <SireAdmissionChip admission={admission} />}
+                      {marked ? <BusyBullChip busy={marked} /> : <SireAdmissionChip admission={admission} />}
                     </TableCell>
                   </TableRow>
                 );

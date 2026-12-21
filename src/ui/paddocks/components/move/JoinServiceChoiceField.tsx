@@ -1,5 +1,7 @@
+import { Fragment } from 'react';
 import { FormControlLabel, Radio, RadioGroup, Stack, Typography } from '@mui/material';
 import { PaddockMove } from '@/core/paddocks/domain/entities/PaddockMove';
+import ServiceOrderCodeLink from '@/ui/gestation/components/service-order-drawer/ServiceOrderCodeLink';
 
 interface JoinServiceChoiceFieldProps {
 	moves: PaddockMove[];
@@ -9,9 +11,13 @@ interface JoinServiceChoiceFieldProps {
 	error?: string | null;
 }
 
+const listed = (items: string[]) =>
+	items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
+
 /**
- * Two services share the target paddock (a juntada) and the batch brings no bulls of its own: it
- * is with one of them, and only the user knows which. Asked once for the whole move.
+ * Two services share the target paddock (a juntada) and the batch brings no bulls of its own. In the
+ * field it is with every bull there; what only the user knows is which order takes it to the tacto.
+ * Asked once for the whole move; whether it was planned is asked right below, in the place review.
  */
 export default function JoinServiceChoiceField({ moves, value, onChange, error }: JoinServiceChoiceFieldProps) {
 	const asking = moves.filter((m) => m.joinChoice);
@@ -20,11 +26,33 @@ export default function JoinServiceChoiceField({ moves, value, onChange, error }
 
 	const options = asking[0].joinChoice!.options;
 	const names = asking.map((m) => m.batch.name).join(', ');
+	const plural = asking.length > 1;
+	const bullCount = options.reduce((n, o) => n + o.bulls.length, 0);
+	const where = asking[0].to?.name ?? 'el potrero';
+	const withBulls = options.filter((o) => o.bulls.length > 0);
 
 	return (
-		<Stack sx={{ px: 1.5, py: 1, borderRadius: '6px', bgcolor: 'action.hover' }}>
-			<Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>
-				{`Ahí están los toros de ${options.map((o) => o.code).join(' y ')}: ¿con cuáles queda ${names}?`}
+		<Stack
+			spacing={0.5}
+			sx={{ px: 1.5, py: 1, borderRadius: '6px', bgcolor: 'action.hover' }}
+		>
+			<Typography sx={{ fontSize: '0.85rem' }}>
+				{`${names} ${plural ? 'van' : 'va'} a quedar con ${bullCount > 0 ? `los ${bullCount} toros` : 'los toros'} de ${where}`}
+				{withBulls.map((o, i) => (
+					<Fragment key={o.orderId}>
+						{i === 0 ? ': ' : i === withBulls.length - 1 ? ' y ' : ', '}
+						{`${listed(o.bulls)} (`}
+						<ServiceOrderCodeLink
+							orderId={o.orderId}
+							code={o.code}
+						/>
+						{')'}
+					</Fragment>
+				))}
+				{'. Mientras sigan juntos, todos son posibles padres.'}
+			</Typography>
+			<Typography sx={{ fontSize: '0.85rem', fontWeight: 700, pt: 0.5 }}>
+				{`¿Qué servicio ${plural ? 'los' : 'lo'} lleva al tacto?`}
 			</Typography>
 			<RadioGroup
 				row
@@ -41,8 +69,7 @@ export default function JoinServiceChoiceField({ moves, value, onChange, error }
 				))}
 			</RadioGroup>
 			<Typography sx={{ fontSize: '0.78rem', color: error ? 'error.main' : 'text.secondary' }}>
-				{error ??
-					'Queda con los toros de esa orden desde la fecha del movimiento; el otro servicio sigue como está.'}
+				{error ?? 'Esa orden le hace el tacto desde la fecha del movimiento; el otro servicio sigue como está.'}
 			</Typography>
 		</Stack>
 	);

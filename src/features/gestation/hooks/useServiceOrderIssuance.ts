@@ -153,6 +153,8 @@ export interface BusyBull {
 	has_location?: boolean;
 	/** The bull's own batch (his Torada). */
 	batch_id?: number | null;
+	/** His order's service ended with him still in the paddock: a new order started from a batch may take him. */
+	left_alone?: boolean;
 }
 
 /** Bulls serving in an active order, by caravan id, so the sheets mark them before they are picked. */
@@ -163,6 +165,29 @@ export function useBusyBulls(enabled = true) {
 		queryFn: async () => {
 			const response = await axiosInstance.get('/service-orders/busy-bulls');
 			return new Map((response.data.bulls as BusyBull[]).map((bull) => [bull.caravan_id, bull]));
+		}
+	});
+}
+
+/** A bull whose last exit from an order was for health, with nothing clearing him since. */
+export interface BullRetiredForHealth {
+	caravan_id: number;
+	identification: string;
+	order_id: number;
+	order_code: string;
+	retired_on: string;
+	reason: string | null;
+	reason_label: string;
+}
+
+/** Bulls the selectors ask about before offering them for a service again. */
+export function useBullsRetiredForHealth(enabled = true) {
+	return useQuery({
+		queryKey: ['service-orders', 'bulls-retired-for-health'],
+		enabled,
+		queryFn: async () => {
+			const response = await axiosInstance.get('/service-orders/bulls-retired-for-health');
+			return new Map((response.data.bulls as BullRetiredForHealth[]).map((bull) => [bull.caravan_id, bull]));
 		}
 	});
 }

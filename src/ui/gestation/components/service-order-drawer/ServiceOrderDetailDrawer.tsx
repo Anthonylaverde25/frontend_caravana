@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useEffect, useState } from 'react';
-import { Drawer, Box, Divider } from '@mui/material';
+import { Alert, Drawer, Box, Divider } from '@mui/material';
 import { ServiceOrder, useAssignServiceOrder, firstServedBatchId } from '@/features/gestation/hooks/useServiceOrders';
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
@@ -44,6 +44,10 @@ interface ServiceOrderDetailDrawerProps {
   inTray?: boolean;
   /** Rendered above the status card: the "Próximo paso" block of /gestation/services. */
   nextStep?: React.ReactNode;
+  /** Opened to look only (e.g. from a move confirmation): no assignment, bull or order actions. */
+  readOnly?: boolean;
+  /** Opened over a dialog: drawn above it. */
+  stacked?: boolean;
 }
 
 /**
@@ -64,6 +68,8 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
   onNavigateToServiceOrders,
   inTray = false,
   nextStep,
+  readOnly = false,
+  stacked = false,
 }) => {
   // Keep the last order while the drawer animates out.
   const lastOrderRef = useRef<ServiceOrder | null>(order);
@@ -81,7 +87,8 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
 
   const currentOrder = order ?? lastOrderRef.current;
   const canAssign = Boolean(
-    currentOrder &&
+    !readOnly &&
+      currentOrder &&
       ['PLANNED', 'DRAFT', 'APPROVED', 'BULLS_WITHDRAWN', 'SERVICE_ENDED'].includes(currentOrder.status) &&
       (can(Permission.BREEDING_SERVICES_WRITE) || can(Permission.BREEDING_DIAGNOSIS_WRITE) || can(Permission.HERD_ORDERS_EXECUTE))
   );
@@ -133,12 +140,19 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
         anchor="right"
         open={open}
         onClose={onClose}
+        sx={stacked ? { zIndex: (theme) => theme.zIndex.modal + 1 } : undefined}
         PaperProps={{ sx: { width: { xs: '100%', sm: 460, md: 520 }, display: 'flex', flexDirection: 'column' } }}
       >
         <ServiceOrderDrawerHeader order={currentOrder} batch={currentBatch} onClose={onClose} />
 
         <Box sx={{ flex: 1, overflowY: 'auto', p: 2.5 }}>
           {nextStep}
+          {currentOrder?.bulls_left_alone && (
+            <Alert severity="warning" sx={{ fontSize: '0.8rem', py: 0.5, mb: 2 }}>
+              {`Servicio terminado el ${currentOrder.bulls_left_alone.ended_on.split('-').reverse().join('/')} · toros todavía en ${currentOrder.bulls_left_alone.paddock_name ?? 'un lugar sin registrar'}. `}
+              Sigue al tacto con lo que estuvo expuesto; los toros quedan ahí hasta que registres el retiro o una orden nueva los tome.
+            </Alert>
+          )}
           <ServiceOrderStatusCard order={currentOrder} batch={currentBatch} />
           {currentOrder && (
             <Box sx={{ mb: 2.5 }}>
@@ -165,8 +179,8 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
               <ServiceOrderMaleTable
                 maleCaravans={maleCaravans}
                 maleDetails={currentOrder?.male_details}
-                onOpenReplaceDialog={(bull) => setSelectedBullToReplace(bull)}
-                onOpenRetireDialog={(bull) => setSelectedBullToRetire(bull)}
+                onOpenReplaceDialog={readOnly ? undefined : (bull) => setSelectedBullToReplace(bull)}
+                onOpenRetireDialog={readOnly ? undefined : (bull) => setSelectedBullToRetire(bull)}
               />
               <ServiceOrderBullReplacementsHistory serviceOrderId={currentOrder?.id} />
             </>
@@ -179,13 +193,15 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
           <ServiceOrderHistoryTimeline history={currentOrder?.history} />
         </Box>
 
-        <ServiceOrderActionToolbar
-          order={currentOrder}
-          onClose={onClose}
-          onPrintSheet={onPrintSheet}
-          onNavigateToServiceOrders={onNavigateToServiceOrders}
-          inTray={inTray}
-        />
+        {!readOnly && (
+          <ServiceOrderActionToolbar
+            order={currentOrder}
+            onClose={onClose}
+            onPrintSheet={onPrintSheet}
+            onNavigateToServiceOrders={onNavigateToServiceOrders}
+            inTray={inTray}
+          />
+        )}
       </Drawer>
 
       {selectedBullToReplace && currentOrder && (

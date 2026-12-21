@@ -2,7 +2,7 @@
 import { Paddock, PaddockDraft } from '../../domain/entities/Paddock';
 import { BatchPaddockStay } from '../../domain/entities/BatchPaddockStay';
 import { PaddockMove, PaddockMovementForecast } from '../../domain/entities/PaddockMove';
-import { LooseBatch, OccupancyOverview, PaddockOccupancy, PaddockWeightFigures } from '../../domain/entities/PaddockOccupancy';
+import { LooseBatch, OccupancyOverview, PaddockOccupancy, PaddockServingBull, PaddockWeightFigures } from '../../domain/entities/PaddockOccupancy';
 
 const looseBatch = (b: any): LooseBatch => ({ id: b.id, name: b.name, typeCode: b.type_code ?? null, heads: b.heads ?? 0 });
 
@@ -11,6 +11,17 @@ const weightFigures = (w: any): PaddockWeightFigures => ({
 	weighed: w.weighed ?? 0,
 	averageKg: w.average_kg ?? null,
 	totalKg: w.total_kg ?? null
+});
+
+const servingBull = (b: any): PaddockServingBull => ({
+	caravanId: b.caravan_id,
+	tag: b.tag,
+	orderId: b.order_id,
+	code: b.code,
+	batchId: b.batch_id ?? null,
+	batchName: b.batch_name ?? null,
+	paddockId: b.paddock_id ?? undefined,
+	paddockName: b.paddock_name ?? null
 });
 
 export const PaddockMapper = {
@@ -57,7 +68,7 @@ export const PaddockMapper = {
 
 	move(raw: any): PaddockMove {
 		const join = raw.joins_service ?? null;
-		const options = (join?.options ?? []).map((o: any) => ({ orderId: o.order_id, code: o.code }));
+		const options = (join?.options ?? []).map((o: any) => ({ orderId: o.order_id, code: o.code, bulls: o.bulls ?? [] }));
 		const choosing = join !== null && join.order_id === null;
 		// The «elegí a qué servicio se suma» warning becomes the choice's prompt, not one more alert.
 		const warnings: string[] = raw.warnings ?? [];
@@ -66,6 +77,14 @@ export const PaddockMapper = {
 				options.length > 1
 					? { orderId: join.order_id ?? null, prompt: choosing ? (warnings[warnings.length - 1] ?? null) : null, options }
 					: null,
+			loneBulls: raw.lone_bulls
+				? {
+						orderId: raw.lone_bulls.order_id,
+						code: raw.lone_bulls.code,
+						endedOn: raw.lone_bulls.ended_on,
+						bulls: raw.lone_bulls.bulls ?? []
+					}
+				: null,
 			batch: raw.batch,
 			date: raw.date,
 			from: raw.from
@@ -90,7 +109,9 @@ export const PaddockMapper = {
 							orderId: s.order_id,
 							code: s.code,
 							ownBulls: s.own_bulls ?? [],
-							otherBulls: s.other_bulls ?? []
+							otherBulls: s.other_bulls ?? [],
+							joinedOn: s.joined_on ?? null,
+							sameDay: Boolean(s.same_day)
 						}))
 					}
 				: null
@@ -124,16 +145,24 @@ export const PaddockMapper = {
 						totalKg: b.total_kg ?? null,
 						since: b.since,
 						days: b.days ?? null,
-						females: b.females ?? 0
+						females: b.females ?? 0,
+						servingAway: b.serving_away ?? 0
 					})),
 					service: p.service
 						? {
 								orderId: p.service.order_id,
 								code: p.service.code,
-								together: (p.service.together ?? []).map((t: any) => ({ orderId: t.order_id, code: t.code }))
+								endedOn: p.service.ended_on ?? null,
+								together: (p.service.together ?? []).map((t: any) => ({
+									orderId: t.order_id,
+									code: t.code,
+									endedOn: t.ended_on ?? null
+								}))
 							}
 						: null,
-					openIncidents: p.open_incidents ?? []
+					openIncidents: p.open_incidents ?? [],
+					bullsServingHere: (p.bulls_serving_here ?? []).map(servingBull),
+					bullsServingAway: (p.bulls_serving_away ?? []).map(servingBull)
 				})
 			),
 			withoutPaddock: (raw.without_paddock ?? []).map(looseBatch),

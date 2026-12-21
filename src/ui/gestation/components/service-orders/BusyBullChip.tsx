@@ -11,7 +11,20 @@ interface BusyBullChipProps {
 }
 
 /** A bull serving in another active order: shown where he would be picked, so nobody learns it on the last click. */
-export const BusyBullChip: React.FC<BusyBullChipProps> = ({ busy, planning = false }) => (
+export const BusyBullChip: React.FC<BusyBullChipProps> = ({ busy, planning = false }) =>
+	busy.left_alone ? (
+		<Tooltip
+			title={`El servicio de ${busy.order_code} terminó y quedó solo en ${busy.paddock_name ?? 'su potrero'}. Si lo elegís, esta orden lo toma ese día y ${busy.order_code} queda con la torada retirada.`}
+		>
+			<Chip
+				label={`SOLO · ${busy.order_code}`}
+				size="small"
+				color="warning"
+				variant="outlined"
+				sx={chipSx}
+			/>
+		</Tooltip>
+	) : (
 	<Tooltip
 		title={
 			planning
@@ -27,6 +40,6 @@ export const BusyBullChip: React.FC<BusyBullChipProps> = ({ busy, planning = fal
 			sx={planning ? chipSx : { ...chipSx, bgcolor: 'action.selected', color: 'text.secondary' }}
 		/>
 	</Tooltip>
-);
+	);
 
 export default BusyBullChip;

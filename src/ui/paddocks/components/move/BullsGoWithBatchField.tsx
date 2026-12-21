@@ -1,6 +1,7 @@
 import { Alert, Checkbox, FormControlLabel, Stack, Typography } from '@mui/material';
 import { PaddockMove } from '@/core/paddocks/domain/entities/PaddockMove';
 import { formatDate } from '@/core/paddocks/domain/rules/paddockRules';
+import OrderCodes from './OrderCodes';
 
 interface BullsGoWithBatchFieldProps {
 	moves: PaddockMove[];
@@ -22,7 +23,6 @@ export default function BullsGoWithBatchField({ moves, value, onChange }: BullsG
 
 	const movingIds = new Set(moves.map((m) => m.batch.id));
 	const go = value ?? services.every((s) => s.bullsGoByDefault);
-	const codes = services.map((s) => s.code).join(', ');
 	const leftBehind = services.flatMap((s) => s.servedBatches).filter((b) => !movingIds.has(b.id));
 	const moving = moves.filter((m) => m.service);
 	const date = formatDate(moves[0]?.date ?? null);
@@ -42,6 +42,8 @@ export default function BullsGoWithBatchField({ moves, value, onChange }: BullsG
 				? `${names(leftBehind)} se queda sin toros: deja de estar en servicio desde el ${date}.`
 				: `El servicio sigue sin cortes en ${moves[0]?.to?.name ?? 'el potrero nuevo'}.`
 		: `Los toros se quedan en ${from}: ${names(moving.map((m) => m.batch))} deja de estar en servicio desde el ${date}.`;
+	// Every served batch leaves and the bulls stay: those orders end their service that day.
+	const ending = go ? [] : services.filter((s) => s.bullsGoByDefault);
 
 	return (
 		<Stack sx={{ px: 1.5, py: 1, borderRadius: '6px', bgcolor: 'action.hover' }}>
@@ -55,11 +57,25 @@ export default function BullsGoWithBatchField({ moves, value, onChange }: BullsG
 				}
 				label={
 					<Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>
-						{`Los toros de ${codes} van con ${moving.length > 1 ? 'los lotes' : 'el lote'}`}
+						{'Los toros de '}
+						<OrderCodes services={services} />
+						{` van con ${moving.length > 1 ? 'los lotes' : 'el lote'}`}
 					</Typography>
 				}
 			/>
-			<Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', pl: 4 }}>{consequence}</Typography>
+			{ending.length === 0 && (
+				<Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', pl: 4 }}>{consequence}</Typography>
+			)}
+			{ending.map((s) => (
+				<Alert
+					key={s.orderId}
+					severity="warning"
+					sx={{ fontSize: '0.8rem', py: 0.5, mt: 1 }}
+				>
+					{`${s.code} termina su servicio el ${date}: ${names(s.servedBatches)} se va y los toros quedan solos en ${from}. `}
+					{'Pasa al tacto con lo que estuvo expuesto. Los toros siguen ahí, en su Torada, hasta que registres el retiro o una orden nueva los tome. Al confirmar el movimiento lo aceptás.'}
+				</Alert>
+			))}
 			{go &&
 				joinings
 					.flatMap((j) => j.heiferWarnings)

@@ -6,6 +6,8 @@ import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import SireAdmissionChip from '@/ui/batches/components/dialogs/start-service/SireAdmissionChip';
 import BusyBullChip from '@/ui/gestation/components/service-orders/BusyBullChip';
+import HealthRetirementChip from '@/ui/gestation/components/service-orders/health-retirement/HealthRetirementChip';
+import type { BullRetiredForHealth } from '@/features/gestation/hooks/useServiceOrderIssuance';
 
 interface ReleaseBullsSireRowProps {
 	index: number;
@@ -14,6 +16,8 @@ interface ReleaseBullsSireRowProps {
 	/** The order he is out on, if any: he is shown with it and cannot be picked. */
 	busy?: React.ComponentProps<typeof BusyBullChip>['busy'];
 	health?: NonNullable<ReturnType<typeof usePreServiceBulls>['data']>[number];
+	/** Left his last service for health: picking him asks first. */
+	retired?: BullRetiredForHealth;
 	onToggle: () => void;
 }
 
@@ -22,11 +26,14 @@ export default function ReleaseBullsSireRow({
 	index,
 	male,
 	checked,
-	busy,
+	busy: marked,
 	health,
+	retired,
 	onToggle
 }: ReleaseBullsSireRowProps) {
 	const { indexSx, textCellSx, zebraBg, selectedBg } = useGridCellStyles();
+	// Left alone by an ended service: pickable, the chip tells what taking him does.
+	const busy = marked?.left_alone ? undefined : marked;
 	const figureSx = { ...textCellSx, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } as const;
 	const caption = [male.breed, male.teeth ? `${male.teeth}D` : null].filter(Boolean).join(' · ') || undefined;
 
@@ -69,8 +76,10 @@ export default function ReleaseBullsSireRow({
 				align="center"
 				sx={{ ...textCellSx, px: 1 }}
 			>
-				{busy ? (
-					<BusyBullChip busy={busy} />
+				{marked ? (
+					<BusyBullChip busy={marked} />
+				) : retired && !checked ? (
+					<HealthRetirementChip bull={retired} />
 				) : (
 					<SireAdmissionChip admission={resolveSireAdmission(male, health)} />
 				)}

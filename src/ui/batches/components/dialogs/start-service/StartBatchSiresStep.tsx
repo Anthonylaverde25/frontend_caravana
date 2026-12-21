@@ -20,6 +20,7 @@ import { partitionFitSires } from '@/core/caravans/domain/rules/resolveSireAdmis
 import UnfitSiresNote from '@/ui/gestation/components/service-orders/UnfitSiresNote';
 import StartBatchSiresTable from './StartBatchSiresTable';
 import { useStartServiceTableStyles } from './useStartServiceTableStyles';
+import { useHealthRetirementGate } from '@/ui/gestation/components/service-orders/health-retirement/useHealthRetirementGate';
 
 interface StartBatchSiresStepProps {
   availableMales: Caravan[];
@@ -47,7 +48,13 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
 }) => {
   const { isDark, active } = useStartServiceTableStyles();
   const { data: preServiceBulls = [] } = usePreServiceBulls();
-  const { data: busyBulls } = useBusyBulls();
+  const { data: allBusyBulls } = useBusyBulls();
+  // Bulls an ended service left alone can be taken by this new order: shown, not blocked.
+  const busyBulls = useMemo(
+    () => (allBusyBulls ? new Map([...allBusyBulls].filter(([, b]) => !b.left_alone)) : undefined),
+    [allBusyBulls]
+  );
+  const healthGate = useHealthRetirementGate();
 
   const bullHealthMap = useMemo(
     () => new Map(preServiceBulls.map((b) => [b.caravan_id, b])),
@@ -81,15 +88,19 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
   const someEligibleSelected = eligibleMaleIds.some((id) => selectedMaleIds.includes(id)) && !allEligibleSelected;
 
   const handleToggleMale = (male: Caravan) => {
-    setSelectedMaleIds((prev) =>
-      prev.includes(male.id!) ? prev.filter((id) => id !== male.id!) : [...prev, male.id!]
-    );
+    if (selectedMaleIds.includes(male.id!)) {
+      setSelectedMaleIds((prev) => prev.filter((id) => id !== male.id!));
+      return;
+    }
+    healthGate.guard(male.id, () => setSelectedMaleIds((prev) => (prev.includes(male.id!) ? prev : [...prev, male.id!])));
   };
 
+  // Who left his last service for health is asked about one by one, never marked in bulk.
   const handleToggleAllEligible = () => {
     const idSet = new Set(eligibleMaleIds);
+    const bulk = eligibleMaleIds.filter((id) => !healthGate.retiredFor(id));
     setSelectedMaleIds((prev) =>
-      allEligibleSelected ? prev.filter((id) => !idSet.has(id)) : Array.from(new Set([...prev, ...eligibleMaleIds]))
+      allEligibleSelected ? prev.filter((id) => !idSet.has(id)) : Array.from(new Set([...prev, ...bulk]))
     );
   };
 
@@ -256,13 +267,14 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
       <StartBatchSiresTable
         males={filteredMales}
         bullHealthMap={bullHealthMap}
-        busyBulls={busyBulls}
+        busyBulls={allBusyBulls}
         selectedMaleIds={selectedMaleIds}
         onToggleMale={handleToggleMale}
         onToggleAllEligible={handleToggleAllEligible}
         allEligibleSelected={allEligibleSelected}
         someEligibleSelected={someEligibleSelected}
       />
+      {healthGate.dialog}
     </Stack>
   );
 };

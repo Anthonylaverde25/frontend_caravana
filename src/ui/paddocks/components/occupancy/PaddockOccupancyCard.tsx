@@ -3,6 +3,7 @@ import { alpha } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { formatHa, sinceLabel } from '@/core/paddocks/domain/rules/paddockRules';
+import { serviceEnded } from './servingBullsText';
 
 interface PaddockOccupancyCardProps {
 	paddock: PaddockOccupancy;
@@ -11,6 +12,8 @@ interface PaddockOccupancyCardProps {
 }
 
 const SERVICE_ACCENT = '#C2410C';
+/** Same slate as the detail badge: the service ended and only its bulls are left. */
+const ENDED_ACCENT = '#64748B';
 
 /**
  * Compact selectable paddock card for the sidebar rail.
@@ -164,7 +167,7 @@ export default function PaddockOccupancyCard({ paddock, selected, onSelect }: Pa
 								px: 0.75,
 								py: 0.15,
 								borderRadius: '4px',
-								bgcolor: SERVICE_ACCENT,
+								bgcolor: serviceEnded(paddock.service) ? ENDED_ACCENT : SERVICE_ACCENT,
 								color: '#FFFFFF'
 							}}
 						>
@@ -173,7 +176,7 @@ export default function PaddockOccupancyCard({ paddock, selected, onSelect }: Pa
 								component="span"
 								sx={{ fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.04em', lineHeight: 1.3 }}
 							>
-								EN SERVICIO
+								{serviceEnded(paddock.service) ? 'TOROS SOLOS' : 'EN SERVICIO'}
 							</Typography>
 							<Typography
 								component="span"

@@ -76,7 +76,7 @@ export default function BringBatchesDialog({ paddock, batches, onClose }: BringB
 				`${moves.length === 1 ? `${moves[0].batch.name} entró` : `${moves.length} lotes entraron`} a ${paddock.name}.`,
 				{ variant: 'success' }
 			);
-			onClose();
+			review.lone.afterMove(review.preview ?? moves, onClose);
 		} catch (error) {
 			// An answer of the place review the backend objected to stays on its block.
 			if (!review.place.decisions.takeServerErrors(readApiErrors(error).fields)) fail(error);
@@ -84,8 +84,9 @@ export default function BringBatchesDialog({ paddock, batches, onClose }: BringB
 	};
 
 	return (
+		<>
 		<CatalogDialogFrame
-			open
+			open={!review.lone.following}
 			title={`Traer lotes a ${paddock.name}`}
 			onClose={onClose}
 			onSubmit={review.preview ? confirm : check}
@@ -141,5 +142,7 @@ export default function BringBatchesDialog({ paddock, batches, onClose }: BringB
 				</Stack>
 			)}
 		</CatalogDialogFrame>
+		{review.lone.dialog}
+		</>
 	);
 }

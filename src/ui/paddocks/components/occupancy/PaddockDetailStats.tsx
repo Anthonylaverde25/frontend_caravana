@@ -10,7 +10,9 @@ import {
 	sinceLabel,
 	weighedCategories
 } from '@/core/paddocks/domain/rules/paddockRules';
+import PaddockAreaFigures from '../shared/PaddockAreaFigures';
 import PaddockCategoryWeights from './PaddockCategoryWeights';
+import { headsHint } from './servingBullsText';
 
 interface StatItem {
 	label: string;
@@ -63,7 +65,7 @@ function buildStats(paddock: PaddockOccupancy): StatItem[] {
 		{
 			label: 'Cabezas',
 			value: paddock.heads.toLocaleString('es-AR'),
-			hint: `${paddock.batches.length} ${paddock.batches.length === 1 ? 'lote' : 'lotes'}`,
+			hint: headsHint(paddock),
 			icon: 'heroicons-outline:squares-2x2',
 			accent: '#166534',
 			valueColor: '#14532D'
@@ -193,6 +195,8 @@ export default function PaddockDetailStats({ paddock }: { paddock: PaddockOccupa
 					</Box>
 				))}
 			</Box>
+
+			<PaddockAreaFigures paddock={paddock} />
 
 			{(categories.length > 1 || categories.some((c) => sexBreakdown(c).length > 0)) && (
 				<PaddockCategoryWeights categories={categories} />

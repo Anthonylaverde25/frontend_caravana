@@ -74,7 +74,12 @@ function paddockStats(p: PaddockOccupancy): SheetStat[] {
 		{
 			label: 'Cabezas',
 			value: p.heads.toLocaleString('es-AR'),
-			hint: p.batches.map((b) => `${b.name} ${b.heads}`).join(' · ')
+			// Bulls are counted where they serve: «+2 toros» here, «−4 sirviendo afuera» where their batch is.
+			hint: [
+				...p.batches.map((b) => `${b.name} ${b.heads}`),
+				...(p.bullsServingHere.length > 0 ? [`+${p.bullsServingHere.length} toros en servicio`] : []),
+				...(p.bullsServingAway.length > 0 ? [`−${p.bullsServingAway.length} sirviendo afuera`] : [])
+			].join(' · ')
 		},
 		{
 			label: 'Kg en pie',

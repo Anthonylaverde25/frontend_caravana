@@ -12,6 +12,7 @@ import PaddockDetailHeader from './PaddockDetailHeader';
 import PaddockHeaderActions from './PaddockHeaderActions';
 import PaddockSectionTabs, { type PaddockSection } from './PaddockSectionTabs';
 import PaddockDetailStats from './PaddockDetailStats';
+import PaddockServingBulls from './PaddockServingBulls';
 import PaddockDetailBatches from './PaddockDetailBatches';
 import PaddockDetailMovements from './PaddockDetailMovements';
 
@@ -77,6 +78,7 @@ export default function PaddockDetailPanel({
 				/>
 
 				<PaddockDetailStats paddock={paddock} />
+				<PaddockServingBulls paddock={paddock} />
 
 				{paddock.openIncidents.length > 0 && (
 					<Stack

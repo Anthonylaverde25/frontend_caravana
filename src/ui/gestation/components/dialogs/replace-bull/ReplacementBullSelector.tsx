@@ -25,6 +25,8 @@ import { usePreServiceBulls } from '@/features/gestation/hooks/usePreServiceBull
 import { useBusyBulls } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import SireAdmissionChip from '@/ui/batches/components/dialogs/start-service/SireAdmissionChip';
 import BusyBullChip from '@/ui/gestation/components/service-orders/BusyBullChip';
+import HealthRetirementChip from '@/ui/gestation/components/service-orders/health-retirement/HealthRetirementChip';
+import { useHealthRetirementGate } from '@/ui/gestation/components/service-orders/health-retirement/useHealthRetirementGate';
 import UnfitSiresNote from '@/ui/gestation/components/service-orders/UnfitSiresNote';
 import { formatRiskSeverityLabel } from '../../service-orders/dialogs/create-order-v2/inbreedingRisk';
 
@@ -51,6 +53,8 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
 
 	const { data: preServiceBulls = [] } = usePreServiceBulls();
 	const { data: busyBulls } = useBusyBulls();
+	const healthGate = useHealthRetirementGate();
+	const pick = (id: number) => healthGate.guard(id, () => onSelectReplacementId(id));
 
 	const bullHealthMap = useMemo(() => new Map(preServiceBulls.map((b) => [b.caravan_id, b])), [preServiceBulls]);
 
@@ -153,7 +157,7 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
 										<TableRow
 											key={male.id}
 											hover
-											onClick={() => isFree && onSelectReplacementId(male.id)}
+											onClick={() => isFree && pick(male.id)}
 											sx={{
 												cursor: isFree ? 'pointer' : 'not-allowed',
 												bgcolor: isSelected ? (isDark ? 'rgba(10, 110, 209, 0.12)' : '#f0f7ff') : 'inherit',
@@ -161,7 +165,7 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
 											}}
 										>
 											<TableCell padding="checkbox">
-												<Radio checked={isSelected} disabled={!isFree} onChange={() => onSelectReplacementId(male.id)} size="small" />
+												<Radio checked={isSelected} disabled={!isFree} onChange={() => pick(male.id)} size="small" />
 											</TableCell>
 											<TableCell sx={{ py: 1 }}>
 												<Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.82rem', color: 'primary.main' }}>
@@ -178,7 +182,7 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
 												<Typography sx={{ fontWeight: 600, fontSize: '0.78rem' }}>{scrotalCm !== '—' ? `${scrotalCm} cm` : '—'}</Typography>
 											</TableCell>
 											<TableCell sx={{ py: 1, textAlign: 'center' }}>
-												{busy ? <BusyBullChip busy={busy} /> : <SireAdmissionChip admission={resolveSireAdmission(male, health)} />}
+												{busy ? <BusyBullChip busy={busy} /> : healthGate.retiredFor(male.id) && !isSelected ? <HealthRetirementChip bull={healthGate.retiredFor(male.id)!} /> : <SireAdmissionChip admission={resolveSireAdmission(male, health)} />}
 											</TableCell>
 										</TableRow>
 									);
@@ -218,6 +222,7 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
 					Podés confirmar la sustitución igual o seleccionar otro toro suplente.
 				</Alert>
 			)}
+			{healthGate.dialog}
 		</Stack>
 	);
 };

@@ -26,7 +26,7 @@ export default function PaddockDetailHeader({ paddock, actions }: PaddockDetailH
 				paddock.code,
 				area,
 				paddock.daysResting !== null
-					? `descansa hace ${sinceLabel(paddock.daysResting)}`
+					? paddock.daysResting === 0 ? 'descansa desde hoy' : `descansa hace ${sinceLabel(paddock.daysResting)}`
 					: 'sin uso registrado'
 			];
 

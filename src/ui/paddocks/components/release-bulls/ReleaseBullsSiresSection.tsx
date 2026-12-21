@@ -23,6 +23,7 @@ import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import UnfitSiresNote from '@/ui/gestation/components/service-orders/UnfitSiresNote';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import ReleaseBullsSireRow from './ReleaseBullsSireRow';
+import { useHealthRetirementGate } from '@/ui/gestation/components/service-orders/health-retirement/useHealthRetirementGate';
 
 interface ReleaseBullsSiresSectionProps {
 	availableMales: Caravan[];
@@ -46,6 +47,7 @@ export default function ReleaseBullsSiresSection({
 	const { headSx } = useGridCellStyles();
 	const { data: preServiceBulls = [] } = usePreServiceBulls();
 	const { data: busyBulls } = useBusyBulls();
+	const healthGate = useHealthRetirementGate();
 
 	const bullHealthMap = useMemo(() => new Map(preServiceBulls.map((b) => [b.caravan_id, b])), [preServiceBulls]);
 
@@ -68,17 +70,24 @@ export default function ReleaseBullsSiresSection({
 	}, [fitMales, maleSearch]);
 
 	const eligibleIds = useMemo(
-		() => filteredMales.filter((m) => !busyBulls?.has(m.id!)).map((m) => m.id!),
+		// A bull left alone by an ended service can be taken by this new order.
+		() => filteredMales.filter((m) => !busyBulls?.get(m.id!) || busyBulls.get(m.id!)!.left_alone).map((m) => m.id!),
 		[filteredMales, busyBulls]
 	);
 	const allSelected = eligibleIds.length > 0 && eligibleIds.every((id) => selectedMaleIds.includes(id));
 	const someSelected = eligibleIds.some((id) => selectedMaleIds.includes(id)) && !allSelected;
 
-	const toggleMale = (maleId: number) =>
-		setSelectedMaleIds((prev) => (prev.includes(maleId) ? prev.filter((id) => id !== maleId) : [...prev, maleId]));
+	const toggleMale = (maleId: number) => {
+		if (selectedMaleIds.includes(maleId)) {
+			setSelectedMaleIds((prev) => prev.filter((id) => id !== maleId));
+			return;
+		}
+		healthGate.guard(maleId, () => setSelectedMaleIds((prev) => (prev.includes(maleId) ? prev : [...prev, maleId])));
+	};
 
+	// «Marcar visibles» leaves out who left his last service for health: each one is asked about.
 	const toggleAll = () => {
-		const idSet = new Set(eligibleIds);
+		const idSet = new Set(eligibleIds.filter((id) => allSelected || !healthGate.retiredFor(id)));
 		setSelectedMaleIds((prev) =>
 			allSelected ? prev.filter((id) => !idSet.has(id)) : Array.from(new Set([...prev, ...eligibleIds]))
 		);
@@ -227,6 +236,7 @@ export default function ReleaseBullsSiresSection({
 									checked={selectedMaleIds.includes(male.id!)}
 									busy={busyBulls?.get(male.id!)}
 									health={bullHealthMap.get(male.id!)}
+									retired={healthGate.retiredFor(male.id)}
 									onToggle={() => toggleMale(male.id!)}
 								/>
 							))
@@ -234,6 +244,7 @@ export default function ReleaseBullsSiresSection({
 					</TableBody>
 				</SheetGrid>
 			</Stack>
+			{healthGate.dialog}
 		</Paper>
 	);
 }

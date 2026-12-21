@@ -25,6 +25,7 @@ import { SelectedBatchState } from '../types';
 import LotBullsGrid from './LotBullsGrid';
 import { isPickable } from './lotBullsPicking';
 import LotTabs from './LotTabs';
+import { useHealthRetirementGate } from '@/ui/gestation/components/service-orders/health-retirement/useHealthRetirementGate';
 
 interface LotBullsPanelProps {
 	lots: SelectedBatchState[];
@@ -39,6 +40,7 @@ const NO_BUSY_BULLS = new Map<number, BusyBull>();
 export const LotBullsPanel: React.FC<LotBullsPanelProps> = ({ lots, allCaravans, femalesByBatch, details }) => {
 	const { data: preServiceBulls = [] } = usePreServiceBulls();
 	const { data: busyBulls = NO_BUSY_BULLS } = useBusyBulls();
+	const healthGate = useHealthRetirementGate();
 	const planning = isFutureDay(details.startDate);
 	const [activeId, setActiveId] = useState(lots[0]?.batchId ?? 0);
 	const [search, setSearch] = useState('');
@@ -93,15 +95,21 @@ export const LotBullsPanel: React.FC<LotBullsPanelProps> = ({ lots, allCaravans,
 	const allApt = aptIds.length > 0 && aptIds.every((id) => selected.includes(id));
 	const someApt = aptIds.some((id) => selected.includes(id)) && !allApt;
 
+	// Who left his last service for health is asked about one by one, never marked in bulk.
 	const toggleAllApt = () =>
 		details.setBullsOf(active.batchId, (prev) =>
-			allApt ? prev.filter((id) => !aptIds.includes(id)) : [...new Set([...prev, ...aptIds])]
+			allApt
+				? prev.filter((id) => !aptIds.includes(id))
+				: [...new Set([...prev, ...aptIds.filter((id) => !healthGate.retiredFor(id))])]
 		);
 
-	const toggleBull = (id: number) =>
-		details.setBullsOf(active.batchId, (prev) =>
-			prev.includes(id) ? prev.filter((bullId) => bullId !== id) : [...prev, id]
-		);
+	const toggleBull = (id: number) => {
+		if (selected.includes(id)) {
+			details.setBullsOf(active.batchId, (prev) => prev.filter((bullId) => bullId !== id));
+			return;
+		}
+		healthGate.guard(id, () => details.setBullsOf(active.batchId, (prev) => (prev.includes(id) ? prev : [...prev, id])));
+	};
 
 	return (
 		<Stack spacing={1.5}>
@@ -230,6 +238,7 @@ export const LotBullsPanel: React.FC<LotBullsPanelProps> = ({ lots, allCaravans,
 				onToggle={toggleBull}
 				onToggleAllApt={toggleAllApt}
 			/>
+			{healthGate.dialog}
 		</Stack>
 	);
 };

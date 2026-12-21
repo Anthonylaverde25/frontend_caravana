@@ -135,6 +135,8 @@ export interface ServiceOrder {
   batches?: ServiceOrderServedBatch[];
   /** Registered from a crossing nobody planned (Potreros P13/P16). */
   is_unplanned?: boolean;
+  /** Its last females left and the bulls stayed: service ended, bulls still there until a withdrawal or a new order. */
+  bulls_left_alone?: { paddock_id: number | null; paddock_name: string | null; ended_on: string } | null;
   code: string;
   status: string;
   /** Issued in the system, or registered after the service ended in the field. */

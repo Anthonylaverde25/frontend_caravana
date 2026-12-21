@@ -29,6 +29,22 @@ export interface PaddockOccupant {
 	days: number | null;
 	/** Females today: where the bulls can be let out. */
 	females: number;
+	/** Its bulls serving in another paddock: still its own, counted where they are. */
+	servingAway: number;
+}
+
+/** A bull in service counted in a paddock other than his batch's: he never leaves his batch (his Torada). */
+export interface PaddockServingBull {
+	caravanId: number;
+	tag: string;
+	orderId: number;
+	code: string;
+	batchId: number | null;
+	/** Bulls serving here: the batch they belong to. */
+	batchName?: string | null;
+	/** Bulls serving away: the paddock where they are. */
+	paddockId?: number;
+	paddockName?: string | null;
 }
 
 export interface PaddockWeightFigures {
@@ -61,9 +77,19 @@ export interface PaddockOccupancy extends Paddock {
 	categoryWeights: PaddockCategoryWeight[];
 	batches: PaddockOccupant[];
 	/** The service order whose bulls are here today (P18); `together`: other orders sharing the paddock (a juntada). */
-	service: { orderId: number; code: string; together: { orderId: number; code: string }[] } | null;
+	service: {
+		orderId: number;
+		code: string;
+		/** Its service ended (last females left) with the bulls still here; null while it serves. */
+		endedOn: string | null;
+		together: { orderId: number; code: string; endedOn: string | null }[];
+	} | null;
 	/** Open incidents of the paddock, e.g. an unplanned crossing. */
 	openIncidents: PaddockIncident[];
+	/** Bulls of a batch elsewhere that serve here: `heads` already counts them. */
+	bullsServingHere: PaddockServingBull[];
+	/** Bulls of a batch here that serve in another paddock: `heads` already leaves them out. */
+	bullsServingAway: PaddockServingBull[];
 }
 
 /** A batch that is in no paddock today. */

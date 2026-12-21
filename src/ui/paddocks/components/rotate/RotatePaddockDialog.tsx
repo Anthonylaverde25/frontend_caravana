@@ -94,7 +94,7 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 				`${moves.length === 1 ? '1 lote pasó' : `${moves.length} lotes pasaron`} a ${moves[0]?.to?.name ?? 'su nuevo potrero'}.`,
 				{ variant: 'success' }
 			);
-			onClose();
+			review.lone.afterMove(review.preview ?? moves, onClose);
 		} catch (error) {
 			// An answer of the place review the backend objected to stays on its block.
 			if (!review.place.decisions.takeServerErrors(readApiErrors(error).fields)) fail(error);
@@ -102,8 +102,9 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 	};
 
 	return (
+		<>
 		<CatalogDialogFrame
-			open
+			open={!review.lone.following}
 			title={`Rotar ${paddock.name}`}
 			onClose={onClose}
 			onSubmit={review.preview ? confirm : check}
@@ -162,5 +163,7 @@ export default function RotatePaddockDialog({ paddock, onClose }: RotatePaddockD
 				</Stack>
 			)}
 		</CatalogDialogFrame>
+		{review.lone.dialog}
+		</>
 	);
 }

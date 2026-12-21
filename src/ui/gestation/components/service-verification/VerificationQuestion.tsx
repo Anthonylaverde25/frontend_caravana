@@ -7,10 +7,10 @@ import type { PlaceDecisionDraft } from '../service-place/usePlaceDecisions';
 const SHOWN_TAGS = 12;
 
 /** How each answer reads: about a whole batch, or about the unfit females of one in service. */
-export function answerLabel(action: PlaceAction, kind: PlaceGroup['kind']): string {
+export function answerLabel(action: PlaceAction, kind: PlaceGroup['kind'], planning = false): string {
 	switch (action) {
 		case 'INCLUDE':
-			return 'Entran al servicio';
+			return planning ? 'Sí: entran al servicio y cuentan en su preñez' : 'Entran al servicio';
 		case 'MOVE':
 			return 'Los muevo a otro potrero';
 		case 'SET_ASIDE':
@@ -24,10 +24,19 @@ export function answerLabel(action: PlaceAction, kind: PlaceGroup['kind']): stri
 		case 'BULL_STAYS':
 			return 'No va: quedan con los toros que ya están ahí';
 		default:
-			return kind === 'UNFIT_IN_SERVED'
-				? 'Quedan con los toros igual'
+			if (kind === 'UNFIT_IN_SERVED') return 'Quedan con los toros igual';
+			return planning
+				? 'No: quedan en la orden igual y se les hace tacto, pero su preñez se cuenta aparte (exposición no planificada)'
 				: 'Quedan con los toros, pero no lo planifiqué';
 	}
+}
+
+/** A whole batch that meets the bulls: either it was planned for the service, or it happened. */
+const PLANNING_KINDS: PlaceGroup['kind'][] = ['OTHER_BATCH', 'ENTRY_ELSEWHERE'];
+
+/** A batch that could enter the service: whether it was planned is what only the user knows. */
+export function asksPlanning(group: PlaceGroup): boolean {
+	return PLANNING_KINDS.includes(group.kind) && group.options.includes('INCLUDE') && group.options.includes('ACCEPT');
 }
 
 interface VerificationQuestionProps {
@@ -59,6 +68,9 @@ export default function VerificationQuestion({
 	return (
 		<Box sx={{ border: 1, borderColor: error ? 'error.main' : 'divider', borderRadius: '6px', px: 2, py: 1.5 }}>
 			<Typography sx={{ fontSize: '0.9rem', fontWeight: 700 }}>{group.message}</Typography>
+			{asksPlanning(group) && (
+				<Typography sx={{ fontSize: '0.85rem', mt: 0.5 }}>¿Lo planificaste?</Typography>
+			)}
 			{tags.length > 0 && (
 				<Stack
 					direction="row"
@@ -100,7 +112,7 @@ export default function VerificationQuestion({
 								/>
 							}
 							label={<Typography sx={{ fontSize: '0.875rem' }}>
-								{answerLabel(option, group.kind)}
+								{answerLabel(option, group.kind, asksPlanning(group))}
 								{option === group.default ? ' (sugerido)' : ''}
 							</Typography>}
 						/>

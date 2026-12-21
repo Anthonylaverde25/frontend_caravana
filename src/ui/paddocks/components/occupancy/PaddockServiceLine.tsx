@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { SERVICE_COLOR } from '@/ui/herd/utils/herdFormat';
+import { serviceEnded } from './servingBullsText';
 
 interface PaddockServiceBadgeProps {
 	service: NonNullable<PaddockOccupancy['service']>;
@@ -15,13 +16,17 @@ interface PaddockServiceBadgeProps {
  */
 export function PaddockServiceBadge({ service }: PaddockServiceBadgeProps) {
 	const navigate = useNavigate();
+	const ended = serviceEnded(service);
+	const endedOn = service.endedOn?.split('-').reverse().join('/');
 
 	return (
 		<Tooltip
 			title={
-				service.together.length > 0
-					? `Servicios juntos en este potrero: ${[service.code, ...service.together.map((t) => t.code)].join(' y ')}`
-					: 'Ver orden de servicio'
+				ended
+					? `Servicio terminado el ${endedOn}: los toros siguen acá hasta que registres el retiro o una orden nueva los tome.`
+					: service.together.length > 0
+						? `Servicios juntos en este potrero: ${[service.code, ...service.together.map((t) => t.code)].join(' y ')}`
+						: 'Ver orden de servicio'
 			}
 		>
 			<ButtonBase
@@ -35,10 +40,10 @@ export function PaddockServiceBadge({ service }: PaddockServiceBadgeProps) {
 					px: 1.25,
 					gap: 0.75,
 					borderRadius: '6px',
-					bgcolor: SERVICE_COLOR,
+					bgcolor: ended ? '#64748B' : SERVICE_COLOR,
 					color: '#FFFFFF',
 					boxShadow: '0 1px 2px rgba(16,24,40,.18)',
-					'&:hover': { bgcolor: '#9A3412' }
+					'&:hover': { bgcolor: ended ? '#475569' : '#9A3412' }
 				}}
 			>
 				<FuseSvgIcon size={12}>heroicons-outline:fire</FuseSvgIcon>
@@ -46,7 +51,7 @@ export function PaddockServiceBadge({ service }: PaddockServiceBadgeProps) {
 					component="span"
 					sx={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.04em' }}
 				>
-					EN SERVICIO
+					{ended ? 'TOROS SOLOS · SERVICIO TERMINADO' : 'EN SERVICIO'}
 				</Typography>
 				<Typography
 					component="span"

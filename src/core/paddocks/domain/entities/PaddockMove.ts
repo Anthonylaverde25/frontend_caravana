@@ -22,7 +22,9 @@ export interface PaddockMove {
 	 * Two services' bulls in the target paddock and none of them with this batch: which one it joins.
 	 * orderId null = not chosen yet; the prompt says so.
 	 */
-	joinChoice: { orderId: number | null; prompt: string | null; options: { orderId: number; code: string }[] } | null;
+	joinChoice: { orderId: number | null; prompt: string | null; options: { orderId: number; code: string; bulls: string[] }[] } | null;
+	/** Bulls an ended service left in the target paddock: a new order with this batch is proposed, never assumed. */
+	loneBulls: { orderId: number; code: string; endedOn: string; bulls: { id: number; tag: string }[] } | null;
 }
 
 /** Bulls of each side when two services split up: by default each order keeps its own. */
@@ -31,6 +33,10 @@ export interface PaddockMoveSeparation {
 	code: string;
 	ownBulls: { id: number; tag: string }[];
 	otherBulls: { id: number; tag: string }[];
+	/** Day the juntada began. */
+	joinedOn: string | null;
+	/** It began the day of this move: splitting up asks whether they were together at all. */
+	sameDay: boolean;
 }
 
 /** Another order's bulls in the target paddock: if the bulls go, both services stay together (a juntada). */

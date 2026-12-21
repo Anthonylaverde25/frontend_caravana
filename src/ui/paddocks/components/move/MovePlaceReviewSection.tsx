@@ -1,6 +1,7 @@
 import { Box, CircularProgress, Stack, Typography } from '@mui/material';
 import VerificationOutcome from '@/ui/gestation/components/service-verification/VerificationOutcome';
 import VerificationQuestions from '@/ui/gestation/components/service-verification/VerificationQuestions';
+import ServiceOrderCodeLink from '@/ui/gestation/components/service-order-drawer/ServiceOrderCodeLink';
 import type { MovePlaceStep } from './useMovePlaceStep';
 
 /**
@@ -21,7 +22,12 @@ export default function MovePlaceReviewSection({ step }: { step: MovePlaceStep }
 	return (
 		<Stack spacing={1.5}>
 			<Typography sx={{ fontSize: '0.875rem' }}>
-				{`Quedan con los toros de ${step.reading.order.code}. ¿Qué hacemos?`}
+				{'Quedan con los toros de '}
+				<ServiceOrderCodeLink
+					orderId={step.reading.order.id}
+					code={step.reading.order.code}
+				/>
+				{'. ¿Qué hacemos?'}
 			</Typography>
 			<VerificationQuestions
 				reading={step.reading}

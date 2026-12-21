@@ -126,6 +126,7 @@ export class ApiPaddockRepository implements IPaddockRepository {
 export function joinPayload(join?: MoveJoinAnswers): Record<string, unknown> {
 	return {
 		...(join?.joinOrderId ? { join_order_id: join.joinOrderId } : {}),
-		...(join?.bullIdsGoing ? { bull_ids_going: join.bullIdsGoing } : {})
+		...(join?.bullIdsGoing ? { bull_ids_going: join.bullIdsGoing } : {}),
+		...(typeof join?.sameDayTogether === 'boolean' ? { same_day_together: join.sameDayTogether } : {})
 	};
 }

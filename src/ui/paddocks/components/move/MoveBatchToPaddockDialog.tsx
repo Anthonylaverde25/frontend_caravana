@@ -12,6 +12,9 @@ import PaddockSelect, { NO_PADDOCK } from '../shared/PaddockSelect';
 import BullsGoWithBatchField from './BullsGoWithBatchField';
 import JoinServiceChoiceField from './JoinServiceChoiceField';
 import SplitBullsField from './SplitBullsField';
+import LoneBullsProposalField from './LoneBullsProposalField';
+import { useLoneBullsFollowUp } from './useLoneBullsFollowUp';
+import { sameDaySplitAsked } from './SameDaySplitQuestion';
 import MovePlaceReviewSection from './MovePlaceReviewSection';
 import MovePreviewSummary from './MovePreviewSummary';
 import { useMovePlaceStep } from './useMovePlaceStep';
@@ -54,6 +57,9 @@ export default function MoveBatchToPaddockDialog({
 	const [joinOrderId, setJoinOrderId] = useState<number | null>(null);
 	// Two services splitting up: the bulls that go, when not each order its own.
 	const [bullIdsGoing, setBullIdsGoing] = useState<number[] | null>(null);
+	// A juntada splitting up the day it began: whether they were together at all.
+	const [sameDayTogether, setSameDayTogether] = useState<boolean | null>(null);
+	const lone = useLoneBullsFollowUp();
 
 	useEffect(() => {
 		if (!open) return;
@@ -66,6 +72,9 @@ export default function MoveBatchToPaddockDialog({
 		setBullsGo(null);
 		setJoinOrderId(null);
 		setBullIdsGoing(null);
+		setSameDayTogether(null);
+		lone.reset();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [open, initialPaddockId, initialDate]);
 
 	const paddockId = paddock === NO_PADDOCK || paddock === '' ? null : Number(paddock);
@@ -106,7 +115,21 @@ export default function MoveBatchToPaddockDialog({
 
 	const confirm = async () => {
 		if (preview?.joinChoice && joinOrderId === null) {
-			setDomain('Elegí con qué toros queda el lote.');
+			setDomain('Elegí qué servicio lo lleva al tacto.');
+			return;
+		}
+
+		const goes = bullsGo ?? [preview].filter((m) => m?.service).every((m) => m!.service!.bullsGoByDefault);
+
+		if (preview && sameDaySplitAsked([preview], goes) && sameDayTogether === null) {
+			setDomain('Contá si llegaron a estar juntos los dos servicios.');
+			return;
+		}
+
+		const loneMissing = lone.missing(preview ? [preview] : null);
+
+		if (loneMissing) {
+			setDomain(loneMissing);
 			return;
 		}
 
@@ -125,12 +148,12 @@ export default function MoveBatchToPaddockDialog({
 				source,
 				bullsStay,
 				placeDecisions: place.payload(),
-				join: { joinOrderId, bullIdsGoing: bullIdsGoing ?? undefined }
+				join: { joinOrderId, bullIdsGoing: bullIdsGoing ?? undefined, sameDayTogether }
 			});
 			enqueueSnackbar(done.to ? `${batch.name} está en ${done.to.name}.` : `${batch.name} quedó sin potrero.`, {
 				variant: 'success'
 			});
-			onClose();
+			lone.afterMove([preview!], onClose);
 		} catch (error) {
 			// An answer of the place review the backend objected to stays on its block.
 			if (!place.decisions.takeServerErrors(readApiErrors(error).fields)) fail(error);
@@ -138,8 +161,9 @@ export default function MoveBatchToPaddockDialog({
 	};
 
 	return (
+		<>
 		<CatalogDialogFrame
-			open={open}
+			open={open && !lone.following}
 			title={`Cambiar de potrero · ${batch.name}`}
 			onClose={onClose}
 			onSubmit={preview ? confirm : review}
@@ -183,6 +207,19 @@ export default function MoveBatchToPaddockDialog({
 						bullsGo={bullsGo ?? [preview].filter((m) => m.service).every((m) => m.service!.bullsGoByDefault)}
 						value={bullIdsGoing}
 						onChange={setBullIdsGoing}
+						together={sameDayTogether}
+						onTogetherChange={(answer) => {
+							setSameDayTogether(answer);
+							setDomain(null);
+						}}
+					/>
+					<LoneBullsProposalField
+						moves={[preview]}
+						value={lone.answer}
+						onChange={(answer) => {
+							lone.setAnswer(answer);
+							setDomain(null);
+						}}
 					/>
 					<MovePlaceReviewSection step={place} />
 				</Stack>
@@ -223,5 +260,7 @@ export default function MoveBatchToPaddockDialog({
 				</Stack>
 			)}
 		</CatalogDialogFrame>
+		{lone.dialog}
+		</>
 	);
 }

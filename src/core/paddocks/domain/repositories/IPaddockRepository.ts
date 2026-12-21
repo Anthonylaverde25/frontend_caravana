@@ -21,6 +21,8 @@ export interface MovePlaceDecision {
 export interface MoveJoinAnswers {
 	joinOrderId?: number | null;
 	bullIdsGoing?: number[];
+	/** A juntada split up the day it began: whether they were together (true) or it was a loading mistake. */
+	sameDayTogether?: boolean | null;
 }
 
 export interface IPaddockRepository {

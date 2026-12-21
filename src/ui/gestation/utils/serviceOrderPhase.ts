@@ -83,6 +83,12 @@ function plannedDetail(day: string): string {
 }
 
 export function getServiceOrderPhase(order: ServiceOrder): ServiceOrderPhaseInfo {
+  const phase = phaseOf(order);
+  // Its phase stays (the bulls can still be withdrawn or taken), but it is no longer «en servicio».
+  return order.bulls_left_alone && phase.phase === 'IN_SERVICE' ? { ...phase, label: 'Servicio terminado', color: 'warning' } : phase;
+}
+
+function phaseOf(order: ServiceOrder): ServiceOrderPhaseInfo {
   const status = order.status.toUpperCase();
 
   if (status === 'PLANNED') return info('PLANNED', plannedDetail(order.planned_start_date), false);
@@ -98,7 +104,14 @@ export function getServiceOrderPhase(order: ServiceOrder): ServiceOrderPhaseInfo
 
   const bullsWithdrawn = hasServiceEnded(status);
   const ai = order.service_method === 'AI' ? order.insemination_summary : null;
-  const bulls = ai ? inseminationDetail(ai, bullsWithdrawn) : bullsWithdrawn ? 'Toros retirados' : 'Toros en servicio';
+  // The females left and the bulls stayed: the service ended, the bulls are not serving anybody.
+  const bulls = ai
+    ? inseminationDetail(ai, bullsWithdrawn)
+    : bullsWithdrawn
+      ? 'Toros retirados'
+      : order.bulls_left_alone
+        ? 'Toros solos'
+        : 'Toros en servicio';
   const summary = order.diagnosis_summary;
   const baseline: ServiceOrderPhase = bullsWithdrawn ? 'BULLS_WITHDRAWN' : ai ? 'INSEMINATING' : 'IN_SERVICE';
 
