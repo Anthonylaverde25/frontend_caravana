@@ -5,6 +5,7 @@ import { Paddock, PaddockDraft, PaddockKind } from '@/core/paddocks/domain/entit
 import { useSavePaddock } from '@/features/paddocks/hooks/usePaddocks';
 import CatalogDialogFrame from '@/ui/items/components/CatalogDialogFrame';
 import { readApiErrors } from '@/ui/items/components/apiErrors';
+import AreaHelper from './PaddockAreaHelper';
 
 interface PaddockFormDialogProps {
 	open: boolean;
@@ -72,7 +73,7 @@ export default function PaddockFormDialog({ open, onClose, paddock, onSaved }: P
 				</TextField>
 				<Stack direction="row" spacing={2}>
 					<TextField label="Superficie (ha)" variant="filled" fullWidth value={draft.areaHa} onChange={(e) => set('areaHa', e.target.value)}
-						InputProps={{ sx: inputSx }} inputProps={{ inputMode: 'decimal' }} error={!!errors.area_ha} helperText={errors.area_ha ?? 'Opcional. Con ella se calcula la carga.'} />
+						InputProps={{ sx: inputSx }} inputProps={{ inputMode: 'decimal' }} error={!!errors.area_ha} helperText={errors.area_ha ?? <AreaHelper paddock={paddock} onUse={(ha) => set('areaHa', ha)} />} />
 					<TextField label="Código" variant="filled" fullWidth value={draft.code} onChange={(e) => set('code', e.target.value)}
 						InputProps={{ sx: inputSx }} error={!!errors.code} helperText={errors.code ?? 'Opcional, el del plano.'} />
 				</Stack>

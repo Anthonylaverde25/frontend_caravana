@@ -23,7 +23,8 @@ export const PaddockMapper = {
 			kind: raw.kind,
 			kindLabel: raw.kind_label,
 			isActive: !!raw.is_active,
-			notes: raw.notes ?? null
+			notes: raw.notes ?? null,
+			measuredAreaHa: raw.measured_area_ha ?? null
 		};
 	},
 

@@ -11,6 +11,11 @@ export interface Paddock {
 	kindLabel: string;
 	isActive: boolean;
 	notes: string | null;
+	/**
+	 * Hectares of the drawn outline ("104.3120"), null without one. The declared areaHa is the
+	 * one every indicator uses until the producer adopts the measured hectares.
+	 */
+	measuredAreaHa: string | null;
 }
 
 export interface PaddockDraft {

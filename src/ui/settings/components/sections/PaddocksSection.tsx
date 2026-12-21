@@ -9,6 +9,7 @@ import { usePaddocks, useSetPaddockActive } from '@/features/paddocks/hooks/useP
 import { readApiErrors } from '@/ui/items/components/apiErrors';
 import PaddocksGrid from '@/ui/paddocks/components/settings/PaddocksGrid';
 import PaddockFormDialog from '@/ui/paddocks/components/settings/PaddockFormDialog';
+import { useAdoptMeasuredAction } from '@/ui/paddocks/components/shared/useAdoptMeasuredAction';
 import SettingsSection from '../SettingsSection';
 
 /** The company's paddocks and pens (Configuración → Hacienda). Never deleted, only archived. */
@@ -18,6 +19,7 @@ export default function PaddocksSection() {
 	const canWrite = useCan()(Permission.SETTINGS_LIVESTOCK_WRITE);
 	const { mutateAsync: setActive } = useSetPaddockActive();
 	const [editing, setEditing] = useState<Paddock | null | undefined>(undefined);
+	const { adopt } = useAdoptMeasuredAction();
 
 	const toggle = async (p: Paddock, active: boolean) => {
 		try {
@@ -55,6 +57,7 @@ export default function PaddocksSection() {
 					onEdit={setEditing}
 					onArchive={(p) => toggle(p, false)}
 					onReactivate={(p) => toggle(p, true)}
+					onAdoptMeasured={adopt}
 				/>
 			)}
 			<PaddockFormDialog open={editing !== undefined} paddock={editing ?? undefined} onClose={() => setEditing(undefined)} />
