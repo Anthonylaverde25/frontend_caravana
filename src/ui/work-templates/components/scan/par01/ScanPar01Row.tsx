@@ -8,6 +8,7 @@ import { dueLabel } from '@/ui/birth-orders/components/birthOrderFormat';
 import type { BirthOrderAnimal } from '@/features/birth-orders/types';
 import type { Par01Row } from '../../../hooks/usePar01Pages';
 import ScanPar01BreedCell from './ScanPar01BreedCell';
+import type { CalfBreedProposal } from '@/core/breeds/domain/entities/Breed';
 import ScanPar01CoatCell from './ScanPar01CoatCell';
 import type { Par01BreedOption } from './par01Catalog';
 import ScanPar01OutcomeCell from './ScanPar01OutcomeCell';
@@ -25,6 +26,8 @@ interface ScanPar01RowProps {
   breeds: Par01BreedOption[];
   onChange: (field: keyof Par01Row, value: string) => void;
   onDelete: () => void;
+  /** The breed its parents give the calf, for a breed left blank. */
+  breedProposal?: CalfBreedProposal;
 }
 
 const CAPTION_COLOR = { new: 'text.secondary', already: 'text.secondary', overdue_kept: 'warning.dark', differs: 'warning.main' } as const;
@@ -34,7 +37,7 @@ const CAPTION_COLOR = { new: 'text.secondary', already: 'text.secondary', overdu
  * N — is shown grey and read-only: a reloaded sheet skips her (R1). The rest is editable, with the
  * server's objections on the cell.
  */
-export const ScanPar01Row: React.FC<ScanPar01RowProps> = ({ index, row, animal, hasOrder, errors, males, breeds, onChange, onDelete }) => {
+export const ScanPar01Row: React.FC<ScanPar01RowProps> = ({ index, row, animal, hasOrder, errors, males, breeds, onChange, onDelete, breedProposal }) => {
   const { theme, cellSx, inputSx, headerBg, zebraBg } = useGridCellStyles();
   const status = par01RowStatus(row, animal);
   const readOnly = status.kind !== 'new';
@@ -117,6 +120,7 @@ export const ScanPar01Row: React.FC<ScanPar01RowProps> = ({ index, row, animal, 
       />
       <TableCell sx={cellSx}>
         <ScanPar01BreedCell
+          proposal={breedProposal}
           value={row.raza}
           breeds={breeds}
           error={marked('raza')}

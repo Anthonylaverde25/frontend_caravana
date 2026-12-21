@@ -6,8 +6,12 @@ import SheetGridEmptyRow from '@/components/sheet-grid/SheetGridEmptyRow';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import { useBreeds } from '@/features/breeds/hooks/useBreeds';
 import SettingsSection from '../SettingsSection';
+import BreedPurityThresholdField from './breeds/BreedPurityThresholdField';
 
-/** The breeds the company loads its animals with, alphabetically, with a search. */
+/**
+ * The breeds the company loads its animals with, alphabetically, with a search; above them, from
+ * what share of one breed a calf born here is that breed.
+ */
 export default function BreedsCatalogSection() {
   const { data: breeds = [], isLoading, isError } = useBreeds();
   const { headSx, indexSx, textCellSx, zebraBg } = useGridCellStyles();
@@ -21,6 +25,7 @@ export default function BreedsCatalogSection() {
 
   return (
     <SettingsSection id="breeds">
+      <BreedPurityThresholdField />
       <TextField
         size="small"
         placeholder="Buscar raza"
@@ -49,16 +54,20 @@ export default function BreedsCatalogSection() {
             <TableRow>
               <TableCell sx={indexSx}>#</TableCell>
               <TableCell sx={headSx}>Raza</TableCell>
+              <TableCell sx={headSx}>Tipo</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {listed.length === 0 ? (
-              <SheetGridEmptyRow colSpan={2}>Ninguna raza coincide con la búsqueda.</SheetGridEmptyRow>
+              <SheetGridEmptyRow colSpan={3}>Ninguna raza coincide con la búsqueda.</SheetGridEmptyRow>
             ) : (
               listed.map((breed, index) => (
                 <TableRow key={breed.id} sx={{ bgcolor: index % 2 === 1 ? zebraBg : 'inherit' }}>
                   <TableCell sx={indexSx}>{index + 1}</TableCell>
                   <TableCell sx={{ ...textCellSx, fontWeight: 600 }}>{breed.name}</TableCell>
+                  <TableCell sx={{ ...textCellSx, color: 'text.secondary' }}>
+                    {breed.is_crossbred ? 'Cruza: sin una raza que llegue al umbral' : 'Pura o sintética'}
+                  </TableCell>
                 </TableRow>
               ))
             )}

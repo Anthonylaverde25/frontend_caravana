@@ -7,6 +7,7 @@ import { weightGain } from './caravanDrawerModel';
 import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCandidate';
 import CaravanReproductionCard from './CaravanReproductionCard';
 import CaravanReproductiveHistory from './CaravanReproductiveHistory';
+import CaravanBreedValue from './CaravanBreedValue';
 
 interface CaravanSummaryTabProps {
 	caravan: Caravan;
@@ -177,7 +178,14 @@ export function CaravanSummaryTab({
 							</Typography>
 						)}
 					</Field>
-					<Field label="Raza">{caravan.breed || EMPTY_VALUE}</Field>
+					<Field label="Raza">
+						<CaravanBreedValue
+							caravanId={caravan.id}
+							breed={caravan.breed}
+							composition={caravan.breed_composition}
+							emptyValue={EMPTY_VALUE}
+						/>
+					</Field>
 					<Field label="Dentición">{caravan.teeth != null ? `${caravan.teeth} dientes` : EMPTY_VALUE}</Field>
 					{caravan.sex === 'M' && (
 						<Field label="Castración">

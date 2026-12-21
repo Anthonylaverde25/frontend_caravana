@@ -1,4 +1,5 @@
 import { SimulationPreset } from "./types";
+import { PAR01_BREED_CASES } from "./par01BreedCasePresets";
 
 /**
  * One preset per test sheet in `ai-agent/image_test/par001/`, carrying the same data as the image
@@ -640,6 +641,7 @@ export const PAR01_SERVICE_ORDER_NOT_CLOSED: SimulationPreset = sheetCase(
 
 export const PAR01_SHEET_CASES: SimulationPreset[] = [
   PAR01_WHOLE_ORDER,
+  ...PAR01_BREED_CASES,
   sheetCase(
     "🟢 03 · Orden parcial (6 de 23)",
     "Primera recorrida de PA-20260929-0001: seis vientres parieron.",

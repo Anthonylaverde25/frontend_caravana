@@ -1,3 +1,4 @@
+import type { BreedComposition } from '@/core/breeds/domain/entities/Breed';
 import type { BreedingExclusionReasonCode } from './BreedingExclusionReason';
 import type { DeathInfo, ExitInfo } from './Death';
 import type { CastrationRecord, CastrationStatus } from './Castration';
@@ -138,6 +139,8 @@ export interface CaravanDTO {
   is_breeding_eligible?: boolean;
   breeding_exclusion_reason?: BreedingExclusionReasonCode | null;
   breeding_exclusion_reason_label?: string | null;
+  /** The breed with its composition and where it comes from (only on one animal's record). */
+  breed_composition?: BreedComposition | null;
   /** Whether the category breeds (animal_categories.is_reproductive); null without category. */
   is_reproductive_category?: boolean | null;
   castration_status?: CastrationStatus | null;
@@ -221,6 +224,7 @@ export class Caravan {
     public readonly dehorning_status: DehorningStatus | null = null,
     public readonly dehorning_status_label: string | null = null,
     public readonly dehorning: DehorningRecord | null = null,
+    public readonly breed_composition: BreedComposition | null = null,
   ) {}
 
   public static create(dto: CaravanDTO): Caravan {
@@ -278,6 +282,7 @@ export class Caravan {
       dto.dehorning_status ?? null,
       dto.dehorning_status_label ?? null,
       dto.dehorning ?? null,
+      dto.breed_composition ?? null,
     );
   }
 

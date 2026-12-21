@@ -10,6 +10,7 @@ import SheetGridStatusCell from '@/components/sheet-grid/SheetGridStatusCell';
 import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { PaternitySireOption } from '@/features/paternity/hooks/usePendingPaternities';
+import type { CalfBreedProposal } from '@/core/breeds/domain/entities/Breed';
 import { castrationNotice, conceptionWindowFor } from '@/features/paternity/sireEligibility';
 import WeighLaterCell from '@/ui/milestone-weighings/components/WeighLaterCell';
 
@@ -22,6 +23,8 @@ interface BirthRollGridRowProps {
   males: PaternitySireOption[];
   onChange: (change: Partial<BirthRollValue>) => void;
   allowOverdue: boolean;
+  /** The breed its parents give the calf. */
+  breedProposal?: CalfBreedProposal;
 }
 
 /**
@@ -30,7 +33,7 @@ interface BirthRollGridRowProps {
  * seen. The date and the observations are asked whenever something is declared. A row left empty
  * is a female that did not calve yet.
  */
-export const BirthRollGridRow: React.FC<BirthRollGridRowProps> = ({ index, female, value, errors, breeds, males, onChange, allowOverdue }) => {
+export const BirthRollGridRow: React.FC<BirthRollGridRowProps> = ({ index, female, value, errors, breeds, males, onChange, allowOverdue, breedProposal }) => {
   const { cellSx, inputSx, indexSx, zebraBg } = useGridCellStyles();
   const live = value.outcome === 'LIVE';
   const calved = value.outcome !== '';
@@ -130,6 +133,7 @@ export const BirthRollGridRow: React.FC<BirthRollGridRowProps> = ({ index, femal
         cellSx={cellSx}
         inputSx={inputSx}
         onChange={onChange}
+        proposal={breedProposal}
       />
 
       <TableCell sx={cellSx}>{text('calfTeeth', { type: 'number', align: 'right' })}</TableCell>

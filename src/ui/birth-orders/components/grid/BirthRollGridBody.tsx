@@ -6,6 +6,7 @@ import type { BirthBreedOption } from './BirthBreedCoatCells';
 import type { BirthCellError, BirthRollFemale } from './birthRollTypes';
 import type { BirthRollState } from './useBirthRollState';
 import type { PaternitySireOption } from '@/features/paternity/hooks/usePendingPaternities';
+import { useCalfBreedProposals } from '@/features/birth-orders/hooks/useCalfBreedProposals';
 
 interface BirthRollGridBodyProps {
   females: BirthRollFemale[];
@@ -41,6 +42,15 @@ export const BirthRollGridBody: React.FC<BirthRollGridBodyProps> = ({ females, s
     return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
   }, [females, grouped]);
 
+  // The breed each calf gets from its parents, asked again when a sire is chosen.
+  const { data: proposals } = useCalfBreedProposals(
+    females.map((f) => {
+      const fatherId = state.valueOf(f.caravanId).fatherId;
+
+      return { mother_id: f.caravanId, father_id: fatherId === '' ? null : fatherId };
+    })
+  );
+
   let index = 0;
 
   return (
@@ -59,6 +69,7 @@ export const BirthRollGridBody: React.FC<BirthRollGridBodyProps> = ({ females, s
               males={males}
               onChange={(change) => state.patch(female.caravanId, change)}
               allowOverdue={allowOverdue}
+              breedProposal={proposals?.[female.caravanId]}
             />
           ))}
         </React.Fragment>

@@ -73,6 +73,7 @@ export class CaravanMapper {
       is_breeding_eligible: raw.is_breeding_eligible !== false,
       breeding_exclusion_reason: raw.breeding_exclusion_reason ?? null,
       breeding_exclusion_reason_label: raw.breeding_exclusion_reason_label ?? null,
+      breed_composition: raw.breed_composition ?? null,
       is_reproductive_category: raw.is_reproductive_category ?? null,
       lineage: raw.lineage ? {
         mother_id: raw.lineage.mother_id ? Number(raw.lineage.mother_id) : null,

@@ -1,13 +1,24 @@
-import React, { useMemo } from 'react';
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
-import { type PaternitySireOption, usePaternitySireOptions } from '@/features/paternity/hooks/usePendingPaternities';
-import { useBreeds } from '@/features/breeds/hooks/useBreeds';
-import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
-import type { Par01Row } from '../../../hooks/usePar01Pages';
-import type { Par01BirthOrderState } from '../../../hooks/usePar01BirthOrder';
-import type { Par01Problems } from '../../../hooks/usePar01Submission';
-import ScanPar01Row from './ScanPar01Row';
-import { toBreedOptions } from './par01Catalog';
+import React, { useMemo } from "react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+} from "@mui/material";
+import {
+  type PaternitySireOption,
+  usePaternitySireOptions,
+} from "@/features/paternity/hooks/usePendingPaternities";
+import { useBreeds } from "@/features/breeds/hooks/useBreeds";
+import { useGridCellStyles } from "@/components/sheet-grid/useGridCellStyles";
+import type { Par01Row } from "../../../hooks/usePar01Pages";
+import type { Par01BirthOrderState } from "../../../hooks/usePar01BirthOrder";
+import type { Par01Problems } from "../../../hooks/usePar01Submission";
+import { useCalfBreedProposals } from "@/features/birth-orders/hooks/useCalfBreedProposals";
+import ScanPar01Row from "./ScanPar01Row";
+import { toBreedOptions } from "./par01Catalog";
 
 interface ScanPar01TableProps {
   rows: Par01Row[];
@@ -18,19 +29,19 @@ interface ScanPar01TableProps {
 }
 
 const HEADERS: { label: string; minWidth: number }[] = [
-  { label: 'Madre', minWidth: 190 },
-  { label: 'Resultado', minWidth: 170 },
-  { label: 'Caravana cría', minWidth: 130 },
-  { label: 'Sexo', minWidth: 90 },
-  { label: 'Peso', minWidth: 80 },
-  { label: 'Se pesa después', minWidth: 100 },
-  { label: 'Raza', minWidth: 130 },
-  { label: 'Pelaje', minWidth: 140 },
-  { label: 'Dientes', minWidth: 70 },
-  { label: 'Padre (no está en el papel)', minWidth: 190 },
-  { label: 'Fecha', minWidth: 140 },
-  { label: 'Observaciones', minWidth: 160 },
-  { label: 'Fuera de orden', minWidth: 90 }
+  { label: "Madre", minWidth: 190 },
+  { label: "Resultado", minWidth: 170 },
+  { label: "Caravana cría", minWidth: 130 },
+  { label: "Sexo", minWidth: 90 },
+  { label: "Peso", minWidth: 80 },
+  { label: "Se pesa después", minWidth: 100 },
+  { label: "Raza", minWidth: 130 },
+  { label: "Pelaje", minWidth: 140 },
+  { label: "Dientes", minWidth: 70 },
+  { label: "Padre (no está en el papel)", minWidth: 190 },
+  { label: "Fecha", minWidth: 140 },
+  { label: "Observaciones", minWidth: 160 },
+  { label: "Fuera de orden", minWidth: 90 },
 ];
 
 /**
@@ -42,16 +53,55 @@ const HEADERS: { label: string; minWidth: number }[] = [
  */
 const NO_MALES: PaternitySireOption[] = [];
 
-export const ScanPar01Table: React.FC<ScanPar01TableProps> = ({ rows, order, problems, onRowChange, onDeleteRow }) => {
+export const ScanPar01Table: React.FC<ScanPar01TableProps> = ({
+  rows,
+  order,
+  problems,
+  onRowChange,
+  onDeleteRow,
+}) => {
   const { cellSx, headerBg } = useGridCellStyles();
   const { data: males = NO_MALES } = usePaternitySireOptions();
   const { data: breedList = [] } = useBreeds();
   const breeds = useMemo(() => toBreedOptions(breedList), [breedList]);
-  const head = { ...cellSx, bgcolor: headerBg, fontWeight: 700, px: 1.25, py: 1, fontSize: '0.74rem' };
+  // The breed a live calf left blank takes from its parents (3.2): asked for the mothers already known.
+  const { data: proposals } = useCalfBreedProposals(
+    rows.flatMap((row) => {
+      const motherId = order.animalOf(row.caravana_madre)?.caravan_id;
+
+      return motherId != null && row.raza.trim() === ""
+        ? [
+            {
+              mother_id: motherId,
+              father_id: row.father_id === "" ? null : Number(row.father_id),
+            },
+          ]
+        : [];
+    }),
+  );
+  const head = {
+    ...cellSx,
+    bgcolor: headerBg,
+    fontWeight: 700,
+    px: 1.25,
+    py: 1,
+    fontSize: "0.74rem",
+  };
 
   return (
-    <TableContainer sx={{ maxHeight: 'calc(100vh - 380px)', border: '1px solid', borderColor: 'divider', borderRadius: '4px' }}>
-      <Table stickyHeader size="small" sx={{ borderCollapse: 'collapse', minWidth: 1940 }}>
+    <TableContainer
+      sx={{
+        maxHeight: "calc(100vh - 380px)",
+        border: "1px solid",
+        borderColor: "divider",
+        borderRadius: "4px",
+      }}
+    >
+      <Table
+        stickyHeader
+        size="small"
+        sx={{ borderCollapse: "collapse", minWidth: 1940 }}
+      >
         <TableHead>
           <TableRow>
             <TableCell align="center" sx={{ ...head, width: 40 }}>
@@ -68,6 +118,11 @@ export const ScanPar01Table: React.FC<ScanPar01TableProps> = ({ rows, order, pro
         <TableBody>
           {rows.map((row, index) => (
             <ScanPar01Row
+              breedProposal={
+                proposals?.[
+                  order.animalOf(row.caravana_madre)?.caravan_id ?? -1
+                ]
+              }
               key={row.id}
               index={index}
               row={row}
