@@ -53,6 +53,11 @@ const TYPE_CONFIG: Record<
     icon: 'heroicons-outline:banknotes',
     color: 'warning',
   },
+  SALE_VOID: {
+    label: 'VENTA ANULADA',
+    icon: 'heroicons-outline:arrow-uturn-left',
+    color: 'primary',
+  },
   DEATH: {
     label: 'MUERTE',
     icon: 'heroicons-outline:x-circle',

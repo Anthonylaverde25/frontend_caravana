@@ -13,6 +13,7 @@ interface ExitOrderDetailActionsProps {
 	order: ExitOrder;
 	onAddDte: () => void;
 	onCancel: () => void;
+	onVoidSale: () => void;
 }
 
 const actionSx = {
@@ -23,9 +24,9 @@ const actionSx = {
 
 /**
  * Footer action bar of the exit order drawer: edit (while untouched), WhatsApp communication
- * (while firm and open), add DTE, and cancel.
+ * (while firm and open), add DTE, cancel an untouched order, and void a sale animals already left.
  */
-export const ExitOrderDetailActions: React.FC<ExitOrderDetailActionsProps> = ({ order, onAddDte, onCancel }) => {
+export const ExitOrderDetailActions: React.FC<ExitOrderDetailActionsProps> = ({ order, onAddDte, onCancel, onVoidSale }) => {
 	const navigate = useNavigate();
 	const can = useCan();
 	const canEdit = can(Permission.SALES_WRITE);
@@ -39,7 +40,8 @@ export const ExitOrderDetailActions: React.FC<ExitOrderDetailActionsProps> = ({ 
 	const untouched = order.status === 'ISSUED' && order.exited_count === 0;
 	const canAddDte = canExecute && order.exited_count > 0 && order.status !== 'CANCELLED' && !order.without_dte;
 	const canShare = order.can_share_whatsapp && (canEdit || canExecute);
-	const hasActions = (untouched && (canEdit || canVoid)) || canAddDte || canShare;
+	const canVoidSale = canVoid && order.can_void_sale;
+	const hasActions = (untouched && (canEdit || canVoid)) || canAddDte || canShare || canVoidSale;
 
 	if (!hasActions) return null;
 
@@ -94,6 +96,17 @@ export const ExitOrderDetailActions: React.FC<ExitOrderDetailActionsProps> = ({ 
 					</Button>
 				)}
 				<Box sx={{ flexGrow: 1 }} />
+				{canVoidSale && (
+					<Button
+						variant="outlined"
+						color="error"
+						startIcon={<FuseSvgIcon size={16}>heroicons-outline:arrow-uturn-left</FuseSvgIcon>}
+						onClick={onVoidSale}
+						sx={actionSx}
+					>
+						Anular venta…
+					</Button>
+				)}
 				{untouched && canVoid && (
 					<Button
 						variant="outlined"

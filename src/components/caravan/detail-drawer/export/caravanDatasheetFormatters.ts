@@ -13,6 +13,7 @@ const MOVEMENT_LABELS: Record<string, string> = {
 	EXIT: 'Egreso',
 	TRANSFER: 'Traslado',
 	SALE: 'Venta',
+	SALE_VOID: 'Anulación de venta',
 	DEATH: 'Muerte'
 };
 

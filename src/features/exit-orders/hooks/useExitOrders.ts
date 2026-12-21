@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import axiosInstance from '@/utils/axios';
 import { useCompany } from '@/contexts/CompanyContext';
-import type { CalfAtFoot, ExitOrder, ExitOrderSummary } from '../types';
+import type { CalfAtFoot, ExitOrder, ExitOrderSummary, ExitSaleVoidPreview } from '../types';
 
 export const EXIT_ORDERS_KEY = 'exit-orders';
 
@@ -28,6 +28,19 @@ export function useExitOrder(id: number | null) {
 		queryKey: [EXIT_ORDERS_KEY, activeCompanyId, 'detail', id],
 		queryFn: async (): Promise<ExitOrder> => (await axiosInstance.get<ExitOrder>(`/exit-orders/${id}`)).data,
 		enabled: Boolean(activeCompanyId) && id != null && id > 0
+	});
+}
+
+/** What voiding a sale would undo, read while its dialog is open. */
+export function useExitSaleVoidPreview(id: number | null) {
+	const { activeCompanyId } = useCompany();
+
+	return useQuery({
+		queryKey: [EXIT_ORDERS_KEY, activeCompanyId, 'void-preview', id],
+		queryFn: async (): Promise<ExitSaleVoidPreview> =>
+			(await axiosInstance.get<ExitSaleVoidPreview>(`/exit-orders/${id}/void-preview`)).data,
+		enabled: Boolean(activeCompanyId) && id != null && id > 0,
+		staleTime: 0
 	});
 }
 

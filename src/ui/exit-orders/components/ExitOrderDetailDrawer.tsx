@@ -23,6 +23,7 @@ import ExitOrderRollTable from './detail/ExitOrderRollTable';
 import ExitOrderDteList from './detail/ExitOrderDteList';
 import ExitOrderHistoryTimeline from './detail/ExitOrderHistoryTimeline';
 import AddExitDteDialog from './detail/AddExitDteDialog';
+import VoidExitSaleDialog from './detail/void/VoidExitSaleDialog';
 import { useCan } from '@/features/access/useCan';
 import { Permission } from '@/core/access/permissions';
 import ExitLineDeathDialog from './detail/ExitLineDeathDialog';
@@ -64,6 +65,7 @@ export const ExitOrderDetailDrawer: React.FC<ExitOrderDetailDrawerProps> = ({ or
 	const [closing, setClosing] = useState<ClosingAction>(null);
 	const [closeCompletedBy, setCloseCompletedBy] = useState<number | null>(null);
 	const [addingDte, setAddingDte] = useState(false);
+	const [voidingSale, setVoidingSale] = useState(false);
 	const [dying, setDying] = useState<ExitOrderLine | null>(null);
 
 	const can = useCan();
@@ -205,6 +207,7 @@ export const ExitOrderDetailDrawer: React.FC<ExitOrderDetailDrawerProps> = ({ or
 						order={order}
 						onAddDte={() => setAddingDte(true)}
 						onCancel={() => openClosing('cancel')}
+						onVoidSale={() => setVoidingSale(true)}
 					/>
 
 					{closing && (
@@ -227,6 +230,10 @@ export const ExitOrderDetailDrawer: React.FC<ExitOrderDetailDrawerProps> = ({ or
 							)}
 						</TransferOrderReasonDialog>
 					)}
+					<VoidExitSaleDialog
+						order={voidingSale ? order : null}
+						onClose={() => setVoidingSale(false)}
+					/>
 					<AddExitDteDialog
 						order={addingDte ? order : null}
 						onClose={() => setAddingDte(false)}

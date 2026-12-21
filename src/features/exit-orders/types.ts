@@ -7,7 +7,8 @@ export type ExitOrderKind = 'PLANNED' | 'REGISTERED';
 
 export type ExitOrderStatus = 'ISSUED' | 'PARTIAL' | 'EXECUTED' | 'CLOSED_INCOMPLETE' | 'CANCELLED';
 
-export type ExitLineStatus = 'PENDING' | 'EXITED' | 'SKIPPED';
+/** VOIDED: the sale was voided and the animal went back as if it had never left. */
+export type ExitLineStatus = 'PENDING' | 'EXITED' | 'SKIPPED' | 'VOIDED';
 
 /** What happens to the calf at foot of a cow that leaves (P1). */
 export type CalfAtFootDecision = 'WITH_MOTHER' | 'STAYS';
@@ -23,7 +24,8 @@ export const EXIT_ORDER_STATUS_LABELS: Record<ExitOrderStatus, string> = {
 export const EXIT_LINE_STATUS_LABELS: Record<ExitLineStatus, string> = {
 	PENDING: 'Pendiente',
 	EXITED: 'Salió',
-	SKIPPED: 'No salió'
+	SKIPPED: 'No salió',
+	VOIDED: 'Venta anulada'
 };
 
 export const CALF_DECISION_LABELS: Record<CalfAtFootDecision, string> = {
@@ -44,6 +46,10 @@ export interface ExitOrderSummary {
 	exit_date: string;
 	planned_head_count: number;
 	exited_count: number;
+	/** Animals that went back when the sale was voided. */
+	voided_count: number;
+	/** Animals left with it and it was not voided: «Anular venta» applies. */
+	can_void_sale: boolean;
 	pending_count: number;
 	skipped_count: number;
 	dte_head_count: number;
@@ -189,3 +195,15 @@ export const exitOrderErrorMessage = (error: unknown, fallback: string): string 
 
 	return first ?? body?.message ?? fallback;
 };
+
+/** What voiding a sale would undo, read before confirming (GET /exit-orders/{id}/void-preview). */
+export interface ExitSaleVoidPreview {
+	can_void: boolean;
+	head_count: number;
+	/** Animals that cannot go back: while any, the sale is not voided. */
+	blockers: string[];
+	/** What will happen, in the producer's words. */
+	effects: string[];
+	/** DTEs loaded on the sale: they stay in force at SENASA. */
+	dte_numbers: string[];
+}

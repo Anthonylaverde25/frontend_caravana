@@ -19,7 +19,7 @@ const balanceOf = (order: ExitOrder): Row[] => {
 	const groups = new Map<string, Row>();
 
 	order.animals
-		.filter((line) => line.status !== 'SKIPPED')
+		.filter((line) => line.status !== 'SKIPPED' && line.status !== 'VOIDED')
 		.forEach((line) => {
 			const key = line.category?.name ?? 'Sin categoría';
 			const row = groups.get(key) ?? {

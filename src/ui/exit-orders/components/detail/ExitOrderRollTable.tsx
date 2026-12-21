@@ -26,10 +26,11 @@ interface ExitOrderRollTableProps {
 	onRegisterDeath?: (line: ExitOrderLine) => void;
 }
 
-const LINE_COLOR: Record<ExitLineStatus, 'default' | 'success' | 'warning'> = {
+const LINE_COLOR: Record<ExitLineStatus, 'default' | 'success' | 'warning' | 'error'> = {
 	PENDING: 'default',
 	EXITED: 'success',
-	SKIPPED: 'warning'
+	SKIPPED: 'warning',
+	VOIDED: 'error'
 };
 
 /** The roll as it left: batch and activity of that day, kg, price and amount, and each line's state. */

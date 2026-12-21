@@ -24,7 +24,8 @@ const HERD_KEYS = [
 	'service-orders',
 	'untagged-calves',
 	'death-batches',
-	'partners'
+	'partners',
+	'paddocks'
 ];
 
 const useInvalidate = () => {
@@ -172,6 +173,31 @@ export function useCancelExitOrder() {
 			toast.success(`Orden ${order.code} anulada`);
 		},
 		onError: (error) => toast.error(exitOrderErrorMessage(error, 'No se pudo anular la orden'))
+	});
+}
+
+/**
+ * «Anular venta»: the animals that left go back as if they had never left. The 422 (an animal
+ * that cannot go back, a DTE not acknowledged) goes to the dialog.
+ */
+export function useVoidExitSale() {
+	const invalidate = useInvalidate();
+
+	return useMutation({
+		mutationFn: async ({
+			id,
+			reason,
+			dte_acknowledged
+		}: {
+			id: number;
+			reason: string;
+			dte_acknowledged: boolean;
+		}): Promise<ExitOrder> =>
+			(await axiosInstance.post<ExitOrder>(`/exit-orders/${id}/void`, { reason, dte_acknowledged })).data,
+		onSuccess: (order) => {
+			invalidate(true);
+			toast.success(`Venta ${order.code} anulada: los animales volvieron`);
+		}
 	});
 }
 
