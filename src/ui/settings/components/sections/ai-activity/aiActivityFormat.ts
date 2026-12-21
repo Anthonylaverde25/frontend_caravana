@@ -24,6 +24,7 @@ export const ACTIONS: { value: AiWriteActionCode; label: string }[] = [
 	{ value: 'weaning.execute', label: 'Destete con orden' },
 	{ value: 'paddock.move', label: 'Cambio de potrero' },
 	{ value: 'paddock.rotate', label: 'Rotación de potrero' },
+	{ value: 'batch.weighing', label: 'Pesada de lote' },
 	{ value: 'paddock.weighing', label: 'Pesada de potrero' },
 	{ value: 'service_order.unplanned', label: 'Cruce registrado como servicio' },
 	{ value: 'entry_dte.load', label: 'DTE de ingreso' },

@@ -22,6 +22,7 @@ export type AiWriteActionCode =
 	| 'weaning.execute'
 	| 'paddock.move'
 	| 'paddock.rotate'
+	| 'batch.weighing'
 	| 'paddock.weighing'
 	| 'service_order.unplanned';
 
