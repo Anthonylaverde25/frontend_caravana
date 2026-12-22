@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { ApiCaravanRepository } from '@/core/caravans/infrastructure/repositories/ApiCaravanRepository';
-import { CaravanSummarySort } from '@/core/caravans/domain/entities/CaravanSummary';
+import { CaravanSummarySort, GestationStatus } from '@/core/caravans/domain/entities/CaravanSummary';
 import { useCompany } from '@/contexts/CompanyContext';
 
 const caravanRepository = new ApiCaravanRepository();
@@ -14,6 +14,7 @@ export interface UseCaravansSummaryOptions {
 	page?: number;
 	perPage?: number;
 	categoryId?: number;
+	gestation?: GestationStatus;
 	/** Lets a collapsed row hold the query until it is opened. */
 	enabled?: boolean;
 }
@@ -29,11 +30,12 @@ export function useCaravansSummary(options: UseCaravansSummaryOptions = {}) {
 		page = 1,
 		perPage = 25,
 		categoryId,
+		gestation,
 		enabled = true
 	} = options;
 
 	return useQuery({
-		queryKey: ['caravans', 'summary', activeCompanyId, scope, batchId, search, sex, sort, page, perPage, categoryId],
+		queryKey: ['caravans', 'summary', activeCompanyId, scope, batchId, search, sex, sort, page, perPage, categoryId, gestation],
 		queryFn: () =>
 			caravanRepository.findSummary({
 				companyId: activeCompanyId || undefined,
@@ -44,7 +46,8 @@ export function useCaravansSummary(options: UseCaravansSummaryOptions = {}) {
 				sort,
 				page,
 				perPage,
-				categoryId
+				categoryId,
+				gestation
 			}),
 		enabled: enabled && activeCompanyId != null,
 		staleTime: 1000 * 60 * 2, // 2 minutes

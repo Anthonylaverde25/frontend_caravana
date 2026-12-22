@@ -4,7 +4,7 @@ import type { ServiceOrderDiagnosis } from '@/features/gestation/hooks/useServic
 import { formatDay, todayIso } from '@/ui/gestation/utils/reproductiveVerdict';
 import { unplannedExposureText } from '@/ui/gestation/utils/unplannedExposure';
 import type { BatchOption } from '../../diagnosis-entry/DiagnosisEntryRow';
-import type { ClosingDecisions, ProjectedClosing } from './closeDiagnosisModel';
+import type { ClosingDecisions, EmptiesGroup, ProjectedClosing } from './closeDiagnosisModel';
 import type { ConceptionOriginsController } from './useConceptionOrigins';
 import ConceptionOriginQuestion from './ConceptionOriginQuestion';
 import EmptiesDestinationFields from './EmptiesDestinationFields';
@@ -18,8 +18,8 @@ interface CloseConfirmationStepProps {
   onDecisions: (patch: Partial<ClosingDecisions>) => void;
   /** The destinations that can take these females (never the Torada or a steer batch). */
   destinationsFor: (femaleIds: number[]) => BatchOption[];
-  /** Without bulls to decide on, moving the final empties is the only decision of the order. */
-  offerEmptiesMove: boolean;
+  /** The final empties decided here: none while the bulls or the step to Cría decide on them. */
+  empties: EmptiesGroup[];
   /** No verdicts came with the closing: its day is chosen here. */
   canChooseDate: boolean;
   /** Takes the user to "Cargar tacto" (close mode) for the females still pending. */
@@ -50,7 +50,7 @@ export default function CloseConfirmationStep({
   decisions,
   onDecisions,
   destinationsFor,
-  offerEmptiesMove,
+  empties,
   canChooseDate,
   onLoadPending,
 }: CloseConfirmationStepProps) {
@@ -149,9 +149,9 @@ export default function CloseConfirmationStep({
         </Alert>
       )}
 
-      {offerEmptiesMove && projection.emptiesByBatch.length > 0 && (
+      {empties.length > 0 && (
         <EmptiesDestinationFields
-          groups={projection.emptiesByBatch}
+          groups={empties}
           targets={decisions.emptiesTargets}
           onChange={(emptiesTargets) => onDecisions({ emptiesTargets })}
           destinationsFor={destinationsFor}

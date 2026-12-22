@@ -1,13 +1,10 @@
-import { useMemo, useState } from 'react';
-import { type ConceptionOrigin, useConceptionQuestions } from '@/features/gestation/hooks/useConceptionQuestions';
-import { type DiagnosisEntryState, toPayload } from '../../diagnosis-entry/diagnosisEntryModel';
+import { useState } from 'react';
+import type { ConceptionOrigin, ConceptionQuestion } from '@/features/gestation/hooks/useClosingQuestions';
 
 const PREFIX = 'conception_origins.';
 
 /** The questions of the closing about when the pregnant ones got pregnant, and their answers. */
-export function useConceptionOrigins(orderId: number, closingDate: string, entries: DiagnosisEntryState) {
-	const diagnoses = useMemo(() => toPayload(entries).diagnoses, [entries]);
-	const { questions, isLoading, isError } = useConceptionQuestions(orderId, closingDate, diagnoses);
+export function useConceptionOrigins(questions: ConceptionQuestion[]) {
 	const [answers, setAnswers] = useState<Record<number, ConceptionOrigin>>({});
 	const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -36,8 +33,6 @@ export function useConceptionOrigins(orderId: number, closingDate: string, entri
 		questions,
 		answers,
 		errors,
-		isLoading,
-		isError,
 		answer,
 		validate,
 		flag,

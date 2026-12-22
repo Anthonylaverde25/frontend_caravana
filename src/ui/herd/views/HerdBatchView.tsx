@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import ViewLayout from 'src/components/ViewLayout';
 import { useBatch } from '@/features/batches/hooks/useBatch';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import { useBatchOverview } from '@/features/batches/hooks/useBatchOverview';
+import { useStandingBreedingSteps } from '@/features/batches/hooks/useBreedingStep';
 import HerdBatchHeaderActions from '../components/detail/HerdBatchHeaderActions';
 import HerdBatchTabs, { type HerdBatchTab } from '../components/detail/HerdBatchTabs';
 import HerdBatchSummaryTab from '../components/detail/summary/HerdBatchSummaryTab';
@@ -16,6 +17,8 @@ import HerdBatchDialogs, { type HerdBatchDialog } from '../components/detail/Her
 import HerdCaravanDialogs from '../components/shared/HerdCaravanDialogs';
 import { useHerdCaravanDialogs } from '../hooks/useHerdCaravanDialogs';
 import { orderLink, UNASSIGNED_BATCH } from '../utils/herdFormat';
+import { Permission } from '@/core/access/permissions';
+import { useCan } from '@/features/access/useCan';
 
 const TABS: HerdBatchTab[] = ['summary', 'novelties', 'caravans', 'paddocks', 'consumption'];
 
@@ -39,8 +42,11 @@ function HerdBatchView() {
 
 	const dialogs = useHerdCaravanDialogs();
 	const [dialog, setDialog] = useState<HerdBatchDialog>(null);
+	const canTransfer = useCan()(Permission.HERD_TRANSFERS_WRITE);
 	const { data: batch, isLoading, isError } = useBatch(batchId);
 	const { data: overview } = useBatchOverview(batchId);
+	const isBreeding = batch?.activity_code?.toUpperCase() === 'CRIA';
+	const { data: steps = [] } = useStandingBreedingSteps(isBreeding && batchId ? { batch_id: batchId } : null);
 	const { data: batches } = useBatches(undefined, undefined, 'own');
 	const ownBatches = useMemo(
 		() => (Array.isArray(batches) ? batches.filter((b) => b.provider_id == null) : []),
@@ -62,6 +68,21 @@ function HerdBatchView() {
 			},
 			{ replace: true }
 		);
+
+	// «Pasar a Cría» asked from an alert, wherever it was: the page opens with its window.
+	const askedToPass = searchParams.get('action') === 'breeding';
+	useEffect(() => {
+		if (!askedToPass) return;
+
+		setDialog({ kind: 'breeding' });
+		setSearchParams(
+			(params) => {
+				params.delete('action');
+				return params;
+			},
+			{ replace: true }
+		);
+	}, [askedToPass, setSearchParams]);
 
 	const table = (
 		<HerdBatchCaravansTable
@@ -118,7 +139,7 @@ function HerdBatchView() {
 
 	const service = batch.active_service_order;
 	const serviceLink = service ? orderLink('service_order', service.id) : null;
-	const open = (kind: Exclude<NonNullable<HerdBatchDialog>['kind'], 'transfer'>) => () => setDialog({ kind });
+	const open = (kind: Exclude<NonNullable<HerdBatchDialog>['kind'], 'transfer' | 'void-breeding'>) => () => setDialog({ kind });
 
 	return (
 		<ViewLayout
@@ -135,6 +156,14 @@ function HerdBatchView() {
 					onAddCaravans={open('add')}
 					onTransfer={() => setDialog({ kind: 'transfer', caravanIds: undefined })}
 					onChangeManagement={open('management')}
+					onPassToBreeding={
+						canTransfer && batch.is_active && batch.activity_code?.toUpperCase() === 'RECRIA'
+							? open('breeding')
+							: undefined
+					}
+					onVoidBreeding={
+						isBreeding && steps.length > 0 ? () => setDialog({ kind: 'void-breeding', steps }) : undefined
+					}
 				/>
 			}
 			subHeader={

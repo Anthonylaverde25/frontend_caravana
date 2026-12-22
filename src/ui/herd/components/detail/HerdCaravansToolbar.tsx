@@ -1,29 +1,34 @@
 import { InputAdornment, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import type { CaravanSummarySort } from '@/core/caravans/domain/entities/CaravanSummary';
+import type { CaravanSummarySort, GestationStatus } from '@/core/caravans/domain/entities/CaravanSummary';
 
 export type HerdSexFilter = 'ALL' | 'M' | 'H';
+export type HerdGestationFilter = 'ALL' | GestationStatus;
 
 interface HerdCaravansToolbarProps {
 	search: string;
 	sex: HerdSexFilter;
+	gestation: HerdGestationFilter;
 	sort: CaravanSummarySort;
 	total: number | null;
 	onSearchChange: (value: string) => void;
 	onSexChange: (value: HerdSexFilter) => void;
+	onGestationChange: (value: HerdGestationFilter) => void;
 	onSortChange: (value: CaravanSummarySort) => void;
 }
 
 const fieldSx = { bgcolor: 'action.hover', minWidth: 160 } as const;
 
-/** Filters of the batch caravans: tag search, sex and order. Every change goes to the server. */
+/** Filters of the batch caravans: tag search, sex, reproductive state and order. Every change goes to the server. */
 export function HerdCaravansToolbar({
 	search,
 	sex,
+	gestation,
 	sort,
 	total,
 	onSearchChange,
 	onSexChange,
+	onGestationChange,
 	onSortChange
 }: HerdCaravansToolbarProps) {
 	return (
@@ -60,6 +65,20 @@ export function HerdCaravansToolbar({
 				<MenuItem value="ALL">Todos</MenuItem>
 				<MenuItem value="H">Hembras</MenuItem>
 				<MenuItem value="M">Machos</MenuItem>
+			</TextField>
+			<TextField
+				select
+				variant="filled"
+				size="small"
+				label="Reproducción"
+				value={gestation}
+				onChange={(event) => onGestationChange(event.target.value as HerdGestationFilter)}
+				sx={fieldSx}
+			>
+				<MenuItem value="ALL">Todas</MenuItem>
+				<MenuItem value="PREGNANT">Preñadas</MenuItem>
+				<MenuItem value="EMPTY">Vacías</MenuItem>
+				<MenuItem value="UNDIAGNOSED">Sin diagnóstico</MenuItem>
 			</TextField>
 			<TextField
 				select

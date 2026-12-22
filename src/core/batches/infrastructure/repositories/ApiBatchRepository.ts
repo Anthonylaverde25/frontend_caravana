@@ -36,14 +36,6 @@ export class ApiBatchRepository implements IBatchRepository {
     return BatchMapper.toDomain(response.data);
   }
 
-  async changeActivity(id: number, activityId: number, weight?: number): Promise<Batch> {
-    const response = await axiosInstance.patch<any>(`/batches/${id}/activity`, { 
-      activity_id: activityId,
-      weight: weight
-    });
-    return BatchMapper.toDomain(response.data);
-  }
-
   async changeManagement(id: number, isConfined: boolean): Promise<Batch> {
     const response = await axiosInstance.patch<any>(`/batches/${id}/management`, {
       is_confined: isConfined

@@ -6,6 +6,7 @@ import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import type { DiagnosisEntryState } from '../../diagnosis-entry/diagnosisEntryModel';
 import { type TactoEntryState, tactoStartPath } from '../../tacto-start/tactoStart';
 import CloseConfirmationStep from './CloseConfirmationStep';
+import BreedingStep from './BreedingStep';
 import BullsDecisionStep from './BullsDecisionStep';
 import NotInseminatedSummary from '../../insemination-entry/NotInseminatedSummary';
 import { useCloseDiagnosisFlow } from './useCloseDiagnosisFlow';
@@ -34,11 +35,12 @@ const primarySx = {
   boxShadow: 'none',
   '&:hover': { bgcolor: 'primary.dark' },
 } as const;
+const STEP_LABELS: Record<CloseStep, string> = { confirm: 'Confirmación', bulls: 'Toros', breeding: 'Paso a Cría' };
 const secondarySx = { fontWeight: 600, color: 'primary.main', textTransform: 'none' } as const;
 
 /**
- * "Cerrar orden" (thin orchestrator): what the order closes with and, while the bulls are still in
- * the batch, what happens to them. The missing verdicts are never loaded here: that is "Cargar
+ * "Cerrar orden" (thin orchestrator): what the order closes with, what happens to the bulls while
+ * they are still in the batch, and how the pregnant ones in Recría become Cría. The missing verdicts are never loaded here: that is "Cargar
  * tacto" in close mode, which ends in this dialog.
  */
 export default function CloseServiceOrderDiagnosisDialog({
@@ -78,11 +80,6 @@ export default function CloseServiceOrderDiagnosisDialog({
   });
   const { ctx, step, decisions } = flow;
 
-  const steps: { key: CloseStep; label: string }[] = [
-    { key: 'confirm', label: '1 · Confirmación' },
-    ...(flow.needsBullDecision ? [{ key: 'bulls' as const, label: '2 · Toros' }] : []),
-  ];
-  const isLastStep = step === 'bulls' || !flow.needsBullDecision;
 
   return (
     <Dialog
@@ -97,9 +94,9 @@ export default function CloseServiceOrderDiagnosisDialog({
           <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
             Cerrar orden · {order.code}
           </Typography>
-          {steps.length > 1 &&
-            steps.map((item) => (
-              <Chip key={item.key} label={item.label} size="small" color={item.key === step ? 'primary' : 'default'} variant={item.key === step ? 'filled' : 'outlined'} />
+          {flow.steps.length > 1 &&
+            flow.steps.map((item, index) => (
+              <Chip key={item} label={`${index + 1} · ${STEP_LABELS[item]}`} size="small" color={item === step ? 'primary' : 'default'} variant={item === step ? 'filled' : 'outlined'} />
             ))}
         </Stack>
         <IconButton onClick={onClose} disabled={flow.isSubmitting} sx={{ color: 'primary.main' }}>
@@ -121,16 +118,25 @@ export default function CloseServiceOrderDiagnosisDialog({
             decisions={decisions}
             onDecisions={flow.updateDecisions}
             destinationsFor={ctx.destinationsFor}
-            offerEmptiesMove={!flow.needsBullDecision}
+            empties={flow.needsBullDecision ? [] : flow.empties.others}
             canChooseDate={flow.canChooseDate}
             onLoadPending={loadPending}
           />
           <NotInseminatedSummary notInseminated={flow.notInseminated} />
           </>
+        ) : step === 'breeding' ? (
+          <BreedingStep
+            breeding={flow.breeding}
+            empties={flow.empties.breeding}
+            decisions={decisions}
+            onDecisions={flow.updateDecisions}
+            destinationsFor={ctx.destinationsFor}
+          />
         ) : (
           <BullsDecisionStep
             bulls={ctx.bulls.filter((bull) => ctx.activeBullIds.includes(bull.id))}
             projection={flow.projection}
+            empties={flow.empties.others}
             decisions={decisions}
             onDecisions={flow.updateDecisions}
             destinations={ctx.destinations}
@@ -140,16 +146,16 @@ export default function CloseServiceOrderDiagnosisDialog({
       </DialogContent>
 
       <Box sx={{ p: 2, px: 3, bgcolor: 'background.default', borderTop: 1, borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Button variant="text" sx={secondarySx} disabled={flow.isSubmitting} onClick={() => (step === 'confirm' ? onClose() : flow.back())}>
-          {step === 'confirm' ? 'Cancelar' : 'Atrás'}
+        <Button variant="text" sx={secondarySx} disabled={flow.isSubmitting} onClick={() => (flow.isFirstStep ? onClose() : flow.back())}>
+          {flow.isFirstStep ? 'Cancelar' : 'Atrás'}
         </Button>
         <Button
           variant="contained"
           sx={primarySx}
-          onClick={() => (isLastStep ? flow.submit() : flow.next())}
-          disabled={flow.isSubmitting || !ctx.diagnosis || flow.conception.isLoading}
+          onClick={() => (flow.isLastStep ? flow.submit() : flow.next())}
+          disabled={flow.isSubmitting || !ctx.diagnosis || flow.isLoadingQuestions}
         >
-          {flow.isSubmitting ? 'Cerrando…' : isLastStep ? 'Cerrar orden' : 'Siguiente'}
+          {flow.isSubmitting ? 'Cerrando…' : flow.isLastStep ? 'Cerrar orden' : 'Siguiente'}
         </Button>
       </Box>
     </Dialog>

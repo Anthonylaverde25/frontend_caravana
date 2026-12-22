@@ -7,7 +7,9 @@ export type BatchAlertType =
 	| 'INCOMING_PURCHASE'
 	| 'ACTIVE_SERVICE'
 	| 'PENDING_ORDER'
-	| 'UNWEIGHED';
+	| 'UNWEIGHED'
+	| 'BREEDING_PENDING'
+	| 'KEPT_FOR_SALE';
 
 export type BatchAlertLinkKind =
 	| 'entry_order'
@@ -15,7 +17,9 @@ export type BatchAlertLinkKind =
 	| 'transfer_order'
 	| 'weaning_order'
 	| 'service_order'
-	| 'sanitary_exposure_alert';
+	| 'sanitary_exposure_alert'
+	/** The batch itself: its females pass to Cría. */
+	| 'breeding_step';
 
 export interface BatchAlert {
 	type: BatchAlertType;
@@ -73,11 +77,15 @@ export interface BatchBullOnService {
 	origin_batch_name: string | null;
 }
 
-/** Females of a Cría batch: pregnant ones carry a current gestation; the rest are empty or undiagnosed. */
+/**
+ * Females of the batch: pregnant ones carry a current gestation, empty ones by their last tacto, and
+ * undiagnosed the rest of the ones that breed (never diagnosed, or served again).
+ */
 export interface BatchReproductiveState {
 	females: number;
 	pregnant: number;
-	without_gestation: number;
+	empty: number;
+	undiagnosed: number;
 	overdue: number;
 }
 

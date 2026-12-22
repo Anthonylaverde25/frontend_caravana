@@ -140,7 +140,7 @@ export default function PaddockBatchQuickDrawerBody({
 					<Box
 						sx={(theme) => ({
 							display: 'grid',
-							gridTemplateColumns: 'repeat(3, 1fr)',
+							gridTemplateColumns: 'repeat(4, 1fr)',
 							gap: 1,
 							p: 1.5,
 							borderRadius: '8px',
@@ -156,10 +156,12 @@ export default function PaddockBatchQuickDrawerBody({
 							</Typography>
 						</Box>
 						<Box>
-							<Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>Sin gestación</Typography>
-							<Typography sx={{ fontSize: '0.95rem', fontWeight: 700 }}>
-								{repro.without_gestation}
-							</Typography>
+							<Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>Vacías</Typography>
+							<Typography sx={{ fontSize: '0.95rem', fontWeight: 700 }}>{repro.empty}</Typography>
+						</Box>
+						<Box>
+							<Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>Sin diagnóstico</Typography>
+							<Typography sx={{ fontSize: '0.95rem', fontWeight: 700 }}>{repro.undiagnosed}</Typography>
 						</Box>
 						<Box>
 							<Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>Atrasadas</Typography>

@@ -24,7 +24,8 @@ export type AiWriteActionCode =
 	| 'paddock.rotate'
 	| 'batch.weighing'
 	| 'paddock.weighing'
-	| 'service_order.unplanned';
+	| 'service_order.unplanned'
+	| 'batch.breeding_step';
 
 /** The record an AI write touched, as a person finds it. */
 export type AiWriteSubjectType = 'caravan' | 'item_document' | 'service_order' | 'entry_order' | 'task' | 'batch';

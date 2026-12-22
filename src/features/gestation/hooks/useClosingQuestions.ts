@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import axiosInstance from '@/utils/axios';
+import type { BreedingQuestion } from '@/core/batches/domain/breedingStep';
 import type { ScreenDiagnosisPayload } from './useServiceOrders';
 
 /** When a female got pregnant, as the user says it at the closing. */
@@ -17,23 +18,36 @@ export interface ConceptionQuestion {
 	females: { caravan_id: number; identification: string; months: number }[];
 }
 
+interface ClosingQuestions {
+	conception_questions: ConceptionQuestion[];
+	breeding_questions: BreedingQuestion[];
+}
+
+const NONE: ClosingQuestions = { conception_questions: [], breeding_questions: [] };
+
 /**
  * What the closing of the order has to ask about its pregnant females, with the verdicts already
- * recorded and the ones that will be sent with the closing. The answer is the user's: the API
- * suggests nothing and does not close without it.
+ * recorded and the ones that will be sent with the closing: when they got pregnant and how the
+ * ones in Recría become Cría. The answers are the user's: the API does not close without them.
  */
-export function useConceptionQuestions(orderId: number, closingDate: string, diagnoses: ScreenDiagnosisPayload[]) {
-	const query = useQuery<ConceptionQuestion[]>({
-		queryKey: ['service-orders', orderId, 'conception-questions', closingDate, diagnoses],
+export function useClosingQuestions(orderId: number, closingDate: string, diagnoses: ScreenDiagnosisPayload[]) {
+	const query = useQuery<ClosingQuestions>({
+		queryKey: ['service-orders', orderId, 'closing-questions', closingDate, diagnoses],
 		queryFn: async () => {
 			const response = await axiosInstance.post(`/service-orders/${orderId}/closing-preview`, {
 				closing_date: closingDate,
 				diagnoses
 			});
-			return response.data.data.conception_questions;
+			return response.data.data;
 		},
 		staleTime: 0
 	});
+	const data = query.data ?? NONE;
 
-	return { questions: query.data ?? [], isLoading: query.isLoading, isError: query.isError };
+	return {
+		conception: data.conception_questions,
+		breeding: data.breeding_questions,
+		isLoading: query.isLoading,
+		refetch: query.refetch
+	};
 }

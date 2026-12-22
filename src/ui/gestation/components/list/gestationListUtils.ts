@@ -197,7 +197,7 @@ export function toCaravanSummary(caravan: Caravan): CaravanSummary {
 		batch_name: caravan.batch_name,
 		farm_name: caravan.farm_name,
 		batch_assigned_at: caravan.entry_date,
-		gestation_status: caravan.active_gestation ? 'PREGNANT' : 'NONE',
+		gestation_status: caravan.active_gestation ? 'PREGNANT' : 'UNDIAGNOSED',
 		is_breeding_eligible: caravan.is_breeding_eligible,
 		breeding_exclusion_reason: caravan.breeding_exclusion_reason,
 		breeding_exclusion_reason_label: caravan.breeding_exclusion_reason_label,

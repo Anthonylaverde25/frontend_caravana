@@ -5,7 +5,7 @@ import { useCaravansSummary } from '@/features/caravans/hooks/useCaravansSummary
 import { useOutOfTypeNotes } from '../../hooks/useOutOfTypeNotes';
 import HerdCaravanTable from '../shared/HerdCaravanTable';
 import HerdCaravanTableSkeleton from '../shared/HerdCaravanTableSkeleton';
-import HerdCaravansToolbar, { type HerdSexFilter } from './HerdCaravansToolbar';
+import HerdCaravansToolbar, { type HerdGestationFilter, type HerdSexFilter } from './HerdCaravansToolbar';
 import HerdCaravansSelectionBar from './HerdCaravansSelectionBar';
 import type { HerdCaravanDialogsState } from '../../hooks/useHerdCaravanDialogs';
 import { UNASSIGNED_BATCH } from '../../utils/herdFormat';
@@ -37,6 +37,7 @@ export function HerdBatchCaravansTable({
 	const [searchInput, setSearchInput] = useState(initialSearch);
 	const [search, setSearch] = useState(initialSearch);
 	const [sex, setSex] = useState<HerdSexFilter>('ALL');
+	const [gestation, setGestation] = useState<HerdGestationFilter>('ALL');
 	const [sort, setSort] = useState<CaravanSummarySort>('recent');
 	const [page, setPage] = useState(0);
 	const [perPage, setPerPage] = useState(25);
@@ -48,14 +49,15 @@ export function HerdBatchCaravansTable({
 	}, [searchInput]);
 
 	// A new filter starts again from the first page.
-	useEffect(() => setPage(0), [search, sex, sort, perPage]);
+	useEffect(() => setPage(0), [search, sex, gestation, sort, perPage]);
 	// The selection belongs to the page on screen.
-	useEffect(() => setSelectedIds([]), [search, sex, sort, perPage, page, batchId]);
+	useEffect(() => setSelectedIds([]), [search, sex, gestation, sort, perPage, page, batchId]);
 
 	const { data, isLoading, isFetching, isError } = useCaravansSummary({
 		batchId,
 		search,
 		sex,
+		gestation: gestation === 'ALL' ? undefined : gestation,
 		sort,
 		page: page + 1,
 		perPage
@@ -78,10 +80,12 @@ export function HerdBatchCaravansTable({
 			<HerdCaravansToolbar
 				search={searchInput}
 				sex={sex}
+				gestation={gestation}
 				sort={sort}
 				total={total}
 				onSearchChange={setSearchInput}
 				onSexChange={setSex}
+				onGestationChange={setGestation}
 				onSortChange={setSort}
 			/>
 			<BatchBullsInServiceNotice bulls={bullsAway} />
@@ -133,7 +137,7 @@ export function HerdBatchCaravansTable({
 					color="text.secondary"
 					sx={{ px: 3.5, py: 3 }}
 				>
-					{search || sex !== 'ALL'
+					{search || sex !== 'ALL' || gestation !== 'ALL'
 						? 'Ninguna caravana coincide con los filtros.'
 						: 'El lote todavía no tiene caravanas.'}
 				</Typography>

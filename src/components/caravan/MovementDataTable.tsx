@@ -53,6 +53,11 @@ const TYPE_CONFIG: Record<
     icon: 'heroicons-outline:banknotes',
     color: 'warning',
   },
+  TRANSFER_VOID: {
+    label: 'PASO DESHECHO',
+    icon: 'heroicons-outline:arrow-uturn-left',
+    color: 'primary',
+  },
   SALE_VOID: {
     label: 'VENTA ANULADA',
     icon: 'heroicons-outline:arrow-uturn-left',

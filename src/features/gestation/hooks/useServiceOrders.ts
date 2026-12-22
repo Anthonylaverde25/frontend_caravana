@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ServiceIncident } from './useServiceIncidents';
 import axiosInstance from '@/utils/axios';
+import type { BreedingStepPayload, BreedingStepResult } from '@/core/batches/domain/breedingStep';
 import type { PlaceDecisionPayload } from './useServiceStartReview';
 import type { ServiceEntryKind } from '@/core/batches/domain/entities/Batch';
 import type { OrderNotificationRef, OrderStaffRef } from '@/components/orders/OrderResponsibilityCard';
@@ -654,6 +655,8 @@ export interface CloseServiceOrderDiagnosisPayload {
   empties_target_batch_id?: number | null;
   /** One destination per served batch for its final empties; a batch not listed keeps them. */
   empties_targets?: { batch_id: number; target_batch_id: number }[];
+  /** How the pregnant ones of each Recría batch become Cría. */
+  breeding_steps?: BreedingStepPayload[];
   bull_action?: ServiceClosureBullAction | null;
   bull_destination_batch_id?: number | null;
   scheduled_movement_date?: string | null;
@@ -672,6 +675,7 @@ export interface CloseServiceOrderDiagnosisResult {
   moved_female_ids: number[];
   /** Tacto rows whose months place the conception outside the service (recorded, left as an incident). */
   conception_warnings?: string[];
+  breeding_steps?: BreedingStepResult[];
 }
 
 /**

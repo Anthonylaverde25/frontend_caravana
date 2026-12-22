@@ -27,6 +27,7 @@ export const ACTIONS: { value: AiWriteActionCode; label: string }[] = [
 	{ value: 'batch.weighing', label: 'Pesada de lote' },
 	{ value: 'paddock.weighing', label: 'Pesada de potrero' },
 	{ value: 'service_order.unplanned', label: 'Cruce registrado como servicio' },
+	{ value: 'batch.breeding_step', label: 'Paso a Cría' },
 	{ value: 'entry_dte.load', label: 'DTE de ingreso' },
 	{ value: 'entry_dte.correct', label: 'Corrección de cabezas del DTE' },
 	{ value: 'entry.receive', label: 'Recepción de hacienda' },

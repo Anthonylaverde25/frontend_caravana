@@ -22,6 +22,7 @@ import ReplaceServiceBullDialog from '../dialogs/replace-bull/ReplaceServiceBull
 import RetireServiceBullDialog from '../dialogs/RetireServiceBullDialog';
 import ServiceOrderDiagnosisPanel from './ServiceOrderDiagnosisPanel';
 import ServiceOrderInseminationsPanel from './ServiceOrderInseminationsPanel';
+import ServiceOrderBreedingSteps from './ServiceOrderBreedingSteps';
 import ServiceOrderPlaceSection from './ServiceOrderPlaceSection';
 
 function resolveCaravans(ids: number[], caravanMap: Map<number, Caravan>): Caravan[] {
@@ -167,6 +168,7 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
             </Box>
           )}
           <ServiceOrderDiagnosisPanel order={currentOrder} showIncidents={false} />
+          {!readOnly && currentOrder && <ServiceOrderBreedingSteps orderId={currentOrder.id} />}
           <ServiceOrderZootechnicalBalance femaleCount={exposedCount} maleCount={activeMaleCaravans.length} ratio={ratio} />
           <Divider sx={{ my: 2.5 }} />
           <ServiceOrderBatchContext order={currentOrder} batch={currentBatch} daysInService={daysInService} />

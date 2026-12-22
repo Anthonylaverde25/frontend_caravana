@@ -161,18 +161,30 @@ export function HerdCaravanTableRow({
 			</TableCell>
 			<TableCell sx={cellSx}>
 				{gestation ? (
-					<Chip
-						label={gestation}
-						size="small"
-						color={caravan.gestation_status === 'PREGNANT' ? 'success' : withMilk ? 'warning' : 'default'}
-						variant="outlined"
-						title={
-							withMilk && caravan.calf_loss?.milk_until
-								? `Perdió su cría: con leche hasta el ${formatDate(caravan.calf_loss.milk_until)}, posible nodriza`
-								: undefined
-						}
-						sx={compactChipSx}
-					/>
+					<>
+						<Chip
+							label={gestation}
+							size="small"
+							color={
+								caravan.gestation_status === 'PREGNANT' ? 'success' : withMilk ? 'warning' : 'default'
+							}
+							variant="outlined"
+							title={
+								withMilk && caravan.calf_loss?.milk_until
+									? `Perdió su cría: con leche hasta el ${formatDate(caravan.calf_loss.milk_until)}, posible nodriza`
+									: undefined
+							}
+							sx={compactChipSx}
+						/>
+						{caravan.gestation_status === 'EMPTY' && caravan.empty_tacto && !caravan.calf_loss && (
+							<Typography
+								variant="caption"
+								sx={{ display: 'block', color: 'text.secondary', whiteSpace: 'nowrap' }}
+							>
+								{`tacto ${formatDate(caravan.empty_tacto.date)} · ${caravan.empty_tacto.order_code}`}
+							</Typography>
+						)}
+					</>
 				) : inService ? (
 					<BullInServiceChip bull={inService} />
 				) : (

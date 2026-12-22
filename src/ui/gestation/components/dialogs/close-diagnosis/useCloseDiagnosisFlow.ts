@@ -5,7 +5,9 @@ import { ServiceOrder, batchesWithBullsIds, useCloseServiceOrderDiagnosis } from
 import { todayIso } from '@/ui/gestation/utils/reproductiveVerdict';
 import { apiErrorData } from '@/ui/gestation/utils/apiError';
 import { notifyConceptionWarnings } from '@/ui/gestation/utils/conceptionWarnings';
-import type { DiagnosisEntryState } from '../../diagnosis-entry/diagnosisEntryModel';
+import { useClosingQuestions } from '@/features/gestation/hooks/useClosingQuestions';
+import { useBreedingAnswers } from '../../breeding-step/useBreedingAnswers';
+import { type DiagnosisEntryState, toPayload } from '../../diagnosis-entry/diagnosisEntryModel';
 import { useDiagnosisRoundContext } from '../../diagnosis-entry/useDiagnosisRoundContext';
 import { useNotInseminated } from '../../insemination-entry/useNotInseminated';
 import { useConceptionOrigins } from './useConceptionOrigins';
@@ -25,7 +27,7 @@ interface CloseFlowOptions {
 
 /**
  * State and actions of "Cerrar orden": 1) read-only confirmation, 2) the bulls (only while they
- * are still in the batch). The missing verdicts were loaded before, in "Cargar tacto"; everything
+ * are still in the batch), 3) how the pregnant ones in Recría become Cría. The missing verdicts were loaded before, in "Cargar tacto"; everything
  * is sent at once.
  */
 export function useCloseDiagnosisFlow(order: ServiceOrder, { entries = NO_ENTRIES, closingDate, onDone, onPending }: CloseFlowOptions) {
@@ -51,11 +53,25 @@ export function useCloseDiagnosisFlow(order: ServiceOrder, { entries = NO_ENTRIE
   const females = useMemo(() => (ctx.diagnosis?.females ?? []).filter((f) => !f.is_not_inseminated), [ctx.diagnosis]);
   const notInseminated = useNotInseminated(order);
   const needsBullDecision = order.status === 'APPROVED' && ctx.activeBullIds.length > 0;
-  const conception = useConceptionOrigins(order.id, decisions.closingDate, entries);
+  const diagnoses = useMemo(() => toPayload(entries).diagnoses, [entries]);
+  const questions = useClosingQuestions(order.id, decisions.closingDate, diagnoses);
+  const conception = useConceptionOrigins(questions.conception);
+  const breeding = useBreedingAnswers(questions.breeding);
   const projection = useMemo(
     () => projectClosing(females, entries, decisions.closingDate, batchesWithBullsIds(order), conception.beforeIds),
     [females, entries, decisions.closingDate, order, conception.beforeIds]
   );
+
+  const steps: CloseStep[] = ['confirm', ...(needsBullDecision ? ['bulls' as const] : []), ...(questions.breeding.length > 0 ? ['breeding' as const] : [])];
+  const position = Math.max(0, steps.indexOf(step));
+
+  /** Who stays with the bulls is decided with them; otherwise, each empty next to its own batch. */
+  const keepsBulls = needsBullDecision && decisions.bullAction !== 'MOVE_NOW';
+  const breedingBatchIds = questions.breeding.map((question) => question.batch_id);
+  const empties = {
+    breeding: keepsBulls ? [] : projection.emptiesByBatch.filter((group) => breedingBatchIds.includes(group.batchId)),
+    others: projection.emptiesByBatch.filter((group) => !breedingBatchIds.includes(group.batchId)),
+  };
 
   const updateDecisions = (patch: Partial<ClosingDecisions>) => setDecisions((prev) => ({ ...prev, ...patch }));
 
@@ -66,24 +82,36 @@ export function useCloseDiagnosisFlow(order: ServiceOrder, { entries = NO_ENTRIE
     return false;
   };
 
-  const submit = async () => {
-    if (!confirmed()) return;
+  const bullsDecided = (): boolean => {
     const problem = decisionsProblem(decisions, needsBullDecision, projection);
-    if (problem) {
-      enqueueSnackbar(problem, { variant: 'warning' });
-      return;
-    }
+    if (problem) enqueueSnackbar(problem, { variant: 'warning' });
+    return problem === null;
+  };
+
+  const breedingAnswered = (): boolean => {
+    if (breeding.validate()) return true;
+    enqueueSnackbar('Falta decir cómo pasan a Cría.', { variant: 'warning' });
+    return false;
+  };
+
+  const next = () => {
+    if (step === 'confirm' ? confirmed() : bullsDecided()) setStep(steps[position + 1]);
+  };
+
+  const submit = async () => {
+    if (!confirmed() || !bullsDecided() || !breedingAnswered()) return;
 
     try {
       const result = await closeMutation.mutateAsync({
         id: order.id,
-        payload: { ...buildClosePayload(entries, decisions, needsBullDecision, projection), not_inseminated_reasons: notInseminated.payload(), conception_origins: conception.payload },
+        payload: { ...buildClosePayload(entries, decisions, needsBullDecision, projection), not_inseminated_reasons: notInseminated.payload(), conception_origins: conception.payload, breeding_steps: breeding.payload() },
       });
       const extras = [
         result.continuation_order && `continúa en la orden ${result.continuation_order.code}`,
         result.transfer_order && `traslado de toros programado (${result.transfer_order.code})`,
       ].filter(Boolean);
-      enqueueSnackbar(`Orden ${order.code} cerrada con su diagnóstico${extras.length ? `: ${extras.join(', ')}` : ''}.`, {
+      const passed = (result.breeding_steps ?? []).map((item) => ` ${item.message}`).join('');
+      enqueueSnackbar(`Orden ${order.code} cerrada con su diagnóstico${extras.length ? `: ${extras.join(', ')}` : ''}.${passed}`, {
         variant: 'success',
       });
       notifyConceptionWarnings(enqueueSnackbar, result.conception_warnings ?? []);
@@ -95,18 +123,27 @@ export function useCloseDiagnosisFlow(order: ServiceOrder, { entries = NO_ENTRIE
         return;
       }
       if (conception.flag(data.errors)) setStep('confirm');
+      if (breeding.flag(data.errors)) {
+        // The herd may have changed since it was asked: the block is read again.
+        await questions.refetch();
+        setStep('breeding');
+      }
       enqueueSnackbar(data.message || 'No se pudo cerrar la orden.', { variant: data.code ? 'warning' : 'error' });
     }
   };
 
   return {
     ctx,
-    step,
-    back: () => setStep('confirm'),
-    next: () => {
-      if (confirmed()) setStep('bulls');
-    },
+    step: steps[position],
+    steps,
+    isFirstStep: position === 0,
+    isLastStep: position === steps.length - 1,
+    back: () => setStep(steps[position - 1]),
+    next,
+    isLoadingQuestions: questions.isLoading,
     conception,
+    breeding,
+    empties,
     decisions,
     updateDecisions,
     projection,

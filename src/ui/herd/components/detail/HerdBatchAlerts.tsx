@@ -1,9 +1,6 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import { Alert, Button, Paper, Stack, Typography } from '@mui/material';
 import type { BatchAlert } from '@/core/batches/domain/entities/BatchOverview';
-import SanitaryExposureAlertDialog from '@/ui/gestation/components/sanitary-exposure/SanitaryExposureAlertDialog';
-import { orderLink } from '../../utils/herdFormat';
+import { useBatchAlertAction } from '../../hooks/useBatchAlertAction';
 
 interface HerdBatchAlertsProps {
 	alerts: BatchAlert[];
@@ -14,9 +11,7 @@ interface HerdBatchAlertsProps {
  * the document that explains it.
  */
 export function HerdBatchAlerts({ alerts }: HerdBatchAlertsProps) {
-	const navigate = useNavigate();
-	// A sanitary exposure is not an order: it opens its own dialog in place.
-	const [exposureAlertId, setExposureAlertId] = useState<number | null>(null);
+	const { actionOf, dialog } = useBatchAlertAction();
 
 	return (
 		<Paper
@@ -39,9 +34,7 @@ export function HerdBatchAlerts({ alerts }: HerdBatchAlertsProps) {
 			) : (
 				<Stack spacing={1}>
 					{alerts.map((alert, index) => {
-						const isExposure = alert.link?.kind === 'sanitary_exposure_alert';
-						const target = alert.link && !isExposure ? orderLink(alert.link.kind, alert.link.id) : null;
-						const open = isExposure ? () => setExposureAlertId(alert.link!.id) : target ? () => navigate(target) : null;
+						const action = actionOf(alert);
 
 						return (
 							<Alert
@@ -49,14 +42,14 @@ export function HerdBatchAlerts({ alerts }: HerdBatchAlertsProps) {
 								severity={alert.severity}
 								sx={{ fontSize: '0.8rem', py: 0.25, alignItems: 'center' }}
 								action={
-									open ? (
+									action ? (
 										<Button
 											size="small"
 											color="inherit"
-											onClick={open}
+											onClick={action.onClick}
 											sx={{ fontWeight: 700, textTransform: 'none', whiteSpace: 'nowrap' }}
 										>
-											{alert.link?.code ?? 'Ver'}
+											{action.label}
 										</Button>
 									) : undefined
 								}
@@ -67,7 +60,7 @@ export function HerdBatchAlerts({ alerts }: HerdBatchAlertsProps) {
 					})}
 				</Stack>
 			)}
-			<SanitaryExposureAlertDialog alertId={exposureAlertId} onClose={() => setExposureAlertId(null)} />
+			{dialog}
 		</Paper>
 	);
 }

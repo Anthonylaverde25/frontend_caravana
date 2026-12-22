@@ -14,7 +14,7 @@ interface HerdBatchReproductionPanelProps {
 	lser01SheetBatchId: number | null;
 }
 
-/** The females of a batch that breeds or was in a service: pregnant, without a pregnancy on record, and overdue births. */
+/** The females of a batch that breeds or was in a service: pregnant, empty, without diagnosis, and overdue births. */
 export function HerdBatchReproductionPanel({
 	reproductive,
 	activeServiceCode,
@@ -64,9 +64,14 @@ export function HerdBatchReproductionPanel({
 					tone={reproductive.pregnant > 0 ? 'success' : 'default'}
 				/>
 				<HerdBatchFigure
-					label="Sin preñez registrada"
-					value={reproductive.without_gestation}
-					hint="Vacías o sin diagnóstico"
+					label="Vacías"
+					value={reproductive.empty}
+					hint="Por su último tacto"
+				/>
+				<HerdBatchFigure
+					label="Sin diagnóstico"
+					value={reproductive.undiagnosed}
+					hint="Sin tacto, o servidas de nuevo"
 				/>
 				<HerdBatchFigure
 					label="Partos vencidos"

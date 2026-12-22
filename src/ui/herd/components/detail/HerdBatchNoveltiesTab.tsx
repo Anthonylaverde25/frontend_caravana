@@ -1,11 +1,8 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { BatchAlert, BatchAlertSeverity } from '@/core/batches/domain/entities/BatchOverview';
-import SanitaryExposureAlertDialog from '@/ui/gestation/components/sanitary-exposure/SanitaryExposureAlertDialog';
 import HerdBatchSection from './summary/HerdBatchSection';
-import { orderLink } from '../../utils/herdFormat';
+import { useBatchAlertAction } from '../../hooks/useBatchAlertAction';
 
 interface HerdBatchNoveltiesTabProps {
 	alerts: BatchAlert[];
@@ -22,8 +19,7 @@ const SEVERITY: Record<BatchAlertSeverity, { icon: string; color: string; label:
  * Displays active batch alerts, sanitaries, overdue tasks and incidents with direct action links.
  */
 export function HerdBatchNoveltiesTab({ alerts = [] }: HerdBatchNoveltiesTabProps) {
-	const navigate = useNavigate();
-	const [exposureAlertId, setExposureAlertId] = useState<number | null>(null);
+	const { actionOf, dialog } = useBatchAlertAction();
 
 	const errorCount = alerts.filter((a) => a.severity === 'error').length;
 	const warningCount = alerts.filter((a) => a.severity === 'warning').length;
@@ -90,13 +86,7 @@ export function HerdBatchNoveltiesTab({ alerts = [] }: HerdBatchNoveltiesTabProp
 				) : (
 					<Stack spacing={1.5}>
 						{alerts.map((alert, index) => {
-							const isExposure = alert.link?.kind === 'sanitary_exposure_alert';
-							const target = alert.link && !isExposure ? orderLink(alert.link.kind, alert.link.id) : null;
-							const open = isExposure
-								? () => setExposureAlertId(alert.link!.id)
-								: target
-									? () => navigate(target)
-									: null;
+							const action = actionOf(alert);
 							const severity = SEVERITY[alert.severity];
 
 							return (
@@ -129,11 +119,11 @@ export function HerdBatchNoveltiesTab({ alerts = [] }: HerdBatchNoveltiesTabProp
 											</Typography>
 										</Box>
 									</Stack>
-									{open && (
+									{action && (
 										<Button
 											size="small"
 											variant="outlined"
-											onClick={open}
+											onClick={action.onClick}
 											sx={{
 												borderRadius: '6px',
 												fontWeight: 700,
@@ -142,7 +132,7 @@ export function HerdBatchNoveltiesTab({ alerts = [] }: HerdBatchNoveltiesTabProp
 												flexShrink: 0
 											}}
 										>
-											{alert.link?.code ?? 'Ver detalle'}
+											{action.label}
 										</Button>
 									)}
 								</Paper>
@@ -151,10 +141,7 @@ export function HerdBatchNoveltiesTab({ alerts = [] }: HerdBatchNoveltiesTabProp
 					</Stack>
 				)}
 
-				<SanitaryExposureAlertDialog
-					alertId={exposureAlertId}
-					onClose={() => setExposureAlertId(null)}
-				/>
+				{dialog}
 			</HerdBatchSection>
 		</Box>
 	);

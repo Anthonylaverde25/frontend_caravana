@@ -85,9 +85,11 @@ export function gestationLabel(
 	if (status === 'PREGNANT') return 'Preñada';
 
 	// Not a service failure: she conceived and lost her calf.
-	if (status === 'NONE' && calfLoss) return calfLoss.label;
+	if (status !== null && calfLoss) return calfLoss.label;
 
-	if (status === 'NONE') return 'Sin preñez';
+	if (status === 'EMPTY') return 'Vacía';
+
+	if (status === 'UNDIAGNOSED') return 'Sin diagnóstico';
 
 	return null;
 }

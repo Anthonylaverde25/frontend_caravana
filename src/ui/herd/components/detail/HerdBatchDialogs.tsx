@@ -8,9 +8,13 @@ import ChangeBatchManagementDialog from '@/ui/activities/dialogs/ChangeBatchMana
 import TagCalvesDialog from '../tag-calves/TagCalvesDialog';
 import CastrationDialog from '../castration/CastrationDialog';
 import DehorningDialog from '../dehorning/DehorningDialog';
+import PassToBreedingDialog from '../breeding-step/PassToBreedingDialog';
+import VoidBreedingStepDialog from '../breeding-step/VoidBreedingStepDialog';
+import type { StandingBreedingStep } from '@/core/batches/domain/breedingStep';
 
 export type HerdBatchDialog =
-	| { kind: 'add' | 'weigh' | 'service' | 'consume' | 'tag' | 'management' | 'castrate' | 'dehorn' }
+	| { kind: 'add' | 'weigh' | 'service' | 'consume' | 'tag' | 'management' | 'castrate' | 'dehorn' | 'breeding' }
+	| { kind: 'void-breeding'; steps: StandingBreedingStep[] }
 	/** Without ids the transfer opens with nothing ticked; with them, those caravans ticked. */
 	| { kind: 'transfer'; caravanIds: number[] | undefined; targetBatchId?: number }
 	| null;
@@ -91,6 +95,20 @@ export function HerdBatchDialogs({ batch, dialog, onClose }: HerdBatchDialogsPro
 					open
 					onClose={onClose}
 					batch={batch}
+				/>
+			);
+		case 'breeding':
+			return (
+				<PassToBreedingDialog
+					batch={{ id: batch.id as number, name: batch.name }}
+					onClose={onClose}
+				/>
+			);
+		case 'void-breeding':
+			return (
+				<VoidBreedingStepDialog
+					steps={dialog.steps}
+					onClose={onClose}
 				/>
 			);
 		case 'management':

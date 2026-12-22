@@ -1,12 +1,14 @@
 import { Alert, Box, FormControlLabel, MenuItem, Radio, RadioGroup, Stack, TextField, Typography } from '@mui/material';
 import type { ServiceClosureBullAction, ServiceClosureRemainingFemalesAction } from '@/features/gestation/hooks/useServiceOrders';
 import type { BatchOption } from '../../diagnosis-entry/DiagnosisEntryRow';
-import type { ClosingDecisions, ProjectedClosing } from './closeDiagnosisModel';
+import type { ClosingDecisions, EmptiesGroup, ProjectedClosing } from './closeDiagnosisModel';
 import EmptiesDestinationFields from './EmptiesDestinationFields';
 
 interface BullsDecisionStepProps {
   bulls: { id: number; identification: string }[];
   projection: ProjectedClosing;
+  /** The final empties decided here; the ones of a Recría batch may be decided with its pregnant ones. */
+  empties: EmptiesGroup[];
   decisions: ClosingDecisions;
   onDecisions: (patch: Partial<ClosingDecisions>) => void;
   destinations: BatchOption[];
@@ -27,7 +29,7 @@ const fieldSx = { bgcolor: 'action.hover' };
  * they do not leave now, the non-pregnant females that would stay with them must leave the batch
  * or go on in a continuation order: otherwise they would be exposed with no order recording it.
  */
-export default function BullsDecisionStep({ bulls, projection, decisions, onDecisions, destinations, destinationsFor }: BullsDecisionStepProps) {
+export default function BullsDecisionStep({ bulls, projection, empties, decisions, onDecisions, destinations, destinationsFor }: BullsDecisionStepProps) {
   const keepsBulls = decisions.bullAction !== null && decisions.bullAction !== 'MOVE_NOW';
   const batchSelect = (label: string, value: number | null, onChange: (id: number | null) => void, options: BatchOption[] = destinations) => (
     <TextField
@@ -80,9 +82,9 @@ export default function BullsDecisionStep({ bulls, projection, decisions, onDeci
       {decisions.bullAction === 'MOVE_NOW' && (
         <Stack spacing={2}>
           {batchSelect('Lote de destino de los toros', decisions.bullDestinationBatchId, (id) => onDecisions({ bullDestinationBatchId: id }))}
-          {projection.emptiesByBatch.length > 0 && (
+          {empties.length > 0 && (
             <EmptiesDestinationFields
-              groups={projection.emptiesByBatch}
+              groups={empties}
               targets={decisions.emptiesTargets}
               onChange={(emptiesTargets) => onDecisions({ emptiesTargets })}
               destinationsFor={destinationsFor}

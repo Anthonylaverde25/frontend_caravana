@@ -220,6 +220,7 @@ const MOVEMENT_LABELS: Record<CaravanMovement['type'], string> = {
 	EXIT: 'Egreso',
 	TRANSFER: 'Traslado',
 	SALE: 'Venta',
+	TRANSFER_VOID: 'Traslado deshecho',
 	SALE_VOID: 'Anulación de venta',
 	DEATH: 'Muerte'
 };

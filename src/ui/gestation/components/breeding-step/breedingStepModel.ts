@@ -1,0 +1,93 @@
+import type {
+	BreedingAnswer,
+	BreedingFemale,
+	BreedingQuestion,
+	BreedingRest,
+	BreedingStepPayload
+} from '@/core/batches/domain/breedingStep';
+
+/** What the user has answered so far about one batch. Nothing comes answered. */
+export interface BreedingDraft {
+	answer: BreedingAnswer | null;
+	targetBatchId: number | null;
+	newBatchName: string;
+	/** The ones ticked in the sheet; null = all of them. */
+	chosenIds: number[] | null;
+	rest: BreedingRest | null;
+	toReplacement: boolean | null;
+}
+
+/** Problem of each field, named as the API names it. */
+export type BreedingErrors = Partial<Record<keyof BreedingStepPayload | 'date', string>>;
+
+export const EMPTY_DRAFT: BreedingDraft = {
+	answer: null,
+	targetBatchId: null,
+	newBatchName: '',
+	chosenIds: null,
+	rest: null,
+	toReplacement: null
+};
+
+/** They go to another batch, so the user can say which ones. */
+export const movesAnimals = (answer: BreedingAnswer | null) => answer === 'EXISTING_BATCH' || answer === 'NEW_BATCH';
+
+/** The ones that become Cría with that answer. */
+export function passingFemales(question: BreedingQuestion, draft: BreedingDraft): BreedingFemale[] {
+	if (draft.answer === 'WHOLE_BATCH') return question.females;
+
+	if (!movesAnimals(draft.answer)) return [];
+
+	if (draft.chosenIds === null) return question.females;
+
+	const chosen = new Set(draft.chosenIds);
+	return question.females.filter((female) => chosen.has(female.caravan_id));
+}
+
+export const asksReplacement = (question: BreedingQuestion, draft: BreedingDraft) =>
+	passingFemales(question, draft).filter((female) => female.asks_replacement).length;
+
+/** What is missing to send the answer. Validated on click. */
+export function breedingProblems(question: BreedingQuestion, draft: BreedingDraft): BreedingErrors {
+	const problems: BreedingErrors = {};
+
+	if (draft.answer === null) return { answer: 'Elegí cómo pasan a Cría.' };
+
+	if (draft.answer === 'EXISTING_BATCH' && !question.targets.some((target) => target.id === draft.targetBatchId)) {
+		problems.target_batch_id = 'Elegí el lote de Cría.';
+	}
+
+	if (draft.answer === 'NEW_BATCH' && draft.newBatchName.trim() === '')
+		problems.new_batch_name = 'Poné el nombre del lote nuevo.';
+
+	if (movesAnimals(draft.answer)) {
+		const passing = passingFemales(question, draft).length;
+
+		if (passing === 0) problems.caravan_ids = 'Elegí al menos una que pase a Cría.';
+
+		if (passing > 0 && passing < question.females.length && draft.rest === null) {
+			problems.rest = 'Elegí qué pasa con las que no pasan a Cría.';
+		}
+	}
+
+	if (asksReplacement(question, draft) > 0 && draft.toReplacement === null) {
+		problems.to_replacement = 'Elegí si quedan como futuras madres.';
+	}
+
+	return problems;
+}
+
+export function breedingPayload(question: BreedingQuestion, draft: BreedingDraft): BreedingStepPayload {
+	const passing = passingFemales(question, draft);
+	const some = movesAnimals(draft.answer) && passing.length < question.females.length;
+
+	return {
+		batch_id: question.batch_id,
+		answer: draft.answer!,
+		target_batch_id: draft.answer === 'EXISTING_BATCH' ? draft.targetBatchId : null,
+		new_batch_name: draft.answer === 'NEW_BATCH' ? draft.newBatchName.trim() : null,
+		caravan_ids: some ? passing.map((female) => female.caravan_id) : null,
+		rest: some ? draft.rest : null,
+		to_replacement: asksReplacement(question, draft) > 0 ? draft.toReplacement : null
+	};
+}

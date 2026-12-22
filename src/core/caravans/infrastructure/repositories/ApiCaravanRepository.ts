@@ -117,6 +117,7 @@ export class ApiCaravanRepository implements ICaravanRepository {
     if (params.perPage) queryParams.per_page = params.perPage;
     if (params.sort && params.sort !== 'identification') queryParams.sort = params.sort;
     if (params.categoryId) queryParams.category_id = params.categoryId;
+    if (params.gestation) queryParams.gestation = params.gestation;
 
     const response = await axiosInstance.get<any>('/caravans/summary', {
       headers,

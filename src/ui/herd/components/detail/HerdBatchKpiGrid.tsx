@@ -100,9 +100,14 @@ export function HerdBatchKpiGrid({ batch, overview }: HerdBatchKpiGridProps) {
 						tone="success"
 					/>
 					<HerdKpiCard
-						label="Sin preñez registrada"
-						value={reproductive.without_gestation}
-						hint="Vacías o sin diagnóstico"
+						label="Vacías"
+						value={reproductive.empty}
+						hint="Por su último tacto"
+					/>
+					<HerdKpiCard
+						label="Sin diagnóstico"
+						value={reproductive.undiagnosed}
+						hint="Sin tacto, o servidas de nuevo"
 					/>
 					<HerdKpiCard
 						label="Partos vencidos"

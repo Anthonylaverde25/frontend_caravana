@@ -1,0 +1,80 @@
+/** How the pregnant females of a Recría batch become Cría. */
+export type BreedingAnswer = 'EXISTING_BATCH' | 'NEW_BATCH' | 'WHOLE_BATCH' | 'FOR_SALE' | 'LATER';
+export type BreedingRest = 'FOR_SALE' | 'LATER';
+
+export interface BreedingFemale {
+	caravan_id: number;
+	identification: string;
+	/** She already calved: passes with her calf. */
+	calved: boolean;
+	/** A heifer that is not «Reposición»: the user says whether she stays as a mother. */
+	asks_replacement: boolean;
+	weight: number | null;
+	/** «Son para venta», said before; only told when asked from the batch. */
+	for_sale?: boolean;
+}
+
+export interface BreedingTarget {
+	id: number;
+	name: string;
+	paddock_name: string | null;
+	same_paddock: boolean;
+}
+
+/** What the API asks about one Recría batch. */
+export interface BreedingQuestion {
+	batch_id: number;
+	batch_name: string;
+	paddock_id: number | null;
+	paddock_name: string | null;
+	females: BreedingFemale[];
+	/** Only shown as suggested, never answered for the user. */
+	suggested: BreedingAnswer | null;
+	/** Why the whole batch cannot become Cría; null when it can. */
+	whole_batch_problem: string | null;
+	/** The ones that would become Cría without being pregnant, with the whole batch. */
+	not_pregnant: number;
+	targets: BreedingTarget[];
+}
+
+/** One answer, as the API takes it. */
+export interface BreedingStepPayload {
+	batch_id: number;
+	answer: BreedingAnswer;
+	target_batch_id: number | null;
+	new_batch_name: string | null;
+	/** Null = all of them. */
+	caravan_ids: number[] | null;
+	rest: BreedingRest | null;
+	to_replacement: boolean | null;
+}
+
+export interface BreedingStepResult {
+	batch_id: number;
+	batch_name: string;
+	answer: BreedingAnswer;
+	step_id: number | null;
+	target_batch_id: number | null;
+	target_batch_name: string | null;
+	passed: number;
+	order_code: string | null;
+	message: string;
+}
+
+/** A step that still holds: it can be undone. */
+export interface StandingBreedingStep {
+	id: number;
+	kind: 'EXISTING_BATCH' | 'NEW_BATCH' | 'WHOLE_BATCH';
+	stepped_on: string;
+	animals: number;
+	source_batch_name: string;
+	target_batch_name: string;
+}
+
+/** What undoing it puts back, or why it cannot be undone. */
+export interface BreedingStepVoidPreview {
+	id: number;
+	can_void: boolean;
+	blockers: string[];
+	effects: string[];
+}

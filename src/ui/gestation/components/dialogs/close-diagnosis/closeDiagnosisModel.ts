@@ -8,7 +8,7 @@ import type {
 } from '@/features/gestation/hooks/useServiceOrders';
 import { DiagnosisEntryState, entryOf, isPendingOn, toPayload } from '../../diagnosis-entry/diagnosisEntryModel';
 
-export type CloseStep = 'confirm' | 'bulls';
+export type CloseStep = 'confirm' | 'bulls' | 'breeding';
 
 /** Order-level decisions of the closing (confirmation and bulls). */
 export interface ClosingDecisions {

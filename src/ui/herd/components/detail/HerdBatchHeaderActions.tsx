@@ -7,6 +7,10 @@ interface HerdBatchHeaderActionsProps {
 	onAddCaravans: () => void;
 	onTransfer: () => void;
 	onChangeManagement: () => void;
+	/** Only in a Recría batch, for whoever can transfer. */
+	onPassToBreeding?: () => void;
+	/** Only when a step to Cría brought animals here and still holds. */
+	onVoidBreeding?: () => void;
 }
 
 const iconButtonSx = {
@@ -26,7 +30,9 @@ export function HerdBatchHeaderActions({
 	onPrintSheet,
 	onAddCaravans,
 	onTransfer,
-	onChangeManagement
+	onChangeManagement,
+	onPassToBreeding,
+	onVoidBreeding
 }: HerdBatchHeaderActionsProps) {
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 	const run = (action: () => void) => () => {
@@ -66,6 +72,22 @@ export function HerdBatchHeaderActions({
 					</ListItemIcon>
 					<ListItemText>Trasladar animales</ListItemText>
 				</MenuItem>
+				{onPassToBreeding && (
+					<MenuItem onClick={run(onPassToBreeding)}>
+						<ListItemIcon>
+							<FuseSvgIcon size={18}>heroicons-outline:arrow-right-circle</FuseSvgIcon>
+						</ListItemIcon>
+						<ListItemText>Pasar a Cría</ListItemText>
+					</MenuItem>
+				)}
+				{onVoidBreeding && (
+					<MenuItem onClick={run(onVoidBreeding)}>
+						<ListItemIcon>
+							<FuseSvgIcon size={18}>heroicons-outline:arrow-uturn-left</FuseSvgIcon>
+						</ListItemIcon>
+						<ListItemText>Deshacer paso a Cría</ListItemText>
+					</MenuItem>
+				)}
 				<MenuItem onClick={run(onChangeManagement)}>
 					<ListItemIcon>
 						<FuseSvgIcon size={18}>heroicons-outline:home-modern</FuseSvgIcon>

@@ -1,10 +1,7 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import { Box, Button, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { BatchAlert, BatchAlertSeverity } from '@/core/batches/domain/entities/BatchOverview';
-import SanitaryExposureAlertDialog from '@/ui/gestation/components/sanitary-exposure/SanitaryExposureAlertDialog';
-import { orderLink } from '../../../utils/herdFormat';
+import { useBatchAlertAction } from '../../../hooks/useBatchAlertAction';
 
 const SEVERITY: Record<BatchAlertSeverity, { icon: string; color: string }> = {
 	error: { icon: 'heroicons-outline:exclamation-circle', color: 'error.main' },
@@ -24,16 +21,12 @@ interface HerdBatchNoveltiesProps {
  * The rest wait in their tab. With nothing pending the line is not there at all.
  */
 export function HerdBatchNovelties({ alerts, onShowAll }: HerdBatchNoveltiesProps) {
-	const navigate = useNavigate();
-	// A sanitary exposure is not an order: it opens its own dialog in place.
-	const [exposureAlertId, setExposureAlertId] = useState<number | null>(null);
+	const { actionOf, dialog } = useBatchAlertAction();
 	const alert = alerts[0];
 
 	if (!alert) return null;
 
-	const isExposure = alert.link?.kind === 'sanitary_exposure_alert';
-	const target = alert.link && !isExposure ? orderLink(alert.link.kind, alert.link.id) : null;
-	const open = isExposure ? () => setExposureAlertId(alert.link!.id) : target ? () => navigate(target) : null;
+	const action = actionOf(alert);
 	const severity = SEVERITY[alert.severity];
 	const others = alerts.length - 1;
 
@@ -66,20 +59,17 @@ export function HerdBatchNovelties({ alerts, onShowAll }: HerdBatchNoveltiesProp
 					{`Ver ${others} ${others === 1 ? 'novedad más' : 'novedades más'}`}
 				</Button>
 			)}
-			{open && (
+			{action && (
 				<Button
 					variant="text"
 					size="small"
-					onClick={open}
+					onClick={action.onClick}
 					sx={linkSx}
 				>
-					{alert.link?.code ?? 'Ver'}
+					{action.label}
 				</Button>
 			)}
-			<SanitaryExposureAlertDialog
-				alertId={exposureAlertId}
-				onClose={() => setExposureAlertId(null)}
-			/>
+			{dialog}
 		</Box>
 	);
 }
