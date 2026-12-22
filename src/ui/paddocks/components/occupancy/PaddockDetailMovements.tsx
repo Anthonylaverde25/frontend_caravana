@@ -1,5 +1,6 @@
 import { Box, Skeleton, Typography } from '@mui/material';
 import { formatDate } from '@/core/paddocks/domain/rules/paddockRules';
+import { paddockMovements } from '@/core/paddocks/domain/rules/paddockMovements';
 import { usePaddockHistory } from '@/features/paddocks/hooks/usePaddockOccupancy';
 
 const MAX_SHOWN = 15;
@@ -18,19 +19,7 @@ export default function PaddockDetailMovements({ paddockId }: { paddockId: numbe
 		);
 	}
 
-	const events = (stays ?? [])
-		.flatMap((s) => [
-			{ date: s.enteredOn, text: `Entró ${s.batchName ?? 'un lote'}` },
-			...(s.leftOn
-				? [
-						{
-							date: s.leftOn,
-							text: `Salió ${s.batchName ?? 'un lote'}${s.exitSourceLabel ? ` · ${s.exitSourceLabel}` : ''}`
-						}
-					]
-				: [])
-		])
-		.sort((a, b) => b.date.localeCompare(a.date));
+	const events = paddockMovements(stays ?? []);
 
 	return (
 		<Box sx={{ px: 3, pb: 3 }}>
@@ -39,9 +28,9 @@ export default function PaddockDetailMovements({ paddockId }: { paddockId: numbe
 					Todavía no tiene movimientos registrados.
 				</Typography>
 			) : (
-				events.slice(0, MAX_SHOWN).map((event, index) => (
+				events.slice(0, MAX_SHOWN).map((event) => (
 					<Box
-						key={`${event.date}-${index}`}
+						key={event.key}
 						sx={{
 							display: 'grid',
 							gridTemplateColumns: '104px minmax(0, 1fr)',
@@ -54,7 +43,9 @@ export default function PaddockDetailMovements({ paddockId }: { paddockId: numbe
 						<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
 							{formatDate(event.date)}
 						</Typography>
-						<Typography sx={{ fontSize: '0.82rem' }}>{event.text}</Typography>
+						<Typography
+							sx={{ fontSize: '0.82rem' }}
+						>{`${event.kind} ${event.batchName}${event.exitLabel ? ` · ${event.exitLabel}` : ''}`}</Typography>
 					</Box>
 				))
 			)}

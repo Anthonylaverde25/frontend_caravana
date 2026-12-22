@@ -15,6 +15,11 @@ export const TASKS_ROUTE = '/tasks';
 
 export const PADDOCKS_ROUTE = '/paddocks';
 
+/** Paddocks as a table, under evaluation beside PADDOCKS_ROUTE. */
+export const PADDOCKS_TABLE_ROUTE = '/paddocks-2';
+
+export const paddockProfilePath = (paddockId: number) => `${PADDOCKS_TABLE_ROUTE}/${paddockId}`;
+
 /** File types the sheet reader accepts. */
 export const SHEET_FILE_TYPES = '.png,.jpg,.jpeg,.webp,.pdf';
 

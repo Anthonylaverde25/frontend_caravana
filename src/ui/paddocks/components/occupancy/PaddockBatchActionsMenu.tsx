@@ -1,16 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import {
-	Button,
-	Divider,
-	IconButton,
-	ListItemIcon,
-	ListItemText,
-	Menu,
-	MenuItem,
-	Stack,
-	Tooltip
-} from '@mui/material';
+import { Button, Divider, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Stack, Tooltip } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
@@ -25,6 +15,8 @@ interface PaddockBatchActionsMenuProps {
 	canMove: boolean;
 	canStartService: boolean;
 	actions: HerdNavigatorActions;
+	/** Off where the batch name is already the link to its page. */
+	showOpen?: boolean;
 }
 
 /**
@@ -37,14 +29,13 @@ export default function PaddockBatchActionsMenu({
 	batch,
 	canMove,
 	canStartService,
-	actions
+	actions,
+	showOpen = true
 }: PaddockBatchActionsMenuProps) {
 	const navigate = useNavigate();
 	const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
-	const showStartService = Boolean(
-		canStartService && !paddock.service && batch?.canStartService()
-	);
+	const showStartService = Boolean(canStartService && !paddock.service && batch?.canStartService());
 
 	const runAndClose = (callback: () => void) => {
 		setMenuAnchor(null);
@@ -89,25 +80,27 @@ export default function PaddockBatchActionsMenu({
 					Mover
 				</Button>
 			)}
-			<Button
-				size="small"
-				variant="text"
-				onClick={() => navigate(herdBatchPath(occupant.id))}
-				endIcon={<FuseSvgIcon size={13}>heroicons-outline:arrow-top-right-on-square</FuseSvgIcon>}
-				sx={(theme) => ({
-					height: 30,
-					px: 1.25,
-					borderRadius: '6px',
-					textTransform: 'none',
-					fontSize: '0.78rem',
-					fontWeight: 600,
-					color: 'primary.main',
-					bgcolor: alpha(theme.palette.primary.main, 0.06),
-					'&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.13) }
-				})}
-			>
-				Abrir lote
-			</Button>
+			{showOpen && (
+				<Button
+					size="small"
+					variant="text"
+					onClick={() => navigate(herdBatchPath(occupant.id))}
+					endIcon={<FuseSvgIcon size={13}>heroicons-outline:arrow-top-right-on-square</FuseSvgIcon>}
+					sx={(theme) => ({
+						height: 30,
+						px: 1.25,
+						borderRadius: '6px',
+						textTransform: 'none',
+						fontSize: '0.78rem',
+						fontWeight: 600,
+						color: 'primary.main',
+						bgcolor: alpha(theme.palette.primary.main, 0.06),
+						'&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.13) }
+					})}
+				>
+					Abrir lote
+				</Button>
+			)}
 			<Tooltip title="Acciones del lote">
 				<IconButton
 					size="small"

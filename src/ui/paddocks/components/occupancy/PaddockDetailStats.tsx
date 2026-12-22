@@ -2,6 +2,7 @@ import { Box, Stack, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
+import { restTargetLabel } from '@/core/paddocks/domain/rules/paddockMapRules';
 import { categoryTitle, sexBreakdown } from '@/core/batches/domain/rules/categorySexes';
 import {
 	formatDate,
@@ -47,7 +48,9 @@ function buildStats(paddock: PaddockOccupancy): StatItem[] {
 			{
 				label: 'Descanso',
 				value: paddock.daysResting !== null ? sinceLabel(paddock.daysResting) : '—',
-				hint: paddock.lastLeftOn ? `desde el ${formatDate(paddock.lastLeftOn)}` : 'sin uso registrado',
+				hint: paddock.lastLeftOn
+					? [`desde el ${formatDate(paddock.lastLeftOn)}`, restTargetLabel(paddock)].filter(Boolean).join(' · ')
+					: 'sin uso registrado',
 				icon: 'heroicons-outline:clock',
 				accent: '#15803D',
 				valueColor: paddock.daysResting !== null ? '#15803D' : undefined

@@ -7,13 +7,17 @@ import {
 	BOUNDARY_LABEL_SOURCE,
 	BOUNDARY_LAYERS,
 	BOUNDARY_SOURCE,
-	kindColor,
-	labelFont
+	fillColor,
+	fillOpacity,
+	labelFont,
+	lineColor
 } from './boundaryLayerStyle';
 
 interface PaddockBoundariesLayerProps {
 	boundaries: PaddockBoundary[];
 	selectedPaddockId: number | null;
+	/** Fill of each outline by paddock id, when the map tells a state; without it, by kind and with its name. */
+	paints?: Map<number, { color: string; opacity: number }>;
 	/** Outline left out while it is being redrawn, so it does not show twice. */
 	hiddenPaddockId?: number | null;
 	/** Click on an outline; omitted while drawing, so clicks only place points. */
@@ -24,6 +28,7 @@ interface PaddockBoundariesLayerProps {
 export default function PaddockBoundariesLayer({
 	boundaries,
 	selectedPaddockId,
+	paints,
 	hiddenPaddockId = null,
 	onSelect
 }: PaddockBoundariesLayerProps) {
@@ -43,24 +48,28 @@ export default function PaddockBoundariesLayer({
 						name: b.name,
 						kind: b.kind,
 						is_active: b.isActive,
-						selected: b.paddockId === selectedPaddockId
+						selected: b.paddockId === selectedPaddockId,
+						...(paints?.has(b.paddockId) && {
+							fill: paints.get(b.paddockId)?.color,
+							fill_opacity: paints.get(b.paddockId)?.opacity
+						})
 					}
 				}))
 		}),
-		[boundaries, hiddenPaddockId, selectedPaddockId]
+		[boundaries, hiddenPaddockId, selectedPaddockId, paints]
 	);
 	const labels = useMemo<GeoJSON.FeatureCollection>(
 		() => ({
 			type: 'FeatureCollection',
 			features: boundaries
-				.filter((b) => b.paddockId !== hiddenPaddockId)
+				.filter((b) => !paints && b.paddockId !== hiddenPaddockId)
 				.map((b) => ({
 					type: 'Feature',
 					geometry: { type: 'Point', coordinates: b.centroid },
 					properties: { name: b.name }
 				}))
 		}),
-		[boundaries, hiddenPaddockId]
+		[boundaries, hiddenPaddockId, paints]
 	);
 
 	// Source and layers, once per map.
@@ -73,14 +82,14 @@ export default function PaddockBoundariesLayer({
 			id: BOUNDARY_LAYERS.fill,
 			type: 'fill',
 			source: BOUNDARY_SOURCE,
-			paint: { 'fill-color': kindColor, 'fill-opacity': ['case', ['get', 'selected'], 0.35, 0.18] }
+			paint: { 'fill-color': fillColor, 'fill-opacity': fillOpacity }
 		});
 		map.addLayer({
 			id: BOUNDARY_LAYERS.line,
 			type: 'line',
 			source: BOUNDARY_SOURCE,
 			filter: ['get', 'is_active'],
-			paint: { 'line-color': kindColor, 'line-width': 2 }
+			paint: { 'line-color': lineColor, 'line-width': 2 }
 		});
 		map.addLayer({
 			id: BOUNDARY_LAYERS.inactiveLine,
@@ -94,7 +103,7 @@ export default function PaddockBoundariesLayer({
 			type: 'line',
 			source: BOUNDARY_SOURCE,
 			filter: ['get', 'selected'],
-			paint: { 'line-color': BOUNDARY_COLORS.selected, 'line-width': 3 }
+			paint: { 'line-color': BOUNDARY_COLORS.selected, 'line-width': 4 }
 		});
 
 		const font = labelFont(map);

@@ -3,17 +3,19 @@ import { Box, Skeleton } from '@mui/material';
 import { Permission } from '@/core/access/permissions';
 import { useCan } from '@/features/access/useCan';
 import { usePaddockBoundaries } from '@/features/paddocks/hooks/usePaddockBoundaries';
+import { usePaddockOccupancy } from '@/features/paddocks/hooks/usePaddockOccupancy';
 import { usePaddocks } from '@/features/paddocks/hooks/usePaddocks';
 import FieldMap from '@/components/field-map/FieldMap';
 import FieldMapFitBounds from '@/components/field-map/FieldMapFitBounds';
 import FieldMapLocateControls from '@/components/field-map/FieldMapLocateControls';
 import { REFERENCE_FIELD } from '@/components/field-map/fitToBounds';
-import BoundaryInfoCard from './BoundaryInfoCard';
-import { MAP_HEIGHT } from './mapCardSx';
+import { LEGEND_WIDTH, MAP_HEIGHT } from './mapCardSx';
 import PaddockBoundariesLayer from './PaddockBoundariesLayer';
 import PaddocksMapToolbar, { PaddocksMapMode } from './PaddocksMapToolbar';
 import BoundaryEditPanel from './edit/BoundaryEditPanel';
 import DiscardDrawingDialog from './edit/DiscardDrawingDialog';
+import { PaddockMapLayer, paintOf } from './view/paddockPaint';
+import PaddocksMapViewMode from './view/PaddocksMapViewMode';
 
 /** A change that waits for the producer to discard an unsaved drawing. */
 type PendingChange = { mode: PaddocksMapMode; paddockId: number | null };
@@ -26,7 +28,9 @@ export default function PaddocksMapWorkspace() {
 	const canEdit = useCan()(Permission.SETTINGS_LIVESTOCK_WRITE);
 	const boundariesQuery = usePaddockBoundaries();
 	const paddocksQuery = usePaddocks(false);
+	const { data: overview, isLoading: loadingOccupancy } = usePaddockOccupancy();
 	const [mode, setMode] = useState<PaddocksMapMode>('view');
+	const [layer, setLayer] = useState<PaddockMapLayer>('occupancy');
 	const [labels, setLabels] = useState(true);
 	const [selectedId, setSelectedId] = useState<number | null>(null);
 	const [editState, setEditState] = useState({ dirty: false, hiddenPaddockId: null as number | null });
@@ -35,6 +39,12 @@ export default function PaddocksMapWorkspace() {
 	const boundaries = useMemo(() => boundariesQuery.data?.boundaries ?? [], [boundariesQuery.data]);
 	const paddocks = useMemo(() => paddocksQuery.data ?? [], [paddocksQuery.data]);
 	const activePaddocks = useMemo(() => paddocks.filter((p) => p.isActive), [paddocks]);
+
+	const occupancyById = useMemo(() => new Map((overview?.paddocks ?? []).map((p) => [p.id, p])), [overview]);
+	const paints = useMemo(
+		() => new Map(boundaries.map((b) => [b.paddockId, paintOf(occupancyById.get(b.paddockId), layer)])),
+		[boundaries, occupancyById, layer]
+	);
 
 	const apply = useCallback(
 		({ mode: nextMode, paddockId }: PendingChange) => {
@@ -67,7 +77,7 @@ export default function PaddocksMapWorkspace() {
 		[mode, activePaddocks, request]
 	);
 
-	if (boundariesQuery.isLoading || paddocksQuery.isLoading) {
+	if (boundariesQuery.isLoading || paddocksQuery.isLoading || loadingOccupancy) {
 		return (
 			<Skeleton
 				variant="rounded"
@@ -78,7 +88,12 @@ export default function PaddocksMapWorkspace() {
 	}
 
 	const selectedPaddock = paddocks.find((p) => p.id === selectedId) ?? null;
-	const selectedBoundary = boundaries.find((b) => b.paddockId === selectedId) ?? null;
+	const showsState = mode === 'view' && overview !== undefined;
+	const drawnCount = boundaries.filter((b) => b.isActive).length;
+	const coverage =
+		drawnCount < activePaddocks.length
+			? `${drawnCount} de ${activePaddocks.length} potreros dibujados${drawnCount === 0 && canEdit ? '. Entrá a «Editar contornos» para dibujarlos sobre la foto.' : ''}`
+			: null;
 	const drawing = mode === 'edit' && editState.hiddenPaddockId !== null;
 
 	return (
@@ -87,6 +102,7 @@ export default function PaddocksMapWorkspace() {
 				mode={mode}
 				onModeChange={changeMode}
 				canEdit={canEdit}
+				coverage={mode === 'view' ? coverage : null}
 				labels={labels}
 				onLabelsChange={setLabels}
 			/>
@@ -95,25 +111,30 @@ export default function PaddocksMapWorkspace() {
 				height={MAP_HEIGHT}
 				labels={labels}
 			>
-				<FieldMapFitBounds bbox={boundariesQuery.data?.bbox ?? null} />
+				<FieldMapFitBounds
+					bbox={boundariesQuery.data?.bbox ?? null}
+					coveredLeft={LEGEND_WIDTH}
+				/>
 				<PaddockBoundariesLayer
 					boundaries={boundaries}
 					selectedPaddockId={selectedId}
+					paints={showsState ? paints : undefined}
 					hiddenPaddockId={drawing ? editState.hiddenPaddockId : null}
 					onSelect={drawing ? undefined : selectOnMap}
 				/>
 				<FieldMapLocateControls />
-				{mode === 'view' ? (
-					<BoundaryInfoCard
+				{mode === 'view' && overview && (
+					<PaddocksMapViewMode
+						boundaries={boundaries}
 						paddock={selectedPaddock}
-						boundary={selectedBoundary}
-						drawnCount={boundaries.filter((b) => b.isActive).length}
-						paddockCount={activePaddocks.length}
-						archivedCount={boundaries.filter((b) => !b.isActive).length}
-						canEdit={canEdit}
-						onClose={() => setSelectedId(null)}
+						overview={overview}
+						occupancyById={occupancyById}
+						layer={layer}
+						onLayerChange={setLayer}
+						onSelect={setSelectedId}
 					/>
-				) : (
+				)}
+				{mode === 'edit' && (
 					<BoundaryEditPanel
 						paddocks={activePaddocks}
 						boundaries={boundaries}

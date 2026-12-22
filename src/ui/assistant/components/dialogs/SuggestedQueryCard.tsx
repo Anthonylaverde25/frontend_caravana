@@ -19,6 +19,7 @@ const OUTPUT_ICONS: Record<OutputVisualizationType, string> = {
 	table: 'heroicons-outline:table-cells',
 	kpis: 'heroicons-outline:sparkles',
 	timeline: 'heroicons-outline:clock',
+	map: 'heroicons-outline:map',
 	alert: 'heroicons-outline:exclamation-triangle'
 };
 

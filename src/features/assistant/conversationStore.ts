@@ -515,6 +515,8 @@ function describeBlock(block: AssistantBlock): string | null {
 			return `[Se mostró el gráfico "${block.title}" (${block.kind}, ${block.rows.length} puntos${block.n != null ? `, n = ${block.n}` : ''})]`;
 		case 'timeline':
 			return `[Se mostró la línea de tiempo "${block.title}" con ${block.events.length} eventos]`;
+		case 'paddock_map':
+			return `[Se mostró el mapa "${block.title}" con ${block.paddocks.length} potreros]`;
 		case 'action':
 			return null;
 		default:

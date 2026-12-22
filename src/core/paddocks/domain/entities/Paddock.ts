@@ -16,12 +16,17 @@ export interface Paddock {
 	 * one every indicator uses until the producer adopts the measured hectares.
 	 */
 	measuredAreaHa: string | null;
+	/** Days the producer wants it to rest; null when not declared (and always in a pen). */
+	restTargetDays: number | null;
+	/** The rest its days are compared with: the declared one or the API's default; null in a pen. */
+	effectiveRestTargetDays: number | null;
 }
 
 export interface PaddockDraft {
 	name: string;
 	code: string;
 	areaHa: string;
+	restTargetDays: string;
 	kind: PaddockKind;
 	notes: string;
 }

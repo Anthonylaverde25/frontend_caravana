@@ -14,8 +14,8 @@ import HerdBatchCompositionRow from './HerdBatchCompositionRow';
 
 interface HerdBatchCompositionTableProps {
 	categories: BatchCategoryCount[];
-	/** The lightest and the heaviest animal weighed, already formatted. */
-	range: string;
+	/** The lightest and the heaviest animal weighed, already formatted; no line without it. */
+	range?: string;
 }
 
 const edgeLeft = { pl: 3, pr: 0.75 } as const;
@@ -49,7 +49,7 @@ export function HerdBatchCompositionTable({ categories, range }: HerdBatchCompos
 		<SheetGrid
 			minWidth={280}
 			borderless
-			sx={{ height: 'auto', borderTop: 1, borderColor: 'divider' }}
+			sx={{ height: 'auto', borderTop: 1, borderTopColor: 'divider' }}
 		>
 			<TableHead>
 				<TableRow>
@@ -134,33 +134,35 @@ export function HerdBatchCompositionTable({ categories, range }: HerdBatchCompos
 						{totalWeighed > 0 ? formatWeight(totalKg, 0) : EMPTY_VALUE}
 					</TableCell>
 				</TableRow>
-				<TableRow>
-					<TableCell
-						colSpan={2}
-						sx={{
-							...foot,
-							...edgeLeft,
-							fontSize: '0.75rem',
-							color: 'text.secondary',
-							borderRight: 0
-						}}
-					>
-						Rango de pesos
-					</TableCell>
-					<TableCell
-						colSpan={3}
-						align="right"
-						sx={{
-							...foot,
-							...edgeRight,
-							fontSize: '0.75rem',
-							fontWeight: 500,
-							whiteSpace: 'nowrap'
-						}}
-					>
-						{range}
-					</TableCell>
-				</TableRow>
+				{range !== undefined && (
+					<TableRow>
+						<TableCell
+							colSpan={2}
+							sx={{
+								...foot,
+								...edgeLeft,
+								fontSize: '0.75rem',
+								color: 'text.secondary',
+								borderRight: 0
+							}}
+						>
+							Rango de pesos
+						</TableCell>
+						<TableCell
+							colSpan={3}
+							align="right"
+							sx={{
+								...foot,
+								...edgeRight,
+								fontSize: '0.75rem',
+								fontWeight: 500,
+								whiteSpace: 'nowrap'
+							}}
+						>
+							{range}
+						</TableCell>
+					</TableRow>
+				)}
 			</TableFooter>
 		</SheetGrid>
 	);

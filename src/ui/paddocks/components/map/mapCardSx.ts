@@ -1,6 +1,9 @@
 /** Height of the Paddocks map: the window below the screen's header, never under 420 px. */
 export const MAP_HEIGHT = 'max(420px, calc(100vh - 290px))';
 
+/** Color legend of the view mode, bottom left: the field is framed clear of it. */
+export const LEGEND_WIDTH = 240;
+
 /** A card floating over the map, top left: the info card and the edit panel share it. */
 export const mapCardSx = {
 	position: 'absolute',

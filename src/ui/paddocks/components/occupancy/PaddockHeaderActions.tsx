@@ -1,7 +1,8 @@
 import { Stack } from '@mui/material';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import PaddockBullsMenu from '../bulls/PaddockBullsMenu';
-import PaddockHeaderMenu, { type PaddockHeaderMenuItem } from './PaddockHeaderMenu';
+import PaddockHeaderMenu from './PaddockHeaderMenu';
+import { addBatchItems, wholePaddockItems } from './paddockMenuItems';
 import PaddockServiceLine from './PaddockServiceLine';
 
 interface PaddockHeaderActionsProps {
@@ -31,44 +32,8 @@ export default function PaddockHeaderActions({
 	onRotate,
 	onWeigh
 }: PaddockHeaderActionsProps) {
-	const several = paddock.batches.length > 1;
-
-	const batchItems: PaddockHeaderMenuItem[] = [
-		{ label: 'Nuevo lote', detail: 'Se crea en este potrero', icon: 'heroicons-outline:plus', onSelect: onNewBatch },
-		...(looseCount > 0
-			? [
-					{
-						label: `Traer lotes sin potrero (${looseCount})`,
-						detail: 'Lotes que ya existen',
-						icon: 'heroicons-outline:arrow-left-end-on-rectangle',
-						onSelect: onBringBatches
-					}
-				]
-			: [])
-	];
-
-	const paddockItems: PaddockHeaderMenuItem[] = [
-		...(canMove && paddock.batches.length > 0
-			? [
-					{
-						label: several ? 'Rotar completo' : 'Rotar',
-						detail: several ? 'Todos los lotes a otro potrero' : 'El lote a otro potrero',
-						icon: 'heroicons-outline:arrows-right-left',
-						onSelect: onRotate
-					}
-				]
-			: []),
-		...(canWeigh && paddock.heads > 0
-			? [
-					{
-						label: 'Pesar potrero',
-						detail: 'Todos los lotes en una pasada',
-						icon: 'heroicons-outline:scale',
-						onSelect: onWeigh
-					}
-				]
-			: [])
-	];
+	const batchItems = addBatchItems({ looseCount, canMove, onNewBatch, onBringBatches });
+	const paddockItems = wholePaddockItems({ paddock, canMove, canWeigh, onRotate, onWeigh });
 
 	return (
 		<Stack
@@ -81,7 +46,7 @@ export default function PaddockHeaderActions({
 			<PaddockHeaderMenu
 				label="Agregar lote"
 				icon="heroicons-outline:plus"
-				items={canMove ? batchItems : []}
+				items={batchItems}
 			/>
 			<PaddockServiceLine
 				paddock={paddock}

@@ -33,6 +33,16 @@ export const kindColor: ExpressionSpecification = [
 	BOUNDARY_COLORS.pasture
 ];
 
+/** The fill the view mode chose for the outline, or its kind's color while editing. */
+export const fillColor: ExpressionSpecification = ['coalesce', ['get', 'fill'], kindColor];
+export const fillOpacity: ExpressionSpecification = [
+	'coalesce',
+	['get', 'fill_opacity'],
+	['case', ['get', 'selected'], 0.35, 0.18]
+];
+/** Painted outlines share a white border: their color already belongs to the fill. */
+export const lineColor: ExpressionSpecification = ['case', ['has', 'fill'], BOUNDARY_COLORS.selected, kindColor];
+
 /** The font of the base style's own labels: our names use the glyphs the style already serves. */
 export function labelFont(map: MapLibreMap): string[] | null {
 	for (const layer of map.getStyle().layers) {

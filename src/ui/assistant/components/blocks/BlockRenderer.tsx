@@ -2,6 +2,7 @@ import type { AssistantBlock, BlockSize } from '@/core/assistant/domain/Assistan
 import ActionBlockView from './ActionBlockView';
 import ChartBlockView from './ChartBlockView';
 import KpiBlockView from './KpiBlockView';
+import PaddockMapBlockView from './PaddockMapBlockView';
 import SafeMarkdown from './SafeMarkdown';
 import TableBlockView from './TableBlockView';
 import TimelineBlockView from './TimelineBlockView';
@@ -36,6 +37,13 @@ export function BlockRenderer({ block, size = 'compact', onNavigate }: BlockRend
 		case 'timeline':
 			return (
 				<TimelineBlockView
+					block={block}
+					size={size}
+				/>
+			);
+		case 'paddock_map':
+			return (
+				<PaddockMapBlockView
 					block={block}
 					size={size}
 				/>

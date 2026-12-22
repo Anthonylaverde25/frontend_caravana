@@ -10,6 +10,7 @@ import FiscalDocumentEntityDrawer from './entities/FiscalDocumentEntityDrawer';
 import ItemCategoryEntityDrawer from './entities/ItemCategoryEntityDrawer';
 import ItemDocumentEntityDrawer from './entities/ItemDocumentEntityDrawer';
 import ItemEntityDrawer from './entities/ItemEntityDrawer';
+import PaddockEntityDrawer from './entities/PaddockEntityDrawer';
 import SemenLotEntityDrawer from './entities/SemenLotEntityDrawer';
 import ServiceOrderEntityDrawer from './entities/ServiceOrderEntityDrawer';
 import TransferOrderEntityDrawer from './entities/TransferOrderEntityDrawer';
@@ -44,7 +45,8 @@ const DRAWERS: Record<EntityKind, ComponentType<EntityDrawerProps>> = {
 	fiscal_document: FiscalDocumentEntityDrawer,
 	animal_category: AnimalCategoryEntityDrawer,
 	item_category: ItemCategoryEntityDrawer,
-	semen_lot: SemenLotEntityDrawer
+	semen_lot: SemenLotEntityDrawer,
+	paddock: PaddockEntityDrawer
 };
 
 export interface EntityDrawerEntry {

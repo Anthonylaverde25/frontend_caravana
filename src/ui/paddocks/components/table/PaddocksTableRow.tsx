@@ -1,0 +1,146 @@
+import { Box, Link, TableCell, TableRow, Tooltip } from '@mui/material';
+import { Link as RouterLink } from 'react-router';
+import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { SheetGridStatusCell } from '@/components/sheet-grid/SheetGridStatusCell';
+import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
+import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
+import { daysLabel, formatHa } from '@/core/paddocks/domain/rules/paddockRules';
+import { EMPTY_VALUE, formatKg, SERVICE_COLOR } from '@/ui/herd/utils/herdFormat';
+import { paddockProfilePath } from '@/ui/ximon/ximonRoutes';
+import { serviceEnded } from '../occupancy/servingBullsText';
+import { weighedHeads } from '../profile/paddockProfileModel';
+import { daysInState } from './paddockTableModel';
+
+interface PaddocksTableRowProps {
+	paddock: PaddockOccupancy;
+	index: number;
+	onOpen: () => void;
+}
+
+const ellipsis = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
+
+export default function PaddocksTableRow({ paddock, index, onOpen }: PaddocksTableRowProps) {
+	const { indexSx, textCellSx, zebraBg } = useGridCellStyles();
+	const cell = { ...textCellSx, ...ellipsis, height: 46 } as const;
+	const figure = { ...cell, fontVariantNumeric: 'tabular-nums' } as const;
+	const days = daysInState(paddock);
+	const batchNames = paddock.batches.map((b) => b.name).join(', ');
+	const { service } = paddock;
+	const incidents = paddock.openIncidents.length;
+	const weighed = weighedHeads(paddock);
+
+	return (
+		<TableRow
+			hover
+			onClick={onOpen}
+			sx={{ cursor: 'pointer', bgcolor: index % 2 === 1 ? zebraBg : undefined }}
+		>
+			<TableCell sx={indexSx}>{index + 1}</TableCell>
+			<TableCell sx={cell}>
+				<Link
+					component={RouterLink}
+					to={paddockProfilePath(paddock.id)}
+					onClick={(event) => event.stopPropagation()}
+					underline="hover"
+					sx={{ fontWeight: 600 }}
+				>
+					{paddock.name}
+				</Link>
+				{paddock.kind === 'PEN' && (
+					<Box
+						component="span"
+						sx={{ fontSize: '0.75rem', color: 'text.secondary' }}
+					>
+						{' · corral'}
+					</Box>
+				)}
+			</TableCell>
+			<TableCell sx={cell}>
+				<Box
+					component="span"
+					sx={{
+						display: 'inline-block',
+						width: 8,
+						height: 8,
+						mr: 1,
+						borderRadius: '50%',
+						border: 2,
+						borderColor: paddock.isOccupied ? 'success.main' : 'text.disabled',
+						bgcolor: paddock.isOccupied ? 'success.main' : 'transparent'
+					}}
+				/>
+				{paddock.isOccupied ? 'Ocupado' : 'Libre'}
+			</TableCell>
+			<TableCell
+				align="right"
+				sx={figure}
+			>
+				{days === null ? EMPTY_VALUE : days === 0 ? 'Hoy' : daysLabel(days)}
+			</TableCell>
+			<TableCell
+				align="right"
+				sx={figure}
+			>
+				{paddock.batches.length || EMPTY_VALUE}
+			</TableCell>
+			<TableCell
+				title={batchNames}
+				sx={{ ...cell, color: batchNames ? 'text.primary' : 'text.secondary' }}
+			>
+				{batchNames || 'Sin lotes'}
+			</TableCell>
+			<TableCell
+				align="right"
+				sx={{ ...figure, fontWeight: 600 }}
+			>
+				{paddock.heads || EMPTY_VALUE}
+			</TableCell>
+			<TableCell
+				align="right"
+				sx={figure}
+			>
+				{paddock.totalKg ? (
+					<Tooltip title={`Suma de ${weighed.weighed} de ${weighed.heads} cabezas pesadas`}>
+						<span>{formatKg(paddock.totalKg, 0)}</span>
+					</Tooltip>
+				) : (
+					EMPTY_VALUE
+				)}
+			</TableCell>
+			<TableCell
+				align="right"
+				sx={figure}
+			>
+				{formatHa(paddock.areaHa) ?? EMPTY_VALUE}
+			</TableCell>
+			<TableCell
+				align="right"
+				sx={figure}
+			>
+				{paddock.isOccupied && paddock.headsPerHa !== null
+					? paddock.headsPerHa.toLocaleString('es-AR')
+					: EMPTY_VALUE}
+			</TableCell>
+			<TableCell
+				title={serviceEnded(service) ? 'Servicio terminado: quedan los toros solos' : undefined}
+				sx={{ ...cell, color: service && !serviceEnded(service) ? SERVICE_COLOR : 'text.secondary' }}
+			>
+				{service ? [service, ...service.together].map((order) => order.code).join(' + ') : EMPTY_VALUE}
+			</TableCell>
+			<SheetGridStatusCell
+				warning={
+					incidents > 0
+						? `${incidents} ${incidents === 1 ? 'novedad abierta' : 'novedades abiertas'} del servicio`
+						: undefined
+				}
+			>
+				<FuseSvgIcon
+					size={16}
+					color="action"
+				>
+					heroicons-outline:chevron-right
+				</FuseSvgIcon>
+			</SheetGridStatusCell>
+		</TableRow>
+	);
+}

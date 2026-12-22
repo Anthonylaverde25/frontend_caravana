@@ -4,14 +4,19 @@ import { fitToBounds } from './fitToBounds';
 
 interface FieldMapFitBoundsProps {
 	bbox: [number, number, number, number] | null;
+	/** Width of what covers the map on its left (a legend); ignored when the map is too narrow for it. */
+	coveredLeft?: number;
 }
 
 /** Frames the box once, when the map loads: later changes leave the view where the user put it. */
-export default function FieldMapFitBounds({ bbox }: FieldMapFitBoundsProps) {
+export default function FieldMapFitBounds({ bbox, coveredLeft = 0 }: FieldMapFitBoundsProps) {
 	const map = useFieldMap();
 
 	useEffect(() => {
-		if (map) fitToBounds(map, bbox);
+		if (map) {
+			const roomy = map.getContainer().clientWidth > coveredLeft * 3;
+			fitToBounds(map, bbox, false, roomy ? coveredLeft : 0);
+		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [map]);
 

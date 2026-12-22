@@ -39,6 +39,7 @@ export class AdoptMeasuredAreaUseCase {
 			name: paddock.name,
 			code: paddock.code ?? '',
 			areaHa,
+			restTargetDays: paddock.restTargetDays?.toString() ?? '',
 			kind: paddock.kind,
 			notes: paddock.notes ?? ''
 		});

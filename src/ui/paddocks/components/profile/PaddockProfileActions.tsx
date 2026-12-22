@@ -1,0 +1,66 @@
+import { Button, IconButton } from '@mui/material';
+import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import PaddockHeaderMenu, { type PaddockHeaderMenuItem } from '../occupancy/PaddockHeaderMenu';
+
+interface PaddockProfileActionsProps {
+	addItems: PaddockHeaderMenuItem[];
+	paddockItems: PaddockHeaderMenuItem[];
+	/** Null when there is nothing to serve, a service already runs, or the user may not. */
+	onReleaseBulls: (() => void) | null;
+}
+
+const buttonSx = { borderRadius: '6px', textTransform: 'none', boxShadow: 'none' } as const;
+
+/** Header of the paddock page: the whole-paddock menu, «Soltar toros» and the main action. */
+export default function PaddockProfileActions({ addItems, paddockItems, onReleaseBulls }: PaddockProfileActionsProps) {
+	return (
+		<>
+			<PaddockHeaderMenu
+				label="Más acciones del potrero"
+				icon="heroicons-outline:ellipsis-vertical"
+				items={paddockItems}
+				renderTrigger={(trigger) => (
+					<IconButton
+						{...trigger}
+						aria-label="Más acciones del potrero"
+						sx={{
+							width: 36,
+							height: 36,
+							borderRadius: '6px',
+							border: 1,
+							borderColor: 'divider',
+							color: 'text.secondary'
+						}}
+					>
+						<FuseSvgIcon size={18}>heroicons-outline:ellipsis-vertical</FuseSvgIcon>
+					</IconButton>
+				)}
+			/>
+			{onReleaseBulls && (
+				<Button
+					variant="outlined"
+					color="inherit"
+					onClick={onReleaseBulls}
+					sx={{ ...buttonSx, borderColor: 'divider', fontWeight: 600 }}
+				>
+					Soltar toros
+				</Button>
+			)}
+			<PaddockHeaderMenu
+				label="Agregar lote"
+				icon="heroicons-outline:plus"
+				items={addItems}
+				renderTrigger={(trigger) => (
+					<Button
+						{...trigger}
+						variant="contained"
+						startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus</FuseSvgIcon>}
+						sx={{ ...buttonSx, bgcolor: 'primary.main', px: 2.5, fontWeight: 700 }}
+					>
+						Agregar lote
+					</Button>
+				)}
+			/>
+		</>
+	);
+}

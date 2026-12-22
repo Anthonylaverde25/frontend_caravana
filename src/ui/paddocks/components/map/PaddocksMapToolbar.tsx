@@ -1,4 +1,4 @@
-import { Box, FormControlLabel, Switch, ToggleButton, ToggleButtonGroup } from '@mui/material';
+import { Box, FormControlLabel, Switch, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 
 export type PaddocksMapMode = 'view' | 'edit';
 
@@ -7,6 +7,8 @@ interface PaddocksMapToolbarProps {
 	onModeChange: (mode: PaddocksMapMode) => void;
 	/** Drawing is a catalog change: only with settings.livestock.write (MP2). */
 	canEdit: boolean;
+	/** How much of the field is drawn; null when every paddock is. */
+	coverage: string | null;
 	labels: boolean;
 	onLabelsChange: (labels: boolean) => void;
 }
@@ -16,6 +18,7 @@ export default function PaddocksMapToolbar({
 	mode,
 	onModeChange,
 	canEdit,
+	coverage,
 	labels,
 	onLabelsChange
 }: PaddocksMapToolbarProps) {
@@ -52,6 +55,15 @@ export default function PaddocksMapToolbar({
 				</ToggleButtonGroup>
 			) : (
 				<span />
+			)}
+			{coverage && (
+				<Typography
+					variant="body2"
+					color="text.secondary"
+					sx={{ flex: 1 }}
+				>
+					{coverage}
+				</Typography>
 			)}
 			<FormControlLabel
 				control={

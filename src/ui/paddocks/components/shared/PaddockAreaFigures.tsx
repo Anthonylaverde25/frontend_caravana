@@ -15,7 +15,7 @@ const hectares = (value: number) =>
  * Declared and measured hectares side by side, so the producer decides which one the paddock keeps
  * (MP4, AGENTS.md §5.D). Nothing without an outline. The declared one stays until it is changed.
  */
-export default function PaddockAreaFigures({ paddock }: { paddock: Paddock }) {
+export default function PaddockAreaFigures({ paddock, readOnly = false }: { paddock: Paddock; readOnly?: boolean }) {
 	const canEdit = useCan()(Permission.SETTINGS_LIVESTOCK_WRITE);
 	const { adopt, pending } = useAdoptMeasuredAction();
 	const measured = measuredArea(paddock);
@@ -67,7 +67,7 @@ export default function PaddockAreaFigures({ paddock }: { paddock: Paddock }) {
 					{comparison}
 				</Box>
 			</Typography>
-			{canEdit && measured.adoptable && (
+			{canEdit && !readOnly && measured.adoptable && (
 				<Button
 					size="small"
 					disabled={pending}

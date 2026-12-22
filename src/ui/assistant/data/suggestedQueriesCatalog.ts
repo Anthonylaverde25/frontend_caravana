@@ -8,7 +8,7 @@ export type SuggestedQueryCategory =
 	| 'stock'
 	| 'operaciones';
 
-export type OutputVisualizationType = 'kpis' | 'table' | 'chart' | 'timeline' | 'alert';
+export type OutputVisualizationType = 'kpis' | 'table' | 'chart' | 'timeline' | 'map' | 'alert';
 
 export interface CategoryConfig {
 	id: SuggestedQueryCategory;
@@ -124,6 +124,16 @@ export const SUGGESTED_QUERIES: SuggestedQuery[] = [
 		description: 'Carga animal y recuento de cabezas ubicadas por potrero o lote productivo.',
 		outputType: 'chart',
 		outputLabel: 'Gráfico de barras',
+		highlightCanvas: true
+	},
+	{
+		id: 'rodeo-mapa-potreros',
+		prompt: 'Mostrame en el mapa cómo están distribuidos mis potreros',
+		category: 'rodeo',
+		categoryLabel: 'Rodeo y Existencias',
+		description: 'Cada potrero sobre la foto satelital, con sus días de ocupación, su descanso o su carga.',
+		outputType: 'map',
+		outputLabel: 'Mapa de potreros',
 		highlightCanvas: true
 	},
 	{

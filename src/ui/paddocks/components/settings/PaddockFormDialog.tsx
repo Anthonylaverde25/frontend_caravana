@@ -16,7 +16,10 @@ interface PaddockFormDialogProps {
 }
 
 const inputSx = { bgcolor: 'action.hover' };
-const EMPTY: PaddockDraft = { name: '', code: '', areaHa: '', kind: 'PASTURE', notes: '' };
+const EMPTY: PaddockDraft = { name: '', code: '', areaHa: '', restTargetDays: '', kind: 'PASTURE', notes: '' };
+
+/** Fields the API names differently, to clear their error on change. */
+const API_FIELD: Partial<Record<keyof PaddockDraft, string>> = { areaHa: 'area_ha', restTargetDays: 'rest_target_days' };
 
 const KIND_HELP: Record<PaddockKind, string> = {
 	PASTURE: 'Una extensión de campo donde pastan los lotes.',
@@ -35,7 +38,14 @@ export default function PaddockFormDialog({ open, onClose, paddock, onSaved }: P
 		if (!open) return;
 		setDraft(
 			paddock
-				? { name: paddock.name, code: paddock.code ?? '', areaHa: paddock.areaHa ?? '', kind: paddock.kind, notes: paddock.notes ?? '' }
+				? {
+						name: paddock.name,
+						code: paddock.code ?? '',
+						areaHa: paddock.areaHa ?? '',
+						restTargetDays: paddock.restTargetDays?.toString() ?? '',
+						kind: paddock.kind,
+						notes: paddock.notes ?? ''
+					}
 				: EMPTY
 		);
 		setErrors({});
@@ -44,7 +54,7 @@ export default function PaddockFormDialog({ open, onClose, paddock, onSaved }: P
 
 	const set = (key: keyof PaddockDraft, value: string) => {
 		setDraft((d) => ({ ...d, [key]: value }));
-		setErrors(({ [key === 'areaHa' ? 'area_ha' : key]: _cleared, ...rest }) => rest);
+		setErrors(({ [API_FIELD[key] ?? key]: _cleared, ...rest }) => rest);
 	};
 
 	const submit = async () => {
@@ -77,6 +87,12 @@ export default function PaddockFormDialog({ open, onClose, paddock, onSaved }: P
 					<TextField label="Código" variant="filled" fullWidth value={draft.code} onChange={(e) => set('code', e.target.value)}
 						InputProps={{ sx: inputSx }} error={!!errors.code} helperText={errors.code ?? 'Opcional, el del plano.'} />
 				</Stack>
+				{draft.kind === 'PASTURE' && (
+					<TextField label="Descanso objetivo (días)" variant="filled" fullWidth value={draft.restTargetDays}
+						onChange={(e) => set('restTargetDays', e.target.value)} InputProps={{ sx: inputSx }} inputProps={{ inputMode: 'numeric' }}
+						error={!!errors.rest_target_days}
+						helperText={errors.rest_target_days ?? 'Opcional. Depende del pasto y la época; podés cambiarlo cuando quieras. Sin dato se usan 60.'} />
+				)}
 				<TextField label="Notas" variant="filled" fullWidth multiline minRows={2} value={draft.notes} onChange={(e) => set('notes', e.target.value)}
 					InputProps={{ sx: inputSx }} error={!!errors.notes} helperText={errors.notes} />
 			</Stack>

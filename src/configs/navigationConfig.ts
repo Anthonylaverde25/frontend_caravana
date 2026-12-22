@@ -58,6 +58,15 @@ const navigationConfig: FuseNavItemType[] = [
 				permission: Permission.HERD_BATCHES_VIEW
 			},
 			{
+				// Table design under evaluation: every paddock as a row, each with its own page.
+				id: 'herd.paddocks-2',
+				title: 'Potreros (tabla)',
+				type: 'item',
+				icon: 'heroicons-outline:table-cells',
+				url: '/paddocks-2',
+				permission: Permission.HERD_BATCHES_VIEW
+			},
+			{
 				// The foreman's place of work: what the commercial side issued and the field carries out.
 				id: 'herd.orders-to-execute',
 				title: 'Órdenes a ejecutar',

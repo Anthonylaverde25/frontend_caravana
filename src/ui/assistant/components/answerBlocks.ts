@@ -1,6 +1,6 @@
 import type { AssistantBlock, AssistantResponse } from '@/core/assistant/domain/AssistantTypes';
 
-const VISUAL_TYPES = new Set<AssistantBlock['type']>(['chart', 'table', 'timeline', 'kpis']);
+const VISUAL_TYPES = new Set<AssistantBlock['type']>(['chart', 'table', 'timeline', 'kpis', 'paddock_map']);
 
 /** True when an answer has something worth seeing at full width. */
 export const hasVisualBlocks = (response: AssistantResponse): boolean =>
@@ -10,7 +10,8 @@ const NOUNS: Partial<Record<AssistantBlock['type'], [string, string]>> = {
 	chart: ['gráfico', 'gráficos'],
 	table: ['tabla', 'tablas'],
 	timeline: ['línea de tiempo', 'líneas de tiempo'],
-	kpis: ['indicadores', 'indicadores']
+	kpis: ['indicadores', 'indicadores'],
+	paddock_map: ['mapa', 'mapas']
 };
 
 /** "1 gráfico · 2 tablas": what an answer carries besides its text, for the workspace list. */
@@ -28,6 +29,7 @@ const BLOCK_ORDER_PRIORITY: Record<AssistantBlock['type'], number> = {
 	text: 10,
 	kpis: 20,
 	chart: 30,
+	paddock_map: 35,
 	timeline: 40,
 	table: 50,
 	action: 60,
@@ -39,7 +41,7 @@ const BLOCK_ORDER_PRIORITY: Record<AssistantBlock['type'], number> = {
  * Ensures blocks strictly follow the user's canonical presentation hierarchy:
  * 1. Agent textual analysis (text) - at the top
  * 2. Key performance indicator cards (kpis) - always below text and above tables
- * 3. Charts and timelines (chart, timeline)
+ * 3. Charts, maps and timelines (chart, paddock_map, timeline)
  * 4. Detailed data tables (table) - always below KPIs
  * 5. Actions / navigation buttons (action) - at the bottom
  *

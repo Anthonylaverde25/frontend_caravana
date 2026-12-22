@@ -47,7 +47,8 @@ export type EntityKind =
 	| 'animal_category'
 	| 'item_category'
 	/** Semen S-A: a lot of straws. */
-	| 'semen_lot';
+	| 'semen_lot'
+	| 'paddock';
 
 /** Filter shared by a whole column, set by code: e.g. a category inside one batch's table. */
 export interface EntityScope {
@@ -113,6 +114,34 @@ export interface TimelineBlock {
 	events: TimelineEvent[];
 }
 
+/** State of a drawn paddock when the answer was given. */
+export interface PaddockMapItem {
+	id: number;
+	name: string;
+	kind: 'PASTURE' | 'PEN';
+	is_occupied: boolean;
+	days_occupied: number | null;
+	days_resting: number | null;
+	rest_target_days: number | null;
+	effective_rest_target_days: number | null;
+	heads: number;
+	heads_per_ha: number | null;
+}
+
+/** Paddocks on the satellite map. It never brings their location: the screen reads the outlines itself. */
+export interface PaddockMapBlock {
+	type: 'paddock_map';
+	title: string;
+	layer: 'occupancy' | 'load';
+	/** Day the state belongs to (YYYY-MM-DD). */
+	as_of: string;
+	/** Null: every paddock alike. Otherwise the others are dimmed. */
+	highlighted_ids: number[] | null;
+	/** Names of the paddocks without an outline. */
+	undrawn: string[];
+	paddocks: PaddockMapItem[];
+}
+
 export interface ActionBlock {
 	type: 'action';
 	label: string;
@@ -152,6 +181,7 @@ export type AssistantBlock =
 	| TableBlock
 	| ChartBlock
 	| TimelineBlock
+	| PaddockMapBlock
 	| ActionBlock
 	| ConfirmationBlock
 	| ChoiceBlock;

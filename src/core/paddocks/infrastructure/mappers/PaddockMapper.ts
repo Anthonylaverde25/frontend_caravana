@@ -35,7 +35,9 @@ export const PaddockMapper = {
 			kindLabel: raw.kind_label,
 			isActive: !!raw.is_active,
 			notes: raw.notes ?? null,
-			measuredAreaHa: raw.measured_area_ha ?? null
+			measuredAreaHa: raw.measured_area_ha ?? null,
+			restTargetDays: raw.rest_target_days ?? null,
+			effectiveRestTargetDays: raw.effective_rest_target_days ?? null
 		};
 	},
 
@@ -44,6 +46,7 @@ export const PaddockMapper = {
 			name: draft.name.trim(),
 			code: draft.code.trim() || null,
 			area_ha: draft.areaHa.trim() || null,
+			rest_target_days: draft.kind === 'PASTURE' ? draft.restTargetDays.trim() || null : null,
 			kind: draft.kind,
 			notes: draft.notes.trim() || null
 		};
