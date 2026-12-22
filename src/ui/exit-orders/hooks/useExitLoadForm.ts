@@ -140,16 +140,26 @@ export function useExitLoadForm(
 	const totals = useMemo(() => totalsOf(rows, priced, calves, decisions), [rows, priced, calves, decisions]);
 	const dteHeads = dte.headsTouched ? dte.heads : totals.heads > 0 ? String(totals.heads) : '';
 
-	/** Adds the animals marked; one already in the load and unmarked is marked again. */
-	const addRows = (ids: number[]) =>
+	/**
+	 * Adds the animals marked; one already in the load and unmarked is marked again. A whole batch
+	 * comes without its bulls away serving: they are listed unmarked, for the user to decide.
+	 */
+	const addRows = (ids: number[], options: { fromBatch?: boolean } = {}) =>
 		setRows((current) => {
 			const wanted = new Set(ids);
 			const present = new Set(current.map((row) => row.caravanId));
+			const held = (row: ExitRow) => Boolean(options.fromBatch && row.servesIn);
 			const added = ids
 				.filter((id) => !present.has(id))
-				.flatMap((id) => (candidates.get(id) ? [{ ...candidates.get(id)!.row, leaves: true }] : []));
+				.flatMap((id) => {
+					const row = candidates.get(id)?.row;
+					return row ? [{ ...row, leaves: !held(row) }] : [];
+				});
 
-			return [...current.map((row) => (wanted.has(row.caravanId) ? { ...row, leaves: true } : row)), ...added];
+			return [
+				...current.map((row) => (wanted.has(row.caravanId) && !held(row) ? { ...row, leaves: true } : row)),
+				...added
+			];
 		});
 
 	/** Marks or unmarks several at once: a whole batch from its group row, or every row. */

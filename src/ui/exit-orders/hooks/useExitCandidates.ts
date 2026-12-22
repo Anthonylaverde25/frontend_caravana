@@ -4,6 +4,7 @@ import { useActivities } from '@/features/activities/hooks/useActivities';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import type { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { isTerminalBatchType } from '@/core/batch-types/domain/terminalBatchTypes';
+import { useBullsInService } from '@/features/exit-orders/hooks/useExitServiceForecast';
 import type { ExitRow } from '../components/load/exitRows';
 
 export interface ExitCandidate {
@@ -15,14 +16,17 @@ export interface ExitCandidate {
 /**
  * The animals of the own herd that can still leave: alive, not sold, outside the terminal batches.
  * Each one already shaped as a row of the load, with the batch and activity it would leave from.
- * The rest of the rules (orders holding it, bulls in service) the server answers on confirm.
+ * A bull working a service carries its order: he is away from his batch. The rest of the rules
+ * (orders holding an animal) the server answers on confirm.
  */
 export function useExitCandidates() {
 	const { activeCompanyId } = useCompany();
 	const { data: caravans = [], isLoading } = useCaravans(activeCompanyId, 'own');
 	const { data: activities = [] } = useActivities(activeCompanyId);
+	const { data: bullsInService = [] } = useBullsInService();
 
 	return useMemo(() => {
+		const serving = new Map(bullsInService.filter((bull) => bull.working).map((bull) => [bull.caravan_id, bull.order_code]));
 		const batchInfo = new Map(
 			activities.flatMap((activity) =>
 				(activity.batches ?? []).map(
@@ -52,6 +56,7 @@ export function useExitCandidates() {
 						batchName: caravan.batch_name ?? info?.name ?? null,
 						activityName: info?.activity ?? null,
 						isPregnant: caravan.active_gestation != null,
+						servesIn: serving.get(caravan.id) ?? null,
 						// The scale of the exit day says the weight: the last one weighed is only a hint.
 						lastWeight: caravan.current_weight,
 						weight: '',
@@ -71,5 +76,5 @@ export function useExitCandidates() {
 			.sort((a, b) => a.name.localeCompare(b.name));
 
 		return { candidates, byId: new Map(candidates.map((c) => [c.caravan.id, c])), batches, isLoading };
-	}, [caravans, activities, isLoading]);
+	}, [caravans, activities, bullsInService, isLoading]);
 }

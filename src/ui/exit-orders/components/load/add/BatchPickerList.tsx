@@ -9,6 +9,8 @@ export interface BatchOption {
 	ids: number[];
 	/** How many of them are already in the load. */
 	loaded: number;
+	/** Bulls of the batch working a service: they come into the load unmarked. */
+	serving?: number;
 }
 
 interface BatchPickerListProps {
@@ -95,6 +97,7 @@ export const BatchPickerList: React.FC<BatchPickerListProps> = ({ options, onTog
 										color="text.secondary"
 									>
 										{batch.ids.length} disponibles
+										{batch.serving ? ` · ${batch.serving} sirviendo, entran sin marcar` : ''}
 									</Typography>
 								</Box>
 								<Typography

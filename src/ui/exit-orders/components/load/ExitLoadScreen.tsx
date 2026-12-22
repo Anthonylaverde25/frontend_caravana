@@ -23,6 +23,7 @@ import ExitDteCard from './ExitDteCard';
 import { ExitLoadMode, ExitLoadPrefill, NO_ERRORS, spreadErrors } from './exitRows';
 import { useCan } from '@/features/access/useCan';
 import BatchEmptyingNotice from '@/ui/paddocks/components/shared/BatchEmptyingNotice';
+import ExitServiceNotices from './notices/ExitServiceNotices';
 import { Permission } from '@/core/access/permissions';
 
 interface ExitLoadScreenProps {
@@ -198,6 +199,10 @@ export const ExitLoadScreen: React.FC<ExitLoadScreenProps> = ({ mode, order, pre
 					{mode !== 'issue' && (
 						<BatchEmptyingNotice caravanIds={form.rows.filter((row) => row.leaves).map((row) => row.caravanId)} />
 					)}
+					<ExitServiceNotices
+						caravanIds={form.leaving.map((row) => row.caravanId)}
+						exitDate={form.header.exitDate}
+					/>
 					{(serverProblem || (tried && form.problem)) && (
 						<Alert
 							severity="error"

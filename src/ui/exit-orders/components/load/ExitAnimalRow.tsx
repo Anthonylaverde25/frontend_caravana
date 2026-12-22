@@ -62,10 +62,13 @@ export const ExitAnimalRow: React.FC<ExitAnimalRowProps> = ({
 				<SheetGridTagCell
 					tag={row.label}
 					caption={
-						notLeaving
-							? `${row.categoryName ?? ''} · ${mode === 'execute' ? 'no subió' : 'no sale'}`
-							: [row.categoryName, row.isPregnant ? 'preñada' : null].filter(Boolean).join(' · ') ||
-								undefined
+						[
+							row.categoryName,
+							row.servesIn ? `sirve en ${row.servesIn}` : null,
+							notLeaving ? (mode === 'execute' ? 'no subió' : 'no sale') : row.isPregnant ? 'preñada' : null
+						]
+							.filter(Boolean)
+							.join(' · ') || undefined
 					}
 					error={!!errors?.caravan_id || !!errors?.calf_decision}
 					adornment={

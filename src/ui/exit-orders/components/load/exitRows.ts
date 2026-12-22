@@ -16,6 +16,11 @@ export interface ExitRow {
 	batchName: string | null;
 	activityName: string | null;
 	isPregnant: boolean;
+	/**
+	 * The running service a bull works in, away from his batch: a whole batch comes into the load
+	 * without him, and marking him takes him out of that service on the sale date.
+	 */
+	servesIn?: string | null;
 	/** The last weighing: a hint in the empty cell, and what "Completar con el último peso" uses. */
 	lastWeight: number | null;
 	weight: string;

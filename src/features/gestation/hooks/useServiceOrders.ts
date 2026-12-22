@@ -175,7 +175,7 @@ export interface ServiceOrder {
   final_pregnancy_rate?: number | null;
   male_details?: {
     male_caravan_id: number;
-    status: 'ACTIVE' | 'RETIRED_INJURED' | 'RETIRED_SANITARY' | 'REPLACED' | 'COMPLETED' | string;
+    status: 'ACTIVE' | 'RETIRED_INJURED' | 'RETIRED_SANITARY' | 'REPLACED' | 'COMPLETED' | 'SOLD' | string;
     joined_at?: string | null;
     retired_at?: string | null;
     scrotal_circumference?: number | null;

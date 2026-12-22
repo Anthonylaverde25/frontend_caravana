@@ -445,6 +445,8 @@ export const TemplateMON01: React.FC<TemplateMON01Props> = (props) => {
                         ? 'Baja Sanitaria'
                         : maleDetail?.status === 'REPLACED'
                         ? 'Sustituido'
+                        : maleDetail?.status === 'SOLD'
+                        ? 'Vendido'
                         : (order?.is_controlled_service ? 'Controlado / Fijo' : 'Rodeo General');
 
                       return (

@@ -207,3 +207,18 @@ export interface ExitSaleVoidPreview {
 	/** DTEs loaded on the sale: they stay in force at SENASA. */
 	dte_numbers: string[];
 }
+
+/** A bull in a service, for the sale screen (GET /exit-orders/bulls-in-service). */
+export interface BullInService {
+	caravan_id: number;
+	order_code: string;
+	/** Working a running service, away from his batch; otherwise planned for one not started. */
+	working: boolean;
+	paddock: string | null;
+}
+
+/** What selling the load does to its services (GET /exit-orders/service-forecast). Never blocks. */
+export interface ExitServiceNotice {
+	severity: 'warning' | 'info';
+	message: string;
+}

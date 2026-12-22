@@ -12,7 +12,7 @@ interface AddExitAnimalsBarProps {
 	candidates: ExitCandidate[];
 	batches: { id: number; name: string; count: number }[];
 	selectedIds: number[];
-	onAdd: (ids: number[]) => void;
+	onAdd: (ids: number[], options?: { fromBatch?: boolean }) => void;
 	onRemove?: (ids: number[]) => void;
 }
 
@@ -41,6 +41,7 @@ export const AddExitAnimalsBar: React.FC<AddExitAnimalsBarProps> = ({
 					name: batch.name,
 					activity: members[0]?.row.activityName ?? 'Sin actividad',
 					ids,
+					serving: members.filter((candidate) => candidate.row.servesIn).length,
 					loaded: ids.filter((id) => selected.has(id)).length
 				};
 			}),
@@ -49,7 +50,7 @@ export const AddExitAnimalsBar: React.FC<AddExitAnimalsBarProps> = ({
 
 	// A batch whole in the load comes out with a tick; otherwise the tick completes it.
 	const toggleBatch = (batch: BatchOption) =>
-		batch.loaded === batch.ids.length && onRemove ? onRemove(batch.ids) : onAdd(batch.ids);
+		batch.loaded === batch.ids.length && onRemove ? onRemove(batch.ids) : onAdd(batch.ids, { fromBatch: true });
 
 	const addCaravan = (id: number) => {
 		onAdd([id]);
