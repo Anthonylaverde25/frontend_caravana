@@ -8,7 +8,7 @@ interface MapPanelFactProps {
 	color?: string;
 	label: string;
 	value: string;
-	detail?: string;
+	detail?: ReactNode;
 	action?: ReactNode;
 }
 

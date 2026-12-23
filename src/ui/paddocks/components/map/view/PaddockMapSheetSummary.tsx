@@ -5,6 +5,7 @@ import PaddockMapBatches from './PaddockMapBatches';
 import PaddockMapLastBatches from './PaddockMapLastBatches';
 import PaddockMapUse from './PaddockMapUse';
 import PaddockMapWater from './PaddockMapWater';
+import PaddockMapWaterTable from './PaddockMapWaterTable';
 
 interface PaddockMapSheetSummaryProps {
 	/** Null for an archived paddock: it has no state today. */
@@ -39,6 +40,7 @@ export default function PaddockMapSheetSummary({ occupancy, onMove }: PaddockMap
 				<Box sx={hasBatches ? { mt: 1, pt: 1, borderTop: 1, borderColor: 'divider' } : undefined}>
 					{isPasture && <PaddockMapUse paddock={occupancy} />}
 					{isPasture && <PaddockMapWater paddock={occupancy} />}
+					{isPasture && <PaddockMapWaterTable paddock={occupancy} />}
 					{lastLeftOn && (
 						<PaddockMapLastBatches
 							paddockId={occupancy.id}

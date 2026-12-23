@@ -2,6 +2,8 @@ import { Paddock } from './Paddock';
 import { PaddockCover } from './PaddockCover';
 import { PaddockEnvironment } from './PaddockEnvironment';
 import { PaddockWaterlogging, PaddockWaterloggingTendency } from './PaddockWaterlogging';
+import { PaddockWaterTableReading } from './PaddockWaterTable';
+import { PaddockWaterTableSalinity } from './PaddockWaterTableSalinity';
 
 /** An incident without an order that lives in the paddock: bulls and females together with no service (P13/P16). */
 export interface PaddockIncident {
@@ -101,6 +103,10 @@ export interface PaddockOccupancy extends Paddock {
 	waterlogging: PaddockWaterlogging | null;
 	/** Null when it was never under water and has no low land. */
 	waterloggingTendency: PaddockWaterloggingTendency | null;
+	/** The last reading of its water table; null when it was never measured, and always in a pen. */
+	waterTable: PaddockWaterTableReading | null;
+	/** Its last salinity sample, with a day of its own; null when it was never sampled, and always in a pen. */
+	waterTableSalinity: PaddockWaterTableSalinity | null;
 }
 
 /** A batch that is in no paddock today. */

@@ -5,6 +5,8 @@ import { PaddockMove, PaddockMovementForecast } from '../../domain/entities/Padd
 import { PaddockCoverMapper } from './PaddockCoverMapper';
 import { PaddockEnvironmentMapper } from './PaddockEnvironmentMapper';
 import { PaddockWaterloggingMapper } from './PaddockWaterloggingMapper';
+import { PaddockWaterTableMapper } from './PaddockWaterTableMapper';
+import { PaddockWaterTableSalinityMapper } from './PaddockWaterTableSalinityMapper';
 import { LooseBatch, OccupancyOverview, PaddockOccupancy, PaddockServingBull, PaddockWeightFigures } from '../../domain/entities/PaddockOccupancy';
 
 const looseBatch = (b: any): LooseBatch => ({ id: b.id, name: b.name, typeCode: b.type_code ?? null, heads: b.heads ?? 0 });
@@ -174,6 +176,10 @@ export const PaddockMapper = {
 					waterlogging: p.waterlogging ? PaddockWaterloggingMapper.waterlogging(p.waterlogging) : null,
 					waterloggingTendency: p.waterlogging_tendency
 						? PaddockWaterloggingMapper.tendency(p.waterlogging_tendency)
+						: null,
+					waterTable: p.water_table ? PaddockWaterTableMapper.reading(p.water_table) : null,
+					waterTableSalinity: p.water_table_salinity
+						? PaddockWaterTableSalinityMapper.sample(p.water_table_salinity)
 						: null
 				})
 			),

@@ -7,5 +7,7 @@ export const paddockKeys = {
 	batchHistory: (companyId: number | null, batchId: number) => ['paddocks', companyId, 'batch-history', batchId] as const,
 	paddockHistory: (companyId: number | null, paddockId: number) => ['paddocks', companyId, 'paddock-history', paddockId] as const,
 	covers: (companyId: number | null, paddockId: number) => ['paddocks', companyId, 'covers', paddockId] as const,
-	waterloggings: (companyId: number | null, paddockId: number) => ['paddocks', companyId, 'waterloggings', paddockId] as const
+	waterloggings: (companyId: number | null, paddockId: number) => ['paddocks', companyId, 'waterloggings', paddockId] as const,
+	waterTable: (companyId: number | null, paddockId: number) => ['paddocks', companyId, 'water-table', paddockId] as const,
+	waterTableSalinity: (companyId: number | null, paddockId: number) => ['paddocks', companyId, 'water-table-salinity', paddockId] as const
 };
