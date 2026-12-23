@@ -3,6 +3,7 @@ import { Box, Stack } from '@mui/material';
 import PageBreadcrumb, { BreadcrumbItem } from './PageBreadcrumb';
 import PageTitle from './PageTitle';
 import clsx from 'clsx';
+import { useLocation } from 'react-router';
 
 export type ViewHeaderProps = {
   title?: string;
@@ -36,39 +37,59 @@ export function ViewHeader(props: ViewHeaderProps) {
     subHeader,
   } = props;
 
+  // On a phone the title, with its back button, already tells where one is. A page deeper than a
+  // menu entry and without that button keeps the trail: it is its only way up.
+  const isDeepPage = useLocation().pathname.split('/').filter(Boolean).length > 1;
+  const isTrailNeeded = isDeepPage && !backUrl && !showBackButton;
+
   return (
     <Box
       component="header"
       className={clsx('flex flex-col w-full', className)}
       sx={{
-        pt: { xs: 2, sm: 2.5 },
-        pb: subHeader ? 0 : { xs: 2, sm: 2.5 },
-        px: { xs: 2.5, sm: 3.5 },
+        pt: { xs: 1.5, sm: 2.5 },
+        pb: subHeader ? 0 : { xs: 1.5, sm: 2.5 },
+        px: { xs: 2, sm: 3.5 },
       }}
     >
       {showBreadcrumb && (
-        <Box sx={{ mb: 1.25 }}>
+        <Box sx={{ mb: 1.25, display: { xs: isTrailNeeded ? 'block' : 'none', sm: 'block' } }}>
           <PageBreadcrumb items={breadcrumbs} />
         </Box>
       )}
 
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
-        spacing={2}
+        spacing={{ xs: 1.5, sm: 2 }}
+        useFlexGap
+        // Actions that leave no room for the title (a tablet) go below it instead of crushing it.
+        sx={{ flexWrap: { xs: 'nowrap', sm: 'wrap' } }}
         justifyContent="space-between"
-        alignItems={{ xs: 'flex-start', sm: 'center' }}
+        alignItems={{ xs: 'stretch', sm: 'center' }}
         className="w-full"
       >
-        <PageTitle
-          title={title}
-          subtitle={subtitle}
-          backUrl={backUrl}
-          showBackButton={showBackButton}
-          backTitle={backTitle}
-        />
+        <Box sx={{ flex: { sm: '1 1 320px' }, minWidth: 0 }}>
+          <PageTitle
+            title={title}
+            subtitle={subtitle}
+            backUrl={backUrl}
+            showBackButton={showBackButton}
+            backTitle={backTitle}
+          />
+        </Box>
 
         {actions && (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexShrink: 0 }}>
+          <Box sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: { xs: 1, sm: 1.5 },
+            flexWrap: 'wrap',
+            minWidth: 0,
+            maxWidth: '100%',
+            '& .MuiButton-root': { whiteSpace: 'nowrap' },
+            // The buttons of a page usually come in their own row: it wraps too.
+            '& > .MuiStack-root': { flexWrap: 'wrap', gap: 1, width: { xs: '100%', sm: 'auto' }, '& > *': { m: '0 !important' } }
+          }}>
             {actions}
           </Box>
         )}

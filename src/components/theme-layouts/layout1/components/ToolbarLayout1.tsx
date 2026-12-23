@@ -85,14 +85,15 @@ function ToolbarLayout1(props: ToolbarLayout1Props) {
         >
           <Toolbar className="h-12 min-h-12 p-0 md:h-12 md:min-h-12 flex items-center justify-between">
             {/* ── Left Zone: Navigation Toggle + Company Context ────── */}
-            <div className="flex items-center gap-1 md:gap-2 px-2 md:px-3 shrink-0">
+            <div className="flex min-w-0 items-center gap-1 md:gap-2 px-2 md:px-3">
               {config.navbar.display && config.navbar.position === 'left' && (
-                <NavbarToggleButton />
+                <NavbarToggleButton className="h-9 w-9 shrink-0 lg:h-7 lg:w-7 lg:border lg:border-divider" />
               )}
               <Divider
                 orientation="vertical"
                 flexItem
                 sx={{
+                  display: { xs: 'none', sm: 'block' },
                   mx: 0.5,
                   my: 1,
                   borderColor: isContrastActive && contrastSettings.headerBg
@@ -109,14 +110,16 @@ function ToolbarLayout1(props: ToolbarLayout1Props) {
             <div className="flex-1" />
 
             {/* ── Right Zone: Quick Actions, Quick Tasks, Quick AI Chat, Settings, Notifications, Theme Toggle & User Identity ─ */}
-            <div className="flex items-center gap-1 md:gap-2 px-2 md:px-3 shrink-0">
+            <div className="flex items-center gap-1 md:gap-2 pr-2 sm:pl-2 md:px-3 shrink-0">
               <QuickActionsMenu />
 
               <TasksToolbarButton />
 
-              <VirtualAssistantNavButton toolbar />
+              {/* A phone keeps what the menus do not have: XIMON is in the navigation, and the
+                  settings and the dark mode are in the user menu. */}
+              {!isSmallScreen && <VirtualAssistantNavButton toolbar />}
 
-              <Tooltip title="Configuración del Sistema" placement="bottom">
+              {!isSmallScreen && <Tooltip title="Configuración del Sistema" placement="bottom">
                 <IconButton
                   id="toolbar-settings-btn"
                   onClick={() => navigate('/settings')}
@@ -139,20 +142,23 @@ function ToolbarLayout1(props: ToolbarLayout1Props) {
                 >
                   <FuseSvgIcon size={18}>heroicons-outline:cog-6-tooth</FuseSvgIcon>
                 </IconButton>
-              </Tooltip>
+              </Tooltip>}
 
               <NotificationsMenu />
 
-              <LightDarkModeToggle
-                className="h-8 w-8 p-0"
-                lightTheme={_.find(themeOptions, { id: 'Default' })}
-                darkTheme={_.find(themeOptions, { id: 'Default Dark' })}
-              />
+              {!isSmallScreen && (
+                <LightDarkModeToggle
+                  className="h-8 w-8 p-0"
+                  lightTheme={_.find(themeOptions, { id: 'Default' })}
+                  darkTheme={_.find(themeOptions, { id: 'Default Dark' })}
+                />
+              )}
 
               <Divider
                 orientation="vertical"
                 flexItem
                 sx={{
+                  display: { xs: 'none', sm: 'block' },
                   mx: 0.5,
                   my: 1,
                   borderColor: isContrastActive && contrastSettings.headerBg

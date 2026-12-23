@@ -87,7 +87,7 @@ export default function GestationFilterBar({
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', sm: '2fr 1.5fr 1.5fr 1.5fr 1fr' },
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '2fr 1.5fr 1.5fr 1.5fr 1fr' },
             gap: 2,
             alignItems: 'center',
             mt: 1

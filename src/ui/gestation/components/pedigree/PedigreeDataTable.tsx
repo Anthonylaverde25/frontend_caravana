@@ -7,13 +7,13 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableHead,
 	TablePagination,
 	TableRow,
 	Typography,
 	useTheme,
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { ApiGeneticsRepository, type InbreedingListItem, type InbreedingListMeta } from '@/core/genetics';
 import PedigreeFilterBar, { type FilterStatus } from './PedigreeFilterBar';

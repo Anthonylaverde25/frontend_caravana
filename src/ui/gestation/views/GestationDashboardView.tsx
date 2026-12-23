@@ -43,7 +43,7 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
   }
 
   const actionButtons = (
-    <Stack direction="row" spacing={1.5} alignItems="center">
+    <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap" alignItems="center">
       <Button
         variant="outlined"
         size={embedded ? 'small' : 'medium'}
@@ -73,7 +73,7 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
       <GestationFilterBar {...filterBar} isDark={isDark} />
       <GestationKpiRow stats={stats} pregnancy={pregnancy} pregnancyCaption={pregnancyCaption} />
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '8fr 4fr' }, gap: 3 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '8fr 4fr' }, gap: 3 }}>
         <Stack spacing={3}>
           <GestationAnalysisPanel
             stats={stats}

@@ -74,7 +74,7 @@ export function HerdKpiStrip({ batches }: HerdKpiStripProps) {
 			elevation={0}
 			sx={{
 				display: 'grid',
-				gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+				gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(auto-fit, minmax(190px, 1fr))' },
 				border: 1,
 				borderColor: 'divider',
 				borderRadius: '10px',

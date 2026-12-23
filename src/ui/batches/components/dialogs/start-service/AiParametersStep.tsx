@@ -29,7 +29,7 @@ export default function AiParametersStep({
   return (
     <Stack spacing={2.5}>
       <Paper elevation={0} sx={{ p: 2, borderRadius: '8px', border: 1, borderColor: 'divider' }}>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 2 }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(3, 1fr)' }, gap: 2 }}>
           <Box>
             <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>Lote</Typography>
             <Typography variant="body2" sx={{ fontWeight: 700 }}>{batchName}</Typography>

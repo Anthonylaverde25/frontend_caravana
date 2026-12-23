@@ -90,7 +90,7 @@ export const ReplacementReasonSelector: React.FC<ReplacementReasonSelectorProps>
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' },
           gap: 1.5,
         }}
       >

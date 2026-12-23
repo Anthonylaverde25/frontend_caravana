@@ -3,7 +3,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   Paper,
@@ -13,6 +12,7 @@ import {
   Typography,
   useTheme,
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { BullEvaluationSheetRow, BullEvaluationRowData } from './BullEvaluationSheetRow';
 

@@ -78,12 +78,12 @@ export const PreServiceSummaryCards: React.FC<PreServiceSummaryCardsProps> = ({ 
       sx={{
         display: 'grid',
         gridTemplateColumns: {
-          xs: '1fr',
+          xs: 'repeat(2, minmax(0, 1fr))',
           sm: 'repeat(2, 1fr)',
           md: 'repeat(3, 1fr)',
           lg: 'repeat(5, 1fr)',
         },
-        gap: 2,
+        gap: { xs: 1, sm: 2 },
       }}
     >
       {cards.map((card) => (
@@ -91,7 +91,7 @@ export const PreServiceSummaryCards: React.FC<PreServiceSummaryCardsProps> = ({ 
           key={card.id}
           elevation={0}
           sx={{
-            p: 2.25,
+            p: { xs: 1.5, sm: 2.25 },
             borderRadius: '8px',
             border: '1px solid',
             borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',

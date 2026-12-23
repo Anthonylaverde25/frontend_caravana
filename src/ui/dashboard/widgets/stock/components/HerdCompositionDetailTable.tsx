@@ -1,4 +1,5 @@
-import { Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
+import { Box, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import { alpha } from '@mui/material/styles';
 import { HerdVolumeHierarchy } from '../types/herdGraph.types';
 import { DASHBOARD_COLORS } from '../../../theme/dashboardTokens';

@@ -19,7 +19,7 @@ export const ExternalWeightsHealthSection: React.FC<{ form: ExternalBatchForm }>
 
   return (
     <ExternalFormSection id="weight" title="Peso" fill>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: weighedAtReception ? '1fr' : '1fr 1fr' }, gap: 2 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: weighedAtReception ? '1fr' : '1fr 1fr' }, gap: 2 }}>
         {!weighedAtReception && (
           <TextField
             {...register('estimated_weight')}

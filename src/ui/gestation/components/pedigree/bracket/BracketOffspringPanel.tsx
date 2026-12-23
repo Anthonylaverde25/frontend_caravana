@@ -10,12 +10,12 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableHead,
 	TableRow,
 	Typography,
 	useTheme,
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { formatInbreedingBadge, type DescendantsResponse, type PedigreeAnimal } from '@/core/genetics';
 import { formatNodeTag, getRiskPalette, getVitalStatusBadge } from '../pedigreeRiskTheme';

@@ -17,10 +17,10 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import {
   CloudUpload as CloudUploadIcon,
   CheckCircle as CheckCircleIcon,
@@ -706,7 +706,7 @@ const UploadSection = () => {
                 <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1.5, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                   Metadatos y Contexto Detectados
                 </Typography>
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' }, gap: 2 }}>
                   <Paper variant="outlined" sx={{ p: 1.5, borderRadius: '8px' }}>
                     <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>ESTABLECIMIENTO</Typography>
                     <Typography variant="body2" sx={{ fontWeight: 700 }}>

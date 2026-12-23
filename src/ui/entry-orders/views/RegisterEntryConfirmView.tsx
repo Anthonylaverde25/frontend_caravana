@@ -170,7 +170,7 @@ export const RegisterEntryConfirmView: React.FC = () => {
           onEdit={() => setIsEditing(true)}
         />
 
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '360px minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '360px minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
           <EntryConfirmSidebar
             draft={draft}
             pending={bought}

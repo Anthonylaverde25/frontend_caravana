@@ -79,7 +79,7 @@ export const WeaningOrderIssueDialog: React.FC<WeaningOrderIssueDialogProps> = (
             <TransferOrderStatusChip status="ISSUED" />
           </Stack>
 
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 1.5 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, 1fr)' }, gap: 1.5 }}>
             <Fact label="Crías">{order.planned_head_count}</Fact>
             <Fact label="Rodeo(s) de origen">{sourcesOf(order)}</Fact>
             <Fact label="Lote(s) de destete">{destinationsOf(order)}</Fact>

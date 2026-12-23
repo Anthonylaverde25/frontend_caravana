@@ -1,4 +1,5 @@
 import { Box, ButtonBase } from '@mui/material';
+import { useActiveTabInView } from '@/hooks/useActiveTabInView';
 
 export type HerdBatchTab = 'summary' | 'novelties' | 'caravans' | 'paddocks' | 'consumption';
 
@@ -22,6 +23,7 @@ const TABS: { value: HerdBatchTab; label: string }[] = [
  * ButtonBase, not Button: the theme paints every text button with the palette colour.
  */
 export function HerdBatchTabs({ value, caravanCount, alertsCount, onChange }: HerdBatchTabsProps) {
+	const strip = useActiveTabInView<HTMLElement>(value);
 	const countOf = (tab: HerdBatchTab) => {
 		if (tab === 'novelties' && typeof alertsCount === 'number' && alertsCount > 0) return alertsCount;
 
@@ -32,9 +34,10 @@ export function HerdBatchTabs({ value, caravanCount, alertsCount, onChange }: He
 
 	return (
 		<Box
+			ref={strip}
 			component="nav"
 			aria-label="Secciones del lote"
-			sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 3 }}
+			sx={{ display: 'flex', overflowX: 'auto', scrollbarWidth: 'none', '& > *': { flexShrink: 0, whiteSpace: 'nowrap' }, columnGap: 3 }}
 		>
 			{TABS.map((tab) => {
 				const active = tab.value === value;

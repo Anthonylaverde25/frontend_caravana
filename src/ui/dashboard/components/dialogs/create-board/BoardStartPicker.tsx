@@ -23,7 +23,7 @@ export function BoardStartPicker({ value, onChange }: BoardStartPickerProps) {
 			<RadioGroup
 				value={value}
 				onChange={(e) => onChange(e.target.value as BoardTemplateType)}
-				sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' }, gap: 1.25 }}
+				sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(3, minmax(0, 1fr))' }, gap: 1.25 }}
 			>
 				{BOARD_START_OPTIONS.map((option) => {
 					const selected = option.value === value;

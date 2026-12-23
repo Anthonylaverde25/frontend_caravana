@@ -90,7 +90,7 @@ export const TransferOrderIssueDialog: React.FC<TransferOrderIssueDialogProps> =
             <TransferOrderStatusChip status="ISSUED" />
           </Stack>
 
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 1.5 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, 1fr)' }, gap: 1.5 }}>
             <Fact label="Lote de origen">{order.source_batch.name}</Fact>
             <Fact label="Cabezas">{order.planned_head_count}</Fact>
             <Fact label="Actividad">

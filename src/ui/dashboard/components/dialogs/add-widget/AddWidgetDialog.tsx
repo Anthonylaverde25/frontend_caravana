@@ -122,7 +122,7 @@ export function AddWidgetDialog({
 					flex: '1 1 auto',
 					minHeight: 0,
 					display: 'grid',
-					gridTemplateColumns: { xs: '1fr', md: '220px 1fr 380px' }
+					gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '220px 1fr 380px' }
 				}}
 			>
 				<Box sx={{ display: { xs: 'none', md: 'block' } }}>

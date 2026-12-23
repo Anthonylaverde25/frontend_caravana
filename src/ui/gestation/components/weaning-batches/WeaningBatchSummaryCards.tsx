@@ -89,8 +89,8 @@ export const WeaningBatchSummaryCards: React.FC<WeaningBatchSummaryCardsProps> =
     <Box
       sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
-        gap: 2,
+        gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
+        gap: { xs: 1, sm: 2 },
       }}
     >
       {cards.map((card) => (

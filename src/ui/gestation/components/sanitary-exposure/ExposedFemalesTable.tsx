@@ -1,4 +1,5 @@
-import { Checkbox, Chip, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
+import { Checkbox, Chip, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import type { ExposedFemale } from '@/core/veterinary/domain/SanitaryExposure';
 
 interface ExposedFemalesTableProps {

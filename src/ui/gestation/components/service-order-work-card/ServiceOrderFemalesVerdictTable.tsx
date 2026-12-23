@@ -1,4 +1,5 @@
-import { Chip, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
+import { Chip, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { verdictChip } from '@/ui/gestation/utils/reproductiveVerdict';
 

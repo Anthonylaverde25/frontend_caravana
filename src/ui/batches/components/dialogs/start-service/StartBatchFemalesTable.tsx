@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   Paper,
-  TableContainer,
   Table,
   TableHead,
   TableRow,
@@ -12,6 +11,7 @@ import {
   Chip,
   Box,
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { useStartServiceTableStyles } from './useStartServiceTableStyles';

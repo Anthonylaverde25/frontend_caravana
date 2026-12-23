@@ -4,11 +4,11 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableHead,
 	TableRow,
 	useTheme
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 
 interface HerdCaravanTableSkeletonProps {
 	rowCount?: number;

@@ -4,7 +4,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   TablePagination,
@@ -15,6 +14,7 @@ import {
   Stack,
   useTheme,
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { WeaningBatchFilterBar, WeaningBatchFilterStatus } from './WeaningBatchFilterBar';

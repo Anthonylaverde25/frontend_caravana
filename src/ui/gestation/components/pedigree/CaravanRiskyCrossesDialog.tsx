@@ -15,7 +15,6 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableHead,
 	TablePagination,
 	TableRow,
@@ -23,6 +22,7 @@ import {
 	Typography,
 	useTheme,
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCandidate';
 import { formatInbreedingBadge, type InbreedingRisk } from '@/core/genetics';
@@ -136,7 +136,7 @@ export default function CaravanRiskyCrossesDialog({
 					</Box>
 				) : (
 					<Stack spacing={2.5}>
-						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(4, 1fr)' }, gap: 1.5 }}>
+						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(4, 1fr)' }, gap: 1.5 }}>
 							<Paper variant="outlined" sx={{ p: 1.5, borderRadius: '6px' }}>
 								<Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase' }}>Evaluados</Typography>
 								<Typography variant="h5" sx={{ fontWeight: 900 }}>{summary?.pairs ?? candidateIds.length}</Typography>

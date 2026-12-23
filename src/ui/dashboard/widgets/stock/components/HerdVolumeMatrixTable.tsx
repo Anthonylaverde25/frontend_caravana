@@ -3,7 +3,6 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableFooter,
 	TableHead,
 	TableRow,
@@ -12,6 +11,7 @@ import {
 	Chip,
 	Paper
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import { HerdSexBreakdown, HerdCategoryBreakdown } from '../types/herdGraph.types';
 import { formatNumber, formatPercent } from '../../../theme/formatters';
 
@@ -109,7 +109,7 @@ export function SexVolumeMatrixTable({
 			)}
 
 			{/* Matrix Table */}
-			<TableContainer sx={{ flexGrow: 1 }}>
+			<TableContainer phoneLayout="scroll" sx={{ flexGrow: 1 }}>
 				<Table size="small" sx={{ '& td, & th': { fontVariantNumeric: 'tabular-nums' } }}>
 					<TableHead>
 						<TableRow sx={{ bgcolor: 'action.hover' }}>

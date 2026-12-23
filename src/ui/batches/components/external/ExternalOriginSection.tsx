@@ -55,7 +55,7 @@ export const ExternalOriginSection: React.FC<{ form: ExternalBatchForm }> = ({ f
 
   return (
     <ExternalFormSection id="origin" title="Compra">
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(4, minmax(0, 1fr))' }, gap: 2, mt: '0 !important' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(4, minmax(0, 1fr))' }, gap: 2, mt: '0 !important' }}>
         <Autocomplete
           sx={{ gridColumn: { md: 'span 2' } }}
           options={options}

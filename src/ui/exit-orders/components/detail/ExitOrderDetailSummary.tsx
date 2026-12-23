@@ -69,7 +69,7 @@ export const ExitOrderDetailSummary: React.FC<{ order: ExitOrder }> = ({ order }
 			/>
 		</Stack>
 
-		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 1.5 }}>
+		<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, 1fr)' }, gap: 1.5 }}>
 			<Fact label="Comprador">
 				{order.buyer?.name ?? '—'}
 				{order.buyer?.cuit && (

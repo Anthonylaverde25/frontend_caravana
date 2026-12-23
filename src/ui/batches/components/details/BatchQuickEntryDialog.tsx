@@ -278,7 +278,7 @@ export default function BatchQuickEntryDialog({
             )}
 
             {/* Date and Weight row */}
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' }, gap: 2 }}>
               <Controller
                 name="entry_date"
                 control={control}
@@ -319,7 +319,7 @@ export default function BatchQuickEntryDialog({
             </Box>
 
             {/* Category and Sex row */}
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' }, gap: 2 }}>
               <Controller
                 name="category"
                 control={control}

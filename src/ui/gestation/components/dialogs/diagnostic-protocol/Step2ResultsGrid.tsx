@@ -6,10 +6,10 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import { LabSampleStatus, SampleType } from '@/core/veterinary/domain/VeterinaryTypes';
 import { PathogenColumnHeader } from './PathogenColumnHeader';
 import { GridBull, GridPathogen, ResultsGridRow } from './ResultsGridRow';

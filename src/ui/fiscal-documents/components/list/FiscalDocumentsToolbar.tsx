@@ -39,7 +39,7 @@ export default function FiscalDocumentsToolbar(props: FiscalDocumentsToolbarProp
 	const all = Object.values(byKind).reduce((a, b) => a + (b ?? 0), 0);
 
 	return (
-		<Stack direction={{ xs: 'column', lg: 'row' }} spacing={1.5} alignItems={{ lg: 'center' }} flexWrap="wrap" useFlexGap>
+		<Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }} useFlexGap sx={{ flexWrap: { sm: 'wrap' } }}>
 			<TextField size="small" placeholder="Proveedor, CUIT o número" value={search} onChange={(e) => onSearch(e.target.value)} sx={{ minWidth: 260 }}
 				InputProps={{ startAdornment: <InputAdornment position="start"><FuseSvgIcon size={18}>heroicons-outline:magnifying-glass</FuseSvgIcon></InputAdornment> }} />
 			<ToggleButtonGroup size="small" exclusive value={kind} onChange={(_, value) => value && onKind(value)} sx={TOGGLES_SX} aria-label="Clase">

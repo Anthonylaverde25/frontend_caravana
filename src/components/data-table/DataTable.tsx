@@ -78,7 +78,7 @@ function DataTable<TData>(props: MaterialReactTableProps<TData>) {
 				},
 				muiSearchTextFieldProps: {
 					placeholder: 'Search',
-					sx: { minWidth: '300px' },
+					sx: { minWidth: 'min(300px, 100%)' },
 					variant: 'outlined',
 					size: 'small'
 				},

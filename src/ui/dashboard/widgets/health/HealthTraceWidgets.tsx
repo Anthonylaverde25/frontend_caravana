@@ -100,7 +100,7 @@ export function SamplesByTypeWidget({ instance }: WidgetRenderProps) {
 							key={row.type}
 							sx={{
 								display: 'grid',
-								gridTemplateColumns: '150px 1fr 48px',
+								gridTemplateColumns: { xs: '110px minmax(0, 1fr) 48px', sm: '150px 1fr 48px' },
 								gap: 1.5,
 								alignItems: 'center'
 							}}

@@ -154,7 +154,7 @@ export function ChangeCategoryFields({
 				)}
 			</FormControl>
 
-			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '180px 1fr' }, gap: 2 }}>
+			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '180px 1fr' }, gap: 2 }}>
 				<TextField
 					label="Fecha"
 					type="date"

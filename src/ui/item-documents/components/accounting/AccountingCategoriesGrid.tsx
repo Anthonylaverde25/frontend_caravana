@@ -5,12 +5,12 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableFooter,
 	TableHead,
 	TableRow,
 	Typography
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import { useTheme } from '@mui/material/styles';
 import { CategoryConsumptionRow } from '@/core/stock/domain/entities/StockAccountingSummary';
 import { formatMoney } from '@/core/stock/domain/rules/quantityFormat';
@@ -66,7 +66,7 @@ export default function AccountingCategoriesGrid({ rows }: AccountingCategoriesG
 			{viewMode === 'chart' ? (
 				<AccountingCategoriesChart rows={rows} />
 			) : (
-			<TableContainer sx={{ overflowX: 'auto', border: 1, borderColor: 'divider', borderRadius: '4px', bgcolor: 'background.paper' }}>
+			<TableContainer phoneLayout="scroll" sx={{ overflowX: 'auto', border: 1, borderColor: 'divider', borderRadius: '4px', bgcolor: 'background.paper' }}>
 				<Table size="small" sx={{ minWidth: 310 }}>
 					<TableHead>
 						<TableRow sx={{ bgcolor: palette.neutral.surface }}>

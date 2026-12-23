@@ -119,7 +119,7 @@ function Fact({ label, children, mono = false }: { label: string; children: Reac
 			<Label>{label}</Label>
 			<Typography
 				component="dd"
-				sx={{ m: 0, mt: 0.25, fontSize: '0.8125rem', fontWeight: 500, fontFamily: mono ? 'monospace' : undefined }}
+				sx={{ m: 0, mt: 0.25, fontSize: '0.8125rem', fontWeight: 500, overflowWrap: 'anywhere', fontFamily: mono ? 'monospace' : undefined }}
 			>
 				{children}
 			</Typography>

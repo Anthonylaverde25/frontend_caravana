@@ -11,7 +11,6 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableHead,
 	TablePagination,
 	TableRow,
@@ -20,6 +19,7 @@ import {
 	Typography,
 	useTheme,
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { animalLabel, searchableTag } from '@/core/caravans/domain/services/animalLabel';

@@ -3,10 +3,10 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
 } from "@mui/material";
+import TableContainer from "@/components/sheet-grid/ResponsiveTableContainer";
 import {
   type PaternitySireOption,
   usePaternitySireOptions,

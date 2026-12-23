@@ -61,7 +61,7 @@ export default function InitialStockEntryDialog({ onClose, onDone }: { onClose: 
 		<Dialog fullScreen open onClose={onClose} TransitionComponent={SlideUp} PaperProps={{ sx: { borderRadius: 0, bgcolor: 'background.default' } }}>
 			<FullScreenEntryBar title="Stock inicial" subtitle="Lo que había en el almacén al empezar a usar el sistema, con su costo. Si no se conoce, 0."
 				primaryLabel={`Registrar ${filled.length} renglón(es)`} primaryIcon="heroicons-outline:check" busy={isPending} onClose={onClose} onPrimary={submit} />
-			<Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', p: { xs: 2, md: 3 }, display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '340px minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
+			<Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', p: { xs: 2, md: 3 }, display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '340px minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
 				<Paper variant="outlined" sx={{ p: 2, borderRadius: '8px' }}>
 					<Typography sx={sectionTitleSx}>1. Carga</Typography>
 					<Stack spacing={2} sx={{ mt: 1.5 }}>

@@ -40,9 +40,10 @@ export function WidgetCard({ title, subtitle, actions, footnote, flush = false, 
 			{hasHeader && (
 				<Box
 					sx={{
-						px: 2.25,
+						px: { xs: 1.75, sm: 2.25 },
 						py: 1.35,
 						display: 'flex',
+						flexWrap: { xs: 'wrap', sm: 'nowrap' },
 						justifyContent: 'space-between',
 						alignItems: 'center',
 						gap: 1.5,
@@ -52,7 +53,7 @@ export function WidgetCard({ title, subtitle, actions, footnote, flush = false, 
 							theme.palette.mode === 'dark' ? DASHBOARD_SURFACE.headerBgDark : DASHBOARD_SURFACE.headerBgLight
 					}}
 				>
-					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25, minWidth: 0 }}>
+					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25, minWidth: 0, flex: { xs: '1 1 auto', sm: '0 1 auto' }, maxWidth: '100%' }}>
 						{title && (
 							<Typography
 								component="h2"
@@ -73,7 +74,17 @@ export function WidgetCard({ title, subtitle, actions, footnote, flush = false, 
 							</Typography>
 						)}
 					</Box>
-					<Box sx={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 0.75 }}>
+					<Box
+						sx={{
+							flexShrink: { xs: 1, sm: 0 },
+							minWidth: 0,
+							maxWidth: '100%',
+							ml: 'auto',
+							display: 'flex',
+							alignItems: 'center',
+							gap: 0.75
+						}}
+					>
 						{actions}
 						<AskXimonAction subject={title} />
 					</Box>
@@ -82,7 +93,7 @@ export function WidgetCard({ title, subtitle, actions, footnote, flush = false, 
 			<Box
 				sx={{
 					flex: '1 1 auto',
-					px: flush ? 0 : 2.25,
+					px: flush ? 0 : { xs: 1.5, sm: 2.25 },
 					py: flush ? 0 : 1.75,
 					display: 'flex',
 					flexDirection: 'column',

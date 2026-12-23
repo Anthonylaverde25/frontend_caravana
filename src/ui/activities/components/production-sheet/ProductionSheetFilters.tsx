@@ -27,7 +27,7 @@ export default function ProductionSheetFilters({
   onHideEmptyBatchesChange
 }: ProductionSheetFiltersProps) {
   return (
-    <Stack direction="row" spacing={2} alignItems="center">
+    <Stack direction="row" spacing={2} useFlexGap flexWrap="wrap" alignItems="center">
       <TextField
         select
         size="small"

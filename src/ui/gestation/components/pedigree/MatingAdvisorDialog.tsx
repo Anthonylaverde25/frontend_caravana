@@ -149,7 +149,7 @@ export default function MatingAdvisorDialog({
 						<Typography variant="caption" sx={{ fontWeight: 700, mb: 1.5, color: 'text.secondary', textTransform: 'uppercase', display: 'block' }}>
 							1. Seleccione la Pareja a Evaluar
 						</Typography>
-						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
+						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '1fr 1fr' }, gap: 2 }}>
 							<Autocomplete
 								size="small"
 								loading={loadingFemales}

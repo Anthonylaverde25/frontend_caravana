@@ -42,7 +42,7 @@ function HerdView({ subHeader, emptyBatchesOnly = false, stockedBatchesOnly = fa
 			subHeader={subHeader}
 			actions={
 				<Stack
-					direction={{ xs: 'column', md: 'row' }}
+					direction={{ xs: 'column', sm: 'row' }}
 					spacing={1.5}
 					alignItems={{ xs: 'stretch', md: 'center' }}
 				>

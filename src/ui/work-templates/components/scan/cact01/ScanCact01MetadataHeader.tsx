@@ -135,7 +135,7 @@ export const ScanCact01MetadataHeader: React.FC<ScanCact01MetadataHeaderProps> =
   const sourceTone = sourceError ? 'error' : hint.tone;
 
   const fields = (
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }, gap: 2, pt: 2.5 }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }, gap: 2, pt: 2.5 }}>
       <Box>
         <Autocomplete
           options={sourceBatchOptions}

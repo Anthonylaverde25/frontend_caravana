@@ -53,7 +53,7 @@ export default function ServicesHistoryKpis({ orders }: ServicesHistoryKpisProps
   }, [orders]);
 
   return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 2, mb: 3 }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(3, 1fr)' }, gap: 2, mb: 3 }}>
       {kpis.map((kpi) => (
         <Paper key={kpi.title} elevation={0} sx={{ p: 2, borderRadius: '8px', border: 1, borderColor: 'divider', minHeight: 88 }}>
           <Typography variant="caption" sx={{ color: kpi.color, fontWeight: 700, textTransform: 'uppercase', fontSize: '0.68rem', letterSpacing: '0.04em' }}>

@@ -5,7 +5,6 @@ import {
   Stack,
   Typography,
   Button,
-  TableContainer,
   Table,
   TableHead,
   TableRow,
@@ -15,6 +14,7 @@ import {
   Tooltip,
   IconButton
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import { useTheme } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import CaravanDetailDrawer from 'src/components/caravan/CaravanDetailDrawer';

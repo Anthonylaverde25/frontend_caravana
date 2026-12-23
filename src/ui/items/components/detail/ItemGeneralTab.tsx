@@ -16,7 +16,7 @@ export default function ItemGeneralTab({ item }: { item: ItemDetail }) {
 	return (
 		<Stack spacing={2}>
 		<Paper variant="outlined" sx={{ p: 2.5, borderRadius: '8px', maxWidth: 760 }}>
-			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '160px 1fr' }, rowGap: 1.5, columnGap: 2 }}>
+			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '160px 1fr' }, rowGap: 1.5, columnGap: 2 }}>
 				{rows.map(([label, value]) => (
 					<Box key={label} sx={{ display: 'contents' }}>
 						<Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>{label}</Typography>

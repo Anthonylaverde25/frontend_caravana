@@ -3,11 +3,11 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableHead,
 	TableRow,
 	useTheme
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 
 interface ServiceOrdersTableSkeletonProps {
 	rowCount?: number;
@@ -48,7 +48,7 @@ export function ServiceOrdersTableSkeleton({ rowCount = 5 }: ServiceOrdersTableS
 		<TableContainer>
 			<Table
 				size="small"
-				sx={{ borderCollapse: 'collapse', minWidth: 900 }}
+				sx={{ borderCollapse: 'collapse', minWidth: { xs: 0, sm: 900 } }}
 			>
 				<TableHead>
 					<TableRow>

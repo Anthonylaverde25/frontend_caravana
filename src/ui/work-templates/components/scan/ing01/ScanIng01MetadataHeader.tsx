@@ -116,7 +116,7 @@ export const ScanIng01MetadataHeader: React.FC<ScanIng01MetadataHeaderProps> = (
 				<Box
 					sx={{
 						display: 'grid',
-						gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
+						gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' },
 						gap: 2,
 						mt: 2,
 						pt: 1.5,

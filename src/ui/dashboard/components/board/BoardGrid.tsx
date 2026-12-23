@@ -119,7 +119,7 @@ export function BoardGrid({
 				data-dashboard-grid="true"
 				sx={{
 					display: 'grid',
-					gridTemplateColumns: '1fr',
+					gridTemplateColumns: 'minmax(0, 1fr)',
 					[DASHBOARD_TWO_COL_QUERY]: {
 						gridTemplateColumns: 'repeat(2, minmax(0, 1fr))'
 					},

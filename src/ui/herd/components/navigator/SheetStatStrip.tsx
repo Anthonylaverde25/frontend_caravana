@@ -12,7 +12,7 @@ export function SheetStatStrip({ stats }: { stats: SheetStat[] }) {
 		<Box
 			sx={{
 				display: 'grid',
-				gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+				gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(auto-fit, minmax(160px, 1fr))' },
 				borderBottom: 1,
 				borderColor: 'divider',
 				'& > *:not(:last-child)': { borderRight: 1, borderColor: 'divider' }

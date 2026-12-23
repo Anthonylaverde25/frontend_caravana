@@ -105,7 +105,7 @@ export function AdpvByBatchWidget({ instance }: WidgetRenderProps) {
 				{rows.map((r) => (
 					<Box
 						key={r.name}
-						sx={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: 1.5, alignItems: 'center' }}
+						sx={{ display: 'grid', gridTemplateColumns: { xs: '110px minmax(0, 1fr)', sm: '180px 1fr' }, gap: 1.5, alignItems: 'center' }}
 					>
 						<Box>
 							<Typography sx={{ fontSize: '0.8125rem', fontWeight: 600 }}>{r.name}</Typography>

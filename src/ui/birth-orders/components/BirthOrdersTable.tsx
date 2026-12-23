@@ -4,13 +4,13 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TablePagination,
   TableRow,
   alpha,
   useTheme
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import type { BirthOrderSummary } from '@/features/birth-orders/types';
 import BirthOrdersTableRow from './BirthOrdersTableRow';
 import { useBirthOrderTableStyles } from './birthOrderFormat';

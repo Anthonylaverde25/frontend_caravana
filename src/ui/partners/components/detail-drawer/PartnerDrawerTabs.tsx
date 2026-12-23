@@ -1,4 +1,5 @@
 import { Box, ButtonBase } from '@mui/material';
+import { useActiveTabInView } from '@/hooks/useActiveTabInView';
 
 export type PartnerDrawerTab = 'summary' | 'contacts' | 'farms' | 'activity';
 
@@ -18,6 +19,7 @@ export default function PartnerDrawerTabs({
 	farmsCount,
 	onChange
 }: PartnerDrawerTabsProps) {
+	const strip = useActiveTabInView<HTMLElement>(value);
 	const tabs: { value: PartnerDrawerTab; label: string; count?: number }[] = [
 		{ value: 'summary', label: 'Resumen' },
 		{ value: 'contacts', label: 'Contactos', count: contactsCount },
@@ -26,7 +28,7 @@ export default function PartnerDrawerTabs({
 	];
 
 	return (
-		<Box component="nav" aria-label="Secciones de la ficha" sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2.5, mt: 1.5, mb: '-1px' }}>
+		<Box ref={strip} component="nav" aria-label="Secciones de la ficha" sx={{ display: 'flex', overflowX: 'auto', scrollbarWidth: 'none', '& > *': { flexShrink: 0, whiteSpace: 'nowrap' }, columnGap: 2.5, mt: 1.5, mb: '-1px' }}>
 			{tabs.map((item) => {
 				const active = item.value === value;
 				const off = disabled && item.value !== 'summary';

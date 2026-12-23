@@ -33,12 +33,19 @@ export default function FullScreenEntryBar({
 
   return (
     <AppBar position="relative" elevation={0} sx={{ bgcolor: barBg, color: barText }}>
-      <Toolbar sx={{ gap: 2 }}>
+      <Toolbar
+        sx={{
+          gap: { xs: 1, sm: 2 },
+          px: { xs: 1.5, sm: 2 },
+          // With two actions, a phone gives them their own row and the title keeps the first one.
+          ...(secondaryAction && { flexWrap: { xs: 'wrap', sm: 'nowrap' }, justifyContent: 'flex-end', py: { xs: 0.75, sm: 0 } })
+        }}
+      >
         <IconButton edge="start" color="inherit" onClick={onClose} aria-label="Cerrar">
           <FuseSvgIcon size={22}>heroicons-outline:x-mark</FuseSvgIcon>
         </IconButton>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.2 }} noWrap>
+        <Box sx={{ flex: secondaryAction ? { xs: '1 1 calc(100% - 56px)', sm: 1 } : 1, minWidth: 0 }}>
+          <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.2, fontSize: { xs: '0.95rem', sm: '1.25rem' } }} noWrap>
             {title}
           </Typography>
           <Typography variant="caption" sx={{ opacity: 0.8, display: { xs: 'none', md: 'block' } }} noWrap>
@@ -57,6 +64,11 @@ export default function FullScreenEntryBar({
           disabled={busy}
           startIcon={busy ? <CircularProgress size={14} color="inherit" /> : <FuseSvgIcon size={16}>{primaryIcon}</FuseSvgIcon>}
           sx={{
+            flexShrink: 0,
+            px: { xs: 1.25, sm: 2 },
+            fontSize: { xs: '0.8rem', sm: '0.875rem' },
+            // On a phone the space goes to the title and the label.
+            '& .MuiButton-startIcon': { display: { xs: busy ? 'inherit' : 'none', sm: 'inherit' } },
             textTransform: 'none',
             fontWeight: 700,
             borderRadius: '6px',

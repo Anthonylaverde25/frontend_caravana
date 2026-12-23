@@ -3,7 +3,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   Paper,
@@ -19,6 +18,7 @@ import {
   Select,
   useTheme,
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import {
   LabSampleStatus,
@@ -190,6 +190,11 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
             <Box
               sx={{
                 display: 'inline-flex',
+                overflowX: 'auto',
+                maxWidth: '100%',
+                scrollbarWidth: 'none',
+                // What does not fit slides; a button never shrinks over the next one.
+                '& > *': { flexShrink: 0, whiteSpace: 'nowrap' },
                 alignItems: 'center',
                 gap: 0.25,
                 p: 0.25,

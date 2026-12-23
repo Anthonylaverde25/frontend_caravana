@@ -4,13 +4,13 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TablePagination,
   TableRow,
   alpha,
   useTheme
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import type { TransferOrderSummary } from '@/features/transfer-orders/types';
 import TransferOrdersTableRow from './TransferOrdersTableRow';
 import { useTransferOrderTableStyles } from './transferOrderFormat';

@@ -14,7 +14,7 @@ interface EntryTroopDetailDrawerProps {
 const SectionBlock: React.FC<{ section: TroopDetailSection }> = ({ section }) => (
   <Box>
     <Typography sx={{ ...sectionTitleSx, mb: 1.25 }}>{section.title}</Typography>
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, columnGap: 2, rowGap: 1.5 }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' }, columnGap: 2, rowGap: 1.5 }}>
       {section.items.map((item) => (
         <Box key={item.label} sx={{ minWidth: 0 }}>
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontWeight: 600, lineHeight: 1.3 }}>

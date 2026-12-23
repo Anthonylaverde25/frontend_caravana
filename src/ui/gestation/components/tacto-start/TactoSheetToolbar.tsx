@@ -60,6 +60,8 @@ export default function TactoSheetToolbar(props: TactoSheetToolbarProps) {
       </Stack>
 
       <Stack
+        flexWrap="wrap"
+        useFlexGap
         direction="row"
         spacing={1}
         alignItems="center"

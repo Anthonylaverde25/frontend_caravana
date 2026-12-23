@@ -48,7 +48,7 @@ export function StockBalanceWidget({ instance }: WidgetRenderProps) {
 				{rows.map((row) => (
 					<Box
 						key={row.label}
-						sx={{ display: 'grid', gridTemplateColumns: '190px 1fr 64px', gap: 1.5, alignItems: 'center' }}
+						sx={{ display: 'grid', gridTemplateColumns: { xs: '120px minmax(0, 1fr) 52px', sm: '190px 1fr 64px' }, gap: 1.5, alignItems: 'center' }}
 					>
 						<Typography sx={{ fontSize: '0.875rem' }}>{row.label}</Typography>
 						<Box

@@ -4,6 +4,7 @@ import { Box, Typography, useTheme } from '@mui/material';
 import { HerdVolumeHierarchy } from '../types/herdGraph.types';
 import { DASHBOARD_COLORS } from '../../../theme/dashboardTokens';
 import { formatNumber, formatPercent } from '../../../theme/formatters';
+import { useIsPhone } from '@/hooks/useIsPhone';
 
 interface HerdCompositionBarChartProps {
 	hierarchy: HerdVolumeHierarchy;
@@ -28,6 +29,7 @@ interface UnifiedCategoryBar {
 export function HerdCompositionBarChart({ hierarchy, height = 250 }: HerdCompositionBarChartProps) {
 	const theme = useTheme();
 	const isDark = theme.palette.mode === 'dark';
+	const isPhone = useIsPhone();
 
 	const textColor = isDark ? '#F1F5F9' : '#0F172A';
 	const mutedColor = isDark ? '#94A3B8' : '#64748B';
@@ -113,7 +115,7 @@ export function HerdCompositionBarChart({ hierarchy, height = 250 }: HerdComposi
 				top: 28,
 				left: 40,
 				right: 16,
-				bottom: items.length > 7 ? 38 : 30,
+				bottom: isPhone ? 66 : items.length > 7 ? 38 : 30,
 				containLabel: false
 			},
 			xAxis: {
@@ -126,6 +128,8 @@ export function HerdCompositionBarChart({ hierarchy, height = 250 }: HerdComposi
 					fontSize: 11,
 					fontWeight: 500,
 					interval: 0,
+					// The names do not fit side by side on a phone.
+					rotate: isPhone ? 45 : 0,
 					overflow: 'truncate',
 					width: 96
 				}
@@ -164,7 +168,7 @@ export function HerdCompositionBarChart({ hierarchy, height = 250 }: HerdComposi
 				}
 			]
 		};
-	}, [items, isDark, textColor, mutedColor, gridColor, axisColor, tooltipBg, tooltipBorder]);
+	}, [items, isDark, isPhone, textColor, mutedColor, gridColor, axisColor, tooltipBg, tooltipBorder]);
 
 	if (items.length === 0) {
 		return (

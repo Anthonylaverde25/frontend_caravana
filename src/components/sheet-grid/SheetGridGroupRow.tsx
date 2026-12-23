@@ -35,14 +35,14 @@ export const SheetGridGroupRow: React.FC<SheetGridGroupRowProps> = ({ colSpan, n
         </TableCell>
       )}
       <TableCell colSpan={check ? colSpan - 1 : colSpan} sx={{ ...cellSx, bgcolor: groupBg, px: fold ? 0.5 : 1.25, py: 0.5, height: 40 }}>
-        <Stack direction="row" alignItems="center" spacing={1}>
+        <Stack direction="row" alignItems="center" spacing={1} useFlexGap sx={{ flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
           {fold && (
             <IconButton size="small" onClick={fold.onToggle} disabled={fold.disabled}>
               <FuseSvgIcon size={16}>{fold.open ? 'heroicons-outline:chevron-down' : 'heroicons-outline:chevron-right'}</FuseSvgIcon>
             </IconButton>
           )}
           <Typography sx={{ fontWeight: 800, fontSize: '0.85rem' }}>{name}</Typography>
-          <Typography component="div" variant="caption" color="text.secondary" sx={{ flexGrow: 1 }}>
+          <Typography component="div" variant="caption" color="text.secondary" sx={{ flexGrow: 1, whiteSpace: { xs: 'nowrap', sm: 'normal' } }}>
             {caption}
           </Typography>
           {trailing}

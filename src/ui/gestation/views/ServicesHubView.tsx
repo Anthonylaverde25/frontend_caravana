@@ -98,7 +98,7 @@ export default function ServicesHubView() {
 				/>
 			}
 			actions={
-				<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+				<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: { xs: 1, sm: 1.5 } }}>
 					<Button
 						variant="contained"
 						color="primary"

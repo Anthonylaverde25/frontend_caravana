@@ -59,9 +59,9 @@ export function PreServiceKpiCards({ bulls }: PreServiceKpiCardsProps) {
   ];
 
   return (
-    <Grid container spacing={2} sx={{ mb: 3 }}>
+    <Grid container spacing={{ xs: 1, sm: 2 }} sx={{ mb: 3 }}>
       {cards.map((card) => (
-        <Grid size={{ xs: 12, sm: 6, md: 2.4 }} key={card.title}>
+        <Grid size={{ xs: 6, md: 2.4 }} key={card.title}>
           <Paper
             elevation={0}
             sx={{

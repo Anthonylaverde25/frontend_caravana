@@ -139,7 +139,7 @@ export const ExitOrdersView: React.FC<ExitOrdersViewProps> = ({ starting }) => {
 		>
 			<Stack spacing={2}>
 				<Stack
-					direction={{ xs: 'column', md: 'row' }}
+					direction={{ xs: 'column', sm: 'row' }}
 					spacing={1.5}
 					alignItems={{ xs: 'stretch', md: 'center' }}
 					justifyContent="space-between"

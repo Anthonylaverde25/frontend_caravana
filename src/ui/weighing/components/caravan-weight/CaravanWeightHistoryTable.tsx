@@ -5,12 +5,12 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableHead,
 	TableRow,
 	Tooltip,
 	Typography
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import {
 	CaravanWeightRecord,
 	SHRUNK_CONDITION_LABELS,

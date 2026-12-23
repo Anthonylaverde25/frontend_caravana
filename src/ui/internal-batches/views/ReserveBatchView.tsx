@@ -86,7 +86,7 @@ function ReserveBatchView({ subHeader }: ReserveBatchViewProps = {}) {
 			}
 		>
 			<Stack spacing={3}>
-				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 2 }}>
+				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: { xs: 1, sm: 2 } }}>
 					<Paper elevation={0} sx={{ p: 2, borderRadius: '8px', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
 						<Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}>Animales en Reserva</Typography>
 						<Typography variant="h5" sx={{ fontWeight: 900, color: '#4f46e5', mt: 0.5 }}>{metrics.total} cabezas</Typography>

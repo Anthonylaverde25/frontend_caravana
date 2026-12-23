@@ -1,4 +1,5 @@
 import { Box, ButtonBase } from '@mui/material';
+import { useActiveTabInView } from '@/hooks/useActiveTabInView';
 
 export type PartnerDetailTab = 'summary' | 'contacts' | 'farms' | 'documents' | 'orders';
 
@@ -34,6 +35,7 @@ export default function PartnerDetailTabs({
 	showOrders,
 	onChange
 }: PartnerDetailTabsProps) {
+	const strip = useActiveTabInView<HTMLElement>(value);
 	const countOf = (tab: PartnerDetailTab): number | null => {
 		if (tab === 'contacts') return contactsCount;
 		if (tab === 'farms') return farmsCount;
@@ -49,7 +51,7 @@ export default function PartnerDetailTabs({
 	});
 
 	return (
-		<Box component="nav" aria-label="Secciones del cliente o proveedor" sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 3 }}>
+		<Box ref={strip} component="nav" aria-label="Secciones del cliente o proveedor" sx={{ display: 'flex', overflowX: 'auto', scrollbarWidth: 'none', '& > *': { flexShrink: 0, whiteSpace: 'nowrap' }, columnGap: 3 }}>
 			{visibleTabs.map((tab) => {
 				const active = tab.value === value;
 				const count = countOf(tab.value);

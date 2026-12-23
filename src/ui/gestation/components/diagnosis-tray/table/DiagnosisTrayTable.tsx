@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
-import { alpha, Box, Paper, Stack, Table, TableCell, TableContainer, TableHead, TableRow, Tooltip, Typography } from '@mui/material';
+import { alpha, Box, Paper, Stack, Table, TableCell, TableHead, TableRow, Tooltip, Typography } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { TraySection } from '../../../utils/diagnosisTray';

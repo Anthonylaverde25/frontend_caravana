@@ -169,15 +169,16 @@ export default function FiscalDocumentDetailView() {
 					minHeight: 0,
 					height: '100%',
 					width: '100%',
-					overflow: 'hidden'
+					// Side by side each one scrolls; stacked, the page does.
+					overflow: { xs: 'auto', lg: 'hidden' }
 				}}
 			>
 				<Box
 					sx={{
-						flex: '1 1 auto',
+						flex: { xs: '0 0 auto', lg: '1 1 auto' },
 						minWidth: 0,
-						height: '100%',
-						overflowY: 'auto',
+						height: { xs: 'auto', lg: '100%' },
+						overflowY: { xs: 'visible', lg: 'auto' },
 						p: { xs: 2, sm: 3, md: 4 },
 						bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'background.default' : '#F1F3F5'),
 						display: 'flex',
@@ -185,14 +186,19 @@ export default function FiscalDocumentDetailView() {
 						alignItems: 'center'
 					}}
 				>
-					<Stack spacing={2.5} sx={{ maxWidth: '800px', width: '100%', minWidth: 0, pb: 6 }}>
+					<Stack spacing={2.5} sx={{ maxWidth: '800px', width: '100%', minWidth: 0, pb: { xs: 0, lg: 6 } }}>
 						{!registered && (
 							<Alert severity="warning">
 								Anulado el {formatDate(document.voidedAt)}: {document.voidReason}
 							</Alert>
 						)}
 						{document.deliveryNoteStatus && <DeliveryNoteStatusBar document={document} />}
-						<FiscalPaperSheet document={document} />
+						{/* On a phone the paper keeps its proportions and slides inside its frame. */}
+						<Box sx={{ overflowX: { xs: 'auto', sm: 'visible' }, '@media print': { overflow: 'visible' } }}>
+							<Box sx={{ minWidth: { xs: 620, sm: 0 }, '@media print': { minWidth: 0 } }}>
+								<FiscalPaperSheet document={document} />
+							</Box>
+						</Box>
 						{(document.deliveryNotes.length > 0 || isNote) && (
 							<DiscrepanciesSection filters={isNote ? { deliveryNoteId: document.id } : { invoiceId: document.id }} />
 						)}

@@ -7,13 +7,13 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableHead,
 	TablePagination,
 	TableRow,
 	Typography,
 	useTheme
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import type { CaravanSummary } from '@/core/caravans/domain/entities/CaravanSummary';

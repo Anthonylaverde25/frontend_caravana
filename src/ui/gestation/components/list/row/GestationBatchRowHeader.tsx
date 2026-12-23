@@ -35,7 +35,8 @@ export function GestationBatchRowHeader({ group, stats, expanded, onToggle }: Ge
 			aria-expanded={expanded}
 			aria-label={`${expanded ? 'Contraer' : 'Expandir'} ${group.name}`}
 			sx={{
-				flex: 1,
+				// On a phone the actions go below, so the name keeps the whole line.
+				flex: { xs: '1 1 100%', md: 1 },
 				minWidth: 0,
 				justifyContent: 'flex-start',
 				textAlign: 'left',

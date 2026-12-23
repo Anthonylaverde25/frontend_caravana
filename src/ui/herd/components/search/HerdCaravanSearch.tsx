@@ -48,7 +48,7 @@ export function HerdCaravanSearch() {
 			onInputChange={(_, value, reason) => reason !== 'reset' && setInput(value)}
 			onChange={(_, value) => open(value)}
 			value={null}
-			sx={{ width: { xs: '100%', md: 360 } }}
+			sx={{ width: { xs: '100%', sm: 280, md: 360 } }}
 			renderOption={(props, option) => (
 				<Box
 					component="li"

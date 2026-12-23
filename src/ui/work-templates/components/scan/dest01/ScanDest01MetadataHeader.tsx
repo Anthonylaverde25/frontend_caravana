@@ -117,7 +117,7 @@ export const ScanDest01MetadataHeader: React.FC<ScanDest01MetadataHeaderProps> =
   const typeProblem = typeRead !== '' && !typeIsKnown ? `Se leyó «${typeRead}»: elegí un solo tipo o dejalo vacío.` : undefined;
 
   const fields = (
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }, gap: 2, pt: 2.5 }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }, gap: 2, pt: 2.5 }}>
       <TextField
         label="Fecha de Destete"
         type="date"

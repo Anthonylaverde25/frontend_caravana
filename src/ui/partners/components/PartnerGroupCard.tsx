@@ -8,7 +8,6 @@ import {
 	Button,
 	IconButton,
 	Tooltip,
-	TableContainer,
 	Table,
 	TableHead,
 	TableRow,
@@ -18,6 +17,7 @@ import {
 	useTheme,
 	alpha
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import { formatCuit } from '@/core/shared/domain/cuit';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 

@@ -1,5 +1,6 @@
 import { Box, ButtonBase } from '@mui/material';
 import type { PaddockKind } from '@/core/paddocks/domain/entities/Paddock';
+import { useActiveTabInView } from '@/hooks/useActiveTabInView';
 
 export const PADDOCK_TABS = ['summary', 'novelties', 'batches', 'movements', 'land-use'] as const;
 export type PaddockTab = (typeof PADDOCK_TABS)[number];
@@ -25,11 +26,14 @@ interface PaddockProfileTabsProps {
 
 /** The sections of the paddock page, drawn like those of the batch page (HerdBatchTabs). */
 export default function PaddockProfileTabs({ kind, value, counts, onChange }: PaddockProfileTabsProps) {
+	const strip = useActiveTabInView<HTMLElement>(value);
+
 	return (
 		<Box
+			ref={strip}
 			component="nav"
 			aria-label="Secciones del potrero"
-			sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 3 }}
+			sx={{ display: 'flex', overflowX: 'auto', scrollbarWidth: 'none', '& > *': { flexShrink: 0, whiteSpace: 'nowrap' }, columnGap: 3 }}
 		>
 			{paddockTabs(kind).map((tab) => {
 				const active = tab === value;

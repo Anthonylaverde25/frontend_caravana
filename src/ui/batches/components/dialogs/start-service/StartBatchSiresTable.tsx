@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   Paper,
-  TableContainer,
   Table,
   TableHead,
   TableRow,
@@ -10,6 +9,7 @@ import {
   Checkbox,
   Typography,
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import type { BusyBull } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import BusyBullChip from '@/ui/gestation/components/service-orders/BusyBullChip';

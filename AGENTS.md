@@ -76,6 +76,12 @@ All dialogs, forms, and control panels follow these visual token rules:
    - Grouping (e.g. by batch): `SheetGridGroupRow` — background `#eef2ef` (dark: `rgba(255, 255, 255, 0.06)`), its own checkbox, optional fold chevron, bold name and count.
    - Row status (`SheetGridStatusCell`, last column): error (from the backend, on click, never live) → `exclamation-circle` red; warning → `exclamation-triangle` amber; info → `information-circle` grey; the message in the tooltip. With nothing to tell, it holds the row action (e.g. "Quitar fila"). The offending cell also gets the inset error ring.
    - Above the grid: search field, `ToggleButtonGroup` filters showing their counts, and a selection bar (count chips + "Marcar visibles").
+6. **Phones and Tablets (every screen works from 360px):**
+   - Any table goes inside `SheetGrid` or `src/components/sheet-grid/ResponsiveTableContainer.tsx`, never the MUI `TableContainer`. On a phone its rows become cards by themselves, read from the header: the first named column is the title (the name, in a catalogue that starts with "Código"), the rest are labelled fields. Give every column a header text. A matrix read across both axes asks for `phoneLayout="scroll"`.
+   - What all screens share (dialog margins, tabs and toggles that slide, 16px inputs under a finger) lives in `src/styles/responsive.css`; do not repeat it in an `sx`.
+   - One-column grids are `minmax(0, 1fr)`, never a bare `1fr`: the bare one grows with its content and widens the page. KPI cards go two per row on a phone.
+   - A row of actions or filters wraps or slides (`flexWrap`, or `overflowX: 'auto'` with `flexShrink: 0` on its children). For behaviour, not style, use `useIsPhone()`.
+   - Check a new screen at 360, 768 and 1280 before delivering it.
 
 ---
 

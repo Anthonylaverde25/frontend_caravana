@@ -66,7 +66,7 @@ export const ScanLser01MetadataHeader: React.FC<ScanLser01MetadataHeaderProps> =
         : undefined);
 
   const fields = (
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }, gap: 2, pt: 2.5 }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }, gap: 2, pt: 2.5 }}>
       <Autocomplete
         sx={{ gridColumn: { lg: 'span 2' } }}
         options={sheet.plannedOrders}

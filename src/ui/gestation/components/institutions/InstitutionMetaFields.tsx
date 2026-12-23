@@ -198,7 +198,7 @@ export const InstitutionMetaFields: React.FC<Props> = ({
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' },
             gap: 1.5,
             pt: 1.5,
             borderTop: '1px solid',

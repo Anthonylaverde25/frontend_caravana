@@ -236,7 +236,7 @@ export default function BatchQuickTransferDialog({
       <DialogContent sx={{ p: 3 }}>
         <Stack spacing={3}>
           {/* Destination and Date configuration */}
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' }, gap: 2 }}>
             <TextField
               select
               label="Lote de Destino"
@@ -453,7 +453,7 @@ export default function BatchQuickTransferDialog({
               <Typography variant="caption" sx={{ fontWeight: 800, color: '#ea580c', textTransform: 'uppercase' }}>
                 Impacto en el Gráfico del Lote
               </Typography>
-              <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 2, mt: 1 }}>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, 1fr)' }, gap: { xs: 1, sm: 2 }, mt: 1 }}>
                 <Box>
                   <Typography variant="caption" color="text.secondary">Animales que salen</Typography>
                   <Typography variant="body2" sx={{ fontWeight: 700 }}>{selectedIds.length} cabezas</Typography>

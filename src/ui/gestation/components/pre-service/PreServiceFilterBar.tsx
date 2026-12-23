@@ -134,6 +134,10 @@ export const PreServiceFilterBar: React.FC<PreServiceFilterBarProps> = ({
           <Box
             sx={{
               display: 'inline-flex',
+              maxWidth: '100%',
+              scrollbarWidth: 'none',
+              // What does not fit slides; a button never shrinks over the next one.
+              '& > *': { flexShrink: 0, whiteSpace: 'nowrap' },
               alignItems: 'center',
               gap: 0.25,
               p: 0.25,
@@ -216,6 +220,11 @@ export const PreServiceFilterBar: React.FC<PreServiceFilterBarProps> = ({
           <Box
             sx={{
               display: 'inline-flex',
+              overflowX: 'auto',
+              maxWidth: '100%',
+              scrollbarWidth: 'none',
+              // What does not fit slides; a button never shrinks over the next one.
+              '& > *': { flexShrink: 0, whiteSpace: 'nowrap' },
               alignItems: 'center',
               gap: 0.5,
               p: 0.25,

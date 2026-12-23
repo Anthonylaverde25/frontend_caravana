@@ -46,6 +46,8 @@ export default function InseminationSheetToolbar(props: InseminationSheetToolbar
         </ToggleButtonGroup>
       </Stack>
       <Stack
+        flexWrap="wrap"
+        useFlexGap
         direction="row"
         spacing={1}
         alignItems="center"

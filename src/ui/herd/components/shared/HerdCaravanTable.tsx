@@ -1,4 +1,5 @@
-import { Checkbox, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, useTheme } from '@mui/material';
+import { Checkbox, Table, TableBody, TableCell, TableHead, TableRow, useTheme } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import type { CaravanSummary } from '@/core/caravans/domain/entities/CaravanSummary';
 import HerdCaravanTableRow from './HerdCaravanTableRow';
 import type { BusyBull } from '@/features/gestation/hooks/useServiceOrderIssuance';

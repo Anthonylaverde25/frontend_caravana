@@ -23,13 +23,13 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableHead,
 	TableRow,
 	TextField,
 	Typography,
 	useTheme,
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { toast } from 'sonner';
 import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCandidate';
@@ -253,7 +253,7 @@ export default function OutcrossingRescueDialog({
 								<Typography variant="body2" color="text.secondary">Buscando toros con exogamia verificada...</Typography>
 							</Box>
 						) : pureRescueBulls.length > 0 ? (
-							<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>
+							<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>
 								{pureRescueBulls.map(({ bull }) => {
 									const isSelected = selectedBullIds.includes(bull.id);
 									return (
@@ -291,7 +291,7 @@ export default function OutcrossingRescueDialog({
 						)}
 					</Stack>
 
-					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr 1fr' }, gap: 2 }}>
+					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr 1fr' }, gap: 2 }}>
 						<TextField label="Código de orden" variant="filled" size="small" fullWidth value={orderCode} onChange={(e) => setOrderCode(e.target.value)} InputProps={{ sx: { bgcolor: 'action.hover' } }} />
 						<TextField label="Fecha planificada" variant="filled" type="date" size="small" fullWidth value={startDate} onChange={(e) => setStartDate(e.target.value)} InputLabelProps={{ shrink: true }} InputProps={{ sx: { bgcolor: 'action.hover' } }} />
 						<FormControl size="small" variant="filled" fullWidth sx={{ bgcolor: 'action.hover' }}>

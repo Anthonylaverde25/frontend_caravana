@@ -2,7 +2,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   Paper,
@@ -14,6 +13,7 @@ import {
   Tooltip,
   useTheme
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import {
   Warning as WarningIcon,
   Error as ErrorIcon

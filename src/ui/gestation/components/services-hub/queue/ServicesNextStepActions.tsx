@@ -127,7 +127,7 @@ export default function ServicesNextStepActions({ order, batchName, caravans, is
         startIcon={<FuseSvgIcon size={16}>{STEP_UI[step].icon}</FuseSvgIcon>}
         sx={{
           flex: isPanel ? 1 : 'none',
-          minWidth: isPanel ? 0 : 176,
+          minWidth: isPanel ? 0 : { xs: 0, sm: 176 },
           height: isPanel ? 40 : 34,
           px: 2,
           borderRadius: '6px',

@@ -82,7 +82,7 @@ export const PendingLabProtocolsMetrics: React.FC<PendingLabProtocolsMetricsProp
 			sx={{
 				display: 'grid',
 				gridTemplateColumns: {
-					xs: '1fr',
+					xs: 'repeat(2, minmax(0, 1fr))',
 					sm: 'repeat(2, 1fr)',
 					lg: 'repeat(4, 1fr)'
 				},

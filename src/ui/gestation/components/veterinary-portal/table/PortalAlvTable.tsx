@@ -1,7 +1,6 @@
 import React, { useMemo } from "react";
 import {
   Paper,
-  TableContainer,
   Table,
   TableHead,
   TableRow,
@@ -12,6 +11,7 @@ import {
   Typography,
   useTheme,
 } from "@mui/material";
+import TableContainer from "@/components/sheet-grid/ResponsiveTableContainer";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 import {
   LabSampleStatus,

@@ -13,6 +13,9 @@ export function useMountWhenNear(ref: RefObject<Element | null>, margin = 400): 
 
     if (near || !element) return undefined;
 
+    // As cards on a phone the grid does not scroll by itself: the page does.
+    const frame = element.closest('.MuiTableContainer-root');
+    const root = frame && frame.scrollHeight > frame.clientHeight ? frame : null;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -20,7 +23,7 @@ export function useMountWhenNear(ref: RefObject<Element | null>, margin = 400): 
           observer.disconnect();
         }
       },
-      { root: element.closest('.MuiTableContainer-root'), rootMargin: `${margin}px 0px` }
+      { root, rootMargin: `${margin}px 0px` }
     );
     observer.observe(element);
 

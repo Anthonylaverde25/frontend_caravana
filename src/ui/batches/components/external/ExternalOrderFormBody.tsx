@@ -62,7 +62,7 @@ export const ExternalOrderFormBody: React.FC<ExternalOrderFormBodyProps> = ({ fo
       {atReception && onTrip && <OpenPurchaseNotice providerId={form.watch('provider_id') as number | undefined} onTrip={onTrip} />}
       <ExternalTroopSection form={form} />
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 2.5, alignItems: 'stretch' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 2.5, alignItems: 'stretch' }}>
         <ExternalWeightsHealthSection form={form} />
         <ExternalDestinationSection form={form} atReception={atReception}>
           <ExternalBatchSection form={form} open={open} orderNumber={orderNumber} orderCode={orderCode} />

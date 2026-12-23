@@ -3,7 +3,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   TablePagination,
@@ -12,6 +11,7 @@ import {
   Typography,
   useTheme,
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { DiagnosticProtocol } from '@/core/veterinary/domain/VeterinaryTypes';
 import { DiagnosticProtocolsRow } from './DiagnosticProtocolsRow';

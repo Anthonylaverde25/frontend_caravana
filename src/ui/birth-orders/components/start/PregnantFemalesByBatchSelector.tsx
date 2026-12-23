@@ -141,6 +141,8 @@ export const PregnantFemalesByBatchSelector: React.FC<PregnantFemalesByBatchSele
       </Stack>
 
       <Stack
+        flexWrap="wrap"
+        useFlexGap
         direction="row"
         spacing={1}
         alignItems="center"

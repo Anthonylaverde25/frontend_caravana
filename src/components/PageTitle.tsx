@@ -95,7 +95,7 @@ export function PageTitle(props: PageTitleProps) {
                 lineHeight: 1.25,
                 color: 'text.primary',
               }}
-              className="truncate"
+              className="line-clamp-2 sm:line-clamp-1"
             >
               {title}
             </Typography>
@@ -120,7 +120,7 @@ export function PageTitle(props: PageTitleProps) {
               mt: 0.25,
               lineHeight: 1.3,
             }}
-            className="truncate"
+            className="line-clamp-2 sm:line-clamp-1"
           >
             {subtitle}
           </Typography>

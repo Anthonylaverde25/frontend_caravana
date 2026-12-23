@@ -1,4 +1,5 @@
 import { Box, ButtonBase } from '@mui/material';
+import { useActiveTabInView } from '@/hooks/useActiveTabInView';
 
 export type ItemDetailTab = 'general' | 'presentations' | 'providers' | 'stock' | 'kardex';
 
@@ -28,6 +29,7 @@ export default function ItemDetailTabs({
 	trackStock,
 	onChange
 }: ItemDetailTabsProps) {
+	const strip = useActiveTabInView<HTMLElement>(value);
 	const countOf = (tab: ItemDetailTab): number | null => {
 		if (tab === 'presentations') return presentationsCount;
 		if (tab === 'providers') return providersCount;
@@ -41,9 +43,10 @@ export default function ItemDetailTabs({
 
 	return (
 		<Box
+			ref={strip}
 			component="nav"
 			aria-label="Secciones del artículo o servicio"
-			sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 3 }}
+			sx={{ display: 'flex', overflowX: 'auto', scrollbarWidth: 'none', '& > *': { flexShrink: 0, whiteSpace: 'nowrap' }, columnGap: 3 }}
 		>
 			{visibleTabs.map((tab) => {
 				const active = tab.value === value;

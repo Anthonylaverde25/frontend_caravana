@@ -4,13 +4,13 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TablePagination,
   TableRow,
   alpha,
   useTheme
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import type { WeaningOrderSummary } from '@/features/weaning-orders/types';
 import WeaningOrdersTableRow from './WeaningOrdersTableRow';
 import { useWeaningOrderTableStyles } from './weaningOrderFormat';

@@ -128,7 +128,7 @@ export function GestationBatchRow({
 				<Box
 					sx={{
 						display: 'grid',
-						gridTemplateColumns: { xs: '1fr', md: '260px minmax(0, 1fr)' },
+						gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '260px minmax(0, 1fr)' },
 						borderTop: 1,
 						borderColor: 'divider',
 						borderRadius: '0 0 9px 0',

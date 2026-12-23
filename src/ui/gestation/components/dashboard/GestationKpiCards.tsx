@@ -106,10 +106,10 @@ function GestationKpiCards({ caravans }: GestationKpiCardsProps) {
   ];
 
   return (
-    <Grid container spacing={3} sx={{ mb: 4 }} className="no-print">
+    <Grid container spacing={{ xs: 1, sm: 3 }} sx={{ mb: { xs: 2, sm: 4 } }} className="no-print">
       {/* 3 Metrics Cards */}
       {cards.map((card, idx) => (
-        <Grid size={{ xs: 12, sm: 6, md: 3 }} key={idx}>
+        <Grid size={{ xs: 6, md: 3 }} key={idx}>
           <Card
             elevation={0}
             sx={{
@@ -123,7 +123,7 @@ function GestationKpiCards({ caravans }: GestationKpiCardsProps) {
               justifyContent: 'center'
             }}
           >
-            <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
+            <CardContent sx={{ p: { xs: 1.5, sm: 2.5 }, '&:last-child': { pb: { xs: 1.5, sm: 2.5 } } }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2}>
                 <Box>
                   <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
@@ -171,7 +171,7 @@ function GestationKpiCards({ caravans }: GestationKpiCardsProps) {
             justifyContent: 'center'
           }}
         >
-          <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
+          <CardContent sx={{ p: { xs: 1.5, sm: 2.5 }, '&:last-child': { pb: { xs: 1.5, sm: 2.5 } } }}>
             <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', mb: 1.5 }}>
               Distribución de Parición (Estadios)
             </Typography>

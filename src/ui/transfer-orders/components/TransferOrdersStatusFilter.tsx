@@ -40,6 +40,9 @@ export const TransferOrdersStatusFilter: React.FC<TransferOrdersStatusFilterProp
     <Box
       sx={{
         display: 'inline-flex',
+        scrollbarWidth: 'none',
+        // What does not fit slides; a button never shrinks over the next one.
+        '& > *': { flexShrink: 0, whiteSpace: 'nowrap' },
         alignItems: 'center',
         gap: 0.25,
         p: 0.25,

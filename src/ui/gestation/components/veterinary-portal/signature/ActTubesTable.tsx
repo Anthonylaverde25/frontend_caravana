@@ -5,13 +5,13 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   Stack,
   Typography,
   useTheme,
 } from "@mui/material";
+import TableContainer from "@/components/sheet-grid/ResponsiveTableContainer";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 import { ProtocolLabSample } from "@/core/veterinary/domain/VeterinaryTypes";
 import { groupSamplesByTube } from "./actTubes";

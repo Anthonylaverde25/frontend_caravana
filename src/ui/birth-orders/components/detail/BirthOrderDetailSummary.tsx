@@ -38,7 +38,7 @@ export const BirthOrderDetailSummary: React.FC<{ order: BirthOrder }> = ({ order
       <Kpi label="Pendientes" value={order.pending_head_count} tone={order.pending_head_count > 0 ? 'warning.main' : undefined} />
     </Stack>
 
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 1.5 }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, 1fr)' }, gap: 1.5 }}>
       <Fact label="Lote(s) de los vientres">{sourcesOf(order)}</Fact>
       <Fact label="Destino de las crías">En el lote de su madre, el día que nacen</Fact>
       <Fact label="Período de parición">{periodOf(order)}</Fact>

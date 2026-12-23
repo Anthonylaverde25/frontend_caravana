@@ -32,7 +32,7 @@ function KpiTile({
       elevation={0}
       sx={{
         position: 'relative',
-        p: 2,
+        p: { xs: 1.5, sm: 2 },
         border: 1,
         borderColor: 'divider',
         borderRadius: '4px',
@@ -40,7 +40,7 @@ function KpiTile({
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        height: 110,
+        minHeight: 110,
         '&::before': {
           content: '""',
           position: 'absolute',
@@ -67,7 +67,7 @@ function KpiTile({
         >
           {title}
         </Typography>
-        <Stack direction="row" alignItems="baseline" spacing={1} sx={{ mt: 1 }}>
+        <Stack direction="row" alignItems="baseline" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1 }}>
           <Typography variant={isPending ? 'h5' : 'h4'} sx={{ fontWeight: 800, color: valueColor }}>
             {value}
           </Typography>
@@ -97,8 +97,8 @@ export default function GestationKpiRow({ stats, pregnancy, pregnancyCaption }: 
     <Box
       sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(4, 1fr)' },
-        gap: 3
+        gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: '1fr 1fr', md: 'repeat(4, 1fr)' },
+        gap: { xs: 1, sm: 3 }
       }}
     >
       <KpiTile

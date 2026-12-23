@@ -2,12 +2,12 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableHead,
 	TableRow,
 	Typography,
 	useTheme
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import { type ServiceOrder, orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
 import ServiceOrdersTableRow from './ServiceOrdersTableRow';
 

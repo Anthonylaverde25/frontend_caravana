@@ -87,7 +87,7 @@ export default function TactoStartDialog({ orderId, mode, returnTo, onClose }: T
             overflow: 'auto',
             p: { xs: 2, md: 3 },
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', lg: '340px minmax(0, 1fr)' },
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '340px minmax(0, 1fr)' },
             gap: 2.5,
             alignItems: 'start',
           }}

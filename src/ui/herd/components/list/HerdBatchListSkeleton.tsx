@@ -11,7 +11,7 @@ function HerdKpiStripSkeleton() {
 			elevation={0}
 			sx={{
 				display: 'grid',
-				gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+				gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(auto-fit, minmax(190px, 1fr))' },
 				border: 1,
 				borderColor: 'divider',
 				borderRadius: '10px',
@@ -214,7 +214,7 @@ function HerdBatchExpandedRowSkeleton() {
 			<Box
 				sx={{
 					display: 'grid',
-					gridTemplateColumns: { xs: '1fr', md: '260px minmax(0, 1fr)' },
+					gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '260px minmax(0, 1fr)' },
 					overflow: 'hidden'
 				}}
 			>

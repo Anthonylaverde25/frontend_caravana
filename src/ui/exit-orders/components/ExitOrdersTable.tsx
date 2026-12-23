@@ -4,11 +4,11 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableHead,
 	TablePagination,
 	TableRow
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import type { ExitOrderSummary } from '@/features/exit-orders/types';
 import { useTransferOrderTableStyles } from '@/ui/transfer-orders/components/transferOrderFormat';
 import ExitOrdersTableRow from './ExitOrdersTableRow';

@@ -18,7 +18,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   Typography,
@@ -32,6 +31,7 @@ import {
   OutlinedInput,
   useTheme
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import { alpha } from '@mui/material/styles';
 import { useSearchParams } from 'react-router';
 import ViewLayout from 'src/components/ViewLayout';

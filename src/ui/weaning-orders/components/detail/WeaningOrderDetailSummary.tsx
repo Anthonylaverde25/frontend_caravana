@@ -98,7 +98,7 @@ export const WeaningOrderDetailSummary: React.FC<{ order: WeaningOrder }> = ({ o
       <Kpi label="No destetadas" value={order.skipped_head_count} />
     </Stack>
 
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 1.5 }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, 1fr)' }, gap: 1.5 }}>
       <Fact label="Rodeo(s) de origen">
         {order.source_batches.length === 0
           ? 'Sin lote'

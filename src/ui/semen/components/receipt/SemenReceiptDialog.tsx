@@ -80,7 +80,7 @@ export default function SemenReceiptDialog({ onClose }: { onClose: () => void })
 		<Dialog fullScreen open onClose={onClose} TransitionComponent={SlideUp} PaperProps={{ sx: { borderRadius: 0, bgcolor: 'background.default' } }}>
 			<FullScreenEntryBar title="Ingresar semen" subtitle="Pajuelas que llegan a un termo: padre, tipo, partida, cantidad y costo. Sin comprobante."
 				primaryLabel={`Registrar ${straws(totals.straws)}`} primaryIcon="heroicons-outline:check" busy={isPending} onClose={onClose} onPrimary={submit} />
-			<Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', p: { xs: 2, md: 3 }, display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '340px minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
+			<Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', p: { xs: 2, md: 3 }, display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '340px minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
 				<Paper variant="outlined" sx={{ p: 2, borderRadius: '8px' }}>
 					<Typography sx={sectionTitleSx}>1. Ingreso</Typography>
 					<Box sx={{ mt: 1.5 }}>

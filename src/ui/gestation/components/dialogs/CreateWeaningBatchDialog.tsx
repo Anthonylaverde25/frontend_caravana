@@ -164,7 +164,7 @@ export const CreateWeaningBatchDialog: React.FC<CreateWeaningBatchDialogProps> =
       <form onSubmit={handleSubmit}>
         <DialogContent sx={{ p: 2.5 }}>
           <Stack spacing={2.5}>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' }, gap: 2 }}>
               <TextField
                 label="Nombre del Lote *"
                 value={name}
@@ -201,7 +201,7 @@ export const CreateWeaningBatchDialog: React.FC<CreateWeaningBatchDialogProps> =
               </TextField>
             </Box>
 
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' }, gap: 2 }}>
               <TextField
                 label="Peso Estimado / Inicial (kg)"
                 type="number"

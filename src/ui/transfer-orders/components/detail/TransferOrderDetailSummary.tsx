@@ -36,7 +36,7 @@ export const TransferOrderDetailSummary: React.FC<{ order: TransferOrder }> = ({
       <Kpi label="No viajaron" value={order.skipped_head_count} />
     </Stack>
 
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 1.5 }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, 1fr)' }, gap: 1.5 }}>
       <Fact label="Origen">
         {order.source_batch.name} ({order.source_activity_name ?? '—'})
       </Fact>

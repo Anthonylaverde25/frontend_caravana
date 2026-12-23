@@ -127,7 +127,7 @@ export const DistributeDestinationsDialog: React.FC<DistributeDestinationsDialog
         </IconButton>
       </Box>
 
-      <Box sx={{ flex: '1 1 auto', minHeight: 0, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) 280px' }, overflowY: { xs: 'auto', md: 'hidden' } }}>
+      <Box sx={{ flex: '1 1 auto', minHeight: 0, display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 280px' }, overflowY: { xs: 'auto', md: 'hidden' } }}>
         <Box sx={{ p: { xs: 2, sm: 3 }, overflowY: { md: 'auto' }, minHeight: 0 }}>
           <Stack spacing={2}>
             {note && (

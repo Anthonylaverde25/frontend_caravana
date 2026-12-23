@@ -8,13 +8,13 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableHead,
 	TableRow,
 	Typography,
 	alpha,
 	useTheme,
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { PedigreeResponse } from '@/core/genetics';
 import { traceTargetFromCommonAncestor, type TraceTarget } from './bracketTreeModel';
@@ -89,7 +89,7 @@ export default function BracketBloodlineAndScalePanel({
 			</Typography>
 
 			{/* Bloodline & Breed Composition Summary */}
-			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, mb: 2.5 }}>
+			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '1fr 1fr' }, gap: 2, mb: 2.5 }}>
 				<Paper variant="outlined" sx={{ p: 2, borderRadius: '6px' }}>
 					<Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase' }}>
 						Composición Racial Observada ({bloodline.known_blood_pct}% sangre conocida)
@@ -134,7 +134,7 @@ export default function BracketBloodlineAndScalePanel({
 			</Box>
 
 			{/* 4 Risk Scale Cards */}
-			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 2, mb: inbreeding.common_ancestors.length > 0 ? 3 : 0 }}>
+			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 2, mb: inbreeding.common_ancestors.length > 0 ? 3 : 0 }}>
 				{scaleCards.map((card) => (
 					<Paper
 						key={card.title}

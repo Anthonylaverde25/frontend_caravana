@@ -151,7 +151,7 @@ export const ReceiveWithCaravansDialog: React.FC<ReceiveWithCaravansDialogProps>
       {dte && (
         <Stack spacing={2.5} sx={{ flex: 1, minHeight: 0, overflow: 'auto', p: { xs: 2, md: 3 } }}>
 
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '390px minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '390px minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
             <FullReceptionSidebar
               order={order}
               dte={dte}

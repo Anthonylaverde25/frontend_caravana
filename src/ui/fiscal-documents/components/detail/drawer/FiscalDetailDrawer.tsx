@@ -28,12 +28,13 @@ export default function FiscalDetailDrawer({ document, onHide }: { document: Fis
 			aria-label="Detalle del comprobante"
 			sx={{
 				bgcolor: 'background.paper',
-				borderLeft: 1,
+				borderLeft: { lg: 1 },
+				borderTop: { xs: 1, lg: 0 },
 				borderColor: 'divider',
 				width: { xs: '100%', lg: 380, xl: 400 },
 				minWidth: { xs: '100%', lg: 380, xl: 400 },
 				maxWidth: { xs: '100%', lg: 380, xl: 400 },
-				height: '100%',
+				height: { xs: 'auto', lg: '100%' },
 				minHeight: 0,
 				display: 'flex',
 				flexDirection: 'column',

@@ -16,7 +16,7 @@ export default function ItemBehaviorPicker({ value, onChange, locked = false }: 
 			<Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: '1px' }}>
 				Qué es{locked ? ' · tiene movimientos: no se puede cambiar' : ''}
 			</Typography>
-			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 1 }}>
+			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(3, 1fr)' }, gap: 1 }}>
 				{ITEM_BEHAVIORS.map((b) => {
 					const selected = b.value === value;
 					return (

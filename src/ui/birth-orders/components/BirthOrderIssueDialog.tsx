@@ -79,7 +79,7 @@ export const BirthOrderIssueDialog: React.FC<BirthOrderIssueDialogProps> = ({ or
             <TransferOrderStatusChip status="ISSUED" />
           </Stack>
 
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 1.5 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, 1fr)' }, gap: 1.5 }}>
             <Fact label="Vientres">{order.planned_head_count}</Fact>
             <Fact label="Lote(s)">{sourcesOf(order)}</Fact>
             <Fact label="Período">{periodOf(order)}</Fact>

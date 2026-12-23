@@ -69,7 +69,7 @@ export default function GestationAnalysisPanel({
   return (
     <Paper
       elevation={0}
-      sx={{ p: 2.5, border: 1, borderColor: 'divider', borderRadius: '4px', bgcolor: 'background.paper' }}
+      sx={{ p: { xs: 1.5, sm: 2.5 }, border: 1, borderColor: 'divider', borderRadius: '4px', bgcolor: 'background.paper' }}
     >
       <Stack
         direction="row"
@@ -94,13 +94,13 @@ export default function GestationAnalysisPanel({
           <Tab label="Distribución y Estadio" />
           <Tab label="Proyección de Nacimientos" />
         </Tabs>
-        <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+        <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, display: { xs: 'none', sm: 'block' } }}>
           Estadísticas de Preñez
         </Typography>
       </Stack>
 
       {activeTab === 0 && (
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' }, gap: 2 }}>
           <ChartBox
             title="Tasa de Preñez"
             subtitle="Preñadas vs Vacías"

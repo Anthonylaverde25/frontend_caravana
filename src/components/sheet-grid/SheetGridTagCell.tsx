@@ -19,7 +19,7 @@ export const SheetGridTagCell: React.FC<SheetGridTagCellProps> = ({ tag, caption
 
   return (
     <TableCell sx={{ ...cellSx, ...(error ? errorRing : {}) }}>
-      <Box sx={{ px: 1.25, py: 0.5, minHeight: 40, display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Box className="sheet-grid-cell-content" sx={{ px: 1.25, py: 0.5, minHeight: 40, display: 'flex', alignItems: 'center', gap: 1 }}>
         {leading}
         <Box sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
           <Stack direction="row" spacing={0.5} alignItems="center">

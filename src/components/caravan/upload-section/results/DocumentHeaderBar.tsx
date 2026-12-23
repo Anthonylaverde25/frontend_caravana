@@ -160,7 +160,7 @@ export const DocumentHeaderBar = ({ context, identifiedTemplate }: DocumentHeade
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: '1fr 1fr 1fr 1fr',
+          gridTemplateColumns: { xs: '1fr 1fr', md: '1fr 1fr 1fr 1fr' },
           border: '1.5px solid',
           borderColor: 'divider',
           borderRadius: 2,

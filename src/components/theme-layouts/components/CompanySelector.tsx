@@ -75,7 +75,7 @@ const CompanySelector = () => {
   }
 
   return (
-    <Box sx={{ display: "flex", alignItems: "center" }}>
+    <Box sx={{ display: "flex", alignItems: "center", minWidth: 0 }}>
       {loading ? (
         <CircularProgress size={16} sx={{ mx: 2 }} />
       ) : companies.length > 0 ? (
@@ -122,8 +122,10 @@ const CompanySelector = () => {
             }
             sx={{
               textTransform: "none",
+              minWidth: 0,
               py: 0.5,
-              px: 1.25,
+              px: { xs: 1, sm: 1.25 },
+              "& .MuiButton-startIcon": { display: { xs: "none", sm: "inherit" } },
               height: 34,
               borderRadius: "8px",
               cursor: "pointer",
@@ -151,7 +153,8 @@ const CompanySelector = () => {
                 flexDirection: "column",
                 alignItems: "flex-start",
                 textAlign: "left",
-                mr: 0.5,
+                minWidth: 0,
+                mr: { xs: 0, sm: 0.5 },
               }}
             >
               <Typography
@@ -161,7 +164,7 @@ const CompanySelector = () => {
                   fontSize: 12.5,
                   lineHeight: 1.2,
                   color: `${headerTextColor} !important`,
-                  maxWidth: { xs: 130, sm: 190, md: 240 },
+                  maxWidth: { xs: "100%", sm: 190, md: 240 },
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   whiteSpace: "nowrap",
@@ -179,7 +182,7 @@ const CompanySelector = () => {
                     lineHeight: 1,
                     letterSpacing: "0.02em",
                     color: `${headerSubtextColor} !important`,
-                    maxWidth: { xs: 120, sm: 170 },
+                    maxWidth: { xs: "100%", sm: 170 },
                     overflow: "hidden",
                     textOverflow: "ellipsis",
                     whiteSpace: "nowrap",

@@ -6,11 +6,11 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableHead,
 	TableRow,
 	Typography
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { formatDate, useTransferOrderTableStyles } from '@/ui/transfer-orders/components/transferOrderFormat';
 import { KIND_LABELS, PendingOrderKind, PendingOrderRow } from '../pendingOrders';

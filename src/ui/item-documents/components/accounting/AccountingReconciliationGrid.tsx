@@ -8,13 +8,13 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableFooter,
 	TableHead,
 	TableRow,
 	Tooltip,
 	Typography
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import { useTheme } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { StockAccountingBucket, StockAccountingSummary } from '@/core/stock/domain/entities/StockAccountingSummary';
@@ -110,7 +110,7 @@ export default function AccountingReconciliationGrid({ reconciliation }: Account
 				<AccountingReconciliationChart reconciliation={reconciliation} />
 			) : (
 				<>
-					<TableContainer sx={{ overflowX: 'auto', border: 1, borderColor: 'divider', borderRadius: '4px', bgcolor: 'background.paper' }}>
+					<TableContainer phoneLayout="scroll" sx={{ overflowX: 'auto', border: 1, borderColor: 'divider', borderRadius: '4px', bgcolor: 'background.paper' }}>
 				<Table size="small" sx={{ minWidth: 340 }}>
 					<TableHead>
 						<TableRow sx={{ bgcolor: palette.neutral.surface }}>

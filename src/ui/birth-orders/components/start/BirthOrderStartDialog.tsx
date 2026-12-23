@@ -117,7 +117,7 @@ export const BirthOrderStartDialog: React.FC<BirthOrderStartDialogProps> = ({ op
           overflow: 'auto',
           p: { xs: 2, md: 3 },
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', lg: '380px minmax(0, 1fr)' },
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '380px minmax(0, 1fr)' },
           gap: 2.5,
           alignItems: 'start'
         }}

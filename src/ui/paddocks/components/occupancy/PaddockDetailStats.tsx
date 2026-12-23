@@ -124,7 +124,7 @@ export default function PaddockDetailStats({ paddock }: { paddock: PaddockOccupa
 				sx={{
 					display: 'grid',
 					gap: 1.5,
-					gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))'
+					gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(auto-fit, minmax(150px, 1fr))' }
 				}}
 			>
 				{stats.map((stat) => (

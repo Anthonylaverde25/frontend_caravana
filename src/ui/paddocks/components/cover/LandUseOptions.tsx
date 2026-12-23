@@ -26,7 +26,7 @@ export default function LandUseOptions({ question, value, onChange, error }: Lan
 			<RadioGroup
 				value={value ?? ''}
 				onChange={(event) => onChange(event.target.value as PaddockLandUse)}
-				sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, columnGap: 2, rowGap: 1 }}
+				sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' }, columnGap: 2, rowGap: 1 }}
 			>
 				{LAND_USES.map((use) => (
 					<FormControlLabel

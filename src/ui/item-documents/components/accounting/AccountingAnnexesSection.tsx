@@ -146,7 +146,7 @@ export default function AccountingAnnexesSection({ summary }: AccountingAnnexesS
 				<Typography variant="subtitle1" sx={{ fontWeight: 700, fontSize: '0.92rem' }}>
 					Anexos de auditoría
 				</Typography>
-				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' }, gap: 2 }}>
+				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '1fr 1fr' }, gap: 2 }}>
 					<Box sx={{ p: 2, border: 1, borderColor: 'divider', borderRadius: '6px', bgcolor: 'background.paper' }}>
 						<Stack spacing={0.75}>
 							<Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>

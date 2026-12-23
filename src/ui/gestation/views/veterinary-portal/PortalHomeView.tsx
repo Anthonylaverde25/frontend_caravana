@@ -194,7 +194,7 @@ export const PortalHomeView: React.FC = () => {
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" },
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(3, 1fr)" },
           gap: 2,
         }}
       >

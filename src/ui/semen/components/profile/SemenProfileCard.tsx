@@ -25,7 +25,7 @@ export default function SemenProfileCard({ itemId, profile }: { itemId: number; 
 					<Button size="small" variant="outlined" onClick={() => setEditing(true)} sx={{ textTransform: 'none', fontWeight: 700 }}>Editar</Button>
 				</Stack>
 			</Stack>
-			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '160px 1fr' }, rowGap: 1.5, columnGap: 2 }}>
+			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '160px 1fr' }, rowGap: 1.5, columnGap: 2 }}>
 				{rows.map(([label, value]) => (
 					<Box key={label} sx={{ display: 'contents' }}>
 						<Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>{label}</Typography>

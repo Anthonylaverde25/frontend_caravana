@@ -1,5 +1,6 @@
 import React from 'react';
-import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
+import { Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import { dueLabel, stageLabel, useBirthOrderTableStyles } from '../birthOrderFormat';
 import { suggestedSire, type BirthRollFemale } from '../grid/birthRollTypes';
 

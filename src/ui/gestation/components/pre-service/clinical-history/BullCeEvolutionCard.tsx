@@ -25,8 +25,8 @@ export const BullCeEvolutionCard: React.FC<BullCeEvolutionCardProps> = ({ metric
     <Box
       sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(4, 1fr)' },
-        gap: 2,
+        gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: '1fr 1fr', md: 'repeat(4, 1fr)' },
+        gap: { xs: 1, sm: 2 },
       }}
     >
       {/* 1. Scrotal Circumference Metric */}

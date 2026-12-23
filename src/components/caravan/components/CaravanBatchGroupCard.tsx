@@ -8,7 +8,6 @@ import {
 	Button,
 	IconButton,
 	Tooltip,
-	TableContainer,
 	Table,
 	TableHead,
 	TableRow,
@@ -20,6 +19,7 @@ import {
 	TablePagination,
 	Collapse
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { BatchGroup, CaravanItem } from '../types/caravanViewTypes';
 

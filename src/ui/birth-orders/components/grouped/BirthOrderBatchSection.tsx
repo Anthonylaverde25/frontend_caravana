@@ -1,5 +1,6 @@
 import React from 'react';
-import { Box, Chip, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, alpha } from '@mui/material';
+import { Box, Chip, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography, alpha } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { BirthOrderAnimal } from '@/features/birth-orders/types';
 import BirthOrderLineRow from './BirthOrderLineRow';

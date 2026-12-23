@@ -130,4 +130,9 @@ Tables styles
 */
 @import './tables.css';
 
+/**
+Phones, tablets and touch screens
+*/
+@import './responsive.css';
+
 @import './tiptap.css';

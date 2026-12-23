@@ -4,11 +4,11 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
   TableRow,
   Typography,
 } from "@mui/material";
+import TableContainer from "@/components/sheet-grid/ResponsiveTableContainer";
 import {
   LabSampleStatus,
   PortalBull,

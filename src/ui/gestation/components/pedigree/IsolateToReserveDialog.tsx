@@ -14,13 +14,13 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableContainer,
 	TableHead,
 	TableRow,
 	TextField,
 	Typography,
 	useTheme,
 } from '@mui/material';
+import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { formatInbreedingBadge, type InbreedingListItem } from '@/core/genetics';
 import { formatNodeTag, getRiskPalette } from './pedigreeRiskTheme';
@@ -70,7 +70,7 @@ export default function IsolateToReserveDialog({
 
 			<DialogContent sx={{ p: 3 }}>
 				<Stack spacing={2.5}>
-					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 1.5 }}>
+					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(3, 1fr)' }, gap: 1.5 }}>
 						<Paper variant="outlined" sx={{ p: 1.5, borderRadius: '6px' }}>
 							<Typography variant="caption" sx={{ color: 'error.main', fontWeight: 800, textTransform: 'uppercase' }}>Críticos (&gt; 12.5%)</Typography>
 							<Typography variant="h6" sx={{ fontWeight: 900, color: 'error.main' }}>{criticalCount} animales</Typography>

@@ -41,7 +41,7 @@ export default function McpConnectorCard({ serverUrl }: { serverUrl: string }) {
 
 			<Box
 				component="ol"
-				sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 2, columnGap: 4 }}
+				sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, gap: 2, columnGap: 4 }}
 			>
 				{STEPS.map((step, index) => (
 					<Box

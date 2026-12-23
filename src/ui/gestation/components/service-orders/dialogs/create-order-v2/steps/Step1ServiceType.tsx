@@ -26,7 +26,7 @@ export const Step1ServiceType: React.FC<Step1ServiceTypeProps> = ({ selectedType
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' },
           gap: 2.5,
         }}
       >
