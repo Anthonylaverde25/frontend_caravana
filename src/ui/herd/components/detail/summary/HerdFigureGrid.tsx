@@ -1,9 +1,14 @@
+import type { ReactNode } from 'react';
 import { Box, Typography } from '@mui/material';
 
 export interface HerdFigure {
 	label: string;
 	value: string;
 	hint: string;
+	/** There is no figure to read, only why: told smaller and in grey. */
+	muted?: boolean;
+	/** Under the hint: what can be done about the figure. */
+	footer?: ReactNode;
 }
 
 /** The main figures of a page (a batch, a paddock) in a row split by hairlines. */
@@ -38,9 +43,10 @@ export function HerdFigureGrid({ figures }: { figures: HerdFigure[] }) {
 								sx={{
 									m: 0,
 									mt: 0.25,
-									fontSize: '1.75rem',
-									lineHeight: 1.2,
+									fontSize: figure.muted ? '1.15rem' : '1.75rem',
+									lineHeight: figure.muted ? '2.1rem' : 1.2,
 									fontWeight: 600,
+									color: figure.muted ? 'text.secondary' : undefined,
 									letterSpacing: '-0.02em'
 								}}
 							>
@@ -52,6 +58,14 @@ export function HerdFigureGrid({ figures }: { figures: HerdFigure[] }) {
 							>
 								{figure.hint}
 							</Typography>
+							{figure.footer && (
+								<Box
+									component="dd"
+									sx={{ m: 0, mt: 0.5 }}
+								>
+									{figure.footer}
+								</Box>
+							)}
 						</Box>
 					))}
 				</Box>

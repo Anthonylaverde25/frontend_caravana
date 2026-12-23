@@ -62,6 +62,8 @@ interface ViewLayoutProps {
   /** The trail when the path alone does not tell it (a tab in the query). */
   breadcrumbs?: BreadcrumbItem[];
   subHeader?: ReactNode;
+  /** What qualifies the title, beside it: the state of the record. */
+  titleAddon?: ReactNode;
 }
 
 /**
@@ -82,6 +84,7 @@ export function ViewLayout({
   showHeader = true,
   breadcrumbs,
   subHeader,
+  titleAddon,
 }: ViewLayoutProps) {
   return (
     <Root
@@ -98,6 +101,7 @@ export function ViewLayout({
             backTitle={backTitle}
             breadcrumbs={breadcrumbs}
             subHeader={subHeader}
+            titleAddon={titleAddon}
           />
         ) : undefined
       }

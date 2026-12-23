@@ -1,4 +1,5 @@
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Box, Skeleton, useMediaQuery } from '@mui/material';
 import type { Theme } from '@mui/material/styles';
 import { Permission } from '@/core/access/permissions';
@@ -51,7 +52,9 @@ export default function PaddocksMapWorkspace({ layoutToggle, leading }: Paddocks
 	const [mode, setMode] = useState<PaddocksMapMode>('view');
 	const [layer, setLayer] = useState<PaddockMapLayer>('occupancy');
 	const [labels, setLabels] = useState(true);
-	const [selectedId, setSelectedId] = useState<number | null>(null);
+	const [searchParams] = useSearchParams();
+	// «Ver en el mapa» of a paddock page opens the map on it.
+	const [selectedId, setSelectedId] = useState<number | null>(() => Number(searchParams.get('paddock')) || null);
 	const [editState, setEditState] = useState({ dirty: false, hiddenPaddockId: null as number | null });
 	const [pending, setPending] = useState<PendingChange | null>(null);
 

@@ -5,14 +5,20 @@ import PaddockHeaderMenu, { type PaddockHeaderMenuItem } from '../occupancy/Padd
 interface PaddockProfileActionsProps {
 	addItems: PaddockHeaderMenuItem[];
 	paddockItems: PaddockHeaderMenuItem[];
+	/** Null when there is no batch, the user may not, or the page already offers it below. */
+	onRotate: (() => void) | null;
 	/** Null when there is nothing to serve, a service already runs, or the user may not. */
 	onReleaseBulls: (() => void) | null;
 }
 
 const buttonSx = { borderRadius: '6px', textTransform: 'none', boxShadow: 'none' } as const;
 
-/** Header of the paddock page: the whole-paddock menu, «Soltar toros» and the main action. */
-export default function PaddockProfileActions({ addItems, paddockItems, onReleaseBulls }: PaddockProfileActionsProps) {
+const outlinedSx = { ...buttonSx, borderColor: 'divider', fontWeight: 600 } as const;
+
+/** Header of the paddock page: the whole-paddock menu, «Soltar toros», «Rotar» and the main action. */
+export default function PaddockProfileActions(props: PaddockProfileActionsProps) {
+	const { addItems, paddockItems, onRotate, onReleaseBulls } = props;
+
 	return (
 		<>
 			<PaddockHeaderMenu
@@ -41,9 +47,19 @@ export default function PaddockProfileActions({ addItems, paddockItems, onReleas
 					variant="outlined"
 					color="inherit"
 					onClick={onReleaseBulls}
-					sx={{ ...buttonSx, borderColor: 'divider', fontWeight: 600 }}
+					sx={outlinedSx}
 				>
 					Soltar toros
+				</Button>
+			)}
+			{onRotate && (
+				<Button
+					variant="outlined"
+					color="inherit"
+					onClick={onRotate}
+					sx={outlinedSx}
+				>
+					Rotar
 				</Button>
 			)}
 			<PaddockHeaderMenu
@@ -54,7 +70,6 @@ export default function PaddockProfileActions({ addItems, paddockItems, onReleas
 					<Button
 						{...trigger}
 						variant="contained"
-						startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus</FuseSvgIcon>}
 						sx={{ ...buttonSx, bgcolor: 'primary.main', px: 2.5, fontWeight: 700 }}
 					>
 						Agregar lote

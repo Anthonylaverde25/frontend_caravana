@@ -46,7 +46,7 @@ export function waterNotice({ name, areaHa }: Pick<Paddock, 'name' | 'areaHa'>, 
 	return `${name} está anegado en parte, desde el ${since}${area ? `: ${area}` : ''}.`;
 }
 
-const MONTHS = [
+export const MONTHS = [
 	'enero',
 	'febrero',
 	'marzo',

@@ -14,6 +14,8 @@ export type PageTitleProps = {
   showBackButton?: boolean;
   backTitle?: string;
   badgeTitle?: string | ReactNode;
+  /** What qualifies the title, beside it: the state of the record. */
+  titleAddon?: ReactNode;
 };
 
 /**
@@ -30,6 +32,7 @@ export function PageTitle(props: PageTitleProps) {
     showBackButton,
     backTitle,
     badgeTitle,
+    titleAddon,
   } = props;
 
   const location = useLocation();
@@ -85,7 +88,7 @@ export function PageTitle(props: PageTitleProps) {
       )}
 
       <Box sx={{ minWidth: 0 }}>
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" columnGap={1.5} rowGap={0.25} alignItems="center" flexWrap={titleAddon ? 'wrap' : 'nowrap'}>
           {title && (
             <Typography
               variant="h6"
@@ -109,6 +112,8 @@ export function PageTitle(props: PageTitleProps) {
               sx={{ fontWeight: 600, fontSize: '0.72rem', height: 22, borderRadius: '6px' }}
             />
           )}
+
+          {titleAddon}
         </Stack>
 
         {subtitle && (

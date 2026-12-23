@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import ViewLayout from 'src/components/ViewLayout';
+import type { PaddockOccupant } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { Permission } from '@/core/access/permissions';
 import { useCan } from '@/features/access/useCan';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import { usePaddockOccupancy } from '@/features/paddocks/hooks/usePaddockOccupancy';
 import CreateBatchDialog from '@/ui/batches/components/CreateBatchDialog';
-import HerdBatchSection from '@/ui/herd/components/detail/summary/HerdBatchSection';
 import { useHerdNavigatorActions } from '@/ui/herd/hooks/useHerdNavigatorActions';
 import { paddockProfilePath, PADDOCKS_ROUTE } from '@/ui/ximon/ximonRoutes';
 import BringBatchesDialog from '../components/bring/BringBatchesDialog';
@@ -16,13 +16,14 @@ import PaddockEnvironmentsDialog from '../components/environment/PaddockEnvironm
 import PaddockBatchDialogs from '../components/occupancy/PaddockBatchDialogs';
 import { addBatchItems, wholePaddockItems } from '../components/occupancy/paddockMenuItems';
 import PaddockBatchesTab from '../components/profile/PaddockBatchesTab';
-import PaddockLandUseTab from '../components/profile/PaddockLandUseTab';
+import PaddockLandTab from '../components/profile/PaddockLandTab';
 import PaddockMovementsTab from '../components/profile/PaddockMovementsTab';
-import PaddockNovelties, { usePaddockNoveltyCount } from '../components/profile/PaddockNovelties';
+import PaddockNovelties from '../components/profile/PaddockNovelties';
 import PaddockProfileActions from '../components/profile/PaddockProfileActions';
 import PaddockProfileTabs, { paddockTabs, type PaddockTab } from '../components/profile/PaddockProfileTabs';
+import { rotationAdvice } from '../components/profile/paddockProfileModel';
+import PaddockStatus from '../components/profile/PaddockStatus';
 import PaddockSummaryTab from '../components/profile/PaddockSummaryTab';
-import PaddockWaterloggingTab from '../components/profile/PaddockWaterloggingTab';
 import { waterloggingItems } from '../components/waterlogging/waterloggingRequests';
 import { useBackUrl } from '@/hooks/useBackUrl';
 
@@ -49,7 +50,6 @@ export default function PaddockProfileView() {
 	);
 	const batchesById = useMemo(() => new Map(ownBatches.map((b) => [b.id, b])), [ownBatches]);
 	const paddock = data?.paddocks.find((p) => p.id === Number(paddockId)) ?? null;
-	const noveltyCount = usePaddockNoveltyCount(paddock);
 
 	const showTab = (next: PaddockTab) => setSearchParams({ tab: next }, { replace: true, state: location.state });
 
@@ -84,21 +84,18 @@ export default function PaddockProfileView() {
 	const tab = paddockTabs(paddock.kind).find((key) => key === searchParams.get('tab')) ?? 'summary';
 	const looseBatches = [...data.withoutPaddock, ...data.emptyWithoutPaddock];
 	const canRelease = canStartService && !paddock.service && paddock.batches.some((b) => b.females > 0);
-	const weigh = () => actions.weighPaddock(paddock);
+	const weigh = canWeigh && paddock.heads > 0 ? () => actions.weighPaddock(paddock) : null;
+	const rotate = canMove && paddock.batches.length > 0 ? () => actions.rotate(paddock) : null;
+	const advice = rotationAdvice(paddock, data.paddocks);
 	const registerUse = () => setDialog('land-use');
-	const novelties =
-		noveltyCount > 0 ? (
-			<PaddockNovelties
-				paddock={paddock}
-				batchesById={batchesById}
-				canMove={canMove}
-				canStartService={canStartService}
-			/>
-		) : null;
+	const editEnvironments = () => setDialog('environments');
+	const moveBatch = ({ id, name, since }: PaddockOccupant) =>
+		actions.move({ id, name, currentPaddock: { id: paddock.id, name: paddock.name, kind: paddock.kind, since } });
 
 	return (
 		<ViewLayout
 			title={paddock.name}
+			titleAddon={<PaddockStatus paddock={paddock} />}
 			className=""
 			backUrl={backUrl}
 			breadcrumbs={[
@@ -114,15 +111,17 @@ export default function PaddockProfileView() {
 						onBringBatches: () => setDialog('bring')
 					})}
 					paddockItems={[
+						// «Rotar» has its own button.
 						...wholePaddockItems({
 							paddock,
-							canMove,
+							canMove: false,
 							canWeigh,
 							onRotate: () => actions.rotate(paddock),
-							onWeigh: weigh
+							onWeigh: () => actions.weighPaddock(paddock)
 						}),
 						...waterloggingItems(paddock, canMove, actions.recordWater)
 					]}
+					onRotate={advice && tab === 'summary' ? null : rotate}
 					onReleaseBulls={canRelease ? () => actions.releaseBulls(paddock) : null}
 				/>
 			}
@@ -130,7 +129,7 @@ export default function PaddockProfileView() {
 				<PaddockProfileTabs
 					kind={paddock.kind}
 					value={tab}
-					counts={{ novelties: noveltyCount, batches: paddock.batches.length }}
+					counts={{ batches: paddock.batches.length }}
 					onChange={showTab}
 				/>
 			}
@@ -138,25 +137,27 @@ export default function PaddockProfileView() {
 			{tab === 'summary' && (
 				<PaddockSummaryTab
 					paddock={paddock}
-					novelties={novelties}
-					onWeigh={canWeigh && paddock.heads > 0 ? weigh : null}
+					advice={advice}
+					novelties={
+						<PaddockNovelties
+							paddock={paddock}
+							batchesById={batchesById}
+							canMove={canMove}
+						/>
+					}
+					loose={data.withoutPaddock}
+					canWrite={canMove}
+					canStartService={canStartService}
+					onWeigh={weigh}
+					onRotate={rotate}
+					onMoveBatch={canMove ? moveBatch : null}
+					onBring={canMove ? () => setDialog('bring') : null}
 					onRegisterUse={canMove ? registerUse : null}
-					onEditEnvironments={canMove ? () => setDialog('environments') : null}
+					onEditEnvironments={canMove ? editEnvironments : null}
 					onRecordWater={canMove ? actions.recordWater : null}
+					onOpenMap={() => navigate(`${PADDOCKS_ROUTE}?layout=map&paddock=${paddock.id}`)}
 					onShowTab={showTab}
 				/>
-			)}
-			{tab === 'novelties' && (
-				<>
-					<HerdBatchSection title="Novedades del potrero">
-						{!novelties && (
-							<Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>
-								No hay novedades en este potrero.
-							</Typography>
-						)}
-					</HerdBatchSection>
-					{novelties && <Box sx={{ borderTop: 1, borderBottom: 1, borderColor: 'divider' }}>{novelties}</Box>}
-				</>
 			)}
 			{tab === 'batches' && (
 				<PaddockBatchesTab
@@ -168,18 +169,13 @@ export default function PaddockProfileView() {
 				/>
 			)}
 			{tab === 'movements' && <PaddockMovementsTab paddockId={paddock.id} />}
-			{tab === 'waterlogging' && (
-				<PaddockWaterloggingTab
+			{tab === 'land' && (
+				<PaddockLandTab
 					paddock={paddock}
 					canWrite={canMove}
-					onRequest={actions.recordWater}
-				/>
-			)}
-			{tab === 'land-use' && (
-				<PaddockLandUseTab
-					paddock={paddock}
-					canWrite={canMove}
-					onRegister={registerUse}
+					onRegisterUse={registerUse}
+					onEditEnvironments={editEnvironments}
+					onRecordWater={actions.recordWater}
 				/>
 			)}
 

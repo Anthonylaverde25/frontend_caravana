@@ -1,73 +1,118 @@
 import type { ReactNode } from 'react';
 import { Box } from '@mui/material';
-import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
-import HerdFigureGrid from '@/ui/herd/components/detail/summary/HerdFigureGrid';
+import type { LooseBatch, PaddockOccupancy, PaddockOccupant } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import type { WaterloggingRequest } from '../waterlogging/WaterloggingDialogs';
-import PaddockHeadsByBatch from './PaddockHeadsByBatch';
+import PaddockAdviceLine from './PaddockAdviceLine';
+import PaddockCategoryWeightTable from './PaddockCategoryWeightTable';
+import PaddockEmptyLine from './PaddockEmptyLine';
+import PaddockFigures from './PaddockFigures';
+import PaddockOccupants from './PaddockOccupants';
+import type { PaddockAdvice } from './paddockProfileModel';
 import PaddockProfileSheet from './PaddockProfileSheet';
-import PaddockRecentMovements from './PaddockRecentMovements';
-import { paddockFigures } from './paddockProfileModel';
 import type { PaddockTab } from './PaddockProfileTabs';
+import PaddockRecentMovements from './PaddockRecentMovements';
+import PaddockWaterChart from './PaddockWaterChart';
 
 interface PaddockSummaryTabProps {
 	paddock: PaddockOccupancy;
-	/** The novelties lines; null when there are none. */
+	advice: PaddockAdvice | null;
+	/** The alerts of the paddock. */
 	novelties: ReactNode;
+	loose: LooseBatch[];
+	canWrite: boolean;
+	canStartService: boolean;
+	/** Each one null without permission. */
 	onWeigh: (() => void) | null;
-	/** «Registrar uso»; null without permission. */
+	onRotate: (() => void) | null;
+	onMoveBatch: ((batch: PaddockOccupant) => void) | null;
+	onBring: (() => void) | null;
 	onRegisterUse: (() => void) | null;
 	onEditEnvironments: (() => void) | null;
 	onRecordWater: ((request: WaterloggingRequest) => void) | null;
+	onOpenMap: () => void;
 	onShowTab: (tab: PaddockTab) => void;
 }
 
-/** "Resumen", on the mould of the batch page: the side sheet and, beside it, figures and sections. */
-export default function PaddockSummaryTab({
-	paddock,
-	novelties,
-	onWeigh,
-	onRegisterUse,
-	onEditEnvironments,
-	onRecordWater,
-	onShowTab
-}: PaddockSummaryTabProps) {
+const pairSx = {
+	display: 'flex',
+	flexWrap: 'wrap',
+	'& > *': { flex: '1 1 360px' },
+	// Covers the line of the first one when they wrap, so each keeps only its own.
+	'& > * + *': { boxShadow: (theme) => `-1px -1px 0 ${theme.palette.divider}` },
+	overflow: 'hidden'
+} as const;
+
+/** "Resumen": the land on the side sheet; beside it, who is in or, in a free paddock, how it recovers. */
+export default function PaddockSummaryTab(props: PaddockSummaryTabProps) {
+	const { paddock, advice, novelties, loose, onShowTab } = props;
+	const movements = (
+		<PaddockRecentMovements
+			paddockId={paddock.id}
+			onShowAll={() => onShowTab('movements')}
+		/>
+	);
+
 	return (
-		<Box sx={{ flex: 1, display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', bgcolor: 'background.paper' }}>
+		// Reversed: when there is no room for both, the sheet goes below what changes by the day.
+		<Box sx={{ flex: 1, display: 'flex', flexWrap: 'wrap-reverse', bgcolor: 'background.paper' }}>
 			<PaddockProfileSheet
 				paddock={paddock}
-				onWeigh={onWeigh}
-				onRegisterUse={onRegisterUse}
-				onEditEnvironments={onEditEnvironments}
-				onRecordWater={onRecordWater}
+				onRegisterUse={props.onRegisterUse}
+				onEditEnvironments={props.onEditEnvironments}
+				onRecordWater={props.onRecordWater}
+				onOpenMap={props.onOpenMap}
 			/>
-			<Box sx={{ flex: '999 1 560px', minWidth: 0, '& > * + *': { borderTop: 1, borderColor: 'divider' } }}>
-				<HerdFigureGrid figures={paddockFigures(paddock)} />
+			<Box
+				sx={{
+					flex: '999 1 560px',
+					minWidth: 0,
+					borderLeft: { md: 1 },
+					borderColor: { md: 'divider' },
+					'& > * + *': { borderTop: 1, borderColor: 'divider' }
+				}}
+			>
+				<PaddockFigures
+					paddock={paddock}
+					canWrite={props.canWrite}
+					onWeigh={props.onWeigh}
+					onRecordWater={props.onRecordWater}
+				/>
+				{advice && (
+					<PaddockAdviceLine
+						advice={advice}
+						onRotate={props.onRotate}
+					/>
+				)}
 				{novelties}
-				<Box
-					sx={{
-						display: 'flex',
-						flexWrap: 'wrap',
-						borderBottom: 1,
-						borderColor: 'divider',
-						'& > *': { flex: '1 1 340px' },
-						'& > * + *': {
-							borderLeft: { md: 1 },
-							borderTop: { xs: 1, md: 0 },
-							borderColor: { xs: 'divider', md: 'divider' }
-						}
-					}}
-				>
-					{paddock.batches.length > 0 && (
-						<PaddockHeadsByBatch
-							batches={paddock.batches}
+				{paddock.isOccupied ? (
+					<>
+						<PaddockOccupants
+							paddock={paddock}
+							canStartService={props.canStartService}
+							onMove={props.onMoveBatch}
 							onShowAll={() => onShowTab('batches')}
 						/>
-					)}
-					<PaddockRecentMovements
-						paddockId={paddock.id}
-						onShowAll={() => onShowTab('movements')}
-					/>
-				</Box>
+						<Box sx={pairSx}>
+							{paddock.categoryWeights.length > 0 && <PaddockCategoryWeightTable paddock={paddock} />}
+							{movements}
+						</Box>
+					</>
+				) : (
+					<>
+						<PaddockEmptyLine
+							paddock={paddock}
+							loose={loose}
+							onBring={props.onBring}
+						/>
+						{paddock.kind === 'PASTURE' && (
+							<PaddockWaterChart
+								paddock={paddock}
+								onShowHistory={() => onShowTab('land')}
+							/>
+						)}
+						{paddock.daysResting !== null && movements}
+					</>
+				)}
 			</Box>
 		</Box>
 	);

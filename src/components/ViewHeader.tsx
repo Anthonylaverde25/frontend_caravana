@@ -17,6 +17,8 @@ export type ViewHeaderProps = {
   /** The trail when the path alone does not tell it (a tab in the query). */
   breadcrumbs?: BreadcrumbItem[];
   subHeader?: ReactNode;
+  /** What qualifies the title, beside it. */
+  titleAddon?: ReactNode;
 };
 
 /**
@@ -35,6 +37,7 @@ export function ViewHeader(props: ViewHeaderProps) {
     className = '',
     breadcrumbs,
     subHeader,
+    titleAddon,
   } = props;
 
   // On a phone the title, with its back button, already tells where one is. A page deeper than a
@@ -75,6 +78,7 @@ export function ViewHeader(props: ViewHeaderProps) {
             backUrl={backUrl}
             showBackButton={showBackButton}
             backTitle={backTitle}
+            titleAddon={titleAddon}
           />
         </Box>
 

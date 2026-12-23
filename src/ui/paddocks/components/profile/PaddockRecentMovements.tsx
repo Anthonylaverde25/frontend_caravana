@@ -37,24 +37,23 @@ export default function PaddockRecentMovements({ paddockId, onShowAll }: { paddo
 			)}
 			{movements.length > 0 && (
 				<Box>
-					{movements.slice(0, MAX_SHOWN).map((movement) => (
+					{movements.slice(0, MAX_SHOWN).map((movement, index) => (
 						<Box
 							key={movement.key}
 							sx={{
 								display: 'grid',
 								gridTemplateColumns: '88px minmax(0, 1fr)',
 								gap: 1.5,
-								py: 1,
-								borderBottom: 1,
-								borderColor: 'divider',
-								fontSize: '0.8125rem'
+								py: 0.5,
+								fontSize: '0.875rem'
 							}}
 						>
 							<Box
 								component="span"
 								sx={{ color: 'text.secondary' }}
 							>
-								{formatDate(movement.date)}
+								{/* The day once, for all that moved on it. */}
+								{movement.date === movements[index - 1]?.date ? '' : formatDate(movement.date)}
 							</Box>
 							<span>
 								{`${movement.kind} `}

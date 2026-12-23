@@ -2,20 +2,18 @@ import { Box, ButtonBase } from '@mui/material';
 import type { PaddockKind } from '@/core/paddocks/domain/entities/Paddock';
 import { useActiveTabInView } from '@/hooks/useActiveTabInView';
 
-export const PADDOCK_TABS = ['summary', 'novelties', 'batches', 'movements', 'land-use', 'waterlogging'] as const;
+export const PADDOCK_TABS = ['summary', 'batches', 'movements', 'land'] as const;
 export type PaddockTab = (typeof PADDOCK_TABS)[number];
 
 /** A pen is a facility: it has no land use and no water recorded. */
 export const paddockTabs = (kind: PaddockKind): PaddockTab[] =>
-	PADDOCK_TABS.filter((tab) => kind === 'PASTURE' || (tab !== 'land-use' && tab !== 'waterlogging'));
+	PADDOCK_TABS.filter((tab) => kind === 'PASTURE' || tab !== 'land');
 
 const LABEL: Record<PaddockTab, string> = {
 	summary: 'Resumen',
-	novelties: 'Novedades',
 	batches: 'Lotes',
 	movements: 'Movimientos',
-	'land-use': 'Uso del suelo',
-	waterlogging: 'Anegamiento'
+	land: 'Suelo y agua'
 };
 
 interface PaddockProfileTabsProps {
@@ -34,7 +32,13 @@ export default function PaddockProfileTabs({ kind, value, counts, onChange }: Pa
 			ref={strip}
 			component="nav"
 			aria-label="Secciones del potrero"
-			sx={{ display: 'flex', overflowX: 'auto', scrollbarWidth: 'none', '& > *': { flexShrink: 0, whiteSpace: 'nowrap' }, columnGap: 3 }}
+			sx={{
+				display: 'flex',
+				overflowX: 'auto',
+				scrollbarWidth: 'none',
+				'& > *': { flexShrink: 0, whiteSpace: 'nowrap' },
+				columnGap: 3
+			}}
 		>
 			{paddockTabs(kind).map((tab) => {
 				const active = tab === value;

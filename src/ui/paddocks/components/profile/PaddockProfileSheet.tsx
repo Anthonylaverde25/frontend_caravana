@@ -1,194 +1,213 @@
-import type { ReactNode } from 'react';
-import { Box, Button, Typography } from '@mui/material';
+import { type ReactNode, useState } from 'react';
+import { Box, Typography } from '@mui/material';
 import { Permission } from '@/core/access/permissions';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { measuredArea, signedPct } from '@/core/paddocks/domain/rules/boundaryRules';
-import { coverLabel, sinceText } from '@/core/paddocks/domain/rules/paddockCoverRules';
-import { environmentLines } from '@/core/paddocks/domain/rules/paddockEnvironmentRules';
-import { formatDate, formatHa, PADDOCK_KIND_LABEL } from '@/core/paddocks/domain/rules/paddockRules';
+import { forageNames, sinceText } from '@/core/paddocks/domain/rules/paddockCoverRules';
+import { environmentBreakdown } from '@/core/paddocks/domain/rules/paddockEnvironmentRules';
+import { formatHa } from '@/core/paddocks/domain/rules/paddockRules';
 import { useCan } from '@/features/access/useCan';
-import { EMPTY_VALUE } from '@/ui/herd/utils/herdFormat';
+import LandProfile from '../map/view/LandProfile';
+import MapPanelAction from '../map/view/MapPanelAction';
 import { useAdoptMeasuredAction } from '../shared/useAdoptMeasuredAction';
+import WaterTableDialog from '../water-table/WaterTableDialog';
 import type { WaterloggingRequest } from '../waterlogging/WaterloggingDialogs';
-import PaddockComposition from './PaddockComposition';
+import PaddockLocator from './PaddockLocator';
 import PaddockWaterFact from './PaddockWaterFact';
+import PaddockWaterTableFact from './PaddockWaterTableFact';
+import TextAction from './TextAction';
 
 interface PaddockProfileSheetProps {
 	paddock: PaddockOccupancy;
-	onWeigh: (() => void) | null;
+	/** Each one null without permission. */
 	onRegisterUse: (() => void) | null;
 	onEditEnvironments: (() => void) | null;
 	onRecordWater: ((request: WaterloggingRequest) => void) | null;
+	onOpenMap: () => void;
 }
 
-const linkSx = { p: 0, minWidth: 0, fontSize: '0.8125rem', fontWeight: 500, textTransform: 'none' } as const;
-
-/** The side sheet of the paddock: what it is and who is in it. A column of the page, not a card. */
+/** The side sheet of the paddock: where it is and what its land is like. What changes by the day is beside it. */
 export default function PaddockProfileSheet(props: PaddockProfileSheetProps) {
-	const { paddock, onWeigh, onRegisterUse, onEditEnvironments, onRecordWater } = props;
-	const canEdit = useCan()(Permission.SETTINGS_LIVESTOCK_WRITE);
+	const { paddock, onRegisterUse, onEditEnvironments, onRecordWater, onOpenMap } = props;
+	const can = useCan();
 	const { adopt, pending } = useAdoptMeasuredAction();
+	const [recordingDepth, setRecordingDepth] = useState(false);
+	const pasture = paddock.kind === 'PASTURE';
 	const measured = measuredArea(paddock);
 	const cover = paddock.currentCover;
-	const environments = environmentLines(paddock);
-	const since = paddock.isOccupied ? paddock.occupiedSince : paddock.lastLeftOn;
+	const plants = cover && forageNames(cover);
+	const land = environmentBreakdown(paddock);
+	const measuredWater = paddock.waterTable !== null || paddock.waterTableSalinity !== null;
+	const canMeasure = can(Permission.HERD_BATCHES_WRITE);
+	const missing = !pasture
+		? []
+		: [
+				{ label: 'Uso del suelo', absent: !cover, onLoad: onRegisterUse },
+				{ label: 'Ambiente', absent: land.length === 0, onLoad: onEditEnvironments },
+				{ label: 'Napa', absent: !measuredWater, onLoad: canMeasure ? () => setRecordingDepth(true) : null }
+			].filter((fact) => fact.absent);
 
 	return (
 		<Box
 			component="aside"
 			aria-label="Ficha del potrero"
 			sx={{
-				flex: '1 1 340px',
+				flex: '1 1 312px',
 				minWidth: 0,
-				pb: 3,
+				px: 3,
+				py: 2.5,
 				bgcolor: 'background.default',
-				borderRight: { md: 1 },
-				borderBottom: { xs: 1, md: 0 },
-				borderColor: { xs: 'divider', md: 'divider' }
+				'& > * + *': { borderTop: 1, borderColor: 'divider' }
 			}}
 		>
-			<Box
-				component="dl"
-				sx={{ m: 0, p: 3, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '14px 16px' }}
-			>
-				<Fact label="Tipo">{PADDOCK_KIND_LABEL[paddock.kind]}</Fact>
-				<Fact label="Estado">{paddock.isOccupied ? 'Ocupado' : 'Libre'}</Fact>
-				<Fact label="Superficie">{formatHa(paddock.areaHa) ?? 'Sin declarar'}</Fact>
-				<Fact label={paddock.isOccupied ? 'Ocupado desde' : 'Descansa desde'}>
-					{since ? formatDate(since) : EMPTY_VALUE}
-				</Fact>
-				{paddock.kind === 'PASTURE' && (
-					<Fact
-						label="Uso"
-						wide
-					>
-						{cover ? coverLabel(cover) : 'Sin uso cargado'}
-						{cover && (
-							<Box
-								component="span"
-								sx={{ fontWeight: 400, color: 'text.secondary' }}
-							>
-								{` · ${sinceText(cover)}`}
-							</Box>
-						)}
-						{onRegisterUse && (
-							<Button
-								variant="text"
-								size="small"
-								onClick={onRegisterUse}
-								sx={{ ...linkSx, display: 'block', mt: 0.5 }}
-							>
-								Registrar uso
-							</Button>
-						)}
-					</Fact>
-				)}
-				{paddock.kind === 'PASTURE' && (
-					<Fact
-						label="Ambiente"
-						wide
-					>
-						{environments.length === 0 && 'Sin ambiente cargado'}
-						{environments.map((line) => (
-							<Box
-								key={line}
-								component="span"
-								sx={{ display: 'block' }}
-							>
-								{line}
-							</Box>
-						))}
-						{onEditEnvironments && (
-							<Button
-								variant="text"
-								size="small"
-								onClick={onEditEnvironments}
-								sx={{ ...linkSx, display: 'block', mt: 0.5 }}
-							>
-								{environments.length === 0 ? 'Cargar ambiente' : 'Editar ambiente'}
-							</Button>
-						)}
-					</Fact>
-				)}
-				{paddock.kind === 'PASTURE' && (
-					<Fact
-						label="Anegamiento"
-						wide
-					>
-						<PaddockWaterFact
-							paddock={paddock}
-							onRequest={onRecordWater}
-						/>
-					</Fact>
-				)}
-				{paddock.code && <Fact label="Código">{paddock.code}</Fact>}
+			<PaddockLocator
+				paddock={paddock}
+				onOpenMap={onOpenMap}
+			/>
+			<Fact label="Superficie">
+				{paddock.areaHa ? `${formatHa(paddock.areaHa)} declaradas` : 'Sin declarar'}
 				{measured && (
-					<Fact
-						label="Medida en el mapa"
-						wide
-					>
-						{formatHa(String(measured.measuredHa))}
-						{measured.gapPct !== null && (
-							<Box
-								component="span"
-								sx={{ fontWeight: 400, color: measured.mismatch ? 'warning.dark' : 'text.secondary' }}
-							>
-								{` (${signedPct(measured.gapPct)})`}
-							</Box>
-						)}
-						{canEdit && measured.adoptable && (
-							<Button
-								variant="text"
-								size="small"
-								disabled={pending}
-								onClick={() => adopt(paddock)}
-								sx={{ ...linkSx, display: 'block', mt: 0.5 }}
-							>
-								{paddock.areaHa ? 'Usar las medidas' : 'Usar como superficie'}
-							</Button>
-						)}
-					</Fact>
+					<Detail alert={measured.mismatch}>
+						{`${formatHa(String(measured.measuredHa))} medidas en el mapa`}
+						{measured.gapPct !== null && ` (${signedPct(measured.gapPct)})`}
+					</Detail>
 				)}
-				{paddock.notes && (
-					<Fact
-						label="Notas"
-						wide
+				{measured?.adoptable && can(Permission.SETTINGS_LIVESTOCK_WRITE) && (
+					<TextAction
+						disabled={pending}
+						onClick={() => adopt(paddock)}
 					>
+						{paddock.areaHa ? 'Usar las medidas' : 'Usar como superficie'}
+					</TextAction>
+				)}
+			</Fact>
+			{cover && (
+				<Fact
+					label="Uso del suelo"
+					action={
+						onRegisterUse && (
+							<MapPanelAction
+								label="Registrar uso"
+								onClick={onRegisterUse}
+							/>
+						)
+					}
+				>
+					{plants || cover.landUseLabel}
+					{plants && (
+						<Detail>
+							{[cover.landUseLabel, cover.lifeCycleLabel?.toLowerCase()].filter(Boolean).join(', ')}
+						</Detail>
+					)}
+					<Detail>{sinceText(cover).replace(/^./, (first) => first.toUpperCase())}</Detail>
+				</Fact>
+			)}
+			{land.length > 0 && (
+				<Fact
+					label="Ambiente"
+					action={
+						onEditEnvironments && (
+							<MapPanelAction
+								label="Editar ambiente"
+								onClick={onEditEnvironments}
+							/>
+						)
+					}
+				>
+					<Box sx={{ mt: 1, fontWeight: 400 }}>
+						<LandProfile parts={land} />
+					</Box>
+				</Fact>
+			)}
+			{/* Of a free paddock, the water is among its figures. */}
+			{pasture && paddock.isOccupied && (paddock.waterlogging || paddock.waterloggingTendency) && (
+				<Fact label="Anegamiento">
+					<PaddockWaterFact
+						paddock={paddock}
+						onRequest={onRecordWater}
+					/>
+				</Fact>
+			)}
+			{paddock.isOccupied && measuredWater && (
+				<Fact label="Napa">
+					<PaddockWaterTableFact
+						paddock={paddock}
+						canWrite={canMeasure}
+					/>
+				</Fact>
+			)}
+			{paddock.code && <Fact label="Código">{paddock.code}</Fact>}
+			{paddock.notes && (
+				<Fact label="Notas">
+					<Box
+						component="span"
+						sx={{ fontWeight: 400, whiteSpace: 'pre-line' }}
+					>
+						{paddock.notes}
+					</Box>
+				</Fact>
+			)}
+			{missing.length > 0 && (
+				<Box sx={{ pt: 2 }}>
+					<Typography sx={{ mb: 0.5, fontSize: '0.75rem', color: 'text.secondary' }}>Falta cargar</Typography>
+					{missing.map(({ label, onLoad }) => (
 						<Box
-							component="span"
-							sx={{ fontWeight: 400, whiteSpace: 'pre-line' }}
+							key={label}
+							sx={{
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'space-between',
+								minHeight: 44,
+								borderTop: 1,
+								borderColor: 'divider',
+								fontSize: '0.875rem'
+							}}
 						>
-							{paddock.notes}
+							{label}
+							{onLoad && (
+								<MapPanelAction
+									label={`Cargar ${label.toLowerCase()}`}
+									text="Cargar"
+									onClick={onLoad}
+								/>
+							)}
 						</Box>
-					</Fact>
-				)}
-			</Box>
-
-			{paddock.isOccupied && (
-				<PaddockComposition
+					))}
+				</Box>
+			)}
+			{recordingDepth && (
+				<WaterTableDialog
 					paddock={paddock}
-					onWeigh={onWeigh}
+					reading={null}
+					onClose={() => setRecordingDepth(false)}
 				/>
 			)}
 		</Box>
 	);
 }
 
-function Fact({ label, wide = false, children }: { label: string; wide?: boolean; children: ReactNode }) {
+function Detail({ alert = false, children }: { alert?: boolean; children: ReactNode }) {
 	return (
-		<Box sx={{ minWidth: 0, gridColumn: wide ? '1 / -1' : undefined }}>
-			<Typography
-				component="dt"
-				sx={{ fontSize: '0.75rem', color: 'text.secondary' }}
-			>
-				{label}
-			</Typography>
-			<Typography
-				component="dd"
-				sx={{ m: 0, mt: 0.25, fontSize: '0.8125rem', fontWeight: 500 }}
-			>
-				{children}
-			</Typography>
+		<Box
+			component="span"
+			sx={{
+				display: 'block',
+				fontSize: '0.8125rem',
+				fontWeight: 400,
+				color: alert ? 'warning.dark' : 'text.secondary'
+			}}
+		>
+			{children}
+		</Box>
+	);
+}
+
+function Fact({ label, action, children }: { label: string; action?: ReactNode; children: ReactNode }) {
+	return (
+		<Box sx={{ position: 'relative', py: 2 }}>
+			<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{label}</Typography>
+			<Box sx={{ mt: 0.25, fontSize: '0.875rem', fontWeight: 600 }}>{children}</Box>
+			{action && <Box sx={{ position: 'absolute', top: 4, right: 0 }}>{action}</Box>}
 		</Box>
 	);
 }
