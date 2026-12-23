@@ -14,7 +14,7 @@ interface ChoiceCardProps {
 
 /**
  * A question XIMON needs the user to answer with one of its options. The pick is sent as the user's
- * message; once a later message exists the buttons are kept for reference, disabled.
+ * message; only an option the system suggests stands out. Once a later message exists the buttons are kept for reference, disabled.
  */
 export function ChoiceCard({ block, active, onPick }: ChoiceCardProps) {
 	return (
@@ -44,10 +44,10 @@ export function ChoiceCard({ block, active, onPick }: ChoiceCardProps) {
 			<SafeMarkdown markdown={block.question} />
 
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 1 }}>
-				{block.options.map((option, index) => (
+				{block.options.map((option) => (
 					<Button
 						key={option.reply}
-						variant={index === 0 ? 'contained' : 'outlined'}
+						variant={option.suggested ? 'contained' : 'outlined'}
 						size="small"
 						disabled={!active}
 						onClick={() => onPick(option.reply)}
@@ -57,7 +57,7 @@ export function ChoiceCard({ block, active, onPick }: ChoiceCardProps) {
 							borderRadius: '6px',
 							textTransform: 'none',
 							boxShadow: 'none',
-							...(index === 0 &&
+							...(option.suggested &&
 								active && {
 									bgcolor: 'primary.main',
 									color: 'primary.contrastText',

@@ -163,6 +163,8 @@ export interface ChoiceOption {
 	label: string;
 	/** What the button sends as the user's next message: the answer named in full. */
 	reply: string;
+	/** The system suggests this one; without it no option stands out. */
+	suggested?: boolean;
 }
 
 /**
