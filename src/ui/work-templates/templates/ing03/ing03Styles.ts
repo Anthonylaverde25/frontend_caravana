@@ -3,7 +3,7 @@ import type React from 'react';
 /**
  * The ING-03 is printed on a monochrome laser: black, white and greys only, the state told by
  * labels (FIJO, ANOTAR) and borders, never by colour. Sizes in px follow the canonical prototype
- * (ING_002_003_ANALISIS/ing03_definitiva.html).
+ * (docs/planillas/ING_002_003_ANALISIS/ing03_definitiva.html).
  */
 export const MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
 

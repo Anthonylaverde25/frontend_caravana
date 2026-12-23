@@ -7,16 +7,16 @@
 - **Mode:** **Read-Only SAST & Threat Modeling + Local Markdown Report Generation**.
 - **Strict Invariant:** Under NO circumstances will this agent create, edit, or delete application source code files (`.ts`, `.tsx`, `.js`, `.json`, `.css`, tests, or config files). Its write permission is strictly constrained to generating `.md` audit reports inside the dedicated directory at the project root:
   ```
-  inspecion_seguridad/
+  reportes_seguridad/anteriores/
   ```
 
 ---
 
 ## 2. Report Output & Git Isolation
 - Every audit execution automatically saves:
-  1. A timestamped report: `inspecion_seguridad/audit_YYYYMMDD_HHmmss.md`
-  2. The latest pointer report: `inspecion_seguridad/audit_latest.md`
-- **Git Exemption:** The directory `/inspecion_seguridad/` is configured in `.gitignore` to prevent any confidential vulnerability scans or threat details from being committed to version control.
+  1. A timestamped report: `reportes_seguridad/anteriores/audit_YYYYMMDD_HHmmss.md`
+  2. The latest pointer report: `reportes_seguridad/anteriores/audit_latest.md`
+- **Git Exemption:** The directory `/reportes_seguridad/` is configured in `.gitignore` to prevent any confidential vulnerability scans or threat details from being committed to version control.
 
 ---
 
