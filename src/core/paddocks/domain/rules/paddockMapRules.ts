@@ -2,6 +2,7 @@ import type { PaddockCover } from '../entities/PaddockCover';
 import type { PaddockOccupancy } from '../entities/PaddockOccupancy';
 import { coverLabel, forageNames } from './paddockCoverRules';
 import { daysLabel, daysSince } from './paddockRules';
+import { waterNotice, waterOn } from './paddockWaterloggingRules';
 
 /** One of the three steps of a map scale, from less to more. */
 export type ScaleStep = 0 | 1 | 2;
@@ -74,7 +75,7 @@ export function restProgressLabel(paddock: Resting): string {
 	return days >= target ? `Descanso cumplido · ${daysLabel(days)}` : `Descansa ${days} de ${daysLabel(target)}`;
 }
 
-type RestState = Resting & Pick<PaddockOccupancy, 'isOccupied'>;
+type RestState = Resting & Pick<PaddockOccupancy, 'isOccupied'> & Partial<Pick<PaddockOccupancy, 'waterlogging'>>;
 
 /** The rest stage of an empty paddock; null when occupied, a pen, under a crop, or that never had a batch. */
 export function restStageOf(paddock: RestState): RestStage | null {
@@ -83,11 +84,11 @@ export function restStageOf(paddock: RestState): RestStage | null {
 	return isOccupied || standingCrop(paddock) || days === null || target === null ? null : restStage(days, target);
 }
 
-/** Empty and rested: it can receive a batch today. */
+/** Empty, rested and with dry ground: it can receive a batch today. */
 export function isReadyToGraze(paddock: RestState): boolean {
 	const stage = restStageOf(paddock);
 
-	return stage === 'READY' || stage === 'PAST';
+	return (stage === 'READY' || stage === 'PAST') && paddock.waterlogging?.extent !== 'TOTAL';
 }
 
 /** The rest told short, for a label on the map: "Listo · 64 d", "Pasado · 112 d", "Faltan 49 d", "Cultivo · Maíz". */
@@ -119,6 +120,12 @@ export function nextActionLabel(paddock: PaddockOccupancy, firstReady: string | 
 		return paddock.isOccupied
 			? 'Revisar: hay animales en un cultivo para cosecha.'
 			: 'Esperar la cosecha antes de meter un lote.';
+	}
+
+	if (paddock.waterlogging?.extent === 'TOTAL') {
+		return paddock.isOccupied
+			? 'Revisar: hay animales y no quedó ningún sector seco.'
+			: 'Esperar a que se vaya el agua antes de meter un lote.';
 	}
 
 	if (paddock.isOccupied) {
@@ -163,6 +170,10 @@ export function destinationNotice(paddock: PaddockOccupancy, daysAgo = 0): { ale
 			message: `${name} ya tiene ${heads}: van a compartir el ${paddock.kind === 'PEN' ? 'corral' : 'potrero'}`
 		};
 	}
+
+	const water = waterOn(paddock.waterlogging, daysAgo);
+
+	if (water) return { alert: true, message: waterNotice(paddock, water) };
 
 	if (paddock.kind === 'PEN') return { alert: false, message: 'Es un corral, no tiene descanso' };
 

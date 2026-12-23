@@ -8,6 +8,7 @@ import TagCalvesDialog from '@/ui/herd/components/tag-calves/TagCalvesDialog';
 import MoveBatchToPaddockDialog from '../move/MoveBatchToPaddockDialog';
 import RotatePaddockDialog from '../rotate/RotatePaddockDialog';
 import ReleaseBullsDialog from '../release-bulls/ReleaseBullsDialog';
+import WaterloggingDialogs from '../waterlogging/WaterloggingDialogs';
 import PaddockWeighingDialog from '@/ui/weighing/components/paddock-weighing/PaddockWeighingDialog';
 
 interface PaddockBatchDialogsProps {
@@ -78,6 +79,10 @@ export default function PaddockBatchDialogs({ actions, batches }: PaddockBatchDi
 			<PaddockWeighingDialog
 				paddock={actions.weighingPaddock}
 				onClose={() => actions.weighPaddock(null)}
+			/>
+			<WaterloggingDialogs
+				request={actions.waterlogging}
+				onClose={() => actions.recordWater(null)}
 			/>
 		</>
 	);

@@ -1,6 +1,7 @@
 import { Paddock } from './Paddock';
 import { PaddockCover } from './PaddockCover';
 import { PaddockEnvironment } from './PaddockEnvironment';
+import { PaddockWaterlogging, PaddockWaterloggingTendency } from './PaddockWaterlogging';
 
 /** An incident without an order that lives in the paddock: bulls and females together with no service (P13/P16). */
 export interface PaddockIncident {
@@ -96,6 +97,10 @@ export interface PaddockOccupancy extends Paddock {
 	currentCover: PaddockCover | null;
 	/** Its kinds of land, highest first; empty when never declared, and always in a pen. */
 	environments: PaddockEnvironment[];
+	/** The water it has today; null when it has none, and always in a pen. */
+	waterlogging: PaddockWaterlogging | null;
+	/** Null when it was never under water and has no low land. */
+	waterloggingTendency: PaddockWaterloggingTendency | null;
 }
 
 /** A batch that is in no paddock today. */

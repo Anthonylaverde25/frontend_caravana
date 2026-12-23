@@ -2,19 +2,20 @@ import { Box, ButtonBase } from '@mui/material';
 import type { PaddockKind } from '@/core/paddocks/domain/entities/Paddock';
 import { useActiveTabInView } from '@/hooks/useActiveTabInView';
 
-export const PADDOCK_TABS = ['summary', 'novelties', 'batches', 'movements', 'land-use'] as const;
+export const PADDOCK_TABS = ['summary', 'novelties', 'batches', 'movements', 'land-use', 'waterlogging'] as const;
 export type PaddockTab = (typeof PADDOCK_TABS)[number];
 
-/** A pen is a facility: it has no land use. */
+/** A pen is a facility: it has no land use and no water recorded. */
 export const paddockTabs = (kind: PaddockKind): PaddockTab[] =>
-	PADDOCK_TABS.filter((tab) => kind === 'PASTURE' || tab !== 'land-use');
+	PADDOCK_TABS.filter((tab) => kind === 'PASTURE' || (tab !== 'land-use' && tab !== 'waterlogging'));
 
 const LABEL: Record<PaddockTab, string> = {
 	summary: 'Resumen',
 	novelties: 'Novedades',
 	batches: 'Lotes',
 	movements: 'Movimientos',
-	'land-use': 'Uso del suelo'
+	'land-use': 'Uso del suelo',
+	waterlogging: 'Anegamiento'
 };
 
 interface PaddockProfileTabsProps {

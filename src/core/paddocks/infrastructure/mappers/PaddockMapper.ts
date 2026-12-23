@@ -4,6 +4,7 @@ import { BatchPaddockStay } from '../../domain/entities/BatchPaddockStay';
 import { PaddockMove, PaddockMovementForecast } from '../../domain/entities/PaddockMove';
 import { PaddockCoverMapper } from './PaddockCoverMapper';
 import { PaddockEnvironmentMapper } from './PaddockEnvironmentMapper';
+import { PaddockWaterloggingMapper } from './PaddockWaterloggingMapper';
 import { LooseBatch, OccupancyOverview, PaddockOccupancy, PaddockServingBull, PaddockWeightFigures } from '../../domain/entities/PaddockOccupancy';
 
 const looseBatch = (b: any): LooseBatch => ({ id: b.id, name: b.name, typeCode: b.type_code ?? null, heads: b.heads ?? 0 });
@@ -169,7 +170,11 @@ export const PaddockMapper = {
 					bullsServingHere: (p.bulls_serving_here ?? []).map(servingBull),
 					bullsServingAway: (p.bulls_serving_away ?? []).map(servingBull),
 					currentCover: p.current_cover ? PaddockCoverMapper.cover(p.current_cover) : null,
-					environments: (p.environments ?? []).map(PaddockEnvironmentMapper.environment)
+					environments: (p.environments ?? []).map(PaddockEnvironmentMapper.environment),
+					waterlogging: p.waterlogging ? PaddockWaterloggingMapper.waterlogging(p.waterlogging) : null,
+					waterloggingTendency: p.waterlogging_tendency
+						? PaddockWaterloggingMapper.tendency(p.waterlogging_tendency)
+						: null
 				})
 			),
 			withoutPaddock: (raw.without_paddock ?? []).map(looseBatch),

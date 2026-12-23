@@ -15,7 +15,7 @@ interface Column {
 
 const COLUMNS: Column[] = [
 	{ label: 'Potrero', width: 190 },
-	{ label: 'Estado', width: 110 },
+	{ label: 'Estado', width: 210 },
 	{ label: 'Días', width: 90, sortKey: 'days', align: 'right' },
 	{ label: 'Uso', width: 190 },
 	{ label: 'Lotes', width: 64, align: 'right' },
@@ -42,7 +42,7 @@ export default function PaddocksTable({ paddocks, sort, onSort, from, onOpen }: 
 
 	return (
 		<SheetGrid
-			minWidth={1460}
+			minWidth={1560}
 			maxHeight={{ xs: 520, lg: 'calc(100vh - 270px)' }}
 			sx={{ '& table': { tableLayout: 'fixed' } }}
 		>

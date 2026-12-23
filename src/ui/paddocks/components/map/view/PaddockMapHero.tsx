@@ -6,6 +6,7 @@ import type { PaddockBoundary } from '@/core/paddocks/domain/entities/PaddockBou
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { nextActionLabel } from '@/core/paddocks/domain/rules/paddockMapRules';
 import { formatHa, PADDOCK_KIND_LABEL } from '@/core/paddocks/domain/rules/paddockRules';
+import { waterArea, waterLabel, waterSince } from '@/core/paddocks/domain/rules/paddockWaterloggingRules';
 import { serviceEnded } from '../../occupancy/servingBullsText';
 import PaddockMapFigures from './PaddockMapFigures';
 import { readingOf } from './paddockMapReading';
@@ -36,6 +37,13 @@ function alertsText({ openIncidents: { length } }: PaddockOccupancy): string | n
 	return length === 1 ? '1 alerta abierta' : `${length} alertas abiertas`;
 }
 
+/** "Anegado en parte: 30 de 80 ha con agua"; since when, if the title already says it is under water. */
+function waterText({ waterlogging, areaHa, isOccupied }: PaddockOccupancy): string | null {
+	if (waterlogging?.extent === 'TOTAL' && !isOccupied) return waterSince(waterlogging);
+
+	return waterlogging && [waterLabel(waterlogging), waterArea(waterlogging, areaHa)].filter(Boolean).join(': ');
+}
+
 interface PaddockMapHeroProps {
 	paddock: Paddock;
 	/** Null for an archived paddock: it has no state today. */
@@ -52,6 +60,7 @@ export default function PaddockMapHero({ paddock, occupancy, boundary, firstRead
 	const lines = occupancy
 		? [
 				{ icon: 'heroicons-outline:exclamation-triangle', text: alertsText(occupancy) },
+				{ icon: 'lucide:droplets', text: waterText(occupancy) },
 				{ icon: 'heroicons-outline:light-bulb', text: nextActionLabel(occupancy, firstReady) },
 				{ icon: 'heroicons-outline:heart', text: serviceText(occupancy) },
 				{ icon: 'heroicons-outline:arrow-up-right', text: awayText(occupancy) }

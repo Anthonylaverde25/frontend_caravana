@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { PaddockBoundary } from '@/core/paddocks/domain/entities/PaddockBoundary';
 import { standingCrop } from '@/core/paddocks/domain/rules/paddockMapRules';
+import { waterLabel } from '@/core/paddocks/domain/rules/paddockWaterloggingRules';
 import PaddockMapPill, { PaddockPill, PillMark } from './PaddockMapPill';
 import { PaddockMapLayer, PaddockMapState, pillLine } from './paddockPaint';
 import { useHiddenPills } from './useHiddenPills';
@@ -39,6 +40,7 @@ export default function PaddockMapPills({
 					name: boundary.name,
 					line: pillLine(paddock, layer),
 					mark: markOf(paddock),
+					water: paddock?.waterlogging ? waterLabel(paddock.waterlogging) : null,
 					centroid: boundary.centroid,
 					areaHa: Number(boundary.measuredAreaHa)
 				};

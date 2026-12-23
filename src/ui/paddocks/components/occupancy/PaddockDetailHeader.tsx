@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { Box, Stack, Typography } from '@mui/material';
 import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
+import WaterMark from '../waterlogging/WaterMark';
 import { formatDate, formatHa, PADDOCK_KIND_LABEL, sinceLabel } from '@/core/paddocks/domain/rules/paddockRules';
 
 interface PaddockDetailHeaderProps {
@@ -90,6 +91,7 @@ export default function PaddockDetailHeader({ paddock, actions }: PaddockDetailH
 							{paddock.isOccupied ? 'Ocupado' : 'Libre'}
 						</Typography>
 					</Box>
+					<WaterMark paddock={paddock} />
 				</Stack>
 				<Typography sx={{ mt: 0.5, fontSize: '0.82rem', color: 'text.secondary' }}>
 					{subtitleParts.filter(Boolean).join(' · ') || '—'}

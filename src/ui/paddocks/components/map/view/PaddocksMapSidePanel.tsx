@@ -15,6 +15,7 @@ import BringBatchesDialog from '../../bring/BringBatchesDialog';
 import PaddockBatchDialogs from '../../occupancy/PaddockBatchDialogs';
 import { addBatchItems, wholePaddockItems } from '../../occupancy/paddockMenuItems';
 import { sortPaddocks } from '../../occupancy/sortPaddocks';
+import { waterloggingItems } from '../../waterlogging/waterloggingRequests';
 import MapMoveConfirm from '../move/MapMoveConfirm';
 import MapMovePicker from '../move/MapMovePicker';
 import { movableBatchesOf, type usePaddocksMapMove } from '../move/usePaddocksMapMove';
@@ -70,6 +71,7 @@ export default function PaddocksMapSidePanel({
 					onRotate: () => rotate(occupancy),
 					onWeigh: () => actions.weighPaddock(occupancy)
 				}),
+				...waterloggingItems(occupancy, canMove, actions.recordWater),
 				...(canMove && !occupancy.isOccupied
 					? [
 							{

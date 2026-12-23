@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Box } from '@mui/material';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import HerdFigureGrid from '@/ui/herd/components/detail/summary/HerdFigureGrid';
+import type { WaterloggingRequest } from '../waterlogging/WaterloggingDialogs';
 import PaddockHeadsByBatch from './PaddockHeadsByBatch';
 import PaddockProfileSheet from './PaddockProfileSheet';
 import PaddockRecentMovements from './PaddockRecentMovements';
@@ -16,6 +17,7 @@ interface PaddockSummaryTabProps {
 	/** «Registrar uso»; null without permission. */
 	onRegisterUse: (() => void) | null;
 	onEditEnvironments: (() => void) | null;
+	onRecordWater: ((request: WaterloggingRequest) => void) | null;
 	onShowTab: (tab: PaddockTab) => void;
 }
 
@@ -26,6 +28,7 @@ export default function PaddockSummaryTab({
 	onWeigh,
 	onRegisterUse,
 	onEditEnvironments,
+	onRecordWater,
 	onShowTab
 }: PaddockSummaryTabProps) {
 	return (
@@ -35,6 +38,7 @@ export default function PaddockSummaryTab({
 				onWeigh={onWeigh}
 				onRegisterUse={onRegisterUse}
 				onEditEnvironments={onEditEnvironments}
+				onRecordWater={onRecordWater}
 			/>
 			<Box sx={{ flex: '999 1 560px', minWidth: 0, '& > * + *': { borderTop: 1, borderColor: 'divider' } }}>
 				<HerdFigureGrid figures={paddockFigures(paddock)} />

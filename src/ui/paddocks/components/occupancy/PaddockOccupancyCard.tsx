@@ -3,6 +3,7 @@ import { alpha } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { formatHa, sinceLabel } from '@/core/paddocks/domain/rules/paddockRules';
+import WaterMark from '../waterlogging/WaterMark';
 import { serviceEnded } from './servingBullsText';
 
 interface PaddockOccupancyCardProps {
@@ -144,7 +145,7 @@ export default function PaddockOccupancyCard({ paddock, selected, onSelect }: Pa
 				{secondaryMetrics.join(' · ') || (paddock.isOccupied ? '' : '—')}
 			</Typography>
 
-			{(batchLabel || paddock.service || paddock.openIncidents.length > 0) && (
+			{(batchLabel || paddock.waterlogging || paddock.service || paddock.openIncidents.length > 0) && (
 				<Stack
 					direction="row"
 					alignItems="center"
@@ -158,6 +159,10 @@ export default function PaddockOccupancyCard({ paddock, selected, onSelect }: Pa
 							{batchLabel}
 						</Typography>
 					)}
+					<WaterMark
+						paddock={paddock}
+						fontSize="0.7rem"
+					/>
 					{paddock.service && (
 						<Box
 							sx={{

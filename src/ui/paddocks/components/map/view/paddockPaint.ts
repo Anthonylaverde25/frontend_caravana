@@ -49,7 +49,7 @@ export type PaddockMapState = Pick<
 	| 'heads'
 	| 'headsPerHa'
 > &
-	Partial<Pick<PaddockOccupancy, 'currentCover'>>;
+	Partial<Pick<PaddockOccupancy, 'currentCover' | 'waterlogging'>>;
 
 export interface PaddockPaint {
 	color: string;

@@ -8,6 +8,7 @@ import {
 	standingCrop
 } from '@/core/paddocks/domain/rules/paddockMapRules';
 import { daysLabel } from '@/core/paddocks/domain/rules/paddockRules';
+import { WATER_COLOR } from '../../waterlogging/waterColor';
 
 const NEUTRAL = '#64748B';
 const REST_COLOR: Record<RestStage, string> = {
@@ -49,6 +50,9 @@ export function readingOf(paddock: PaddockOccupancy | null): PaddockReading {
 
 	// Growing something to harvest: its days are not rest, so there is no bar.
 	if (standingCrop(paddock)) return { color: '#0284C7', figure: 'Cultivo', caption: 'para cosecha' };
+
+	// With water everywhere its rest does not make it ready.
+	if (paddock.waterlogging?.extent === 'TOTAL') return { color: WATER_COLOR, figure: 'Anegado' };
 
 	const stage = restStageOf(paddock);
 	const { daysResting: days, effectiveRestTargetDays: target } = paddock;

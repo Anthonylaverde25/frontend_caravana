@@ -5,8 +5,10 @@ import type { PaddockPill } from './PaddockMapPill';
 const PILL_HEIGHT = 42;
 const PILL_CHROME = 38;
 const CHAR_WIDTH = 5.9;
+const DROP_WIDTH = 26;
 
-const widthOf = (pill: PaddockPill) => PILL_CHROME + CHAR_WIDTH * Math.max(pill.name.length, pill.line.length);
+const widthOf = (pill: PaddockPill) =>
+	PILL_CHROME + (pill.water ? DROP_WIDTH : 0) + CHAR_WIDTH * Math.max(pill.name.length, pill.line.length);
 
 /**
  * Labels that would cover another one at the current zoom. The selected paddock wins, then the

@@ -9,20 +9,23 @@ import { formatDate, formatHa, PADDOCK_KIND_LABEL } from '@/core/paddocks/domain
 import { useCan } from '@/features/access/useCan';
 import { EMPTY_VALUE } from '@/ui/herd/utils/herdFormat';
 import { useAdoptMeasuredAction } from '../shared/useAdoptMeasuredAction';
+import type { WaterloggingRequest } from '../waterlogging/WaterloggingDialogs';
 import PaddockComposition from './PaddockComposition';
+import PaddockWaterFact from './PaddockWaterFact';
 
 interface PaddockProfileSheetProps {
 	paddock: PaddockOccupancy;
 	onWeigh: (() => void) | null;
 	onRegisterUse: (() => void) | null;
 	onEditEnvironments: (() => void) | null;
+	onRecordWater: ((request: WaterloggingRequest) => void) | null;
 }
 
 const linkSx = { p: 0, minWidth: 0, fontSize: '0.8125rem', fontWeight: 500, textTransform: 'none' } as const;
 
 /** The side sheet of the paddock: what it is and who is in it. A column of the page, not a card. */
 export default function PaddockProfileSheet(props: PaddockProfileSheetProps) {
-	const { paddock, onWeigh, onRegisterUse, onEditEnvironments } = props;
+	const { paddock, onWeigh, onRegisterUse, onEditEnvironments, onRecordWater } = props;
 	const canEdit = useCan()(Permission.SETTINGS_LIVESTOCK_WRITE);
 	const { adopt, pending } = useAdoptMeasuredAction();
 	const measured = measuredArea(paddock);
@@ -105,6 +108,17 @@ export default function PaddockProfileSheet(props: PaddockProfileSheetProps) {
 								{environments.length === 0 ? 'Cargar ambiente' : 'Editar ambiente'}
 							</Button>
 						)}
+					</Fact>
+				)}
+				{paddock.kind === 'PASTURE' && (
+					<Fact
+						label="Anegamiento"
+						wide
+					>
+						<PaddockWaterFact
+							paddock={paddock}
+							onRequest={onRecordWater}
+						/>
 					</Fact>
 				)}
 				{paddock.code && <Fact label="Código">{paddock.code}</Fact>}

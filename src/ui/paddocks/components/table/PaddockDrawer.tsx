@@ -15,6 +15,7 @@ import type { MovableBatch } from '../map/move/usePaddocksMapMove';
 import PaddockMapSheet from '../map/view/PaddockMapSheet';
 import { addBatchItems, wholePaddockItems } from '../occupancy/paddockMenuItems';
 import { sortPaddocks } from '../occupancy/sortPaddocks';
+import { waterloggingItems } from '../waterlogging/waterloggingRequests';
 
 interface PaddockDrawerProps {
 	/** The chosen paddock; null keeps the drawer closed. */
@@ -85,6 +86,7 @@ export default function PaddockDrawer({ paddock, overview, actions, onClose }: P
 									onRotate: () => actions.rotate(shown),
 									onWeigh: () => actions.weighPaddock(shown)
 								}),
+								...waterloggingItems(shown, canMove, actions.recordWater),
 								...addBatchItems({
 									looseCount: looseBatches.length,
 									canMove,

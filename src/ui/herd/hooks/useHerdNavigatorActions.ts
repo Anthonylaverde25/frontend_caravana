@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { CurrentPaddock } from '@/core/paddocks/domain/entities/Paddock';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
+import type { WaterloggingRequest } from '@/ui/paddocks/components/waterlogging/WaterloggingDialogs';
 
 export type NavigatorBatchRef = { id: number; name: string };
 export type NavigatorMovingBatch = NavigatorBatchRef & { currentPaddock: CurrentPaddock | null };
@@ -19,6 +20,7 @@ export function useHerdNavigatorActions() {
 	const [rotating, setRotating] = useState<PaddockOccupancy | null>(null);
 	const [releasingIn, setReleasingIn] = useState<PaddockOccupancy | null>(null);
 	const [weighingPaddock, setWeighingPaddock] = useState<PaddockOccupancy | null>(null);
+	const [waterlogging, setWaterlogging] = useState<WaterloggingRequest | null>(null);
 	const [serviceOrderId, setServiceOrderId] = useState<number | null>(null);
 
 	return {
@@ -31,6 +33,7 @@ export function useHerdNavigatorActions() {
 		rotating,
 		releasingIn,
 		weighingPaddock,
+		waterlogging,
 		serviceOrderId,
 		addCaravans: setAddingTo,
 		weigh: setWeighing,
@@ -41,6 +44,7 @@ export function useHerdNavigatorActions() {
 		rotate: setRotating,
 		releaseBulls: setReleasingIn,
 		weighPaddock: setWeighingPaddock,
+		recordWater: setWaterlogging,
 		openServiceOrder: setServiceOrderId,
 		close: () => {
 			setAddingTo(null);
@@ -52,6 +56,7 @@ export function useHerdNavigatorActions() {
 			setRotating(null);
 			setReleasingIn(null);
 			setWeighingPaddock(null);
+			setWaterlogging(null);
 			setServiceOrderId(null);
 		}
 	};

@@ -73,6 +73,7 @@ export default function PaddockDetailPanel({
 							onReleaseBulls={() => actions.releaseBulls(paddock)}
 							onRotate={() => actions.rotate(paddock)}
 							onWeigh={() => actions.weighPaddock(paddock)}
+							onRecordWater={actions.recordWater}
 						/>
 					}
 				/>

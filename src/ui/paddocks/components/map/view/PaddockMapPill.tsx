@@ -5,6 +5,7 @@ import { Box, ButtonBase } from '@mui/material';
 import type { LngLat } from '@/core/paddocks/domain/entities/PaddockBoundary';
 import { useFieldMap } from '@/components/field-map/fieldMapContext';
 import { USE_COLORS } from './paddockPaint';
+import PillWaterDrop from './PillWaterDrop';
 
 /** Filled = with animals, ring = empty (blue under a crop), grey = a pen or an archived paddock: told by shape, not only by hue. */
 export type PillMark = 'occupied' | 'free' | 'crop' | 'neutral';
@@ -14,6 +15,8 @@ export interface PaddockPill {
 	name: string;
 	line: string;
 	mark: PillMark;
+	/** "Anegado", said beside its name; null in a dry one. */
+	water: string | null;
 	centroid: LngLat;
 	/** Hectares drawn: when labels collide the larger paddock keeps its own. */
 	areaHa: number;
@@ -22,7 +25,7 @@ export interface PaddockPill {
 interface PaddockMapPillProps {
 	pill: PaddockPill;
 	selected: boolean;
-	/** Left out because it would cover another label at this zoom. */
+	/** It would cover another label at this zoom: only its drop stays, or nothing in a dry paddock. */
 	hidden: boolean;
 	onSelect: (paddockId: number) => void;
 }
@@ -39,6 +42,7 @@ export default function PaddockMapPill({ pill, selected, hidden, onSelect }: Pad
 	const map = useFieldMap();
 	const [element] = useState(() => document.createElement('div'));
 	const [lng, lat] = pill.centroid;
+	const gone = hidden && !pill.water;
 
 	useEffect(() => {
 		if (!map) return undefined;
@@ -51,9 +55,9 @@ export default function PaddockMapPill({ pill, selected, hidden, onSelect }: Pad
 	}, [map, element, lng, lat]);
 
 	useEffect(() => {
-		element.style.display = hidden ? 'none' : '';
+		element.style.display = gone ? 'none' : '';
 		element.style.zIndex = selected ? '2' : '1';
-	}, [element, hidden, selected]);
+	}, [element, gone, selected]);
 
 	return createPortal(
 		<ButtonBase
@@ -62,11 +66,12 @@ export default function PaddockMapPill({ pill, selected, hidden, onSelect }: Pad
 				onSelect(pill.paddockId);
 			}}
 			aria-pressed={selected}
+			aria-label={hidden && pill.water ? `${pill.name}: ${pill.water}` : undefined}
 			sx={{
 				display: 'flex',
 				alignItems: 'center',
 				gap: 1,
-				px: 1.25,
+				px: hidden ? 0.6 : 1.25,
 				py: 0.6,
 				borderRadius: '8px',
 				textAlign: 'left',
@@ -77,31 +82,41 @@ export default function PaddockMapPill({ pill, selected, hidden, onSelect }: Pad
 				'&:focus-visible': { outline: '3px solid #5472D3', outlineOffset: 2 }
 			}}
 		>
-			<Box
-				aria-hidden="true"
-				sx={{
-					width: 11,
-					height: 11,
-					borderRadius: '50%',
-					flexShrink: 0,
-					boxSizing: 'border-box',
-					...MARK_SX[pill.mark]
-				}}
-			/>
-			<Box component="span">
-				<Box
-					component="span"
-					sx={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, lineHeight: 1.3 }}
-				>
-					{pill.name}
-				</Box>
-				<Box
-					component="span"
-					sx={{ display: 'block', fontSize: '0.74rem', lineHeight: 1.3 }}
-				>
-					{pill.line}
-				</Box>
-			</Box>
+			{!hidden && (
+				<>
+					<Box
+						aria-hidden="true"
+						sx={{
+							width: 11,
+							height: 11,
+							borderRadius: '50%',
+							flexShrink: 0,
+							boxSizing: 'border-box',
+							...MARK_SX[pill.mark]
+						}}
+					/>
+					<Box component="span">
+						<Box
+							component="span"
+							sx={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, lineHeight: 1.3 }}
+						>
+							{pill.name}
+						</Box>
+						<Box
+							component="span"
+							sx={{ display: 'block', fontSize: '0.74rem', lineHeight: 1.3 }}
+						>
+							{pill.line}
+						</Box>
+					</Box>
+				</>
+			)}
+			{pill.water && (
+				<PillWaterDrop
+					label={pill.water}
+					selected={selected}
+				/>
+			)}
 		</ButtonBase>,
 		element
 	);

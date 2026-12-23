@@ -1,12 +1,14 @@
 import { Box, Stack } from '@mui/material';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
+import { waterLabel } from '@/core/paddocks/domain/rules/paddockWaterloggingRules';
 import { serviceEnded } from '../../occupancy/servingBullsText';
 
 const TAG_TONES = {
 	occupied: { bgcolor: '#FFEDD5', color: '#9A3412' },
 	resting: { bgcolor: '#D1FAE5', color: '#065F46' },
 	service: { bgcolor: 'transparent', color: '#C2410C', border: '1px solid currentColor' },
-	alert: { bgcolor: '#FEF3C7', color: '#92400E' }
+	alert: { bgcolor: '#FEF3C7', color: '#92400E' },
+	water: { bgcolor: '#DBEAFE', color: '#1E4E8C' }
 } as const;
 
 export function MapTag({ tone, label }: { tone: keyof typeof TAG_TONES; label: string }) {
@@ -28,12 +30,12 @@ export function MapTag({ tone, label }: { tone: keyof typeof TAG_TONES; label: s
 	);
 }
 
-/** The service and the open alerts of the paddock; nothing without them. */
+/** The water, the service and the open alerts of the paddock; nothing without them. */
 export default function PaddockMapTags({ paddock }: { paddock: PaddockOccupancy }) {
-	const { service } = paddock;
+	const { service, waterlogging } = paddock;
 	const alerts = paddock.openIncidents.length;
 
-	if (!service && alerts === 0) return null;
+	if (!service && !waterlogging && alerts === 0) return null;
 
 	return (
 		<Stack
@@ -42,6 +44,12 @@ export default function PaddockMapTags({ paddock }: { paddock: PaddockOccupancy 
 			useFlexGap
 			spacing={0.75}
 		>
+			{waterlogging && (
+				<MapTag
+					tone="water"
+					label={waterLabel(waterlogging)}
+				/>
+			)}
 			{service && (
 				<MapTag
 					tone="service"

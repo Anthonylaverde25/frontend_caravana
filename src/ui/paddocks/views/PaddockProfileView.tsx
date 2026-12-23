@@ -22,6 +22,8 @@ import PaddockNovelties, { usePaddockNoveltyCount } from '../components/profile/
 import PaddockProfileActions from '../components/profile/PaddockProfileActions';
 import PaddockProfileTabs, { paddockTabs, type PaddockTab } from '../components/profile/PaddockProfileTabs';
 import PaddockSummaryTab from '../components/profile/PaddockSummaryTab';
+import PaddockWaterloggingTab from '../components/profile/PaddockWaterloggingTab';
+import { waterloggingItems } from '../components/waterlogging/waterloggingRequests';
 import { useBackUrl } from '@/hooks/useBackUrl';
 
 /** /paddocks/:paddockId: the page of one paddock, on the mould of the batch page. */
@@ -111,13 +113,16 @@ export default function PaddockProfileView() {
 						onNewBatch: () => setDialog('create'),
 						onBringBatches: () => setDialog('bring')
 					})}
-					paddockItems={wholePaddockItems({
-						paddock,
-						canMove,
-						canWeigh,
-						onRotate: () => actions.rotate(paddock),
-						onWeigh: weigh
-					})}
+					paddockItems={[
+						...wholePaddockItems({
+							paddock,
+							canMove,
+							canWeigh,
+							onRotate: () => actions.rotate(paddock),
+							onWeigh: weigh
+						}),
+						...waterloggingItems(paddock, canMove, actions.recordWater)
+					]}
 					onReleaseBulls={canRelease ? () => actions.releaseBulls(paddock) : null}
 				/>
 			}
@@ -137,6 +142,7 @@ export default function PaddockProfileView() {
 					onWeigh={canWeigh && paddock.heads > 0 ? weigh : null}
 					onRegisterUse={canMove ? registerUse : null}
 					onEditEnvironments={canMove ? () => setDialog('environments') : null}
+					onRecordWater={canMove ? actions.recordWater : null}
 					onShowTab={showTab}
 				/>
 			)}
@@ -162,6 +168,13 @@ export default function PaddockProfileView() {
 				/>
 			)}
 			{tab === 'movements' && <PaddockMovementsTab paddockId={paddock.id} />}
+			{tab === 'waterlogging' && (
+				<PaddockWaterloggingTab
+					paddock={paddock}
+					canWrite={canMove}
+					onRequest={actions.recordWater}
+				/>
+			)}
 			{tab === 'land-use' && (
 				<PaddockLandUseTab
 					paddock={paddock}

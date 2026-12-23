@@ -1,6 +1,7 @@
 import { ButtonBase, Typography } from '@mui/material';
 import type { OccupancyOverview, PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { isReadyToGraze, restProgressLabel, standingCrop } from '@/core/paddocks/domain/rules/paddockMapRules';
+import { waterLabel } from '@/core/paddocks/domain/rules/paddockWaterloggingRules';
 import { sinceLabel } from '@/core/paddocks/domain/rules/paddockRules';
 import { sortPaddocks } from '../../occupancy/sortPaddocks';
 import MapPanelHeader from '../view/MapPanelHeader';
@@ -34,13 +35,16 @@ const destinationRank = (paddock: PaddockOccupancy) => {
 	return isReadyToGraze(paddock) ? 0 : 1;
 };
 
-const destinationDetail = (paddock: PaddockOccupancy) => {
+const stateDetail = (paddock: PaddockOccupancy) => {
 	if (standingCrop(paddock)) return restProgressLabel(paddock);
 
 	if (paddock.isOccupied) return `Ocupado, ${headsLabel(paddock.heads)}`;
 
 	return paddock.kind === 'PEN' ? 'Corral vacío' : restProgressLabel(paddock);
 };
+
+const destinationDetail = (paddock: PaddockOccupancy) =>
+	[stateDetail(paddock), paddock.waterlogging && waterLabel(paddock.waterlogging)].filter(Boolean).join(' · ');
 
 /** The missing half of a move, as a list beside the map: which batch goes, or to which paddock. */
 export default function MapMovePicker({ move, overview, onBatch, onDestination, onCancel }: MapMovePickerProps) {

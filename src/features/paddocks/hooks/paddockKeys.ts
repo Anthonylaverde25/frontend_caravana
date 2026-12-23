@@ -6,5 +6,6 @@ export const paddockKeys = {
 	boundaries: (companyId: number | null) => ['paddocks', companyId, 'boundaries'] as const,
 	batchHistory: (companyId: number | null, batchId: number) => ['paddocks', companyId, 'batch-history', batchId] as const,
 	paddockHistory: (companyId: number | null, paddockId: number) => ['paddocks', companyId, 'paddock-history', paddockId] as const,
-	covers: (companyId: number | null, paddockId: number) => ['paddocks', companyId, 'covers', paddockId] as const
+	covers: (companyId: number | null, paddockId: number) => ['paddocks', companyId, 'covers', paddockId] as const,
+	waterloggings: (companyId: number | null, paddockId: number) => ['paddocks', companyId, 'waterloggings', paddockId] as const
 };

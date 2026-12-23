@@ -10,6 +10,7 @@ import { daysLabel, formatHa } from '@/core/paddocks/domain/rules/paddockRules';
 import { EMPTY_VALUE, formatKg, SERVICE_COLOR } from '@/ui/herd/utils/herdFormat';
 import { paddockProfilePath } from '@/ui/ximon/ximonRoutes';
 import { serviceEnded } from '../occupancy/servingBullsText';
+import WaterMark from '../waterlogging/WaterMark';
 import { weighedHeads } from '../profile/paddockProfileModel';
 import { daysInState } from './paddockTableModel';
 
@@ -89,6 +90,14 @@ export default function PaddocksTableRow({ paddock, index, from, onOpen }: Paddo
 					}}
 				/>
 				{paddock.isOccupied ? 'Ocupado' : 'Libre'}
+				{paddock.waterlogging && (
+					<Box
+						component="span"
+						sx={{ ml: 1.25 }}
+					>
+						<WaterMark paddock={paddock} />
+					</Box>
+				)}
 			</TableCell>
 			<TableCell
 				align="right"
