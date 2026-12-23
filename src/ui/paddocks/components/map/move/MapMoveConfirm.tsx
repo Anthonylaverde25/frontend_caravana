@@ -65,7 +65,7 @@ export default function MapMoveConfirm({ batch, from, to, onAnother, onCancel, o
 				onClose={onCancel}
 				divider
 			/>
-			<Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', px: 2.5, pb: 2 }}>
+			<Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', px: 3, py: 1.5 }}>
 				<MapPanelRow
 					label="Sale de"
 					value={from?.name ?? 'Sin potrero'}
@@ -139,7 +139,7 @@ export default function MapMoveConfirm({ batch, from, to, onAnother, onCancel, o
 					display: 'flex',
 					flexWrap: 'wrap',
 					gap: 1,
-					px: 2.5,
+					px: 3,
 					py: 1.5,
 					borderTop: 1,
 					borderColor: 'divider'

@@ -6,6 +6,7 @@ import type { Batch } from '@/core/batches/domain/entities/Batch';
 import { useCaravansSummary } from '@/features/caravans/hooks/useCaravansSummary';
 import { buildHerdKpiSummary } from '../../utils/herdKpiSummary';
 import { herdBatchPath, UNASSIGNED_ANCHOR, UNASSIGNED_BATCH } from '../../utils/herdFormat';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 interface HerdKpiStripProps {
 	batches: Batch[];
@@ -49,6 +50,7 @@ function KpiCell({ label, value, detail, valueColor }: KpiCellProps) {
  */
 export function HerdKpiStrip({ batches }: HerdKpiStripProps) {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const { data } = useCaravansSummary({ batchId: UNASSIGNED_BATCH, perPage: 1 });
 	const unassignedCount = data?.meta.total ?? 0;
 	const summary = useMemo(() => buildHerdKpiSummary(batches, unassignedCount), [batches, unassignedCount]);
@@ -62,7 +64,7 @@ export function HerdKpiStrip({ batches }: HerdKpiStripProps) {
 			return;
 		}
 
-		navigate(herdBatchPath(UNASSIGNED_BATCH));
+		navigate(herdBatchPath(UNASSIGNED_BATCH), { state: origin });
 	};
 
 	return (

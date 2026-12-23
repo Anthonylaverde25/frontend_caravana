@@ -1,6 +1,7 @@
 import { InputAdornment, Stack, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import type { PaddockStateFilter } from './paddockTableModel';
+import PaddockEnvironmentFilter from './PaddockEnvironmentFilter';
+import type { PaddockEnvironmentFilterValue, PaddockStateFilter } from './paddockTableModel';
 
 const FILTERS: { value: PaddockStateFilter; label: string }[] = [
 	{ value: 'ALL', label: 'Todos' },
@@ -14,10 +15,14 @@ interface PaddocksTableToolbarProps {
 	state: PaddockStateFilter;
 	onState: (value: PaddockStateFilter) => void;
 	counts: Record<PaddockStateFilter, number>;
+	environment: PaddockEnvironmentFilterValue;
+	onEnvironment: (value: PaddockEnvironmentFilterValue) => void;
 }
 
-/** Search by paddock or batch, and the state filter with its counts. */
-export default function PaddocksTableToolbar({ search, onSearch, state, onState, counts }: PaddocksTableToolbarProps) {
+/** Search by paddock, batch, forage or kind of land, the state filter with its counts, and the kind of land. */
+export default function PaddocksTableToolbar(props: PaddocksTableToolbarProps) {
+	const { search, onSearch, state, onState, counts, environment, onEnvironment } = props;
+
 	return (
 		<Stack
 			direction={{ xs: 'column', sm: 'row' }}
@@ -26,12 +31,12 @@ export default function PaddocksTableToolbar({ search, onSearch, state, onState,
 		>
 			<TextField
 				size="small"
-				placeholder="Buscar potrero, lote o forraje"
+				placeholder="Buscar potrero, lote, forraje o ambiente"
 				value={search}
 				onChange={(event) => onSearch(event.target.value)}
-				sx={{ minWidth: { xs: '100%', sm: 280 } }}
+				sx={{ minWidth: { xs: '100%', sm: 320 } }}
 				slotProps={{
-					htmlInput: { 'aria-label': 'Buscar potrero, lote o forraje' },
+					htmlInput: { 'aria-label': 'Buscar potrero, lote, forraje o ambiente' },
 					input: {
 						startAdornment: (
 							<InputAdornment position="start">
@@ -58,6 +63,10 @@ export default function PaddocksTableToolbar({ search, onSearch, state, onState,
 					</ToggleButton>
 				))}
 			</ToggleButtonGroup>
+			<PaddockEnvironmentFilter
+				value={environment}
+				onChange={onEnvironment}
+			/>
 		</Stack>
 	);
 }

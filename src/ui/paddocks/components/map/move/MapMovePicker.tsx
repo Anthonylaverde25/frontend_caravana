@@ -95,7 +95,7 @@ export default function MapMovePicker({ move, overview, onBatch, onDestination, 
 				onClose={onCancel}
 				divider
 			/>
-			<div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
+			<div className="min-h-0 flex-1 overflow-y-auto px-6 pb-4">
 				{choices.length === 0 && (
 					<Typography sx={{ py: 2, fontSize: '0.84rem', color: 'text.secondary' }}>
 						{batch ? 'No hay otro potrero activo.' : 'No hay lotes para mover.'}

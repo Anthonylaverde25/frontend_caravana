@@ -22,6 +22,7 @@ import { herdBatchPath, UNASSIGNED_BATCH } from '@/ui/herd/utils/herdFormat';
 import GestationBatchCaravanRow from './GestationBatchCaravanRow';
 import { isCalvingOverdue } from '../../monitoring/ReproductiveAlertsCell';
 import { getDaysLeft } from '../gestationListUtils';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 interface GestationBatchCaravansTableProps {
 	batchId: number | typeof UNASSIGNED_BATCH;
@@ -47,6 +48,7 @@ export function GestationBatchCaravansTable({
 	onAbortCaravan
 }: GestationBatchCaravansTableProps) {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const theme = useTheme();
 	const isDark = theme.palette.mode === 'dark';
 	const headerBg = isDark ? '#1e293b' : '#f8fafc';
@@ -284,7 +286,7 @@ export function GestationBatchCaravansTable({
 					)}
 					<Button
 						size="small"
-						onClick={() => navigate(herdBatchPath(batchId))}
+						onClick={() => navigate(herdBatchPath(batchId), { state: origin })}
 						endIcon={<FuseSvgIcon size={16}>heroicons-outline:arrow-right</FuseSvgIcon>}
 						sx={{ fontWeight: 700, textTransform: 'none' }}
 					>

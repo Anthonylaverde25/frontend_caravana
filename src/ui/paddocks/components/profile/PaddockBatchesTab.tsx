@@ -22,6 +22,7 @@ import type { HerdNavigatorActions } from '@/ui/herd/hooks/useHerdNavigatorActio
 import { EMPTY_VALUE, formatKg, herdBatchPath } from '@/ui/herd/utils/herdFormat';
 import PaddockBatchActionsMenu from '../occupancy/PaddockBatchActionsMenu';
 import { foldText } from '../table/paddockTableModel';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 interface PaddockBatchesTabProps {
 	paddock: PaddockOccupancy;
@@ -39,6 +40,7 @@ export default function PaddockBatchesTab({
 	canStartService,
 	actions
 }: PaddockBatchesTabProps) {
+	const origin = useOriginState();
 	const [search, setSearch] = useState('');
 	const { headSx, indexSx, textCellSx, zebraBg } = useGridCellStyles();
 	const visible = paddock.batches.filter((b) => foldText(b.name).includes(foldText(search)));
@@ -115,6 +117,7 @@ export default function PaddockBatchesTab({
 								<Link
 									component={RouterLink}
 									to={herdBatchPath(batch.id)}
+									state={origin}
 									underline="hover"
 									color="text.primary"
 								>

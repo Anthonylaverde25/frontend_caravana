@@ -10,6 +10,7 @@ import { straws } from '@/core/semen/domain/rules/semenLabels';
 import { formatDate, formatMoney } from '@/core/stock/domain/rules/quantityFormat';
 import { IdentifyTarget } from '../identify/IdentifySemenLotDialog';
 import { SEMEN_GRID_COLUMNS } from './semenGrid';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 interface SemenItemRowsProps {
 	row: SemenInventoryRow;
@@ -23,6 +24,7 @@ const sum = (values: string[]) => values.reduce((total, v) => total + Number(v),
 /** The group of one semen: heading with totals, a row per lot and, in amber, its straws without lot. */
 export default function SemenItemRows({ row, warehouseId, onOpenLot, onIdentify }: SemenItemRowsProps) {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const { cellSx, textCellSx, zebraBg } = useGridCellStyles();
 	const [open, setOpen] = useState(true);
 	const stocks = warehouseId === null ? row.stocks : row.stocks.filter((s) => s.warehouse.id === warehouseId);
@@ -44,7 +46,7 @@ export default function SemenItemRows({ row, warehouseId, onOpenLot, onIdentify 
 					<>
 						<Typography sx={{ fontSize: '0.8rem', fontWeight: 700 }}>{straws(total)}</Typography>
 						<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{formatMoney(String(value))}</Typography>
-						<Button size="small" onClick={() => navigate(`/items/${row.item.id}`)} sx={{ textTransform: 'none', fontWeight: 600 }}>Ver ítem</Button>
+						<Button size="small" onClick={() => navigate(`/items/${row.item.id}`, { state: origin })} sx={{ textTransform: 'none', fontWeight: 600 }}>Ver ítem</Button>
 					</>
 				}
 			/>

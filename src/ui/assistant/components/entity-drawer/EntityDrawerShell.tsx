@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { Alert, Box, Button, CircularProgress, Drawer, IconButton, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 export interface EntityDrawerShellProps {
 	open: boolean;
@@ -46,9 +47,10 @@ export function EntityDrawerShell({
 	children
 }: EntityDrawerShellProps) {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 
 	const openScreen = () => {
-		navigate(screen.route);
+		navigate(screen.route, { state: origin });
 		onClose();
 		onNavigate?.();
 	};

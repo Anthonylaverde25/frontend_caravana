@@ -16,6 +16,7 @@ import PartnerDetailDrawer from './PartnerDetailDrawer';
 import { Partner } from '@/core/partners/domain/entities/Partner';
 import { usePartnerListFilters } from './usePartnerListFilters';
 import { downloadPartnersCsv } from './partnersCsv';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 /**
  * PartnersTable Component
@@ -25,6 +26,7 @@ import { downloadPartnersCsv } from './partnersCsv';
  */
 export function PartnersTable() {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const { data: partners = [], isLoading, isError } = usePartners();
 	const { mutate: createFarm } = useCreateFarm();
 	const { enqueueSnackbar } = useSnackbar();
@@ -108,9 +110,9 @@ export function PartnersTable() {
 
 	const handleViewDetails = useCallback(
 		(partnerId: number) => {
-			navigate(`/partners/${partnerId}`);
+			navigate(`/partners/${partnerId}`, { state: origin });
 		},
-		[navigate]
+		[navigate, origin]
 	);
 
 	const handleExport = useCallback(() => {

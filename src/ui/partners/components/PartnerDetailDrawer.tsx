@@ -11,6 +11,7 @@ import PartnerDrawerSummaryTab from './detail-drawer/PartnerDrawerSummaryTab';
 import PartnerDrawerContactsTab from './detail-drawer/PartnerDrawerContactsTab';
 import PartnerDrawerFarmsTab from './detail-drawer/PartnerDrawerFarmsTab';
 import PartnerDrawerActivityTab from './detail-drawer/PartnerDrawerActivityTab';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 interface PartnerDetailDrawerProps {
 	open: boolean;
@@ -35,6 +36,7 @@ export function PartnerDetailDrawer({
 	onAddFarm
 }: PartnerDetailDrawerProps) {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const [tab, setTab] = useState<PartnerDrawerTab>('summary');
 	const { data: fetchedPartner, isLoading } = usePartner(open ? partnerId : null);
 	const partner = fetchedPartner ?? (initialPartner?.id === partnerId ? initialPartner : null);
@@ -69,7 +71,7 @@ export function PartnerDetailDrawer({
 
 	const openRoute = (path: string) => {
 		onClose();
-		navigate(path);
+		navigate(path, { state: origin });
 	};
 
 	const fiscalCount = fiscalPage?.summary?.totals.count ?? fiscalPage?.total ?? 0;

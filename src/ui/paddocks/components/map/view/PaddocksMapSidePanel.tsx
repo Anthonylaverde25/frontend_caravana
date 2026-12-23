@@ -19,6 +19,7 @@ import MapMoveConfirm from '../move/MapMoveConfirm';
 import MapMovePicker from '../move/MapMovePicker';
 import { movableBatchesOf, type usePaddocksMapMove } from '../move/usePaddocksMapMove';
 import PaddockMapSheet from './PaddockMapSheet';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 interface PaddocksMapSidePanelProps {
 	boundaries: PaddockBoundary[];
@@ -40,6 +41,7 @@ export default function PaddocksMapSidePanel({
 	onSelect
 }: PaddocksMapSidePanelProps) {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const can = useCan();
 	const canMove = can(Permission.HERD_BATCHES_WRITE);
 	const { data: batchData } = useBatches(undefined, undefined, 'own');
@@ -123,12 +125,12 @@ export default function PaddocksMapSidePanel({
 			<PaddockMapSheet
 				paddock={paddock}
 				occupancy={occupancy}
-				drawnBy={boundaries.find((b) => b.paddockId === paddock.id)?.drawnBy ?? null}
+				boundary={boundaries.find((b) => b.paddockId === paddock.id) ?? null}
 				firstReady={sortPaddocks(overview.paddocks).find(isReadyToGraze)?.name ?? null}
 				canEditArea={can(Permission.SETTINGS_LIVESTOCK_WRITE)}
 				registerItems={registerItems}
 				onMove={canMove ? (batch) => moving.start({ batch }) : null}
-				onOpenProfile={() => navigate(paddockProfilePath(paddock.id))}
+				onOpenProfile={() => navigate(paddockProfilePath(paddock.id), { state: origin })}
 				onClose={() => onSelect(null)}
 			/>
 		);
@@ -155,7 +157,7 @@ export default function PaddocksMapSidePanel({
 						right: 0,
 						bottom: 0,
 						height: { xs: '62%', md: 'auto' },
-						width: { md: 360 },
+						width: { md: 440 },
 						flexShrink: 0,
 						borderTop: { xs: 1, md: 0 },
 						borderLeft: { md: 1 }

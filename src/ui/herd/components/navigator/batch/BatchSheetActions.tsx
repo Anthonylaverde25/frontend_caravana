@@ -7,6 +7,7 @@ import { isTerminalBatchType } from '@/core/batch-types/domain/terminalBatchType
 import { herdBatchPath, SERVICE_COLOR } from '../../../utils/herdFormat';
 import { sheetBreedingButtonSx, sheetButtonSx } from '../navigatorFormat';
 import type { HerdNavigatorActions } from '../../../hooks/useHerdNavigatorActions';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 interface BatchSheetActionsProps {
 	batch: Batch;
@@ -17,6 +18,7 @@ interface BatchSheetActionsProps {
 /** The work on one batch, with words: the same actions as the /herd row, the rest under ⋮. */
 export function BatchSheetActions({ batch, canMove, actions }: BatchSheetActionsProps) {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 	const service = batch.active_service_order;
 	const canStartService = batch.canStartService();
@@ -113,7 +115,7 @@ export function BatchSheetActions({ batch, canMove, actions }: BatchSheetActions
 				slotProps={{ paper: { sx: { width: 240, borderRadius: '10px', mt: 0.5 } } }}
 			>
 				{item('heroicons-outline:arrow-top-right-on-square', 'Abrir lote', () =>
-					navigate(herdBatchPath(batch.id))
+					navigate(herdBatchPath(batch.id), { state: origin })
 				)}
 				{batch.untagged_calf_count > 0 &&
 					item('heroicons-outline:tag', `Caravanear crías (${batch.untagged_calf_count})`, () =>

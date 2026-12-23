@@ -7,6 +7,7 @@ import type { HerdNavigatorActions } from '@/ui/herd/hooks/useHerdNavigatorActio
 import { herdBatchPath } from '@/ui/herd/utils/herdFormat';
 import ServiceEntryChip from '@/ui/gestation/components/service-entry/ServiceEntryChip';
 import PaddockBatchQuickDrawerBody from './PaddockBatchQuickDrawerBody';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 interface PaddockBatchQuickDrawerProps {
 	occupant: PaddockOccupant | null;
@@ -30,6 +31,7 @@ export default function PaddockBatchQuickDrawer({
 	onClose
 }: PaddockBatchQuickDrawerProps) {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const open = occupant !== null;
 	const service = batch?.active_service_order ?? null;
 
@@ -193,7 +195,7 @@ export default function PaddockBatchQuickDrawer({
 							endIcon={<FuseSvgIcon size={15}>heroicons-outline:arrow-top-right-on-square</FuseSvgIcon>}
 							onClick={() => {
 								onClose();
-								navigate(herdBatchPath(occupant.id));
+								navigate(herdBatchPath(occupant.id), { state: origin });
 							}}
 							sx={{
 								bgcolor: 'primary.main',

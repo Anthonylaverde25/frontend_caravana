@@ -31,11 +31,13 @@ interface PaddocksTableProps {
 	paddocks: PaddockOccupancy[];
 	sort: PaddockSort | null;
 	onSort: (sort: PaddockSort | null) => void;
+	/** Where the page of a paddock goes back to. */
+	from: string;
 	onOpen: (paddockId: number) => void;
 }
 
 /** Every paddock as a row, one fact per cell; the row opens the page of the paddock. */
-export default function PaddocksTable({ paddocks, sort, onSort, onOpen }: PaddocksTableProps) {
+export default function PaddocksTable({ paddocks, sort, onSort, from, onOpen }: PaddocksTableProps) {
 	const { headSx, indexSx } = useGridCellStyles();
 
 	return (
@@ -85,6 +87,7 @@ export default function PaddocksTable({ paddocks, sort, onSort, onOpen }: Paddoc
 						key={paddock.id}
 						paddock={paddock}
 						index={index}
+						from={from}
 						onOpen={() => onOpen(paddock.id)}
 					/>
 				))}

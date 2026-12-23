@@ -7,6 +7,7 @@ import type { Batch } from '@/core/batches/domain/entities/Batch';
 import { herdBatchPath, SERVICE_COLOR } from '../../../utils/herdFormat';
 import { HerdBatchPaddockChip } from './HerdBatchPaddockChip';
 import { isTerminalBatchType } from '@/core/batch-types/domain/terminalBatchTypes';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 interface HerdBatchRowActionsProps {
 	batch: Batch;
@@ -34,12 +35,13 @@ export function HerdBatchRowActions({
 	onTagCalves
 }: HerdBatchRowActionsProps) {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 	const canStartService = batch.canStartService();
 
 	const go = (path: string) => {
 		setMenuAnchor(null);
-		navigate(path);
+		navigate(path, { state: origin });
 	};
 
 	return (

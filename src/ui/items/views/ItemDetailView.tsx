@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
+import { Link as RouterLink, useLocation, useParams, useSearchParams } from 'react-router';
 import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import ViewLayout from 'src/components/ViewLayout';
 import { useItem } from '@/features/items/hooks/useItems';
@@ -15,6 +15,7 @@ import ItemFormDialog from '../components/dialogs/ItemFormDialog';
 import ItemPresentationDialog from '../components/dialogs/ItemPresentationDialog';
 import ItemProvidersDialog from '../components/dialogs/ItemProvidersDialog';
 import SetActiveDialog from '../components/dialogs/SetActiveDialog';
+import { useBackUrl } from '@/hooks/useBackUrl';
 
 const TABS: ItemDetailTab[] = ['general', 'presentations', 'providers', 'stock', 'kardex'];
 
@@ -25,6 +26,8 @@ const TABS: ItemDetailTab[] = ['general', 'presentations', 'providers', 'stock',
 export default function ItemDetailView() {
 	const { itemId } = useParams();
 	const id = /^\d+$/.test(itemId ?? '') ? Number(itemId) : null;
+	const { state } = useLocation();
+	const backUrl = useBackUrl('/items');
 	const [searchParams, setSearchParams] = useSearchParams();
 	const tab = (TABS.find((t) => t === searchParams.get('tab')) ?? 'general') as ItemDetailTab;
 	const { data: item, isLoading, isError } = useItem(id);
@@ -40,7 +43,7 @@ export default function ItemDetailView() {
 				params.set('tab', next);
 				return params;
 			},
-			{ replace: true }
+			{ replace: true, state }
 		);
 
 	if (isLoading) {
@@ -73,6 +76,7 @@ export default function ItemDetailView() {
 			title={item.name}
 			subtitle={subtitleParts.join(' · ')}
 			className=""
+			backUrl={backUrl}
 			breadcrumbs={[
 				{ title: 'Artículos y servicios', url: '/items' },
 				{ title: item.name, url: `/items/${item.id}` }

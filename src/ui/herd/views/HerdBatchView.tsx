@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import ViewLayout from 'src/components/ViewLayout';
 import { useBatch } from '@/features/batches/hooks/useBatch';
@@ -19,6 +19,7 @@ import { useHerdCaravanDialogs } from '../hooks/useHerdCaravanDialogs';
 import { orderLink, UNASSIGNED_BATCH } from '../utils/herdFormat';
 import { Permission } from '@/core/access/permissions';
 import { useCan } from '@/features/access/useCan';
+import { useBackUrl } from '@/hooks/useBackUrl';
 
 const TABS: HerdBatchTab[] = ['summary', 'novelties', 'caravans', 'paddocks', 'consumption'];
 
@@ -31,6 +32,8 @@ const TABS: HerdBatchTab[] = ['summary', 'novelties', 'caravans', 'paddocks', 'c
 function HerdBatchView() {
 	const navigate = useNavigate();
 	const { batchId: rawBatchId } = useParams();
+	const { state } = useLocation();
+	const backUrl = useBackUrl('/herd');
 	const [searchParams, setSearchParams] = useSearchParams();
 	const isUnassigned = rawBatchId === UNASSIGNED_BATCH;
 	const batchId = isUnassigned ? undefined : Number(rawBatchId) || undefined;
@@ -66,7 +69,7 @@ function HerdBatchView() {
 
 				return params;
 			},
-			{ replace: true }
+			{ replace: true, state }
 		);
 
 	// «Pasar a Cría» asked from an alert, wherever it was: the page opens with its window.
@@ -80,9 +83,9 @@ function HerdBatchView() {
 				params.delete('action');
 				return params;
 			},
-			{ replace: true }
+			{ replace: true, state }
 		);
-	}, [askedToPass, setSearchParams]);
+	}, [askedToPass, setSearchParams, state]);
 
 	const table = (
 		<HerdBatchCaravansTable
@@ -101,6 +104,7 @@ function HerdBatchView() {
 				title="Sin lote asignado"
 				subtitle="Caravanas propias que no están en ningún lote."
 				className=""
+				backUrl={backUrl}
 			>
 				{table}
 				<HerdCaravanDialogs
@@ -146,6 +150,7 @@ function HerdBatchView() {
 			title={batch.name}
 			subtitle={batch.is_active ? undefined : 'Inactivo'}
 			className=""
+			backUrl={backUrl}
 			breadcrumbs={[
 				{ title: 'Hacienda Propia', url: '/herd' },
 				{ title: batch.name, url: `/herd/batches/${batch.id}` }

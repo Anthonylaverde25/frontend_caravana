@@ -5,6 +5,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { CaravanSummary } from '@/core/caravans/domain/entities/CaravanSummary';
 import { useCaravansSummary } from '@/features/caravans/hooks/useCaravansSummary';
 import { herdBatchPath, sexLabel, UNASSIGNED_BATCH } from '../../utils/herdFormat';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 const DEBOUNCE_MS = 300;
 const MIN_CHARS = 2;
@@ -16,6 +17,7 @@ const MAX_RESULTS = 8;
  */
 export function HerdCaravanSearch() {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const [input, setInput] = useState('');
 	const [term, setTerm] = useState('');
 
@@ -31,7 +33,7 @@ export function HerdCaravanSearch() {
 	const open = (caravan: CaravanSummary | null) => {
 		if (!caravan) return;
 
-		navigate(herdBatchPath(caravan.batch_id ?? UNASSIGNED_BATCH, caravan));
+		navigate(herdBatchPath(caravan.batch_id ?? UNASSIGNED_BATCH, caravan), { state: origin });
 	};
 
 	return (

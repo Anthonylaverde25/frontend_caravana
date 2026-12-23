@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import ViewLayout from 'src/components/ViewLayout';
@@ -21,6 +21,7 @@ import PartnerRolesDialog from '../components/PartnerRolesDialog';
 import AddFarmDialog from '../components/AddFarmDialog';
 import { FarmFormValues } from '../components/PartnerSchema';
 import { downloadPartnersCsv } from '../components/partnersCsv';
+import { useBackUrl } from '@/hooks/useBackUrl';
 
 const TABS: PartnerDetailTab[] = ['summary', 'contacts', 'farms', 'documents', 'orders'];
 
@@ -31,6 +32,8 @@ const TABS: PartnerDetailTab[] = ['summary', 'contacts', 'farms', 'documents', '
 export default function PartnerDetailView() {
 	const navigate = useNavigate();
 	const { partnerId: rawPartnerId } = useParams();
+	const { state } = useLocation();
+	const backUrl = useBackUrl('/partners');
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { enqueueSnackbar } = useSnackbar();
 	const partnerId = Number(rawPartnerId) || undefined;
@@ -71,7 +74,7 @@ export default function PartnerDetailView() {
 				params.set('tab', next);
 				return params;
 			},
-			{ replace: true }
+			{ replace: true, state }
 		);
 
 	const handleAddFarm = (farmData: FarmFormValues) => {
@@ -118,6 +121,7 @@ export default function PartnerDetailView() {
 			title={partner.name}
 			subtitle={partner.is_active ? partner.commercial_name || undefined : 'Inactivo'}
 			className=""
+			backUrl={backUrl}
 			breadcrumbs={[
 				{ title: 'Clientes y proveedores', url: '/partners' },
 				{ title: partner.name, url: `/partners/${partner.id}` }

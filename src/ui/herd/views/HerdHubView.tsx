@@ -69,6 +69,9 @@ export default function HerdHubView({ batchesLayout = 'list' }: HerdHubViewProps
 		next.delete(TRANSFER_BATCH_PARAM);
 		next.delete(TRANSFER_MODE_PARAM);
 
+		// The paddock selected in «Lotes & Caravanas» must not open its drawer in «Potreros».
+		if (nextTab === 'paddocks') next.delete('paddock');
+
 		if (nextTab === 'batches') {
 			next.delete('tab');
 		} else {

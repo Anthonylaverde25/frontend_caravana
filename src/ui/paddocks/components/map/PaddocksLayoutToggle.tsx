@@ -1,14 +1,15 @@
 import { ToggleButton, ToggleButtonGroup } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 
-export type PaddocksLayout = 'list' | 'map';
+/** The table is the default; the cards beside a detail panel stay while the team compares both designs. */
+export type PaddocksLayout = 'table' | 'cards' | 'map';
 
 interface PaddocksLayoutToggleProps {
 	value: PaddocksLayout;
 	onChange: (layout: PaddocksLayout) => void;
 }
 
-/** "Lista | Mapa" switch of the Paddocks screen. */
+/** «Tabla | Tarjetas | Mapa» switch of the Paddocks screen. */
 export default function PaddocksLayoutToggle({ value, onChange }: PaddocksLayoutToggleProps) {
 	return (
 		<ToggleButtonGroup
@@ -16,7 +17,7 @@ export default function PaddocksLayoutToggle({ value, onChange }: PaddocksLayout
 			size="small"
 			value={value}
 			onChange={(_, next: PaddocksLayout | null) => next && onChange(next)}
-			aria-label="Ver potreros como lista o mapa"
+			aria-label="Ver potreros como tabla, tarjetas o mapa"
 			sx={{
 				'& .MuiToggleButton-root': {
 					px: 1.5,
@@ -29,9 +30,13 @@ export default function PaddocksLayoutToggle({ value, onChange }: PaddocksLayout
 				}
 			}}
 		>
-			<ToggleButton value="list">
+			<ToggleButton value="table">
+				<FuseSvgIcon size={16}>heroicons-outline:table-cells</FuseSvgIcon>
+				Tabla
+			</ToggleButton>
+			<ToggleButton value="cards">
 				<FuseSvgIcon size={16}>heroicons-outline:queue-list</FuseSvgIcon>
-				Lista
+				Tarjetas
 			</ToggleButton>
 			<ToggleButton value="map">
 				<FuseSvgIcon size={16}>heroicons-outline:map</FuseSvgIcon>

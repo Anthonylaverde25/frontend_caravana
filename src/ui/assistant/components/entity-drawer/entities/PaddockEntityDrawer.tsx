@@ -6,6 +6,7 @@ import PaddockMapCardSummary from '@/ui/paddocks/components/map/view/PaddockMapC
 import PaddockDetailMovements from '@/ui/paddocks/components/occupancy/PaddockDetailMovements';
 import EntityDrawerShell from '../EntityDrawerShell';
 import type { EntityDrawerProps } from './entityDrawerProps';
+import { paddockProfilePath } from '@/ui/ximon/ximonRoutes';
 
 /** A paddock today: its state, batches, hectares and recent movements. */
 export function PaddockEntityDrawer({ id, label, open, onClose, onNavigate }: EntityDrawerProps) {
@@ -32,7 +33,7 @@ export function PaddockEntityDrawer({ id, label, open, onClose, onNavigate }: En
 			isLoading={isLoading}
 			// An archived paddock is no longer in the occupancy.
 			isError={isError || (!isLoading && !paddock)}
-			screen={{ route: `/paddocks?paddock=${id}`, label: 'Abrir potrero' }}
+			screen={{ route: paddockProfilePath(id), label: 'Abrir potrero' }}
 			onNavigate={onNavigate}
 		>
 			{paddock && (

@@ -16,6 +16,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { registerBirthsPath } from '@/ui/birth-orders/components/register/registerBirths';
 import { herdBatchPath, SERVICE_COLOR } from '@/ui/herd/utils/herdFormat';
 import type { GestationBatchGroup } from '../gestationListUtils';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 interface GestationBatchRowActionsProps {
 	group: GestationBatchGroup;
@@ -30,12 +31,13 @@ const iconButtonSx = { width: 36, height: 36, borderRadius: '8px' } as const;
  */
 export function GestationBatchRowActions({ group, onOpenServiceOrder }: GestationBatchRowActionsProps) {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 	const batchId = typeof group.id === 'number' ? group.id : null;
 
 	const go = (path: string) => {
 		setMenuAnchor(null);
-		navigate(path);
+		navigate(path, { state: origin });
 	};
 
 	return (

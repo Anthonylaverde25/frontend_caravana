@@ -8,6 +8,7 @@ import { useCaravansSummary } from '@/features/caravans/hooks/useCaravansSummary
 import HerdBatchRecentCaravans from './HerdBatchRecentCaravans';
 import { herdBatchPath, UNASSIGNED_ANCHOR, UNASSIGNED_BATCH } from '../../utils/herdFormat';
 import { scrollToBatchElement } from '../../utils/herdScroll';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 interface HerdUnassignedRowProps {
 	selectedCaravanId?: number | null;
@@ -21,6 +22,7 @@ interface HerdUnassignedRowProps {
  */
 export function HerdUnassignedRow({ selectedCaravanId, onViewCaravan, onWeighCaravan }: HerdUnassignedRowProps) {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const [expanded, setExpanded] = useState(false);
 	const rowRef = useRef<HTMLDivElement>(null);
 	const { data } = useCaravansSummary({ batchId: UNASSIGNED_BATCH, perPage: 1 });
@@ -116,7 +118,7 @@ export function HerdUnassignedRow({ selectedCaravanId, onViewCaravan, onWeighCar
 					variant="outlined"
 					size="small"
 					color="warning"
-					onClick={() => navigate(herdBatchPath(UNASSIGNED_BATCH))}
+					onClick={() => navigate(herdBatchPath(UNASSIGNED_BATCH), { state: origin })}
 					sx={{
 						height: 36,
 						borderRadius: '8px',

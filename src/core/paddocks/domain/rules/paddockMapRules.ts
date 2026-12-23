@@ -109,11 +109,11 @@ export function restShortLabel(paddock: Resting): string {
 	return stage === 'READY' ? `Listo · ${days} d` : `Faltan ${target - days} d`;
 }
 
-/** What the days suggest doing with the paddock; the decision stays with the producer. */
-export function nextActionLabel(paddock: PaddockOccupancy, firstReady: string | null): string {
+/** What the days suggest doing with the paddock, or null for nothing; the decision stays with the producer. */
+export function nextActionLabel(paddock: PaddockOccupancy, firstReady: string | null): string | null {
 	const { daysOccupied, daysResting, effectiveRestTargetDays: target } = paddock;
 
-	if (paddock.kind === 'PEN') return 'Sin descanso que controlar.';
+	if (paddock.kind === 'PEN') return null;
 
 	if (standingCrop(paddock)) {
 		return paddock.isOccupied
@@ -124,9 +124,9 @@ export function nextActionLabel(paddock: PaddockOccupancy, firstReady: string | 
 	if (paddock.isOccupied) {
 		const days = daysOccupied ?? 0;
 
-		if (occupiedStep(days) < 2) return 'Nada por ahora.';
+		if (occupiedStep(days) < 2) return null;
 
-		return `Rotar: lleva ${daysLabel(days)} ocupado.${firstReady ? ` ${firstReady} está listo.` : ''}`;
+		return `Conviene rotarlo.${firstReady ? ` ${firstReady} está listo.` : ''}`;
 	}
 
 	if (daysResting === null || target === null) return 'Puede recibir un lote.';

@@ -15,6 +15,7 @@ interface PaddockSummaryTabProps {
 	onWeigh: (() => void) | null;
 	/** «Registrar uso»; null without permission. */
 	onRegisterUse: (() => void) | null;
+	onEditEnvironments: (() => void) | null;
 	onShowTab: (tab: PaddockTab) => void;
 }
 
@@ -24,6 +25,7 @@ export default function PaddockSummaryTab({
 	novelties,
 	onWeigh,
 	onRegisterUse,
+	onEditEnvironments,
 	onShowTab
 }: PaddockSummaryTabProps) {
 	return (
@@ -32,6 +34,7 @@ export default function PaddockSummaryTab({
 				paddock={paddock}
 				onWeigh={onWeigh}
 				onRegisterUse={onRegisterUse}
+				onEditEnvironments={onEditEnvironments}
 			/>
 			<Box sx={{ flex: '999 1 560px', minWidth: 0, '& > * + *': { borderTop: 1, borderColor: 'divider' } }}>
 				<HerdFigureGrid figures={paddockFigures(paddock)} />

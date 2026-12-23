@@ -8,6 +8,7 @@ import HerdCaravanTableSkeleton from '../shared/HerdCaravanTableSkeleton';
 import { herdBatchPath, RECENT_COUNT, UNASSIGNED_BATCH } from '../../utils/herdFormat';
 import { cascadeDescendantsSx, cascadeEndMs } from 'src/components/motion/entranceMotion';
 import { useEntranceOnce } from 'src/components/motion/useEntranceOnce';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 /** The caravan rows replace their skeleton one after another, at the quick tempo. */
 const ROWS_ENTRANCE_MS = cascadeEndMs({ atom: 12, tempo: 'quick' });
@@ -26,6 +27,7 @@ interface HerdBatchRecentCaravansProps {
  */
 export function HerdBatchRecentCaravans({ batchId, highlightId, onView, onWeigh }: HerdBatchRecentCaravansProps) {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const { data, isLoading, isError } = useCaravansSummary({ batchId, sort: 'recent', perPage: RECENT_COUNT });
 	const rows = data?.data ?? [];
 	const total = data?.meta.total ?? 0;
@@ -95,7 +97,7 @@ export function HerdBatchRecentCaravans({ batchId, highlightId, onView, onWeigh 
 				</Typography>
 				<Button
 					size="small"
-					onClick={() => navigate(herdBatchPath(batchId))}
+					onClick={() => navigate(herdBatchPath(batchId), { state: origin })}
 					endIcon={<FuseSvgIcon size={16}>heroicons-outline:arrow-right</FuseSvgIcon>}
 					sx={{ fontWeight: 700, textTransform: 'none' }}
 				>

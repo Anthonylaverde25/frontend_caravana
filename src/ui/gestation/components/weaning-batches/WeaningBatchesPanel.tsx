@@ -10,6 +10,7 @@ import { WeaningBatchSummaryCards, WeaningBatchKPIs } from './WeaningBatchSummar
 import { WeaningBatchDataTable } from './WeaningBatchDataTable';
 import { WeaningBatchDetailDrawer } from './WeaningBatchDetailDrawer';
 import CreateWeaningBatchDialog from '../dialogs/CreateWeaningBatchDialog';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 interface WeaningBatchesPanelProps {
   isCreateOpen: boolean;
@@ -31,6 +32,7 @@ export const WeaningBatchesPanel: React.FC<WeaningBatchesPanelProps> = ({
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const navigate = useNavigate();
+  const origin = useOriginState();
   const { activeCompanyId } = useCompany();
 
   const [selectedBatch, setSelectedBatch] = useState<Batch | null>(null);
@@ -105,7 +107,7 @@ export const WeaningBatchesPanel: React.FC<WeaningBatchesPanelProps> = ({
   }, [weaningBatches, batchStatsMap]);
 
   const handleViewCaravans = (batchId: number) => {
-    navigate(`/herd/batches/${batchId}`);
+    navigate(`/herd/batches/${batchId}`, { state: origin });
   };
 
   const handleOpenDetailDrawer = (batch: Batch) => {

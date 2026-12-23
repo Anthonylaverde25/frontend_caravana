@@ -14,6 +14,7 @@ import ItemsCategorySubheader from '../components/header/ItemsCategorySubheader'
 import { useItemsTab } from '../components/header/useItemsTab';
 import { SEMEN_TAB } from '../components/header/itemTabs';
 import SemenInventoryPanel from '@/ui/semen/components/SemenInventoryPanel';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -23,6 +24,7 @@ const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLo
  */
 export default function ItemsView() {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { activeCompanyId, companies } = useCompany();
 	const [search, setSearch] = useState('');
@@ -136,7 +138,7 @@ export default function ItemsView() {
 							items={visible}
 							loading={isLoading}
 							emptyMessage={items.length === 0 ? 'Todavía no cargaste artículos ni servicios.' : 'Ningún ítem coincide con los filtros.'}
-							onOpen={(item) => navigate(`/items/${item.id}`)}
+							onOpen={(item) => navigate(`/items/${item.id}`, { state: origin })}
 						/>
 					</Box>
 				</Stack>
@@ -145,7 +147,7 @@ export default function ItemsView() {
 			<ItemFormDialog
 				open={creating}
 				onClose={() => setCreating(false)}
-				onSaved={(item) => navigate(`/items/${item.id}`)}
+				onSaved={(item) => navigate(`/items/${item.id}`, { state: origin })}
 			/>
 		</ViewLayout>
 	);

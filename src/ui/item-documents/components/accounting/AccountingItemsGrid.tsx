@@ -7,6 +7,7 @@ import { useGridCellStyles } from 'src/components/sheet-grid/useGridCellStyles';
 import { StockAccountingItemRow } from '@/core/stock/domain/entities/StockAccountingSummary';
 import { formatDate, formatMoney, formatQuantity, formatUnitCost } from '@/core/stock/domain/rules/quantityFormat';
 import { isPositiveText } from '@/core/stock/domain/rules/decimal';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 interface AccountingItemsGridProps {
 	items: StockAccountingItemRow[];
@@ -15,6 +16,7 @@ interface AccountingItemsGridProps {
 /** Per-item stock reconciliation with search, alert filter, CPP closing value and Art. 56 last purchase reference. */
 export default function AccountingItemsGrid({ items }: AccountingItemsGridProps) {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const { headSx, indexSx, textCellSx, zebraBg } = useGridCellStyles();
 	const [search, setSearch] = useState('');
 	const [onlyAlerts, setOnlyAlerts] = useState(false);
@@ -100,7 +102,7 @@ export default function AccountingItemsGrid({ items }: AccountingItemsGridProps)
 						<TableRow
 							key={it.itemId}
 							hover
-							onClick={() => navigate(`/items/${it.itemId}`)}
+							onClick={() => navigate(`/items/${it.itemId}`, { state: origin })}
 							sx={{ cursor: 'pointer', bgcolor: index % 2 === 1 ? zebraBg : undefined }}
 						>
 							<TableCell sx={indexSx}>{index + 1}</TableCell>

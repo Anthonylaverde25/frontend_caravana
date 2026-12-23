@@ -18,7 +18,7 @@ export default function MapPanelHeader({ title, detail, closeLabel, onClose, div
 				alignItems: 'flex-start',
 				justifyContent: 'space-between',
 				gap: 1,
-				px: 2.5,
+				px: 3,
 				pt: 2,
 				pb: 1.5,
 				borderBottom: divider ? 1 : 0,

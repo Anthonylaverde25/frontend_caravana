@@ -7,6 +7,7 @@ import type { Batch } from '@/core/batches/domain/entities/Batch';
 import type { PaddockOccupant, PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { herdBatchPath } from '@/ui/herd/utils/herdFormat';
 import type { HerdNavigatorActions } from '@/ui/herd/hooks/useHerdNavigatorActions';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 interface PaddockBatchActionsMenuProps {
 	occupant: PaddockOccupant;
@@ -33,6 +34,7 @@ export default function PaddockBatchActionsMenu({
 	showOpen = true
 }: PaddockBatchActionsMenuProps) {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
 	const showStartService = Boolean(canStartService && !paddock.service && batch?.canStartService());
@@ -84,7 +86,7 @@ export default function PaddockBatchActionsMenu({
 				<Button
 					size="small"
 					variant="text"
-					onClick={() => navigate(herdBatchPath(occupant.id))}
+					onClick={() => navigate(herdBatchPath(occupant.id), { state: origin })}
 					endIcon={<FuseSvgIcon size={13}>heroicons-outline:arrow-top-right-on-square</FuseSvgIcon>}
 					sx={(theme) => ({
 						height: 30,

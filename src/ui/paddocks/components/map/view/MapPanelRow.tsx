@@ -3,35 +3,34 @@ import { Box, Typography } from '@mui/material';
 
 interface MapPanelRowProps {
 	label: string;
-	value: string;
+	value: ReactNode;
+	/** What explains the value; several facts go one per line, split by line breaks. */
 	detail?: string;
-	/** An action on this figure, under it. */
+	/** An action on this fact, at the end of its line. */
 	action?: ReactNode;
 }
 
-/** One fact per line, no boxes: its name on the left, the value and what explains it on the right. */
+/** One fact per line, with no boxes or rules: its name, then the value and what explains it, all from the left. */
 export default function MapPanelRow({ label, value, detail, action }: MapPanelRowProps) {
 	return (
-		<Box
-			sx={{
-				display: 'flex',
-				alignItems: 'center',
-				justifyContent: 'space-between',
-				gap: 1.5,
-				minHeight: 56,
-				py: 0.75,
-				borderBottom: 1,
-				borderColor: 'divider'
-			}}
-		>
-			<Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>{label}</Typography>
-			<Box sx={{ minWidth: 0, textAlign: 'right' }}>
-				<Typography sx={{ fontSize: '0.94rem', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+		<Box sx={{ display: 'flex', alignItems: 'center', gap: 2, minHeight: 48, py: 0.75 }}>
+			<Typography sx={{ width: 112, flexShrink: 0, fontSize: '0.875rem', color: 'text.secondary' }}>
+				{label}
+			</Typography>
+			<Box sx={{ flex: 1, minWidth: 0 }}>
+				<Typography
+					component="div"
+					sx={{ fontSize: '0.875rem', fontVariantNumeric: 'tabular-nums' }}
+				>
 					{value}
 				</Typography>
-				{detail && <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>{detail}</Typography>}
-				{action}
+				{detail && (
+					<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary', whiteSpace: 'pre-line' }}>
+						{detail}
+					</Typography>
+				)}
 			</Box>
+			{action}
 		</Box>
 	);
 }

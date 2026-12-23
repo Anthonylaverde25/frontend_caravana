@@ -3,6 +3,7 @@ import { Link as RouterLink } from 'react-router';
 import type { PaddockOccupant } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import HerdBatchSection, { HerdBatchSectionAction } from '@/ui/herd/components/detail/summary/HerdBatchSection';
 import { herdBatchPath } from '@/ui/herd/utils/herdFormat';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 const MAX_SHOWN = 5;
 
@@ -13,6 +14,7 @@ interface PaddockHeadsByBatchProps {
 
 /** The largest batches of the paddock, each with a bar measured against the largest one. */
 export default function PaddockHeadsByBatch({ batches, onShowAll }: PaddockHeadsByBatchProps) {
+	const origin = useOriginState();
 	const sorted = [...batches].sort((a, b) => b.heads - a.heads);
 	const largest = Math.max(1, sorted[0]?.heads ?? 0);
 	const rest = sorted.slice(MAX_SHOWN);
@@ -41,6 +43,7 @@ export default function PaddockHeadsByBatch({ batches, onShowAll }: PaddockHeads
 							<Link
 								component={RouterLink}
 								to={herdBatchPath(batch.id)}
+								state={origin}
 								underline="hover"
 								color="text.primary"
 								noWrap

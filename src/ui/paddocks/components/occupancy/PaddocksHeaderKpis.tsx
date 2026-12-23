@@ -7,6 +7,7 @@ import { useCaravansSummary } from '@/features/caravans/hooks/useCaravansSummary
 import { headerActionCellsContainerSx } from '@/ui/home/components/headerActionCellSx';
 import { buildHerdKpiSummary } from '@/ui/herd/utils/herdKpiSummary';
 import { herdBatchPath, UNASSIGNED_BATCH } from '@/ui/herd/utils/herdFormat';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 interface PaddocksHeaderKpisProps {
 	batches: Batch[];
@@ -98,6 +99,7 @@ function KpiTooltipContent({ label, detail }: { label: string; detail: string })
  */
 export function PaddocksHeaderKpis({ batches }: PaddocksHeaderKpisProps) {
 	const navigate = useNavigate();
+	const origin = useOriginState();
 	const { data } = useCaravansSummary({ batchId: UNASSIGNED_BATCH, perPage: 1 });
 	const unassignedCount = data?.meta.total ?? 0;
 	const summary = useMemo(() => buildHerdKpiSummary(batches, unassignedCount), [batches, unassignedCount]);
@@ -151,7 +153,7 @@ export function PaddocksHeaderKpis({ batches }: PaddocksHeaderKpisProps) {
 			>
 				{hasUnassigned ? (
 					<ButtonBase
-						onClick={() => navigate(herdBatchPath(UNASSIGNED_BATCH))}
+						onClick={() => navigate(herdBatchPath(UNASSIGNED_BATCH), { state: origin })}
 						aria-label={`${unassigned.label}: ${unassigned.value}. ${unassigned.detail}`}
 						sx={warningKpiCellSx}
 					>

@@ -1,4 +1,5 @@
 import { Box, Link, TableCell, TableRow, Tooltip } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import { Link as RouterLink } from 'react-router';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { SheetGridStatusCell } from '@/components/sheet-grid/SheetGridStatusCell';
@@ -15,33 +16,46 @@ import { daysInState } from './paddockTableModel';
 interface PaddocksTableRowProps {
 	paddock: PaddockOccupancy;
 	index: number;
+	from: string;
 	onOpen: () => void;
 }
 
 const ellipsis = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
 
-export default function PaddocksTableRow({ paddock, index, onOpen }: PaddocksTableRowProps) {
-	const { indexSx, textCellSx, zebraBg } = useGridCellStyles();
+export default function PaddocksTableRow({ paddock, index, from, onOpen }: PaddocksTableRowProps) {
+	const { indexSx, textCellSx, zebraBg, isDark } = useGridCellStyles();
 	const cell = { ...textCellSx, ...ellipsis, height: 46 } as const;
 	const figure = { ...cell, fontVariantNumeric: 'tabular-nums' } as const;
 	const days = daysInState(paddock);
 	const batchNames = paddock.batches.map((b) => b.name).join(', ');
 	const { service, currentCover: cover } = paddock;
+	const inService = service !== null && !serviceEnded(service);
+	const orderCodes = service ? [service, ...service.together].map((order) => order.code).join(' + ') : null;
 	const noUse = paddock.kind === 'PEN' ? EMPTY_VALUE : 'Sin uso cargado';
 	const incidents = paddock.openIncidents.length;
 	const weighed = weighedHeads(paddock);
+	const noWeight = paddock.heads > 0 ? 'Sin pesar' : 'Sin animales';
 
 	return (
 		<TableRow
 			hover
 			onClick={onOpen}
-			sx={{ cursor: 'pointer', bgcolor: index % 2 === 1 ? zebraBg : undefined }}
+			sx={{
+				cursor: 'pointer',
+				bgcolor: index % 2 === 1 ? zebraBg : undefined,
+				// A paddock in service stands out from the rest, also under the pointer.
+				...(inService && {
+					bgcolor: alpha(SERVICE_COLOR, isDark ? 0.24 : 0.1),
+					'&.MuiTableRow-hover:hover': { bgcolor: alpha(SERVICE_COLOR, isDark ? 0.32 : 0.16) }
+				})
+			}}
 		>
 			<TableCell sx={indexSx}>{index + 1}</TableCell>
 			<TableCell sx={cell}>
 				<Link
 					component={RouterLink}
 					to={paddockProfilePath(paddock.id)}
+					state={{ from }}
 					onClick={(event) => event.stopPropagation()}
 					underline="hover"
 					sx={{ fontWeight: 600 }}
@@ -57,7 +71,10 @@ export default function PaddocksTableRow({ paddock, index, onOpen }: PaddocksTab
 					</Box>
 				)}
 			</TableCell>
-			<TableCell sx={cell}>
+			<TableCell
+				title={inService ? `En servicio: ${orderCodes}` : undefined}
+				sx={cell}
+			>
 				<Box
 					component="span"
 					sx={{
@@ -105,14 +122,14 @@ export default function PaddocksTableRow({ paddock, index, onOpen }: PaddocksTab
 			</TableCell>
 			<TableCell
 				align="right"
-				sx={figure}
+				sx={{ ...figure, color: paddock.totalKg ? 'text.primary' : 'text.secondary' }}
 			>
 				{paddock.totalKg ? (
 					<Tooltip title={`Suma de ${weighed.weighed} de ${weighed.heads} cabezas pesadas`}>
 						<span>{formatKg(paddock.totalKg, 0)}</span>
 					</Tooltip>
 				) : (
-					EMPTY_VALUE
+					noWeight
 				)}
 			</TableCell>
 			<TableCell
@@ -130,10 +147,14 @@ export default function PaddocksTableRow({ paddock, index, onOpen }: PaddocksTab
 					: EMPTY_VALUE}
 			</TableCell>
 			<TableCell
-				title={serviceEnded(service) ? 'Servicio terminado: quedan los toros solos' : undefined}
-				sx={{ ...cell, color: service && !serviceEnded(service) ? SERVICE_COLOR : 'text.secondary' }}
+				title={service && !inService ? `${orderCodes}: servicio terminado, quedan los toros solos` : undefined}
+				sx={{
+					...cell,
+					// On the dark tint the service color is hard to read.
+					color: !inService ? 'text.secondary' : isDark ? 'text.primary' : SERVICE_COLOR
+				}}
 			>
-				{service ? [service, ...service.together].map((order) => order.code).join(' + ') : EMPTY_VALUE}
+				{inService ? orderCodes : service ? 'Servicio terminado' : 'Sin servicio'}
 			</TableCell>
 			<SheetGridStatusCell
 				warning={

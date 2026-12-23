@@ -3,6 +3,7 @@ import { Link as RouterLink } from 'react-router';
 import { StockAccountingSummary } from '@/core/stock/domain/entities/StockAccountingSummary';
 import { formatDate, formatMoney, formatQuantity } from '@/core/stock/domain/rules/quantityFormat';
 import { isPositiveText } from '@/core/stock/domain/rules/decimal';
+import { useOriginState } from '@/hooks/useBackUrl';
 
 interface AccountingAnnexesSectionProps {
 	summary: StockAccountingSummary;
@@ -10,6 +11,7 @@ interface AccountingAnnexesSectionProps {
 
 /** Actionable list of pre-closing alerts (with direct links to resolve) plus internal transfers & reversals annexes. */
 export default function AccountingAnnexesSection({ summary }: AccountingAnnexesSectionProps) {
+	const origin = useOriginState();
 	const { health, annexes, period } = summary;
 	const hasUnabsorbed = health.unabsorbedCosts.items.length > 0;
 	const hasAnyAlert =
@@ -72,7 +74,7 @@ export default function AccountingAnnexesSection({ summary }: AccountingAnnexesS
 							{health.negativeBalances.items.map((x) => (
 								<Stack key={`${x.warehouseId}-${x.itemId}`} direction="row" justifyContent="space-between" alignItems="center" sx={{ py: 0.5, borderTop: 1, borderColor: 'divider' }}>
 									<Typography variant="body2">
-										<Link component={RouterLink} to={`/items/${x.itemId}`} sx={{ fontWeight: 600 }}>
+										<Link component={RouterLink} to={`/items/${x.itemId}`} state={origin} sx={{ fontWeight: 600 }}>
 											{x.itemName}
 										</Link>
 										{' · '}{x.warehouseCode} ({x.warehouseName})

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import ViewLayout from 'src/components/ViewLayout';
 import { Permission } from '@/core/access/permissions';
@@ -9,9 +9,10 @@ import { usePaddockOccupancy } from '@/features/paddocks/hooks/usePaddockOccupan
 import CreateBatchDialog from '@/ui/batches/components/CreateBatchDialog';
 import HerdBatchSection from '@/ui/herd/components/detail/summary/HerdBatchSection';
 import { useHerdNavigatorActions } from '@/ui/herd/hooks/useHerdNavigatorActions';
-import { paddockProfilePath, PADDOCKS_TABLE_ROUTE } from '@/ui/ximon/ximonRoutes';
+import { paddockProfilePath, PADDOCKS_ROUTE } from '@/ui/ximon/ximonRoutes';
 import BringBatchesDialog from '../components/bring/BringBatchesDialog';
 import RegisterCoverDialog from '../components/cover/RegisterCoverDialog';
+import PaddockEnvironmentsDialog from '../components/environment/PaddockEnvironmentsDialog';
 import PaddockBatchDialogs from '../components/occupancy/PaddockBatchDialogs';
 import { addBatchItems, wholePaddockItems } from '../components/occupancy/paddockMenuItems';
 import PaddockBatchesTab from '../components/profile/PaddockBatchesTab';
@@ -21,13 +22,16 @@ import PaddockNovelties, { usePaddockNoveltyCount } from '../components/profile/
 import PaddockProfileActions from '../components/profile/PaddockProfileActions';
 import PaddockProfileTabs, { paddockTabs, type PaddockTab } from '../components/profile/PaddockProfileTabs';
 import PaddockSummaryTab from '../components/profile/PaddockSummaryTab';
+import { useBackUrl } from '@/hooks/useBackUrl';
 
-/** /paddocks-2/:paddockId, under evaluation: the page of one paddock, on the mould of the batch page. */
+/** /paddocks/:paddockId: the page of one paddock, on the mould of the batch page. */
 export default function PaddockProfileView() {
 	const navigate = useNavigate();
 	const { paddockId } = useParams();
+	const location = useLocation();
+	const backUrl = useBackUrl(PADDOCKS_ROUTE);
 	const [searchParams, setSearchParams] = useSearchParams();
-	const [dialog, setDialog] = useState<'create' | 'bring' | 'land-use' | null>(null);
+	const [dialog, setDialog] = useState<'create' | 'bring' | 'land-use' | 'environments' | null>(null);
 
 	const { data, isLoading, isError } = usePaddockOccupancy();
 	const { data: batchData } = useBatches(undefined, undefined, 'own');
@@ -45,7 +49,7 @@ export default function PaddockProfileView() {
 	const paddock = data?.paddocks.find((p) => p.id === Number(paddockId)) ?? null;
 	const noveltyCount = usePaddockNoveltyCount(paddock);
 
-	const showTab = (next: PaddockTab) => setSearchParams({ tab: next }, { replace: true });
+	const showTab = (next: PaddockTab) => setSearchParams({ tab: next }, { replace: true, state: location.state });
 
 	if (isLoading) {
 		return (
@@ -67,7 +71,7 @@ export default function PaddockProfileView() {
 				</Typography>
 				<Button
 					variant="contained"
-					onClick={() => navigate(PADDOCKS_TABLE_ROUTE)}
+					onClick={() => navigate(backUrl)}
 				>
 					Volver a Potreros
 				</Button>
@@ -94,8 +98,9 @@ export default function PaddockProfileView() {
 		<ViewLayout
 			title={paddock.name}
 			className=""
+			backUrl={backUrl}
 			breadcrumbs={[
-				{ title: 'Potreros', url: PADDOCKS_TABLE_ROUTE },
+				{ title: 'Potreros', url: backUrl },
 				{ title: paddock.name, url: paddockProfilePath(paddock.id) }
 			]}
 			actions={
@@ -131,6 +136,7 @@ export default function PaddockProfileView() {
 					novelties={novelties}
 					onWeigh={canWeigh && paddock.heads > 0 ? weigh : null}
 					onRegisterUse={canMove ? registerUse : null}
+					onEditEnvironments={canMove ? () => setDialog('environments') : null}
 					onShowTab={showTab}
 				/>
 			)}
@@ -180,6 +186,12 @@ export default function PaddockProfileView() {
 				<RegisterCoverDialog
 					paddock={paddock}
 					current={paddock.currentCover}
+					onClose={() => setDialog(null)}
+				/>
+			)}
+			{dialog === 'environments' && (
+				<PaddockEnvironmentsDialog
+					paddock={paddock}
 					onClose={() => setDialog(null)}
 				/>
 			)}
