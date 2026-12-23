@@ -11,6 +11,7 @@ import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import VerificationQuestions from '@/ui/gestation/components/service-verification/VerificationQuestions';
 import { useServicePlaceStep } from '@/ui/gestation/components/service-place/useServicePlaceStep';
 import { isMale } from '../create-order-v2/lotFemales';
+import { useServicePeriod } from '@/ui/gestation/hooks/useServicePeriod';
 
 interface EditPlannedOrderDialogProps {
 	order: ServiceOrder;
@@ -28,8 +29,13 @@ export default function EditPlannedOrderDialog({ order, open, onClose }: EditPla
 	const update = useUpdatePlannedServiceOrder();
 	const isAi = order.service_method === 'AI';
 
-	const [startDate, setStartDate] = useState(order.planned_start_date);
-	const [endDate, setEndDate] = useState(order.planned_end_date ?? '');
+	const {
+		start: startDate,
+		end: endDate,
+		setStart: setStartDate,
+		setEnd: setEndDate,
+		reset: resetPeriod
+	} = useServicePeriod(order.planned_start_date, order.planned_end_date ?? '');
 	const [observations, setObservations] = useState(order.observations ?? '');
 	const [maleIds, setMaleIds] = useState<number[]>(order.male_caravan_ids);
 	const [employeeId, setEmployeeId] = useState<number | null>(order.assignee?.id ?? null);
@@ -41,8 +47,7 @@ export default function EditPlannedOrderDialog({ order, open, onClose }: EditPla
 	useEffect(() => {
 		if (!open) return;
 
-		setStartDate(order.planned_start_date);
-		setEndDate(order.planned_end_date ?? '');
+		resetPeriod(order.planned_start_date, order.planned_end_date ?? '');
 		setObservations(order.observations ?? '');
 		setMaleIds(order.male_caravan_ids);
 		setEmployeeId(order.assignee?.id ?? null);

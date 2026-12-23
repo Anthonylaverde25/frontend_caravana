@@ -1,12 +1,18 @@
 import { useCallback, useState } from 'react';
 import { BullLocation } from '@/features/gestation/hooks/useServiceOrderIssuance';
+import { useServicePeriod } from '@/ui/gestation/hooks/useServicePeriod';
 import { BullStayRow, OrderSheetErrors } from './types';
 import { daysFromTodayLocal, todayLocal } from './orderSheetDates';
 
 /** What the sheet declares besides the batches: dates, bulls or semen, and the trip of each bull. */
 export function useOrderSheetDetails() {
-	const [startDate, setStart] = useState(todayLocal());
-	const [endDate, setEnd] = useState(daysFromTodayLocal(90));
+	const {
+		start: startDate,
+		end: endDate,
+		setStart,
+		setEnd,
+		reset: resetPeriod
+	} = useServicePeriod(todayLocal(), daysFromTodayLocal(90));
 	const [observations, setObservations] = useState('');
 	const [employeeId, setEmployeeId] = useState<number | null>(null);
 	const [completedByEmployeeId, setCompletedByEmployeeId] = useState<number | null>(null);
@@ -28,7 +34,7 @@ export function useOrderSheetDetails() {
 			setStart(value);
 			mapStays((row) => ({ ...row, joinedAt: value }));
 		},
-		[mapStays]
+		[mapStays, setStart]
 	);
 
 	const setEndDate = useCallback(
@@ -36,22 +42,30 @@ export function useOrderSheetDetails() {
 			setEnd(value);
 			mapStays((row) => ({ ...row, retiredAt: value }));
 		},
-		[mapStays]
+		[mapStays, setEnd]
 	);
 
 	/** A registered service cannot end in the future: the sheet starts from today. */
-	const prepareFor = useCallback((register: boolean, defaultCompletedBy: number | null = null) => {
-		setStart(register ? daysFromTodayLocal(-90) : todayLocal());
-		setEnd(register ? todayLocal() : daysFromTodayLocal(90));
-		setObservations('');
-		setEmployeeId(null);
-		setCompletedByEmployeeId(register ? defaultCompletedBy : null);
-		setBullsByBatch({});
-		setRotationBatches([]);
-		setPlannedSemen({});
-		setStaysByBatch({});
-		setErrors({});
-	}, []);
+	const prepareFor = useCallback(
+		(register: boolean, defaultCompletedBy: number | null = null) => {
+			if (register) {
+				// What happened: the end is the day the bulls left, so it does not follow the start.
+				resetPeriod(daysFromTodayLocal(-90), todayLocal(), false);
+			} else {
+				resetPeriod(todayLocal(), daysFromTodayLocal(90));
+			}
+
+			setObservations('');
+			setEmployeeId(null);
+			setCompletedByEmployeeId(register ? defaultCompletedBy : null);
+			setBullsByBatch({});
+			setRotationBatches([]);
+			setPlannedSemen({});
+			setStaysByBatch({});
+			setErrors({});
+		},
+		[resetPeriod]
+	);
 
 	const setBullsOf = useCallback((batchId: number, update: React.SetStateAction<number[]>) => {
 		setBullsByBatch((prev) => ({

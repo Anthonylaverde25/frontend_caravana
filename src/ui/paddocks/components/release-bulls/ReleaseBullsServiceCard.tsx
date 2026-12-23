@@ -1,16 +1,7 @@
 import { Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { filledInputProps, sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
+import { addDaysToDay, SERVICE_DURATIONS } from '@/ui/gestation/hooks/useServicePeriod';
 import type { ReleaseBullsWizard } from './useReleaseBullsWizard';
-
-const DURATIONS = [60, 90];
-
-const addDaysIso = (isoDate: string, days: number): string => {
-	const [y, m, d] = isoDate.split('-').map(Number);
-
-	if (!y || !m || !d) return isoDate;
-
-	return new Date(Date.UTC(y, m - 1, d + days)).toISOString().split('T')[0];
-};
 
 /** "2. Servicio" of «Soltar toros»: the dates, the mode and the notes of the order. */
 export default function ReleaseBullsServiceCard({ wizard }: { wizard: ReleaseBullsWizard }) {
@@ -50,8 +41,8 @@ export default function ReleaseBullsServiceCard({ wizard }: { wizard: ReleaseBul
 					direction="row"
 					spacing={1}
 				>
-					{DURATIONS.map((days) => {
-						const end = addDaysIso(plannedStartDate, days);
+					{SERVICE_DURATIONS.map((days) => {
+						const end = plannedStartDate ? addDaysToDay(plannedStartDate, days) : '';
 
 						return (
 							<Button

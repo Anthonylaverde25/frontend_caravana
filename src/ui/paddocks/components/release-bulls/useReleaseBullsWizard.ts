@@ -5,6 +5,7 @@ import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCand
 import { outOfServiceReason, type OutOfServiceReason } from '@/core/caravans/domain/rules/outOfServiceReason';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import type { StartBatchServicePayload } from '@/features/batches/hooks/useStartBatchService';
+import { useServicePeriod } from '@/ui/gestation/hooks/useServicePeriod';
 
 const isFemale = (c: Caravan) => c.sex === 'H' || (c.sex as string) === 'F' || (c.sex as string) === 'HEMBRA';
 const isMale = (c: Caravan) => c.sex === 'M' || (c.sex as string) === 'MACHO';
@@ -58,8 +59,12 @@ export function useReleaseBullsWizard(
 	const [selectedBatchIds, setSelectedBatchIds] = useState<number[]>([]);
 	const [selectedMaleIds, setSelectedMaleIds] = useState<number[]>([]);
 	const [maleSearch, setMaleSearch] = useState('');
-	const [plannedStartDate, setPlannedStartDate] = useState(() => isoDay(new Date()));
-	const [plannedEndDate, setPlannedEndDate] = useState(() => inDays(90));
+	const {
+		start: plannedStartDate,
+		end: plannedEndDate,
+		setStart: setPlannedStartDate,
+		setEnd: setPlannedEndDate
+	} = useServicePeriod(isoDay(new Date()), inDays(90));
 	const [serviceType, setServiceType] = useState<'single' | 'multi' | 'rotation'>('multi');
 	const [observations, setObservations] = useState('');
 
