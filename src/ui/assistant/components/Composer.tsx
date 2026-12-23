@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -8,10 +8,15 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { MAX_CONCURRENT_REQUESTS } from '@/features/assistant/conversationStore';
+import { useDictation } from '@/features/assistant/hooks/useDictation';
+import DictationControls from './dictation/DictationControls';
+import { dictationPlaceholder } from './dictation/dictationPlaceholder';
 
 const MAX_LENGTH = 4000;
 
 interface ComposerProps {
+	/** Conversation being written to: a dictation belongs to the one where it started. */
+	threadId?: string | null;
 	value: string;
 	onChange: (nextValue: string) => void;
 	pending?: boolean;
@@ -23,8 +28,9 @@ interface ComposerProps {
 	onCancel?: () => void;
 }
 
-/** The question box: Enter sends, Shift+Enter breaks the line. Supports per-thread drafts and cancel. */
+/** The question box: Enter sends (also what is being dictated), Shift+Enter breaks the line. Supports per-thread drafts and cancel. */
 export function Composer({
+	threadId = null,
 	value,
 	onChange,
 	pending = false,
@@ -35,15 +41,27 @@ export function Composer({
 	onSend,
 	onCancel
 }: ComposerProps) {
+	const inputRef = useRef<HTMLTextAreaElement>(null);
+	const change = (nextValue: string) => onChange(nextValue.slice(0, MAX_LENGTH));
 	const sendBlocked = disabled || pending || archived || concurrencyLimitReached;
+	const submit = (message: string) => {
+		const text = message.trim().slice(0, MAX_LENGTH);
 
-	const send = () => {
-		const text = value.trim();
-
-		if (!text || sendBlocked) return;
-
-		onSend(text);
+		if (text && !sendBlocked) onSend(text);
 	};
+	const dictation = useDictation({ value, onChange: change, onSend: submit, scope: threadId });
+	const listening = dictation.status === 'listening';
+	const send = () => (dictation.active ? dictation.finishAndSend() : submit(value));
+
+	// Enter must reach the box, not the microphone button that was just pressed.
+	useEffect(() => {
+		if (listening) inputRef.current?.focus();
+	}, [listening]);
+
+	// The words being dictated stay in sight when they no longer fit in the box.
+	useEffect(() => {
+		if (dictation.active && inputRef.current) inputRef.current.scrollTop = inputRef.current.scrollHeight;
+	}, [dictation.active, dictation.text]);
 
 	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
 		if (event.key === 'Enter' && !event.shiftKey) {
@@ -79,19 +97,33 @@ export function Composer({
 				hiddenLabel
 				size="small"
 				disabled={archived}
-				placeholder={archived ? 'Conversación archivada (solo lectura)' : 'Preguntale a XIMON…'}
-				value={value}
-				onChange={(event) => onChange(event.target.value.slice(0, MAX_LENGTH))}
+				placeholder={
+					archived
+						? 'Conversación archivada (solo lectura)'
+						: (dictationPlaceholder(dictation) ?? 'Preguntale a XIMON…')
+				}
+				inputRef={inputRef}
+				value={dictation.text}
+				onChange={(event) => change(event.target.value)}
 				onKeyDown={handleKeyDown}
 				sx={{
-					'& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRadius: '8px', fontSize: '0.875rem' }
+					'& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRadius: '8px', fontSize: '0.875rem' },
+					// Not final yet: the last words may still be corrected.
+					'& textarea': { color: dictation.active ? 'text.secondary' : undefined }
 				}}
 				slotProps={{
 					input: {
 						disableUnderline: true,
+						readOnly: dictation.active,
 						endAdornment: (
 							<InputAdornment position="end">
-								{pending && onCancel ? (
+								{!archived && (
+									<DictationControls
+										dictation={dictation}
+										disabled={disabled}
+									/>
+								)}
+								{dictation.active && !listening ? null : pending && onCancel ? (
 									<Button
 										size="small"
 										color="error"
@@ -115,7 +147,7 @@ export function Composer({
 										color="primary"
 										size="small"
 										onClick={send}
-										disabled={sendBlocked || !value.trim()}
+										disabled={sendBlocked || !(listening || value.trim())}
 										aria-label="Enviar"
 									>
 										<FuseSvgIcon size={18}>heroicons-outline:paper-airplane</FuseSvgIcon>

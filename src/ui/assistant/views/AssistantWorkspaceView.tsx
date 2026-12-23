@@ -125,6 +125,7 @@ function AssistantWorkspaceView() {
 				}}
 			>
 				<WorkspaceChatSidebar
+					threadId={activeId}
 					open={sidebar.isOpen}
 					turns={turns}
 					pending={pending}

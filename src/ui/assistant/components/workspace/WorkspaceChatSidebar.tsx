@@ -6,6 +6,7 @@ import MessageList from '../MessageList';
 import ChatSidebarHeader from './ChatSidebarHeader';
 
 interface WorkspaceChatSidebarProps {
+	threadId: string | null;
 	open: boolean;
 	turns: ConversationTurn[];
 	pending: boolean;
@@ -27,6 +28,7 @@ interface WorkspaceChatSidebarProps {
 
 /** Collapsible 420px chat column for the /assistant workspace split view. */
 export function WorkspaceChatSidebar({
+	threadId,
 	open,
 	turns,
 	pending,
@@ -90,6 +92,7 @@ export function WorkspaceChatSidebar({
 				/>
 			</Box>
 			<Composer
+				threadId={threadId}
 				value={draft}
 				onChange={onDraftChange}
 				pending={pending}

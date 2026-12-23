@@ -145,6 +145,7 @@ export function VirtualAssistantDrawer({ open, onClose }: VirtualAssistantDrawer
 					/>
 				</Box>
 				<Composer
+					threadId={activeId}
 					value={draft}
 					onChange={setDraft}
 					pending={pending}
