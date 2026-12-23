@@ -4,6 +4,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { SheetGridStatusCell } from '@/components/sheet-grid/SheetGridStatusCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
+import { coverLabel, sinceText } from '@/core/paddocks/domain/rules/paddockCoverRules';
 import { daysLabel, formatHa } from '@/core/paddocks/domain/rules/paddockRules';
 import { EMPTY_VALUE, formatKg, SERVICE_COLOR } from '@/ui/herd/utils/herdFormat';
 import { paddockProfilePath } from '@/ui/ximon/ximonRoutes';
@@ -25,7 +26,8 @@ export default function PaddocksTableRow({ paddock, index, onOpen }: PaddocksTab
 	const figure = { ...cell, fontVariantNumeric: 'tabular-nums' } as const;
 	const days = daysInState(paddock);
 	const batchNames = paddock.batches.map((b) => b.name).join(', ');
-	const { service } = paddock;
+	const { service, currentCover: cover } = paddock;
+	const noUse = paddock.kind === 'PEN' ? EMPTY_VALUE : 'Sin uso cargado';
 	const incidents = paddock.openIncidents.length;
 	const weighed = weighedHeads(paddock);
 
@@ -76,6 +78,12 @@ export default function PaddocksTableRow({ paddock, index, onOpen }: PaddocksTab
 				sx={figure}
 			>
 				{days === null ? EMPTY_VALUE : days === 0 ? 'Hoy' : daysLabel(days)}
+			</TableCell>
+			<TableCell
+				title={cover ? `${coverLabel(cover)}, ${sinceText(cover)}` : undefined}
+				sx={{ ...cell, color: cover ? 'text.primary' : 'text.secondary' }}
+			>
+				{cover ? coverLabel(cover, true) : noUse}
 			</TableCell>
 			<TableCell
 				align="right"

@@ -2,9 +2,17 @@ import { useState } from 'react';
 import { Box, ButtonBase, Collapse, Paper, Stack, Typography, useMediaQuery } from '@mui/material';
 import type { Theme } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { LOAD_LIMITS, OCCUPIED_LIMITS } from '@/core/paddocks/domain/rules/paddockMapRules';
+import { LAND_USE_LABEL, LAND_USES } from '@/core/paddocks/domain/rules/paddockCoverRules';
+import { LOAD_LIMITS, OCCUPIED_LIMITS, RestStage } from '@/core/paddocks/domain/rules/paddockMapRules';
 import { LEGEND_WIDTH } from '../mapCardSx';
-import { LOAD_SCALE, OCCUPIED_SCALE, PaddockMapLayer, PEN_COLOR, REST_SCALE } from './paddockPaint';
+import { LOAD_SCALE, OCCUPIED_SCALE, PaddockMapLayer, PEN_COLOR, REST_COLORS, USE_COLORS } from './paddockPaint';
+
+const REST_LABELS: [RestStage, string][] = [
+	['NEW', 'Recién pastoreado'],
+	['RECOVERING', 'En recuperación'],
+	['READY', 'Listo para entrar'],
+	['PAST', 'Pasado']
+];
 
 const number = (value: number) => value.toLocaleString('es-AR');
 
@@ -26,14 +34,46 @@ function ScaleRow({ title, colors, labels }: { title: string; colors: Record<0 |
 	);
 }
 
+function Swatches({ items }: { items: { label: string; color: string }[] }) {
+	return (
+		<Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.75 }}>
+			{items.map(({ label, color }) => (
+				<Box
+					key={label}
+					sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontSize: '0.72rem', lineHeight: 1.3 }}
+				>
+					<Box
+						sx={{
+							width: 14,
+							height: 14,
+							flexShrink: 0,
+							borderRadius: '4px',
+							bgcolor: color,
+							boxShadow: 'inset 0 0 0 1px rgba(15, 23, 42, 0.25)'
+						}}
+					/>
+					{label}
+				</Box>
+			))}
+		</Box>
+	);
+}
+
 const range = ([, second]: readonly [number, number], from: string) => [
 	from,
 	`hasta ${number(second)}`,
 	`más de ${number(second)}`
 ];
 
+interface PaddockMapLegendProps {
+	layer: PaddockMapLayer;
+	folded?: boolean;
+	/** The state shown knows the use of each paddock. */
+	withUse?: boolean;
+}
+
 /** What each color means. Folded at first on a phone or in a small map (`folded`), where it would cover the field. */
-export default function PaddockMapLegend({ layer, folded = false }: { layer: PaddockMapLayer; folded?: boolean }) {
+export default function PaddockMapLegend({ layer, folded = false, withUse = false }: PaddockMapLegendProps) {
 	const isPhone = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'));
 	const [toggled, setToggled] = useState<boolean | null>(null);
 	const open = toggled ?? !(isPhone || folded);
@@ -61,22 +101,36 @@ export default function PaddockMapLegend({ layer, folded = false }: { layer: Pad
 					{open ? 'heroicons-outline:chevron-down' : 'heroicons-outline:chevron-up'}
 				</FuseSvgIcon>
 			</ButtonBase>
-			<Collapse in={open}>
+			<Collapse
+				in={open}
+				unmountOnExit
+			>
 				<Stack
 					spacing={1.25}
 					sx={{ px: 1.75, pb: 1.5 }}
 				>
-					{layer === 'occupancy' ? (
+					{layer === 'use' && (
+						<>
+							<Swatches
+								items={LAND_USES.map((use) => ({ label: LAND_USE_LABEL[use], color: USE_COLORS[use] }))}
+							/>
+							<Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+								Sin relleno: corral o sin uso cargado.
+							</Typography>
+						</>
+					)}
+					{layer === 'occupancy' && (
 						<>
 							<ScaleRow
 								title="Días ocupado"
 								colors={OCCUPIED_SCALE}
 								labels={range(OCCUPIED_LIMITS, `0 a ${OCCUPIED_LIMITS[0]}`)}
 							/>
-							<ScaleRow
-								title="Descanso sobre su objetivo"
-								colors={REST_SCALE}
-								labels={['hasta 50 %', 'más de 50 %', 'cumplido']}
+							<Swatches
+								items={[
+									...REST_LABELS.map(([stage, label]) => ({ label, color: REST_COLORS[stage] })),
+									...(withUse ? [{ label: LAND_USE_LABEL.CROP, color: USE_COLORS.CROP }] : [])
+								]}
 							/>
 							<Stack
 								direction="row"
@@ -89,7 +143,8 @@ export default function PaddockMapLegend({ layer, folded = false }: { layer: Pad
 								</Typography>
 							</Stack>
 						</>
-					) : (
+					)}
+					{layer === 'load' && (
 						<>
 							<ScaleRow
 								title="Cabezas por hectárea"

@@ -17,6 +17,7 @@ const COLUMNS: Column[] = [
 	{ label: 'Potrero', width: 190 },
 	{ label: 'Estado', width: 110 },
 	{ label: 'Días', width: 90, sortKey: 'days', align: 'right' },
+	{ label: 'Uso', width: 190 },
 	{ label: 'Lotes', width: 64, align: 'right' },
 	{ label: 'Qué lotes' },
 	{ label: 'Cabezas', width: 96, sortKey: 'heads', align: 'right' },
@@ -39,7 +40,7 @@ export default function PaddocksTable({ paddocks, sort, onSort, onOpen }: Paddoc
 
 	return (
 		<SheetGrid
-			minWidth={1180}
+			minWidth={1460}
 			maxHeight={{ xs: 520, lg: 'calc(100vh - 270px)' }}
 			sx={{ '& table': { tableLayout: 'fixed' } }}
 		>

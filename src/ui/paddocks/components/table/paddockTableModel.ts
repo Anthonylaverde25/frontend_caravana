@@ -1,4 +1,5 @@
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
+import { coverLabel } from '@/core/paddocks/domain/rules/paddockCoverRules';
 
 export type PaddockStateFilter = 'ALL' | 'OCCUPIED' | 'FREE';
 export type PaddockSortKey = 'days' | 'heads' | 'kg' | 'area' | 'load';
@@ -26,13 +27,16 @@ export const foldText = (text: string) =>
 		.toLowerCase()
 		.trim();
 
-/** Paddocks whose name, or one of whose batches, matches the search. */
+/** Paddocks whose name, one of whose batches or whose use (with its forages) matches the search. */
 export function searchPaddocks(paddocks: PaddockOccupancy[], query: string): PaddockOccupancy[] {
 	const term = foldText(query);
 
 	return term
 		? paddocks.filter(
-				(p) => foldText(p.name).includes(term) || p.batches.some((b) => foldText(b.name).includes(term))
+				(p) =>
+					foldText(p.name).includes(term) ||
+					p.batches.some((b) => foldText(b.name).includes(term)) ||
+					(p.currentCover !== null && foldText(coverLabel(p.currentCover)).includes(term))
 			)
 		: paddocks;
 }

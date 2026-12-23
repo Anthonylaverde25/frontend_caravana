@@ -7,6 +7,7 @@ import { useCan } from '@/features/access/useCan';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import { usePaddockOccupancy } from '@/features/paddocks/hooks/usePaddockOccupancy';
 import HomeViewHeader from '@/ui/home/components/HomeViewHeader';
+import HomeViewSwitcher from '@/ui/home/components/HomeViewSwitcher';
 import { useHerdNavigatorActions } from '@/ui/herd/hooks/useHerdNavigatorActions';
 import { paddockProfilePath } from '@/ui/ximon/ximonRoutes';
 import PaddocksLayoutToggle, { type PaddocksLayout } from '../components/map/PaddocksLayoutToggle';
@@ -116,6 +117,28 @@ export default function PaddocksTableView() {
 		);
 	};
 
+	const layoutToggle = (
+		<PaddocksLayoutToggle
+			value={layout}
+			onChange={changeLayout}
+		/>
+	);
+
+	if (layout === 'map') {
+		return (
+			<ViewLayout
+				showHeader={false}
+				scroll="content"
+				className="p-0 sm:p-0"
+			>
+				<PaddocksMapPanel
+					layoutToggle={layoutToggle}
+					leading={<HomeViewSwitcher />}
+				/>
+			</ViewLayout>
+		);
+	}
+
 	return (
 		<ViewLayout
 			showHeader={false}
@@ -147,12 +170,9 @@ export default function PaddocksTableView() {
 							Qué lotes hay en cada potrero, desde cuándo, y cuánto descansan los vacíos.
 						</Typography>
 					</Box>
-					<PaddocksLayoutToggle
-						value={layout}
-						onChange={changeLayout}
-					/>
+					{layoutToggle}
 				</Stack>
-				{layout === 'map' ? <PaddocksMapPanel /> : list()}
+				{list()}
 			</Box>
 			<PaddockBatchDialogs
 				actions={actions}

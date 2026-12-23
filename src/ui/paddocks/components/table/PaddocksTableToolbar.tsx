@@ -26,12 +26,12 @@ export default function PaddocksTableToolbar({ search, onSearch, state, onState,
 		>
 			<TextField
 				size="small"
-				placeholder="Buscar potrero o lote"
+				placeholder="Buscar potrero, lote o forraje"
 				value={search}
 				onChange={(event) => onSearch(event.target.value)}
 				sx={{ minWidth: { xs: '100%', sm: 280 } }}
 				slotProps={{
-					htmlInput: { 'aria-label': 'Buscar potrero o lote' },
+					htmlInput: { 'aria-label': 'Buscar potrero, lote o forraje' },
 					input: {
 						startAdornment: (
 							<InputAdornment position="start">

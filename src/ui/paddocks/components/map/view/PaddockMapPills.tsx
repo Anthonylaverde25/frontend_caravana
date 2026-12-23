@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { PaddockBoundary } from '@/core/paddocks/domain/entities/PaddockBoundary';
+import { standingCrop } from '@/core/paddocks/domain/rules/paddockMapRules';
 import PaddockMapPill, { PaddockPill, PillMark } from './PaddockMapPill';
 import { PaddockMapLayer, PaddockMapState, pillLine } from './paddockPaint';
 import { useHiddenPills } from './useHiddenPills';
@@ -15,10 +16,12 @@ interface PaddockMapPillsProps {
 function markOf(paddock: PaddockMapState | undefined): PillMark {
 	if (!paddock || paddock.kind === 'PEN') return 'neutral';
 
-	return paddock.isOccupied ? 'occupied' : 'free';
+	if (paddock.isOccupied) return 'occupied';
+
+	return standingCrop(paddock) ? 'crop' : 'free';
 }
 
-/** A label per outline with what the layer tells: heads and days, or the load. */
+/** A label per outline with what the layer tells: heads and days, the load, or its use. */
 export default function PaddockMapPills({
 	boundaries,
 	occupancyById,

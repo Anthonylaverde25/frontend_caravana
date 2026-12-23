@@ -1,23 +1,39 @@
+import type { PaddockLandUse } from '@/core/paddocks/domain/entities/PaddockCover';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
+import { coverLabel } from '@/core/paddocks/domain/rules/paddockCoverRules';
 import {
 	loadStep,
 	occupiedStep,
-	restProgressLabel,
-	restStep,
-	ScaleStep
+	RestStage,
+	restShortLabel,
+	restStage,
+	ScaleStep,
+	standingCrop
 } from '@/core/paddocks/domain/rules/paddockMapRules';
-import { daysLabel, sinceLabel } from '@/core/paddocks/domain/rules/paddockRules';
+import { sinceLabel } from '@/core/paddocks/domain/rules/paddockRules';
 import { BOUNDARY_COLORS } from '../boundaryLayerStyle';
 
 /** What the fill of the outlines tells. */
-export type PaddockMapLayer = 'occupancy' | 'load';
+export type PaddockMapLayer = 'occupancy' | 'load' | 'use';
 
 type Scale = Record<ScaleStep, string>;
 
 /** Each scale also changes in lightness, so its steps are told apart without relying on the hue. */
 export const OCCUPIED_SCALE: Scale = { 0: '#FDE68A', 1: '#F59E0B', 2: '#C2410C' };
-export const REST_SCALE: Scale = { 0: '#A7F3D0', 1: '#34D399', 2: '#047857' };
+export const REST_COLORS: Record<RestStage, string> = {
+	NEW: '#F1F5F0',
+	RECOVERING: '#86C67C',
+	READY: '#047857',
+	PAST: '#7C3AED'
+};
 export const LOAD_SCALE: Scale = { 0: '#BFDBFE', 1: '#60A5FA', 2: '#1D4ED8' };
+/** Told apart also in lightness and without red-green; the crop keeps its color in the rest layer. */
+export const USE_COLORS: Record<PaddockLandUse, string> = {
+	FORAGE: '#15803D',
+	NATURAL: '#A7F3D0',
+	STUBBLE: '#DDB27A',
+	CROP: '#0EA5E9'
+};
 /** A pen is always in use: days in it say nothing, so it has no scale. */
 export const PEN_COLOR = '#CBD5E1';
 
@@ -32,7 +48,8 @@ export type PaddockMapState = Pick<
 	| 'effectiveRestTargetDays'
 	| 'heads'
 	| 'headsPerHa'
->;
+> &
+	Partial<Pick<PaddockOccupancy, 'currentCover'>>;
 
 export interface PaddockPaint {
 	color: string;
@@ -55,13 +72,17 @@ export function paintOf(paddock: PaddockMapState | undefined, layer: PaddockMapL
 			: filled(LOAD_SCALE[loadStep(paddock.headsPerHa)]);
 	}
 
+	if (layer === 'use') return paddock.currentCover ? filled(USE_COLORS[paddock.currentCover.landUse]) : UNPAINTED;
+
 	if (paddock.kind === 'PEN') return { color: PEN_COLOR, opacity: paddock.isOccupied ? FILL_OPACITY : 0.2 };
 
 	if (paddock.isOccupied) return filled(OCCUPIED_SCALE[occupiedStep(paddock.daysOccupied ?? 0)]);
 
+	if (standingCrop(paddock)) return filled(USE_COLORS.CROP);
+
 	if (paddock.daysResting === null || paddock.effectiveRestTargetDays === null) return UNPAINTED;
 
-	return filled(REST_SCALE[restStep(paddock.daysResting, paddock.effectiveRestTargetDays)]);
+	return filled(REST_COLORS[restStage(paddock.daysResting, paddock.effectiveRestTargetDays)]);
 }
 
 const heads = (paddock: PaddockMapState) => `${paddock.heads.toLocaleString('es-AR')} cab.`;
@@ -70,7 +91,13 @@ const heads = (paddock: PaddockMapState) => `${paddock.heads.toLocaleString('es-
 export function pillLine(paddock: PaddockMapState | undefined, layer: PaddockMapLayer): string {
 	if (!paddock) return 'Archivado';
 
-	if (!paddock.isOccupied) return layer === 'load' || paddock.kind === 'PEN' ? 'Vacío' : restProgressLabel(paddock);
+	if (layer === 'use') {
+		if (paddock.kind === 'PEN') return 'Corral';
+
+		return paddock.currentCover ? coverLabel(paddock.currentCover, true) : 'Sin uso cargado';
+	}
+
+	if (!paddock.isOccupied) return layer === 'load' || paddock.kind === 'PEN' ? 'Vacío' : restShortLabel(paddock);
 
 	if (paddock.kind === 'PEN') return heads(paddock);
 
@@ -82,5 +109,5 @@ export function pillLine(paddock: PaddockMapState | undefined, layer: PaddockMap
 
 	const days = paddock.daysOccupied ?? 0;
 
-	return `${heads(paddock)} · ${days === 0 ? sinceLabel(0) : daysLabel(days)}`;
+	return `${heads(paddock)} · ${days === 0 ? sinceLabel(0) : `${days} d`}`;
 }

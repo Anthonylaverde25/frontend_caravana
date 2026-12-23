@@ -13,7 +13,7 @@ import PaddockBoundariesLayer from '@/ui/paddocks/components/map/PaddockBoundari
 import MapLayerSwitch from '@/ui/paddocks/components/map/view/MapLayerSwitch';
 import PaddockMapLegend from '@/ui/paddocks/components/map/view/PaddockMapLegend';
 import PaddockMapPills from '@/ui/paddocks/components/map/view/PaddockMapPills';
-import { type PaddockMapState, paintOf } from '@/ui/paddocks/components/map/view/paddockPaint';
+import { type PaddockMapLayer, type PaddockMapState, paintOf } from '@/ui/paddocks/components/map/view/paddockPaint';
 import { useEntityDrawer } from '../../entity-drawer/EntityDrawerContext';
 
 /** Opacity left to the paddocks the answer is not about. */
@@ -43,7 +43,7 @@ interface PaddockMapCanvasProps {
 export default function PaddockMapCanvas({ block, height, compact }: PaddockMapCanvasProps) {
 	const canView = useCan()(Permission.HERD_BATCHES_VIEW);
 	const { data, isLoading, isError } = usePaddockBoundaries();
-	const [layer, setLayer] = useState(block.layer);
+	const [layer, setLayer] = useState<PaddockMapLayer>(block.layer);
 	const drawer = useEntityDrawer();
 
 	const stateById = useMemo(() => new Map(block.paddocks.map((p) => [p.id, toState(p)])), [block.paddocks]);

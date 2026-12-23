@@ -24,6 +24,7 @@ import { batchSchema, BatchFormValues } from './BatchSchema';
 import BatchTypeSelector from './create/BatchTypeSelector';
 import ManagementSystemSelector from './create/ManagementSystemSelector';
 import { useBatchClassification } from './create/useBatchClassification';
+import NewBatchCropAlert from './create/NewBatchCropAlert';
 import NewBatchPaddockSection from './create/NewBatchPaddockSection';
 import { asksServiceEntry, needsJoinChoice, newBatchPlace, type NewBatchEntry, type NewBatchPaddock } from './create/newBatchPaddock';
 
@@ -216,6 +217,7 @@ function CreateBatchDialog({
       <form onSubmit={handleSubmit(handleOnSuccess)}>
         <DialogContent sx={{ p: 3, bgcolor: 'background.paper' }}>
           <Stack spacing={3}>
+            {paddock && <NewBatchCropAlert paddock={paddock} />}
             <TextField
               {...register('name')}
               label="Nombre del Lote"

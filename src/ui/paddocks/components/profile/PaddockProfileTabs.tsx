@@ -1,30 +1,37 @@
 import { Box, ButtonBase } from '@mui/material';
+import type { PaddockKind } from '@/core/paddocks/domain/entities/Paddock';
 
-export const PADDOCK_TABS = ['summary', 'novelties', 'batches', 'movements'] as const;
+export const PADDOCK_TABS = ['summary', 'novelties', 'batches', 'movements', 'land-use'] as const;
 export type PaddockTab = (typeof PADDOCK_TABS)[number];
+
+/** A pen is a facility: it has no land use. */
+export const paddockTabs = (kind: PaddockKind): PaddockTab[] =>
+	PADDOCK_TABS.filter((tab) => kind === 'PASTURE' || tab !== 'land-use');
 
 const LABEL: Record<PaddockTab, string> = {
 	summary: 'Resumen',
 	novelties: 'Novedades',
 	batches: 'Lotes',
-	movements: 'Movimientos'
+	movements: 'Movimientos',
+	'land-use': 'Uso del suelo'
 };
 
 interface PaddockProfileTabsProps {
+	kind: PaddockKind;
 	value: PaddockTab;
 	counts: Partial<Record<PaddockTab, number>>;
 	onChange: (tab: PaddockTab) => void;
 }
 
 /** The sections of the paddock page, drawn like those of the batch page (HerdBatchTabs). */
-export default function PaddockProfileTabs({ value, counts, onChange }: PaddockProfileTabsProps) {
+export default function PaddockProfileTabs({ kind, value, counts, onChange }: PaddockProfileTabsProps) {
 	return (
 		<Box
 			component="nav"
 			aria-label="Secciones del potrero"
 			sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 3 }}
 		>
-			{PADDOCK_TABS.map((tab) => {
+			{paddockTabs(kind).map((tab) => {
 				const active = tab === value;
 				const count = counts[tab] ?? 0;
 

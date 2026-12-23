@@ -3,6 +3,7 @@ import { Box, Button, Typography } from '@mui/material';
 import { Permission } from '@/core/access/permissions';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { measuredArea, signedPct } from '@/core/paddocks/domain/rules/boundaryRules';
+import { coverLabel, sinceText } from '@/core/paddocks/domain/rules/paddockCoverRules';
 import { formatDate, formatHa, PADDOCK_KIND_LABEL } from '@/core/paddocks/domain/rules/paddockRules';
 import { useCan } from '@/features/access/useCan';
 import { EMPTY_VALUE } from '@/ui/herd/utils/herdFormat';
@@ -12,15 +13,17 @@ import PaddockComposition from './PaddockComposition';
 interface PaddockProfileSheetProps {
 	paddock: PaddockOccupancy;
 	onWeigh: (() => void) | null;
+	onRegisterUse: (() => void) | null;
 }
 
 const linkSx = { p: 0, minWidth: 0, fontSize: '0.8125rem', fontWeight: 500, textTransform: 'none' } as const;
 
 /** The side sheet of the paddock: what it is and who is in it. A column of the page, not a card. */
-export default function PaddockProfileSheet({ paddock, onWeigh }: PaddockProfileSheetProps) {
+export default function PaddockProfileSheet({ paddock, onWeigh, onRegisterUse }: PaddockProfileSheetProps) {
 	const canEdit = useCan()(Permission.SETTINGS_LIVESTOCK_WRITE);
 	const { adopt, pending } = useAdoptMeasuredAction();
 	const measured = measuredArea(paddock);
+	const cover = paddock.currentCover;
 	const since = paddock.isOccupied ? paddock.occupiedSince : paddock.lastLeftOn;
 
 	return (
@@ -47,6 +50,32 @@ export default function PaddockProfileSheet({ paddock, onWeigh }: PaddockProfile
 				<Fact label={paddock.isOccupied ? 'Ocupado desde' : 'Descansa desde'}>
 					{since ? formatDate(since) : EMPTY_VALUE}
 				</Fact>
+				{paddock.kind === 'PASTURE' && (
+					<Fact
+						label="Uso"
+						wide
+					>
+						{cover ? coverLabel(cover) : 'Sin uso cargado'}
+						{cover && (
+							<Box
+								component="span"
+								sx={{ fontWeight: 400, color: 'text.secondary' }}
+							>
+								{` · ${sinceText(cover)}`}
+							</Box>
+						)}
+						{onRegisterUse && (
+							<Button
+								variant="text"
+								size="small"
+								onClick={onRegisterUse}
+								sx={{ ...linkSx, display: 'block', mt: 0.5 }}
+							>
+								Registrar uso
+							</Button>
+						)}
+					</Fact>
+				)}
 				{paddock.code && <Fact label="Código">{paddock.code}</Fact>}
 				{measured && (
 					<Fact

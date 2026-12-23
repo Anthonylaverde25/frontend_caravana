@@ -13,6 +13,7 @@ export type SettingsSectionId =
   | 'service-reminder'
   | 'male-service-age'
   | 'paddocks'
+  | 'forages'
   | 'warehouses'
   | 'item-units'
   | 'item-categories'
@@ -100,6 +101,7 @@ export const SETTINGS_NAVIGATION_GROUPS: SettingsNavGroupConfig[] = [
         permission: LIVESTOCK_VIEW,
       },
       { id: 'paddocks', icon: 'heroicons-outline:map', title: 'Potreros', description: 'Potreros y corrales del campo, con su superficie.', permission: LIVESTOCK_VIEW },
+      { id: 'forages', icon: 'lucide:sprout', title: 'Forrajes', description: 'Plantas que puede tener un potrero, anuales y perennes.', permission: LIVESTOCK_VIEW },
       { id: 'work-templates', icon: 'heroicons-outline:document-text', title: 'Plantillas de trabajo', description: 'Catálogo de planillas zootécnicas y documentos de manga listos para imprimir.', permission: LIVESTOCK_VIEW },
     ],
   },

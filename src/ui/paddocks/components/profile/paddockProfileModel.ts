@@ -25,7 +25,7 @@ export function paddockFigures(paddock: PaddockOccupancy): HerdFigure[] {
 			{
 				label: 'Descanso',
 				value: paddock.daysResting === null ? EMPTY_VALUE : capitalized(sinceLabel(paddock.daysResting)),
-				hint: paddock.daysResting === null ? 'Sin uso registrado' : target ? capitalized(target) : ''
+				hint: paddock.daysResting === null ? 'Nunca tuvo lotes' : target ? capitalized(target) : ''
 			}
 		];
 	}

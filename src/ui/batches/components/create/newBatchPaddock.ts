@@ -1,7 +1,7 @@
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 
-/** The paddock a batch is created in, with the service whose bulls are there (if any). */
-export type NewBatchPaddock = Pick<PaddockOccupancy, 'id' | 'name' | 'service'>;
+/** The paddock a batch is created in, with the service whose bulls are there (if any) and its current use. */
+export type NewBatchPaddock = Pick<PaddockOccupancy, 'id' | 'name' | 'service' | 'currentCover'>;
 
 /** Whether the females that go into the new batch enter the service of the bulls in its paddock. */
 export type NewBatchEntry = 'INCLUDE' | 'ACCEPT';

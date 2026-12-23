@@ -13,16 +13,25 @@ interface PaddockSummaryTabProps {
 	/** The novelties lines; null when there are none. */
 	novelties: ReactNode;
 	onWeigh: (() => void) | null;
+	/** «Registrar uso»; null without permission. */
+	onRegisterUse: (() => void) | null;
 	onShowTab: (tab: PaddockTab) => void;
 }
 
 /** "Resumen", on the mould of the batch page: the side sheet and, beside it, figures and sections. */
-export default function PaddockSummaryTab({ paddock, novelties, onWeigh, onShowTab }: PaddockSummaryTabProps) {
+export default function PaddockSummaryTab({
+	paddock,
+	novelties,
+	onWeigh,
+	onRegisterUse,
+	onShowTab
+}: PaddockSummaryTabProps) {
 	return (
 		<Box sx={{ flex: 1, display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', bgcolor: 'background.paper' }}>
 			<PaddockProfileSheet
 				paddock={paddock}
 				onWeigh={onWeigh}
+				onRegisterUse={onRegisterUse}
 			/>
 			<Box sx={{ flex: '999 1 560px', minWidth: 0, '& > * + *': { borderTop: 1, borderColor: 'divider' } }}>
 				<HerdFigureGrid figures={paddockFigures(paddock)} />

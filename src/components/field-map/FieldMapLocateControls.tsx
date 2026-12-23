@@ -11,7 +11,7 @@ const ZOOM_ON_POINT = 15;
  * «Mi ubicación» and «Ir a coordenadas» (RF6): how a producer reaches the field the first time. The
  * device position only moves the map; it is not sent anywhere.
  */
-export default function FieldMapLocateControls() {
+export default function FieldMapLocateControls({ below = false }: { below?: boolean }) {
 	const map = useFieldMap();
 	const { enqueueSnackbar } = useSnackbar();
 	const [askCoordinates, setAskCoordinates] = useState(false);
@@ -40,10 +40,10 @@ export default function FieldMapLocateControls() {
 			<Paper
 				elevation={1}
 				sx={{
-					// Under MapLibre's zoom buttons: the bottom corners hold the scale and the credits.
+					// Next to MapLibre's zoom buttons: under them, or above them when they are at the bottom.
 					position: 'absolute',
 					right: 10,
-					top: 108,
+					...(below ? { bottom: 151 } : { top: 108 }),
 					display: 'flex',
 					flexDirection: 'column',
 					borderRadius: '6px',

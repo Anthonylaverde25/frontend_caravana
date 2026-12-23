@@ -1,24 +1,34 @@
-import { lazy, Suspense } from 'react';
+import { lazy, type ReactNode, Suspense } from 'react';
 import { Box, Skeleton } from '@mui/material';
-import { MAP_HEIGHT } from './mapCardSx';
 
 // Lazy: MapLibre, Terra Draw and turf are only downloaded when someone opens the map.
 const PaddocksMapWorkspace = lazy(() => import('./PaddocksMapWorkspace'));
 
-/** Map mode of the Paddocks screen: the satellite photo with each paddock's outline. */
-export default function PaddocksMapPanel() {
+interface PaddocksMapPanelProps {
+	/** «Lista | Mapa» of the screen, placed with the map's own controls. */
+	layoutToggle: ReactNode;
+	/** Before the title, when the map is the whole page. */
+	leading?: ReactNode;
+	/** '100%' fills the page; a tab that keeps its own header gives a height. */
+	height?: string;
+}
+
+/** Map mode of the Paddocks screen: one row of controls, the satellite photo and the chosen paddock beside it. */
+export default function PaddocksMapPanel({ layoutToggle, leading, height = '100%' }: PaddocksMapPanelProps) {
 	return (
-		<Box sx={{ p: { xs: 1.5, md: 2 } }}>
+		<Box sx={{ height, minHeight: 420, display: 'flex', flexDirection: 'column' }}>
 			<Suspense
 				fallback={
 					<Skeleton
-						variant="rounded"
-						height={MAP_HEIGHT}
-						sx={{ borderRadius: '8px' }}
+						variant="rectangular"
+						sx={{ flex: 1 }}
 					/>
 				}
 			>
-				<PaddocksMapWorkspace />
+				<PaddocksMapWorkspace
+					layoutToggle={layoutToggle}
+					leading={leading}
+				/>
 			</Suspense>
 		</Box>
 	);

@@ -22,6 +22,10 @@ export interface FieldMapProps {
 	height?: number | string;
 	/** Roads and place names over the photo (MP6). */
 	labels?: boolean;
+	/** Edge to edge in its container, without rounded corners. */
+	square?: boolean;
+	/** Zoom buttons in the bottom corner, above the credits, instead of the top one. */
+	controlsBelow?: boolean;
 	/** Layers and controls that use the map through useFieldMap(). */
 	children?: ReactNode;
 }
@@ -30,7 +34,15 @@ export interface FieldMapProps {
  * Shared satellite map (MapLibre over Esri imagery). Loaded on demand by the screens that use it,
  * so nobody downloads the map engine unless they open a map.
  */
-export default function FieldMap({ center, zoom = 14, height = 520, labels = true, children }: FieldMapProps) {
+export default function FieldMap({
+	center,
+	zoom = 14,
+	height = 520,
+	labels = true,
+	square = false,
+	controlsBelow = false,
+	children
+}: FieldMapProps) {
 	const containerRef = useRef<HTMLDivElement | null>(null);
 	const apiKey = getEsriApiKey();
 	const [failure, setFailure] = useState<FieldMapFailure | null>(apiKey ? null : 'missing-key');
@@ -65,7 +77,7 @@ export default function FieldMap({ center, zoom = 14, height = 520, labels = tru
 			return undefined;
 		}
 
-		map.addControl(new NavigationControl({ visualizePitch: false }), 'top-right');
+		map.addControl(new NavigationControl({ visualizePitch: false }), controlsBelow ? 'bottom-right' : 'top-right');
 		map.addControl(new ScaleControl({ unit: 'metric' }), 'bottom-left');
 
 		let loaded = false;
@@ -100,7 +112,7 @@ export default function FieldMap({ center, zoom = 14, height = 520, labels = tru
 			setReadyMap(null);
 			map.remove();
 		};
-	}, [apiKey, lng, lat, zoom]);
+	}, [apiKey, lng, lat, zoom, controlsBelow]);
 
 	return (
 		<Box
@@ -109,7 +121,7 @@ export default function FieldMap({ center, zoom = 14, height = 520, labels = tru
 				width: '100%',
 				height,
 				overflow: 'hidden',
-				borderRadius: '8px'
+				borderRadius: square ? 0 : '8px'
 			}}
 		>
 			<Box

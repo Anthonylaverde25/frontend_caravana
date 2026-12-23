@@ -4,11 +4,13 @@ import { Box, Paper, Stack, Typography } from '@mui/material';
 import ViewLayout from 'src/components/ViewLayout';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import HomeViewHeader from '@/ui/home/components/HomeViewHeader';
+import HomeViewSwitcher from '@/ui/home/components/HomeViewSwitcher';
 import HerdKpiStrip from '@/ui/herd/components/list/HerdKpiStrip';
 import PaddockOccupancyView from '../components/occupancy/PaddockOccupancyView';
 import PaddocksHeaderKpis from '../components/occupancy/PaddocksHeaderKpis';
 import PaddocksLayoutToggle, { PaddocksLayout } from '../components/map/PaddocksLayoutToggle';
 import PaddocksMapPanel from '../components/map/PaddocksMapPanel';
+import { MAP_HEIGHT } from '../components/map/mapCardSx';
 
 interface PaddocksViewProps {
 	subHeader?: ReactNode;
@@ -61,9 +63,32 @@ export default function PaddocksView({ subHeader, homeMode = false }: PaddocksVi
 				bgcolor: 'background.default'
 			}}
 		>
-			{layout === 'map' ? <PaddocksMapPanel /> : <PaddockOccupancyView homeMode={homeMode} />}
+			{layout === 'map' ? (
+				<PaddocksMapPanel
+					layoutToggle={layoutToggle}
+					height={MAP_HEIGHT}
+				/>
+			) : (
+				<PaddockOccupancyView homeMode={homeMode} />
+			)}
 		</Paper>
 	);
+
+	// The map takes the whole page: one row of controls and the field.
+	if (homeMode && layout === 'map') {
+		return (
+			<ViewLayout
+				showHeader={false}
+				scroll="content"
+				className="p-0 sm:p-0"
+			>
+				<PaddocksMapPanel
+					layoutToggle={layoutToggle}
+					leading={<HomeViewSwitcher />}
+				/>
+			</ViewLayout>
+		);
+	}
 
 	if (homeMode) {
 		return (
@@ -115,7 +140,7 @@ export default function PaddocksView({ subHeader, homeMode = false }: PaddocksVi
 		>
 			<Stack spacing={2}>
 				<HerdKpiStrip batches={stocked} />
-				<Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>{layoutToggle}</Box>
+				{layout === 'list' && <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>{layoutToggle}</Box>}
 				{occupancyCard}
 			</Stack>
 		</ViewLayout>

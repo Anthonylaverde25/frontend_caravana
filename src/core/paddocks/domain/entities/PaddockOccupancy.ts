@@ -1,4 +1,5 @@
 import { Paddock } from './Paddock';
+import { PaddockCover } from './PaddockCover';
 
 /** An incident without an order that lives in the paddock: bulls and females together with no service (P13/P16). */
 export interface PaddockIncident {
@@ -90,6 +91,8 @@ export interface PaddockOccupancy extends Paddock {
 	bullsServingHere: PaddockServingBull[];
 	/** Bulls of a batch here that serve in another paddock: `heads` already leaves them out. */
 	bullsServingAway: PaddockServingBull[];
+	/** What it is used for today, with its plants; null when never recorded, and always in a pen. */
+	currentCover: PaddockCover | null;
 }
 
 /** A batch that is in no paddock today. */

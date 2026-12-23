@@ -4,12 +4,16 @@ import type { PaddockMapLayer } from './paddockPaint';
 interface MapLayerSwitchProps {
 	value: PaddockMapLayer;
 	onChange: (layer: PaddockMapLayer) => void;
+	/** In a row of controls instead of floating over the map. */
+	inline?: boolean;
+	/** Also by land use; off where the state shown does not know it. */
+	withUse?: boolean;
 }
 
 const buttonSx = {
 	textTransform: 'none',
 	px: 1.75,
-	py: 0.9,
+	py: 0.95,
 	fontSize: '0.8rem',
 	fontWeight: 600,
 	lineHeight: 1.3,
@@ -18,11 +22,15 @@ const buttonSx = {
 } as const;
 
 /** What the color of the paddocks tells. */
-export default function MapLayerSwitch({ value, onChange }: MapLayerSwitchProps) {
+export default function MapLayerSwitch({ value, onChange, inline = false, withUse = false }: MapLayerSwitchProps) {
 	return (
 		<Paper
-			elevation={1}
-			sx={{ position: 'absolute', top: 12, left: 12, zIndex: 2, borderRadius: '8px', overflow: 'hidden' }}
+			elevation={inline ? 0 : 1}
+			sx={{
+				borderRadius: '8px',
+				overflow: 'hidden',
+				...(inline ? { bgcolor: 'action.hover' } : { position: 'absolute', top: 12, left: 12, zIndex: 2 })
+			}}
 		>
 			<ToggleButtonGroup
 				size="small"
@@ -35,7 +43,7 @@ export default function MapLayerSwitch({ value, onChange }: MapLayerSwitchProps)
 					value="occupancy"
 					sx={buttonSx}
 				>
-					Ocupación y descanso
+					Descanso
 				</ToggleButton>
 				<ToggleButton
 					value="load"
@@ -43,6 +51,14 @@ export default function MapLayerSwitch({ value, onChange }: MapLayerSwitchProps)
 				>
 					Carga
 				</ToggleButton>
+				{withUse && (
+					<ToggleButton
+						value="use"
+						sx={buttonSx}
+					>
+						Uso
+					</ToggleButton>
+				)}
 			</ToggleButtonGroup>
 		</Paper>
 	);

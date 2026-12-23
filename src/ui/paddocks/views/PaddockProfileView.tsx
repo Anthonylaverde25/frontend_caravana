@@ -11,13 +11,15 @@ import HerdBatchSection from '@/ui/herd/components/detail/summary/HerdBatchSecti
 import { useHerdNavigatorActions } from '@/ui/herd/hooks/useHerdNavigatorActions';
 import { paddockProfilePath, PADDOCKS_TABLE_ROUTE } from '@/ui/ximon/ximonRoutes';
 import BringBatchesDialog from '../components/bring/BringBatchesDialog';
+import RegisterCoverDialog from '../components/cover/RegisterCoverDialog';
 import PaddockBatchDialogs from '../components/occupancy/PaddockBatchDialogs';
 import { addBatchItems, wholePaddockItems } from '../components/occupancy/paddockMenuItems';
 import PaddockBatchesTab from '../components/profile/PaddockBatchesTab';
+import PaddockLandUseTab from '../components/profile/PaddockLandUseTab';
 import PaddockMovementsTab from '../components/profile/PaddockMovementsTab';
 import PaddockNovelties, { usePaddockNoveltyCount } from '../components/profile/PaddockNovelties';
 import PaddockProfileActions from '../components/profile/PaddockProfileActions';
-import PaddockProfileTabs, { PADDOCK_TABS, type PaddockTab } from '../components/profile/PaddockProfileTabs';
+import PaddockProfileTabs, { paddockTabs, type PaddockTab } from '../components/profile/PaddockProfileTabs';
 import PaddockSummaryTab from '../components/profile/PaddockSummaryTab';
 
 /** /paddocks-2/:paddockId, under evaluation: the page of one paddock, on the mould of the batch page. */
@@ -25,8 +27,7 @@ export default function PaddockProfileView() {
 	const navigate = useNavigate();
 	const { paddockId } = useParams();
 	const [searchParams, setSearchParams] = useSearchParams();
-	const tab = PADDOCK_TABS.find((key) => key === searchParams.get('tab')) ?? 'summary';
-	const [dialog, setDialog] = useState<'create' | 'bring' | null>(null);
+	const [dialog, setDialog] = useState<'create' | 'bring' | 'land-use' | null>(null);
 
 	const { data, isLoading, isError } = usePaddockOccupancy();
 	const { data: batchData } = useBatches(undefined, undefined, 'own');
@@ -74,9 +75,11 @@ export default function PaddockProfileView() {
 		);
 	}
 
+	const tab = paddockTabs(paddock.kind).find((key) => key === searchParams.get('tab')) ?? 'summary';
 	const looseBatches = [...data.withoutPaddock, ...data.emptyWithoutPaddock];
 	const canRelease = canStartService && !paddock.service && paddock.batches.some((b) => b.females > 0);
 	const weigh = () => actions.weighPaddock(paddock);
+	const registerUse = () => setDialog('land-use');
 	const novelties =
 		noveltyCount > 0 ? (
 			<PaddockNovelties
@@ -115,6 +118,7 @@ export default function PaddockProfileView() {
 			}
 			subHeader={
 				<PaddockProfileTabs
+					kind={paddock.kind}
 					value={tab}
 					counts={{ novelties: noveltyCount, batches: paddock.batches.length }}
 					onChange={showTab}
@@ -126,6 +130,7 @@ export default function PaddockProfileView() {
 					paddock={paddock}
 					novelties={novelties}
 					onWeigh={canWeigh && paddock.heads > 0 ? weigh : null}
+					onRegisterUse={canMove ? registerUse : null}
 					onShowTab={showTab}
 				/>
 			)}
@@ -151,6 +156,13 @@ export default function PaddockProfileView() {
 				/>
 			)}
 			{tab === 'movements' && <PaddockMovementsTab paddockId={paddock.id} />}
+			{tab === 'land-use' && (
+				<PaddockLandUseTab
+					paddock={paddock}
+					canWrite={canMove}
+					onRegister={registerUse}
+				/>
+			)}
 
 			<CreateBatchDialog
 				open={dialog === 'create'}
@@ -161,6 +173,13 @@ export default function PaddockProfileView() {
 				<BringBatchesDialog
 					paddock={paddock}
 					batches={looseBatches}
+					onClose={() => setDialog(null)}
+				/>
+			)}
+			{dialog === 'land-use' && (
+				<RegisterCoverDialog
+					paddock={paddock}
+					current={paddock.currentCover}
 					onClose={() => setDialog(null)}
 				/>
 			)}

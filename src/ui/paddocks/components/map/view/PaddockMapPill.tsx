@@ -4,9 +4,10 @@ import { Marker } from 'maplibre-gl';
 import { Box, ButtonBase } from '@mui/material';
 import type { LngLat } from '@/core/paddocks/domain/entities/PaddockBoundary';
 import { useFieldMap } from '@/components/field-map/fieldMapContext';
+import { USE_COLORS } from './paddockPaint';
 
-/** Filled = with animals, ring = empty, grey = a pen or an archived paddock: told by shape, not only by hue. */
-export type PillMark = 'occupied' | 'free' | 'neutral';
+/** Filled = with animals, ring = empty (blue under a crop), grey = a pen or an archived paddock: told by shape, not only by hue. */
+export type PillMark = 'occupied' | 'free' | 'crop' | 'neutral';
 
 export interface PaddockPill {
 	paddockId: number;
@@ -29,6 +30,7 @@ interface PaddockMapPillProps {
 const MARK_SX: Record<PillMark, object> = {
 	occupied: { bgcolor: '#C2410C', border: '2px solid #FFFFFF' },
 	free: { border: '3px solid #059669' },
+	crop: { border: `3px solid ${USE_COLORS.CROP}` },
 	neutral: { bgcolor: '#64748B', border: '2px solid #FFFFFF' }
 };
 
