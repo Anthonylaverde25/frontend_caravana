@@ -43,7 +43,7 @@ export default function PaddocksTable({ paddocks, sort, onSort, from, onOpen }: 
 	return (
 		<SheetGrid
 			minWidth={1560}
-			maxHeight={{ xs: 520, lg: 'calc(100vh - 270px)' }}
+			maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 270px)' }}
 			sx={{ '& table': { tableLayout: 'fixed' } }}
 		>
 			<TableHead>

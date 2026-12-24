@@ -40,10 +40,23 @@
     #fuse-toolbar,
     #fuse-footer,
     #fuse-navbar,
+    #fuse-module-menu,
     #fuse-settings-presets,
     #fuse-layout .ps > .ps__rail-x,
     #fuse-layout .ps > .ps__rail-y {
         display: none !important;
+    }
+
+    /* On screen the sheet has its own scroll; on paper it runs over the pages. */
+    #fuse-layout,
+    #fuse-frame-body,
+    #fuse-main,
+    #fuse-sheet {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        border: 0 !important;
     }
 
     #fuse-layout .ps {

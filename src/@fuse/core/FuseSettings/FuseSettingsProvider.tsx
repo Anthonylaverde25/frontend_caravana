@@ -23,6 +23,9 @@ const getInitialSettings = (): FuseSettingsConfigType => {
 
 const initialSettings = getInitialSettings();
 
+/** The frame comes from the code: a copy saved with the user's settings would bring back the previous one. */
+const withoutLayout = (settings?: PartialDeep<FuseSettingsConfigType>) => _.omit(settings, 'layout');
+
 interface FuseSettingsProviderProps extends WithRouterProps {
 	children: ReactNode;
 	data: User;
@@ -45,7 +48,7 @@ class FuseSettingsProvider extends Component<FuseSettingsProviderProps, FuseSett
 
 		const userSettings = props?.data?.settings;
 
-		const initial = _.merge({}, initialSettings, userSettings);
+		const initial = _.merge({}, initialSettings, withoutLayout(userSettings));
 
 		this.state = {
 			initial,
@@ -61,7 +64,7 @@ class FuseSettingsProvider extends Component<FuseSettingsProviderProps, FuseSett
 		const userSettingsChanged = !_.isEqual(user?.settings, prevState.userSettings);
 
 		const defaults = userSettingsChanged
-			? generateSettings(prevState.defaults, user?.settings)
+			? generateSettings(prevState.defaults, withoutLayout(user?.settings))
 			: prevState.defaults;
 
 		const matchedSettings = getFuseRouteParamUtil(location.pathname, 'settings', true);

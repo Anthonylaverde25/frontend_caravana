@@ -21,7 +21,7 @@ export default function ForagesGrid({ forages, onEdit, onToggle, readOnly }: For
 	return (
 		<SheetGrid
 			minWidth={640}
-			maxHeight={{ xs: 520, lg: 'calc(100vh - 380px)' }}
+			maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 380px)' }}
 		>
 			<TableHead>
 				<TableRow>

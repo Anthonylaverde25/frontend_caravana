@@ -3,7 +3,8 @@ import { Dialog, Box, Typography, alpha } from '@mui/material';
 import { useNavigate } from 'react-router';
 import useNavigationItems from '@/components/theme-layouts/components/navigation/hooks/useNavigationItems';
 import { useGrantedPermissions } from '@/features/access/useCan';
-import { Permission, satisfies } from '@/core/access/permissions';
+import { satisfies } from '@/core/access/permissions';
+import { XIMON_ROUTE, type XimonPromptNavigationState } from '@/ui/ximon/ximonRoutes';
 import { SETTINGS_NAVIGATION_GROUPS, settingsSectionPath } from '@/ui/settings/config/settingsNavigation';
 import {
   HeaderQuickAction,
@@ -17,6 +18,8 @@ export type { HeaderQuickAction };
 
 export type QuickActionsMenuProps = {
   className?: string;
+  /** What opens the window, when the frame draws its own; by default the «Acciones rápidas» button. */
+  renderTrigger?: (open: () => void) => React.ReactNode;
 };
 
 const normalize = (value: string): string =>
@@ -29,7 +32,7 @@ const normalize = (value: string): string =>
  * Centered Command Palette (Cmd+K / Ctrl+K / Alt+A) for GANADERO v1.
  * Indexes permission-filtered Quick Actions, main Navigation screens, and Settings sections.
  */
-export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = '' }) => {
+export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = '', renderTrigger }) => {
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -70,7 +73,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = 
   }, []);
 
   // Build permission-filtered Command Palette catalog
-  const allItems = useMemo<HeaderQuickAction[]>(() => {
+  const catalog = useMemo(() => {
     const quickActions = QUICK_ACTIONS_REGISTRY.filter((action) =>
       satisfies(granted, action.permission)
     );
@@ -91,51 +94,15 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = 
 
         return {
           id: `nav-${item.id}`,
-          category: 'Ir a pantalla',
+          category: 'Ir a',
           title: item.title ?? item.url ?? '',
           subtitle: groupLabel,
           icon: item.icon ?? 'heroicons-outline:document',
           route: item.url as string,
           color: '#0ea5e9',
-          keywords: `${item.url} ${groupLabel}`,
+          keywords: `${item.url} ${groupLabel} ${item.keywords ?? ''} ${(item.sections ?? []).map((section) => section.title).join(' ')}`,
         };
       });
-
-    const homeSubScreens: HeaderQuickAction[] = (
-      [
-        {
-          id: 'nav-home-dashboard',
-          category: 'Ir a pantalla',
-          title: 'Dashboard',
-          subtitle: 'Inicio',
-          icon: 'heroicons-outline:squares-2x2',
-          route: '/dashboard',
-          color: '#0ea5e9',
-          keywords: '/dashboard inicio tablero indicadores kpi',
-        },
-        {
-          id: 'nav-home-tasks',
-          category: 'Ir a pantalla',
-          title: 'Tareas',
-          subtitle: 'Inicio',
-          icon: 'heroicons-outline:check-circle',
-          route: '/tasks',
-          color: '#0ea5e9',
-          keywords: '/tasks inicio tareas pendientes urgentes',
-        },
-        {
-          id: 'nav-home-paddocks',
-          category: 'Ir a pantalla',
-          title: 'Potreros',
-          subtitle: 'Inicio',
-          icon: 'heroicons-outline:map',
-          route: '/paddocks',
-          color: '#0ea5e9',
-          keywords: '/paddocks inicio potreros lotes rotacion pasturas',
-          permission: Permission.HERD_BATCHES_VIEW,
-        },
-      ] as HeaderQuickAction[]
-    ).filter((item) => satisfies(granted, item.permission));
 
     const settingsItems: HeaderQuickAction[] = SETTINGS_NAVIGATION_GROUPS.flatMap((group) =>
       group.items
@@ -152,20 +119,33 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = 
         }))
     );
 
-    return [...quickActions, ...navScreens, ...homeSubScreens, ...settingsItems];
+    return { quickActions, navScreens, settingsItems };
   }, [flattenData, granted]);
 
   const filteredItems = useMemo(() => {
-    const q = normalize(searchQuery.trim());
-    if (!q) return allItems;
+    const { quickActions, navScreens, settingsItems } = catalog;
+    const question = searchQuery.trim();
+    // Nothing typed: what one came to do goes first.
+    if (!question) return [...quickActions, ...navScreens, ...settingsItems];
 
-    return allItems.filter((item) => {
-      const haystack = normalize(
-        `${item.title} ${item.subtitle} ${item.category} ${item.keywords ?? ''}`
+    const q = normalize(question);
+    const matching = (items: HeaderQuickAction[]) =>
+      items.filter((item) =>
+        normalize(`${item.title} ${item.subtitle} ${item.category} ${item.keywords ?? ''}`).includes(q)
       );
-      return haystack.includes(q);
-    });
-  }, [allItems, searchQuery]);
+    const ask: HeaderQuickAction = {
+      id: 'ask-ximon',
+      category: 'Preguntar a XIMON',
+      title: `«${question}»`,
+      subtitle: 'Abre una consulta con esta pregunta',
+      icon: 'lucide:sparkles',
+      route: XIMON_ROUTE,
+      state: { prompt: question } satisfies XimonPromptNavigationState,
+      color: '#8b5cf6',
+    };
+
+    return [...matching(navScreens), ask, ...matching(quickActions), ...matching(settingsItems)];
+  }, [catalog, searchQuery]);
 
   const handleQueryChange = (value: string) => {
     setSearchQuery(value);
@@ -173,8 +153,8 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = 
   };
 
   const handleSelectAction = useCallback(
-    (route: string) => {
-      navigate(route);
+    (action: HeaderQuickAction) => {
+      navigate(action.route, { state: action.state });
       handleClose();
     },
     [navigate, handleClose]
@@ -195,7 +175,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = 
       e.preventDefault();
       const target = filteredItems[selectedIndex];
       if (target) {
-        handleSelectAction(target.route);
+        handleSelectAction(target);
       }
     } else if (e.key === 'Escape') {
       e.preventDefault();
@@ -205,7 +185,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = 
 
   return (
     <>
-      <QuickActionsTrigger open={open} onClick={handleOpen} className={className} />
+      {renderTrigger ? renderTrigger(handleOpen) : <QuickActionsTrigger open={open} onClick={handleOpen} className={className} />}
 
       <Dialog
         id="command-palette-dialog"

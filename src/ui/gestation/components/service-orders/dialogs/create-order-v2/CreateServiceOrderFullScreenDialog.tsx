@@ -86,7 +86,7 @@ export const CreateServiceOrderFullScreenDialog: React.FC<CreateServiceOrderFull
 	const lotsProps = { batches, allCaravans, femalesByBatch, owingTacto, mode, type, selection, postpartumRest: postpartumRest.byFemale };
 	const lotsHeight = hasBullsSection
 		? { xs: 440, lg: 380 }
-		: { xs: 440, lg: plansSemen ? 'calc(100vh - 400px)' : 'calc(100vh - 300px)' };
+		: { xs: 440, lg: plansSemen ? 'calc(var(--page-height, 100vh) - 400px)' : 'calc(var(--page-height, 100vh) - 300px)' };
 
 	return (
 		<Dialog

@@ -120,7 +120,7 @@ export default function InseminationEntryDialog({ orderId, onClose }: Inseminati
               byId={semen.byId}
               tanks={tanks}
               onVoid={canVoid ? setVoiding : undefined}
-              maxHeight={{ xs: 520, lg: 'calc(100vh - 260px)' }}
+              maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 260px)' }}
             />
           </Paper>
         </Box>

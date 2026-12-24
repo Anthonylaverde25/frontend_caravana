@@ -112,7 +112,7 @@ const ExecuteBirthOrderContent: React.FC<{ order: BirthOrder; onClose: () => voi
             helperText="Precompletado automáticamente; cambialo sólo si la cerró otro operario."
           />
         </Box>
-        <BirthRollGrid females={females} state={state} errors={errors} maxHeight="calc(100vh - 440px)" allowOverdue />
+        <BirthRollGrid females={females} state={state} errors={errors} maxHeight="calc(var(--page-height, 100vh) - 440px)" allowOverdue />
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 1.5 }}>
         <Button onClick={onClose} disabled={execute.isPending} color="inherit" sx={{ textTransform: 'none', fontWeight: 600 }}>

@@ -117,7 +117,7 @@ export default function HerdNavigatorView({ subHeader }: { subHeader?: React.Rea
 									maxWidth: 340,
 									borderBottom: 'none',
 									borderRight: `1px solid ${theme.palette.divider}`,
-									height: 'calc(100vh - 300px)',
+									height: 'calc(var(--page-height, 100vh) - 300px)',
 									minHeight: 520,
 									maxHeight: 'none'
 								}

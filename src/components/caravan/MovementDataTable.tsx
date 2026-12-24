@@ -186,7 +186,7 @@ export default function MovementDataTable({
           bgcolor: 'background.paper',
         }}
       >
-        <TableContainer sx={{ maxHeight: 'calc(100vh - 330px)' }}>
+        <TableContainer sx={{ maxHeight: 'calc(var(--page-height, 100vh) - 330px)' }}>
           <Table stickyHeader size="small" sx={{ minWidth: 950, borderCollapse: 'collapse' }}>
             <TableHead>
               {/* Fila 1: Bandas de Agrupación de Cabecera */}

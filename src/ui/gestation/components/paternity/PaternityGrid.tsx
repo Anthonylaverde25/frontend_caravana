@@ -31,7 +31,7 @@ export default function PaternityGrid({ groups, state, males }: PaternityGridPro
   const shownSelected = shownIds.filter((id) => state.selected.has(id)).length;
 
   return (
-    <SheetGrid minWidth={1220} maxHeight={{ xs: 520, lg: 'calc(100vh - 360px)' }}>
+    <SheetGrid minWidth={1220} maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 360px)' }}>
       <TableHead>
         <TableRow>
           <TableCell align="center" sx={{ ...head, width: 44, px: 0 }}>

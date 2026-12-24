@@ -123,7 +123,7 @@ export default function TactoStartDialog({ orderId, mode, returnTo, onClose }: T
               soleBull={ctx.soleBull}
               emptyDestinations={emptyDestinations}
               allowNotDiagnosed={isClosing || hasServiceEnded(order.status)}
-              maxHeight={{ xs: 520, lg: 'calc(100vh - 300px)' }}
+              maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 300px)' }}
             />
           </Paper>
         </Box>

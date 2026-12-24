@@ -89,7 +89,7 @@ export default function SemenReceiptDialog({ onClose }: { onClose: () => void })
 				</Paper>
 				<Paper variant="outlined" sx={{ p: 2, borderRadius: '8px', minWidth: 0 }}>
 					<Typography sx={{ ...sectionTitleSx, mb: 1.5 }}>2. Pajuelas</Typography>
-					<SheetGrid minWidth={1040} maxHeight={{ xs: 520, lg: 'calc(100vh - 340px)' }}>
+					<SheetGrid minWidth={1040} maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 340px)' }}>
 						<TableHead>
 							<TableRow>
 								<TableCell sx={indexSx}>#</TableCell>

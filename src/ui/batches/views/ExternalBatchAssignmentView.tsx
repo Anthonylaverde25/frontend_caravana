@@ -882,7 +882,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
               bgcolor: 'background.paper',
             }}
           >
-            <TableContainer sx={{ maxHeight: 'calc(100vh - 360px)' }}>
+            <TableContainer sx={{ maxHeight: 'calc(var(--page-height, 100vh) - 360px)' }}>
               <Table stickyHeader size="small" sx={{ minWidth: 1150, borderCollapse: 'collapse' }}>
                 <TableHead>
                   {/* Fila 1: Cabeceras de Grupo */}

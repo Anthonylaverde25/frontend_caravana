@@ -19,7 +19,7 @@ export const QuickActionsSearchBar: React.FC<QuickActionsSearchBarProps> = ({
         fullWidth
         size="small"
         autoFocus
-        placeholder="Buscar pantalla, configuración o acción..."
+        placeholder="Ir a, preguntar o registrar…"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}

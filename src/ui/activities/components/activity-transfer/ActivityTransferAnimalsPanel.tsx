@@ -140,7 +140,7 @@ export default function ActivityTransferAnimalsPanel({
 						onDestinationCreate={createForRow}
 						atChute={atChute}
 						chuteOf={chuteOf}
-						maxHeight={{ xs: 480, lg: 'calc(100vh - 320px)' }}
+						maxHeight={{ xs: 480, lg: 'calc(var(--page-height, 100vh) - 320px)' }}
 					/>
 				)}
 			</Stack>

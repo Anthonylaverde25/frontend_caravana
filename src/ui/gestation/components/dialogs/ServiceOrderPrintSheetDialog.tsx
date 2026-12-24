@@ -339,7 +339,7 @@ const ServiceOrderPrintSheetDialog: React.FC<ServiceOrderPrintSheetDialogProps> 
         overflowY: 'auto',
         backgroundImage: 'radial-gradient(#d8dde6 0.5px, transparent 0.5px)',
         backgroundSize: '20px 20px',
-        minHeight: 'calc(100vh - 64px)'
+        minHeight: 'calc(var(--page-height, 100vh) - 64px)'
       }}>
         {loading || !order ? (
           <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 2 }}>

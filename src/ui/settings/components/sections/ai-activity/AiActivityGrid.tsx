@@ -52,7 +52,7 @@ export default function AiActivityGrid({ rows, offset, onOpenSubject, onOpenDeta
 	return (
 		<SheetGrid
 			minWidth={1080}
-			maxHeight={{ xs: 560, lg: 'calc(100vh - 420px)' }}
+			maxHeight={{ xs: 560, lg: 'calc(var(--page-height, 100vh) - 420px)' }}
 		>
 			<TableHead>
 				<TableRow>

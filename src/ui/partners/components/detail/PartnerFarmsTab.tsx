@@ -21,7 +21,7 @@ export default function PartnerFarmsTab({ farms, onAddFarm }: PartnerFarmsTabPro
 			title="Establecimientos y granjas"
 			actions={<PartnerSectionAction label="Añadir establecimiento" onClick={onAddFarm} />}
 		>
-			<SheetGrid minWidth={720} maxHeight={{ xs: 480, lg: 'calc(100vh - 340px)' }}>
+			<SheetGrid minWidth={720} maxHeight={{ xs: 480, lg: 'calc(var(--page-height, 100vh) - 340px)' }}>
 				<TableHead>
 					<TableRow>
 						<TableCell sx={indexSx}>#</TableCell>

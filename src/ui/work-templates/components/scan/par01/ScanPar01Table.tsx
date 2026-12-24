@@ -91,7 +91,7 @@ export const ScanPar01Table: React.FC<ScanPar01TableProps> = ({
   return (
     <TableContainer
       sx={{
-        maxHeight: "calc(100vh - 380px)",
+        maxHeight: "calc(var(--page-height, 100vh) - 380px)",
         border: "1px solid",
         borderColor: "divider",
         borderRadius: "4px",

@@ -77,7 +77,7 @@ export default function InitialStockEntryDialog({ onClose, onDone }: { onClose: 
 				</Paper>
 				<Paper variant="outlined" sx={{ p: 2, borderRadius: '8px', minWidth: 0 }}>
 					<Typography sx={{ ...sectionTitleSx, mb: 1.5 }}>2. Renglones</Typography>
-					<SheetGrid minWidth={900} maxHeight={{ xs: 520, lg: 'calc(100vh - 300px)' }}>
+					<SheetGrid minWidth={900} maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 300px)' }}>
 						<TableHead>
 							<TableRow>
 								<TableCell sx={indexSx}>#</TableCell>

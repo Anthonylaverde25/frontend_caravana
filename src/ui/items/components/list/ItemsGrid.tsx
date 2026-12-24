@@ -41,7 +41,7 @@ export default function ItemsGrid({ items, loading, emptyMessage, onOpen }: Item
 	const { headSx, indexSx, textCellSx, zebraBg } = useGridCellStyles();
 
 	return (
-		<SheetGrid minWidth={1020} maxHeight={{ xs: 520, lg: 'calc(100vh - 330px)' }}>
+		<SheetGrid minWidth={1020} maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 330px)' }}>
 			<TableHead>
 				<TableRow>
 					<TableCell sx={indexSx}>#</TableCell>

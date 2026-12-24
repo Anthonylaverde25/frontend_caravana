@@ -86,7 +86,7 @@ export default function ItemDocumentsGrid({ documents, loading, emptyMessage, on
 	};
 
 	return (
-		<SheetGrid minWidth={840} maxHeight={{ xs: 520, lg: 'calc(100vh - 350px)' }}>
+		<SheetGrid minWidth={840} maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 350px)' }}>
 			<TableHead>
 				<TableRow>
 					<TableCell sx={indexSx}>#</TableCell>

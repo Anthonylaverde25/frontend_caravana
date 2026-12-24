@@ -14,7 +14,7 @@ export const BirthOrderFemalesList: React.FC<{ females: BirthRollFemale[] }> = (
 
   return (
     <Paper variant="outlined" sx={{ borderRadius: '8px', overflow: 'hidden' }}>
-      <TableContainer sx={{ maxHeight: 'calc(100vh - 380px)' }}>
+      <TableContainer sx={{ maxHeight: 'calc(var(--page-height, 100vh) - 380px)' }}>
         <Table size="small" stickyHeader>
           <TableHead sx={{ bgcolor: headBg }}>
             <TableRow>

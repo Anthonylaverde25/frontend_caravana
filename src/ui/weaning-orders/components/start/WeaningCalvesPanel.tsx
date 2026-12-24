@@ -78,7 +78,7 @@ export const WeaningCalvesPanel: React.FC<WeaningCalvesPanelProps> = ({
 				onChange={onCalfIdsChange}
 				focusIds={focusIds}
 				heldBy={heldBy}
-				maxHeight={{ xs: 440, lg: 'calc(100vh - 230px)' }}
+				maxHeight={{ xs: 440, lg: 'calc(var(--page-height, 100vh) - 230px)' }}
 				destination={
 					perCalf
 						? {

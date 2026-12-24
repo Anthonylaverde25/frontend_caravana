@@ -6,6 +6,7 @@ import { Link, useLocation } from 'react-router';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Permission, type PermissionRequirement } from '@/core/access/permissions';
 import { useCan } from '@/features/access/useCan';
+import useHasModuleNavigation from '@/components/theme-layouts/layout4/hooks/useHasModuleNavigation';
 import { DASHBOARD_ROUTE, PADDOCKS_ROUTE, TASKS_ROUTE, XIMON_ROUTE } from '@/ui/ximon/ximonRoutes';
 
 interface HomeViewOption {
@@ -33,6 +34,7 @@ const VIEWS: readonly HomeViewOption[] = [
 export function HomeViewSwitcher() {
 	const { pathname } = useLocation();
 	const can = useCan();
+	const hasModuleNavigation = useHasModuleNavigation();
 	const visibleViews = VIEWS.filter((view) => can(view.permission));
 	const current = pathname.startsWith(DASHBOARD_ROUTE)
 		? 'dashboard'
@@ -41,6 +43,9 @@ export function HomeViewSwitcher() {
 			: pathname.startsWith(PADDOCKS_ROUTE)
 				? 'paddocks'
 				: 'ximon';
+
+	// The menu of the module already lists these screens.
+	if (hasModuleNavigation) return null;
 
 	return (
 		<Box

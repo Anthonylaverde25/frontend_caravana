@@ -602,7 +602,7 @@ export const PortalLabReportDialog: React.FC<Props> = ({
           flex: 1,
           display: "flex",
           flexDirection: "row",
-          height: "calc(100vh - 130px)",
+          height: "calc(var(--page-height, 100vh) - 130px)",
           overflow: "hidden",
           position: "relative",
         }}

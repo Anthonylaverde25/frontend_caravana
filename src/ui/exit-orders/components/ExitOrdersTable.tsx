@@ -42,7 +42,7 @@ export const ExitOrdersTable: React.FC<ExitOrdersTableProps> = ({ orders, onOpen
 				bgcolor: 'background.paper'
 			}}
 		>
-			<TableContainer sx={{ maxHeight: 'calc(100vh - 330px)' }}>
+			<TableContainer sx={{ maxHeight: 'calc(var(--page-height, 100vh) - 330px)' }}>
 				<Table
 					stickyHeader
 					size="small"

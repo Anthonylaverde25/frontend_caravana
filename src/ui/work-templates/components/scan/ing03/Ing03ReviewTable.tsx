@@ -112,7 +112,7 @@ export const Ing03ReviewTable: React.FC<Ing03ReviewTableProps> = ({
 	const totalColumns = headers.length + 2;
 
 	return (
-		<SheetGrid minWidth={minWidth} maxHeight={{ xs: 480, lg: 'calc(100vh - 320px)' }}>
+		<SheetGrid minWidth={minWidth} maxHeight={{ xs: 480, lg: 'calc(var(--page-height, 100vh) - 320px)' }}>
 			<TableHead>
 				<TableRow>
 					<TableCell align="center" sx={indexSx}>

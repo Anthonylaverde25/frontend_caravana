@@ -54,7 +54,7 @@ export const ScanPreviewSidePanel: React.FC<ScanPreviewSidePanelProps> = ({
         boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
         position: 'sticky',
         top: 24,
-        maxHeight: 'calc(100vh - 120px)',
+        maxHeight: 'calc(var(--page-height, 100vh) - 120px)',
         display: 'flex',
         flexDirection: 'column',
       }}

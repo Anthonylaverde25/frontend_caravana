@@ -24,7 +24,7 @@ export const DeviationsTable: React.FC<DeviationsTableProps> = ({ groups, select
   const wrapSx = { ...textCellSx, height: 'auto', py: 0.75, whiteSpace: 'normal' } as const;
 
   return (
-    <SheetGrid minWidth={1100} maxHeight="calc(100vh - 360px)">
+    <SheetGrid minWidth={1100} maxHeight="calc(var(--page-height, 100vh) - 360px)">
       <TableHead>
         <TableRow>
           <TableCell sx={indexSx} />

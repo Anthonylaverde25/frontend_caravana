@@ -100,7 +100,7 @@ export function CaravanFlatTable({
 				bgcolor: 'background.paper'
 			}}
 		>
-			<TableContainer sx={{ maxHeight: 'calc(100vh - 360px)' }}>
+			<TableContainer sx={{ maxHeight: 'calc(var(--page-height, 100vh) - 360px)' }}>
 				<Table stickyHeader size="small" sx={{ minWidth: 1150, borderCollapse: 'collapse' }}>
 					<TableHead>
 						{/* Group Header Row */}

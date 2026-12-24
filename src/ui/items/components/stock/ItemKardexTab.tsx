@@ -61,7 +61,7 @@ export default function ItemKardexTab({ item }: { item: ItemDetail }) {
 			<Stack spacing={1.5}>
 			<SheetGrid
 				minWidth={1100}
-				maxHeight={{ xs: 520, lg: 'calc(100vh - 380px)' }}
+				maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 380px)' }}
 			>
 				<TableHead>
 					<TableRow>

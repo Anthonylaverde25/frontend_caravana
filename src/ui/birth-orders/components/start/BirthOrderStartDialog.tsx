@@ -193,7 +193,7 @@ export const BirthOrderStartDialog: React.FC<BirthOrderStartDialogProps> = ({ op
               groups={groups}
               selected={chosen}
               onChange={setMotherIds}
-              maxHeight={{ xs: 440, lg: 'calc(100vh - 250px)' }}
+              maxHeight={{ xs: 440, lg: 'calc(var(--page-height, 100vh) - 250px)' }}
             />
           )}
         </Paper>

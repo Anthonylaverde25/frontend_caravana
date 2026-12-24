@@ -4,6 +4,7 @@ import PageBreadcrumb, { BreadcrumbItem } from './PageBreadcrumb';
 import PageTitle from './PageTitle';
 import clsx from 'clsx';
 import { useLocation } from 'react-router';
+import useIsMenuScreen from './theme-layouts/layout4/hooks/useIsMenuScreen';
 
 export type ViewHeaderProps = {
   title?: string;
@@ -45,6 +46,9 @@ export function ViewHeader(props: ViewHeaderProps) {
   const isDeepPage = useLocation().pathname.split('/').filter(Boolean).length > 1;
   const isTrailNeeded = isDeepPage && !backUrl && !showBackButton;
 
+  // A screen of the module menu needs no trail; a page inside one keeps it.
+  const isMenuScreen = useIsMenuScreen();
+
   return (
     <Box
       component="header"
@@ -55,7 +59,7 @@ export function ViewHeader(props: ViewHeaderProps) {
         px: { xs: 2, sm: 3.5 },
       }}
     >
-      {showBreadcrumb && (
+      {showBreadcrumb && !isMenuScreen && (
         <Box sx={{ mb: 1.25, display: { xs: isTrailNeeded ? 'block' : 'none', sm: 'block' } }}>
           <PageBreadcrumb items={breadcrumbs} />
         </Box>

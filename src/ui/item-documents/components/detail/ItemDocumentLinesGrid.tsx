@@ -21,7 +21,7 @@ export default function ItemDocumentLinesGrid({
 	return (
 		<SheetGrid
 			minWidth={860}
-			maxHeight={{ xs: 520, lg: 'calc(100vh - 380px)' }}
+			maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 380px)' }}
 		>
 			<TableHead>
 				<TableRow>

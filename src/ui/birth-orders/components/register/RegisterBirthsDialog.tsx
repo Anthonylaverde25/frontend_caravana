@@ -126,7 +126,7 @@ export default function RegisterBirthsDialog({ batchId, onClose, onDone }: Regis
                   errors={submit.errors}
                   grouped={batchId == null}
                   externalRoundDate
-                  maxHeight={{ xs: 520, lg: 'calc(100vh - 300px)' }}
+                  maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 300px)' }}
                 />
               </Stack>
             )}

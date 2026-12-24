@@ -29,7 +29,7 @@ export default function PaddocksGrid({ paddocks, onEdit, onArchive, onReactivate
 	const { headSx, indexSx, textCellSx } = useGridCellStyles();
 
 	return (
-		<SheetGrid minWidth={560} maxHeight={{ xs: 520, lg: 'calc(100vh - 340px)' }}>
+		<SheetGrid minWidth={560} maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 340px)' }}>
 			<TableHead>
 				<TableRow>
 					<TableCell sx={indexSx}>#</TableCell>

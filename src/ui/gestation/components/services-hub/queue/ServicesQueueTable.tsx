@@ -78,7 +78,7 @@ export default function ServicesQueueTable({ sections, ...rest }: ServicesQueueT
 
   return (
     <Paper elevation={0} sx={{ border: 1, borderColor: 'divider', borderRadius: '4px', overflow: 'hidden' }}>
-      <TableContainer sx={{ maxHeight: 'calc(100vh - 300px)' }}>
+      <TableContainer sx={{ maxHeight: 'calc(var(--page-height, 100vh) - 300px)' }}>
         <Table stickyHeader size="small" sx={{ borderCollapse: 'separate', borderSpacing: 0, minWidth: 900 }}>
           <TableHead>
             <TableRow>

@@ -29,7 +29,7 @@ export default function UnitsGrid({ units, allUnits, onEdit, onToggleActive, rea
 	let row = 0;
 
 	return (
-		<SheetGrid minWidth={760} maxHeight={{ xs: 520, lg: 'calc(100vh - 340px)' }}>
+		<SheetGrid minWidth={760} maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 340px)' }}>
 			<TableHead>
 				<TableRow>
 					<TableCell sx={indexSx}>#</TableCell>

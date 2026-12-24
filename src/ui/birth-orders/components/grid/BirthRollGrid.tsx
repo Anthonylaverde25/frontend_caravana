@@ -51,7 +51,7 @@ export const BirthRollGrid: React.FC<BirthRollGridProps> = ({
   females,
   state,
   errors,
-  maxHeight = 'calc(100vh - 360px)',
+  maxHeight = 'calc(var(--page-height, 100vh) - 360px)',
   allowOverdue = false,
   externalRoundDate = false,
   grouped = false

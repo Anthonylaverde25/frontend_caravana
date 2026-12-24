@@ -46,7 +46,7 @@ export const FullReceptionSidebar: React.FC<FullReceptionSidebarProps> = ({ orde
   return (
     <Paper
       variant="outlined"
-      sx={{ borderRadius: '8px', position: { lg: 'sticky' }, top: { lg: 0 }, maxHeight: { lg: 'calc(100vh - 190px)' }, overflowY: { lg: 'auto' } }}
+      sx={{ borderRadius: '8px', position: { lg: 'sticky' }, top: { lg: 0 }, maxHeight: { lg: 'calc(var(--page-height, 100vh) - 190px)' }, overflowY: { lg: 'auto' } }}
     >
       {dteForm && (
         <ReceptionAsideStep title="DTE del viaje" info="Obligatorio: ampara el movimiento. Si no lo tenés a mano, buscalo en SIGSA o pedíselo al vendedor.">

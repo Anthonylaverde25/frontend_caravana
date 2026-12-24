@@ -47,7 +47,7 @@ export const PendingOrdersTable: React.FC<PendingOrdersTableProps> = ({ rows, on
 				bgcolor: 'background.paper'
 			}}
 		>
-			<TableContainer sx={{ maxHeight: 'calc(100vh - 300px)' }}>
+			<TableContainer sx={{ maxHeight: 'calc(var(--page-height, 100vh) - 300px)' }}>
 				<Table
 					stickyHeader
 					size="small"

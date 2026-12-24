@@ -206,7 +206,7 @@ function BulkCaravanEntryTable({ batch }: { batch: Batch }) {
             bgcolor: theme.palette.background.paper
           }}
         >
-          <TableContainer sx={{ maxHeight: 'calc(100vh - 320px)' }}>
+          <TableContainer sx={{ maxHeight: 'calc(var(--page-height, 100vh) - 320px)' }}>
             <Table stickyHeader size="small" sx={{ borderCollapse: 'collapse' }}>
               <TableHead>
                 <TableRow>

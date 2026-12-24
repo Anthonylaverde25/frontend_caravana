@@ -21,7 +21,7 @@ interface QuickActionsListProps {
   items: HeaderQuickAction[];
   selectedIndex: number;
   onHoverIndex: (index: number) => void;
-  onSelectAction: (route: string) => void;
+  onSelectAction: (action: HeaderQuickAction) => void;
 }
 
 export const QuickActionsList: React.FC<QuickActionsListProps> = ({
@@ -98,7 +98,7 @@ export const QuickActionsList: React.FC<QuickActionsListProps> = ({
                 }}
                 selected={isSelected}
                 onMouseEnter={() => onHoverIndex(flatIndex)}
-                onClick={() => onSelectAction(action.route)}
+                onClick={() => onSelectAction(action)}
                 sx={{
                   borderRadius: '8px',
                   py: 0.75,

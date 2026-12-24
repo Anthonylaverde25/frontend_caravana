@@ -20,7 +20,7 @@ export default function McpConnectionsGrid({ connections, onRevoke }: McpConnect
 	const { headSx, indexSx, textCellSx } = useGridCellStyles();
 
 	return (
-		<SheetGrid minWidth={820} maxHeight={{ xs: 520, lg: 'calc(100vh - 420px)' }}>
+		<SheetGrid minWidth={820} maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 420px)' }}>
 			<TableHead>
 				<TableRow>
 					<TableCell sx={indexSx}>#</TableCell>

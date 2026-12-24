@@ -151,7 +151,7 @@ export function BulkWeightEntryTable({ batchName, caravans, onSave, onCancel }: 
               bgcolor: theme.palette.background.paper
             }}
           >
-            <TableContainer sx={{ maxHeight: 'calc(100vh - 350px)' }}>
+            <TableContainer sx={{ maxHeight: 'calc(var(--page-height, 100vh) - 350px)' }}>
               <Table stickyHeader size="small" sx={{ borderCollapse: 'collapse' }}>
                 <TableHead>
                   <TableRow>

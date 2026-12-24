@@ -58,7 +58,7 @@ export default function TasksGrid({
 	return (
 		<SheetGrid
 			minWidth={860}
-			maxHeight={{ xs: 560, lg: 'calc(100vh - 300px)' }}
+			maxHeight={{ xs: 560, lg: 'calc(var(--page-height, 100vh) - 300px)' }}
 		>
 			<TableHead>
 				<TableRow>

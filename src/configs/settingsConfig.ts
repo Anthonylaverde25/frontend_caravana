@@ -14,7 +14,7 @@ const settingsConfig: FuseSettingsConfigType = {
 		/**
 		 * The style property defines the layout style for the application.
 		 */
-		style: 'layout1', // layout1 layout2 layout3
+		style: 'layout4', // layout1 is the previous frame: going back is changing this line
 		/**
 		 * The config property defines the layout configuration for the application.
 		 * Check out default layout configs at src/components/theme-layouts for example src/components/theme-layouts/layout1/Layout1Config.js

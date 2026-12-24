@@ -41,7 +41,7 @@ export const ScanLser01Table: React.FC<ScanLser01TableProps> = ({
 
   return (
     <>
-      <SheetGrid minWidth={760} maxHeight="calc(100vh - 360px)">
+      <SheetGrid minWidth={760} maxHeight="calc(var(--page-height, 100vh) - 360px)">
         <TableHead>
           <TableRow>
             <TableCell sx={{ ...indexSx, fontWeight: 700 }}>#</TableCell>

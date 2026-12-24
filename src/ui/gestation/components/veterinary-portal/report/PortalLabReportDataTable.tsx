@@ -322,7 +322,7 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
           bgcolor: 'background.paper',
         }}
       >
-        <TableContainer sx={{ maxHeight: 'calc(100vh - 350px)', minHeight: 320 }}>
+        <TableContainer sx={{ maxHeight: 'calc(var(--page-height, 100vh) - 350px)', minHeight: 320 }}>
           <Table stickyHeader size="small" sx={{ minWidth: 800, borderCollapse: 'collapse' }}>
             <TableHead>
               <TableRow sx={{ bgcolor: headerBg }}>

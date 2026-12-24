@@ -40,7 +40,7 @@ export const FullReceptionGrid: React.FC<FullReceptionGridProps> = ({ draft, tro
   const headers = lot ? [...HEADERS.slice(0, 3), { label: 'Lote', width: 170 }, ...HEADERS.slice(3)] : HEADERS;
 
   return (
-    <SheetGrid minWidth={lot ? 1270 : 1100} maxHeight={{ xs: 480, lg: 'calc(100vh - 260px)' }}>
+    <SheetGrid minWidth={lot ? 1270 : 1100} maxHeight={{ xs: 480, lg: 'calc(var(--page-height, 100vh) - 260px)' }}>
         <TableHead>
           <TableRow>
             <TableCell align="center" sx={{ ...head, width: 40 }}>

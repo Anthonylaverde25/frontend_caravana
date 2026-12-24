@@ -47,7 +47,7 @@ export const TransferOrdersTable: React.FC<TransferOrdersTableProps> = ({ orders
       elevation={0}
       sx={{ border: 1, borderColor: theme.palette.divider, borderRadius: '4px', overflow: 'hidden', bgcolor: 'background.paper' }}
     >
-      <TableContainer sx={{ maxHeight: 'calc(100vh - 330px)' }}>
+      <TableContainer sx={{ maxHeight: 'calc(var(--page-height, 100vh) - 330px)' }}>
         <Table stickyHeader size="small" sx={{ minWidth: 1150, borderCollapse: 'collapse' }}>
           <TableHead>
             {/* Fila 1: grupos */}

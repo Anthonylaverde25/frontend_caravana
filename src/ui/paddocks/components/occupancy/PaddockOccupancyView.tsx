@@ -106,7 +106,7 @@ export default function PaddockOccupancyView({ homeMode = false }: PaddockOccupa
 					flexDirection: 'column',
 					[theme.breakpoints.up('md')]: {
 						flexDirection: 'row',
-						height: homeMode ? 'calc(100vh - 210px)' : 'calc(100vh - 340px)',
+						height: homeMode ? 'calc(var(--page-height, 100vh) - 210px)' : 'calc(var(--page-height, 100vh) - 340px)',
 						minHeight: 500
 					}
 				})}

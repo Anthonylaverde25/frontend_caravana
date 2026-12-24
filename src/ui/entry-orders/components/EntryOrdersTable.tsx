@@ -45,7 +45,7 @@ export const EntryOrdersTable: React.FC<EntryOrdersTableProps> = ({ orders, load
 
   return (
     <Stack spacing={2}>
-      <SheetGrid minWidth={1180} maxHeight={{ xs: 560, lg: 'calc(100vh - 330px)' }}>
+      <SheetGrid minWidth={1180} maxHeight={{ xs: 560, lg: 'calc(var(--page-height, 100vh) - 330px)' }}>
         <TableHead>
           <TableRow>
             <TableCell sx={indexSx}>#</TableCell>

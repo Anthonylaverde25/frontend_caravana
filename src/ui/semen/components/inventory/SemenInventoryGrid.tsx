@@ -23,7 +23,7 @@ export default function SemenInventoryGrid({ rows, loading, warehouseId, emptyMe
 	const { headSx, indexSx } = useGridCellStyles();
 
 	return (
-		<SheetGrid minWidth={900} maxHeight={{ xs: 560, lg: 'calc(100vh - 330px)' }}>
+		<SheetGrid minWidth={900} maxHeight={{ xs: 560, lg: 'calc(var(--page-height, 100vh) - 330px)' }}>
 			<TableHead>
 				<TableRow>
 					<TableCell sx={indexSx}>#</TableCell>

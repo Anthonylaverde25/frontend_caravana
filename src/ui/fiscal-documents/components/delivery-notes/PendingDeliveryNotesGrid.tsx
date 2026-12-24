@@ -43,7 +43,7 @@ export default function PendingDeliveryNotesGrid({
 	return (
 		<SheetGrid
 			minWidth={980}
-			maxHeight={{ xs: 520, lg: 'calc(100vh - 330px)' }}
+			maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 330px)' }}
 		>
 			<TableHead>
 				<TableRow>

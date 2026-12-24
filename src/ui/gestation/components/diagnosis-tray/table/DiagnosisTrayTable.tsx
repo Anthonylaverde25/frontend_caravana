@@ -64,7 +64,7 @@ export default function DiagnosisTrayTable({ sections, caravans, batchNameOf, hi
 
   return (
     <Paper elevation={0} sx={{ border: 1, borderColor: 'divider', borderRadius: '4px', overflow: 'hidden' }}>
-      <TableContainer sx={{ maxHeight: 'calc(100vh - 260px)' }}>
+      <TableContainer sx={{ maxHeight: 'calc(var(--page-height, 100vh) - 260px)' }}>
         <Table stickyHeader size="small" sx={{ borderCollapse: 'collapse', minWidth: 1240 }}>
           <TableHead>
             <TableRow>

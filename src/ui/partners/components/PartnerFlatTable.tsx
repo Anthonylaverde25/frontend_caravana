@@ -66,7 +66,7 @@ export function PartnerFlatTable({
 
 	return (
 		<Stack spacing={1}>
-			<SheetGrid minWidth={1120} maxHeight={{ xs: 560, lg: 'calc(100vh - 360px)' }}>
+			<SheetGrid minWidth={1120} maxHeight={{ xs: 560, lg: 'calc(var(--page-height, 100vh) - 360px)' }}>
 				<TableHead>
 					<TableRow>
 						<TableCell sx={indexSx}>

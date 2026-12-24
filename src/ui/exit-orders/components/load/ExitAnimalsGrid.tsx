@@ -67,7 +67,7 @@ export const ExitAnimalsGrid: React.FC<ExitAnimalsGridProps> = ({ form, rows }) 
 	return (
 		<SheetGrid
 			minWidth={680}
-			maxHeight={{ xs: 480, lg: 'calc(100vh - 330px)' }}
+			maxHeight={{ xs: 480, lg: 'calc(var(--page-height, 100vh) - 330px)' }}
 		>
 			<TableHead>
 				<TableRow>

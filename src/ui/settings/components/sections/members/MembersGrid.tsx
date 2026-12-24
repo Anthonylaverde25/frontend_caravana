@@ -36,7 +36,7 @@ export default function MembersGrid({
 	return (
 		<SheetGrid
 			minWidth={860}
-			maxHeight={{ xs: 520, lg: 'calc(100vh - 340px)' }}
+			maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 340px)' }}
 		>
 			<TableHead>
 				<TableRow>

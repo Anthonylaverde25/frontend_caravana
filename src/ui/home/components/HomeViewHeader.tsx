@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
+import useHasModuleNavigation from '@/components/theme-layouts/layout4/hooks/useHasModuleNavigation';
 import HomeViewSwitcher from './HomeViewSwitcher';
 
 interface HomeViewHeaderProps {
@@ -15,6 +16,8 @@ interface HomeViewHeaderProps {
  * [XIMON | Dashboard] on the left, optional inline view tabs in the center, and view actions on the right.
  */
 export function HomeViewHeader({ center, actions }: HomeViewHeaderProps) {
+	const hasModuleNavigation = useHasModuleNavigation();
+
 	return (
 		<Box
 			sx={{
@@ -30,28 +33,32 @@ export function HomeViewHeader({ center, actions }: HomeViewHeaderProps) {
 				flexShrink: 0
 			}}
 		>
-			<Box
-				sx={{
-					display: 'flex',
-					alignItems: 'center',
-					minHeight: 48,
-					flexShrink: 0
-				}}
-			>
-				<HomeViewSwitcher />
-			</Box>
+			{!hasModuleNavigation && (
+				<Box
+					sx={{
+						display: 'flex',
+						alignItems: 'center',
+						minHeight: 48,
+						flexShrink: 0
+					}}
+				>
+					<HomeViewSwitcher />
+				</Box>
+			)}
 
 			{center && (
 				<>
-					<Divider
-						orientation="vertical"
-						flexItem
-						sx={{
-							display: { xs: 'none', md: 'block' },
-							my: 1.5,
-							mx: 0.5
-						}}
-					/>
+					{!hasModuleNavigation && (
+						<Divider
+							orientation="vertical"
+							flexItem
+							sx={{
+								display: { xs: 'none', md: 'block' },
+								my: 1.5,
+								mx: 0.5
+							}}
+						/>
+					)}
 					<Box
 						sx={{
 							display: 'flex',

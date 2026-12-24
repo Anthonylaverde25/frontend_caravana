@@ -43,7 +43,7 @@ export const BirthOrdersTable: React.FC<BirthOrdersTableProps> = ({ orders, onOp
       elevation={0}
       sx={{ border: 1, borderColor: theme.palette.divider, borderRadius: '4px', overflow: 'hidden', bgcolor: 'background.paper' }}
     >
-      <TableContainer sx={{ maxHeight: 'calc(100vh - 330px)' }}>
+      <TableContainer sx={{ maxHeight: 'calc(var(--page-height, 100vh) - 330px)' }}>
         <Table stickyHeader size="small" sx={{ minWidth: 1100, borderCollapse: 'collapse' }}>
           <TableHead>
             <TableRow>

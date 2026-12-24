@@ -10,24 +10,57 @@ i18n.addResourceBundle('tr', 'navigation', tr);
 i18n.addResourceBundle('ar', 'navigation', ar);
 
 /**
- * Accordion navigation configuration for GANADERO v1.
- * Keeps top-level daily screens immediately visible and collapses the 3 domain modules
- * by default so the sidebar stays compact until opened or deep-linked.
+ * The modules of the app and their screens. The frame (layout4) draws one icon per module and the
+ * screens in the menu above the sheet; the phone drawer and ⌘K read the same list.
  */
 const navigationConfig: FuseNavItemType[] = [
-	// ─── Home ────────────────────────────────────────────────────────────────
+	// ─── INICIO ──────────────────────────────────────────────────────────────
 	{
-		// Home lands on XIMON; Dashboard, Tasks and Paddocks live one click away in HomeViewSwitcher
-		// (and Tasks is also always reachable from the global toolbar quick drawer).
 		id: 'home',
 		title: 'Inicio',
-		type: 'item',
+		type: 'collapse',
 		icon: 'heroicons-outline:home',
-		url: '/ximon'
-	},
-	{
-		id: 'nav-divider-modules',
-		type: 'divider'
+		children: [
+			{
+				id: 'home.ximon',
+				title: 'XIMON',
+				type: 'item',
+				icon: 'lucide:sparkles',
+				url: '/ximon',
+				end: true,
+				matches: ['/assistant', '/upload-document', '/livestock/upload', '/work-templates/scan'],
+				keywords: 'asistente ia preguntar planilla'
+			},
+			{
+				id: 'home.dashboard',
+				title: 'Dashboard',
+				type: 'item',
+				icon: 'heroicons-outline:squares-2x2',
+				url: '/dashboard',
+				keywords: 'tablero indicadores kpi',
+				sections: [
+					{ title: 'General', url: '/dashboard?board=sys_general' },
+					{ title: 'Reproductivo', url: '/dashboard?board=sys_reproductive' },
+					{ title: 'Resumen contable', url: '/dashboard?board=sys_accounting' }
+				]
+			},
+			{
+				id: 'home.tasks',
+				title: 'Tareas',
+				type: 'item',
+				icon: 'heroicons-outline:check-circle',
+				url: '/tasks',
+				keywords: 'pendientes urgentes'
+			},
+			{
+				id: 'home.ximon-history',
+				title: 'Historial de XIMON',
+				type: 'item',
+				icon: 'heroicons-outline:clock',
+				url: '/ximon/historial',
+				keywords: 'conversaciones guardadas'
+			}
+		]
 	},
 
 	// ─── HACIENDA ────────────────────────────────────────────────────────────
@@ -40,22 +73,39 @@ const navigationConfig: FuseNavItemType[] = [
 			{
 				// Own batches, production stages and movement traceability in one consolidated view.
 				id: 'herd.own',
-				title: 'Hacienda Propia',
+				title: 'Hacienda propia',
 				type: 'item',
 				icon: 'heroicons-outline:rectangle-stack',
 				url: '/herd',
+				matches: ['/batches', '/activities', '/livestock'],
+				sections: [
+					{ title: 'Lotes y caravanas', url: '/herd' },
+					{ title: 'Lotes vacíos', url: '/herd?tab=empty-batches' },
+					{ title: 'Planilla de producción', url: '/herd?tab=production' },
+					{ title: 'Historial de movimientos', url: '/herd?tab=movements' }
+				],
 				end: true,
 				permission: Permission.HERD_BATCHES_VIEW
 			},
 			{
 				// Design B2 under evaluation: paddocks with their batches beside a detail sheet.
 				id: 'herd.own-b2',
-				title: 'Hacienda Propia (B2)',
+				title: 'Hacienda propia (B2)',
 				type: 'item',
 				icon: 'heroicons-outline:map',
 				url: '/herd-b2',
 				end: true,
 				permission: Permission.HERD_BATCHES_VIEW
+			},
+			{
+				id: 'herd.paddocks',
+				title: 'Potreros',
+				type: 'item',
+				icon: 'heroicons-outline:map',
+				url: '/paddocks',
+				matches: ['/paddocks-2'],
+				permission: Permission.HERD_BATCHES_VIEW,
+				keywords: 'lotes rotacion pasturas mapa'
 			},
 			{
 				// The foreman's place of work: what the commercial side issued and the field carries out.
@@ -93,10 +143,18 @@ const navigationConfig: FuseNavItemType[] = [
 			{
 				// Internal and administrative system batches consolidated into a tabbed Hub.
 				id: 'herd.internal-batches',
-				title: 'Lotes Administrativos',
+				title: 'Lotes administrativos',
 				type: 'item',
 				icon: 'heroicons-outline:archive-box',
 				url: '/internal-batches',
+				sections: [
+					{ title: 'Consumo interno', url: '/internal-batches' },
+					{ title: 'Muertes y bajas', url: '/internal-batches?tab=death' },
+					{ title: 'Lote egresos', url: '/internal-batches?tab=exit' },
+					{ title: 'Cuarentena', url: '/internal-batches?tab=quarantine' },
+					{ title: 'Lote reserva', url: '/internal-batches?tab=reserve' },
+					{ title: 'Asignar a lote propio', url: '/internal-batches?tab=assignment' }
+				],
 				permission: Permission.HERD_BATCHES_VIEW
 			}
 		]
@@ -112,23 +170,30 @@ const navigationConfig: FuseNavItemType[] = [
 			{
 				// Matches /gestation/services/conventional, /insemination, and /history.
 				id: 'breeding.services',
-				title: 'Servicios y Tacto',
+				title: 'Servicios y tacto',
 				type: 'item',
 				icon: 'heroicons-outline:calendar-days',
 				url: '/gestation/services',
+				matches: ['/gestation/service-orders', '/gestation/tacto', '/gestation/service-batches'],
+				sections: [
+					{ title: 'Convencionales', url: '/gestation/services/conventional' },
+					{ title: 'Inseminación', url: '/gestation/services/insemination' },
+					{ title: 'Historial', url: '/gestation/services/history' }
+				],
 				permission: [Permission.BREEDING_SERVICES_VIEW, Permission.BREEDING_DIAGNOSIS_VIEW]
 			},
 			{
 				id: 'breeding.monitoring',
-				title: 'Preñez y Monitoreo',
+				title: 'Preñez y monitoreo',
 				type: 'item',
 				icon: 'heroicons-outline:eye',
 				url: '/gestation/list',
+				matches: ['/gestation/batches'],
 				permission: [Permission.BREEDING_DIAGNOSIS_VIEW, Permission.BREEDING_BIRTHS_VIEW]
 			},
 			{
 				id: 'breeding.birth-orders',
-				title: 'Órdenes de Parición',
+				title: 'Órdenes de parición',
 				type: 'item',
 				icon: 'heroicons-outline:clipboard-document-list',
 				url: '/birth-orders',
@@ -136,23 +201,38 @@ const navigationConfig: FuseNavItemType[] = [
 			},
 			{
 				id: 'breeding.calves',
-				title: 'Crías y Destete',
+				title: 'Crías y destete',
 				type: 'item',
 				icon: 'heroicons-outline:star',
 				url: '/gestation/births',
+				matches: ['/weaning-orders', '/gestation/weaning-batches', '/gestation/paternity'],
+				sections: [
+					{ title: 'Crías al pie', url: '/gestation/births' },
+					{ title: 'Paternidad pendiente', url: '/gestation/births?tab=paternity' },
+					{ title: 'Órdenes de destete', url: '/gestation/births?tab=orders' },
+					{ title: 'Lotes de destete', url: '/gestation/births?tab=batches' },
+					{ title: 'Desvíos', url: '/gestation/births?tab=deviations' },
+					{ title: 'Por pesar', url: '/gestation/births?tab=weighings' }
+				],
 				permission: [Permission.BREEDING_BIRTHS_VIEW, Permission.BREEDING_WEANING_VIEW]
 			},
 			{
 				id: 'health.hub',
-				title: 'Sanidad y Veterinaria',
+				title: 'Sanidad y veterinaria',
 				type: 'item',
 				icon: 'heroicons-outline:shield-check',
 				url: '/health',
+				matches: ['/gestation/pre-service', '/gestation/diagnostic-protocols'],
+				sections: [
+					{ title: 'Pre-servicio y toros', url: '/health?tab=pre-service', permission: Permission.HEALTH_EVALUATIONS_VIEW },
+					{ title: 'Protocolos diagnósticos', url: '/health?tab=protocols', permission: Permission.HEALTH_PROTOCOLS_VIEW },
+					{ title: 'Portales veterinarios', url: '/health?tab=portal', permission: [Permission.HEALTH_PORTAL_VIEW, Permission.HEALTH_VETERINARIANS_VIEW] }
+				],
 				permission: HEALTH_ANY_VIEW
 			},
 			{
 				id: 'breeding.pedigree',
-				title: 'Árbol Genealógico',
+				title: 'Árbol genealógico',
 				type: 'item',
 				icon: 'heroicons-outline:share',
 				url: '/gestation/pedigree',
@@ -170,10 +250,11 @@ const navigationConfig: FuseNavItemType[] = [
 		children: [
 			{
 				id: 'supplies.partners',
-				title: 'Clientes y Proveedores',
+				title: 'Clientes y proveedores',
 				type: 'item',
 				icon: 'heroicons-outline:user-group',
 				url: '/partners',
+				matches: ['/providers', '/suppliers'],
 				permission: [
 					Permission.SUPPLIERS_VIEW,
 					Permission.CUSTOMERS_VIEW,
@@ -191,7 +272,7 @@ const navigationConfig: FuseNavItemType[] = [
 			},
 			{
 				id: 'supplies.items',
-				title: 'Artículos y Servicios',
+				title: 'Artículos y servicios',
 				type: 'item',
 				icon: 'heroicons-outline:cube',
 				url: '/items',
@@ -199,7 +280,7 @@ const navigationConfig: FuseNavItemType[] = [
 			},
 			{
 				id: 'supplies.item-documents',
-				title: 'Movimientos de Stock',
+				title: 'Movimientos de stock',
 				type: 'item',
 				icon: 'heroicons-outline:arrows-up-down',
 				url: '/item-documents'

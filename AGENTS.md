@@ -70,6 +70,7 @@ All dialogs, forms, and control panels follow these visual token rules:
    - Building blocks: always `src/components/sheet-grid/`; never copy its tokens.
      - `useGridCellStyles()`: `cellSx` on every cell (right + bottom border), `inputSx` on inputs inside cells (borderless, 40px, focus and error drawn as an inset ring, disabled in grey), `headSx` for header cells, `indexSx` for the `#` / checkbox column, `textCellSx` for read-only values, `zebraBg` on even rows, `selectedBg` on selected rows, `errorRing` on a cell the server objected to.
      - `SheetGrid` (frame: 1px divider border, `4px` radius, sticky header, `maxHeight` and `minWidth` so horizontal scroll stays inside), `SheetGridTagCell`, `SheetGridGroupRow`, `SheetGridStatusCell`, `SheetGridEmptyRow`.
+     - Heights that follow the window use `calc(var(--page-height, 100vh) - …)`, never a bare `100vh`: inside the sheet the variable discounts the module menu; in a full-screen dialog it is the whole window.
    - Header: a single row, sentence case (`Caravana`, `Peso (kg)`; never uppercase, never a two-level band). First column `#` (or the select-all checkbox), one column per field with its width, an empty last column (48px) for the row status.
    - One value per cell; never stack several inputs in one cell. Cells that do not apply to the row (or that the order fixes) stay visible, disabled, in grey.
    - Identification cell (`SheetGridTagCell`): ear tag in `monospace`, bold, `primary.main`; at most one `0.66rem` caption line below. Extra context goes in a small icon with tooltip, not in more lines.
@@ -84,6 +85,11 @@ All dialogs, forms, and control panels follow these visual token rules:
    - Check a new screen at 360, 768 and 1280 before delivering it.
 
 ---
+
+### Frame and navigation (`theme-layouts/layout4/`)
+- Icon rail (modules), header and module menu come from `src/configs/navigationConfig.ts`, filtered by permission. A new screen is one entry there; its inner tabs go in `sections`, and its forms or records with another path in `matches`, so the menu keeps the screen marked.
+- From `md` the sheet scrolls, not the window. Below, the window scrolls and the menu is a side drawer.
+- A screen opened from the menu shows no breadcrumb (`useIsMenuScreen`); a page inside one keeps it.
 
 ## 5. Work Templates & Scanning Standards
 - **Simulation Test Components:** When a Work Template is created or modified (backend seeder, frontend printable template, or OCR extraction pipeline), create or update its simulation fixtures, presets, and dynamic vector preview generator in `src/ui/work-templates/components/scan/simulation/` in the same change.

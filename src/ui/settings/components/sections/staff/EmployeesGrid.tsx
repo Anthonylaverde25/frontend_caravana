@@ -17,7 +17,7 @@ export default function EmployeesGrid({ employees }: EmployeesGridProps) {
 	return (
 		<SheetGrid
 			minWidth={760}
-			maxHeight={{ xs: 520, lg: 'calc(100vh - 340px)' }}
+			maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 340px)' }}
 		>
 			<TableHead>
 				<TableRow>

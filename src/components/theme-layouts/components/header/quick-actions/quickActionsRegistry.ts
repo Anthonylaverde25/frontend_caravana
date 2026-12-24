@@ -8,7 +8,7 @@ import { HeaderQuickAction } from './types';
 export const QUICK_ACTIONS_REGISTRY: HeaderQuickAction[] = [
   {
     id: 'qa-new-task',
-    category: 'Acciones rápidas',
+    category: 'Registrar',
     title: 'Nueva Tarea',
     subtitle: 'Registrar pendiente y asignar responsable o fecha',
     icon: 'heroicons-outline:check-circle',
@@ -18,7 +18,7 @@ export const QUICK_ACTIONS_REGISTRY: HeaderQuickAction[] = [
   },
   {
     id: 'qa-caravan',
-    category: 'Acciones rápidas',
+    category: 'Registrar',
     title: 'Nueva Caravana',
     subtitle: 'Registrar animal o caravana RFID',
     icon: 'heroicons-outline:tag',
@@ -29,7 +29,7 @@ export const QUICK_ACTIONS_REGISTRY: HeaderQuickAction[] = [
   },
   {
     id: 'qa-scan-ocr',
-    category: 'Acciones rápidas',
+    category: 'Registrar',
     title: 'Escanear Planilla (OCR)',
     subtitle: 'Digitalizar con IA (CACT, LSER, DEST...)',
     icon: 'heroicons-outline:camera',
@@ -39,7 +39,7 @@ export const QUICK_ACTIONS_REGISTRY: HeaderQuickAction[] = [
   },
   {
     id: 'qa-exit-order',
-    category: 'Acciones rápidas',
+    category: 'Registrar',
     title: 'Nueva Orden de Egreso',
     subtitle: 'Emitir venta o salida de hacienda',
     icon: 'heroicons-outline:arrow-up-tray',
@@ -50,7 +50,7 @@ export const QUICK_ACTIONS_REGISTRY: HeaderQuickAction[] = [
   },
   {
     id: 'qa-birth-order',
-    category: 'Acciones rápidas',
+    category: 'Registrar',
     title: 'Nueva Orden de Parición',
     subtitle: 'Emitir orden para recorridas de parición',
     icon: 'heroicons-outline:clipboard-document-list',
@@ -61,7 +61,7 @@ export const QUICK_ACTIONS_REGISTRY: HeaderQuickAction[] = [
   },
   {
     id: 'qa-register-births',
-    category: 'Acciones rápidas',
+    category: 'Registrar',
     title: 'Registrar Partos',
     subtitle: 'Cargar nacimientos y vincular vientres',
     icon: 'heroicons-outline:star',
@@ -72,7 +72,7 @@ export const QUICK_ACTIONS_REGISTRY: HeaderQuickAction[] = [
   },
   {
     id: 'qa-weaning-order',
-    category: 'Acciones rápidas',
+    category: 'Registrar',
     title: 'Nueva Orden de Destete',
     subtitle: 'Emitir orden de destete de crías',
     icon: 'heroicons-outline:sparkles',
@@ -83,7 +83,7 @@ export const QUICK_ACTIONS_REGISTRY: HeaderQuickAction[] = [
   },
   {
     id: 'qa-templates',
-    category: 'Acciones rápidas',
+    category: 'Registrar',
     title: 'Plantillas de Manga',
     subtitle: 'Imprimir o descargar planillas en blanco',
     icon: 'heroicons-outline:document-text',

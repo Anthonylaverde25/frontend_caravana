@@ -34,7 +34,7 @@ export default function FiscalDocumentsGrid(props: FiscalDocumentsGridProps) {
 	let row = 0;
 
 	return (
-		<SheetGrid minWidth={1150} maxHeight={{ xs: 560, lg: 'calc(100vh - 330px)' }}>
+		<SheetGrid minWidth={1150} maxHeight={{ xs: 560, lg: 'calc(var(--page-height, 100vh) - 330px)' }}>
 			<TableHead>
 				<TableRow>
 					<TableCell sx={indexSx}>#</TableCell>

@@ -189,7 +189,7 @@ export const BullEvaluationSheetTable: React.FC<BullEvaluationSheetTableProps> =
           boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
         }}
       >
-        <TableContainer sx={{ maxHeight: 'calc(100vh - 280px)' }}>
+        <TableContainer sx={{ maxHeight: 'calc(var(--page-height, 100vh) - 280px)' }}>
           <Table stickyHeader size="small">
             <TableHead>
               <TableRow>
