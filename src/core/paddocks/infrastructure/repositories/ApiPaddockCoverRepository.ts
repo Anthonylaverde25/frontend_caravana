@@ -1,5 +1,5 @@
 import axiosInstance from '@/utils/axios';
-import type { PaddockCover, PaddockCoverDraft } from '../../domain/entities/PaddockCover';
+import type { CoverForageDraft, PaddockCover, PaddockCoverDraft } from '../../domain/entities/PaddockCover';
 import type { IPaddockCoverRepository } from '../../domain/repositories/IPaddockCoverRepository';
 import { PaddockCoverMapper, type RawPaddockCover } from '../mappers/PaddockCoverMapper';
 
@@ -14,6 +14,13 @@ export class ApiPaddockCoverRepository implements IPaddockCoverRepository {
 			`/paddocks/${paddockId}/covers`,
 			PaddockCoverMapper.draft(draft)
 		);
+		return PaddockCoverMapper.cover(response.data);
+	}
+
+	async correctForages(paddockId: number, coverId: number, forages: CoverForageDraft[]): Promise<PaddockCover> {
+		const response = await axiosInstance.put<RawPaddockCover>(`/paddocks/${paddockId}/covers/${coverId}/forages`, {
+			forages: PaddockCoverMapper.forages(forages)
+		});
 		return PaddockCoverMapper.cover(response.data);
 	}
 

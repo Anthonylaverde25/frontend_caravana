@@ -7,7 +7,7 @@ export interface CoverForage {
 	forageId: number;
 	name: string;
 	lifeCycle: ForageLifeCycle;
-	/** Y-m-d, null when unknown. */
+	/** Y-m-d; null when unknown or, in a natural field, because it grew by itself. */
 	sownOn: string | null;
 }
 
@@ -27,11 +27,13 @@ export interface PaddockCover {
 	forages: CoverForage[];
 }
 
+export type CoverForageDraft = Pick<CoverForage, 'forageId' | 'sownOn'>;
+
 export interface PaddockCoverDraft {
 	landUse: PaddockLandUse;
 	startedOn: string | null;
 	/** Only for a past use, added to the history. */
 	endedOn: string | null;
 	notes: string;
-	forages: { forageId: number; sownOn: string | null }[];
+	forages: CoverForageDraft[];
 }

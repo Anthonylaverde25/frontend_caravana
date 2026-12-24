@@ -1,39 +1,34 @@
 import { useState } from 'react';
 import { useSnackbar } from 'notistack';
 import type { PaddockCover, PaddockLandUse } from '@/core/paddocks/domain/entities/PaddockCover';
-import { proposedSowing } from '@/core/paddocks/domain/rules/paddockCoverRules';
+import type { PastUsePeriod } from '@/core/paddocks/domain/rules/paddockCoverRules';
 import { todayIso } from '@/core/paddocks/domain/rules/paddockRules';
 import { useRegisterPaddockCover } from '@/features/paddocks/hooks/usePaddockCovers';
 import { readApiErrors } from '@/ui/items/components/apiErrors';
+import { useCoverPlants } from './useCoverPlants';
 
 interface Options {
 	paddock: { id: number; name: string };
 	current: PaddockCover | null;
-	/** A use that already ended: it goes to the history and leaves the current one as it is. */
-	past: boolean;
-	/** Proposed end of a past use: the start of the oldest one on record. */
-	pastEnd: string | null;
+	/** The period proposed for a use that already ended, which leaves the current one as it is. */
+	past: PastUsePeriod | null;
 	onDone: () => void;
 }
 
 /** The form of «Registrar uso»: what is declared, the sowing dates proposed for it, and saving it. */
-export function useRegisterCoverForm({ paddock, current, past, pastEnd, onDone }: Options) {
+export function useRegisterCoverForm({ paddock, current, past, onDone }: Options) {
 	const { enqueueSnackbar } = useSnackbar();
 	const { mutateAsync, isPending } = useRegisterPaddockCover(paddock.id);
 	const [landUse, setLandUse] = useState<PaddockLandUse | null>(null);
-	const [forageIds, setForageIds] = useState<number[]>([]);
-	/** Only the sowing dates the person wrote; the others follow the proposal. */
-	const [sownOn, setSownOn] = useState<Record<number, string>>({});
-	const [startedOn, setStartedOn] = useState(past ? '' : todayIso());
+	const [startedOn, setStartedOn] = useState(past ? (past.startedOn ?? '') : todayIso());
 	const [startUnknown, setStartUnknown] = useState(false);
-	const [endedOn, setEndedOn] = useState(past ? (pastEnd ?? '') : '');
+	const [endedOn, setEndedOn] = useState(past?.endedOn ?? '');
 	const [notes, setNotes] = useState('');
 	const [errors, setErrors] = useState<Record<string, string>>({});
 	const [domain, setDomain] = useState<string | null>(null);
 
 	const start = startUnknown ? null : startedOn || null;
-	const sowingOf = (forageId: number): string =>
-		sownOn[forageId] ?? proposedSowing(forageId, landUse, start, past ? null : current) ?? '';
+	const plants = useCoverPlants({ landUse, start, current: past ? null : current });
 
 	/** Any change may settle what the last attempt refused. */
 	const editing =
@@ -45,7 +40,7 @@ export function useRegisterCoverForm({ paddock, current, past, pastEnd, onDone }
 		};
 
 	const submit = async () => {
-		const missing: Record<string, string> = {};
+		const missing: Record<string, string> = plants.missing();
 
 		if (!landUse) missing.land_use = 'Elegí para qué está el potrero.';
 
@@ -53,7 +48,7 @@ export function useRegisterCoverForm({ paddock, current, past, pastEnd, onDone }
 
 		if (past && !endedOn) missing.ended_on = 'Indicá hasta cuándo.';
 
-		if (landUse === 'FORAGE' && forageIds.length === 0) missing.forages = 'Elegí al menos un forraje.';
+		if (landUse === 'FORAGE' && plants.forageIds.length === 0) missing.forages = 'Elegí al menos un forraje.';
 
 		setErrors(missing);
 		setDomain(null);
@@ -66,7 +61,7 @@ export function useRegisterCoverForm({ paddock, current, past, pastEnd, onDone }
 				startedOn: start,
 				endedOn: past ? endedOn : null,
 				notes,
-				forages: forageIds.map((forageId) => ({ forageId, sownOn: sowingOf(forageId) || null }))
+				forages: plants.draft()
 			});
 			enqueueSnackbar(`Uso de ${paddock.name} registrado.`, { variant: 'success' });
 			onDone();
@@ -78,14 +73,17 @@ export function useRegisterCoverForm({ paddock, current, past, pastEnd, onDone }
 	};
 
 	return {
-		values: { landUse, forageIds, startedOn, startUnknown, endedOn, notes, start },
+		values: { landUse, startedOn, startUnknown, endedOn, notes, start },
 		errors,
 		domain,
 		isPending,
-		sowingOf,
+		plants: {
+			...plants,
+			setForageIds: editing(plants.setForageIds),
+			setSowing: editing(plants.setSowing),
+			setSown: editing(plants.setSown)
+		},
 		setLandUse: editing(setLandUse),
-		setForageIds: editing(setForageIds),
-		setSowing: editing((forageId: number, date: string) => setSownOn((all) => ({ ...all, [forageId]: date }))),
 		setStartedOn: editing(setStartedOn),
 		setStartUnknown: editing(setStartUnknown),
 		setEndedOn: editing(setEndedOn),

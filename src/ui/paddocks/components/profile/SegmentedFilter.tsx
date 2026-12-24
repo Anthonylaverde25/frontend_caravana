@@ -1,4 +1,5 @@
 import { ToggleButton, ToggleButtonGroup } from '@mui/material';
+import { useActiveTabInView } from '@/hooks/useActiveTabInView';
 
 interface SegmentedFilterProps<T extends string> {
 	/** What it chooses, for who does not see it. */
@@ -11,9 +12,11 @@ interface SegmentedFilterProps<T extends string> {
 /** A few exclusive choices side by side; the chosen one is filled. */
 export default function SegmentedFilter<T extends string>(props: SegmentedFilterProps<T>) {
 	const { label, value, options, onChange } = props;
+	const strip = useActiveTabInView<HTMLDivElement>(value);
 
 	return (
 		<ToggleButtonGroup
+			ref={strip}
 			exclusive
 			size="small"
 			aria-label={label}

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Alert, Checkbox, FormControlLabel, Stack, TextField } from '@mui/material';
 import type { PaddockCover } from '@/core/paddocks/domain/entities/PaddockCover';
-import { coverLabel, sinceText } from '@/core/paddocks/domain/rules/paddockCoverRules';
+import { coverLabel, type PastUsePeriod, sinceText } from '@/core/paddocks/domain/rules/paddockCoverRules';
 import { formatDate, todayIso } from '@/core/paddocks/domain/rules/paddockRules';
 import { useForages } from '@/features/forages/hooks/useForages';
 import CatalogDialogFrame from '@/ui/items/components/CatalogDialogFrame';
@@ -13,19 +13,17 @@ interface RegisterCoverDialogProps {
 	paddock: { id: number; name: string };
 	/** What it is used for today; registering another one closes it. */
 	current: PaddockCover | null;
-	/** A use that already ended, for the history. */
-	past?: boolean;
-	/** The start of the oldest use on record: proposed as the end of a past one. */
-	pastEnd?: string | null;
+	/** For a use that already ended: the period proposed for it. */
+	past?: PastUsePeriod | null;
 	onClose: () => void;
 }
 
 /** «Registrar uso»: what the paddock is for, since when, and its plants. One window, one save. */
 export default function RegisterCoverDialog(props: RegisterCoverDialogProps) {
-	const { paddock, current, past = false, pastEnd = null, onClose } = props;
+	const { paddock, current, past = null, onClose } = props;
 	const { data: forages = [] } = useForages();
-	const form = useRegisterCoverForm({ paddock, current, past, pastEnd, onDone: onClose });
-	const { landUse, forageIds, startedOn, startUnknown, endedOn, notes, start } = form.values;
+	const form = useRegisterCoverForm({ paddock, current, past, onDone: onClose });
+	const { landUse, startedOn, startUnknown, endedOn, notes, start } = form.values;
 	const replaced = past ? null : current;
 	// Said only when it can be true: the new use starts after the current one.
 	const closesOn = start && start > (replaced?.startedOn ?? '') ? start : null;
@@ -73,10 +71,30 @@ export default function RegisterCoverDialog(props: RegisterCoverDialogProps) {
 					direction={{ xs: 'column', sm: 'row' }}
 					spacing={2}
 				>
-					{!startUnknown && dateField('¿Desde cuándo?', startedOn, form.setStartedOn, form.errors.started_on)}
+					{startUnknown ? (
+						// It keeps its place, so the end is not taken for the start.
+						<TextField
+							label="¿Desde cuándo?"
+							variant="filled"
+							fullWidth
+							disabled
+							value="Sin fecha"
+						/>
+					) : (
+						dateField('¿Desde cuándo?', startedOn, form.setStartedOn, form.errors.started_on)
+					)}
 					{past && dateField('¿Hasta cuándo?', endedOn, form.setEndedOn, form.errors.ended_on)}
 				</Stack>
-				{(past || !current) && (
+				{replaced && (
+					<Alert
+						severity="info"
+						sx={{ fontSize: '0.8rem', py: 0.5 }}
+					>
+						{closesOn ? `El ${formatDate(closesOn)} se cierra` : 'Al empezar el nuevo se cierra'}
+						{` lo que tiene hoy: ${coverLabel(replaced)}, ${sinceText(replaced)}.`}
+					</Alert>
+				)}
+				{(past ? !past.startedOn : !current) && (
 					<FormControlLabel
 						control={
 							<Checkbox
@@ -95,10 +113,8 @@ export default function RegisterCoverDialog(props: RegisterCoverDialogProps) {
 					<CoverForagesField
 						landUse={landUse}
 						options={options}
-						value={forageIds}
-						onChange={form.setForageIds}
-						sowingOf={form.sowingOf}
-						onSowing={form.setSowing}
+						plants={form.plants}
+						past={!!past}
 						current={replaced}
 						errors={form.errors}
 					/>
@@ -115,15 +131,6 @@ export default function RegisterCoverDialog(props: RegisterCoverDialogProps) {
 					helperText={form.errors.notes}
 					slotProps={{ input: { sx: { bgcolor: 'action.hover' } } }}
 				/>
-				{replaced && (
-					<Alert
-						severity="info"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
-					>
-						{`Hoy ${paddock.name} tiene cargado ${coverLabel(replaced)}, ${sinceText(replaced)}. `}
-						{closesOn ? `Se cierra el ${formatDate(closesOn)}.` : 'Se cierra el día que empiece el nuevo.'}
-					</Alert>
-				)}
 			</Stack>
 		</CatalogDialogFrame>
 	);

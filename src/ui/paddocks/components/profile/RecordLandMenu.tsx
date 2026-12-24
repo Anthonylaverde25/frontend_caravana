@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Button, Menu, MenuItem } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
+import { roomForPastUse } from '@/core/paddocks/domain/rules/paddockCoverRules';
 import { usePaddockCovers } from '@/features/paddocks/hooks/usePaddockCovers';
+import CorrectPlantsDialog from '../cover/CorrectPlantsDialog';
 import RegisterCoverDialog from '../cover/RegisterCoverDialog';
 import RecordMeasureDialog, { type WaterTableMeasure } from '../water-table/RecordMeasureDialog';
 import type { WaterloggingRequest } from '../waterlogging/WaterloggingDialogs';
@@ -21,9 +23,11 @@ export default function RecordLandMenu(props: RecordLandMenuProps) {
 	const { data: covers = [] } = usePaddockCovers(paddock.id);
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 	const [measuring, setMeasuring] = useState<WaterTableMeasure | null>(null);
+	const [correcting, setCorrecting] = useState(false);
 	const [addingPast, setAddingPast] = useState(false);
 	const water = paddock.waterlogging;
-	const oldestStart = covers[covers.length - 1]?.startedOn ?? null;
+	const use = paddock.currentCover;
+	const pastRoom = roomForPastUse(covers);
 
 	const groups = [
 		[
@@ -44,7 +48,8 @@ export default function RecordLandMenu(props: RecordLandMenuProps) {
 		],
 		[
 			{ label: 'Uso del suelo', onSelect: onRegisterUse },
-			...(oldestStart ? [{ label: 'Uso anterior', onSelect: () => setAddingPast(true) }] : []),
+			...(use ? [{ label: 'Corregir plantas', onSelect: () => setCorrecting(true) }] : []),
+			...(pastRoom ? [{ label: 'Uso anterior', onSelect: () => setAddingPast(true) }] : []),
 			{ label: 'Ambiente', onSelect: onEditEnvironments }
 		]
 	];
@@ -91,12 +96,17 @@ export default function RecordLandMenu(props: RecordLandMenuProps) {
 				measure={measuring}
 				onClose={() => setMeasuring(null)}
 			/>
-			{addingPast && (
+			{correcting && use && (
+				<CorrectPlantsDialog
+					cover={use}
+					onClose={() => setCorrecting(false)}
+				/>
+			)}
+			{addingPast && pastRoom && (
 				<RegisterCoverDialog
-					past
 					paddock={paddock}
 					current={covers.find((c) => c.isCurrent) ?? null}
-					pastEnd={oldestStart}
+					past={pastRoom}
 					onClose={() => setAddingPast(false)}
 				/>
 			)}

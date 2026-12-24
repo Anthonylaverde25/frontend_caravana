@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCompany } from '@/contexts/CompanyContext';
-import type { PaddockCoverDraft } from '@/core/paddocks/domain/entities/PaddockCover';
+import type { CoverForageDraft, PaddockCoverDraft } from '@/core/paddocks/domain/entities/PaddockCover';
 import { ApiPaddockCoverRepository } from '@/core/paddocks/infrastructure/repositories/ApiPaddockCoverRepository';
 import { paddockKeys } from './paddockKeys';
 
@@ -30,6 +30,9 @@ function useCoverMutation<V, R>(run: (v: V) => Promise<R>) {
 
 export const useRegisterPaddockCover = (paddockId: number) =>
 	useCoverMutation((draft: PaddockCoverDraft) => repository.register(paddockId, draft));
+
+export const useCorrectCoverForages = (paddockId: number, coverId: number) =>
+	useCoverMutation((forages: CoverForageDraft[]) => repository.correctForages(paddockId, coverId, forages));
 
 export const useRemovePaddockCover = (paddockId: number) =>
 	useCoverMutation((coverId: number) => repository.remove(paddockId, coverId));

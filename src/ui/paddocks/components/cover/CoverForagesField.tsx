@@ -1,17 +1,20 @@
-import { Autocomplete, Button, Stack, TextField, Typography } from '@mui/material';
+import { Autocomplete, Button, Checkbox, FormControlLabel, Stack, TextField, Typography } from '@mui/material';
 import type { Forage } from '@/core/forages/domain/entities/Forage';
 import type { PaddockCover, PaddockLandUse } from '@/core/paddocks/domain/entities/PaddockCover';
-import { forageNames } from '@/core/paddocks/domain/rules/paddockCoverRules';
+import { forageNames, growsByItself } from '@/core/paddocks/domain/rules/paddockCoverRules';
 import { todayIso } from '@/core/paddocks/domain/rules/paddockRules';
+import type { useCoverPlants } from './useCoverPlants';
 
 interface CoverForagesFieldProps {
 	landUse: PaddockLandUse;
 	/** The active ones, and those the paddock has today even if switched off. */
 	options: Forage[];
-	value: number[];
-	onChange: (forageIds: number[]) => void;
-	sowingOf: (forageId: number) => string;
-	onSowing: (forageId: number, date: string) => void;
+	plants: Pick<
+		ReturnType<typeof useCoverPlants>,
+		'forageIds' | 'isSown' | 'sowingOf' | 'setForageIds' | 'setSowing' | 'setSown'
+	>;
+	/** A use that already ended is asked about in the past. */
+	past?: boolean;
 	/** The use being replaced: its plants can stay. Null when there is none. */
 	current: PaddockCover | null;
 	errors: Record<string, string>;
@@ -24,16 +27,24 @@ const LABEL: Record<PaddockLandUse, string> = {
 	CROP: '¿Qué cultivo es? (opcional)'
 };
 
+const PAST_LABEL: Record<PaddockLandUse, string> = {
+	FORAGE: '¿Con qué forrajes?',
+	NATURAL: '¿Qué plantas tenía? (opcional)',
+	STUBBLE: '¿De qué era el rastrojo? (opcional)',
+	CROP: '¿Qué cultivo era? (opcional)'
+};
+
 const HELP: Record<PaddockLandUse, string> = {
 	FORAGE: 'Podés elegir varios si es una mezcla.',
-	NATURAL: 'Podés elegir varias.',
+	NATURAL: 'Podés elegir varias. Marcá sólo las que sembraron.',
 	STUBBLE: 'Si no está en la lista, como el girasol, anotalo en las notas.',
 	CROP: 'Si no está en la lista, como el girasol, anotalo en las notas.'
 };
 
-/** The plants of the use and, for each one, when it was sown. */
+/** The plants of the use and when each one was sown; in a natural field, only of those somebody sowed. */
 export default function CoverForagesField(props: CoverForagesFieldProps) {
-	const { landUse, options, value, onChange, sowingOf, onSowing, current, errors } = props;
+	const { landUse, options, plants, past = false, current, errors } = props;
+	const value = plants.forageIds;
 	const selected = value.flatMap((id) => options.find((f) => f.id === id) ?? []);
 	const staying = current?.forages.map((f) => f.forageId) ?? [];
 
@@ -47,7 +58,7 @@ export default function CoverForagesField(props: CoverForagesFieldProps) {
 				getOptionLabel={(forage) => forage.name}
 				getOptionKey={(forage) => forage.id}
 				isOptionEqualToValue={(a, b) => a.id === b.id}
-				onChange={(_, forages) => onChange(forages.map((f) => f.id))}
+				onChange={(_, forages) => plants.setForageIds(forages.map((f) => f.id))}
 				// Five at a time: the whole catalog would cover the window.
 				slotProps={{ listbox: { sx: { maxHeight: 180 } } }}
 				noOptionsText="No está en la lista. Se agrega en Configuración → Forrajes."
@@ -68,7 +79,7 @@ export default function CoverForagesField(props: CoverForagesFieldProps) {
 				renderInput={(params) => (
 					<TextField
 						{...params}
-						label={LABEL[landUse]}
+						label={(past ? PAST_LABEL : LABEL)[landUse]}
 						placeholder={value.length === 0 ? 'Escribí para buscar' : undefined}
 						variant="filled"
 						error={!!errors.forages}
@@ -81,7 +92,7 @@ export default function CoverForagesField(props: CoverForagesFieldProps) {
 				<Button
 					variant="text"
 					size="small"
-					onClick={() => onChange(staying)}
+					onClick={() => plants.setForageIds(staying)}
 					sx={{ alignSelf: 'flex-start', p: 0, minWidth: 0, fontWeight: 600, textTransform: 'none' }}
 				>
 					{`Sigue lo que ya tiene: ${forageNames(current)}`}
@@ -94,28 +105,51 @@ export default function CoverForagesField(props: CoverForagesFieldProps) {
 					<Stack
 						key={forage.id}
 						direction="row"
-						spacing={2}
+						useFlexGap
+						flexWrap="wrap"
 						alignItems="center"
+						columnGap={2}
+						rowGap={0.5}
 					>
-						<Typography sx={{ flex: 1, minWidth: 0, fontSize: '0.875rem', fontWeight: 500 }}>
+						<Typography sx={{ flex: '1 1 120px', minWidth: 0, fontSize: '0.875rem', fontWeight: 500 }}>
 							{forage.name}
 						</Typography>
-						<TextField
-							type="date"
-							size="small"
-							label="¿Cuándo se sembró?"
-							variant="filled"
-							value={sowingOf(forage.id)}
-							onChange={(event) => onSowing(forage.id, event.target.value)}
-							error={!!error}
-							helperText={error}
-							slotProps={{
-								inputLabel: { shrink: true },
-								input: { sx: { bgcolor: 'action.hover' } },
-								htmlInput: { max: todayIso(), 'aria-label': `Fecha de siembra de ${forage.name}` }
-							}}
-							sx={{ width: 200 }}
-						/>
+						{growsByItself(landUse) && (
+							<FormControlLabel
+								control={
+									<Checkbox
+										size="small"
+										checked={plants.isSown(forage.id)}
+										onChange={(event) => plants.setSown(forage.id, event.target.checked)}
+										slotProps={{ input: { 'aria-label': `Sembramos ${forage.name}` } }}
+									/>
+								}
+								label="La sembramos"
+								slotProps={{ typography: { sx: { fontSize: '0.875rem' } } }}
+								sx={{ mr: 0 }}
+							/>
+						)}
+						{plants.isSown(forage.id) && (
+							<TextField
+								type="date"
+								size="small"
+								label="¿Cuándo se sembró?"
+								variant="filled"
+								value={plants.sowingOf(forage.id)}
+								onChange={(event) => plants.setSowing(forage.id, event.target.value)}
+								error={!!error}
+								helperText={error}
+								slotProps={{
+									inputLabel: { shrink: true },
+									input: { sx: { bgcolor: 'action.hover' } },
+									htmlInput: {
+										max: todayIso(),
+										'aria-label': `Fecha de siembra de ${forage.name}`
+									}
+								}}
+								sx={{ width: 200 }}
+							/>
+						)}
 					</Stack>
 				);
 			})}

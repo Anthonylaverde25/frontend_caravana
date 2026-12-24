@@ -4,6 +4,7 @@ import { environmentBreakdown } from '@/core/paddocks/domain/rules/paddockEnviro
 import LandProfile from '../map/view/LandProfile';
 import type { WaterloggingRequest } from '../waterlogging/WaterloggingDialogs';
 import PaddockLandRecords from './PaddockLandRecords';
+import PaddockUseHistory from './PaddockUseHistory';
 import PaddockWaterChart from './PaddockWaterChart';
 import PaddockWaterPast from './PaddockWaterPast';
 import ProfileSection from './ProfileSection';
@@ -21,7 +22,7 @@ interface PaddockLandTabProps {
 	onRecordWater: (request: WaterloggingRequest) => void;
 }
 
-/** "Suelo y agua": how it is today, how the water moved, the land that explains it, and every record. */
+/** "Suelo y agua": how it is today, what it was used for, how the water moved, the land and every water record. */
 export default function PaddockLandTab(props: PaddockLandTabProps) {
 	const { paddock, canWrite, onRegisterUse, onEditEnvironments, onRecordWater } = props;
 	const land = environmentBreakdown(paddock);
@@ -40,6 +41,10 @@ export default function PaddockLandTab(props: PaddockLandTabProps) {
 						/>
 					)
 				}
+			/>
+			<PaddockUseHistory
+				paddock={paddock}
+				canWrite={canWrite}
 			/>
 			<ProfileSplit
 				main={<PaddockWaterChart paddock={paddock} />}

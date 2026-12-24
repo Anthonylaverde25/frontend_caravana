@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { Box, Button } from '@mui/material';
 import { Permission } from '@/core/access/permissions';
 import type { PaddockLandUse } from '@/core/paddocks/domain/entities/PaddockCover';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { forageNames, LAND_USE_LABEL, sinceText } from '@/core/paddocks/domain/rules/paddockCoverRules';
 import { useCan } from '@/features/access/useCan';
+import CorrectPlantsDialog from '../../cover/CorrectPlantsDialog';
 import RegisterCoverDialog from '../../cover/RegisterCoverDialog';
 import MapPanelAction from './MapPanelAction';
 import MapPanelFact from './MapPanelFact';
@@ -15,9 +17,10 @@ const USE_MARK: Record<PaddockLandUse, { icon: string; color: string }> = {
 	CROP: { icon: 'lucide:wheat', color: '#0284C7' }
 };
 
-/** «Uso» in the paddock's sheet: its plants, what they are for and since when, with «Registrar uso». */
+/** «Uso» in the paddock's sheet: its plants, what they are for and since when, to correct or to change. */
 export default function PaddockMapUse({ paddock }: { paddock: PaddockOccupancy }) {
 	const canRegister = useCan()(Permission.HERD_BATCHES_WRITE);
+	const [correcting, setCorrecting] = useState(false);
 	const [registering, setRegistering] = useState(false);
 	const cover = paddock.currentCover;
 	const plants = cover ? forageNames(cover) : '';
@@ -33,13 +36,32 @@ export default function PaddockMapUse({ paddock }: { paddock: PaddockOccupancy }
 				action={
 					canRegister && (
 						<MapPanelAction
-							label="Registrar uso"
+							label={cover ? 'Corregir plantas' : 'Registrar uso'}
 							text={cover ? undefined : 'Cargar'}
-							onClick={() => setRegistering(true)}
+							onClick={() => (cover ? setCorrecting(true) : setRegistering(true))}
 						/>
 					)
 				}
 			/>
+			{cover && canRegister && (
+				<Box sx={{ pl: 7.5, mt: -0.5, mb: 0.5 }}>
+					<Button
+						variant="outlined"
+						color="inherit"
+						size="small"
+						onClick={() => setRegistering(true)}
+						sx={{ borderColor: 'divider', borderRadius: '6px', textTransform: 'none', fontWeight: 500 }}
+					>
+						Registrar otro uso
+					</Button>
+				</Box>
+			)}
+			{cover && correcting && (
+				<CorrectPlantsDialog
+					cover={cover}
+					onClose={() => setCorrecting(false)}
+				/>
+			)}
 			{registering && (
 				<RegisterCoverDialog
 					paddock={paddock}

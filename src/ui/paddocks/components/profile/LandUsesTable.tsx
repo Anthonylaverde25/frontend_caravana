@@ -6,6 +6,7 @@ import { coverTitle, sowingText } from '@/core/paddocks/domain/rules/paddockCove
 import { daysLabel, daysSince, formatDate } from '@/core/paddocks/domain/rules/paddockRules';
 import RowActionsMenu from '@/ui/items/components/settings/RowActionsMenu';
 import { EMPTY_VALUE } from '@/ui/herd/utils/herdFormat';
+import CorrectPlantsDialog from '../cover/CorrectPlantsDialog';
 import RemoveCoverDialog from '../cover/RemoveCoverDialog';
 import { lastRowSx, lineCellSx, lineDetailSx, lineHeadSx } from './lineTableSx';
 
@@ -27,6 +28,7 @@ interface LandUsesTableProps {
 
 /** What the paddock was used for, a line each, the current one first. */
 export default function LandUsesTable({ covers, all, canWrite }: LandUsesTableProps) {
+	const [correcting, setCorrecting] = useState<PaddockCover | null>(null);
 	const [removing, setRemoving] = useState<PaddockCover | null>(null);
 
 	return (
@@ -81,7 +83,17 @@ export default function LandUsesTable({ covers, all, canWrite }: LandUsesTablePr
 									>
 										{canWrite && (
 											<RowActionsMenu
-												actions={[{ label: 'Borrar', onClick: () => setRemoving(cover) }]}
+												actions={[
+													...(cover.isCurrent
+														? [
+																{
+																	label: 'Corregir plantas',
+																	onClick: () => setCorrecting(cover)
+																}
+															]
+														: []),
+													{ label: 'Borrar', onClick: () => setRemoving(cover) }
+												]}
 											/>
 										)}
 									</TableCell>
@@ -91,6 +103,12 @@ export default function LandUsesTable({ covers, all, canWrite }: LandUsesTablePr
 					</TableBody>
 				</Table>
 			</ResponsiveTableContainer>
+			{correcting && (
+				<CorrectPlantsDialog
+					cover={correcting}
+					onClose={() => setCorrecting(null)}
+				/>
+			)}
 			{removing && (
 				<RemoveCoverDialog
 					cover={removing}

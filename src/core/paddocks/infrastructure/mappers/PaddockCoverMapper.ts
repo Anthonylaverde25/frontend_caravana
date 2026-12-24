@@ -1,5 +1,10 @@
 import type { ForageLifeCycle } from '@/core/forages/domain/entities/Forage';
-import type { PaddockCover, PaddockCoverDraft, PaddockLandUse } from '../../domain/entities/PaddockCover';
+import type {
+	CoverForageDraft,
+	PaddockCover,
+	PaddockCoverDraft,
+	PaddockLandUse
+} from '../../domain/entities/PaddockCover';
 
 export interface RawPaddockCover {
 	id: number;
@@ -14,7 +19,11 @@ export interface RawPaddockCover {
 	forages: { forage_id: number; name: string; life_cycle: ForageLifeCycle; sown_on: string | null }[];
 }
 
+const forages = (drafts: CoverForageDraft[]) => drafts.map((f) => ({ forage_id: f.forageId, sown_on: f.sownOn }));
+
 export const PaddockCoverMapper = {
+	forages,
+
 	cover: (raw: RawPaddockCover): PaddockCover => ({
 		id: raw.id,
 		paddockId: raw.paddock_id,
@@ -38,6 +47,6 @@ export const PaddockCoverMapper = {
 		started_on: draft.startedOn,
 		ended_on: draft.endedOn,
 		notes: draft.notes.trim() || null,
-		forages: draft.forages.map((f) => ({ forage_id: f.forageId, sown_on: f.sownOn }))
+		forages: forages(draft.forages)
 	})
 };
