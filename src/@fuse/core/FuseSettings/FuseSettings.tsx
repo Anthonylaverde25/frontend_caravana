@@ -7,8 +7,6 @@ import { memo, useEffect, useMemo } from 'react';
 import { PartialDeep } from 'type-fest';
 import FuseLayoutConfigs from '@fuse/core/FuseSettings/FuseLayoutConfigs';
 import usePrevious from '@fuse/hooks/usePrevious';
-import PaletteSelector from './palette-generator/PaletteSelector';
-import SectionPreview from './palette-generator/SectionPreview';
 
 /**
  * The Root styled component is used to style the root div of the FuseSettings component.
@@ -167,101 +165,6 @@ function FuseSettings(props: FuseSettingsProps) {
 				</Typography>
 			</div>
 
-			<div className="FuseSettings-formGroup pb-4">
-				<Typography
-					className="FuseSettings-formGroupTitle"
-					color="text.secondary"
-				>
-					Theme
-				</Typography>
-
-				<div className="-mx-2 flex flex-wrap">
-					<Controller
-						name="theme.main"
-						control={control}
-						render={({ field: { value, onChange } }) => (
-							<PaletteSelector
-								value={value}
-								onChange={onChange}
-								triggerElement={
-									<div className="group m-2 flex w-32 cursor-pointer flex-col items-center gap-2">
-										<SectionPreview
-											className="transition-shadow group-hover:shadow-lg"
-											section="main"
-										/>
-										<Typography className="mb-6 flex-1 text-base font-semibold opacity-80 group-hover:opacity-100">
-											Main Palette
-										</Typography>
-									</div>
-								}
-							/>
-						)}
-					/>
-					<Controller
-						name="theme.navbar"
-						control={control}
-						render={({ field: { value, onChange } }) => (
-							<PaletteSelector
-								value={value}
-								onChange={onChange}
-								triggerElement={
-									<div className="group m-2 flex w-32 cursor-pointer flex-col items-center gap-2">
-										<SectionPreview
-											className="transition-shadow group-hover:shadow-lg"
-											section="navbar"
-										/>
-										<Typography className="mb-6 flex-1 text-base font-semibold opacity-80 group-hover:opacity-100">
-											Navbar Palette
-										</Typography>
-									</div>
-								}
-							/>
-						)}
-					/>
-					<Controller
-						name="theme.toolbar"
-						control={control}
-						render={({ field: { value, onChange } }) => (
-							<PaletteSelector
-								value={value}
-								onChange={onChange}
-								triggerElement={
-									<div className="group m-2 flex w-32 cursor-pointer flex-col items-center gap-2">
-										<SectionPreview
-											className="transition-shadow group-hover:shadow-lg"
-											section="toolbar"
-										/>
-										<Typography className="mb-6 flex-1 text-base font-semibold opacity-80 group-hover:opacity-100">
-											Toolbar Palette
-										</Typography>
-									</div>
-								}
-							/>
-						)}
-					/>
-					<Controller
-						name="theme.footer"
-						control={control}
-						render={({ field: { value, onChange } }) => (
-							<PaletteSelector
-								value={value}
-								onChange={onChange}
-								triggerElement={
-									<div className="group m-2 flex w-32 cursor-pointer flex-col items-center gap-2">
-										<SectionPreview
-											className="transition-shadow group-hover:shadow-lg"
-											section="footer"
-										/>
-										<Typography className="mb-6 flex-1 text-base font-semibold opacity-80 group-hover:opacity-100">
-											Footer Palette
-										</Typography>
-									</div>
-								}
-							/>
-						)}
-					/>
-				</div>
-			</div>
 			<Controller
 				name="customScrollbars"
 				control={control}

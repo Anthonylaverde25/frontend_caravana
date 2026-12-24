@@ -62,10 +62,10 @@ function NavbarLayout2(props: NavbarLayout2Props) {
 						backgroundColor: 'rgba(255, 255, 255, 0.1) !important'
 					},
 					'& .fuse-list-item.active, & .fuse-list-item.active:hover, & .fuse-list-item.active:focus': {
-						backgroundColor: `${contrastSettings.primaryButtonBg || '#0E3D26'} !important`,
-						color: '#ffffff !important',
+						backgroundColor: `${theme.vars.palette.primary.main} !important`,
+						color: `${theme.vars.palette.primary.contrastText} !important`,
 						'& .fuse-list-item-text, & .fuse-list-item-icon, & .MuiSvgIcon-root, & svg': {
-							color: '#ffffff !important'
+							color: `${theme.vars.palette.primary.contrastText} !important`
 						}
 					}
 				})

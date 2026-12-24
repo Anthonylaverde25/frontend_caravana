@@ -1,3 +1,9 @@
+/* The printed sheets keep their own size: they are laid out to the millimetre (see PrintSheetTheme). */
+.print-page,
+.print-area {
+    font-size: 0.8125rem;
+}
+
 /*----------------------------------------------------------------*/
 /*  Print
 /*----------------------------------------------------------------*/

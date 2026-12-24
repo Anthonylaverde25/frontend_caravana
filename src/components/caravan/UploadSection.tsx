@@ -298,7 +298,7 @@ const UploadSection = () => {
 
               {isDragOver && (
                 <>
-                  <Avatar sx={{ bgcolor: 'primary.main', color: 'white', width: 96, height: 96, mb: 3 }}><CloudUploadIcon sx={{ fontSize: 48 }} /></Avatar>
+                  <Avatar sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', width: 96, height: 96, mb: 3 }}><CloudUploadIcon sx={{ fontSize: 48 }} /></Avatar>
                   <Typography variant="h4" color="primary.main" fontWeight={500}>Ready to drop</Typography>
                 </>
               )}

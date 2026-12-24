@@ -28,7 +28,11 @@ function LightDarkModeToggle(props: LightDarkModeToggleProps) {
 
 	const handleToggle = () => {
 		const targetTheme = isLight ? darkTheme : lightTheme;
-		const newSettings = setSettings({ theme: { ...targetTheme?.section } } as Partial<FuseSettingsConfigType>);
+		const mode = targetTheme?.section.main.palette.mode;
+		// Only the mode travels: the colours come from the code (fuseThemeHooks), never from a saved copy.
+		const modeOnly = { palette: { mode } };
+		const theme = { main: modeOnly, navbar: modeOnly, toolbar: modeOnly, footer: modeOnly };
+		const newSettings = { ...setSettings({ theme } as Partial<FuseSettingsConfigType>), theme };
 
 		// Background persistence without blocking UI
 		if (!isGuest) {

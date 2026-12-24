@@ -84,7 +84,7 @@ export function BatchDetailsDialog({ open, onClose, batch, onStartService }: Bat
                     }}
                 >
                     <Stack direction="row" spacing={2} alignItems="center">
-                        <Box sx={{ p: 1, bgcolor: 'primary.main', borderRadius: '8px', color: 'white', display: 'flex' }}>
+                        <Box sx={{ p: 1, bgcolor: 'primary.main', borderRadius: '8px', color: 'primary.contrastText', display: 'flex' }}>
                             <FuseSvgIcon size={24}>heroicons-outline:chart-bar</FuseSvgIcon>
                         </Box>
                         <Box>

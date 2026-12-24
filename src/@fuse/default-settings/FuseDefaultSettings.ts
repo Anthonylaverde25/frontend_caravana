@@ -3,6 +3,7 @@ import { createTheme, ThemeOptions } from '@mui/material/styles';
 import qs from 'qs';
 import { FuseSettingsConfigType } from '@fuse/core/FuseSettings/FuseSettings';
 import type {} from '@mui/material/themeCssVarsAugmentation';
+import { appTypography, TYPE_SCALE } from '@/configs/theme/typeScale';
 
 /**
  * The defaultTheme object defines the default color palette for the application.
@@ -307,7 +308,7 @@ export const defaultThemeOptions: DefaultThemeOptions = {
 				root: {
 					width: spacing(36),
 					height: spacing(36),
-					fontSize: '0.8125rem' // 13px
+					fontSize: TYPE_SCALE.support
 				}
 			}
 		},
@@ -355,6 +356,20 @@ export const defaultThemeOptions: DefaultThemeOptions = {
 				variant: 'text',
 				color: 'primary'
 			},
+			// An action that repeats on every row: the filled button stays the only one of the screen.
+			variants: [
+				{
+					props: { variant: 'soft' },
+					style: {
+						color: 'var(--mui-palette-primary-main)',
+						backgroundColor: 'var(--mui-palette-primary-soft)',
+						'&:hover': {
+							color: 'var(--mui-palette-primary-contrastText)',
+							backgroundColor: 'var(--mui-palette-primary-main)'
+						}
+					}
+				}
+			],
 			styleOverrides: {
 				root: {
 					textTransform: 'none',
@@ -527,7 +542,7 @@ export const defaultThemeOptions: DefaultThemeOptions = {
 		MuiFormLabel: {
 			styleOverrides: {
 				root: {
-					fontSize: '0.75rem', // 12px
+					fontSize: TYPE_SCALE.min,
 					fontWeight: 500,
 					lineHeight: 2
 				}
@@ -575,7 +590,7 @@ export const defaultThemeOptions: DefaultThemeOptions = {
 		MuiFormHelperText: {
 			styleOverrides: {
 				root: {
-					fontSize: '0.75rem' // 12px
+					fontSize: TYPE_SCALE.min
 				}
 			}
 		},
@@ -779,7 +794,7 @@ export const defaultThemeOptions: DefaultThemeOptions = {
 		MuiTooltip: {
 			styleOverrides: {
 				tooltip: {
-					fontSize: '0.75rem', // 12px
+					fontSize: TYPE_SCALE.min,
 					padding: `${spacing(6)} ${spacing(10)}`, // 6px 10px
 					borderRadius: spacing(6)
 				}
@@ -897,7 +912,7 @@ export const defaultThemeOptions: DefaultThemeOptions = {
 		MuiStepIcon: {
 			styleOverrides: {
 				text: {
-					fontSize: '0.875rem' // 14px
+					fontSize: TYPE_SCALE.data
 				}
 			}
 		}
@@ -908,16 +923,7 @@ export const defaultThemeOptions: DefaultThemeOptions = {
  * The mustHaveThemeOptions object defines the options that must be present in the MUI theme.
  */
 export const mustHaveThemeOptions = {
-	typography: {
-		htmlFontSize: 16,
-		fontSize: 13,
-		body1: {
-			fontSize: '0.8125rem'
-		},
-		body2: {
-			fontSize: '0.8125rem'
-		}
-	}
+	typography: appTypography
 };
 
 /**

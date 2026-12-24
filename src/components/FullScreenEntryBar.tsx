@@ -1,4 +1,4 @@
-import { AppBar, Box, Button, CircularProgress, IconButton, Toolbar, Typography } from '@mui/material';
+import { AppBar, Box, Button, CircularProgress, IconButton, Toolbar, Typography, useTheme } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useContrastTheme } from '@/contexts/ContrastThemeContext';
 
@@ -28,8 +28,10 @@ export default function FullScreenEntryBar({
   secondaryAction
 }: FullScreenEntryBarProps) {
   const { settings: contrast } = useContrastTheme();
-  const barBg = (contrast.enabled && (contrast.headerBg || contrast.primaryButtonBg)) || 'primary.main';
-  const barText = (contrast.enabled && contrast.headerBg && contrast.headerText) || 'common.white';
+  // In dark the action color is light: a whole bar of it would glare, so the bar takes the frame's.
+  const isDark = useTheme().palette.mode === 'dark';
+  const barBg = contrast.headerBg || (isDark ? 'background.default' : 'primary.main');
+  const barText = contrast.headerText || (isDark ? 'text.primary' : 'primary.contrastText');
 
   return (
     <AppBar position="relative" elevation={0} sx={{ bgcolor: barBg, color: barText }}>

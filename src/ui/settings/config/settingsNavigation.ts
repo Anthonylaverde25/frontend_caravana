@@ -119,8 +119,8 @@ export const SETTINGS_NAVIGATION_GROUPS: SettingsNavGroupConfig[] = [
     groupId: 'system',
     groupTitle: 'Sistema',
     items: [
-      { id: 'appearance', icon: 'heroicons-outline:swatch', title: 'Contraste & Paletas', description: 'Personalización visual del entorno de trabajo, paletas y alto contraste para manga.' },
-      { id: 'theme', icon: 'heroicons-outline:adjustments-horizontal', title: 'Configuración de tema', description: 'Estilo de diseño, orientación, barras de herramientas y paletas del sistema.' },
+      { id: 'appearance', icon: 'heroicons-outline:swatch', title: 'Apariencia', description: 'Color de la aplicación, marco y alto contraste para trabajar al sol.' },
+      { id: 'theme', icon: 'heroicons-outline:adjustments-horizontal', title: 'Configuración de tema', description: 'Estilo de diseño, orientación y barras de herramientas.' },
       {
         id: 'ai-connections',
         icon: 'heroicons-outline:sparkles',

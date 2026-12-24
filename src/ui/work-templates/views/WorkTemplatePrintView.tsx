@@ -1,3 +1,4 @@
+import PrintSheetTheme from '@/components/print-sheet/PrintSheetTheme';
 import React, { useState } from 'react';
 import { Box, CircularProgress, Typography, Button } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -146,7 +147,7 @@ const WorkTemplatePrintContent: React.FC = () => {
           width: '100%'
         }}
       >
-        {renderTemplateComponent()}
+        <PrintSheetTheme>{renderTemplateComponent()}</PrintSheetTheme>
       </Box>
 
       {/* FastAPI Jhoangel AI Test Result Modal Component */}

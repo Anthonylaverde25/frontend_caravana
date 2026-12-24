@@ -1,3 +1,4 @@
+import PrintSheetTheme from '@/components/print-sheet/PrintSheetTheme';
 import React, { useState, useEffect, useRef } from 'react';
 import { Box, CircularProgress, Button, Stack } from '@mui/material';
 import PrintIcon from '@mui/icons-material/Print';
@@ -219,14 +220,16 @@ const TemplateGenerator: React.FC = () => {
 						isPrintDisabled={selectedFields.length === 0}
 					/>
 
-					<TemplatePreview
-						ref={componentRef}
-						establishment={establishment}
-						cuit={cuit}
-						renspa={renspa}
-						selectedFields={selectedFields}
-						rowCount={rowCount}
-					/>
+					<PrintSheetTheme>
+						<TemplatePreview
+							ref={componentRef}
+							establishment={establishment}
+							cuit={cuit}
+							renspa={renspa}
+							selectedFields={selectedFields}
+							rowCount={rowCount}
+						/>
+					</PrintSheetTheme>
 				</Box>
 			</Box>
 		</ViewLayout>

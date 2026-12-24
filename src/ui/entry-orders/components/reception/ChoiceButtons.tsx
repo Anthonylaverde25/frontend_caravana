@@ -1,6 +1,5 @@
 import React from 'react';
 import { ToggleButton, ToggleButtonGroup, Tooltip } from '@mui/material';
-import { useContrastTheme } from '@/contexts/ContrastThemeContext';
 
 interface ChoiceButtonsProps {
   value: string;
@@ -14,12 +13,7 @@ interface ChoiceButtonsProps {
  * A choice per caravan in one click — M | H, or the breed letters — instead of a dropdown that has
  * to be opened, aimed at and closed on every row. Clicking the chosen one again clears it.
  */
-export const ChoiceButtons: React.FC<ChoiceButtonsProps> = ({ value, options, onChange, error = false, warn = false }) => {
-  // The chosen one in the app's brand color, the same as its main buttons.
-  const { settings } = useContrastTheme();
-  const selectedBg = (settings.enabled && settings.primaryButtonBg) || 'primary.main';
-
-  return (
+export const ChoiceButtons: React.FC<ChoiceButtonsProps> = ({ value, options, onChange, error = false, warn = false }) => (
   <ToggleButtonGroup
     exclusive
     size="small"
@@ -38,9 +32,9 @@ export const ChoiceButtons: React.FC<ChoiceButtonsProps> = ({ value, options, on
         borderColor: error ? 'error.main' : warn ? 'warning.main' : 'divider'
       },
       '& .MuiToggleButton-root.Mui-selected': {
-        bgcolor: selectedBg,
-        color: 'common.white',
-        '&:hover': { bgcolor: selectedBg, opacity: 0.9 }
+        bgcolor: 'primary.main',
+        color: 'primary.contrastText',
+        '&:hover': { bgcolor: 'primary.dark' }
       }
     }}
   >
@@ -52,7 +46,6 @@ export const ChoiceButtons: React.FC<ChoiceButtonsProps> = ({ value, options, on
       </Tooltip>
     ))}
   </ToggleButtonGroup>
-  );
-};
+);
 
 export default ChoiceButtons;

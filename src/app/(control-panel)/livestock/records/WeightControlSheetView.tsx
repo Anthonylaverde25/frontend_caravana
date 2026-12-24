@@ -1,3 +1,4 @@
+import PrintSheetTheme from '@/components/print-sheet/PrintSheetTheme';
 import React, { useRef, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { Box, CircularProgress, Typography, Container, Button, Stack } from '@mui/material';
@@ -129,13 +130,15 @@ function WeightControlSheetView() {
       <Box ref={componentRef} sx={{ mt: 3, display: 'flex', flexDirection: 'column', gap: 4 }}>
         {batches.map((batch) => (
           <Box key={batch.id} className="print-page">
-            <WeightControlSheet
-              batchName={batch.name}
-              establishment={activeCompany?.name || ''}
-              cuit="-"
-              renspa={activeCompany?.renspa || ''}
-              caravans={batch.caravans}
-            />
+            <PrintSheetTheme>
+              <WeightControlSheet
+                batchName={batch.name}
+                establishment={activeCompany?.name || ''}
+                cuit="-"
+                renspa={activeCompany?.renspa || ''}
+                caravans={batch.caravans}
+              />
+            </PrintSheetTheme>
           </Box>
         ))}
       </Box>

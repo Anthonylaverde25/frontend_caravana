@@ -1,3 +1,4 @@
+import PrintSheetTheme from '@/components/print-sheet/PrintSheetTheme';
 import React, { useRef, useMemo } from 'react';
 import {
   Dialog,
@@ -319,7 +320,7 @@ const ServiceOrderPrintSheetDialog: React.FC<ServiceOrderPrintSheetDialogProps> 
                 color="primary"
                 startIcon={<PrintIcon />}
                 onClick={handlePrint}
-                sx={{ textTransform: 'none', fontWeight: 800, color: '#ffffff' }}
+                sx={{ textTransform: 'none', fontWeight: 800 }}
               >
                 Imprimir Documento
               </Button>
@@ -348,14 +349,16 @@ const ServiceOrderPrintSheetDialog: React.FC<ServiceOrderPrintSheetDialogProps> 
             </Typography>
           </Box>
         ) : (
-          <TemplateMON01
-            order={order}
-            batch={batch}
-            farm={farm}
-            activeCompany={activeCompany}
-            caravans={caravans}
-            printAreaRef={printAreaRef}
-          />
+          <PrintSheetTheme>
+            <TemplateMON01
+              order={order}
+              batch={batch}
+              farm={farm}
+              activeCompany={activeCompany}
+              caravans={caravans}
+              printAreaRef={printAreaRef}
+            />
+          </PrintSheetTheme>
         )}
       </Box>
     </Dialog>

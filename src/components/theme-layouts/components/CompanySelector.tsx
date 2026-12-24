@@ -45,8 +45,7 @@ const CompanySelector = () => {
       ? "rgba(255, 255, 255, 0.7)"
       : theme.palette.text.secondary;
 
-  const primaryAccent =
-    contrastSettings.primaryButtonBg || theme.palette.primary.main;
+  const primaryAccent = theme.palette.primary.main;
 
   const surface = getContrastSurface(isHeaderDark, open);
   const activeCompany = companies.find((c) => c.id === activeCompanyId);

@@ -516,7 +516,7 @@ function AddCaravansDialog({ open, onClose, batch }: AddCaravansDialogProps) {
               disabled={isPending}
               sx={{
                 bgcolor: 'primary.main',
-                color: '#ffffff', // Aseguramos blanco siempre en el botón principal
+                color: 'primary.contrastText',
                 px: 4,
                 fontWeight: 800,
                 borderRadius: '6px',

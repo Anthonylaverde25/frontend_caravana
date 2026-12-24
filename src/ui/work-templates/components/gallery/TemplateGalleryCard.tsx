@@ -132,7 +132,7 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 								startIcon={<FuseSvgIcon size={16}>heroicons-outline:printer</FuseSvgIcon>}
 								sx={{
 									bgcolor: 'primary.main',
-									color: 'white',
+									color: 'primary.contrastText',
 									fontWeight: 800,
 									fontSize: '0.72rem',
 									textTransform: 'none',

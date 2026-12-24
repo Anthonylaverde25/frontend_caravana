@@ -410,7 +410,7 @@ export const TemplateQuickDetailModal: React.FC<TemplateQuickDetailModalProps> =
 						fontWeight: 700,
 						borderRadius: '6px',
 						bgcolor: 'primary.main',
-						color: 'white',
+						color: 'primary.contrastText',
 						'&:hover': { bgcolor: 'primary.dark' }
 					}}
 				>

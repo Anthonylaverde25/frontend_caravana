@@ -2,7 +2,6 @@ import React from 'react';
 import { useNavigate } from 'react-router';
 import { Box, Button, Chip, Stack, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { useContrastTheme } from '@/contexts/ContrastThemeContext';
 import { useWorkTemplatePrint } from '@/contexts/WorkTemplatePrintContext';
 import { useConfigureReceiptSheet, useIssueReceiptSheet } from '@/features/entry-orders/hooks/useEntryOrderMutations';
 import type { ReferenceMode, WeighingMode } from '@/features/entry-orders/types';
@@ -27,8 +26,6 @@ const ToolbarToggle = <T extends string>({
 	disabled = false,
 	disabledValues = []
 }: ToolbarToggleProps<T>) => {
-	const { settings } = useContrastTheme();
-	const selectedBg = (settings.enabled && settings.primaryButtonBg) || 'primary.main';
 
 	return (
 		<ToggleButtonGroup
@@ -48,9 +45,9 @@ const ToolbarToggle = <T extends string>({
 					borderColor: 'divider'
 				},
 				'& .MuiToggleButton-root.Mui-selected': {
-					bgcolor: selectedBg,
-					color: 'common.white',
-					'&:hover': { bgcolor: selectedBg, opacity: 0.9 }
+					bgcolor: 'primary.main',
+					color: 'primary.contrastText',
+					'&:hover': { bgcolor: 'primary.dark' }
 				}
 			}}
 		>

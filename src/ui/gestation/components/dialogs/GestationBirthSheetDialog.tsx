@@ -1,3 +1,4 @@
+import PrintSheetTheme from '@/components/print-sheet/PrintSheetTheme';
 import React, { useRef, useMemo } from 'react';
 import {
   Dialog,
@@ -136,7 +137,7 @@ const GestationBirthSheetDialog: React.FC<GestationBirthSheetDialogProps> = ({
                 color="primary"
                 startIcon={<PrintIcon />}
                 onClick={handlePrint}
-                sx={{ textTransform: 'none', fontWeight: 800, color: '#ffffff' }}
+                sx={{ textTransform: 'none', fontWeight: 800 }}
               >
                 Imprimir Planilla
               </Button>
@@ -165,135 +166,137 @@ const GestationBirthSheetDialog: React.FC<GestationBirthSheetDialogProps> = ({
             </Typography>
           </Box>
         ) : (
-          <Paper
-            ref={printAreaRef}
-            className="print-area"
-            elevation={0}
-            sx={{
-              p: { xs: '10mm', md: '15mm' },
-              width: '100%',
-              maxWidth: '210mm', // standard A4 width
-              minHeight: '297mm', // standard A4 height
-              bgcolor: '#ffffff',
-              borderRadius: '4px',
-              boxShadow: '0 20px 50px rgba(0,0,0,0.05)',
-              border: '1px solid #d8dde6',
-              boxSizing: 'border-box'
-            }}
-          >
-            {/* Custom printable header */}
-            <PrintHeader
-              establishment={batch?.farm_name || ''}
-              cuit={provider?.cuit || ''}
-              renspa={batch?.renspa || farm?.renspa || ''}
-              lote={batch?.name || ''}
-              title="Planilla de Parición"
-            />
-
-            {/* Subtitle / Context indicator */}
-            <Box sx={{ mb: 2, pb: 1, borderBottom: '1.5px solid #000' }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#000', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                REGISTRO MASIVO DE PARTOS (PARICIÓN)
-              </Typography>
-            </Box>
-
-            {/* Parition grid */}
-            <Table sx={{
-              borderCollapse: 'collapse',
-              width: '100%',
-              '& .MuiTableCell-root': {
-                border: '1px solid #000',
-                padding: '4px 8px',
-                fontSize: '0.7rem',
-                color: '#000',
-                height: 26,
+          <PrintSheetTheme>
+            <Paper
+              ref={printAreaRef}
+              className="print-area"
+              elevation={0}
+              sx={{
+                p: { xs: '10mm', md: '15mm' },
+                width: '100%',
+                maxWidth: '210mm', // standard A4 width
+                minHeight: '297mm', // standard A4 height
+                bgcolor: '#ffffff',
+                borderRadius: '4px',
+                boxShadow: '0 20px 50px rgba(0,0,0,0.05)',
+                border: '1px solid #d8dde6',
                 boxSizing: 'border-box'
-              }
-            }}>
-              <TableHead>
-                {/* Row 1: Header Groups for OCR segmentation */}
-                <TableRow>
-                  <TableCell
-                    colSpan={2}
-                    align="center"
-                    sx={{
-                      backgroundColor: '#f0f0f0',
-                      fontWeight: 900,
-                      textTransform: 'uppercase',
-                      textAlign: 'center',
-                      p: 0.5,
-                      letterSpacing: '0.5px',
-                      fontSize: '0.75rem'
-                    }}
-                  >
-                    DATOS DE LA MADRE (GESTANTE)
-                  </TableCell>
-                  <TableCell
-                    colSpan={5}
-                    align="center"
-                    sx={{
-                      backgroundColor: '#e8eff7',
-                      color: '#0a6ed1 !important',
-                      fontWeight: 900,
-                      textTransform: 'uppercase',
-                      textAlign: 'center',
-                      p: 0.5,
-                      letterSpacing: '0.5px',
-                      fontSize: '0.75rem'
-                    }}
-                  >
-                    DATOS DEL TERNERO (A REGISTRAR)
-                  </TableCell>
-                </TableRow>
-                {/* Row 2: Sub-columns */}
-                <TableRow sx={{ backgroundColor: '#fafafa' }}>
-                  <TableCell sx={{ width: '5%', fontWeight: 800, textAlign: 'center', p: 0.5, fontSize: '0.65rem' }}>#</TableCell>
-                  <TableCell sx={{ width: '25%', fontWeight: 800, textTransform: 'uppercase', p: 0.5, fontSize: '0.65rem' }}>Identificación</TableCell>
-                  <TableCell sx={{ width: '20%', fontWeight: 800, textTransform: 'uppercase', p: 0.5, textAlign: 'center', fontSize: '0.65rem' }}>Caravana</TableCell>
-                  <TableCell sx={{ width: '15%', fontWeight: 800, textTransform: 'uppercase', p: 0.5, textAlign: 'center', fontSize: '0.65rem' }}>Sexo</TableCell>
-                  <TableCell sx={{ width: '10%', fontWeight: 800, textTransform: 'uppercase', p: 0.5, textAlign: 'center', fontSize: '0.65rem' }}>Peso (kg)</TableCell>
-                  <TableCell sx={{ width: '15%', fontWeight: 800, textTransform: 'uppercase', p: 0.5, textAlign: 'center', fontSize: '0.65rem' }}>Raza</TableCell>
-                  <TableCell sx={{ width: '10%', fontWeight: 800, textTransform: 'uppercase', p: 0.5, textAlign: 'center', fontSize: '0.65rem' }}>Fecha Nac.</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {caravans.map((caravan, index) => (
-                  <TableRow key={caravan.id} sx={{ height: 26 }}>
-                    <TableCell sx={{ textAlign: 'center', fontWeight: 600, fontSize: '0.65rem' }}>{index + 1}</TableCell>
-                    <TableCell sx={{ fontWeight: 800, fontFamily: 'monospace', fontSize: '0.75rem' }}>
-                      {caravan.identification}
-                    </TableCell>
-                    <TableCell></TableCell>
-                    <TableCell sx={{ p: '2px 4px !important' }}>
-                      <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'center', alignItems: 'center', height: '100%' }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4 }}>
-                          <Typography variant="caption" sx={{ fontWeight: 700, fontSize: '0.65rem', color: '#000' }}>M</Typography>
-                          <Box sx={{ width: 12, height: 12, border: '1px solid #000', borderRadius: '1.5px', bgcolor: 'transparent' }} />
-                        </Box>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4 }}>
-                          <Typography variant="caption" sx={{ fontWeight: 700, fontSize: '0.65rem', color: '#000' }}>H</Typography>
-                          <Box sx={{ width: 12, height: 12, border: '1px solid #000', borderRadius: '1.5px', bgcolor: 'transparent' }} />
-                        </Box>
-                      </Box>
-                    </TableCell>
-                    <TableCell></TableCell>
-                    <TableCell></TableCell>
-                    <TableCell sx={{ textAlign: 'center', color: '#ddd !important', fontSize: '0.75rem' }}>/  /</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+              }}
+            >
+              {/* Custom printable header */}
+              <PrintHeader
+                establishment={batch?.farm_name || ''}
+                cuit={provider?.cuit || ''}
+                renspa={batch?.renspa || farm?.renspa || ''}
+                lote={batch?.name || ''}
+                title="Planilla de Parición"
+              />
 
-            {/* Document footer for OCR/Jhoangel validation */}
-            <Box sx={{ mt: 5, pt: 1.5, borderTop: '1px solid #ccc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="caption" sx={{ color: '#666', fontStyle: 'italic', fontSize: '0.65rem' }}>
-                Planilla de Registro Parición • Generado por Jhoangel AI • Sincronización offline optimizada
-              </Typography>
-              <Typography variant="caption" sx={{ color: '#333', fontWeight: 700, fontSize: '0.65rem' }}>
-                HOJA 1 DE 1
-              </Typography>
-            </Box>
-          </Paper>
+              {/* Subtitle / Context indicator */}
+              <Box sx={{ mb: 2, pb: 1, borderBottom: '1.5px solid #000' }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#000', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  REGISTRO MASIVO DE PARTOS (PARICIÓN)
+                </Typography>
+              </Box>
+
+              {/* Parition grid */}
+              <Table sx={{
+                borderCollapse: 'collapse',
+                width: '100%',
+                '& .MuiTableCell-root': {
+                  border: '1px solid #000',
+                  padding: '4px 8px',
+                  fontSize: '0.7rem',
+                  color: '#000',
+                  height: 26,
+                  boxSizing: 'border-box'
+                }
+              }}>
+                <TableHead>
+                  {/* Row 1: Header Groups for OCR segmentation */}
+                  <TableRow>
+                    <TableCell
+                      colSpan={2}
+                      align="center"
+                      sx={{
+                        backgroundColor: '#f0f0f0',
+                        fontWeight: 900,
+                        textTransform: 'uppercase',
+                        textAlign: 'center',
+                        p: 0.5,
+                        letterSpacing: '0.5px',
+                        fontSize: '0.75rem'
+                      }}
+                    >
+                      DATOS DE LA MADRE (GESTANTE)
+                    </TableCell>
+                    <TableCell
+                      colSpan={5}
+                      align="center"
+                      sx={{
+                        backgroundColor: '#e8eff7',
+                        color: '#0a6ed1 !important',
+                        fontWeight: 900,
+                        textTransform: 'uppercase',
+                        textAlign: 'center',
+                        p: 0.5,
+                        letterSpacing: '0.5px',
+                        fontSize: '0.75rem'
+                      }}
+                    >
+                      DATOS DEL TERNERO (A REGISTRAR)
+                    </TableCell>
+                  </TableRow>
+                  {/* Row 2: Sub-columns */}
+                  <TableRow sx={{ backgroundColor: '#fafafa' }}>
+                    <TableCell sx={{ width: '5%', fontWeight: 800, textAlign: 'center', p: 0.5, fontSize: '0.65rem' }}>#</TableCell>
+                    <TableCell sx={{ width: '25%', fontWeight: 800, textTransform: 'uppercase', p: 0.5, fontSize: '0.65rem' }}>Identificación</TableCell>
+                    <TableCell sx={{ width: '20%', fontWeight: 800, textTransform: 'uppercase', p: 0.5, textAlign: 'center', fontSize: '0.65rem' }}>Caravana</TableCell>
+                    <TableCell sx={{ width: '15%', fontWeight: 800, textTransform: 'uppercase', p: 0.5, textAlign: 'center', fontSize: '0.65rem' }}>Sexo</TableCell>
+                    <TableCell sx={{ width: '10%', fontWeight: 800, textTransform: 'uppercase', p: 0.5, textAlign: 'center', fontSize: '0.65rem' }}>Peso (kg)</TableCell>
+                    <TableCell sx={{ width: '15%', fontWeight: 800, textTransform: 'uppercase', p: 0.5, textAlign: 'center', fontSize: '0.65rem' }}>Raza</TableCell>
+                    <TableCell sx={{ width: '10%', fontWeight: 800, textTransform: 'uppercase', p: 0.5, textAlign: 'center', fontSize: '0.65rem' }}>Fecha Nac.</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {caravans.map((caravan, index) => (
+                    <TableRow key={caravan.id} sx={{ height: 26 }}>
+                      <TableCell sx={{ textAlign: 'center', fontWeight: 600, fontSize: '0.65rem' }}>{index + 1}</TableCell>
+                      <TableCell sx={{ fontWeight: 800, fontFamily: 'monospace', fontSize: '0.75rem' }}>
+                        {caravan.identification}
+                      </TableCell>
+                      <TableCell></TableCell>
+                      <TableCell sx={{ p: '2px 4px !important' }}>
+                        <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4 }}>
+                            <Typography variant="caption" sx={{ fontWeight: 700, fontSize: '0.65rem', color: '#000' }}>M</Typography>
+                            <Box sx={{ width: 12, height: 12, border: '1px solid #000', borderRadius: '1.5px', bgcolor: 'transparent' }} />
+                          </Box>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4 }}>
+                            <Typography variant="caption" sx={{ fontWeight: 700, fontSize: '0.65rem', color: '#000' }}>H</Typography>
+                            <Box sx={{ width: 12, height: 12, border: '1px solid #000', borderRadius: '1.5px', bgcolor: 'transparent' }} />
+                          </Box>
+                        </Box>
+                      </TableCell>
+                      <TableCell></TableCell>
+                      <TableCell></TableCell>
+                      <TableCell sx={{ textAlign: 'center', color: '#ddd !important', fontSize: '0.75rem' }}>/  /</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+
+              {/* Document footer for OCR/Jhoangel validation */}
+              <Box sx={{ mt: 5, pt: 1.5, borderTop: '1px solid #ccc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Typography variant="caption" sx={{ color: '#666', fontStyle: 'italic', fontSize: '0.65rem' }}>
+                  Planilla de Registro Parición • Generado por Jhoangel AI • Sincronización offline optimizada
+                </Typography>
+                <Typography variant="caption" sx={{ color: '#333', fontWeight: 700, fontSize: '0.65rem' }}>
+                  HOJA 1 DE 1
+                </Typography>
+              </Box>
+            </Paper>
+          </PrintSheetTheme>
         )}
       </Box>
     </Dialog>

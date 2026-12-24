@@ -49,7 +49,7 @@ export const PreServiceSelectionBanner: React.FC<PreServiceSelectionBannerProps>
             height: 32,
             borderRadius: '50%',
             bgcolor: primaryColor,
-            color: '#ffffff',
+            color: 'primary.contrastText',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

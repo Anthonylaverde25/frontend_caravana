@@ -4,6 +4,8 @@ import { createTheme, getContrastRatio, Theme, ThemeOptions } from '@mui/materia
 import _ from 'lodash';
 import { defaultThemeOptions, extendThemeWithMixins, mustHaveThemeOptions } from '@fuse/default-settings';
 import { darkPaletteText, lightPaletteText } from '@/configs/themesConfig';
+import { buildAppTheme } from '@/configs/theme/buildAppTheme';
+import { useContrastTheme } from '@/contexts/ContrastThemeContext';
 import useFuseSettings from './useFuseSettings';
 
 type Direction = 'ltr' | 'rtl';
@@ -21,38 +23,31 @@ const generateMuiTheme = (theme: FuseThemeType, direction: Direction, prefix?: s
 	return createTheme(themeOptions);
 };
 
+/**
+ * A theme of the app. The settings only say light or dark: the colours always come from the code
+ * and the chosen palette, so a palette saved long ago in the user's settings never covers them.
+ */
+const useAppTheme = (surface: 'content' | 'frame', prefix?: string): Theme => {
+	const { data: current } = useFuseSettings();
+	const { settings } = useContrastTheme();
+	const mode = current.theme.main?.palette?.mode === 'dark' ? 'dark' : 'light';
+	const { direction } = current;
+	const { palette, highContrast } = settings;
+
+	return useMemo(
+		() => generateMuiTheme(buildAppTheme({ palette, mode, surface, highContrast }), direction, prefix),
+		[palette, mode, surface, highContrast, direction, prefix]
+	);
+};
+
 // Custom hooks for selecting themes
-export const useMainTheme = (): Theme => {
-	const { data: current } = useFuseSettings();
-	return useMemo(
-		() => generateMuiTheme(current.theme.main, current.direction),
-		[current.theme.main, current.direction]
-	);
-};
+export const useMainTheme = (): Theme => useAppTheme('content');
 
-export const useNavbarTheme = (): Theme => {
-	const { data: current } = useFuseSettings();
-	return useMemo(
-		() => generateMuiTheme(current.theme.navbar, current.direction, 'navbar'),
-		[current.theme.navbar, current.direction]
-	);
-};
+export const useNavbarTheme = (): Theme => useAppTheme('frame', 'navbar');
 
-export const useToolbarTheme = (): Theme => {
-	const { data: current } = useFuseSettings();
-	return useMemo(
-		() => generateMuiTheme(current.theme.toolbar, current.direction, 'toolbar'),
-		[current.theme.toolbar, current.direction]
-	);
-};
+export const useToolbarTheme = (): Theme => useAppTheme('frame', 'toolbar');
 
-export const useFooterTheme = (): Theme => {
-	const { data: current } = useFuseSettings();
-	return useMemo(
-		() => generateMuiTheme(current.theme.footer, current.direction, 'footer'),
-		[current.theme.footer, current.direction]
-	);
-};
+export const useFooterTheme = (): Theme => useAppTheme('content', 'footer');
 
 // Helper functions for theme mode changes
 export const changeThemeMode = (theme: FuseThemeType, mode: 'dark' | 'light'): FuseThemeType => {

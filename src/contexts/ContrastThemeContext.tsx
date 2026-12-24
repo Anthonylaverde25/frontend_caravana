@@ -1,314 +1,100 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
-import GlobalStyles from "@mui/material/GlobalStyles";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  ACTION_PALETTES,
+  type ActionPaletteId,
+  DEFAULT_ACTION_PALETTE,
+  type FrameColor,
+  HIGH_CONTRAST_FRAME
+} from '@/configs/theme/actionPalettes';
 
-export type ContrastPreset =
-  | "default"
-  | "emerald"
-  | "campo-criollo"
-  | "agtech-mint"
-  | "sage-linen"
-  | "sap-fiori"
-  | "corporate-navy"
-  | "nordic-slate"
-  | "bordeaux-copper"
-  | "high-contrast-dark"
-  | "high-contrast-light"
-  | "manga-hivis"
-  | "custom";
+/** `neutral`: the grey of the palette, following light and dark. `deep`: the dark tone of the palette. */
+export type FrameStyle = 'neutral' | 'deep';
 
-export interface ContrastSettings {
+/** What a member chooses in Configuración → Apariencia; it is saved on the device. */
+export interface AppearanceChoice {
+  palette: ActionPaletteId;
+  frame: FrameStyle;
+  /** For the chute, under the sun. */
+  highContrast: boolean;
+}
+
+/** The choice plus the colours of the frame. An empty colour means "the one of the theme". */
+export interface ContrastSettings extends AppearanceChoice {
   enabled: boolean;
   headerBg: string;
   headerText: string;
   asideBg: string;
   asideText: string;
-  primaryButtonBg: string;
-  secondaryButtonBg: string;
-  preset: ContrastPreset;
 }
 
-export const PRESETS: Record<
-  Exclude<ContrastPreset, "custom">,
-  Omit<ContrastSettings, "enabled" | "preset">
-> = {
-  default: {
-    headerBg: "",
-    headerText: "",
-    asideBg: "",
-    asideText: "",
-    primaryButtonBg: "#0E3D26",
-    secondaryButtonBg: "#059669",
-  },
-  emerald: {
-    headerBg: "#064E3B",
-    headerText: "#ECFDF5",
-    asideBg: "#022C22",
-    asideText: "#F0FDF4",
-    primaryButtonBg: "#0E3D26",
-    secondaryButtonBg: "#059669",
-  },
-  "campo-criollo": {
-    headerBg: "#78350F",
-    headerText: "#FEF3C7",
-    asideBg: "#451A03",
-    asideText: "#FDE68A",
-    primaryButtonBg: "#B45309",
-    secondaryButtonBg: "#D97706",
-  },
-  "agtech-mint": {
-    headerBg: "#0F291E",
-    headerText: "#34D399",
-    asideBg: "#061A12",
-    asideText: "#A7F3D0",
-    primaryButtonBg: "#059669",
-    secondaryButtonBg: "#10B981",
-  },
-  "sage-linen": {
-    headerBg: "#EEF2EE",
-    headerText: "#1E3A2F",
-    asideBg: "#EEF2EE",
-    asideText: "#132E22",
-    primaryButtonBg: "#2D6A4F",
-    secondaryButtonBg: "#52B788",
-  },
-  "sap-fiori": {
-    headerBg: "#0A6ED1",
-    headerText: "#FFFFFF",
-    asideBg: "#1D232A",
-    asideText: "#F4F4F4",
-    primaryButtonBg: "#0A6ED1",
-    secondaryButtonBg: "#475569",
-  },
-  "corporate-navy": {
-    headerBg: "#0F172A",
-    headerText: "#F8FAFC",
-    asideBg: "#020617",
-    asideText: "#94A3B8",
-    primaryButtonBg: "#0A6ED1",
-    secondaryButtonBg: "#0284C7",
-  },
-  "nordic-slate": {
-    headerBg: "#1E293B",
-    headerText: "#F1F5F9",
-    asideBg: "#0F172A",
-    asideText: "#E4E4E7",
-    primaryButtonBg: "#475569",
-    secondaryButtonBg: "#0284C7",
-  },
-  "bordeaux-copper": {
-    headerBg: "#4C0519",
-    headerText: "#FFE4E6",
-    asideBg: "#2E020C",
-    asideText: "#FECDD3",
-    primaryButtonBg: "#BE123C",
-    secondaryButtonBg: "#E11D48",
-  },
-  "high-contrast-dark": {
-    headerBg: "#0F172A",
-    headerText: "#FFFFFF",
-    asideBg: "#020617",
-    asideText: "#F8FAFC",
-    primaryButtonBg: "#2563EB",
-    secondaryButtonBg: "#3B82F6",
-  },
-  "high-contrast-light": {
-    headerBg: "#FFFFFF",
-    headerText: "#000000",
-    asideBg: "#F8FAFC",
-    asideText: "#020617",
-    primaryButtonBg: "#0E3D26",
-    secondaryButtonBg: "#10B981",
-  },
-  "manga-hivis": {
-    headerBg: "#000000",
-    headerText: "#FACC15",
-    asideBg: "#09090B",
-    asideText: "#FFFFFF",
-    primaryButtonBg: "#CA8A04",
-    secondaryButtonBg: "#16A34A",
-  },
-};
+export const DEFAULT_APPEARANCE: AppearanceChoice = { palette: DEFAULT_ACTION_PALETTE, frame: 'neutral', highContrast: false };
 
-const DEFAULT_SETTINGS: ContrastSettings = {
-  enabled: true,
-  headerBg: "",
-  headerText: "",
-  asideBg: "",
-  asideText: "",
-  primaryButtonBg: "#0E3D26",
-  secondaryButtonBg: "#059669",
-  preset: "default",
-};
+// v3: palette and frame replaced the free colours; earlier saved presets are dropped once.
+const LOCAL_STORAGE_KEY = 'fuse_header_aside_contrast_v3';
 
-// v2: the default became the neutral frame; earlier saved presets are dropped once.
-const LOCAL_STORAGE_KEY = "fuse_header_aside_contrast_v2";
+function frameColor({ palette, frame, highContrast }: AppearanceChoice): FrameColor | null {
+  if (highContrast) return HIGH_CONTRAST_FRAME;
+  return frame === 'deep' ? ACTION_PALETTES[palette].deepFrame : null;
+}
+
+function toSettings(choice: AppearanceChoice): ContrastSettings {
+  const color = frameColor(choice);
+  return {
+    ...choice,
+    enabled: color !== null,
+    headerBg: color?.background ?? '',
+    headerText: color?.text ?? '',
+    asideBg: color?.background ?? '',
+    asideText: color?.text ?? ''
+  };
+}
+
+/** A saved value nobody recognises (an older version, a palette that left) falls back to the default. */
+function readSaved(): AppearanceChoice {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) ?? '{}') as Partial<AppearanceChoice>;
+    return {
+      palette: saved.palette && saved.palette in ACTION_PALETTES ? saved.palette : DEFAULT_APPEARANCE.palette,
+      frame: saved.frame === 'deep' ? 'deep' : 'neutral',
+      highContrast: saved.highContrast === true
+    };
+  } catch {
+    return DEFAULT_APPEARANCE;
+  }
+}
 
 interface ContrastThemeContextType {
   settings: ContrastSettings;
-  updateSettings: (newSettings: Partial<ContrastSettings>) => void;
-  applyPreset: (preset: ContrastPreset) => void;
+  updateAppearance: (change: Partial<AppearanceChoice>) => void;
   resetToDefault: () => void;
-  toggleEnabled: () => void;
 }
 
-const ContrastThemeContext = createContext<
-  ContrastThemeContextType | undefined
->(undefined);
+const ContrastThemeContext = createContext<ContrastThemeContextType>({
+  settings: toSettings(DEFAULT_APPEARANCE),
+  updateAppearance: () => undefined,
+  resetToDefault: () => undefined
+});
 
-export const ContrastThemeProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
-  const [settings, setSettings] = useState<ContrastSettings>(() => {
-    try {
-      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return { ...DEFAULT_SETTINGS, ...parsed };
-      }
-    } catch (error) {
-      console.error(
-        "Error loading contrast settings from localStorage:",
-        error,
-      );
-    }
-    return DEFAULT_SETTINGS;
-  });
+/** The palette and frame of the app. The theme reads them (`fuseThemeHooks`); no CSS is overridden here. */
+export function ContrastThemeProvider({ children }: { children: ReactNode }) {
+  const [choice, setChoice] = useState<AppearanceChoice>(readSaved);
 
   useEffect(() => {
     try {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(settings));
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(choice));
     } catch (error) {
-      console.error("Error saving contrast settings to localStorage:", error);
+      console.error('Error saving the appearance:', error);
     }
-  }, [settings]);
+  }, [choice]);
 
-  const updateSettings = (newSettings: Partial<ContrastSettings>) => {
-    setSettings((prev) => ({
-      ...prev,
-      ...newSettings,
-      preset: newSettings.preset || "custom",
-      enabled: newSettings.enabled !== undefined ? newSettings.enabled : true,
-    }));
-  };
-
-  const applyPreset = (preset: ContrastPreset) => {
-    if (preset === "default") {
-      resetToDefault();
-      return;
-    }
-
-    const presetValues = PRESETS[preset as keyof typeof PRESETS];
-    if (presetValues) {
-      setSettings({
-        enabled: true,
-        preset,
-        ...presetValues,
-      });
-    }
-  };
-
-  const resetToDefault = () => {
-    setSettings(DEFAULT_SETTINGS);
-  };
-
-  const toggleEnabled = () => {
-    setSettings((prev) => ({
-      ...prev,
-      enabled: !prev.enabled,
-    }));
-  };
-
-  const primaryBtn = settings.enabled ? settings.primaryButtonBg || "#0E3D26" : null;
-  const secondaryBtn = settings.enabled ? settings.secondaryButtonBg || "#059669" : null;
-
-  return (
-    <ContrastThemeContext.Provider
-      value={{
-        settings,
-        updateSettings,
-        applyPreset,
-        resetToDefault,
-        toggleEnabled,
-      }}
-    >
-      {/* Global CSS overrides for Primary & Secondary action buttons */}
-      {settings.enabled && (primaryBtn || secondaryBtn) && (
-        <GlobalStyles
-          styles={{
-            ...(primaryBtn && {
-              ".MuiButton-containedPrimary": {
-                backgroundColor: `${primaryBtn} !important`,
-                color: "#ffffff !important",
-                "&:hover": {
-                  filter: "brightness(0.92)",
-                  backgroundColor: `${primaryBtn} !important`,
-                },
-              },
-              ".MuiButton-outlinedPrimary": {
-                color: `${primaryBtn} !important`,
-                borderColor: `${primaryBtn} !important`,
-                "&:hover": {
-                  backgroundColor: `${primaryBtn}15 !important`,
-                  borderColor: `${primaryBtn} !important`,
-                },
-              },
-              ".MuiButton-textPrimary": {
-                color: `${primaryBtn} !important`,
-              },
-              ".MuiIconButton-colorPrimary": {
-                color: `${primaryBtn} !important`,
-              },
-              ".MuiFab-primary": {
-                backgroundColor: `${primaryBtn} !important`,
-                color: "#ffffff !important",
-              },
-              ".MuiChip-colorPrimary": {
-                backgroundColor: `${primaryBtn} !important`,
-                color: "#ffffff !important",
-              },
-            }),
-            ...(secondaryBtn && {
-              ".MuiButton-containedSecondary": {
-                backgroundColor: `${secondaryBtn} !important`,
-                color: "#ffffff !important",
-                "&:hover": {
-                  filter: "brightness(0.92)",
-                  backgroundColor: `${secondaryBtn} !important`,
-                },
-              },
-              ".MuiButton-outlinedSecondary": {
-                color: `${secondaryBtn} !important`,
-                borderColor: `${secondaryBtn} !important`,
-                "&:hover": {
-                  backgroundColor: `${secondaryBtn}15 !important`,
-                  borderColor: `${secondaryBtn} !important`,
-                },
-              },
-              ".MuiButton-textSecondary": {
-                color: `${secondaryBtn} !important`,
-              },
-              ".MuiIconButton-colorSecondary": {
-                color: `${secondaryBtn} !important`,
-              },
-              ".MuiFab-secondary": {
-                backgroundColor: `${secondaryBtn} !important`,
-                color: "#ffffff !important",
-              },
-            }),
-          }}
-        />
-      )}
-      {children}
-    </ContrastThemeContext.Provider>
+  const updateAppearance = useCallback((change: Partial<AppearanceChoice>) => setChoice((prev) => ({ ...prev, ...change })), []);
+  const resetToDefault = useCallback(() => setChoice(DEFAULT_APPEARANCE), []);
+  const value = useMemo(
+    () => ({ settings: toSettings(choice), updateAppearance, resetToDefault }),
+    [choice, updateAppearance, resetToDefault]
   );
-};
 
-export const useContrastTheme = (): ContrastThemeContextType => {
-  const context = useContext(ContrastThemeContext);
-  if (!context) {
-    throw new Error(
-      "useContrastTheme must be used within a ContrastThemeProvider",
-    );
-  }
-  return context;
-};
+  return <ContrastThemeContext.Provider value={value}>{children}</ContrastThemeContext.Provider>;
+}
+
+export const useContrastTheme = () => useContext(ContrastThemeContext);

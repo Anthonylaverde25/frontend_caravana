@@ -183,7 +183,7 @@ export default function BatchGraphTesterPanel({
                   p: 0.75,
                   borderRadius: '6px',
                   bgcolor: 'primary.main',
-                  color: 'white',
+                  color: 'primary.contrastText',
                   display: 'flex',
                 }}
               >

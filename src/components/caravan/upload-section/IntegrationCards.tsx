@@ -76,7 +76,7 @@ const IntegrationCards = ({ isConnected, isDriveLoading, openPicker, disconnect 
                   boxShadow: '0 1px 2px rgba(0,0,0,0.2)'
                 }}
               >
-                <CheckIcon sx={{ fontSize: 13, color: 'white' }} />
+                <CheckIcon sx={{ fontSize: 13, color: 'primary.contrastText' }} />
               </Avatar>
             )}
           </Box>
