@@ -12,7 +12,6 @@ interface Kpi {
   title: string;
   value: string;
   caption: string;
-  color: string;
 }
 
 /**
@@ -35,19 +34,16 @@ export default function ServicesHistoryKpis({ orders }: ServicesHistoryKpisProps
         title: 'Órdenes cerradas',
         value: String(diagnosed.length),
         caption: `con su diagnóstico · ${rejected} rechazada${rejected === 1 ? '' : 's'}`,
-        color: 'text.secondary',
       },
       {
         title: 'Preñez final ponderada',
         value: rate !== null ? `${rate.toFixed(1)}%` : '—',
         caption: `${pregnant} de ${diagnosedFemales} diagnosticadas${unplanned > 0 ? ` · ${unplanned} sin planificar, aparte` : ''}`,
-        color: 'success.main',
       },
       {
         title: 'Mejor orden',
         value: best ? `${best.final_pregnancy_rate!.toFixed(1)}%` : '—',
         caption: best ? `${best.code} · ${orderBatchLabel(best)}` : 'sin órdenes diagnosticadas',
-        color: 'info.main',
       },
     ];
   }, [orders]);
@@ -56,11 +52,11 @@ export default function ServicesHistoryKpis({ orders }: ServicesHistoryKpisProps
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(3, 1fr)' }, gap: 2, mb: 3 }}>
       {kpis.map((kpi) => (
         <Paper key={kpi.title} elevation={0} sx={{ p: 2, borderRadius: '8px', border: 1, borderColor: 'divider', minHeight: 88 }}>
-          <Typography variant="caption" sx={{ color: kpi.color, fontWeight: 700, textTransform: 'uppercase', fontSize: '0.68rem', letterSpacing: '0.04em' }}>
+          <Typography sx={{ color: 'text.secondary', fontWeight: 500, fontSize: 'support' }}>
             {kpi.title}
           </Typography>
-          <Stack direction="row" alignItems="baseline" spacing={1} sx={{ mt: 1 }}>
-            <Typography variant="h5" sx={{ fontWeight: 800 }}>
+          <Stack direction="row" alignItems="baseline" spacing={1} sx={{ mt: 0.5 }}>
+            <Typography variant="h4" component="span">
               {kpi.value}
             </Typography>
             <Typography variant="caption" sx={{ color: 'text.secondary' }}>

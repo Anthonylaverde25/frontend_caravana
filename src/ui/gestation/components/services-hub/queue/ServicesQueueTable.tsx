@@ -1,13 +1,15 @@
 import { useState, type ComponentProps } from 'react';
-import { alpha, Box, ButtonBase, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { Box, ButtonBase, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
-import { QUEUE_PHASE_COLOR, type QueueSection } from '../../../utils/servicesQueue';
+import StatusTag from '@/components/status-tag/StatusTag';
+import { PHASE_TONES } from '../../../utils/serviceOrderPhase';
+import type { QueueSection } from '../../../utils/servicesQueue';
+import { pinnedColumnSx } from './pinnedColumnSx';
 import ServicesQueueRow from './ServicesQueueRow';
 import type { QueueOrderHandlers } from './ServicesNextStepActions';
-import { dotColor } from './ServicesPhaseStrip';
 
 interface ServicesQueueTableProps extends QueueOrderHandlers {
   sections: QueueSection[];
@@ -17,29 +19,24 @@ interface ServicesQueueTableProps extends QueueOrderHandlers {
 }
 
 const COLUMNS = [
-  { label: 'Orden · lote', minWidth: 220 },
-  { label: 'Servicio', minWidth: 190 },
-  { label: 'Avance', minWidth: 240 },
+  { label: 'Orden · lote', minWidth: 160 },
+  { label: 'Servicio', minWidth: 150 },
+  { label: 'Avance', minWidth: 190 },
   { label: 'Plazo', minWidth: 180 },
-  { label: 'Próximo paso', minWidth: 236 },
+  { label: 'Próximo paso', minWidth: 200 },
 ];
 
-/** A phase of the queue: a tinted group row that folds its orders. */
+/** A phase of the queue: a group row that folds its orders. */
 function QueueGroup({ section, caravans, batchNameOf, isApproving, ...handlers }: Omit<ServicesQueueTableProps, 'sections'> & { section: QueueSection }) {
-  const { cellSx } = useGridCellStyles();
+  const { cellSx, headerBg } = useGridCellStyles();
   const [expanded, setExpanded] = useState(true);
-  const color = QUEUE_PHASE_COLOR[section.phase];
 
   return (
     <TableBody>
       <TableRow>
         <TableCell
           colSpan={COLUMNS.length}
-          sx={(theme) => ({
-            ...cellSx,
-            p: 0,
-            bgcolor: color === 'grey' ? 'action.hover' : alpha(theme.palette[color].main, theme.palette.mode === 'dark' ? 0.14 : 0.08),
-          })}
+          sx={{ ...cellSx, p: 0, bgcolor: headerBg }}
         >
           <ButtonBase
             aria-expanded={expanded}
@@ -49,11 +46,10 @@ function QueueGroup({ section, caravans, batchNameOf, isApproving, ...handlers }
             <FuseSvgIcon size={16} sx={{ color: 'text.secondary', transition: 'transform 0.15s ease', transform: expanded ? 'rotate(90deg)' : 'none' }}>
               heroicons-outline:chevron-right
             </FuseSvgIcon>
-            <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: dotColor(color), flexShrink: 0 }} />
-            <Typography sx={{ fontSize: '0.82rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
+            <StatusTag tone={PHASE_TONES[section.phase]}>
               {section.title} · {section.orders.length}
-            </Typography>
-            <Typography noWrap sx={{ fontSize: '0.75rem', color: 'text.secondary', textAlign: 'left' }}>
+            </StatusTag>
+            <Typography noWrap sx={{ fontSize: 'support', color: 'text.secondary', textAlign: 'left' }}>
               {section.subtitle}
             </Typography>
           </ButtonBase>
@@ -78,16 +74,16 @@ function QueueGroup({ section, caravans, batchNameOf, isApproving, ...handlers }
 /** The work queue as one table grouped by phase, closest to closing first. */
 export default function ServicesQueueTable({ sections, ...rest }: ServicesQueueTableProps) {
   const { cellSx, headerBg } = useGridCellStyles();
-  const headSx = { ...cellSx, bgcolor: headerBg, fontWeight: 700, px: 2, py: 1.25, fontSize: '0.8rem', whiteSpace: 'nowrap', color: 'text.secondary' } as const;
+  const headSx = { ...cellSx, bgcolor: headerBg, fontWeight: 500, px: 1.5, py: 1.25, fontSize: 'support', whiteSpace: 'nowrap', color: 'text.secondary' } as const;
 
   return (
     <Paper elevation={0} sx={{ border: 1, borderColor: 'divider', borderRadius: '4px', overflow: 'hidden' }}>
       <TableContainer sx={{ maxHeight: 'calc(100vh - 300px)' }}>
-        <Table stickyHeader size="small" sx={{ borderCollapse: 'collapse', minWidth: 1100 }}>
+        <Table stickyHeader size="small" sx={{ borderCollapse: 'separate', borderSpacing: 0, minWidth: 900 }}>
           <TableHead>
             <TableRow>
-              {COLUMNS.map((column) => (
-                <TableCell key={column.label} sx={{ ...headSx, minWidth: column.minWidth }}>
+              {COLUMNS.map((column, index) => (
+                <TableCell key={column.label} sx={{ ...headSx, minWidth: column.minWidth, ...(index === COLUMNS.length - 1 && pinnedColumnSx(3)) }}>
                   {column.label}
                 </TableCell>
               ))}

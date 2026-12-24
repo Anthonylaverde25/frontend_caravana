@@ -1,11 +1,12 @@
 import type { ComponentProps } from 'react';
-import { alpha, Box, LinearProgress, Link, TableCell, TableRow, Typography } from '@mui/material';
+import { Box, LinearProgress, Link, TableCell, TableRow, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import { getTrayDeadline } from '../../../utils/diagnosisTray';
 import { orderHeadline } from '../../../utils/serviceOrderPhase';
 import { isNotStarted, queueDeadline, queueProgress, serviceMethodLabel } from '../../../utils/servicesQueue';
+import { pinnedColumnSx } from './pinnedColumnSx';
 import ServicesNextStepActions, { type QueueOrderHandlers } from './ServicesNextStepActions';
 
 interface ServicesQueueRowProps extends QueueOrderHandlers {
@@ -16,7 +17,7 @@ interface ServicesQueueRowProps extends QueueOrderHandlers {
   isApproving: boolean;
 }
 
-const captionSx = { fontSize: '0.72rem', color: 'text.secondary' } as const;
+const captionSx = { fontSize: 'min', color: 'text.secondary' } as const;
 
 /** One order of the queue: who, how it is served, how far it went, its window and its next step. */
 export default function ServicesQueueRow({ order, batchName, caravans, zebra, isApproving, ...handlers }: ServicesQueueRowProps) {
@@ -26,8 +27,8 @@ export default function ServicesQueueRow({ order, batchName, caravans, zebra, is
   const notStarted = isNotStarted(order);
   const deadline = getTrayDeadline(order);
   const urgent = !notStarted && (deadline === 'OVERDUE' || deadline === 'CLOSING_SOON');
-  const urgentColor = deadline === 'OVERDUE' ? 'error' : 'warning';
-  const cell = { ...cellSx, px: 2, py: 1.25 };
+  const urgentTone = deadline === 'OVERDUE' ? 'danger' : 'attention';
+  const cell = { ...cellSx, px: 1.5, py: 1.25 };
 
   return (
     <TableRow
@@ -35,7 +36,7 @@ export default function ServicesQueueRow({ order, batchName, caravans, zebra, is
       onClick={() => handlers.onView(order)}
       sx={{ height: 68, cursor: 'pointer', bgcolor: zebra ? zebraBg : 'transparent' }}
     >
-      <TableCell sx={{ ...cell, maxWidth: 280 }}>
+      <TableCell sx={{ ...cell, maxWidth: 170, '@media (min-width:1400px)': { maxWidth: 210 } }}>
         <Link
           component="button"
           type="button"
@@ -44,48 +45,54 @@ export default function ServicesQueueRow({ order, batchName, caravans, zebra, is
             event.stopPropagation();
             handlers.onView(order);
           }}
-          sx={{ display: 'block', fontFamily: 'monospace', fontSize: '0.82rem', fontWeight: 700, color: 'primary.main' }}
+          sx={{ display: 'block', fontSize: 'support', fontWeight: 500, color: 'primary.main', fontVariantNumeric: 'tabular-nums' }}
         >
           {order.code}
         </Link>
-        <Typography noWrap sx={{ fontSize: '0.875rem', fontWeight: 600 }}>
+        <Typography noWrap title={batchName} sx={{ fontSize: 'data', fontWeight: 600 }}>
           {batchName}
         </Typography>
       </TableCell>
 
       <TableCell sx={cell}>
-        <Typography sx={{ fontSize: '0.85rem', fontWeight: 600 }}>{orderHeadline(order)}</Typography>
+        <Typography sx={{ fontSize: 'data', fontWeight: 500, '@media (min-width:1400px)': { whiteSpace: 'nowrap' } }}>{orderHeadline(order)}</Typography>
         <Typography sx={captionSx}>{serviceMethodLabel(order)}</Typography>
       </TableCell>
 
-      <TableCell sx={{ ...cell, minWidth: 240 }}>
-        <Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>{progress.title}</Typography>
+      <TableCell sx={{ ...cell, minWidth: 190 }}>
+        <Typography sx={{ fontSize: 'data', fontWeight: 500 }}>{progress.title}</Typography>
         <LinearProgress
           variant="determinate"
           value={progress.percent ?? 0}
-          color={progress.tone}
           aria-label={progress.title}
-          sx={{ height: 5, borderRadius: 3, my: 0.75, maxWidth: 240, opacity: progress.percent === null ? 0.4 : 1 }}
+          sx={{
+            height: 5,
+            borderRadius: 3,
+            my: 0.75,
+            maxWidth: 240,
+            bgcolor: 'divider',
+            '& .MuiLinearProgress-bar': { borderRadius: 3, bgcolor: `tone.${progress.tone}.main` },
+          }}
         />
         <Typography sx={captionSx}>{progress.caption}</Typography>
       </TableCell>
 
       <TableCell sx={cell}>
         {notStarted ? (
-          <Typography sx={{ fontSize: '0.8rem', fontWeight: 600 }}>{plazo.title}</Typography>
+          <Typography sx={{ fontSize: 'data', fontWeight: 500 }}>{plazo.title}</Typography>
         ) : (
           <Box
             component="span"
-            sx={(theme) => ({
+            sx={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: 0.625,
-              fontSize: '0.78rem',
+              fontSize: 'data',
               whiteSpace: 'nowrap',
-              fontWeight: urgent ? 700 : 600,
-              color: urgent ? `${urgentColor}.dark` : 'text.primary',
-              ...(urgent && { bgcolor: alpha(theme.palette[urgentColor].main, 0.1), px: 1, py: 0.375, borderRadius: '999px' }),
-            })}
+              fontWeight: urgent ? 600 : 500,
+              color: urgent ? `tone.${urgentTone}.main` : 'text.primary',
+              ...(urgent && { bgcolor: `tone.${urgentTone}.soft`, px: 1, py: 0.25, borderRadius: '6px' }),
+            }}
           >
             <FuseSvgIcon size={14}>heroicons-outline:clock</FuseSvgIcon>
             {plazo.title}
@@ -96,7 +103,12 @@ export default function ServicesQueueRow({ order, batchName, caravans, zebra, is
         </Typography>
       </TableCell>
 
-      <TableCell sx={{ ...cell, px: 1.5 }}>
+      <TableCell
+        sx={{
+          ...cell,
+          ...pinnedColumnSx(1, zebra ? zebraBg : 'transparent'),
+        }}
+      >
         <ServicesNextStepActions order={order} batchName={batchName} caravans={caravans} isApproving={isApproving} {...handlers} />
       </TableCell>
     </TableRow>

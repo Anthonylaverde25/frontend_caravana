@@ -22,7 +22,7 @@ export const ServiceOrderObservations: React.FC<ServiceOrderObservationsProps> =
       >
         <Typography
           variant="overline"
-          sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}
+          sx={{ color: 'text.secondary', fontWeight: 600 }}
         >
           Observaciones y Notas
         </Typography>
@@ -37,7 +37,7 @@ export const ServiceOrderObservations: React.FC<ServiceOrderObservationsProps> =
           backgroundColor: (theme) => theme.palette.background.paper,
         }}
       >
-        <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.84rem', lineHeight: 1.5 }}>
+        <Typography variant="body2" color="text.secondary" sx={{ fontSize: 'support', lineHeight: 1.5 }}>
           {observations}
         </Typography>
       </Paper>

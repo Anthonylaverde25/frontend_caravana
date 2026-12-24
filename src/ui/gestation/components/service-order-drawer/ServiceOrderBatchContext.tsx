@@ -28,7 +28,7 @@ export const ServiceOrderBatchContext: React.FC<ServiceOrderBatchContextProps> =
       >
         <Typography
           variant="overline"
-          sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}
+          sx={{ color: 'text.secondary', fontWeight: 600 }}
         >
           Lote en Servicio &amp; Políticas
         </Typography>
@@ -39,7 +39,7 @@ export const ServiceOrderBatchContext: React.FC<ServiceOrderBatchContextProps> =
         <Alert
           severity="error"
           icon={<FuseSvgIcon size={18}>lucide:alert-triangle</FuseSvgIcon>}
-          sx={{ mb: 2, borderRadius: '8px', fontWeight: 600, fontSize: '0.78rem' }}
+          sx={{ mb: 2, borderRadius: '8px', fontWeight: 600, fontSize: 'support' }}
         >
           {temporal.label}. Para no dispersar la parición, debe realizar el retiro de toros al potrero de descanso.
         </Alert>
@@ -49,7 +49,7 @@ export const ServiceOrderBatchContext: React.FC<ServiceOrderBatchContextProps> =
         <Alert
           severity="warning"
           icon={<FuseSvgIcon size={18}>lucide:clock</FuseSvgIcon>}
-          sx={{ mb: 2, borderRadius: '8px', fontWeight: 600, fontSize: '0.78rem' }}
+          sx={{ mb: 2, borderRadius: '8px', fontWeight: 600, fontSize: 'support' }}
         >
           {temporal.label}. Organice los lotes de torada para recibir a los reproductores.
         </Alert>
@@ -69,7 +69,7 @@ export const ServiceOrderBatchContext: React.FC<ServiceOrderBatchContextProps> =
             <Typography variant="body2" color="text.secondary">
               Lote:
             </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {order?.batch_name || batch?.name || orderBatchLabel(order)}
             </Typography>
           </Box>
@@ -126,7 +126,7 @@ export const ServiceOrderBatchContext: React.FC<ServiceOrderBatchContextProps> =
                 label={`Retirado: ${order.actual_end_date}`}
                 size="small"
                 color="success"
-                sx={{ fontWeight: 700, borderRadius: '6px' }}
+                sx={{ fontWeight: 600, borderRadius: '6px' }}
               />
             </Box>
           )}
@@ -140,7 +140,7 @@ export const ServiceOrderBatchContext: React.FC<ServiceOrderBatchContextProps> =
               size="small"
               color={temporal.chipColor}
               variant={temporal.isCompleted ? 'filled' : 'outlined'}
-              sx={{ fontWeight: 700, borderRadius: '6px' }}
+              sx={{ fontWeight: 600, borderRadius: '6px' }}
             />
           </Box>
         </Stack>

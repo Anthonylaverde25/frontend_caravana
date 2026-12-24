@@ -16,7 +16,7 @@ export function ServiceOrdersPhaseDetail({ order }: ServiceOrdersPhaseDetailProp
 	return (
 		<Typography
 			variant="caption"
-			sx={{ display: 'block', color: 'text.secondary', fontSize: '0.72rem', fontWeight: 600, whiteSpace: 'nowrap' }}
+			sx={{ display: 'block', color: 'text.secondary', fontSize: 'min', whiteSpace: 'nowrap' }}
 		>
 			{detail}
 		</Typography>

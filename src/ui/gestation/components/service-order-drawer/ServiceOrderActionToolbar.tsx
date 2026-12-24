@@ -71,7 +71,7 @@ export const ServiceOrderActionToolbar: React.FC<ServiceOrderActionToolbarProps>
             onClick={() => navigate(diagnosisTrayPath(order.id))}
             fullWidth
             startIcon={<FuseSvgIcon size={18}>heroicons-outline:clipboard-document-check</FuseSvgIcon>}
-            sx={{ borderRadius: '6px', textTransform: 'none', fontWeight: 800, py: 1, boxShadow: 2 }}
+            sx={{ borderRadius: '6px', textTransform: 'none', fontWeight: 600, py: 1, boxShadow: 2 }}
           >
             {`Trabajar en bandeja de tacto · ${phase.label}`}
           </Button>
@@ -84,7 +84,7 @@ export const ServiceOrderActionToolbar: React.FC<ServiceOrderActionToolbarProps>
             onClick={openWhatsApp}
             fullWidth
             startIcon={<FuseSvgIcon size={16}>heroicons-outline:chat-bubble-left-right</FuseSvgIcon>}
-            sx={{ borderRadius: '6px', textTransform: 'none', fontWeight: 700 }}
+            sx={{ borderRadius: '6px', textTransform: 'none', fontWeight: 600 }}
           >
             Enviar por WhatsApp
           </Button>
@@ -110,7 +110,7 @@ export const ServiceOrderActionToolbar: React.FC<ServiceOrderActionToolbarProps>
               color="primary"
               onClick={() => onPrintSheet(order)}
               fullWidth
-              sx={{ borderRadius: '6px', textTransform: 'none', fontWeight: 700 }}
+              sx={{ borderRadius: '6px', textTransform: 'none', fontWeight: 600 }}
               startIcon={<FuseSvgIcon size={18}>lucide:printer</FuseSvgIcon>}
             >
               Imprimir Hoja

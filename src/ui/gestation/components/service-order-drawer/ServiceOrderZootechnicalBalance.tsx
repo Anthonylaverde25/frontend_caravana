@@ -25,7 +25,7 @@ export const ServiceOrderZootechnicalBalance: React.FC<ServiceOrderZootechnicalB
       >
         <Typography
           variant="overline"
-          sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}
+          sx={{ color: 'text.secondary', fontWeight: 600 }}
         >
           Balance Zootécnico &amp; Torada
         </Typography>
@@ -42,10 +42,10 @@ export const ServiceOrderZootechnicalBalance: React.FC<ServiceOrderZootechnicalB
             backgroundColor: (theme) => theme.palette.background.paper,
           }}
         >
-          <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', display: 'block' }}>
+          <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block' }}>
             ♀ Vientres
           </Typography>
-          <Typography variant="h5" sx={{ fontWeight: 800, mt: 0.5, color: '#db2777' }}>
+          <Typography variant="h4" component="p" sx={{ mt: 0.5 }}>
             {femaleCount}
           </Typography>
         </Paper>
@@ -60,10 +60,10 @@ export const ServiceOrderZootechnicalBalance: React.FC<ServiceOrderZootechnicalB
             backgroundColor: (theme) => theme.palette.background.paper,
           }}
         >
-          <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', display: 'block' }}>
+          <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block' }}>
             ♂ Toros
           </Typography>
-          <Typography variant="h5" sx={{ fontWeight: 800, mt: 0.5, color: '#2563eb' }}>
+          <Typography variant="h4" component="p" sx={{ mt: 0.5 }}>
             {maleCount}
           </Typography>
         </Paper>
@@ -78,15 +78,15 @@ export const ServiceOrderZootechnicalBalance: React.FC<ServiceOrderZootechnicalB
             backgroundColor: (theme) => theme.palette.background.paper,
           }}
         >
-          <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', display: 'block' }}>
+          <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block' }}>
             Ratio Torada
           </Typography>
           <Typography
-            variant="h5"
+            variant="h4"
+            component="p"
             sx={{
-              fontWeight: 800,
               mt: 0.5,
-              color: isRatioOptimal ? 'success.main' : ratio > 0 ? 'warning.main' : 'text.primary',
+              color: isRatioOptimal ? 'tone.done.main' : ratio > 0 ? 'tone.attention.main' : 'text.primary',
             }}
           >
             {ratio}%

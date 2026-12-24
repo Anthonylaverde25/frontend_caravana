@@ -1,6 +1,5 @@
 import {
 	Button,
-	Chip,
 	IconButton,
 	Stack,
 	TableCell,
@@ -30,13 +29,6 @@ interface ServiceOrdersTableRowProps {
 	isTransitioning: boolean;
 }
 
-const compactChipSx = {
-	height: 20,
-	fontSize: '0.7rem',
-	fontWeight: 700,
-	'& .MuiChip-label': { px: 0.75 }
-};
-
 export function ServiceOrdersTableRow({
 	order,
 	batchName,
@@ -65,10 +57,7 @@ export function ServiceOrdersTableRow({
 			hover
 			sx={{
 				bgcolor: rowBg,
-				transition: 'background-color 0.15s ease',
-				'&:hover': {
-					bgcolor: 'rgba(0, 0, 0, 0.02)'
-				}
+				transition: 'background-color 0.15s ease'
 			}}
 		>
 			{/* Código */}
@@ -77,8 +66,7 @@ export function ServiceOrdersTableRow({
 					variant="body2"
 					onClick={() => onView(order)}
 					sx={{
-						fontWeight: 800,
-						fontFamily: 'monospace',
+						fontWeight: 500,
 						cursor: 'pointer',
 						color: 'primary.main',
 						'&:hover': { textDecoration: 'underline' }
@@ -92,7 +80,7 @@ export function ServiceOrdersTableRow({
 			<TableCell sx={cellSx}>
 				<Typography
 					variant="body2"
-					sx={{ fontWeight: 600, fontSize: '0.78rem' }}
+					sx={{ fontWeight: 600 }}
 				>
 					{batchName}
 				</Typography>
@@ -101,17 +89,13 @@ export function ServiceOrdersTableRow({
 			{/* Toros */}
 			<TableCell sx={cellSx}>
 				{activeMales > 0 ? (
-					<Chip
-						size="small"
-						label={`${activeMales} ${activeMales === 1 ? 'toro' : 'toros'}`}
-						color="info"
-						variant="outlined"
-						sx={compactChipSx}
-					/>
+					<Typography variant="body2">
+						{activeMales} {activeMales === 1 ? 'toro' : 'toros'}
+					</Typography>
 				) : (
 					<Typography
-						variant="caption"
-						sx={{ color: 'text.disabled', fontStyle: 'italic', fontSize: '0.75rem' }}
+						variant="body2"
+						sx={{ color: 'text.secondary' }}
 					>
 						0 toros
 					</Typography>
@@ -120,28 +104,21 @@ export function ServiceOrdersTableRow({
 
 			{/* Vientres */}
 			<TableCell sx={cellSx}>
-				<Chip
-					size="small"
-					label={`${order.female_caravan_ids.length} vientres`}
-					color="secondary"
-					variant="outlined"
-					sx={compactChipSx}
-				/>
+				<Typography variant="body2">{order.female_caravan_ids.length} vientres</Typography>
 			</TableCell>
 
 			{/* Fecha Planificada */}
 			<TableCell sx={cellSx}>
 				{order.planned_start_date ? (
 					<Typography
-						variant="caption"
-						sx={{ color: 'text.secondary', fontWeight: 500, fontSize: '0.78rem' }}
+						variant="body2"
 					>
 						{formatDate(order.planned_start_date)}
 					</Typography>
 				) : (
 					<Typography
-						variant="caption"
-						sx={{ color: 'text.disabled', fontStyle: 'italic', fontSize: '0.75rem' }}
+						variant="body2"
+						sx={{ color: 'text.secondary' }}
 					>
 						No aplica
 					</Typography>
@@ -153,7 +130,7 @@ export function ServiceOrdersTableRow({
 				<Stack spacing={0.5} alignItems="flex-start">
 					<ServiceOrdersStatusChip order={order} />
 					{order.kind === 'REGISTERED' && (
-						<Chip label="Registrada" size="small" variant="outlined" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 600 }} />
+						<Typography variant="caption" sx={{ color: 'text.secondary' }}>Registrada</Typography>
 					)}
 					<ServiceOrdersPhaseDetail order={order} />
 				</Stack>
@@ -207,19 +184,14 @@ export function ServiceOrdersTableRow({
 					{order.status === 'DRAFT' && (
 						<>
 							<Button
-								variant="contained"
+								variant="soft"
 								size="small"
-								color="primary"
 								disabled={isTransitioning}
 								onClick={() => onApprove(order.id)}
 								sx={{
-									height: 24,
-									fontSize: '0.7rem',
-									fontWeight: 700,
-									textTransform: 'none',
-									px: 1,
-									borderRadius: '4px',
-									color: '#fff'
+									fontWeight: 600,
+									px: 1.5,
+									borderRadius: '6px'
 								}}
 							>
 								Aprobar

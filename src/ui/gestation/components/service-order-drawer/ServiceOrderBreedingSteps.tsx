@@ -18,7 +18,7 @@ export default function ServiceOrderBreedingSteps({ orderId }: { orderId: number
 		<Box sx={{ mb: 2.5 }}>
 			<Typography
 				variant="overline"
-				sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}
+				sx={{ color: 'text.secondary', fontWeight: 600 }}
 			>
 				Paso a Cría
 			</Typography>

@@ -74,7 +74,7 @@ export const ServiceOrderHistoryTimeline: React.FC<ServiceOrderHistoryTimelinePr
     <>
       <Divider sx={{ my: 2.5 }} />
       <Box>
-        <Typography variant="overline" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+        <Typography variant="overline" sx={{ fontWeight: 600, color: 'text.secondary' }}>
           Historial de la Orden
         </Typography>
         <Stack spacing={0} sx={{ mt: 0.75 }}>
@@ -85,7 +85,7 @@ export const ServiceOrderHistoryTimeline: React.FC<ServiceOrderHistoryTimelinePr
                 {index < history.length - 1 && <Box sx={{ width: 2, flexGrow: 1, bgcolor: 'divider', my: 0.5 }} />}
               </Box>
               <Box sx={{ pb: 1.5, minWidth: 0 }}>
-                <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.82rem' }}>
+                <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support' }}>
                   {describeEntry(entry)}
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
@@ -93,7 +93,7 @@ export const ServiceOrderHistoryTimeline: React.FC<ServiceOrderHistoryTimelinePr
                   {entry.action_user?.name ? ` · ${entry.action_user.name}` : ''}
                 </Typography>
                 {entry.action_reason && (
-                  <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic', fontSize: '0.78rem' }}>
+                  <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic', fontSize: 'support' }}>
                     «{entry.action_reason}»
                   </Typography>
                 )}

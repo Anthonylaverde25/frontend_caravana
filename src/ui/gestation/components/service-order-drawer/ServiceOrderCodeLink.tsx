@@ -52,7 +52,7 @@ export default function ServiceOrderCodeLink({ orderId, code }: ServiceOrderCode
 				component="button"
 				type="button"
 				onClick={show}
-				sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 'inherit', verticalAlign: 'baseline' }}
+				sx={{ fontWeight: 600, fontSize: 'inherit', verticalAlign: 'baseline' }}
 			>
 				{code}
 			</Link>

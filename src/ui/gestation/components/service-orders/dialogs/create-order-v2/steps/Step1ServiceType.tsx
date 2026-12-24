@@ -96,7 +96,7 @@ export const Step1ServiceType: React.FC<Step1ServiceTypeProps> = ({ selectedType
                 }}
               >
                 {selectedType === 'TRADITIONAL' && (
-                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#ffffff' }} />
+                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'primary.contrastText' }} />
                 )}
               </Box>
             </Stack>
@@ -186,7 +186,7 @@ export const Step1ServiceType: React.FC<Step1ServiceTypeProps> = ({ selectedType
                 }}
               >
                 {selectedType === 'AI' && (
-                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#ffffff' }} />
+                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'primary.contrastText' }} />
                 )}
               </Box>
             </Stack>

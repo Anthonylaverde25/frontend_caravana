@@ -44,7 +44,7 @@ const STEP_UI: Record<NextStep, { label: string; icon: string }> = {
   CLOSE: { label: 'Cerrar orden', icon: CLOSE_ICON },
 };
 
-const menuTextProps = { primaryTypographyProps: { fontSize: '0.82rem' } } as const;
+const menuTextProps = { primaryTypographyProps: { fontSize: 'data' } } as const;
 
 /**
  * ONE button with the step that moves the order forward today (see `getNextStep`); every other
@@ -120,22 +120,20 @@ export default function ServicesNextStepActions({ order, batchName, caravans, is
   return (
     <Box onClick={(event) => event.stopPropagation()} sx={{ display: 'flex', alignItems: 'center', gap: 0.75, width: isPanel ? '100%' : 'auto' }}>
       <Button
-        variant="contained"
+        // The filled button of the screen is "Nueva Orden": on a row, the same action goes soft.
+        variant={isPanel ? 'contained' : 'soft'}
         disableElevation
         disabled={isDraft && isApproving}
         onClick={run[step]}
         startIcon={<FuseSvgIcon size={16}>{STEP_UI[step].icon}</FuseSvgIcon>}
         sx={{
           flex: isPanel ? 1 : 'none',
-          minWidth: isPanel ? 0 : { xs: 0, sm: 176 },
+          minWidth: isPanel ? 0 : { xs: 0, sm: 140 },
           height: isPanel ? 40 : 34,
-          px: 2,
+          px: 1.5,
           borderRadius: '6px',
-          textTransform: 'none',
-          fontWeight: 700,
-          fontSize: '0.8rem',
+          fontWeight: 600,
           whiteSpace: 'nowrap',
-          boxShadow: 'none',
         }}
       >
         {STEP_UI[step].label}

@@ -8,11 +8,11 @@ import {
   TableCell,
   TableHead,
   TableRow,
-  Chip,
   IconButton,
   Tooltip,
 } from '@mui/material';
 import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
+import StatusTag from '@/components/status-tag/StatusTag';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 
@@ -63,7 +63,7 @@ export const ServiceOrderMaleTable: React.FC<ServiceOrderMaleTableProps> = ({
       >
         <Typography
           variant="overline"
-          sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}
+          sx={{ color: 'text.secondary', fontWeight: 600 }}
         >
           Reproductores Machos (♂) ({activeCount} Activo{activeCount === 1 ? '' : 's'}{maleCaravans.length > activeCount ? ` · ${maleCaravans.length} en Historial` : ''})
         </Typography>
@@ -87,12 +87,12 @@ export const ServiceOrderMaleTable: React.FC<ServiceOrderMaleTableProps> = ({
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ fontSize: '0.7rem', fontWeight: 700, py: 1 }}>Caravana</TableCell>
-                  <TableCell sx={{ fontSize: '0.7rem', fontWeight: 700, py: 1 }}>Categoría / Raza</TableCell>
-                  <TableCell sx={{ fontSize: '0.7rem', fontWeight: 700, py: 1, textAlign: 'center' }}>Estado</TableCell>
-                  <TableCell sx={{ fontSize: '0.7rem', fontWeight: 700, py: 1, textAlign: 'right' }}>Peso</TableCell>
+                  <TableCell sx={{ fontSize: 'min', fontWeight: 600, py: 1 }}>Caravana</TableCell>
+                  <TableCell sx={{ fontSize: 'min', fontWeight: 600, py: 1 }}>Categoría / Raza</TableCell>
+                  <TableCell sx={{ fontSize: 'min', fontWeight: 600, py: 1, textAlign: 'center' }}>Estado</TableCell>
+                  <TableCell sx={{ fontSize: 'min', fontWeight: 600, py: 1, textAlign: 'right' }}>Peso</TableCell>
                   {onOpenReplaceDialog && (
-                    <TableCell sx={{ fontSize: '0.7rem', fontWeight: 700, py: 1, textAlign: 'center' }}>
+                    <TableCell sx={{ fontSize: 'min', fontWeight: 600, py: 1, textAlign: 'center' }}>
                       Acción
                     </TableCell>
                   )}
@@ -106,36 +106,24 @@ export const ServiceOrderMaleTable: React.FC<ServiceOrderMaleTableProps> = ({
                   return (
                     <TableRow key={male.id} hover sx={{ opacity: isRetired ? 0.65 : 1 }}>
                       <TableCell sx={{ py: 1 }}>
-                        <Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.82rem', color: isRetired ? 'text.secondary' : 'primary.main' }}>
+                        <Typography sx={{ fontWeight: 600, fontSize: 'support', color: isRetired ? 'text.secondary' : 'primary.main' }}>
                           #{male.identification}
                         </Typography>
                       </TableCell>
                       <TableCell sx={{ py: 1 }}>
-                        <Typography variant="body2" sx={{ fontSize: '0.78rem' }}>
+                        <Typography variant="body2" sx={{ fontSize: 'support' }}>
                           {male.category_name || male.category || 'Toro'} {male.breed ? `• ${male.breed}` : ''}
                         </Typography>
                       </TableCell>
                       <TableCell sx={{ py: 1, textAlign: 'center' }}>
                         {isRetired ? (
-                          <Chip
-                            label="Retirado"
-                            size="small"
-                            color="warning"
-                            variant="filled"
-                            sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700 }}
-                          />
+                          <StatusTag tone="neutral">Retirado</StatusTag>
                         ) : (
-                          <Chip
-                            label="Activo"
-                            size="small"
-                            color="success"
-                            variant="outlined"
-                            sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700 }}
-                          />
+                          <StatusTag tone="done">Activo</StatusTag>
                         )}
                       </TableCell>
                       <TableCell sx={{ py: 1, textAlign: 'right' }}>
-                        <Typography sx={{ fontWeight: 600, fontSize: '0.78rem' }}>
+                        <Typography sx={{ fontWeight: 600, fontSize: 'support' }}>
                           {male.current_weight ? `${male.current_weight} kg` : '—'}
                         </Typography>
                       </TableCell>

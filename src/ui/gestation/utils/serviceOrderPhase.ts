@@ -1,5 +1,6 @@
 import { differenceInCalendarDays, format } from 'date-fns';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import type { StatusTone } from '@/configs/theme/statusTones';
 import { formatDay } from './reproductiveVerdict';
 import { hasServiceEnded } from './serviceOrderStatus';
 
@@ -21,12 +22,10 @@ export type ServiceOrderPhase =
   | 'REJECTED'
   | 'CANCELLED';
 
-export type PhaseColor = 'default' | 'info' | 'warning' | 'primary' | 'success' | 'error';
-
 export interface ServiceOrderPhaseInfo {
   phase: ServiceOrderPhase;
   label: string;
-  color: PhaseColor;
+  tone: StatusTone;
   /** Where the bulls are and how far the diagnosis went; null when there is nothing to add. */
   detail: string | null;
   isOpen: boolean;
@@ -45,17 +44,18 @@ export const PHASE_LABELS: Record<ServiceOrderPhase, string> = {
   CANCELLED: 'Cancelada',
 };
 
-const PHASE_COLORS: Record<ServiceOrderPhase, PhaseColor> = {
-  PLANNED: 'info',
-  DRAFT: 'default',
-  IN_SERVICE: 'info',
-  INSEMINATING: 'info',
-  BULLS_WITHDRAWN: 'warning',
-  DIAGNOSING: 'primary',
-  READY_TO_CLOSE: 'success',
-  DIAGNOSED: 'success',
-  REJECTED: 'error',
-  CANCELLED: 'default',
+/** What each phase means; the colours of a tone live in the theme. */
+export const PHASE_TONES: Record<ServiceOrderPhase, StatusTone> = {
+  PLANNED: 'neutral',
+  DRAFT: 'neutral',
+  IN_SERVICE: 'progress',
+  INSEMINATING: 'progress',
+  BULLS_WITHDRAWN: 'attention',
+  DIAGNOSING: 'progress',
+  READY_TO_CLOSE: 'done',
+  DIAGNOSED: 'done',
+  REJECTED: 'danger',
+  CANCELLED: 'neutral',
 };
 
 const CLOSED_PHASES: Record<string, ServiceOrderPhase> = {
@@ -66,7 +66,7 @@ const CLOSED_PHASES: Record<string, ServiceOrderPhase> = {
 };
 
 function info(phase: ServiceOrderPhase, detail: string | null, isOpen: boolean): ServiceOrderPhaseInfo {
-  return { phase, label: PHASE_LABELS[phase], color: PHASE_COLORS[phase], detail, isOpen };
+  return { phase, label: PHASE_LABELS[phase], tone: PHASE_TONES[phase], detail, isOpen };
 }
 
 function formatRate(rate: number | null | undefined, kind: 'parcial' | 'final'): string {
@@ -85,7 +85,7 @@ function plannedDetail(day: string): string {
 export function getServiceOrderPhase(order: ServiceOrder): ServiceOrderPhaseInfo {
   const phase = phaseOf(order);
   // Its phase stays (the bulls can still be withdrawn or taken), but it is no longer «en servicio».
-  return order.bulls_left_alone && phase.phase === 'IN_SERVICE' ? { ...phase, label: 'Servicio terminado', color: 'warning' } : phase;
+  return order.bulls_left_alone && phase.phase === 'IN_SERVICE' ? { ...phase, label: 'Servicio terminado', tone: 'attention' } : phase;
 }
 
 function phaseOf(order: ServiceOrder): ServiceOrderPhaseInfo {
@@ -99,7 +99,7 @@ function phaseOf(order: ServiceOrder): ServiceOrderPhaseInfo {
   }
   if (status in CLOSED_PHASES) return info(CLOSED_PHASES[status], null, false);
   if (status !== 'APPROVED' && !hasServiceEnded(status)) {
-    return { phase: 'DRAFT', label: order.status, color: 'default', detail: null, isOpen: false };
+    return { phase: 'DRAFT', label: order.status, tone: 'neutral', detail: null, isOpen: false };
   }
 
   const bullsWithdrawn = hasServiceEnded(status);

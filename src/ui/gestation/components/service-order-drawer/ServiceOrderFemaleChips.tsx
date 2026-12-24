@@ -33,7 +33,7 @@ export const ServiceOrderFemaleChips: React.FC<ServiceOrderFemaleChipsProps> = (
   return (
     <>
       <Box sx={{ mb: 1.5, pl: 1, borderLeft: (theme) => `3px solid ${theme.palette.primary.main}` }}>
-        <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}>
+        <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 600 }}>
           Vientres expuestos ({femaleCaravans.length})
           {joinedCount > 0 && ` · ${joinedCount} ingresaron durante el servicio`}
           {leftCount > 0 && ` · ${leftCount} salieron`}
@@ -68,9 +68,8 @@ export const ServiceOrderFemaleChips: React.FC<ServiceOrderFemaleChipsProps> = (
                     variant={joined ? 'filled' : 'outlined'}
                     color={joined ? 'info' : 'default'}
                     sx={{
-                      fontFamily: 'monospace',
                       fontWeight: 600,
-                      fontSize: '0.72rem',
+                      fontSize: 'min',
                       borderRadius: '4px',
                       ...(left && { textDecoration: 'line-through', opacity: 0.6 }),
                     }}
@@ -83,7 +82,7 @@ export const ServiceOrderFemaleChips: React.FC<ServiceOrderFemaleChipsProps> = (
                 label={`+${femaleCaravans.length - MAX_CHIPS} vientres más...`}
                 size="small"
                 variant="filled"
-                sx={{ fontWeight: 700, fontSize: '0.72rem', borderRadius: '4px' }}
+                sx={{ fontWeight: 600, fontSize: 'min', borderRadius: '4px' }}
               />
             )}
           </Box>

@@ -128,7 +128,7 @@ export default function ServicesHubQueueTab({ orders, batches, caravans, onSwitc
     <Box sx={{ width: '100%' }}>
       {queue.totalCount === 0 ? (
         <Paper elevation={0} sx={emptySx}>
-          <FuseSvgIcon size={44} className="text-disabled mb-2">
+          <FuseSvgIcon size={44} sx={{ color: 'text.disabled', mx: 'auto', mb: 1 }}>
             heroicons-outline:check-badge
           </FuseSvgIcon>
           <Typography variant="body1" color="text.secondary" sx={{ fontWeight: 600 }}>

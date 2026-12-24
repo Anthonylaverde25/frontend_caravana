@@ -22,7 +22,7 @@ export function ServiceOrderInseminationsPanel({ order }: ServiceOrderInseminati
     <>
       <Divider sx={{ my: 2.5 }} />
       <Box sx={{ mb: 1.5, pl: 1, borderLeft: (theme) => `3px solid ${theme.palette.primary.main}` }}>
-        <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}>
+        <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 600 }}>
           Inseminaciones · {summary?.inseminated ?? 0} de {summary?.females ?? 0} vientres
         </Typography>
       </Box>
@@ -40,11 +40,11 @@ export function ServiceOrderInseminationsPanel({ order }: ServiceOrderInseminati
               alignItems="center"
               sx={{ px: 2, py: 1, borderTop: index === 0 ? 0 : 1, borderColor: 'divider', opacity: i.voided_at ? 0.55 : 1 }}
             >
-              <Typography sx={{ fontFamily: 'monospace', fontWeight: 700, color: 'primary.main', fontSize: '0.8rem', minWidth: 90 }}>
+              <Typography sx={{ fontWeight: 600, color: 'primary.main', fontSize: 'support', minWidth: 90 }}>
                 {i.identification}
               </Typography>
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600, textDecoration: i.voided_at ? 'line-through' : 'none' }} noWrap>
+                <Typography variant="body2" sx={{ fontSize: 'support', fontWeight: 600, textDecoration: i.voided_at ? 'line-through' : 'none' }} noWrap>
                   {formatDay(i.inseminated_on)} · {i.sire_name ?? i.item_name} · {i.lot_code ?? 'sin identificar'} · {i.straws_used} paj.
                 </Typography>
                 <Typography variant="caption" color="text.secondary" noWrap component="div">

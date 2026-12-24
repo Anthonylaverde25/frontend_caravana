@@ -34,7 +34,7 @@ const PHASE_FILTER_ORDER: ServiceOrderPhase[] = [
 	'CANCELLED'
 ];
 
-const fieldSx = { bgcolor: 'action.hover', minWidth: 160 } as const;
+const fieldSx = { minWidth: 160 } as const;
 
 export function ServiceOrdersToolbar({
 	search,
@@ -64,8 +64,8 @@ export function ServiceOrdersToolbar({
 				sx={{ flexGrow: 1 }}
 			>
 				<Typography
-					variant="subtitle2"
-					sx={{ fontWeight: 800 }}
+					variant="h6"
+					component="h2"
 				>
 					{title} ({total})
 				</Typography>
@@ -76,15 +76,13 @@ export function ServiceOrdersToolbar({
 						color="primary"
 						variant="outlined"
 						onDelete={onClearLockedBatch}
-						sx={{ fontWeight: 600, fontSize: '0.72rem' }}
+						sx={{ fontWeight: 500 }}
 					/>
 				)}
 			</Stack>
 
 			{/* Search */}
 			<TextField
-				variant="filled"
-				size="small"
 				placeholder="Buscar por código u observaciones..."
 				value={search}
 				onChange={(event) => onSearchChange(event.target.value)}
@@ -101,8 +99,6 @@ export function ServiceOrdersToolbar({
 			{/* Filter by Status */}
 			<TextField
 				select
-				variant="filled"
-				size="small"
 				label="Estado"
 				value={status}
 				onChange={(event) => onStatusChange(event.target.value as ServiceOrderStatusFilter)}
@@ -120,8 +116,6 @@ export function ServiceOrdersToolbar({
 			{!batchFilterLockedName && batchOptions.length > 0 && (
 				<TextField
 					select
-					variant="filled"
-					size="small"
 					label="Lote"
 					value={batchId}
 					onChange={(event) => {

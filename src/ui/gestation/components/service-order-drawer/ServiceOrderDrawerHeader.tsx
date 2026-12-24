@@ -31,10 +31,10 @@ export const ServiceOrderDrawerHeader: React.FC<ServiceOrderDrawerHeaderProps> =
           {order ? 'lucide:clipboard-check' : 'heroicons-outline:rectangle-stack'}
         </FuseSvgIcon>
         <Box>
-          <Typography variant="h6" sx={{ fontWeight: 600, fontSize: '1.1rem', lineHeight: 1.2 }}>
+          <Typography variant="h6" sx={{ fontWeight: 600, fontSize: 'section', lineHeight: 1.2 }}>
             {order ? 'Orden de Servicio' : 'Servicio'}
           </Typography>
-          <Typography variant="caption" sx={{ color: 'text.secondary', fontFamily: 'monospace', fontWeight: 700 }}>
+          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
             {order ? `#${order.code}` : batch?.name || 'Detalle del Lote'}
           </Typography>
         </Box>

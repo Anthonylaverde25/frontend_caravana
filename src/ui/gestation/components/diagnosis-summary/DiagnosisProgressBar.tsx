@@ -32,18 +32,22 @@ export default function DiagnosisProgressBar({ summary, isClosed = false, finalR
   return (
     <Box>
       <Stack direction="row" justifyContent="space-between" alignItems="baseline" sx={{ mb: 0.5 }}>
-        <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+        <Typography variant="overline" sx={{ color: 'text.secondary' }}>
           Diagnóstico de gestación
         </Typography>
-        <Typography variant="caption" sx={{ fontWeight: 800 }}>
+        <Typography sx={{ fontSize: 'support', fontWeight: 600 }}>
           {scanned}/{summary.total} tactados
         </Typography>
       </Stack>
       <LinearProgress
         variant="determinate"
         value={progress}
-        color={summary.pending === 0 ? 'success' : 'primary'}
-        sx={{ height: 6, borderRadius: 3 }}
+        sx={{
+          height: 6,
+          borderRadius: 3,
+          bgcolor: 'divider',
+          '& .MuiLinearProgress-bar': { borderRadius: 3, bgcolor: summary.pending === 0 ? 'tone.done.main' : 'tone.progress.main' },
+        }}
       />
       <Typography variant="caption" sx={{ display: 'block', mt: 0.75, color: 'text.secondary' }}>
         {ratedPregnant(summary)} preñadas · {ratedEmpty(summary)} vacías

@@ -4,10 +4,10 @@ import {
 	TableCell,
 	TableHead,
 	TableRow,
-	Typography,
-	useTheme
+	Typography
 } from '@mui/material';
 import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
+import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import { type ServiceOrder, orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
 import ServiceOrdersTableRow from './ServiceOrdersTableRow';
 
@@ -32,35 +32,18 @@ export function ServiceOrdersTable({
 	onOpenInTray,
 	isTransitioning
 }: ServiceOrdersTableProps) {
-	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
-	const headerBg = isDark ? '#1e293b' : '#f8fafc';
-	const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa';
-	const headerBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0';
-	const bodyBorder = isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9';
-
+	const { cellSx, headerBg, zebraBg } = useGridCellStyles();
 	const headerCellStyle = {
-		py: 1.2,
+		...cellSx,
+		py: 1.25,
 		px: 1.5,
-		fontSize: '0.7rem',
-		fontWeight: 700,
-		textTransform: 'uppercase' as const,
-		color: isDark ? '#94a3b8' : '#475569',
-		borderBottom: '1px solid',
-		borderRight: '1px solid',
-		borderColor: headerBorder,
+		fontSize: 'support',
+		fontWeight: 500,
+		color: 'text.secondary',
 		whiteSpace: 'nowrap' as const,
-		letterSpacing: '0.04em',
 		bgcolor: headerBg
 	};
-
-	const bodyCellStyle = {
-		px: 1.5,
-		py: 1.1,
-		borderRight: '1px solid',
-		borderBottom: '1px solid',
-		borderColor: bodyBorder
-	};
+	const bodyCellStyle = { ...cellSx, px: 1.5, py: 1.25 };
 
 	const getBatchName = (order: ServiceOrder) =>
 		orderBatchLabel(order);
@@ -69,7 +52,7 @@ export function ServiceOrdersTable({
 		return (
 			<Typography
 				color="text.secondary"
-				sx={{ p: 4, textAlign: 'center', fontSize: '0.85rem' }}
+				sx={{ p: 4, textAlign: 'center', fontSize: 'data' }}
 			>
 				No se encontraron órdenes de servicio con los filtros seleccionados.
 			</Typography>
@@ -85,9 +68,9 @@ export function ServiceOrdersTable({
 				<TableHead>
 					<TableRow>
 						<TableCell sx={{ ...headerCellStyle, minWidth: 140 }}>Código</TableCell>
-						<TableCell sx={{ ...headerCellStyle, minWidth: 180 }}>Lote</TableCell>
-						<TableCell sx={{ ...headerCellStyle, minWidth: 110 }}>Toros</TableCell>
-						<TableCell sx={{ ...headerCellStyle, minWidth: 120 }}>Vientres</TableCell>
+						<TableCell sx={{ ...headerCellStyle, minWidth: 150 }}>Lote</TableCell>
+						<TableCell sx={{ ...headerCellStyle, minWidth: 90 }}>Toros</TableCell>
+						<TableCell sx={{ ...headerCellStyle, minWidth: 105 }}>Vientres</TableCell>
 						<TableCell sx={{ ...headerCellStyle, minWidth: 140 }}>Fecha Planificada</TableCell>
 						<TableCell sx={{ ...headerCellStyle, minWidth: 130 }}>Estado</TableCell>
 						<TableCell

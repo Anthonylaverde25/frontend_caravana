@@ -1,5 +1,7 @@
-import { alpha, Box, ButtonBase, Typography } from '@mui/material';
-import { QUEUE_STAGES, STAGE_COLOR, STAGE_LABELS, type QueueStage } from '../../../utils/servicesQueue';
+import { Box, ButtonBase, Typography } from '@mui/material';
+import { StatusDot } from '@/components/status-tag/StatusTag';
+import type { StatusTone } from '@/configs/theme/statusTones';
+import { STAGE_LABELS, STAGE_TONES, type QueueStage } from '../../../utils/servicesQueue';
 import type { QueueFilters, StageTile } from './useServicesQueue';
 
 interface ServicesPhaseStripProps {
@@ -10,18 +12,15 @@ interface ServicesPhaseStripProps {
   onSelect: (stage: QueueFilters['stage']) => void;
 }
 
-/** Palette path of a dot: the grey of "Por aprobar" has no `.main`. */
-export const dotColor = (color: (typeof STAGE_COLOR)[QueueStage]) => (color === 'grey' ? 'grey.500' : `${color}.main`);
-
 /**
  * The phases of an order in the order the work happens. Each tile counts its orders and is also
  * the phase filter, so the queue has a single place that says "how many" and "show me these".
  */
 export default function ServicesPhaseStrip({ allTile, tiles, selected, onSelect }: ServicesPhaseStripProps) {
-  const stageKeys = (Object.keys(tiles) as QueueStage[]);
-  const items: { key: QueueFilters['stage']; label: string; tile: StageTile; dot: string | null }[] = [
-    { key: 'ALL', label: 'Todas', tile: allTile, dot: null },
-    ...stageKeys.map((stage) => ({ key: stage, label: STAGE_LABELS[stage], tile: tiles[stage], dot: dotColor(STAGE_COLOR[stage]) })),
+  const stageKeys = Object.keys(tiles) as QueueStage[];
+  const items: { key: QueueFilters['stage']; label: string; tile: StageTile; tone: StatusTone | null }[] = [
+    { key: 'ALL', label: 'Todas', tile: allTile, tone: null },
+    ...stageKeys.map((stage) => ({ key: stage, label: STAGE_LABELS[stage], tile: tiles[stage], tone: STAGE_TONES[stage] })),
   ];
 
   return (
@@ -42,39 +41,43 @@ export default function ServicesPhaseStrip({ allTile, tiles, selected, onSelect 
         bgcolor: 'background.paper',
       }}
     >
-      {items.map(({ key, label, tile, dot }) => {
+      {items.map(({ key, label, tile, tone }) => {
         const isSelected = selected === key;
         return (
           <ButtonBase
             key={key}
             aria-pressed={isSelected}
             onClick={() => onSelect(isSelected || key === 'ALL' ? 'ALL' : key)}
-            sx={(theme) => ({
+            sx={{
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'flex-start',
+              justifyContent: 'flex-start',
               gap: 0.5,
               px: 2,
               py: 1.5,
-              borderRight: 1,
-              borderBottom: { xs: 1, lg: 0 },
+              borderStyle: 'solid',
+              borderWidth: 0,
+              borderRightWidth: 1,
+              borderBottomWidth: { xs: 1, lg: 0 },
               borderColor: 'divider',
               textAlign: 'left',
-              bgcolor: isSelected ? alpha(theme.palette.primary.main, 0.08) : 'transparent',
-              boxShadow: isSelected ? `inset 0 -3px 0 ${theme.palette.primary.main}` : 'none',
-              '&:hover': { bgcolor: isSelected ? alpha(theme.palette.primary.main, 0.1) : 'action.hover' },
-            })}
+              bgcolor: isSelected ? 'primary.soft' : 'transparent',
+              boxShadow: (theme) => (isSelected ? `inset 0 -2px 0 ${theme.vars.palette.primary.main}` : 'none'),
+              '&:hover': { bgcolor: isSelected ? 'primary.soft' : 'action.hover' },
+              '&.Mui-focusVisible': { outline: 2, outlineColor: 'primary.main', outlineOffset: -2 },
+            }}
           >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              {dot && <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: dot, flexShrink: 0 }} />}
-              <Typography sx={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'text.secondary' }}>
+              {tone && <StatusDot tone={tone} />}
+              <Typography sx={{ fontSize: 'support', fontWeight: 500, color: isSelected ? 'primary.main' : 'text.secondary' }}>
                 {label}
               </Typography>
             </Box>
-            <Typography sx={{ fontSize: '1.5rem', fontWeight: 800, lineHeight: 1.1, color: tile.count === 0 ? 'text.disabled' : 'text.primary' }}>
+            <Typography variant="h4" component="span" sx={{ color: tile.count === 0 ? 'text.disabled' : 'text.primary' }}>
               {tile.count}
             </Typography>
-            <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>{tile.caption}</Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>{tile.caption}</Typography>
           </ButtonBase>
         );
       })}

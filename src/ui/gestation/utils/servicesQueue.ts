@@ -1,5 +1,6 @@
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
-import { getServiceOrderPhase, PHASE_LABELS, type ServiceOrderPhase } from './serviceOrderPhase';
+import type { StatusTone } from '@/configs/theme/statusTones';
+import { getServiceOrderPhase, PHASE_LABELS, PHASE_TONES, type ServiceOrderPhase } from './serviceOrderPhase';
 import { isOpenStatus } from './serviceOrderStatus';
 import { computeServiceOrderTemporalStatus } from './serviceOrderTemporalStatus';
 import { groupOrdersForTray, trayTimeLabel } from './diagnosisTray';
@@ -39,24 +40,14 @@ export const STAGE_LABELS: Record<QueueStage, string> = {
   READY_TO_CLOSE: 'Lista para cerrar',
 };
 
-/** Palette path of each phase: its dot in the strip and its group row. */
-export const QUEUE_PHASE_COLOR: Record<QueuePhase, 'success' | 'primary' | 'warning' | 'info' | 'grey'> = {
-  READY_TO_CLOSE: 'success',
-  DIAGNOSING: 'primary',
-  BULLS_WITHDRAWN: 'warning',
-  INSEMINATING: 'info',
-  IN_SERVICE: 'info',
-  DRAFT: 'grey',
-  PLANNED: 'grey',
-};
-
-export const STAGE_COLOR: Record<QueueStage, (typeof QUEUE_PHASE_COLOR)[QueuePhase]> = {
-  PLANNED: 'grey',
-  DRAFT: 'grey',
-  IN_SERVICE: 'info',
-  INSEMINATING: 'info',
-  TACTO: 'warning',
-  READY_TO_CLOSE: 'success',
+/** "Tacto" joins the pending and the ones in progress: what waits is what the tile warns about. */
+export const STAGE_TONES: Record<QueueStage, StatusTone> = {
+  PLANNED: PHASE_TONES.PLANNED,
+  DRAFT: PHASE_TONES.DRAFT,
+  IN_SERVICE: PHASE_TONES.IN_SERVICE,
+  INSEMINATING: PHASE_TONES.INSEMINATING,
+  TACTO: PHASE_TONES.BULLS_WITHDRAWN,
+  READY_TO_CLOSE: PHASE_TONES.READY_TO_CLOSE,
 };
 
 const QUEUE_SUBTITLES: Record<QueuePhase, string> = {
@@ -125,7 +116,7 @@ export interface QueueProgress {
   title: string;
   /** 0–100, or null when there is nothing to measure yet. */
   percent: number | null;
-  tone: 'primary' | 'success' | 'info' | 'warning' | 'error';
+  tone: StatusTone;
   caption: string;
 }
 
@@ -138,11 +129,11 @@ export function queueProgress(order: ServiceOrder): QueueProgress {
   const scanned = (summary?.evaluated ?? 0) + provisional;
 
   if (phase === 'PLANNED') {
-    return { title: 'Sin iniciar', percent: null, tone: 'info', caption: `Inicio previsto ${formatDay(order.planned_start_date)}` };
+    return { title: 'Sin iniciar', percent: null, tone: 'neutral', caption: `Inicio previsto ${formatDay(order.planned_start_date)}` };
   }
 
   if (phase === 'DRAFT') {
-    return { title: 'Sin aprobar', percent: null, tone: 'info', caption: `Inicio planificado ${formatDay(order.planned_start_date)}` };
+    return { title: 'Sin aprobar', percent: null, tone: 'neutral', caption: `Inicio planificado ${formatDay(order.planned_start_date)}` };
   }
 
   if (summary && scanned > 0) {
@@ -154,7 +145,7 @@ export function queueProgress(order: ServiceOrder): QueueProgress {
     return {
       title: `Tactados ${scanned} / ${total}`,
       percent: total > 0 ? Math.round((scanned / total) * 100) : 0,
-      tone: phase === 'READY_TO_CLOSE' ? 'success' : 'primary',
+      tone: phase === 'READY_TO_CLOSE' ? 'done' : 'progress',
       caption: parts.join(' · '),
     };
   }
@@ -164,14 +155,14 @@ export function queueProgress(order: ServiceOrder): QueueProgress {
     return {
       title: `Inseminadas ${ai.inseminated} / ${ai.females}`,
       percent: ai.females > 0 ? Math.round((ai.inseminated / ai.females) * 100) : 0,
-      tone: 'info',
+      tone: 'progress',
       caption: `sin tactar · 0 / ${total}`,
     };
   }
 
   if (phase === 'IN_SERVICE') {
     const temporal = computeServiceOrderTemporalStatus(order);
-    const tone = temporal.isOverdue ? 'error' : temporal.isClosingSoon ? 'warning' : 'info';
+    const tone = temporal.isOverdue ? 'danger' : temporal.isClosingSoon ? 'attention' : 'progress';
     const { daysInService, daysRemaining } = temporal;
     if (daysInService !== null && daysRemaining !== null) {
       return { title: `Día ${daysInService} de 90`, percent: Math.min(100, Math.round((daysInService / 90) * 100)), tone, caption: `sin tactar · 0 / ${total}` };
@@ -180,7 +171,7 @@ export function queueProgress(order: ServiceOrder): QueueProgress {
   }
 
   const from = order.suggested_diagnosis_date ? ` · tactar desde ${formatDay(order.suggested_diagnosis_date)}` : '';
-  return { title: `Tactados 0 / ${total}`, percent: 0, tone: 'warning', caption: `sin tactar${from}` };
+  return { title: `Tactados 0 / ${total}`, percent: 0, tone: 'attention', caption: `sin tactar${from}` };
 }
 
 const SERVICE_TYPE_LABELS: Record<ServiceOrder['service_type'], string> = {

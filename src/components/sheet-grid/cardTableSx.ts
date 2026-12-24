@@ -9,7 +9,7 @@ const MERGED_ROW = '& > table > :is(tbody, tfoot) > tr:has(> [colspan])';
 const ROLE_SX: Record<ColumnRole, SystemStyleObject<Theme>> = {
 	hidden: { display: 'none !important' },
 	leading: { gridColumn: 1, gridRow: 1, alignSelf: 'center' },
-	title: { gridColumn: '2 / 4', gridRow: 1, alignSelf: 'center', fontSize: '0.95rem !important', fontWeight: 600 },
+	title: { gridColumn: '2 / 4', gridRow: 1, alignSelf: 'center', fontSize: '1rem !important', fontWeight: 600 },
 	trailing: { gridColumn: 4, gridRow: 1, alignSelf: 'center' },
 	field: { gridColumn: 'span 2' },
 	actions: { gridColumn: '1 / -1' }
@@ -33,7 +33,7 @@ export function cardTableSx({ columns, hasControls }: TableColumns): SystemStyle
 				display: 'block',
 				mb: '2px',
 				fontFamily: 'inherit',
-				fontSize: '0.7rem',
+				fontSize: 'min',
 				fontWeight: 500,
 				lineHeight: 1.3,
 				color: 'text.secondary'

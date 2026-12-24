@@ -1,5 +1,6 @@
 import React from 'react';
-import { Paper, Box, Typography, Chip } from '@mui/material';
+import { Paper, Box, Typography } from '@mui/material';
+import StatusTag from '@/components/status-tag/StatusTag';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { Batch } from '@/core/batches/domain/entities/Batch';
@@ -31,10 +32,10 @@ export const ServiceOrderStatusCard: React.FC<ServiceOrderStatusCardProps> = ({
         }}
       >
         <Box>
-          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, display: 'block' }}>
+          <Typography color="text.secondary" sx={{ fontSize: 'support' }}>
             {order ? 'Estado de la Orden' : 'Estado del Servicio'}
           </Typography>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+          <Typography variant="h6" component="p">
             {phase
               ? phase.label
               : batch?.isActive()
@@ -42,30 +43,14 @@ export const ServiceOrderStatusCard: React.FC<ServiceOrderStatusCardProps> = ({
               : 'Lote Concluido'}
           </Typography>
           {phase?.detail && (
-            <Typography variant="caption" sx={{ display: 'block', fontWeight: 600, color: 'text.secondary' }}>
+            <Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
               {phase.detail}
             </Typography>
           )}
         </Box>
-        <Chip
-          label={
-            phase
-              ? phase.label
-              : batch?.isActive()
-              ? 'Activo en Potrero'
-              : 'Inactivo'
-          }
-          color={
-            phase
-              ? phase.color
-              : batch?.isActive()
-              ? 'success'
-              : 'default'
-          }
-          variant="filled"
-          size="small"
-          sx={{ fontWeight: 700, borderRadius: '6px' }}
-        />
+        <StatusTag tone={phase?.tone ?? (batch?.isActive() ? 'done' : 'neutral')}>
+          {phase?.label ?? (batch?.isActive() ? 'Activo en Potrero' : 'Inactivo')}
+        </StatusTag>
       </Paper>
 
       {!order && (
@@ -86,10 +71,10 @@ export const ServiceOrderStatusCard: React.FC<ServiceOrderStatusCardProps> = ({
             heroicons-outline:information-circle
           </FuseSvgIcon>
           <Box sx={{ flex: 1 }}>
-            <Typography variant="caption" sx={{ fontWeight: 700, display: 'block', color: 'text.primary' }}>
+            <Typography variant="caption" sx={{ fontWeight: 600, display: 'block', color: 'text.primary' }}>
               Lote sin Orden de Servicio Formal
             </Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: '0.74rem' }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: 'min' }}>
               Este lote agrupa los vientres y toros físicamente en potrero. Puedes formalizar la orden operativa desde el módulo de Órdenes.
             </Typography>
           </Box>

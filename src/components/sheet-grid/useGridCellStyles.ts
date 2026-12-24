@@ -1,4 +1,4 @@
-import { alpha, useTheme } from '@mui/material/styles';
+import { useTheme } from '@mui/material/styles';
 
 /**
  * The spreadsheet look shared by every data grid of the full-screen entries, taken from the
@@ -20,7 +20,7 @@ export function useGridCellStyles() {
   const inputSx = {
     '& .MuiInputBase-root': {
       borderRadius: 0,
-      fontSize: '0.85rem',
+      fontSize: 'data',
       backgroundColor: 'transparent',
       height: '40px',
       color: theme.palette.text.primary,
@@ -33,17 +33,17 @@ export function useGridCellStyles() {
     '& input': { padding: '8px 10px' }
   } as const;
 
-  const headerBg = isDark ? theme.palette.background.default : '#f8f9fa';
+  const headerBg = theme.palette.background.default;
   const zebraBg = isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.015)';
-  const groupBg = isDark ? 'rgba(255, 255, 255, 0.06)' : '#eef2ef';
-  const selectedBg = alpha(theme.palette.primary.main, 0.06);
+  const groupBg = theme.palette.action.hover;
+  const selectedBg = theme.palette.primary.soft;
 
   /** A column title: one row, sentence case, compact. */
-  const headSx = { ...cellSx, bgcolor: headerBg, fontWeight: 700, px: 1.25, py: 1, fontSize: '0.74rem', color: theme.palette.text.primary } as const;
+  const headSx = { ...cellSx, bgcolor: headerBg, fontWeight: 500, px: 1.25, py: 1, fontSize: 'support', color: theme.palette.text.secondary } as const;
   /** The row number (or the row checkbox) on the left, grey like the header. */
-  const indexSx = { ...cellSx, bgcolor: headerBg, color: theme.palette.text.disabled, fontSize: '0.72rem', width: 44, textAlign: 'center', verticalAlign: 'middle', px: 0.5 } as const;
+  const indexSx = { ...cellSx, bgcolor: headerBg, color: theme.palette.text.disabled, fontSize: 'min', width: 44, textAlign: 'center', verticalAlign: 'middle', px: 0.5 } as const;
   /** A read-only value, the height of an input cell. */
-  const textCellSx = { ...cellSx, px: 1.25, height: 40, fontSize: '0.85rem' } as const;
+  const textCellSx = { ...cellSx, px: 1.25, height: 40, fontSize: 'data' } as const;
   /** The ring of a cell the server objected to. */
   const errorRing = { boxShadow: `inset 0 0 0 2px ${theme.palette.error.main}` } as const;
 

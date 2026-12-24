@@ -8,7 +8,6 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  useTheme,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useBullReplacements } from '@/features/gestation/hooks/useReplaceServiceBull';
@@ -20,8 +19,6 @@ interface ServiceOrderBullReplacementsHistoryProps {
 export const ServiceOrderBullReplacementsHistory: React.FC<ServiceOrderBullReplacementsHistoryProps> = ({
   serviceOrderId,
 }) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   const { data: replacements = [], isLoading } = useBullReplacements(serviceOrderId);
 
@@ -39,7 +36,7 @@ export const ServiceOrderBullReplacementsHistory: React.FC<ServiceOrderBullRepla
           border: 1,
           borderColor: 'divider',
           '&:before': { display: 'none' },
-          bgcolor: isDark ? 'background.paper' : '#f8fafc',
+          bgcolor: 'background.default',
         }}
       >
         <AccordionSummary
@@ -61,7 +58,7 @@ export const ServiceOrderBullReplacementsHistory: React.FC<ServiceOrderBullRepla
             >
               <FuseSvgIcon size={16}>heroicons-outline:arrows-right-left</FuseSvgIcon>
             </Box>
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.82rem' }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 600, fontSize: 'support' }}>
               Historial de Sustituciones de Toros ({replacements.length})
             </Typography>
           </Stack>
@@ -77,8 +74,8 @@ export const ServiceOrderBullReplacementsHistory: React.FC<ServiceOrderBullRepla
                   p: 1.5,
                   borderRadius: '6px',
                   border: 1,
-                  borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-                  bgcolor: isDark ? 'background.default' : '#ffffff',
+                  borderColor: 'divider',
+                  bgcolor: 'background.paper',
                 }}
               >
                 {/* Cabecera del evento: Toros y Fecha */}
@@ -86,9 +83,8 @@ export const ServiceOrderBullReplacementsHistory: React.FC<ServiceOrderBullRepla
                   <Stack direction="row" spacing={1} alignItems="center">
                     <Typography
                       sx={{
-                        fontFamily: 'monospace',
-                        fontWeight: 700,
-                        fontSize: '0.82rem',
+                        fontWeight: 600,
+                        fontSize: 'support',
                         color: 'error.main',
                       }}
                     >
@@ -97,9 +93,8 @@ export const ServiceOrderBullReplacementsHistory: React.FC<ServiceOrderBullRepla
                     <FuseSvgIcon size={14}>heroicons-outline:arrow-right</FuseSvgIcon>
                     <Typography
                       sx={{
-                        fontFamily: 'monospace',
-                        fontWeight: 700,
-                        fontSize: '0.82rem',
+                        fontWeight: 600,
+                        fontSize: 'support',
                         color: 'success.main',
                       }}
                     >
@@ -119,7 +114,7 @@ export const ServiceOrderBullReplacementsHistory: React.FC<ServiceOrderBullRepla
                     size="small"
                     color="warning"
                     variant="outlined"
-                    sx={{ height: 20, fontSize: '0.65rem', fontWeight: 600 }}
+                    sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
                   />
 
                   {rep.destination_batch ? (
@@ -128,7 +123,7 @@ export const ServiceOrderBullReplacementsHistory: React.FC<ServiceOrderBullRepla
                       label={`Destino: ${rep.destination_batch.name}`}
                       size="small"
                       variant="filled"
-                      sx={{ height: 20, fontSize: '0.65rem', bgcolor: isDark ? 'action.hover' : '#e2e8f0' }}
+                      sx={{ height: 20, fontSize: 'min', bgcolor: 'action.hover' }}
                     />
                   ) : (
                     <Chip
@@ -136,7 +131,7 @@ export const ServiceOrderBullReplacementsHistory: React.FC<ServiceOrderBullRepla
                       size="small"
                       color="error"
                       variant="outlined"
-                      sx={{ height: 20, fontSize: '0.65rem' }}
+                      sx={{ height: 20, fontSize: 'min' }}
                     />
                   )}
                 </Box>
@@ -149,7 +144,7 @@ export const ServiceOrderBullReplacementsHistory: React.FC<ServiceOrderBullRepla
                       display: 'block',
                       fontStyle: 'italic',
                       color: 'text.secondary',
-                      bgcolor: isDark ? 'action.hover' : '#f8fafc',
+                      bgcolor: 'background.default',
                       p: 1,
                       borderRadius: '4px',
                     }}

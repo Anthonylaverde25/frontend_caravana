@@ -83,7 +83,7 @@ export function PageBreadcrumb(props: PageBreadcrumbProps) {
       aria-label="breadcrumb"
       maxItems={maxItems}
       separator={
-        <Typography sx={{ color: 'text.disabled', fontSize: '0.75rem', mx: 0.25, userSelect: 'none' }}>
+        <Typography sx={{ color: 'text.disabled', fontSize: 'min', mx: 0.25, userSelect: 'none' }}>
           /
         </Typography>
       }
@@ -98,7 +98,7 @@ export function PageBreadcrumb(props: PageBreadcrumbProps) {
               key={index}
               variant="caption"
               sx={{
-                fontSize: '0.76rem',
+                fontSize: 'min',
                 fontWeight: 600,
                 color: 'text.primary',
                 textTransform: 'capitalize',
@@ -119,7 +119,7 @@ export function PageBreadcrumb(props: PageBreadcrumbProps) {
             key={index}
             variant="caption"
             sx={{
-              fontSize: '0.76rem',
+              fontSize: 'min',
               fontWeight: 500,
               color: 'text.secondary',
               textTransform: 'capitalize',

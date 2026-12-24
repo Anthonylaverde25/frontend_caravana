@@ -102,25 +102,18 @@ export default function ServicesHubView() {
 					<Button
 						variant="contained"
 						color="primary"
-						startIcon={<FuseSvgIcon size={20}>heroicons-outline:plus-circle</FuseSvgIcon>}
+						startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus</FuseSvgIcon>}
 						onClick={() => setOrderSheetMode('issue')}
-						sx={{
-							bgcolor: 'primary.main',
-							borderRadius: '6px',
-							px: 2.5,
-							fontWeight: 700,
-							textTransform: 'none',
-							color: '#fff'
-						}}
+						sx={{ borderRadius: '6px', px: 2, minHeight: 36, fontWeight: 600 }}
 					>
 						Nueva Orden de Servicio
 					</Button>
 					<Button
 						variant="outlined"
 						color="primary"
-						startIcon={<FuseSvgIcon size={20}>heroicons-outline:clipboard-document-check</FuseSvgIcon>}
+						startIcon={<FuseSvgIcon size={18}>heroicons-outline:clipboard-document-check</FuseSvgIcon>}
 						onClick={() => setOrderSheetMode('register')}
-						sx={{ borderRadius: '6px', px: 2.5, fontWeight: 700, textTransform: 'none' }}
+						sx={{ borderRadius: '6px', px: 2, minHeight: 36, fontWeight: 600 }}
 					>
 						Registrar orden
 					</Button>

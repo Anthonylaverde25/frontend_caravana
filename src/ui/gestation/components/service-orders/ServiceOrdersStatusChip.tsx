@@ -1,56 +1,25 @@
 import { useState } from 'react';
-import {
-	Chip,
-	CircularProgress,
-	Menu,
-	MenuItem,
-	useTheme
-} from '@mui/material';
+import { ButtonBase, CircularProgress, Menu, MenuItem } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useUpdateServiceOrderStatus, type ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { toast } from 'sonner';
+import StatusTag from '@/components/status-tag/StatusTag';
 import { getServiceOrderPhase } from '../../utils/serviceOrderPhase';
 
-export const getServiceStatusConfig = (status: string) => {
-	switch (status.toUpperCase()) {
-		case 'PLANNED':
-			return { label: 'Planificada', color: 'info' as const };
-		case 'DRAFT':
-			return { label: 'Borrador', color: 'default' as const };
-		case 'APPROVED':
-			return { label: 'En servicio', color: 'info' as const };
-		case 'BULLS_WITHDRAWN':
-			return { label: 'Torada retirada', color: 'warning' as const };
-		case 'SERVICE_ENDED':
-			return { label: 'Servicio terminado', color: 'warning' as const };
-		case 'SUCCESS':
-			return { label: 'Diagnosticada', color: 'success' as const };
-		case 'REJECTED':
-			return { label: 'Rechazada', color: 'error' as const };
-		case 'CANCELLED':
-			return { label: 'Cancelada', color: 'default' as const };
-		default:
-			return { label: status, color: 'default' as const };
-	}
-};
+/** The statuses this menu sets, as the user reads them. */
+const STATUS_LABELS = {
+	DRAFT: 'Borrador',
+	APPROVED: 'En servicio',
+	REJECTED: 'Rechazada',
+	CANCELLED: 'Cancelada'
+} as const;
+
+type SettableStatus = keyof typeof STATUS_LABELS;
 
 interface ServiceOrdersStatusChipProps {
 	order: ServiceOrder;
 	disabled?: boolean;
 }
-
-const compactChipSx = {
-	height: 20,
-	fontSize: '0.7rem',
-	fontWeight: 700,
-	cursor: 'pointer',
-	'& .MuiChip-label': { px: 0.75 },
-	'& .MuiChip-icon': {
-		order: 1,
-		marginLeft: '2px',
-		marginRight: '-3px'
-	}
-};
 
 export function ServiceOrdersStatusChip({ order, disabled = false }: ServiceOrdersStatusChipProps) {
 	// A started order is undone with "Anular orden…" (Servicios), which asks for the reason: the chip
@@ -59,12 +28,11 @@ export function ServiceOrdersStatusChip({ order, disabled = false }: ServiceOrde
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const open = Boolean(anchorEl);
 	const updateStatusMutation = useUpdateServiceOrderStatus();
-	const theme = useTheme();
 
 	// A planned order only starts or is cancelled, from its row: no administrative status change.
 	const isPlanned = order.status === 'PLANNED';
 
-	const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+	const handleClick = (event: React.MouseEvent<HTMLElement>) => {
 		if (isPlanned || disabled || updateStatusMutation.isPending) return;
 		setAnchorEl(event.currentTarget);
 	};
@@ -73,13 +41,13 @@ export function ServiceOrdersStatusChip({ order, disabled = false }: ServiceOrde
 		setAnchorEl(null);
 	};
 
-	const handleStatusChange = async (status: string) => {
+	const handleStatusChange = async (status: SettableStatus) => {
 		handleClose();
 		if (status === order.status) return;
 
 		try {
 			await updateStatusMutation.mutateAsync({ id: order.id, status });
-			toast.success(`Estado actualizado a ${getServiceStatusConfig(status).label}`);
+			toast.success(`Estado actualizado a ${STATUS_LABELS[status]}`);
 		} catch (e: any) {
 			toast.error(`Error al actualizar el estado: ${e.response?.data?.message || e.message}`);
 		}
@@ -89,25 +57,29 @@ export function ServiceOrdersStatusChip({ order, disabled = false }: ServiceOrde
 
 	return (
 		<>
-			<Chip
-				label={phase.label}
-				size="small"
-				color={phase.color}
-				variant={phase.phase === 'READY_TO_CLOSE' ? 'filled' : 'outlined'}
+			<ButtonBase
 				onClick={handleClick}
-				disabled={disabled || updateStatusMutation.isPending}
-				icon={
-					isPlanned ? undefined : updateStatusMutation.isPending ? (
-						<CircularProgress
-							size={10}
-							color="inherit"
-						/>
-					) : (
-						<FuseSvgIcon size={12}>heroicons-outline:chevron-down</FuseSvgIcon>
-					)
-				}
-				sx={compactChipSx}
-			/>
+				disabled={isPlanned || disabled || updateStatusMutation.isPending}
+				aria-haspopup={isPlanned ? undefined : 'menu'}
+				aria-expanded={isPlanned ? undefined : open}
+				sx={{ borderRadius: '6px', '&.Mui-focusVisible': { outline: 2, outlineColor: 'primary.main' } }}
+			>
+				<StatusTag
+					tone={phase.tone}
+					endIcon={
+						isPlanned ? undefined : updateStatusMutation.isPending ? (
+							<CircularProgress
+								size={12}
+								color="inherit"
+							/>
+						) : (
+							<FuseSvgIcon size={14}>heroicons-outline:chevron-down</FuseSvgIcon>
+						)
+					}
+				>
+					{phase.label}
+				</StatusTag>
+			</ButtonBase>
 			<Menu
 				anchorEl={anchorEl}
 				open={open}
@@ -126,34 +98,34 @@ export function ServiceOrdersStatusChip({ order, disabled = false }: ServiceOrde
 				<MenuItem
 					onClick={() => handleStatusChange('DRAFT')}
 					selected={order.status === 'DRAFT'}
-					sx={{ fontSize: '0.75rem', fontWeight: 600 }}
+					sx={{ fontSize: 'data' }}
 				>
-					Borrador
+					{STATUS_LABELS.DRAFT}
 				</MenuItem>
 				<MenuItem
 					onClick={() => handleStatusChange('APPROVED')}
 					selected={order.status === 'APPROVED'}
-					sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'info.main' }}
+					sx={{ fontSize: 'data' }}
 				>
-					En servicio
+					{STATUS_LABELS.APPROVED}
 				</MenuItem>
 				{/* "Torada retirada" comes from "Retirar torada" and "Diagnosticada" from "Cerrar orden": never by hand. */}
 				{canCut && (
 				<MenuItem
 					onClick={() => handleStatusChange('REJECTED')}
 					selected={order.status === 'REJECTED'}
-					sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'error.main' }}
+					sx={{ fontSize: 'data' }}
 				>
-					Rechazada
+					{STATUS_LABELS.REJECTED}
 				</MenuItem>
 				)}
 				{canCut && (
 				<MenuItem
 					onClick={() => handleStatusChange('CANCELLED')}
 					selected={order.status === 'CANCELLED'}
-					sx={{ fontSize: '0.75rem', fontWeight: 600 }}
+					sx={{ fontSize: 'data' }}
 				>
-					Cancelada
+					{STATUS_LABELS.CANCELLED}
 				</MenuItem>
 				)}
 			</Menu>

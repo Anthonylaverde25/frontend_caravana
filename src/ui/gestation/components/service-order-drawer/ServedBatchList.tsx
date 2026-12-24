@@ -15,7 +15,7 @@ export default function ServedBatchList({ title, batches }: ServedBatchListProps
 		<Box>
 			<Typography
 				variant="overline"
-				sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}
+				sx={{ color: 'text.secondary', fontWeight: 600 }}
 			>
 				{title}
 			</Typography>
@@ -34,7 +34,7 @@ export default function ServedBatchList({ title, batches }: ServedBatchListProps
 					>
 						<Typography
 							variant="body2"
-							sx={{ fontWeight: 700 }}
+							sx={{ fontWeight: 600 }}
 						>
 							{b.batch_name ?? `Lote #${b.batch_id}`}
 							{b.joined_after_start && (
@@ -42,7 +42,7 @@ export default function ServedBatchList({ title, batches }: ServedBatchListProps
 									label="Entró después"
 									size="small"
 									variant="outlined"
-									sx={{ ml: 1, height: 18, fontSize: '0.62rem' }}
+									sx={{ ml: 1, height: 20, fontSize: 'min' }}
 								/>
 							)}
 						</Typography>

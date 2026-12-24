@@ -149,7 +149,7 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
         <Box sx={{ flex: 1, overflowY: 'auto', p: 2.5 }}>
           {nextStep}
           {currentOrder?.bulls_left_alone && (
-            <Alert severity="warning" sx={{ fontSize: '0.8rem', py: 0.5, mb: 2 }}>
+            <Alert severity="warning" sx={{ fontSize: 'support', py: 0.5, mb: 2 }}>
               {`Servicio terminado el ${currentOrder.bulls_left_alone.ended_on.split('-').reverse().join('/')} · toros todavía en ${currentOrder.bulls_left_alone.paddock_name ?? 'un lugar sin registrar'}. `}
               Sigue al tacto con lo que estuvo expuesto; los toros quedan ahí hasta que registres el retiro o una orden nueva los tome.
             </Alert>

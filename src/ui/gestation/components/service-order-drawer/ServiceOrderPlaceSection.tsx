@@ -5,7 +5,7 @@ import { formatDay } from '@/ui/gestation/utils/reproductiveVerdict';
 import ServiceOrderIncidentsPanel from '../diagnosis-summary/ServiceOrderIncidentsPanel';
 import ServedBatchList from './ServedBatchList';
 
-const sectionTitleSx = { color: 'text.secondary', fontWeight: 700, letterSpacing: 1 } as const;
+const sectionTitleSx = { color: 'text.secondary', fontWeight: 600 } as const;
 
 /**
  * Where the service is and with whom (P17, P18): the batches the bulls serve with their dates, the
@@ -53,7 +53,7 @@ export default function ServiceOrderPlaceSection({ order }: { order: ServiceOrde
 							<Box key={l.id}>
 								<Typography
 									variant="body2"
-									sx={{ fontWeight: 700 }}
+									sx={{ fontWeight: 600 }}
 								>
 									{l.place}
 									{l.left_on === null && (
@@ -61,7 +61,7 @@ export default function ServiceOrderPlaceSection({ order }: { order: ServiceOrde
 											label="Hoy"
 											size="small"
 											color="primary"
-											sx={{ ml: 1, height: 18, fontSize: '0.62rem' }}
+											sx={{ ml: 1, height: 20, fontSize: 'min' }}
 										/>
 									)}
 								</Typography>

@@ -93,8 +93,7 @@ export function PageTitle(props: PageTitleProps) {
             <Typography
               variant="h6"
               sx={{
-                fontWeight: 700,
-                fontSize: { xs: '1.1rem', sm: '1.25rem' },
+                fontSize: { xs: 'section', sm: 'title' },
                 lineHeight: 1.25,
                 color: 'text.primary',
               }}
@@ -109,7 +108,7 @@ export function PageTitle(props: PageTitleProps) {
               label={badgeTitle}
               color="secondary"
               size="small"
-              sx={{ fontWeight: 600, fontSize: '0.72rem', height: 22, borderRadius: '6px' }}
+              sx={{ fontWeight: 600, fontSize: 'min', height: 22, borderRadius: '6px' }}
             />
           )}
 
@@ -121,7 +120,7 @@ export function PageTitle(props: PageTitleProps) {
             variant="body2"
             sx={{
               color: 'text.secondary',
-              fontSize: '0.82rem',
+              fontSize: 'support',
               mt: 0.25,
               lineHeight: 1.3,
             }}

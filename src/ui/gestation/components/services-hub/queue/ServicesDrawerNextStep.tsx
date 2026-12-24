@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { alpha, Box, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { getServiceOrderPhase } from '../../../utils/serviceOrderPhase';
 import { isQueueOrder } from '../../../utils/servicesQueue';
@@ -19,22 +19,22 @@ export default function ServicesDrawerNextStep({ order, ...props }: ServicesDraw
 
   return (
     <Box
-      sx={(theme) => ({
+      sx={{
         mb: 2.5,
         p: 2,
         border: 1,
-        borderColor: alpha(theme.palette.primary.main, 0.3),
+        borderColor: 'divider',
         borderRadius: '8px',
-        bgcolor: alpha(theme.palette.primary.main, 0.04),
+        bgcolor: 'primary.soft',
         display: 'flex',
         flexDirection: 'column',
         gap: 1.25,
-      })}
+      }}
     >
-      <Typography sx={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'primary.main' }}>
+      <Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'primary.main' }}>
         Próximo paso
       </Typography>
-      <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+      <Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
         {phase.label}
         {phase.detail ? ` · ${phase.detail}` : ''}
       </Typography>
