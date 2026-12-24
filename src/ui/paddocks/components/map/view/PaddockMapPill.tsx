@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Marker } from 'maplibre-gl';
 import { Box, ButtonBase } from '@mui/material';
@@ -6,6 +6,7 @@ import type { LngLat } from '@/core/paddocks/domain/entities/PaddockBoundary';
 import { useFieldMap } from '@/components/field-map/fieldMapContext';
 import { USE_COLORS } from './paddockPaint';
 import PillWaterDrop from './PillWaterDrop';
+import type { PillFit } from './usePillFit';
 
 /** Filled = with animals, ring = empty (blue under a crop), grey = a pen or an archived paddock: told by shape, not only by hue. */
 export type PillMark = 'occupied' | 'free' | 'crop' | 'neutral';
@@ -14,6 +15,8 @@ export interface PaddockPill {
 	paddockId: number;
 	name: string;
 	line: string;
+	/** What is left of the line where the whole one does not fit. */
+	shortLine: string;
 	mark: PillMark;
 	/** "Anegado", said beside its name; null in a dry one. */
 	water: string | null;
@@ -25,8 +28,8 @@ export interface PaddockPill {
 interface PaddockMapPillProps {
 	pill: PaddockPill;
 	selected: boolean;
-	/** It would cover another label at this zoom: only its drop stays, or nothing in a dry paddock. */
-	hidden: boolean;
+	/** What fits at this zoom, and where; of a hidden one only its drop stays, or nothing in a dry paddock. */
+	fit: PillFit;
 	onSelect: (paddockId: number) => void;
 }
 
@@ -38,21 +41,29 @@ const MARK_SX: Record<PillMark, object> = {
 };
 
 /** Name and state of a paddock over its outline. Fixed colors: it sits on a photo, not on the theme. */
-export default function PaddockMapPill({ pill, selected, hidden, onSelect }: PaddockMapPillProps) {
+export default function PaddockMapPill({ pill, selected, fit, onSelect }: PaddockMapPillProps) {
 	const map = useFieldMap();
 	const [element] = useState(() => document.createElement('div'));
 	const [lng, lat] = pill.centroid;
+	const { size, shift } = fit;
+	const marker = useRef<Marker | null>(null);
+	const hidden = size === 'hidden';
 	const gone = hidden && !pill.water;
 
 	useEffect(() => {
 		if (!map) return undefined;
 
-		const marker = new Marker({ element, anchor: 'center' }).setLngLat([lng, lat]).addTo(map);
+		const placed = new Marker({ element, anchor: 'center' }).setLngLat([lng, lat]).addTo(map);
+		marker.current = placed;
 
 		return () => {
-			marker.remove();
+			placed.remove();
 		};
 	}, [map, element, lng, lat]);
+
+	useEffect(() => {
+		marker.current?.setOffset([0, shift]);
+	}, [map, lng, lat, shift]);
 
 	useEffect(() => {
 		element.style.display = gone ? 'none' : '';
@@ -66,12 +77,13 @@ export default function PaddockMapPill({ pill, selected, hidden, onSelect }: Pad
 				onSelect(pill.paddockId);
 			}}
 			aria-pressed={selected}
+			title={size === 'short' && pill.shortLine !== pill.line ? pill.line : undefined}
 			aria-label={hidden && pill.water ? `${pill.name}: ${pill.water}` : undefined}
 			sx={{
 				display: 'flex',
 				alignItems: 'center',
-				gap: 1,
-				px: hidden ? 0.6 : 1.25,
+				gap: 0.75,
+				px: hidden ? 0.6 : 1,
 				py: 0.6,
 				borderRadius: '8px',
 				textAlign: 'left',
@@ -106,7 +118,7 @@ export default function PaddockMapPill({ pill, selected, hidden, onSelect }: Pad
 							component="span"
 							sx={{ display: 'block', fontSize: '0.74rem', lineHeight: 1.3 }}
 						>
-							{pill.line}
+							{size === 'full' ? pill.line : pill.shortLine}
 						</Box>
 					</Box>
 				</>

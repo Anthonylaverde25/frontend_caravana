@@ -1,5 +1,5 @@
-/** Height of the Paddocks map: the window below the screen's header, never under 420 px. */
-export const MAP_HEIGHT = 'max(420px, calc(100vh - 290px))';
+/** Height of the Paddocks map in «Hacienda Propia»: the window below its header, tabs and KPIs, never under 420 px. */
+export const MAP_HEIGHT = 'max(420px, calc(100vh - 376px))';
 
 /** Color legend of the view mode, bottom left: the field is framed clear of it. */
 export const LEGEND_WIDTH = 240;

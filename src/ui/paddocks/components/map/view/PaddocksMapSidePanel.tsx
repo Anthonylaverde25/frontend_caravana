@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Paper } from '@mui/material';
 import { Permission } from '@/core/access/permissions';
@@ -13,7 +13,7 @@ import { useHerdNavigatorActions } from '@/ui/herd/hooks/useHerdNavigatorActions
 import { paddockProfilePath } from '@/ui/ximon/ximonRoutes';
 import BringBatchesDialog from '../../bring/BringBatchesDialog';
 import PaddockBatchDialogs from '../../occupancy/PaddockBatchDialogs';
-import { addBatchItems, wholePaddockItems } from '../../occupancy/paddockMenuItems';
+import { addBatchItems, releaseBullsItems, wholePaddockItems } from '../../occupancy/paddockMenuItems';
 import { sortPaddocks } from '../../occupancy/sortPaddocks';
 import { waterloggingItems } from '../../waterlogging/waterloggingRequests';
 import MapMoveConfirm from '../move/MapMoveConfirm';
@@ -56,22 +56,38 @@ export default function PaddocksMapSidePanel({
 	const looseBatches = useMemo(() => [...overview.withoutPaddock, ...overview.emptyWithoutPaddock], [overview]);
 	const occupancy = paddock ? (occupancyById.get(paddock.id) ?? null) : null;
 	const { move } = moving;
+	const panelRef = useRef<HTMLDivElement>(null);
+	const isMoving = move !== null;
+
+	// In «Hacienda Propia» the map can end below the window: its buttons have to be in sight.
+	useEffect(() => {
+		panelRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+	}, [paddock?.id, isMoving]);
+
 	const destination = move?.toId ? (occupancyById.get(move.toId) ?? null) : null;
 
 	/** One batch moves on the map; several go together, in «Rotar potrero». */
 	const rotate = (from: PaddockOccupancy) =>
 		from.batches.length === 1 ? moving.start({ batch: movableBatchesOf(from)[0] }) : actions.rotate(from);
 
-	const registerItems = occupancy
+	const moreItems = occupancy
 		? [
+				...releaseBullsItems(occupancy, can(Permission.BREEDING_SERVICES_WRITE), () =>
+					actions.releaseBulls(occupancy)
+				),
+				// «Rotar» has its own button.
 				...wholePaddockItems({
 					paddock: occupancy,
-					canMove,
+					canMove: false,
 					canWeigh: can(Permission.HERD_WEIGHINGS_WRITE),
 					onRotate: () => rotate(occupancy),
 					onWeigh: () => actions.weighPaddock(occupancy)
 				}),
-				...waterloggingItems(occupancy, canMove, actions.recordWater),
+				...waterloggingItems(occupancy, canMove, actions.recordWater)
+			]
+		: [];
+	const addItems = occupancy
+		? [
 				...(canMove && !occupancy.isOccupied
 					? [
 							{
@@ -130,8 +146,10 @@ export default function PaddocksMapSidePanel({
 				boundary={boundaries.find((b) => b.paddockId === paddock.id) ?? null}
 				firstReady={sortPaddocks(overview.paddocks).find(isReadyToGraze)?.name ?? null}
 				canEditArea={can(Permission.SETTINGS_LIVESTOCK_WRITE)}
-				registerItems={registerItems}
+				addItems={addItems}
+				moreItems={moreItems}
 				onMove={canMove ? (batch) => moving.start({ batch }) : null}
+				onRotate={canMove && occupancy?.batches.length ? () => rotate(occupancy) : null}
 				onOpenProfile={() => navigate(paddockProfilePath(paddock.id), { state: origin })}
 				onClose={() => onSelect(null)}
 			/>
@@ -143,6 +161,7 @@ export default function PaddocksMapSidePanel({
 		<>
 			{panel && (
 				<Paper
+					ref={panelRef}
 					component="aside"
 					square
 					elevation={0}
@@ -155,6 +174,7 @@ export default function PaddocksMapSidePanel({
 						// Over the bottom of the map on a narrow screen, beside it otherwise.
 						position: { xs: 'absolute', md: 'static' },
 						zIndex: 3,
+						scrollMarginBottom: 16,
 						left: 0,
 						right: 0,
 						bottom: 0,

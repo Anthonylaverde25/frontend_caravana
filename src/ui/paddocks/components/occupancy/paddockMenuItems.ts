@@ -79,3 +79,25 @@ export function wholePaddockItems({
 			: [])
 	];
 }
+
+/** Females inside and no service running: bulls may go in. */
+export const canReceiveBulls = (paddock: PaddockOccupancy): boolean =>
+	!paddock.service && paddock.batches.some((batch) => batch.females > 0);
+
+/** «Soltar toros», where a service can start. */
+export function releaseBullsItems(
+	paddock: PaddockOccupancy,
+	canStartService: boolean,
+	onReleaseBulls: () => void
+): PaddockHeaderMenuItem[] {
+	if (!canStartService || !canReceiveBulls(paddock)) return [];
+
+	return [
+		{
+			label: 'Soltar toros',
+			detail: 'Empieza el servicio en este potrero',
+			icon: 'heroicons-outline:heart',
+			onSelect: onReleaseBulls
+		}
+	];
+}

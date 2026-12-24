@@ -13,7 +13,7 @@ import { paddockProfilePath } from '@/ui/ximon/ximonRoutes';
 import BringBatchesDialog from '../bring/BringBatchesDialog';
 import type { MovableBatch } from '../map/move/usePaddocksMapMove';
 import PaddockMapSheet from '../map/view/PaddockMapSheet';
-import { addBatchItems, wholePaddockItems } from '../occupancy/paddockMenuItems';
+import { addBatchItems, releaseBullsItems, wholePaddockItems } from '../occupancy/paddockMenuItems';
 import { sortPaddocks } from '../occupancy/sortPaddocks';
 import { waterloggingItems } from '../waterlogging/waterloggingRequests';
 
@@ -78,23 +78,28 @@ export default function PaddockDrawer({ paddock, overview, actions, onClose }: P
 							boundary={boundaryMap?.boundaries.find((b) => b.paddockId === shown.id) ?? null}
 							firstReady={sortPaddocks(overview.paddocks).find(isReadyToGraze)?.name ?? null}
 							canEditArea={can(Permission.SETTINGS_LIVESTOCK_WRITE)}
-							registerItems={[
+							moreItems={[
+								...releaseBullsItems(shown, can(Permission.BREEDING_SERVICES_WRITE), () =>
+									actions.releaseBulls(shown)
+								),
+								// «Rotar» has its own button.
 								...wholePaddockItems({
 									paddock: shown,
-									canMove,
+									canMove: false,
 									canWeigh: can(Permission.HERD_WEIGHINGS_WRITE),
 									onRotate: () => actions.rotate(shown),
 									onWeigh: () => actions.weighPaddock(shown)
 								}),
-								...waterloggingItems(shown, canMove, actions.recordWater),
-								...addBatchItems({
-									looseCount: looseBatches.length,
-									canMove,
-									onNewBatch: () => setDialog('create'),
-									onBringBatches: () => setDialog('bring')
-								})
+								...waterloggingItems(shown, canMove, actions.recordWater)
 							]}
+							addItems={addBatchItems({
+								looseCount: looseBatches.length,
+								canMove,
+								onNewBatch: () => setDialog('create'),
+								onBringBatches: () => setDialog('bring')
+							})}
 							onMove={canMove ? move : null}
+							onRotate={canMove && shown.batches.length > 0 ? () => actions.rotate(shown) : null}
 							onOpenProfile={() => navigate(paddockProfilePath(shown.id), { state: origin })}
 							onClose={onClose}
 						/>

@@ -14,7 +14,7 @@ import BringBatchesDialog from '../components/bring/BringBatchesDialog';
 import RegisterCoverDialog from '../components/cover/RegisterCoverDialog';
 import PaddockEnvironmentsDialog from '../components/environment/PaddockEnvironmentsDialog';
 import PaddockBatchDialogs from '../components/occupancy/PaddockBatchDialogs';
-import { addBatchItems, wholePaddockItems } from '../components/occupancy/paddockMenuItems';
+import { addBatchItems, canReceiveBulls, wholePaddockItems } from '../components/occupancy/paddockMenuItems';
 import PaddockBatchesTab from '../components/profile/PaddockBatchesTab';
 import PaddockLandTab from '../components/profile/PaddockLandTab';
 import PaddockMovementsTab from '../components/profile/PaddockMovementsTab';
@@ -83,7 +83,7 @@ export default function PaddockProfileView() {
 
 	const tab = paddockTabs(paddock.kind).find((key) => key === searchParams.get('tab')) ?? 'summary';
 	const looseBatches = [...data.withoutPaddock, ...data.emptyWithoutPaddock];
-	const canRelease = canStartService && !paddock.service && paddock.batches.some((b) => b.females > 0);
+	const canRelease = canStartService && canReceiveBulls(paddock);
 	const weigh = canWeigh && paddock.heads > 0 ? () => actions.weighPaddock(paddock) : null;
 	const rotate = canMove && paddock.batches.length > 0 ? () => actions.rotate(paddock) : null;
 	const advice = rotationAdvice(paddock, data.paddocks);

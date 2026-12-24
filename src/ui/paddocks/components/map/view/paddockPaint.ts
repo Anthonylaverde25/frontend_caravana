@@ -1,6 +1,6 @@
 import type { PaddockLandUse } from '@/core/paddocks/domain/entities/PaddockCover';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
-import { coverLabel } from '@/core/paddocks/domain/rules/paddockCoverRules';
+import { coverLabel, LAND_USE_SHORT_LABEL } from '@/core/paddocks/domain/rules/paddockCoverRules';
 import {
 	loadStep,
 	occupiedStep,
@@ -31,7 +31,8 @@ export const LOAD_SCALE: Scale = { 0: '#BFDBFE', 1: '#60A5FA', 2: '#1D4ED8' };
 export const USE_COLORS: Record<PaddockLandUse, string> = {
 	FORAGE: '#15803D',
 	NATURAL: '#A7F3D0',
-	STUBBLE: '#DDB27A',
+	// Straw yellow: a brown would be taken for the bare soil of the photo.
+	STUBBLE: '#FACC15',
 	CROP: '#0EA5E9'
 };
 /** A pen is always in use: days in it say nothing, so it has no scale. */
@@ -110,4 +111,11 @@ export function pillLine(paddock: PaddockMapState | undefined, layer: PaddockMap
 	const days = paddock.daysOccupied ?? 0;
 
 	return `${heads(paddock)} · ${days === 0 ? sinceLabel(0) : `${days} d`}`;
+}
+
+/** The same line where the whole one does not fit: the use without its plants. */
+export function shortPillLine(paddock: PaddockMapState | undefined, layer: PaddockMapLayer): string {
+	return layer === 'use' && paddock?.kind === 'PASTURE' && paddock.currentCover
+		? LAND_USE_SHORT_LABEL[paddock.currentCover.landUse]
+		: pillLine(paddock, layer);
 }

@@ -3,8 +3,8 @@ import type { PaddockBoundary } from '@/core/paddocks/domain/entities/PaddockBou
 import { standingCrop } from '@/core/paddocks/domain/rules/paddockMapRules';
 import { waterLabel } from '@/core/paddocks/domain/rules/paddockWaterloggingRules';
 import PaddockMapPill, { PaddockPill, PillMark } from './PaddockMapPill';
-import { PaddockMapLayer, PaddockMapState, pillLine } from './paddockPaint';
-import { useHiddenPills } from './useHiddenPills';
+import { PaddockMapLayer, PaddockMapState, pillLine, shortPillLine } from './paddockPaint';
+import { CENTERED, usePillFit } from './usePillFit';
 
 interface PaddockMapPillsProps {
 	boundaries: PaddockBoundary[];
@@ -39,6 +39,7 @@ export default function PaddockMapPills({
 					paddockId: boundary.paddockId,
 					name: boundary.name,
 					line: pillLine(paddock, layer),
+					shortLine: shortPillLine(paddock, layer),
 					mark: markOf(paddock),
 					water: paddock?.waterlogging ? waterLabel(paddock.waterlogging) : null,
 					centroid: boundary.centroid,
@@ -47,7 +48,7 @@ export default function PaddockMapPills({
 			}),
 		[boundaries, occupancyById, layer]
 	);
-	const hidden = useHiddenPills(pills, selectedId);
+	const fit = usePillFit(pills, selectedId);
 
 	return (
 		<>
@@ -56,7 +57,7 @@ export default function PaddockMapPills({
 					key={pill.paddockId}
 					pill={pill}
 					selected={pill.paddockId === selectedId}
-					hidden={hidden.has(pill.paddockId)}
+					fit={fit.get(pill.paddockId) ?? CENTERED}
 					onSelect={onSelect}
 				/>
 			))}

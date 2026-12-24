@@ -15,8 +15,11 @@ interface PaddocksMapPanelProps {
 
 /** Map mode of the Paddocks screen: one row of controls, the satellite photo and the chosen paddock beside it. */
 export default function PaddocksMapPanel({ layoutToggle, leading, height = '100%' }: PaddocksMapPanelProps) {
+	// The page does not scroll: a minimum there would leave the buttons of the sheet below the window.
+	const minHeight = height === '100%' ? 0 : 420;
+
 	return (
-		<Box sx={{ height, minHeight: 420, display: 'flex', flexDirection: 'column' }}>
+		<Box sx={{ height, minHeight, display: 'flex', flexDirection: 'column' }}>
 			<Suspense
 				fallback={
 					<Skeleton
