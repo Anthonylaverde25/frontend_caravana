@@ -40,7 +40,7 @@ export default function RemoveMeasurementDialog(props: RemoveMeasurementDialogPr
 			pending={pending}
 			error={error}
 		>
-			<Typography sx={{ fontSize: '0.875rem' }}>{`${message} No se puede deshacer.`}</Typography>
+			<Typography sx={{ fontSize: 'data' }}>{`${message} No se puede deshacer.`}</Typography>
 		</CatalogDialogFrame>
 	);
 }

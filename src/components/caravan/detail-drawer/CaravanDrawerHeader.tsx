@@ -47,14 +47,14 @@ const toneSx = (tone: ChipTone) => (theme: Theme) => {
 					? theme.palette.error.dark
 					: theme.palette.text.secondary;
 
-	return { height: 24, fontSize: '0.75rem', fontWeight: 600, color: text, bgcolor: alpha(color, 0.1) };
+	return { height: 24, fontSize: 'min', fontWeight: 600, color: text, bgcolor: alpha(color, 0.1) };
 };
 
 const separator = (
 	<Typography
 		component="span"
 		aria-hidden="true"
-		sx={{ color: 'divider', fontWeight: 700, fontSize: '0.75rem' }}
+		sx={{ color: 'divider', fontWeight: 600, fontSize: 'min' }}
 	>
 		|
 	</Typography>
@@ -103,7 +103,7 @@ export function CaravanDrawerHeader({
 					</Typography>
 					<Typography
 						component="h2"
-						sx={{ fontFamily: 'monospace', fontSize: '1.6rem', fontWeight: 600, lineHeight: 1.15 }}
+						sx={{ fontVariantNumeric: 'tabular-nums', fontSize: 'figure', fontWeight: 600, lineHeight: 1.15 }}
 					>
 						{displayId}
 					</Typography>
@@ -114,7 +114,7 @@ export function CaravanDrawerHeader({
 							alignItems="center"
 							flexWrap="wrap"
 							useFlexGap
-							sx={{ mt: 0.5, fontSize: '0.75rem' }}
+							sx={{ mt: 0.5, fontSize: 'min' }}
 						>
 							<Typography
 								component="span"
@@ -127,10 +127,8 @@ export function CaravanDrawerHeader({
 								component="span"
 								sx={{
 									fontSize: 'inherit',
-									fontWeight: 700,
+									fontWeight: 600,
 									color: 'primary.main',
-									textTransform: 'uppercase',
-									letterSpacing: '0.04em'
 								}}
 							>
 								{caravan.category_name || caravan.category || 'Sin categoría'}

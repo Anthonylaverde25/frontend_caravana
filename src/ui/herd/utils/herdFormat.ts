@@ -11,9 +11,6 @@ export const UNASSIGNED_ANCHOR = 'sin-lote';
 /** Caravans shown when a batch row expands. */
 export const RECENT_COUNT = 10;
 
-/** Tone of a batch under service. */
-export const SERVICE_COLOR = '#C2410C';
-
 /**
  * The batch page. With a caravan, it opens filtered to its tag and with its row highlighted, so it is
  * found whatever page it would fall on.

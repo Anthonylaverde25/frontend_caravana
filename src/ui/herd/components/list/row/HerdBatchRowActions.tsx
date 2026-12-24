@@ -4,7 +4,7 @@ import { Box, Divider, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, S
 import { alpha } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
-import { herdBatchPath, SERVICE_COLOR } from '../../../utils/herdFormat';
+import { herdBatchPath } from '../../../utils/herdFormat';
 import { HerdBatchPaddockChip } from './HerdBatchPaddockChip';
 import { isTerminalBatchType } from '@/core/batch-types/domain/terminalBatchTypes';
 import { useOriginState } from '@/hooks/useBackUrl';
@@ -80,7 +80,7 @@ export function HerdBatchRowActions({
 						<IconButton
 							aria-label="Ver orden de servicio"
 							onClick={onOpenServiceOrder}
-							sx={{ ...iconButtonSx, color: SERVICE_COLOR, bgcolor: alpha(SERVICE_COLOR, 0.1) }}
+							sx={{ ...iconButtonSx, color: 'tone.progress.main', bgcolor: 'tone.progress.soft' }}
 						>
 							<FuseSvgIcon size={18}>heroicons-outline:clipboard-document-list</FuseSvgIcon>
 						</IconButton>
@@ -137,7 +137,7 @@ export function HerdBatchRowActions({
 					<ListItemIcon>
 						<FuseSvgIcon size={16}>heroicons-outline:arrow-top-right-on-square</FuseSvgIcon>
 					</ListItemIcon>
-					<ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>Abrir lote</ListItemText>
+					<ListItemText primaryTypographyProps={{ fontSize: 'support' }}>Abrir lote</ListItemText>
 				</MenuItem>
 				{batch.untagged_calf_count > 0 && (
 					<MenuItem
@@ -149,7 +149,7 @@ export function HerdBatchRowActions({
 						<ListItemIcon>
 							<FuseSvgIcon size={16}>heroicons-outline:tag</FuseSvgIcon>
 						</ListItemIcon>
-						<ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>
+						<ListItemText primaryTypographyProps={{ fontSize: 'support' }}>
 							{`Caravanear crías (${batch.untagged_calf_count})`}
 						</ListItemText>
 					</MenuItem>
@@ -163,19 +163,19 @@ export function HerdBatchRowActions({
 					<ListItemIcon>
 						<FuseSvgIcon size={16}>heroicons-outline:beaker</FuseSvgIcon>
 					</ListItemIcon>
-					<ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>Registrar consumo</ListItemText>
+					<ListItemText primaryTypographyProps={{ fontSize: 'support' }}>Registrar consumo</ListItemText>
 				</MenuItem>
 				<MenuItem onClick={() => go(`/herd/batches/${batch.id}/bulk-weight`)}>
 					<ListItemIcon>
 						<FuseSvgIcon size={16}>heroicons-outline:table-cells</FuseSvgIcon>
 					</ListItemIcon>
-					<ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>Pesaje por caravana</ListItemText>
+					<ListItemText primaryTypographyProps={{ fontSize: 'support' }}>Pesaje por caravana</ListItemText>
 				</MenuItem>
 				<MenuItem onClick={() => go(`/herd/batches/${batch.id}/weight-sheet`)}>
 					<ListItemIcon>
 						<FuseSvgIcon size={16}>heroicons-outline:printer</FuseSvgIcon>
 					</ListItemIcon>
-					<ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>
+					<ListItemText primaryTypographyProps={{ fontSize: 'support' }}>
 						Planilla de control de peso
 					</ListItemText>
 				</MenuItem>

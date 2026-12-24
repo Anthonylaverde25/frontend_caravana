@@ -39,21 +39,21 @@ export const ExternalOrderFormBody: React.FC<ExternalOrderFormBodyProps> = ({ fo
       <Stack spacing={1.75}>
         <Stack spacing={0.5}>
           <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
-            <Typography sx={{ fontFamily: orderCode ? 'monospace' : undefined, fontSize: '1.25rem', fontWeight: 700, color: 'text.primary' }}>
+            <Typography sx={{ fontFamily: orderCode ? 'monospace' : undefined, fontSize: 'title', fontWeight: 600, color: 'text.primary' }}>
               {orderCode ?? (number != null ? `Orden N° ${number}` : 'Orden nueva')}
             </Typography>
             <Chip
               label={status}
               size="small"
               variant="outlined"
-              sx={{ height: 22, fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', borderRadius: '4px' }}
+              sx={{ height: 22, fontSize: 'min', fontWeight: 600, borderRadius: '4px' }}
             />
           </Stack>
-          <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
+          <Typography variant="body2" color="text.secondary" sx={{ fontSize: 'support' }}>
             {orderNumber != null ? `N° ${orderNumber}` : 'El código de la orden se asigna al guardar; el número puede cambiar si otra se guarda antes.'}
           </Typography>
         </Stack>
-        <Alert severity="info" sx={{ py: 0.5, fontSize: '0.82rem' }}>
+        <Alert severity="info" sx={{ py: 0.5, fontSize: 'support' }}>
           {notice}
         </Alert>
       </Stack>

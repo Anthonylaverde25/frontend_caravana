@@ -20,7 +20,7 @@ interface HerdCaravansSelectionBarProps {
 const actionSx = {
 	height: 30,
 	px: 1.25,
-	fontWeight: 700,
+	fontWeight: 600,
 	textTransform: 'none',
 	color: 'primary.dark',
 	borderRadius: '6px'
@@ -63,13 +63,13 @@ export function HerdCaravansSelectionBar({
 			sx={{
 				px: { xs: 1.5, md: 2.5 },
 				py: 0.75,
-				bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.06)' : '#E8F1EC'),
+				bgcolor: 'primary.soft',
 				borderTop: 1,
 				borderBottom: 1,
 				borderColor: 'divider'
 			}}
 		>
-			<Typography sx={{ fontSize: '0.82rem', fontWeight: 700, color: 'primary.dark', mx: 1 }}>
+			<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'primary.dark', mx: 1 }}>
 				{`${count} ${count === 1 ? 'seleccionada' : 'seleccionadas'}`}
 			</Typography>
 			{actions.map((action) => (

@@ -40,13 +40,13 @@ export const CaravanAddField: React.FC<CaravanAddFieldProps> = ({ candidates, se
 					<Box sx={{ flex: 1, minWidth: 0 }}>
 						<Box
 							component="span"
-							sx={{ display: 'block', fontFamily: 'monospace', fontWeight: 700, color: 'primary.main' }}
+							sx={{ display: 'block', fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: 'primary.main' }}
 						>
 							{candidate.row.label}
 						</Box>
 						<Box
 							component="span"
-							sx={{ color: 'text.secondary', fontSize: '0.75rem' }}
+							sx={{ color: 'text.secondary', fontSize: 'min' }}
 						>
 							{`${candidate.row.categoryName ?? 'Sin categoría'} · ${candidate.row.batchName ?? 'Sin lote'}`}
 						</Box>
@@ -54,7 +54,7 @@ export const CaravanAddField: React.FC<CaravanAddFieldProps> = ({ candidates, se
 					{selectedIds.has(candidate.caravan.id) && (
 						<Box
 							component="span"
-							sx={{ fontSize: '0.72rem', fontWeight: 600, color: 'primary.main', ml: 1 }}
+							sx={{ fontSize: 'min', fontWeight: 600, color: 'primary.main', ml: 1 }}
 						>
 							Ya en la orden
 						</Box>

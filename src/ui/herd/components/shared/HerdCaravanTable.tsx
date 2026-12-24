@@ -1,4 +1,4 @@
-import { Checkbox, Table, TableBody, TableCell, TableHead, TableRow, useTheme } from '@mui/material';
+import { Checkbox, Table, TableBody, TableCell, TableHead, TableRow, alpha, useTheme } from '@mui/material';
 import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import type { CaravanSummary } from '@/core/caravans/domain/entities/CaravanSummary';
 import HerdCaravanTableRow from './HerdCaravanTableRow';
@@ -56,25 +56,22 @@ export function HerdCaravanTable({
 	const toggleAll = () => onSelectionChange?.(allSelected ? [] : rows.map((row) => row.id));
 
 	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
-	const headerBg = isDark ? '#1e293b' : '#f8fafc';
-	const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa';
-	const outOfTypeBg = isDark ? 'rgba(245, 158, 11, 0.12)' : '#fff7ed';
-	const headerBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0';
-	const bodyBorder = isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9';
+	const headerBg = theme.palette.background.default;
+	const zebraBg = alpha(theme.palette.text.primary, 0.02);
+	const outOfTypeBg = theme.palette.tone.attention.soft;
+	const headerBorder = theme.palette.divider;
+	const bodyBorder = theme.palette.divider;
 
 	const headerCellStyle = {
 		py: 1.2,
 		px: 1.5,
-		fontSize: '0.7rem',
-		fontWeight: 700,
-		textTransform: 'uppercase' as const,
-		color: isDark ? '#94a3b8' : '#475569',
+		fontSize: 'support',
+		fontWeight: 600,
+		color: 'text.secondary',
 		borderBottom: '1px solid',
 		borderRight: '1px solid',
 		borderColor: headerBorder,
 		whiteSpace: 'nowrap' as const,
-		letterSpacing: '0.04em',
 		bgcolor: headerBg
 	};
 
@@ -133,9 +130,7 @@ export function HerdCaravanTable({
 						const highlighted = caravan.id === highlightId;
 						const outOfTypeNote = outOfType?.get(caravan.id);
 						const rowBg = highlighted
-							? isDark
-								? 'rgba(99, 102, 241, 0.22)'
-								: '#e0e7ff'
+							? 'primary.soft'
 							: outOfTypeNote
 								? outOfTypeBg
 								: index % 2 === 1

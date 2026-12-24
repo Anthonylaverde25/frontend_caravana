@@ -87,11 +87,11 @@ export default function PaddockMapHero({ paddock, occupancy, boundary, firstRead
 				<Box sx={{ flex: 1, minWidth: 0 }}>
 					<Typography
 						component="h2"
-						sx={{ fontSize: '1.25rem', fontWeight: 600, lineHeight: 1.3 }}
+						sx={{ fontSize: 'title', fontWeight: 600, lineHeight: 1.3 }}
 					>
 						{paddock.name}
 					</Typography>
-					<Typography sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>
 						{formatHa(paddock.areaHa) ?? PADDOCK_KIND_LABEL[paddock.kind]}
 					</Typography>
 				</Box>
@@ -105,9 +105,9 @@ export default function PaddockMapHero({ paddock, occupancy, boundary, firstRead
 			</Box>
 			<Box>
 				<Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
-					<Typography sx={{ fontSize: '1.5rem', fontWeight: 600, lineHeight: 1.25 }}>{figure}</Typography>
-					<Typography sx={{ flex: 1, fontSize: '0.875rem' }}>{caption}</Typography>
-					{note && <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>{note}</Typography>}
+					<Typography sx={{ fontSize: 'figure', fontWeight: 600, lineHeight: 1.25 }}>{figure}</Typography>
+					<Typography sx={{ flex: 1, fontSize: 'data' }}>{caption}</Typography>
+					{note && <Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{note}</Typography>}
 				</Box>
 				{ratio !== undefined && (
 					<Box sx={{ mt: 1, height: 6, borderRadius: '3px', bgcolor: alpha(color, 0.2), overflow: 'hidden' }}>
@@ -132,7 +132,7 @@ export default function PaddockMapHero({ paddock, occupancy, boundary, firstRead
 						>
 							{icon}
 						</FuseSvgIcon>
-						<Typography sx={{ fontSize: '0.875rem' }}>{text}</Typography>
+						<Typography sx={{ fontSize: 'data' }}>{text}</Typography>
 					</Box>
 				))}
 			</Box>

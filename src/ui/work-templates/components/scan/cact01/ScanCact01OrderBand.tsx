@@ -1,9 +1,8 @@
 import React from 'react';
-import { Alert, Box, CircularProgress, Stack, Typography, alpha } from '@mui/material';
+import { Alert, Box, CircularProgress, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import TransferOrderStatusChip, {
-  useTransferOrderStatusColor
-} from '@/ui/transfer-orders/components/TransferOrderStatusChip';
+import TransferOrderStatusChip from '@/ui/transfer-orders/components/TransferOrderStatusChip';
+import { TRANSFER_ORDER_STATUS_TONE } from '@/ui/transfer-orders/components/transferOrderStatusTone';
 import type { Cact01TransferOrderState } from '../../../hooks/useCact01TransferOrder';
 
 interface ScanCact01OrderBandProps {
@@ -22,7 +21,6 @@ interface ScanCact01OrderBandProps {
  * a new order to be generated from the paper.
  */
 export const ScanCact01OrderBand: React.FC<ScanCact01OrderBandProps> = ({ state, sourceBatchId }) => {
-  const colors = useTransferOrderStatusColor();
 
   if (!state.code) {
     return (
@@ -56,7 +54,7 @@ export const ScanCact01OrderBand: React.FC<ScanCact01OrderBandProps> = ({ state,
   }
 
   const order = state.order;
-  const color = colors[order.status];
+  const tone = `tone.${TRANSFER_ORDER_STATUS_TONE[order.status]}`;
   const otherBatch = sourceBatchId != null && sourceBatchId !== order.source_batch.id;
 
   return (
@@ -65,13 +63,13 @@ export const ScanCact01OrderBand: React.FC<ScanCact01OrderBandProps> = ({ state,
         sx={{
           p: 1.5,
           borderRadius: '8px',
-          border: `1px solid ${alpha(color, 0.4)}`,
-          borderLeft: `4px solid ${color}`,
-          bgcolor: alpha(color, 0.05)
+          border: '1px solid', borderColor: `${tone}.main`,
+          borderLeftWidth: 4,
+          bgcolor: `${tone}.soft`
         }}
       >
         <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
-          <FuseSvgIcon size={18} sx={{ color }}>
+          <FuseSvgIcon size={18} sx={{ color: `${tone}.main` }}>
             heroicons-outline:clipboard-document-check
           </FuseSvgIcon>
           <Typography sx={{ fontWeight: 800, fontFamily: 'monospace', letterSpacing: '0.5px' }}>

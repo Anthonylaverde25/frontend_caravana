@@ -1,17 +1,15 @@
 import { ButtonBase, Tooltip, Typography, type SxProps, type Theme } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { ServiceEntryKind } from '@/core/batches/domain/entities/Batch';
-import { SERVICE_COLOR } from '@/ui/herd/utils/herdFormat';
-
-/** With the bulls without planning it: the same mark, in a neutral colour. */
-export const UNPLANNED_COLOR = '#667085';
+import type { StatusTone } from '@/configs/theme/statusTones';
 
 /** How a batch stands with the bulls, in the words of the field. */
 export const serviceEntryLabel = (entryKind: ServiceEntryKind | undefined) =>
 	entryKind === 'UNPLANNED' ? 'Con toros, sin planificar' : 'En servicio';
 
-export const serviceEntryColor = (entryKind: ServiceEntryKind | undefined) =>
-	entryKind === 'UNPLANNED' ? UNPLANNED_COLOR : SERVICE_COLOR;
+/** With the bulls without planning it: the same mark, in the neutral tone. */
+export const serviceEntryTone = (entryKind: ServiceEntryKind | undefined): StatusTone =>
+	entryKind === 'UNPLANNED' ? 'neutral' : 'progress';
 
 interface ServiceEntryChipProps {
 	entryKind: ServiceEntryKind | undefined;
@@ -21,9 +19,10 @@ interface ServiceEntryChipProps {
 	sx?: SxProps<Theme>;
 }
 
-/** «EN SERVICIO · SO-…» or «CON TOROS, SIN PLANIFICAR · SO-…»: the one mark of a batch with bulls. */
+/** «En servicio · SO-…» or «Con toros, sin planificar · SO-…»: the one mark of a batch with bulls. */
 export function ServiceEntryChip({ entryKind, code, onOpen, sx }: ServiceEntryChipProps) {
 	const label = serviceEntryLabel(entryKind);
+	const tone = `tone.${serviceEntryTone(entryKind)}`;
 
 	return (
 		<Tooltip title={onOpen ? 'Ver orden de servicio' : [label, code].filter(Boolean).join(' · ')}>
@@ -32,14 +31,16 @@ export function ServiceEntryChip({ entryKind, code, onOpen, sx }: ServiceEntryCh
 				disabled={!onOpen}
 				sx={[
 					{
-						height: 22,
+						height: 24,
 						px: 1.25,
 						gap: 0.75,
 						borderRadius: '6px',
-						bgcolor: serviceEntryColor(entryKind),
-						color: '#FFFFFF',
+						border: '1px solid',
+						borderColor: `${tone}.main`,
+						bgcolor: `${tone}.soft`,
+						color: `${tone}.main`,
 						flexShrink: 0,
-						'&.Mui-disabled': { color: '#FFFFFF' }
+						'&.Mui-disabled': { color: `${tone}.main` }
 					},
 					...(Array.isArray(sx) ? sx : [sx])
 				]}
@@ -47,22 +48,22 @@ export function ServiceEntryChip({ entryKind, code, onOpen, sx }: ServiceEntryCh
 				<FuseSvgIcon size={12}>heroicons-outline:fire</FuseSvgIcon>
 				<Typography
 					component="span"
-					sx={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.04em', whiteSpace: 'nowrap' }}
+					sx={{ fontSize: 'min', fontWeight: 600, whiteSpace: 'nowrap' }}
 				>
-					{label.toUpperCase()}
+					{label}
 				</Typography>
 				{code && (
 					<>
 						<Typography
 							component="span"
 							aria-hidden="true"
-							sx={{ fontSize: '0.68rem', opacity: 0.55 }}
+							sx={{ fontSize: 'min', opacity: 0.55 }}
 						>
 							·
 						</Typography>
 						<Typography
 							component="span"
-							sx={{ fontSize: '0.68rem', fontFamily: 'monospace', fontWeight: 600, whiteSpace: 'nowrap' }}
+							sx={{ fontSize: 'min', fontVariantNumeric: 'tabular-nums', fontWeight: 600, whiteSpace: 'nowrap' }}
 						>
 							{code}
 						</Typography>

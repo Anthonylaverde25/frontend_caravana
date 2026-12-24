@@ -24,8 +24,8 @@ export const ChoiceButtons: React.FC<ChoiceButtonsProps> = ({ value, options, on
         px: 1.25,
         py: 0.25,
         minWidth: 32,
-        fontSize: '0.75rem',
-        fontWeight: 700,
+        fontSize: 'min',
+        fontWeight: 600,
         lineHeight: 1.4,
         // Category names read better as written than in capitals.
         textTransform: 'none',

@@ -54,7 +54,7 @@ export function HerdBatchComposition({
 			>
 				<Typography
 					component="h2"
-					sx={{ fontSize: '0.95rem', fontWeight: 600 }}
+					sx={{ fontSize: 'section', fontWeight: 600 }}
 				>
 					Composición
 				</Typography>
@@ -87,7 +87,7 @@ export function HerdBatchComposition({
 			</Stack>
 
 			{categories.length === 0 ? (
-				<Typography sx={{ px: 3, fontSize: '0.8rem', color: 'text.secondary' }}>
+				<Typography sx={{ px: 3, fontSize: 'support', color: 'text.secondary' }}>
 					Sin caravanas en el lote.
 				</Typography>
 			) : (
@@ -115,12 +115,12 @@ export function HerdBatchComposition({
 					sx={{ px: 3, pt: 2 }}
 				>
 					{nursing > 0 && (
-						<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+						<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 							{`${nursing} crías al pie · ${batch.nursing_weighed_count ?? 0} pesadas`}
 						</Typography>
 					)}
 					{pending > 0 && (
-						<Typography sx={{ fontSize: '0.75rem', color: 'warning.dark', fontWeight: 600 }}>
+						<Typography sx={{ fontSize: 'min', color: 'warning.dark', fontWeight: 600 }}>
 							{`${pending} cabezas por identificar`}
 						</Typography>
 					)}
@@ -171,7 +171,7 @@ function SexLabel({ color, label }: { color: string; label: string }) {
 			spacing={0.75}
 		>
 			<Box sx={{ width: 8, height: 8, borderRadius: '2px', bgcolor: color }} />
-			<Typography sx={{ fontSize: '0.75rem' }}>{label}</Typography>
+			<Typography sx={{ fontSize: 'min' }}>{label}</Typography>
 		</Stack>
 	);
 }

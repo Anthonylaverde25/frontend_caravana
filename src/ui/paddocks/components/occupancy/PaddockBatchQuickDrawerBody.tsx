@@ -1,5 +1,4 @@
 import { Alert, Box, Button, Stack, Typography } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import type { PaddockOccupant } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { formatDate as formatPaddockDate, sinceLabel } from '@/core/paddocks/domain/rules/paddockRules';
@@ -44,26 +43,22 @@ export default function PaddockBatchQuickDrawerBody({
 		{
 			label: 'Cabezas',
 			value: occupant.heads.toLocaleString('es-AR'),
-			hint: headHints.join(' · ') || null,
-			accent: '#166534'
+			hint: headHints.join(' · ') || null
 		},
 		{
 			label: weightLabel,
 			value: weightValue,
-			hint: weightHint,
-			accent: '#0369A1'
+			hint: weightHint
 		},
 		{
 			label: 'En este potrero',
 			value: sinceLabel(occupant.days ?? 0),
-			hint: occupant.since ? `desde el ${formatPaddockDate(occupant.since)}` : null,
-			accent: '#B45309'
+			hint: occupant.since ? `desde el ${formatPaddockDate(occupant.since)}` : null
 		},
 		{
 			label: 'Último pesaje',
 			value: isLoading ? '…' : formatDate(overview?.last_weighing_date),
-			hint: null,
-			accent: '#0F766E'
+			hint: null
 		}
 	];
 
@@ -86,21 +81,19 @@ export default function PaddockBatchQuickDrawerBody({
 				{metrics.map((metric) => (
 					<Box
 						key={metric.label}
-						sx={(theme) => ({
+						sx={{
 							px: 1.75,
 							py: 1.25,
 							borderRadius: '8px',
-							bgcolor: alpha(metric.accent, theme.palette.mode === 'dark' ? 0.14 : 0.06),
+							bgcolor: 'background.default',
 							border: 1,
-							borderColor: alpha(metric.accent, theme.palette.mode === 'dark' ? 0.28 : 0.15)
-						})}
+							borderColor: 'divider'
+						}}
 					>
 						<Typography
 							sx={{
-								fontSize: '0.68rem',
-								fontWeight: 700,
-								textTransform: 'uppercase',
-								letterSpacing: '0.04em',
+								fontSize: 'min',
+								fontWeight: 600,
 								color: 'text.secondary'
 							}}
 						>
@@ -108,8 +101,8 @@ export default function PaddockBatchQuickDrawerBody({
 						</Typography>
 						<Typography
 							sx={{
-								fontSize: '1.15rem',
-								fontWeight: 800,
+								fontSize: 'section',
+								fontWeight: 600,
 								mt: 0.35,
 								lineHeight: 1.2,
 								fontVariantNumeric: 'tabular-nums'
@@ -120,7 +113,7 @@ export default function PaddockBatchQuickDrawerBody({
 						{metric.hint && (
 							<Typography
 								noWrap
-								sx={{ fontSize: '0.72rem', color: 'text.secondary', mt: 0.25 }}
+								sx={{ fontSize: 'min', color: 'text.secondary', mt: 0.25 }}
 							>
 								{metric.hint}
 							</Typography>
@@ -136,39 +129,39 @@ export default function PaddockBatchQuickDrawerBody({
 
 			{repro && repro.females > 0 && (
 				<Box>
-					<Typography sx={{ fontSize: '0.82rem', fontWeight: 700, mb: 1 }}>Estado reproductivo</Typography>
+					<Typography sx={{ fontSize: 'support', fontWeight: 600, mb: 1 }}>Estado reproductivo</Typography>
 					<Box
-						sx={(theme) => ({
+						sx={() => ({
 							display: 'grid',
 							gridTemplateColumns: 'repeat(4, 1fr)',
 							gap: 1,
 							p: 1.5,
 							borderRadius: '8px',
-							bgcolor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : '#F8FAFC',
+							bgcolor: 'background.default',
 							border: 1,
 							borderColor: 'divider'
 						})}
 					>
 						<Box>
-							<Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>Preñadas</Typography>
-							<Typography sx={{ fontSize: '0.95rem', fontWeight: 700, color: 'success.dark' }}>
+							<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>Preñadas</Typography>
+							<Typography sx={{ fontSize: 'section', fontWeight: 600, color: 'success.dark' }}>
 								{`${repro.pregnant} (${formatPercent(repro.pregnant, repro.females)})`}
 							</Typography>
 						</Box>
 						<Box>
-							<Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>Vacías</Typography>
-							<Typography sx={{ fontSize: '0.95rem', fontWeight: 700 }}>{repro.empty}</Typography>
+							<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>Vacías</Typography>
+							<Typography sx={{ fontSize: 'section', fontWeight: 600 }}>{repro.empty}</Typography>
 						</Box>
 						<Box>
-							<Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>Sin diagnóstico</Typography>
-							<Typography sx={{ fontSize: '0.95rem', fontWeight: 700 }}>{repro.undiagnosed}</Typography>
+							<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>Sin diagnóstico</Typography>
+							<Typography sx={{ fontSize: 'section', fontWeight: 600 }}>{repro.undiagnosed}</Typography>
 						</Box>
 						<Box>
-							<Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>Atrasadas</Typography>
+							<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>Atrasadas</Typography>
 							<Typography
 								sx={{
-									fontSize: '0.95rem',
-									fontWeight: 700,
+									fontSize: 'section',
+									fontWeight: 600,
 									color: repro.overdue > 0 ? 'warning.dark' : 'text.secondary'
 								}}
 							>
@@ -181,18 +174,18 @@ export default function PaddockBatchQuickDrawerBody({
 
 			{(alerts.length > 0 || untagged > 0) && (
 				<Stack spacing={1}>
-					<Typography sx={{ fontSize: '0.82rem', fontWeight: 700 }}>Alertas y pendientes</Typography>
+					<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>Alertas y pendientes</Typography>
 					{untagged > 0 && (
 						<Alert
 							severity="warning"
-							sx={{ py: 0.4, fontSize: '0.78rem', borderRadius: '6px' }}
+							sx={{ py: 0.4, fontSize: 'support', borderRadius: '6px' }}
 							action={
 								batch && onTagCalves ? (
 									<Button
 										size="small"
 										color="inherit"
 										onClick={() => onTagCalves(batch.id)}
-										sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.74rem' }}
+										sx={{ textTransform: 'none', fontWeight: 600, fontSize: 'min' }}
 									>
 										Caravanear
 									</Button>
@@ -208,7 +201,7 @@ export default function PaddockBatchQuickDrawerBody({
 						<Alert
 							key={`${alert.type}-${idx}`}
 							severity={alert.severity}
-							sx={{ py: 0.4, fontSize: '0.78rem', borderRadius: '6px' }}
+							sx={{ py: 0.4, fontSize: 'support', borderRadius: '6px' }}
 						>
 							{alert.message}
 						</Alert>

@@ -29,7 +29,7 @@ export const DistributionSummary: React.FC<DistributionSummaryProps> = ({
 
   return (
     <Box>
-      <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'text.secondary', mb: isCards ? 1.5 : 1 }}>
+      <Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary', mb: isCards ? 1.5 : 1 }}>
         Así queda
       </Typography>
       <Stack spacing={isCards ? 1.25 : 1.5}>
@@ -63,14 +63,14 @@ export const DistributionSummary: React.FC<DistributionSummaryProps> = ({
                 <FuseSvgIcon size={15} sx={{ color: isTransit ? 'text.disabled' : 'primary.main', flexShrink: 0 }}>
                   {isTransit ? 'heroicons-outline:arrows-right-left' : 'heroicons-outline:rectangle-stack'}
                 </FuseSvgIcon>
-                <Typography noWrap sx={{ fontWeight: 700, fontSize: '0.85rem', flex: 1, minWidth: 0, color: isTransit ? 'text.secondary' : 'text.primary' }}>
+                <Typography noWrap sx={{ fontWeight: 600, fontSize: 'data', flex: 1, minWidth: 0, color: isTransit ? 'text.secondary' : 'text.primary' }}>
                   {isTransit ? transitLabel : nameOf(entry.batchId as number)}
                 </Typography>
                 {total != null && (
                   <Typography
                     variant="caption"
                     sx={{
-                      fontWeight: 700,
+                      fontWeight: 600,
                       fontVariantNumeric: 'tabular-nums',
                       color: isTransit ? 'text.secondary' : 'primary.main',
                       flexShrink: 0

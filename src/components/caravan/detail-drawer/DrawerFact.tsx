@@ -14,7 +14,7 @@ export function DrawerFact({ label, children, mono = false, color }: DrawerFactP
 		<>
 			<Typography
 				component="dt"
-				sx={{ fontSize: '0.8rem', color: 'text.secondary' }}
+				sx={{ fontSize: 'support', color: 'text.secondary' }}
 			>
 				{label}
 			</Typography>
@@ -22,7 +22,7 @@ export function DrawerFact({ label, children, mono = false, color }: DrawerFactP
 				component="dd"
 				sx={{
 					m: 0,
-					fontSize: '0.8rem',
+					fontSize: 'support',
 					fontWeight: 600,
 					textAlign: 'right',
 					fontFamily: mono ? 'monospace' : undefined,

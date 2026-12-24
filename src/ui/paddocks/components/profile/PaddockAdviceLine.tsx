@@ -23,7 +23,7 @@ export default function PaddockAdviceLine({ advice }: { advice: PaddockAdvice })
 			>
 				heroicons-outline:exclamation-circle
 			</FuseSvgIcon>
-			<Typography sx={{ fontSize: '0.875rem' }}>
+			<Typography sx={{ fontSize: 'data' }}>
 				<strong>{`${advice.title}.`}</strong>
 				{advice.detail && ` ${advice.detail}`}
 			</Typography>

@@ -86,13 +86,13 @@ export default function PaddockLandRecords({ paddock, canWrite, onRecordWater }:
 			{failed.length > 0 && (
 				<Typography
 					color="error"
-					sx={{ px: GUTTER, pb: 1.5, fontSize: '0.875rem' }}
+					sx={{ px: GUTTER, pb: 1.5, fontSize: 'data' }}
 				>
 					{`No se pudieron cargar ${joinWords(failed)}.`}
 				</Typography>
 			)}
 			{!loading && records.length === 0 && failed.length === 0 && (
-				<Typography sx={{ px: GUTTER, pb: 2.5, fontSize: '0.875rem', color: 'text.secondary' }}>
+				<Typography sx={{ px: GUTTER, pb: 2.5, fontSize: 'data', color: 'text.secondary' }}>
 					Todavía no hay registros de agua.
 				</Typography>
 			)}

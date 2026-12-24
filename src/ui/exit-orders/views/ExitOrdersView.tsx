@@ -191,7 +191,7 @@ export const ExitOrdersView: React.FC<ExitOrdersViewProps> = ({ starting }) => {
 						</FuseSvgIcon>
 						<Typography
 							variant="body1"
-							sx={{ fontWeight: 700, mt: 1 }}
+							sx={{ fontWeight: 600, mt: 1 }}
 						>
 							{orders.length === 0 ? 'Todavía no hay egresos' : 'Ninguna orden coincide con el filtro'}
 						</Typography>

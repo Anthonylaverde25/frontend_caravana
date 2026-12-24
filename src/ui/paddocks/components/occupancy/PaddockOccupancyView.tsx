@@ -90,7 +90,7 @@ export default function PaddockOccupancyView({ homeMode = false }: PaddockOccupa
 			<Box sx={{ p: { xs: 2, md: 3 } }}>
 				<Alert
 					severity="info"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					Todavía no hay potreros. Cargalos en Configuración → Potreros.
 				</Alert>
@@ -116,7 +116,7 @@ export default function PaddockOccupancyView({ homeMode = false }: PaddockOccupa
 						width: '100%',
 						maxHeight: sidebarOpen ? 380 : 'none',
 						borderBottom: `1px solid ${theme.palette.divider}`,
-						bgcolor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.02)' : '#F1F5F9',
+						bgcolor: 'action.hover',
 						borderRadius: '7px 7px 0 0',
 						overflow: 'hidden',
 						display: 'flex',
@@ -197,8 +197,8 @@ export default function PaddockOccupancyView({ homeMode = false }: PaddockOccupa
 							</Tooltip>
 							<Typography
 								sx={(theme) => ({
-									fontSize: '0.76rem',
-									fontWeight: 700,
+									fontSize: 'support',
+									fontWeight: 600,
 									color: 'text.secondary',
 									whiteSpace: 'nowrap',
 									[theme.breakpoints.up('md')]: {

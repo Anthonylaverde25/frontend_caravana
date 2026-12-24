@@ -58,7 +58,7 @@ export function CaravanTransferDialog({
 			fullWidth
 			PaperProps={{ sx: { borderRadius: '16px', p: 1 } }}
 		>
-			<DialogTitle sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1.5, pb: 1 }}>
+			<DialogTitle sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1.5, pb: 1 }}>
 				<Box
 					sx={{
 						p: 1,
@@ -125,7 +125,7 @@ export function CaravanTransferDialog({
 					color="primary"
 					disabled={!targetCompanyId}
 					sx={{
-						fontWeight: 700,
+						fontWeight: 600,
 						textTransform: 'none',
 						px: 4,
 						borderRadius: '8px',

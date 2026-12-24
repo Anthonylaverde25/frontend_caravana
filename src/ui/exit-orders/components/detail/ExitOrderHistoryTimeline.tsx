@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Stack, Typography } from '@mui/material';
 import { EXIT_ORDER_STATUS_LABELS, ExitOrderHistoryEntry } from '@/features/exit-orders/types';
-import { useExitOrderStatusColor } from '../ExitOrderStatusChip';
+import { EXIT_ORDER_STATUS_TONE } from '../exitOrderStatusTone';
 import { formatDateTime } from '../exitOrderFormat';
 
 const describe = (entry: ExitOrderHistoryEntry): string => {
@@ -33,13 +33,11 @@ const describe = (entry: ExitOrderHistoryEntry): string => {
 
 /** What happened to the order, oldest first. The reason says what the state alone does not. */
 export const ExitOrderHistoryTimeline: React.FC<{ history: ExitOrderHistoryEntry[] }> = ({ history }) => {
-	const colors = useExitOrderStatusColor();
-
 	return (
 		<Box>
 			<Typography
 				variant="overline"
-				sx={{ fontWeight: 800, color: 'text.secondary' }}
+				sx={{ fontWeight: 600, color: 'text.secondary' }}
 			>
 				Historial
 			</Typography>
@@ -54,7 +52,7 @@ export const ExitOrderHistoryTimeline: React.FC<{ history: ExitOrderHistoryEntry
 					>
 						<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', pt: 0.6 }}>
 							<Box
-								sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: colors[entry.to_status] }}
+								sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: `tone.${EXIT_ORDER_STATUS_TONE[entry.to_status]}.main` }}
 							/>
 							{index < history.length - 1 && (
 								<Box sx={{ width: 2, flexGrow: 1, bgcolor: 'divider', my: 0.5 }} />
@@ -63,7 +61,7 @@ export const ExitOrderHistoryTimeline: React.FC<{ history: ExitOrderHistoryEntry
 						<Box sx={{ pb: 1.5 }}>
 							<Typography
 								variant="body2"
-								sx={{ fontWeight: 700 }}
+								sx={{ fontWeight: 600 }}
 							>
 								{entry.reason && entry.from_status === entry.to_status ? entry.reason : describe(entry)}
 							</Typography>

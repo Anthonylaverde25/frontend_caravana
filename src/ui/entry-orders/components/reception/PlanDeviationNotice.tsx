@@ -38,7 +38,7 @@ export const PlanDeviationNotice: React.FC<PlanDeviationNoticeProps> = ({ destin
         <FuseSvgIcon size={16} sx={{ color: 'warning.main', flexShrink: 0 }}>
           heroicons-outline:exclamation-triangle
         </FuseSvgIcon>
-        <Typography sx={{ fontWeight: 700, fontSize: '0.82rem', flex: 1 }}>Distinto a lo planificado</Typography>
+        <Typography sx={{ fontWeight: 600, fontSize: 'support', flex: 1 }}>Distinto a lo planificado</Typography>
         <Button size="small" onClick={destination.restorePlan} sx={{ textTransform: 'none', fontWeight: 600, py: 0, minWidth: 0 }}>
           Volver al plan
         </Button>
@@ -71,7 +71,7 @@ export const PlanDeviationNotice: React.FC<PlanDeviationNoticeProps> = ({ destin
           aria-label="Alcance del cambio de destino"
           sx={{
             mt: 1,
-            '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600, py: 0.3, fontSize: '0.74rem' },
+            '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600, py: 0.3, fontSize: 'min' },
             '& .MuiToggleButton-root:not(.Mui-selected)': { bgcolor: 'background.paper' }
           }}
         >
@@ -90,7 +90,7 @@ export const PlanDeviationNotice: React.FC<PlanDeviationNoticeProps> = ({ destin
             color={reason === option ? 'primary' : 'default'}
             variant={reason === option ? 'filled' : 'outlined'}
             onClick={() => destination.setReason(reason === option ? '' : option)}
-            sx={{ fontSize: '0.72rem', height: 22, bgcolor: reason === option ? undefined : 'background.paper' }}
+            sx={{ fontSize: 'min', height: 22, bgcolor: reason === option ? undefined : 'background.paper' }}
           />
         ))}
       </Stack>
@@ -103,7 +103,7 @@ export const PlanDeviationNotice: React.FC<PlanDeviationNoticeProps> = ({ destin
         variant="filled"
         hiddenLabel
         inputProps={{ maxLength: 255, 'aria-label': 'Motivo del cambio de destino' }}
-        sx={{ mt: 0.75, '& .MuiFilledInput-root': { bgcolor: 'background.paper', fontSize: '0.8rem' } }}
+        sx={{ mt: 0.75, '& .MuiFilledInput-root': { bgcolor: 'background.paper', fontSize: 'support' } }}
       />
       <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 0.75, lineHeight: 1.3 }}>
         {planDiffers && destination.scope === 'FORWARD'

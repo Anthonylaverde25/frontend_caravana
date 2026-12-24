@@ -46,7 +46,7 @@ export default function ReserveCaravanDataTable({
 	const [rowsPerPage, setRowsPerPage] = useState(15);
 	const [weighing, setWeighing] = useState<CaravanToWeigh | null>(null);
 
-	const headerBg = isDark ? theme.palette.background.default : '#f8f9fa';
+	const headerBg = theme.palette.background.default;
 	const zebraBg = isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.015)';
 
 	const filteredCaravans = useMemo(() => {
@@ -72,15 +72,13 @@ export default function ReserveCaravanDataTable({
 	const headerCellStyle = {
 		py: 1.5,
 		px: 2,
-		fontSize: '0.72rem',
-		fontWeight: 800,
-		textTransform: 'uppercase' as const,
+		fontSize: 'support',
+		fontWeight: 600,
 		color: theme.palette.text.secondary,
 		borderBottom: 1,
 		borderRight: 1,
 		borderColor: theme.palette.divider,
 		whiteSpace: 'nowrap' as const,
-		letterSpacing: '0.5px',
 	};
 
 	const bodyCellStyle = {
@@ -113,9 +111,9 @@ export default function ReserveCaravanDataTable({
 				/>
 
 				<Stack direction="row" spacing={1} flexWrap="wrap">
-					<Chip label={`Todos (${caravans.length})`} size="small" clickable color={selectedSexFilter === 'ALL' ? 'primary' : 'default'} variant={selectedSexFilter === 'ALL' ? 'filled' : 'outlined'} onClick={() => { setSelectedSexFilter('ALL'); setPage(0); }} sx={{ fontWeight: 700, fontSize: '0.72rem' }} />
-					<Chip label={`Hembras ♀ (${caravans.filter((c) => c.sex === 'H').length})`} size="small" clickable color={selectedSexFilter === 'H' ? 'secondary' : 'default'} variant={selectedSexFilter === 'H' ? 'filled' : 'outlined'} onClick={() => { setSelectedSexFilter('H'); setPage(0); }} sx={{ fontWeight: 700, fontSize: '0.72rem' }} />
-					<Chip label={`Machos ♂ (${caravans.filter((c) => c.sex === 'M').length})`} size="small" clickable color={selectedSexFilter === 'M' ? 'info' : 'default'} variant={selectedSexFilter === 'M' ? 'filled' : 'outlined'} onClick={() => { setSelectedSexFilter('M'); setPage(0); }} sx={{ fontWeight: 700, fontSize: '0.72rem' }} />
+					<Chip label={`Todos (${caravans.length})`} size="small" clickable color={selectedSexFilter === 'ALL' ? 'primary' : 'default'} variant={selectedSexFilter === 'ALL' ? 'filled' : 'outlined'} onClick={() => { setSelectedSexFilter('ALL'); setPage(0); }} sx={{ fontWeight: 600, fontSize: 'min' }} />
+					<Chip label={`Hembras ♀ (${caravans.filter((c) => c.sex === 'H').length})`} size="small" clickable color={selectedSexFilter === 'H' ? 'secondary' : 'default'} variant={selectedSexFilter === 'H' ? 'filled' : 'outlined'} onClick={() => { setSelectedSexFilter('H'); setPage(0); }} sx={{ fontWeight: 600, fontSize: 'min' }} />
+					<Chip label={`Machos ♂ (${caravans.filter((c) => c.sex === 'M').length})`} size="small" clickable color={selectedSexFilter === 'M' ? 'info' : 'default'} variant={selectedSexFilter === 'M' ? 'filled' : 'outlined'} onClick={() => { setSelectedSexFilter('M'); setPage(0); }} sx={{ fontWeight: 600, fontSize: 'min' }} />
 				</Stack>
 			</Stack>
 
@@ -147,39 +145,39 @@ export default function ReserveCaravanDataTable({
 
 								return (
 									<TableRow key={c.id} hover sx={{ bgcolor: isEven ? zebraBg : 'inherit', transition: 'background-color 0.15s ease' }}>
-										<TableCell sx={{ ...bodyCellStyle, textAlign: 'center', color: 'text.secondary', fontSize: '0.75rem', fontWeight: 600 }}>
+										<TableCell sx={{ ...bodyCellStyle, textAlign: 'center', color: 'text.secondary', fontSize: 'data', fontWeight: 600 }}>
 											{page * rowsPerPage + index + 1}
 										</TableCell>
 										<TableCell sx={bodyCellStyle}>
 											<Stack direction="row" spacing={1.2} alignItems="center">
-												<Avatar sx={{ width: 28, height: 28, bgcolor: isMale ? 'info.light' : 'secondary.light', color: isMale ? 'info.contrastText' : 'secondary.contrastText', fontSize: '0.7rem', fontWeight: 800 }}>
+												<Avatar sx={{ width: 28, height: 28, bgcolor: isMale ? 'info.light' : 'secondary.light', color: isMale ? 'info.contrastText' : 'secondary.contrastText', fontSize: 'min', fontWeight: 600 }}>
 													{isMale ? '♂' : '♀'}
 												</Avatar>
 												<Box>
-													<Typography sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'primary.main', fontSize: '0.85rem', lineHeight: 1.1 }}>
+													<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: 'primary.main', fontSize: 'data', lineHeight: 1.1 }}>
 														{c.identification ? `#${c.identification}` : animalLabel(c)}
 													</Typography>
-													<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', display: 'block' }}>
+													<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}>
 														ID: {c.id}
 													</Typography>
 												</Box>
 											</Stack>
 										</TableCell>
 										<TableCell sx={bodyCellStyle}>
-											<Chip size="small" label={isMale ? 'Macho ♂' : 'Hembra ♀'} sx={{ fontWeight: 800, fontSize: '0.68rem', height: 22 }} />
+											<Chip size="small" label={isMale ? 'Macho ♂' : 'Hembra ♀'} sx={{ fontWeight: 600, fontSize: 'min', height: 22 }} />
 										</TableCell>
 										<TableCell sx={bodyCellStyle}>
-											<Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.8rem', textTransform: 'capitalize' }}>{c.category || 'Sin categoría'}</Typography>
+											<Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support', textTransform: 'capitalize' }}>{c.category || 'Sin categoría'}</Typography>
 										</TableCell>
 										<TableCell sx={bodyCellStyle}>
-											<Typography variant="body2" sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{c.breed || 'Sin raza'}</Typography>
+											<Typography variant="body2" sx={{ fontSize: 'support', color: 'text.secondary' }}>{c.breed || 'Sin raza'}</Typography>
 										</TableCell>
 										<TableCell sx={{ ...bodyCellStyle, textAlign: 'center' }}>
-											<Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.8rem' }}>{c.teeth !== undefined && c.teeth !== null ? `${c.teeth} D` : '—'}</Typography>
+											<Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support' }}>{c.teeth !== undefined && c.teeth !== null ? `${c.teeth} D` : '—'}</Typography>
 										</TableCell>
 										<TableCell sx={bodyCellStyle}>
 											{c.entry_weight ? (
-												<Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'secondary.main', fontSize: '0.82rem' }}>{c.entry_weight} kg</Typography>
+												<Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'secondary.main', fontSize: 'support' }}>{c.entry_weight} kg</Typography>
 											) : (
 												<Typography variant="caption" sx={{ color: 'text.disabled', fontStyle: 'italic' }}>Sin registro</Typography>
 											)}
@@ -188,9 +186,9 @@ export default function ReserveCaravanDataTable({
 											{isMale ? (
 												<Typography variant="caption" sx={{ color: 'text.disabled' }}>N/A (Macho)</Typography>
 											) : c.active_gestation ? (
-												<Chip size="small" label="Gestante" color="warning" sx={{ fontWeight: 800, fontSize: '0.68rem', height: 22 }} />
+												<Chip size="small" label="Gestante" color="warning" sx={{ fontWeight: 600, fontSize: 'min', height: 22 }} />
 											) : (
-												<Chip size="small" label="Vacía / Apta" variant="outlined" color="success" sx={{ fontWeight: 700, fontSize: '0.68rem', height: 22 }} />
+												<Chip size="small" label="Vacía / Apta" variant="outlined" color="success" sx={{ fontWeight: 600, fontSize: 'min', height: 22 }} />
 											)}
 										</TableCell>
 										<TableCell sx={bodyCellStyle}>
@@ -198,7 +196,7 @@ export default function ReserveCaravanDataTable({
 												<Chip
 													size="small"
 													label={inbreedingItem ? formatInbreedingBadge(inbreedingItem.f, inbreedingItem.risk, inbreedingItem.f_min, inbreedingItem.f_max) : 'Sin datos'}
-													sx={{ fontWeight: 700, fontSize: '0.68rem', height: 22, bgcolor: palette.bg, color: palette.text, border: '1px solid', borderColor: palette.border }}
+													sx={{ fontWeight: 600, fontSize: 'min', height: 22, bgcolor: palette.bg, color: palette.text, border: '1px solid', borderColor: palette.border }}
 												/>
 											</Tooltip>
 										</TableCell>
@@ -228,7 +226,7 @@ export default function ReserveCaravanDataTable({
 							{paginatedCaravans.length === 0 && (
 								<TableRow>
 									<TableCell colSpan={10} sx={{ py: 6, textAlign: 'center', color: 'text.secondary' }}>
-										<Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+										<Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
 											No se encontraron animales con los filtros seleccionados
 										</Typography>
 									</TableCell>
@@ -251,7 +249,7 @@ export default function ReserveCaravanDataTable({
 					}}
 					labelRowsPerPage="Filas por página:"
 					labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count !== -1 ? count : `más de ${to}`}`}
-					sx={{ borderTop: 1, borderColor: theme.palette.divider, bgcolor: isDark ? 'rgba(255, 255, 255, 0.01)' : '#fafafa' }}
+					sx={{ borderTop: 1, borderColor: theme.palette.divider, bgcolor: 'background.default' }}
 				/>
 			</Paper>
 

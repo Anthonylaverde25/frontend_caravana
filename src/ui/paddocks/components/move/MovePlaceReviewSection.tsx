@@ -21,7 +21,7 @@ export default function MovePlaceReviewSection({ step }: { step: MovePlaceStep }
 
 	return (
 		<Stack spacing={1.5}>
-			<Typography sx={{ fontSize: '0.875rem' }}>
+			<Typography sx={{ fontSize: 'data' }}>
 				{'Quedan con los toros de '}
 				<ServiceOrderCodeLink
 					orderId={step.reading.order.id}

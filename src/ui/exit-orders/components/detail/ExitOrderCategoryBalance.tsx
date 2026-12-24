@@ -65,7 +65,7 @@ export const ExitOrderCategoryBalance: React.FC<{ order: ExitOrder }> = ({ order
 		<Box>
 			<Typography
 				variant="overline"
-				sx={{ fontWeight: 800, color: 'text.secondary' }}
+				sx={{ fontWeight: 600, color: 'text.secondary' }}
 			>
 				Balance por categoría
 			</Typography>
@@ -87,7 +87,7 @@ export const ExitOrderCategoryBalance: React.FC<{ order: ExitOrder }> = ({ order
 
 						return (
 							<TableRow key={row.category}>
-								<TableCell sx={{ ...textCellSx, fontWeight: 700 }}>{row.category}</TableCell>
+								<TableCell sx={{ ...textCellSx, fontWeight: 600 }}>{row.category}</TableCell>
 								<TableCell sx={number}>
 									{row.exited === 0 || row.exited === row.heads
 										? row.heads
@@ -99,7 +99,7 @@ export const ExitOrderCategoryBalance: React.FC<{ order: ExitOrder }> = ({ order
 								<TableCell sx={number}>
 									{price != null ? formatMoney(price) : row.prices.size > 1 ? 'varios' : '—'}
 								</TableCell>
-								<TableCell sx={{ ...number, fontWeight: 700, borderRight: 0 }}>
+								<TableCell sx={{ ...number, fontWeight: 600, borderRight: 0 }}>
 									{row.amount > 0 ? `${row.estimated ? '≈ ' : ''}${formatMoney(row.amount)}` : '—'}
 								</TableCell>
 							</TableRow>

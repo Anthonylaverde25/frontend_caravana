@@ -19,7 +19,7 @@ interface ReceptionAsideStepProps {
 export const ReceptionAsideStep: React.FC<ReceptionAsideStepProps> = ({ title, info, status, children }) => (
   <Box component="section" sx={{ px: 2.5, py: 2, '& + &': { borderTop: 1, borderColor: 'divider' } }}>
     <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mb: 1.5 }}>
-      <Typography sx={{ fontWeight: 700, fontSize: '0.92rem' }}>{title}</Typography>
+      <Typography sx={{ fontWeight: 600, fontSize: 'data' }}>{title}</Typography>
       {info && (
         <Tooltip title={info} placement="right" arrow>
           <Box component="span" sx={{ display: 'inline-flex', color: 'text.disabled', cursor: 'help' }}>

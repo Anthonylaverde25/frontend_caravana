@@ -49,7 +49,7 @@ export default function SplitBullsField({ moves, bullsGo, value, onChange, toget
 	return (
 		<Stack sx={{ px: 1.5, py: 1, borderRadius: '6px', bgcolor: 'action.hover' }}>
 			<Typography
-				sx={{ fontSize: '0.85rem', fontWeight: 700 }}
+				sx={{ fontSize: 'data', fontWeight: 600 }}
 			>{`Se separan ${service.code} y ${side.code}`}</Typography>
 			{sameDay.length > 0 && (
 				<SameDaySplitQuestion
@@ -63,14 +63,14 @@ export default function SplitBullsField({ moves, bullsGo, value, onChange, toget
 				/>
 			)}
 			{!loadError && (
-				<Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 					{`Van con ${names}: ${tags(goingBulls)}. En ${from} quedan los de ${side.code}: ${tags(stayingBulls)}.`}
 				</Typography>
 			)}
 			{loadError ? null : editing ? (
 				<Stack sx={{ mt: 0.5 }}>
 					<Typography
-						sx={{ fontSize: '0.78rem', fontWeight: 600 }}
+						sx={{ fontSize: 'support', fontWeight: 600 }}
 					>{`Marcá los toros que fueron con ${names}:`}</Typography>
 					{all.map((b) => (
 						<FormControlLabel
@@ -83,7 +83,7 @@ export default function SplitBullsField({ moves, bullsGo, value, onChange, toget
 								/>
 							}
 							label={
-								<Typography sx={{ fontSize: '0.82rem', fontFamily: 'monospace' }}>
+								<Typography sx={{ fontSize: 'support', fontVariantNumeric: 'tabular-nums' }}>
 									{`${b.tag} · ${side.ownBulls.some((o) => o.id === b.id) ? service.code : side.code}`}
 								</Typography>
 							}

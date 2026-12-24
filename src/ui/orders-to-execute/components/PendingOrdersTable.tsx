@@ -80,7 +80,7 @@ export const PendingOrdersTable: React.FC<PendingOrdersTableProps> = ({ rows, on
 										...bodyCell,
 										textAlign: 'center',
 										color: 'text.secondary',
-										fontSize: '0.75rem',
+										fontSize: 'data',
 										fontWeight: 600
 									}}
 								>
@@ -97,10 +97,10 @@ export const PendingOrdersTable: React.FC<PendingOrdersTableProps> = ({ rows, on
 										<Box>
 											<Typography
 												sx={{
-													fontFamily: 'monospace',
-													fontWeight: 800,
+													fontVariantNumeric: 'tabular-nums',
+													fontWeight: 600,
 													color: 'primary.main',
-													fontSize: '0.85rem',
+													fontSize: 'data',
 													lineHeight: 1.1
 												}}
 											>
@@ -126,7 +126,7 @@ export const PendingOrdersTable: React.FC<PendingOrdersTableProps> = ({ rows, on
 									) : (
 										<Typography
 											variant="body2"
-											sx={{ color: 'text.disabled', fontStyle: 'italic', fontSize: '0.8rem' }}
+											sx={{ color: 'text.disabled', fontStyle: 'italic', fontSize: 'support' }}
 										>
 											Sin asignar
 										</Typography>
@@ -146,7 +146,7 @@ export const PendingOrdersTable: React.FC<PendingOrdersTableProps> = ({ rows, on
 										}}
 										sx={{
 											textTransform: 'none',
-											fontWeight: 700,
+											fontWeight: 600,
 											borderRadius: '6px',
 											py: 0.25
 										}}

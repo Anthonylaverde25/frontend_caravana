@@ -26,8 +26,8 @@ export default function PaddockEnvironmentsDialog({ paddock, onClose }: PaddockE
 			pending={form.isPending}
 			error={form.domain}
 		>
-			<Typography sx={{ fontSize: '0.875rem', fontWeight: 600 }}>¿Qué ambientes tiene el potrero?</Typography>
-			<Typography sx={{ mt: 0.25, mb: 1, fontSize: '0.8125rem', color: 'text.secondary' }}>
+			<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>¿Qué ambientes tiene el potrero?</Typography>
+			<Typography sx={{ mt: 0.25, mb: 1, fontSize: 'support', color: 'text.secondary' }}>
 				{`${declared ? `${declared} declaradas` : 'Sin superficie declarada'}. Marcá los que tenga y, si lo sabés, la superficie que ocupa cada uno.`}
 			</Typography>
 			<Box sx={{ borderTop: 1, borderColor: 'divider' }}>
@@ -46,14 +46,14 @@ export default function PaddockEnvironmentsDialog({ paddock, onClose }: PaddockE
 			{/* Always there, so the fields do not move under the cursor while they are filled in. */}
 			<Box sx={{ mt: 2, minHeight: 38, display: 'flex', alignItems: 'center' }}>
 				{form.balance && form.balance.unclassified > 0 && (
-					<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 						{`${formatHa(String(form.balance.unclassified))} sin clasificar`}
 					</Typography>
 				)}
 				{form.balance && form.balance.excess > 0 && (
 					<Alert
 						severity="warning"
-						sx={{ flex: 1, fontSize: '0.8rem', py: 0 }}
+						sx={{ flex: 1, fontSize: 'support', py: 0 }}
 					>
 						{`Suman ${formatHa(String(form.balance.excess))} más que las ${declared} declaradas. Podés guardarlo igual.`}
 					</Alert>

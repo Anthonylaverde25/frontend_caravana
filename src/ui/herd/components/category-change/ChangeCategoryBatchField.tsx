@@ -25,7 +25,7 @@ export function ChangeCategoryBatchField({ state, targetLabel }: ChangeCategoryB
 		<Stack spacing={1}>
 			<Alert
 				severity="info"
-				sx={{ fontSize: '0.8rem', py: 0.5, borderRadius: '6px' }}
+				sx={{ fontSize: 'support', py: 0.5, borderRadius: '6px' }}
 			>
 				{`${where}. ${who} pasar a otro lote en el mismo paso.`}
 			</Alert>

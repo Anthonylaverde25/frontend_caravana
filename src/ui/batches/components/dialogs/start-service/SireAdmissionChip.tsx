@@ -2,7 +2,7 @@ import React from 'react';
 import { Button, Chip, Stack, Tooltip } from '@mui/material';
 import type { SireAdmission } from '@/core/caravans/domain/rules/resolveSireAdmission';
 
-const chipSx = { height: 20, fontSize: '0.65rem', fontWeight: 800 };
+const chipSx = { height: 20, fontSize: 'min', fontWeight: 600 };
 
 interface SireAdmissionChipProps {
   admission: SireAdmission;
@@ -27,7 +27,7 @@ export const SireAdmissionChip: React.FC<SireAdmissionChipProps> = ({ admission,
           }
         >
           <Chip
-            label={admission.reason === 'NOT_EVALUATED' ? 'SIN CERTIFICACIÓN' : 'CERTIFICACIÓN PENDIENTE'}
+            label={admission.reason === 'NOT_EVALUATED' ? 'Sin certificación' : 'Certificación pendiente'}
             size="small"
             color="warning"
             variant="outlined"
@@ -39,7 +39,7 @@ export const SireAdmissionChip: React.FC<SireAdmissionChipProps> = ({ admission,
       return (
         <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="center">
           <Chip
-            label={admission.reasonLabel ? `EXCLUIDO · ${admission.reasonLabel}` : 'EXCLUIDO'}
+            label={admission.reasonLabel ? `EXCLUIDO · ${admission.reasonLabel}` : 'Excluido'}
             size="small"
             sx={{ ...chipSx, bgcolor: 'action.selected', color: 'text.secondary' }}
           />
@@ -50,7 +50,7 @@ export const SireAdmissionChip: React.FC<SireAdmissionChipProps> = ({ admission,
                 event.stopPropagation();
                 onEnable();
               }}
-              sx={{ textTransform: 'none', fontWeight: 700, minWidth: 0, py: 0 }}
+              sx={{ textTransform: 'none', fontWeight: 600, minWidth: 0, py: 0 }}
             >
               Habilitar
             </Button>
@@ -63,7 +63,7 @@ export const SireAdmissionChip: React.FC<SireAdmissionChipProps> = ({ admission,
           title={`Bloqueado por dictamen veterinario${admission.diagnoses.length ? `: ${admission.diagnoses.join(', ')}` : ''}. Requiere resolución veterinaria.`}
         >
           <Chip
-            label={admission.status === 'UNFIT' ? '🔒 NO APTO (Rechazo Sanitario)' : '🔒 EN TRATAMIENTO'}
+            label={admission.status === 'UNFIT' ? '🔒 NO APTO (Rechazo Sanitario)' : '🔒 En tratamiento'}
             size="small"
             color="error"
             sx={chipSx}

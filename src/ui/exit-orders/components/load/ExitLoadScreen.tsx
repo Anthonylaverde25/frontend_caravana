@@ -164,7 +164,7 @@ export const ExitLoadScreen: React.FC<ExitLoadScreenProps> = ({ mode, order, pre
 					{order && mode === 'execute' && order.status === 'PARTIAL' && (
 						<Alert
 							severity="info"
-							sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.5 }}
+							sx={{ borderRadius: '6px', fontSize: 'support', py: 0.5 }}
 						>
 							Ya salieron {order.exited_count} animales en otra carga. Acá están los {order.pending_count}{' '}
 							que quedan.
@@ -173,7 +173,7 @@ export const ExitLoadScreen: React.FC<ExitLoadScreenProps> = ({ mode, order, pre
 					{!setsPrices && (
 						<Alert
 							severity="info"
-							sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.5 }}
+							sx={{ borderRadius: '6px', fontSize: 'support', py: 0.5 }}
 						>
 							El precio lo fija administración: la carga respeta el $/kg pactado al emitir la orden.
 						</Alert>
@@ -206,7 +206,7 @@ export const ExitLoadScreen: React.FC<ExitLoadScreenProps> = ({ mode, order, pre
 					{(serverProblem || (tried && form.problem)) && (
 						<Alert
 							severity="error"
-							sx={{ borderRadius: '6px', fontSize: '0.8rem' }}
+							sx={{ borderRadius: '6px', fontSize: 'support' }}
 						>
 							{serverProblem ?? form.problem}
 						</Alert>

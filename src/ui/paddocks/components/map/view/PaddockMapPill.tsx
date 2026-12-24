@@ -110,13 +110,13 @@ export default function PaddockMapPill({ pill, selected, fit, onSelect }: Paddoc
 					<Box component="span">
 						<Box
 							component="span"
-							sx={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, lineHeight: 1.3 }}
+							sx={{ display: 'block', fontSize: 'support', fontWeight: 600, lineHeight: 1.3 }}
 						>
 							{pill.name}
 						</Box>
 						<Box
 							component="span"
-							sx={{ display: 'block', fontSize: '0.74rem', lineHeight: 1.3 }}
+							sx={{ display: 'block', fontSize: 'min', lineHeight: 1.3 }}
 						>
 							{size === 'full' ? pill.line : pill.shortLine}
 						</Box>

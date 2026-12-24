@@ -35,7 +35,7 @@ export function RegisterDeathAnimalsList({ animals, errors }: RegisterDeathAnima
 							{messages.length > 0 ? 'heroicons-outline:exclamation-triangle' : 'heroicons-outline:tag'}
 						</FuseSvgIcon>
 						<Box>
-							<Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.85rem' }}>
+							<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'data' }}>
 								{animal.label}
 							</Typography>
 							{messages.map((message) => (

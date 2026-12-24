@@ -10,7 +10,7 @@ interface PaddockWaterFactProps {
 	onRequest: ((request: WaterloggingRequest) => void) | null;
 }
 
-const linkSx = { p: 0, minWidth: 0, fontSize: '0.8125rem', fontWeight: 500, textTransform: 'none' } as const;
+const linkSx = { p: 0, minWidth: 0, fontSize: 'support', fontWeight: 500, textTransform: 'none' } as const;
 const lineSx = { display: 'block', fontWeight: 400, color: 'text.secondary' } as const;
 
 /** The water of the paddock in its side sheet: today's, what its history or its land say, and what to do. */

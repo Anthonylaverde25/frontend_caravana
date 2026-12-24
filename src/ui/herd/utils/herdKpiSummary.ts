@@ -74,7 +74,7 @@ export function buildHerdKpiSummary(batches: Batch[], unassignedCount: number): 
 				label: 'En servicio',
 				compactLabel: 'En servicio',
 				value: kpis.serviceFemales > 0 ? plural(kpis.serviceFemales, 'hembra', 'hembras') : EMPTY_VALUE,
-				valueColor: kpis.serviceFemales > 0 ? '#9A3412' : undefined,
+				valueColor: kpis.serviceFemales > 0 ? 'tone.progress.main' : undefined,
 				detail: serviceDetail(kpis)
 			},
 			{

@@ -152,7 +152,7 @@ const CaravanDataTable = forwardRef<CaravanDataTableRef, CaravanDataTableProps>(
 				caravans: unassigned,
 				totalHeads: unassigned.length,
 				averageWeight: avgWeight,
-				rawBatch: { id: 0, name: 'SIN LOTE ASIGNADO' }
+				rawBatch: { id: 0, name: 'Sin lote asignado' }
 			});
 		}
 

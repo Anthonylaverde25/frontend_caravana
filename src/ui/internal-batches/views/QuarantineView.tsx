@@ -39,7 +39,7 @@ function QuarantineView({ subHeader }: QuarantineViewProps = {}) {
 						bgcolor: 'primary.main',
 						borderRadius: '6px',
 						px: 3,
-						fontWeight: 700,
+						fontWeight: 600,
 						textTransform: 'none',
 					}}
 				>

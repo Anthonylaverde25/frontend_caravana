@@ -32,15 +32,15 @@ export default function AiParametersStep({
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(3, 1fr)' }, gap: 2 }}>
           <Box>
             <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>Lote</Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>{batchName}</Typography>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>{batchName}</Typography>
           </Box>
           <Box>
             <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>Vientres a inseminar</Typography>
-            <Typography variant="body2" sx={{ fontWeight: 800, color: 'primary.main' }}>{femaleCount} cabezas</Typography>
+            <Typography variant="body2" sx={{ fontWeight: 600, color: 'primary.main' }}>{femaleCount} cabezas</Typography>
           </Box>
           <Box>
             <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>Semen previsto</Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {planned.length === 0
                 ? 'Se decide en la manga'
                 : planned.map(([itemId, straws]) => `${byId.get(Number(itemId))?.label ?? itemId} (${straws})`).join(' · ')}
@@ -70,7 +70,7 @@ export default function AiParametersStep({
         placeholder="Ej: IATF con protocolo de 7 días; repaso con toros a los 10 días."
         InputProps={{ sx: { borderRadius: '6px', bgcolor: 'action.hover' } }}
       />
-      <Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+      <Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
         No se mueve ningún animal ni se reservan pajuelas.{' '}
         {startsNow
           ? 'Al iniciar se abre la carga de inseminaciones: cada una descuenta sus pajuelas del termo.'

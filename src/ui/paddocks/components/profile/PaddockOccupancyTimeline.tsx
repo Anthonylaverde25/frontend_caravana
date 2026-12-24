@@ -6,7 +6,7 @@ import { occupancyTimeline, type TimelineBar } from './occupancyTimeline';
 import ProfileSection from './ProfileSection';
 
 const ROW = 36;
-const smallSx = { position: 'absolute', whiteSpace: 'nowrap', fontSize: '0.75rem', lineHeight: '16px' } as const;
+const smallSx = { position: 'absolute', whiteSpace: 'nowrap', fontSize: 'min', lineHeight: '16px' } as const;
 
 /** «Ocupación en 12 meses»: which batch was in and when, and how long the paddock rested between them. */
 export default function PaddockOccupancyTimeline({ paddockId }: { paddockId: number }) {
@@ -27,7 +27,7 @@ export default function PaddockOccupancyTimeline({ paddockId }: { paddockId: num
 				/>
 			)}
 			{!isLoading && !timeline && (
-				<Typography sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>
 					{isError ? 'No se pudo cargar la ocupación.' : 'No tuvo lotes en los últimos 12 meses.'}
 				</Typography>
 			)}
@@ -42,7 +42,7 @@ export default function PaddockOccupancyTimeline({ paddockId }: { paddockId: num
 							>
 								<Typography
 									noWrap
-									sx={{ fontSize: '0.8125rem' }}
+									sx={{ fontSize: 'support' }}
 								>
 									{name}
 								</Typography>
@@ -90,7 +90,7 @@ export default function PaddockOccupancyTimeline({ paddockId }: { paddockId: num
 				</Box>
 			)}
 			{timeline && timeline.hidden > 0 && (
-				<Typography sx={{ mt: 1, fontSize: '0.8125rem', color: 'text.secondary' }}>
+				<Typography sx={{ mt: 1, fontSize: 'support', color: 'text.secondary' }}>
 					{timeline.hidden === 1 ? 'Y un lote más' : `Y ${timeline.hidden} lotes más`}
 				</Typography>
 			)}

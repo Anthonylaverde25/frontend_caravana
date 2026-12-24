@@ -88,7 +88,7 @@ export default function VoidDehorningDialog({ open, onClose, caravan }: VoidDeho
 				}}
 			>
 				<Box>
-					<Typography sx={{ fontSize: '1.1rem', fontWeight: 600 }}>Anular descorne</Typography>
+					<Typography sx={{ fontSize: 'section', fontWeight: 600 }}>Anular descorne</Typography>
 					<Typography
 						variant="caption"
 						color="text.secondary"

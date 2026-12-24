@@ -55,7 +55,7 @@ export default function PaddocksGrid({ paddocks, onEdit, onArchive, onReactivate
 							<TableCell sx={{ ...textCellSx, ...muted }}>{p.kindLabel}</TableCell>
 							<TableCell sx={{ ...textCellSx, ...muted }} align="right">{plainHa(p.areaHa)}</TableCell>
 							<Tooltip title={measured?.gapPct != null ? `${signedPct(measured.gapPct)} frente a las declaradas` : ''}>
-								<TableCell sx={{ ...textCellSx, ...muted, ...(flagged ? { color: 'warning.dark', fontWeight: 700 } : {}) }} align="right">
+								<TableCell sx={{ ...textCellSx, ...muted, ...(flagged ? { color: 'warning.dark', fontWeight: 600 } : {}) }} align="right">
 									{measured ? plainHa(p.measuredAreaHa) : '—'}
 								</TableCell>
 							</Tooltip>

@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Box,
   Chip,
   FormControl,
   InputAdornment,
@@ -11,7 +10,6 @@ import {
   Stack,
   TextField,
   Typography,
-  useTheme,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 
@@ -40,8 +38,6 @@ export default function MovementToolbar({
   onTypeChange,
   totalCount,
 }: MovementToolbarProps) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   return (
     <Paper
@@ -51,8 +47,8 @@ export default function MovementToolbar({
         mb: 2,
         borderRadius: '8px',
         border: '1px solid',
-        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-        bgcolor: isDark ? '#1e293b' : '#ffffff',
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
         boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
       }}
     >
@@ -74,7 +70,7 @@ export default function MovementToolbar({
             maxWidth: { md: 440 },
             '& .MuiOutlinedInput-root': {
               borderRadius: '6px',
-              fontSize: '0.85rem',
+              fontSize: 'data',
             },
           }}
           InputProps={{
@@ -108,20 +104,20 @@ export default function MovementToolbar({
               }
               sx={{
                 borderRadius: '6px',
-                fontSize: '0.85rem',
+                fontSize: 'data',
                 '& .MuiOutlinedInput-root': {
                   borderRadius: '6px',
                 },
                 '& .MuiOutlinedInput-notchedOutline': {
-                  borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#d1d5db',
+                  borderColor: 'divider',
                 },
                 '&:hover .MuiOutlinedInput-notchedOutline': {
-                  borderColor: isDark ? 'rgba(255, 255, 255, 0.25)' : '#9ca3af',
+                  borderColor: 'text.disabled',
                 },
               }}
             >
               {MOVEMENT_TYPES.map((type) => (
-                <MenuItem key={type.value} value={type.value} sx={{ fontSize: '0.85rem' }}>
+                <MenuItem key={type.value} value={type.value} sx={{ fontSize: 'data' }}>
                   {type.label}
                 </MenuItem>
               ))}
@@ -133,13 +129,13 @@ export default function MovementToolbar({
             variant="outlined"
             label={`${totalCount} ${totalCount === 1 ? 'movimiento' : 'movimientos'}`}
             sx={{
-              fontWeight: 700,
-              fontSize: '0.75rem',
+              fontWeight: 600,
+              fontSize: 'min',
               height: 28,
               borderRadius: '6px',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : '#cbd5e1',
+              borderColor: 'divider',
               color: 'text.secondary',
-              bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#f8fafc',
+              bgcolor: 'background.default',
             }}
           />
         </Stack>

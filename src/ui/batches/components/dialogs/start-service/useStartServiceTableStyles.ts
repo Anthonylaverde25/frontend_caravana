@@ -8,36 +8,32 @@ export const useStartServiceTableStyles = () => {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
-  const headBg = isDark ? '#1e293b' : '#f8fafc';
-  const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa';
-  const headerBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0';
-  const bodyBorder = isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9';
-  const active = isDark ? '#60a5fa' : '#0a6ed1';
-  const selectedRowBg = isDark ? 'rgba(99, 102, 241, 0.22)' : '#e0e7ff';
+  const headBg = theme.palette.background.default;
+  const zebraBg = alpha(theme.palette.text.primary, 0.02);
+  const headerBorder = theme.palette.divider;
+  const bodyBorder = theme.palette.divider;
+  const active = theme.palette.primary.main;
+  const selectedRowBg = theme.palette.primary.soft;
 
   const headerCellStyle = {
     py: 1.2,
     px: 1.5,
-    fontSize: '0.7rem',
-    fontWeight: 700,
-    textTransform: 'uppercase' as const,
-    color: isDark ? '#94a3b8' : '#475569',
+    fontSize: 'support',
+    fontWeight: 600,
+    color: 'text.secondary',
     borderBottom: '1px solid',
     borderRight: '1px solid',
     borderColor: headerBorder,
     whiteSpace: 'nowrap' as const,
-    letterSpacing: '0.04em',
     bgcolor: headBg,
   };
 
   const groupCellStyle = {
     py: 0.9,
     px: 1.5,
-    fontSize: '0.7rem',
-    fontWeight: 800,
-    textTransform: 'uppercase' as const,
-    letterSpacing: '0.04em',
-    color: isDark ? '#94a3b8' : '#475569',
+    fontSize: 'min',
+    fontWeight: 600,
+    color: 'text.secondary',
     bgcolor: headBg,
     borderBottom: '1px solid',
     borderRight: '1px solid',
@@ -47,7 +43,7 @@ export const useStartServiceTableStyles = () => {
   const bodyCellStyle = {
     px: 1.5,
     py: 1.1,
-    fontSize: '0.78rem',
+    fontSize: 'data',
     borderRight: '1px solid',
     borderBottom: '1px solid',
     borderColor: bodyBorder,
@@ -71,14 +67,14 @@ export const useStartServiceTableStyles = () => {
       color: 'primary.main',
     },
     primaryText: {
-      fontWeight: 700,
-      fontSize: '0.78rem',
+      fontWeight: 600,
+      fontSize: 'support',
       color: 'text.primary',
       lineHeight: 1.3,
     },
     captionText: {
       color: 'text.secondary',
-      fontSize: '0.68rem',
+      fontSize: 'min',
       display: 'block',
     },
   };

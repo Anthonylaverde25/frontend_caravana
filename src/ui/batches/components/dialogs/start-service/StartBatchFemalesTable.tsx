@@ -186,7 +186,7 @@ export const StartBatchFemalesTable: React.FC<StartBatchFemalesTableProps> = ({
                         ...bodyCellStyle,
                         textAlign: 'center',
                         color: 'text.secondary',
-                        fontSize: '0.75rem',
+                        fontSize: 'data',
                         fontWeight: 600,
                       }}
                     >
@@ -196,42 +196,42 @@ export const StartBatchFemalesTable: React.FC<StartBatchFemalesTableProps> = ({
                     <TableCell sx={bodyCellStyle}>
                       <Typography
                         sx={{
-                          fontFamily: 'monospace',
-                          fontWeight: 800,
+                          fontVariantNumeric: 'tabular-nums',
+                          fontWeight: 600,
                           color: 'primary.main',
-                          fontSize: '0.85rem',
+                          fontSize: 'data',
                           lineHeight: 1.1,
                         }}
                       >
                         #{female.identification}
                       </Typography>
                       {female.breed && (
-                        <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', display: 'block' }}>
+                        <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}>
                           {female.breed}
                         </Typography>
                       )}
                     </TableCell>
 
                     <TableCell sx={bodyCellStyle}>
-                      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'text.secondary' }}>
+                      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support', color: 'text.secondary' }}>
                         {female.category_name || female.category || 'Vientre'}
                       </Typography>
                       {female.subcategory_name && (
-                        <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', display: 'block' }}>
+                        <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}>
                           {female.subcategory_name}
                         </Typography>
                       )}
                     </TableCell>
 
-                    <TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>
+                    <TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>
                       {female.breed || '—'}
                     </TableCell>
 
-                    <TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem', textAlign: 'center' }}>
+                    <TableCell sx={{ ...bodyCellStyle, fontSize: 'data', textAlign: 'center' }}>
                       {female.teeth ? `${female.teeth} D` : '—'}
                     </TableCell>
 
-                    <TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem', fontWeight: 600, textAlign: 'right' }}>
+                    <TableCell sx={{ ...bodyCellStyle, fontSize: 'data', fontWeight: 600, textAlign: 'right' }}>
                       {female.current_weight ? `${female.current_weight} kg` : '—'}
                     </TableCell>
 
@@ -244,7 +244,7 @@ export const StartBatchFemalesTable: React.FC<StartBatchFemalesTableProps> = ({
                           label={female.breeding_exclusion_reason_label ?? 'Excluida'}
                           color="warning"
                           variant="outlined"
-                          sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700 }}
+                          sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
                         />
                       ) : (
                         <Chip
@@ -252,7 +252,7 @@ export const StartBatchFemalesTable: React.FC<StartBatchFemalesTableProps> = ({
                           label="Vientre Apto"
                           color="success"
                           variant="outlined"
-                          sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700 }}
+                          sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
                         />
                       )}
                     </TableCell>

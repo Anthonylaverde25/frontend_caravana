@@ -41,7 +41,7 @@ export default function BreedingStepDialogFrame({ title, onClose, confirm, child
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600 }}
+					sx={{ fontSize: 'section', fontWeight: 600 }}
 				>
 					{title}
 				</Typography>
@@ -80,7 +80,7 @@ export default function BreedingStepDialogFrame({ title, onClose, confirm, child
 						color={confirm.danger ? 'error' : 'primary'}
 						sx={{
 							px: 3.5,
-							fontWeight: 700,
+							fontWeight: 600,
 							borderRadius: '6px',
 							textTransform: 'none',
 							boxShadow: 'none'

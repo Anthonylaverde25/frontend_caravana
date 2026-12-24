@@ -63,7 +63,7 @@ export default function ConfirmActivityTransferDialog({
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					{registered ? 'Registrar transferencia' : 'Transferir ahora'}
 				</Typography>
@@ -86,7 +86,7 @@ export default function ConfirmActivityTransferDialog({
 						<Box key={activity.activityId}>
 							<Typography
 								variant="caption"
-								sx={{ fontWeight: 800, color: activity.activityColor, textTransform: 'uppercase' }}
+								sx={{ fontWeight: 600, color: activity.activityColor, }}
 							>
 								{`${activity.activityName} · ${activity.head} cab.`}
 							</Typography>
@@ -99,13 +99,13 @@ export default function ConfirmActivityTransferDialog({
 								>
 									<Typography
 										variant="body2"
-										sx={{ fontWeight: 700 }}
+										sx={{ fontWeight: 600 }}
 									>
 										{ref.batchName}
 									</Typography>
 									<Typography
 										variant="body2"
-										sx={{ fontWeight: 800, color: 'primary.main' }}
+										sx={{ fontWeight: 600, color: 'primary.main' }}
 									>
 										{`${count} cab.`}
 									</Typography>
@@ -116,7 +116,7 @@ export default function ConfirmActivityTransferDialog({
 					{activities.length > 1 && (
 						<Typography
 							variant="caption"
-							sx={{ fontWeight: 700 }}
+							sx={{ fontWeight: 600 }}
 						>
 							{`Van a ${activities.length} actividades: se registran ${activities.length} órdenes, una por actividad.`}
 						</Typography>
@@ -186,7 +186,7 @@ export default function ConfirmActivityTransferDialog({
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

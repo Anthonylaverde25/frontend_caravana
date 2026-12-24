@@ -75,7 +75,7 @@ export const ExternalTroopSection: React.FC<{ form: ExternalBatchForm }> = ({ fo
 			card={false}
 			title={`Tropa · ${fields.length} ${fields.length === 1 ? 'categoría' : 'categorías'}`}
 			aside={
-				<Typography sx={{ fontSize: '0.84rem' }}>
+				<Typography sx={{ fontSize: 'support' }}>
 					<strong>
 						{total} {total === 1 ? 'cabeza' : 'cabezas'}
 					</strong>

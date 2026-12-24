@@ -43,11 +43,11 @@ export default function RemoveWaterloggingDialog({ paddock, water, onClose }: Re
 			pending={isPending}
 			error={error}
 		>
-			<Typography sx={{ fontSize: '0.875rem' }}>
+			<Typography sx={{ fontSize: 'data' }}>
 				{`Se borra el anegamiento de ${paddock.name} ${period}. No se puede deshacer.`}
 			</Typography>
 			{water.isCurrent && (
-				<Typography sx={{ mt: 1, fontSize: '0.875rem', color: 'text.secondary' }}>
+				<Typography sx={{ mt: 1, fontSize: 'data', color: 'text.secondary' }}>
 					Si el potrero se secó, usá «Ya no tiene agua»: así queda en el historial.
 				</Typography>
 			)}

@@ -43,7 +43,7 @@ export default function Lser01SheetButton({ batchId, renderTrigger }: Lser01Shee
           size="small"
           startIcon={<FuseSvgIcon size={18}>heroicons-outline:printer</FuseSvgIcon>}
           onClick={open}
-          sx={{ fontWeight: 700, textTransform: 'none', borderRadius: '6px' }}
+          sx={{ fontWeight: 600, textTransform: 'none', borderRadius: '6px' }}
         >
           {label}
         </Button>
@@ -57,7 +57,7 @@ export default function Lser01SheetButton({ batchId, renderTrigger }: Lser01Shee
         PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}
       >
         <Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
-          <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
             Planilla de inicio de servicio
           </Typography>
           <IconButton onClick={() => setAskToPlan(false)} sx={{ color: 'primary.main' }}>
@@ -77,7 +77,7 @@ export default function Lser01SheetButton({ batchId, renderTrigger }: Lser01Shee
           <Button
             variant="contained"
             onClick={() => navigate(`/gestation/services/conventional?batchId=${batchId}&issue=1`)}
-            sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
+            sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
           >
             Planificar servicio
           </Button>

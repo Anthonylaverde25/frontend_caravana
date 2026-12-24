@@ -108,7 +108,7 @@ export function CaravanWeightForm({ form, errors, types, warnings, onChange }: C
 				<Alert
 					key={warning}
 					severity="warning"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					{warning}
 				</Alert>

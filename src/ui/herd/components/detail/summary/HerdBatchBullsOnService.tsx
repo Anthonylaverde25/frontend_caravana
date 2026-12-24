@@ -28,8 +28,8 @@ export function HerdBatchBullsOnService({ bulls }: HerdBatchBullsOnServiceProps)
 			component="section"
 			sx={{ px: 3, pt: 2 }}
 		>
-			<Typography sx={{ fontSize: '0.8rem', fontWeight: 600 }}>{bullsOnServiceLabel(bulls.length)}</Typography>
-			<Typography sx={{ mt: 0.25, fontSize: '0.75rem', color: 'text.secondary' }}>
+			<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>{bullsOnServiceLabel(bulls.length)}</Typography>
+			<Typography sx={{ mt: 0.25, fontSize: 'min', color: 'text.secondary' }}>
 				{'De paso por '}
 				{orders.map(([orderId, code], index) => (
 					<span key={orderId}>
@@ -59,7 +59,7 @@ export function HerdBatchBullsOnService({ bulls }: HerdBatchBullsOnServiceProps)
 						direction="row"
 						justifyContent="space-between"
 						spacing={1.5}
-						sx={{ fontSize: '0.75rem' }}
+						sx={{ fontSize: 'min' }}
 					>
 						<Box
 							component="span"

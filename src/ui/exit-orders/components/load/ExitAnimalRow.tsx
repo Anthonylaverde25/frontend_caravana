@@ -83,7 +83,7 @@ export const ExitAnimalRow: React.FC<ExitAnimalRowProps> = ({
 						) : undefined
 					}
 				/>
-				<TableCell sx={{ ...textCellSx, fontSize: '0.78rem', color: notLeaving ? 'text.disabled' : undefined }}>
+				<TableCell sx={{ ...textCellSx, fontSize: 'data', color: notLeaving ? 'text.disabled' : undefined }}>
 					{row.batchName ?? '—'}
 					<Typography
 						component="span"
@@ -131,7 +131,7 @@ export const ExitAnimalRow: React.FC<ExitAnimalRowProps> = ({
 						textAlign: 'right',
 						whiteSpace: 'nowrap',
 						fontWeight: 600,
-						bgcolor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.02)' : '#f6f7f8',
+						bgcolor: 'background.default',
 						color: priced?.amount != null ? 'text.primary' : 'text.disabled'
 					}}
 				>
@@ -150,7 +150,7 @@ export const ExitAnimalRow: React.FC<ExitAnimalRowProps> = ({
 							py: 0.75,
 							bgcolor: alpha(theme.palette.error.main, 0.06),
 							color: 'error.main',
-							fontSize: '0.78rem',
+							fontSize: 'data',
 							fontWeight: 600
 						}}
 					>

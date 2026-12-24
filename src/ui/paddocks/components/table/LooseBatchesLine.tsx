@@ -18,7 +18,7 @@ export default function LooseBatchesLine({ batches, canMove, onPlace }: LooseBat
 			alignItems="center"
 			columnGap={2}
 			rowGap={0.5}
-			sx={{ fontSize: '0.82rem', color: 'text.secondary' }}
+			sx={{ fontSize: 'support', color: 'text.secondary' }}
 		>
 			<Typography sx={{ fontSize: 'inherit' }}>
 				{batches.length === 1 ? '1 lote sin potrero:' : `${batches.length} lotes sin potrero:`}

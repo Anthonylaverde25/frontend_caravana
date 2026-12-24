@@ -27,7 +27,7 @@ export function HerdBatchPaddockChip({ batch }: HerdBatchPaddockChipProps) {
 					icon={<FuseSvgIcon size={14}>heroicons-outline:map-pin</FuseSvgIcon>}
 					label={label}
 					onClick={canMove ? () => setOpen(true) : undefined}
-					sx={{ height: 26, fontSize: '0.72rem', fontWeight: 600, color: paddock ? 'text.primary' : 'text.secondary', maxWidth: { xs: 130, sm: 220 } }}
+					sx={{ height: 26, fontSize: 'min', fontWeight: 600, color: paddock ? 'text.primary' : 'text.secondary', maxWidth: { xs: 130, sm: 220 } }}
 				/>
 			</Tooltip>
 			{canMove && (

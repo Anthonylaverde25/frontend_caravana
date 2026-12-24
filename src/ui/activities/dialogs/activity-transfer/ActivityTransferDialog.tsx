@@ -190,7 +190,7 @@ export default function ActivityTransferDialog({ open, onClose, batch, mode = 'o
 							variant="outlined"
 							disabled={submit.busy}
 							onClick={guards.whenReady(submit.issueOrders)}
-							sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px' }}
+							sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
 						>
 							Emitir orden
 						</Button>

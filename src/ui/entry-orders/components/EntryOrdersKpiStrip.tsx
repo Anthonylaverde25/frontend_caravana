@@ -1,7 +1,10 @@
 import React, { useMemo } from 'react';
 import { alpha, Box, ButtonBase, Typography } from '@mui/material';
 import type { EntryOrderSummary } from '@/features/entry-orders/types';
-import { isDiscardedDraft, useEntryOrderStatusColor } from './EntryOrderStatusChip';
+import { StatusDot } from '@/components/status-tag/StatusTag';
+import type { StatusTone } from '@/configs/theme/statusTones';
+import { isDiscardedDraft } from './EntryOrderStatusChip';
+import { ENTRY_ORDER_STATUS_TONE } from './entryOrderStatusTone';
 import type { EntryOrderStatusFilterValue } from './EntryOrdersStatusFilter';
 import { tracksReception } from './entryOrderFormat';
 
@@ -16,7 +19,7 @@ interface KpiTile {
   label: string;
   count: number;
   caption: string;
-  dot: string | null;
+  dot: StatusTone | null;
 }
 
 /**
@@ -24,7 +27,6 @@ interface KpiTile {
  * /gestation/services/conventional: counts orders and heads per stage and acts as a quick filter.
  */
 export const EntryOrdersKpiStrip: React.FC<EntryOrdersKpiStripProps> = ({ orders, selected, onSelect }) => {
-  const colors = useEntryOrderStatusColor();
 
   const tiles = useMemo<KpiTile[]>(() => {
     const active = orders.filter((o) => !isDiscardedDraft(o.status, o));
@@ -79,38 +81,38 @@ export const EntryOrdersKpiStrip: React.FC<EntryOrdersKpiStripProps> = ({ orders
         label: 'En espera de DTE',
         count: awaitingCount,
         caption: `${awaitingHeads} cab. esperando papel`,
-        dot: colors.AWAITING_DTE
+        dot: ENTRY_ORDER_STATUS_TONE.AWAITING_DTE
       },
       {
         key: 'IN_TRANSIT',
         label: 'En tránsito',
         count: inTransitCount,
         caption: `${inTransitHeads} cab. en viaje`,
-        dot: colors.IN_TRANSIT
+        dot: ENTRY_ORDER_STATUS_TONE.IN_TRANSIT
       },
       {
         key: 'RECEIVED',
         label: 'Por identificar',
         count: receivedCount,
         caption: `${uncaravanedHeads} cab. sin caravana`,
-        dot: colors.RECEIVED
+        dot: ENTRY_ORDER_STATUS_TONE.RECEIVED
       },
       {
         key: 'COMPLETED',
         label: 'Completas',
         count: completedCount,
         caption: `${completedHeads} cab. ingresadas`,
-        dot: colors.COMPLETED
+        dot: ENTRY_ORDER_STATUS_TONE.COMPLETED
       },
       {
         key: 'WITH_INCIDENTS',
         label: 'Con novedades',
         count: incidentsOrders,
         caption: incidentsOpen === 1 ? '1 novedad abierta' : `${incidentsOpen} novedades abiertas`,
-        dot: colors.CLOSED_INCOMPLETE
+        dot: ENTRY_ORDER_STATUS_TONE.CLOSED_INCOMPLETE
       }
     ];
-  }, [orders, colors]);
+  }, [orders]);
 
   return (
     <Box
@@ -156,15 +158,15 @@ export const EntryOrdersKpiStrip: React.FC<EntryOrdersKpiStripProps> = ({ orders
             })}
           >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              {dot && <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: dot, flexShrink: 0 }} />}
-              <Typography sx={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'text.secondary' }}>
+              {dot && <StatusDot tone={dot} />}
+              <Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}>
                 {label}
               </Typography>
             </Box>
-            <Typography sx={{ fontSize: '1.5rem', fontWeight: 800, lineHeight: 1.1, color: count === 0 ? 'text.disabled' : 'text.primary' }}>
+            <Typography sx={{ fontSize: 'figure', fontWeight: 600, lineHeight: 1.1, color: count === 0 ? 'text.disabled' : 'text.primary' }}>
               {count}
             </Typography>
-            <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>{caption}</Typography>
+            <Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>{caption}</Typography>
           </ButtonBase>
         );
       })}

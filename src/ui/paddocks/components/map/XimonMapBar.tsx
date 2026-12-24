@@ -83,7 +83,7 @@ export default function XimonMapBar() {
 					onChange={(event) => setText(event.target.value)}
 					placeholder={dictationPlaceholder(dictation) ?? 'Pedile a XIMON: mové Recría a Oeste'}
 					inputProps={{ 'aria-label': 'Pedile algo a XIMON', maxLength: 4000 }}
-					sx={{ fontSize: '0.875rem', color: dictation.active ? 'text.secondary' : undefined }}
+					sx={{ fontSize: 'data', color: dictation.active ? 'text.secondary' : undefined }}
 				/>
 				<DictationControls dictation={dictation} />
 				{(!dictation.active || listening) && (

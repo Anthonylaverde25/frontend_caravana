@@ -52,7 +52,7 @@ export const BatchHeadCount: React.FC<BatchHeadCountProps> = ({ batch, withUnit 
                     e.stopPropagation();
                     navigate(`/entry-orders?orderId=${o.id}`);
                   }}
-                  sx={{ fontSize: 'inherit', fontWeight: 700, verticalAlign: 'baseline' }}
+                  sx={{ fontSize: 'inherit', fontWeight: 600, verticalAlign: 'baseline' }}
                 >
                   {o.code}
                 </Link>

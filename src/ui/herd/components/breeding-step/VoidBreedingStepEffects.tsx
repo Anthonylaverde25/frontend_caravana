@@ -10,13 +10,13 @@ export default function VoidBreedingStepEffects({ preview }: { preview: Breeding
 				severity="error"
 				sx={{ borderRadius: '6px' }}
 			>
-				<Typography sx={{ fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>
+				<Typography sx={{ fontSize: 'data', fontWeight: 600, mb: 0.5 }}>
 					Este paso no se puede deshacer:
 				</Typography>
 				{preview.blockers.map((blocker) => (
 					<Typography
 						key={blocker}
-						sx={{ fontSize: '0.85rem' }}
+						sx={{ fontSize: 'data' }}
 					>
 						{blocker}
 					</Typography>
@@ -40,7 +40,7 @@ export default function VoidBreedingStepEffects({ preview }: { preview: Breeding
 					>
 						heroicons-outline:arrow-uturn-left
 					</FuseSvgIcon>
-					<Typography sx={{ fontSize: '0.875rem' }}>{effect}</Typography>
+					<Typography sx={{ fontSize: 'data' }}>{effect}</Typography>
 				</Stack>
 			))}
 		</Stack>

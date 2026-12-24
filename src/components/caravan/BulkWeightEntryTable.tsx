@@ -79,7 +79,7 @@ export function BulkWeightEntryTable({ batchName, caravans, onSave, onCancel }: 
   };
 
   // Spreadsheet-style Constants
-  const headerBg = isDark ? theme.palette.background.default : '#f8f9fa';
+  const headerBg = theme.palette.background.default;
   const zebraBg = isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.015)';
   const focusBorder = theme.palette.primary.main;
 
@@ -94,7 +94,7 @@ export function BulkWeightEntryTable({ batchName, caravans, onSave, onCancel }: 
   const inputSx = {
     '& .MuiInputBase-root': {
       borderRadius: 0,
-      fontSize: '0.875rem',
+      fontSize: 'data',
       backgroundColor: 'transparent',
       height: '40px',
       '&:hover': {
@@ -131,7 +131,7 @@ export function BulkWeightEntryTable({ batchName, caravans, onSave, onCancel }: 
             <FuseSvgIcon size={24}>heroicons-outline:scale</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="h5" sx={{ fontWeight: 800 }}>Carga Masiva de Pesajes</Typography>
+            <Typography variant="h5" sx={{ fontWeight: 600 }}>Carga Masiva de Pesajes</Typography>
             <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600 }}>
               Lote: <Box component="span" sx={{ color: 'primary.main' }}>{batchName}</Box> ({caravans.length} animales)
             </Typography>
@@ -155,30 +155,30 @@ export function BulkWeightEntryTable({ batchName, caravans, onSave, onCancel }: 
               <Table stickyHeader size="small" sx={{ borderCollapse: 'collapse' }}>
                 <TableHead>
                   <TableRow>
-                    <TableCell align="center" sx={{ ...cellStyle, bgcolor: headerBg, color: theme.palette.text.secondary, fontWeight: 700, width: 50 }}>#</TableCell>
-                    <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 150, fontWeight: 700, px: 2, py: 1.5 }}>Caravana</TableCell>
-                    <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 140, fontWeight: 700, px: 2, py: 1.5 }}>Categoría</TableCell>
-                    <TableCell align="right" sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 120, fontWeight: 700, px: 2, py: 1.5 }}>Peso Actual</TableCell>
-                    <TableCell align="right" sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 130, fontWeight: 800, px: 2, py: 1.5, color: 'primary.main' }}>Nuevo Peso (kg)</TableCell>
-                    <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 150, fontWeight: 700, px: 2, py: 1.5 }}>Fecha Pesaje</TableCell>
-                    <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 250, fontWeight: 700, px: 2, py: 1.5 }}>Notas / Observaciones</TableCell>
+                    <TableCell align="center" sx={{ ...cellStyle, bgcolor: headerBg, color: theme.palette.text.secondary, fontWeight: 600, width: 50 }}>#</TableCell>
+                    <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 150, fontWeight: 600, px: 2, py: 1.5 }}>Caravana</TableCell>
+                    <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 140, fontWeight: 600, px: 2, py: 1.5 }}>Categoría</TableCell>
+                    <TableCell align="right" sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 120, fontWeight: 600, px: 2, py: 1.5 }}>Peso Actual</TableCell>
+                    <TableCell align="right" sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 130, fontWeight: 600, px: 2, py: 1.5, color: 'primary.main' }}>Nuevo Peso (kg)</TableCell>
+                    <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 150, fontWeight: 600, px: 2, py: 1.5 }}>Fecha Pesaje</TableCell>
+                    <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 250, fontWeight: 600, px: 2, py: 1.5 }}>Notas / Observaciones</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   {fields.map((field, index) => (
                     <TableRow key={field.id} sx={{ '&:nth-of-type(even)': { bgcolor: zebraBg } }}>
-                      <TableCell align="center" sx={{ ...cellStyle, bgcolor: headerBg, color: theme.palette.text.disabled, fontSize: '0.75rem' }}>
+                      <TableCell align="center" sx={{ ...cellStyle, bgcolor: headerBg, color: theme.palette.text.disabled, fontSize: 'data' }}>
                         {index + 1}
                       </TableCell>
 
                       <TableCell sx={{ ...cellStyle, px: 2 }}>
-                        <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary' }}>
+                        <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>
                           {field.identification}
                         </Typography>
                       </TableCell>
 
                       <TableCell sx={{ ...cellStyle, px: 2 }}>
-                        <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8125rem' }}>
+                        <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: 'support' }}>
                           {field.category}
                         </Typography>
                       </TableCell>
@@ -196,7 +196,7 @@ export function BulkWeightEntryTable({ batchName, caravans, onSave, onCancel }: 
                           variant="outlined"
                           type="number"
                           placeholder="0.00"
-                          sx={{ ...inputSx, '& input': { textAlign: 'right', fontWeight: 800, color: 'primary.main' } }}
+                          sx={{ ...inputSx, '& input': { textAlign: 'right', fontWeight: 600, color: 'primary.main' } }}
                         />
                       </TableCell>
 
@@ -235,7 +235,7 @@ export function BulkWeightEntryTable({ batchName, caravans, onSave, onCancel }: 
             bottom: 'var(--sheet-bottom, 0px)',
             left: 'var(--sheet-left, 0px)',
             right: 'var(--sheet-right, 0px)',
-            bgcolor: isDark ? 'rgba(18, 18, 18, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+            bgcolor: 'background.paper',
             backdropFilter: 'blur(8px)',
             borderTop: 1,
             borderColor: theme.palette.divider,
@@ -258,7 +258,7 @@ export function BulkWeightEntryTable({ batchName, caravans, onSave, onCancel }: 
                 variant="contained"
                 sx={{
                   textTransform: 'none',
-                  fontWeight: 800,
+                  fontWeight: 600,
                   px: 6,
                   bgcolor: theme.palette.primary.main,
                   borderRadius: '4px',

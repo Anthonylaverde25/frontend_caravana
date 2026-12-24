@@ -16,7 +16,7 @@ export default function ReleaseBullsContextCard({ paddock }: { paddock: PaddockO
 				spacing={0.25}
 				sx={{ mt: 1.5 }}
 			>
-				<Typography sx={{ fontWeight: 800, color: 'primary.main' }}>{paddock.name}</Typography>
+				<Typography sx={{ fontWeight: 600, color: 'primary.main' }}>{paddock.name}</Typography>
 				<Typography
 					variant="caption"
 					color="text.secondary"

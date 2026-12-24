@@ -40,7 +40,7 @@ export const OpenPurchaseNotice: React.FC<OpenPurchaseNoticeProps> = ({ provider
 
   return (
     <Alert severity="warning" icon={false} sx={{ borderRadius: '8px', '& .MuiAlert-message': { width: '100%' } }}>
-      <Typography variant="body2" sx={{ fontWeight: 700, mb: 1 }}>
+      <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
         {provider} tiene {open.length === 1 ? 'una compra esperando hacienda' : `${open.length} compras esperando hacienda`}. ¿Este ingreso es un viaje de{' '}
         {open.length === 1 ? 'esa compra' : 'alguna de ellas'}?
       </Typography>
@@ -48,18 +48,18 @@ export const OpenPurchaseNotice: React.FC<OpenPurchaseNoticeProps> = ({ provider
         {open.map((order) => (
           <Box key={order.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
             <Typography variant="body2" sx={{ flex: 1, minWidth: 240 }}>
-              <Box component="span" sx={{ fontFamily: 'monospace', fontWeight: 700 }}>
+              <Box component="span" sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
                 {order.code}
               </Box>
               {` · ${order.categories.map((c) => `${c.head_count} ${c.name}`).join(' + ')} · ${order.received_count} de ${order.head_count ?? 0} recibidas`}
             </Typography>
             {inTransitDtes(order).map((dte) => (
-              <Button key={dte.id} size="small" variant="contained" disableElevation onClick={() => onTrip({ order, dte })} sx={{ textTransform: 'none', fontWeight: 700 }}>
+              <Button key={dte.id} size="small" variant="contained" disableElevation onClick={() => onTrip({ order, dte })} sx={{ textTransform: 'none', fontWeight: 600 }}>
                 Registrar el viaje del DTE {dte.dte_number} ({heads(dte.pending_count)})
               </Button>
             ))}
             {order.undeclared_head_count > 0 && (
-              <Button size="small" variant="contained" disableElevation onClick={() => onTrip({ order, dte: null })} sx={{ textTransform: 'none', fontWeight: 700 }}>
+              <Button size="small" variant="contained" disableElevation onClick={() => onTrip({ order, dte: null })} sx={{ textTransform: 'none', fontWeight: 600 }}>
                 Registrar este viaje ahí (faltan {heads(order.undeclared_head_count)})
               </Button>
             )}

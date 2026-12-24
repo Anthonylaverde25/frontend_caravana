@@ -29,7 +29,7 @@ export const Rep01Sidebar = ({
   return (
     <Stack spacing={3}>
       <Box>
-        <Typography variant="subtitle2" sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1, fontWeight: 700 }}>
+        <Typography variant="subtitle2" sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1, fontWeight: 600 }}>
           <OrderIcon sx={{ fontSize: 18, color: 'primary.main' }} />
           Orden de Servicio
         </Typography>
@@ -61,7 +61,7 @@ export const Rep01Sidebar = ({
       </Box>
 
       <Box>
-        <Typography variant="subtitle2" sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1, fontWeight: 700 }}>
+        <Typography variant="subtitle2" sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1, fontWeight: 600 }}>
           <RouteIcon sx={{ fontSize: 18, color: 'warning.main' }} />
           Lote de Destino (Vacas Vacías)
         </Typography>
@@ -98,7 +98,7 @@ export const Rep01Sidebar = ({
           borderColor: (theme) => alpha(theme.palette.warning.main, 0.2)
         }}
       >
-        <Typography variant="caption" color="warning.main" sx={{ display: 'flex', alignItems: 'center', gap: 1, fontWeight: 700 }}>
+        <Typography variant="caption" color="warning.main" sx={{ display: 'flex', alignItems: 'center', gap: 1, fontWeight: 600 }}>
           <RouteIcon sx={{ fontSize: 14 }} />
           Desvío Automático
         </Typography>

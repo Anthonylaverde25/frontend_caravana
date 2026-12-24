@@ -18,7 +18,7 @@ export default function TextAction({ children, disabled = false, onClick }: Text
 			sx={{
 				p: 0,
 				minWidth: 0,
-				fontSize: '0.8125rem',
+				fontSize: 'support',
 				fontWeight: 600,
 				lineHeight: 1.6,
 				textAlign: 'left',

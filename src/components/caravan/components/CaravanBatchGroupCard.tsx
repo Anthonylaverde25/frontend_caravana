@@ -61,24 +61,22 @@ export function CaravanBatchGroupCard({
 }: CaravanBatchGroupCardProps) {
 	const theme = useTheme();
 	const isDark = theme.palette.mode === 'dark';
-	const headerBg = isDark ? '#1e293b' : '#f8fafc';
-	const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa';
-	const headerBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0';
-	const bodyBorder = isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9';
-	const active = isDark ? '#60a5fa' : '#0a6ed1';
+	const headerBg = theme.palette.background.default;
+	const zebraBg = alpha(theme.palette.text.primary, 0.02);
+	const headerBorder = theme.palette.divider;
+	const bodyBorder = theme.palette.divider;
+	const active = theme.palette.primary.main;
 
 	const headerCellStyle = {
 		py: 1.2,
 		px: 1.5,
-		fontSize: '0.7rem',
-		fontWeight: 700,
-		textTransform: 'uppercase' as const,
-		color: isDark ? '#94a3b8' : '#475569',
+		fontSize: 'support',
+		fontWeight: 600,
+		color: 'text.secondary',
 		borderBottom: '1px solid',
 		borderRight: '1px solid',
 		borderColor: headerBorder,
 		whiteSpace: 'nowrap' as const,
-		letterSpacing: '0.04em',
 		bgcolor: headerBg
 	};
 
@@ -130,7 +128,7 @@ export function CaravanBatchGroupCard({
 					borderColor: isExpanded
 						? isDark ? alpha(active, 0.55) : alpha(active, 0.35)
 						: 'divider',
-					bgcolor: isDark ? alpha(active, 0.16) : alpha('#0a6ed1', 0.07),
+					bgcolor: 'primary.soft',
 					transition: 'border-bottom 0.2s ease'
 				}}
 			>
@@ -150,7 +148,7 @@ export function CaravanBatchGroupCard({
 							height: 34,
 							borderRadius: '8px',
 							bgcolor: active,
-							color: '#ffffff',
+							color: 'primary.contrastText',
 							flexShrink: 0,
 							boxShadow: '0 2px 6px rgba(0,0,0,0.15)'
 						}}
@@ -158,7 +156,7 @@ export function CaravanBatchGroupCard({
 						<FuseSvgIcon size={18}>heroicons-outline:rectangle-stack</FuseSvgIcon>
 					</Box>
 					<Box>
-						<Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1.2 }}>
+						<Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}>
 							{group.batchName}
 						</Typography>
 						<Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>
@@ -175,7 +173,7 @@ export function CaravanBatchGroupCard({
 							size="small"
 							color="primary"
 							label={`${selectedCountInBatch} seleccionadas`}
-							sx={{ fontSize: '0.72rem', height: 24, fontWeight: 700 }}
+							sx={{ fontSize: 'min', height: 24, fontWeight: 600 }}
 						/>
 					)}
 
@@ -184,7 +182,7 @@ export function CaravanBatchGroupCard({
 						variant="outlined"
 						startIcon={<FuseSvgIcon size={15}>heroicons-outline:plus</FuseSvgIcon>}
 						onClick={() => onAddCaravan(group.batchId)}
-						sx={{ height: 28, textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', borderRadius: '6px' }}
+						sx={{ height: 28, textTransform: 'none', fontWeight: 600, fontSize: 'min', borderRadius: '6px' }}
 					>
 						Añadir Caravana
 					</Button>
@@ -279,9 +277,7 @@ export function CaravanBatchGroupCard({
 							paginatedCaravans.map((caravan, index) => {
 								const isSelected = selectedCaravanIds.includes(caravan.id);
 								const rowBg = isSelected
-									? isDark
-										? 'rgba(99, 102, 241, 0.22)'
-										: '#e0e7ff'
+									? 'primary.soft'
 									: index % 2 === 1
 										? zebraBg
 										: 'inherit';
@@ -303,7 +299,7 @@ export function CaravanBatchGroupCard({
 												...bodyCellStyle,
 												textAlign: 'center',
 												color: 'text.secondary',
-												fontSize: '0.75rem',
+												fontSize: 'data',
 												fontWeight: 600
 											}}
 										>
@@ -315,10 +311,10 @@ export function CaravanBatchGroupCard({
 										>
 											<Typography
 												sx={{
-													fontFamily: 'monospace',
-													fontWeight: 800,
+													fontVariantNumeric: 'tabular-nums',
+													fontWeight: 600,
 													color: 'primary.main',
-													fontSize: '0.85rem',
+													fontSize: 'data',
 													lineHeight: 1.1,
 													'&:hover': {
 														textDecoration: 'underline'
@@ -328,17 +324,17 @@ export function CaravanBatchGroupCard({
 												#{caravan.identification}
 											</Typography>
 											{caravan.breed && (
-												<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', display: 'block' }}>
+												<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}>
 													{caravan.breed}
 												</Typography>
 											)}
 										</TableCell>
 										<TableCell sx={bodyCellStyle}>
-											<Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'text.secondary' }}>
+											<Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support', color: 'text.secondary' }}>
 												{caravan.category_name || caravan.category || '-'}
 											</Typography>
 											{caravan.subcategory_name && (
-												<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', display: 'block' }}>
+												<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}>
 													{caravan.subcategory_name}
 												</Typography>
 											)}
@@ -349,7 +345,7 @@ export function CaravanBatchGroupCard({
 												label={caravan.sex === 'M' ? 'Macho' : 'Hembra'}
 												color={caravan.sex === 'M' ? 'info' : 'secondary'}
 												variant="outlined"
-												sx={{ fontWeight: 700, fontSize: '0.68rem', height: 22 }}
+												sx={{ fontWeight: 600, fontSize: 'min', height: 22 }}
 											/>
 										</TableCell>
 										<TableCell sx={bodyCellStyle}>
@@ -359,7 +355,7 @@ export function CaravanBatchGroupCard({
 														size="small"
 														label={caravan.female_details.is_empty ? 'Vacía' : 'Preñada'}
 														color={caravan.female_details.is_empty ? 'default' : 'secondary'}
-														sx={{ fontWeight: 700, fontSize: '0.65rem', height: 20 }}
+														sx={{ fontWeight: 600, fontSize: 'min', height: 20 }}
 													/>
 												) : (
 													<Typography variant="caption" sx={{ color: 'text.secondary' }}>Vacía</Typography>
@@ -368,19 +364,19 @@ export function CaravanBatchGroupCard({
 												<Typography variant="caption" sx={{ color: 'text.disabled' }}>N/A</Typography>
 											)}
 										</TableCell>
-										<TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>{caravan.breed || '-'}</TableCell>
-										<TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>{caravan.teeth} D</TableCell>
+										<TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>{caravan.breed || '-'}</TableCell>
+										<TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>{caravan.teeth} D</TableCell>
 										<TableCell sx={{ ...bodyCellStyle, textAlign: 'right' }}>
-											<Typography variant="body2" sx={{ color: 'success.main', fontWeight: 700, fontSize: '0.8rem' }}>
+											<Typography variant="body2" sx={{ color: 'success.main', fontWeight: 600, fontSize: 'support' }}>
 												{caravan.current_weight ? `${caravan.current_weight} kg` : '-'}
 											</Typography>
 											{caravan.entry_weight && (
-												<Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.68rem', display: 'block' }}>
+												<Typography variant="caption" sx={{ color: 'text.disabled', fontSize: 'min', display: 'block' }}>
 													ini: {caravan.entry_weight} kg
 												</Typography>
 											)}
 										</TableCell>
-										<TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem', color: 'text.secondary' }}>
+										<TableCell sx={{ ...bodyCellStyle, fontSize: 'data', color: 'text.secondary' }}>
 											{caravan.entry_date || '-'}
 										</TableCell>
 										<TableCell sx={{ ...bodyCellStyle, borderRight: 0, textAlign: 'center' }}>

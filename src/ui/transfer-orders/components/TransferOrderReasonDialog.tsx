@@ -83,15 +83,15 @@ export const TransferOrderReasonDialog: React.FC<TransferOrderReasonDialogProps>
       PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1 } }}
     >
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 1.5 }}>
-        <Typography sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
-          {title} · <Box component="span" sx={{ fontFamily: 'monospace' }}>{code}</Box>
+        <Typography sx={{ fontSize: 'section', fontWeight: 600 }}>
+          {title} · <Box component="span" sx={{ fontVariantNumeric: 'tabular-nums' }}>{code}</Box>
         </Typography>
         <IconButton size="small" onClick={onClose} disabled={isPending}>
           <FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
         </IconButton>
       </DialogTitle>
       <DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <Alert severity="warning" sx={{ borderRadius: '6px', fontSize: '0.82rem' }}>
+        <Alert severity="warning" sx={{ borderRadius: '6px', fontSize: 'support' }}>
           {explanation}
         </Alert>
         <TextField

@@ -28,7 +28,7 @@ export function matches(text: string, query: string): boolean {
 export const sheetButtonSx = {
 	height: 34,
 	px: 1.5,
-	fontSize: '0.8125rem',
+	fontSize: 'support',
 	fontWeight: 600,
 	textTransform: 'none',
 	borderRadius: '6px',
@@ -38,11 +38,11 @@ export const sheetButtonSx = {
 	'&:hover': { bgcolor: 'action.hover', borderColor: 'grey.400' }
 } as const;
 
-/** The breeding action of a sheet (start a service, let the bulls out): the same button, tinted green. */
+/** The breeding action of a sheet (start a service, let the bulls out): the same button, tinted with the action colour. */
 export const sheetBreedingButtonSx = {
 	...sheetButtonSx,
-	color: 'success.dark',
-	bgcolor: 'rgba(34, 197, 94, 0.1)',
-	borderColor: 'rgba(34, 197, 94, 0.45)',
-	'&:hover': { bgcolor: 'rgba(34, 197, 94, 0.16)', borderColor: 'rgba(34, 197, 94, 0.6)' }
+	color: 'primary.main',
+	bgcolor: 'primary.soft',
+	borderColor: 'primary.main',
+	'&:hover': { bgcolor: 'primary.soft', borderColor: 'primary.dark' }
 } as const;

@@ -18,7 +18,7 @@ export const LoadedBatchChips: React.FC<LoadedBatchChipsProps> = ({ batches, onR
 			alignItems="center"
 			sx={{ flexWrap: 'wrap', gap: 1 }}
 		>
-			<Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary' }}>
+			<Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}>
 				Lotes en la orden:
 			</Typography>
 			{batches.map((batch) => (
@@ -52,7 +52,7 @@ export const LoadedBatchChips: React.FC<LoadedBatchChipsProps> = ({ batches, onR
 						borderRadius: '999px',
 						borderColor: 'divider',
 						fontWeight: 600,
-						fontSize: '0.8rem',
+						fontSize: 'support',
 						'& .MuiChip-deleteIcon': {
 							width: 22,
 							height: 22,

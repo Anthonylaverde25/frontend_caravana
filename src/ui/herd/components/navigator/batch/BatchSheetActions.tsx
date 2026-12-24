@@ -4,7 +4,7 @@ import { Button, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Tooltip
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import { isTerminalBatchType } from '@/core/batch-types/domain/terminalBatchTypes';
-import { herdBatchPath, SERVICE_COLOR } from '../../../utils/herdFormat';
+import { herdBatchPath } from '../../../utils/herdFormat';
 import { sheetBreedingButtonSx, sheetButtonSx } from '../navigatorFormat';
 import type { HerdNavigatorActions } from '../../../hooks/useHerdNavigatorActions';
 import { useOriginState } from '@/hooks/useBackUrl';
@@ -32,7 +32,7 @@ export function BatchSheetActions({ batch, canMove, actions }: BatchSheetActions
 			<ListItemIcon>
 				<FuseSvgIcon size={16}>{icon}</FuseSvgIcon>
 			</ListItemIcon>
-			<ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>{label}</ListItemText>
+			<ListItemText primaryTypographyProps={{ fontSize: 'support' }}>{label}</ListItemText>
 		</MenuItem>
 	);
 
@@ -43,7 +43,7 @@ export function BatchSheetActions({ batch, canMove, actions }: BatchSheetActions
 					variant="outlined"
 					onClick={() => actions.openServiceOrder(service.id)}
 					startIcon={<FuseSvgIcon size={16}>heroicons-outline:clipboard-document-list</FuseSvgIcon>}
-					sx={{ ...sheetButtonSx, color: SERVICE_COLOR, borderColor: SERVICE_COLOR }}
+					sx={{ ...sheetButtonSx, color: 'tone.progress.main', borderColor: 'tone.progress.main' }}
 				>
 					{`Servicio · ${service.code}`}
 				</Button>

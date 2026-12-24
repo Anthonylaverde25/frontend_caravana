@@ -33,7 +33,7 @@ export const ExitCategoryPrices: React.FC<ExitCategoryPricesProps> = ({ balance,
 			<TableBody>
 				{balance.map((group) => (
 					<TableRow key={group.category}>
-						<TableCell sx={{ ...textCellSx, fontWeight: 700 }}>{group.category}</TableCell>
+						<TableCell sx={{ ...textCellSx, fontWeight: 600 }}>{group.category}</TableCell>
 						<TableCell sx={number}>{group.heads}</TableCell>
 						<TableCell
 							sx={{
@@ -56,7 +56,7 @@ export const ExitCategoryPrices: React.FC<ExitCategoryPricesProps> = ({ balance,
 								sx={{ ...inputSx, '& input': { textAlign: 'right', padding: '8px 10px' } }}
 							/>
 						</TableCell>
-						<TableCell sx={{ ...number, fontWeight: 700, borderRight: 0 }}>
+						<TableCell sx={{ ...number, fontWeight: 600, borderRight: 0 }}>
 							{group.amount > 0 ? formatMoney(group.amount) : '—'}
 						</TableCell>
 					</TableRow>

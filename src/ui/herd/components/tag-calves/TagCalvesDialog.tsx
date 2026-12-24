@@ -93,7 +93,7 @@ export function TagCalvesDialog({ open, onClose, batch }: TagCalvesDialogProps) 
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					Caravanear crías
 				</Typography>
@@ -164,7 +164,7 @@ export function TagCalvesDialog({ open, onClose, batch }: TagCalvesDialogProps) 
 							bgcolor: 'primary.main',
 							color: 'primary.contrastText',
 							px: 4,
-							fontWeight: 700,
+							fontWeight: 600,
 							borderRadius: '6px',
 							textTransform: 'none',
 							boxShadow: 'none',

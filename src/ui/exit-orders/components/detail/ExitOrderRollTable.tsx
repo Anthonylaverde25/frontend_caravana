@@ -43,7 +43,7 @@ export const ExitOrderRollTable: React.FC<ExitOrderRollTableProps> = ({ order, o
 		<Box>
 			<Typography
 				variant="overline"
-				sx={{ fontWeight: 800, color: 'text.secondary' }}
+				sx={{ fontWeight: 600, color: 'text.secondary' }}
 			>
 				Nómina ({order.animals.length})
 			</Typography>
@@ -78,7 +78,7 @@ export const ExitOrderRollTable: React.FC<ExitOrderRollTableProps> = ({ order, o
 										.join(' · ') || undefined
 								}
 							/>
-							<TableCell sx={{ ...textCellSx, fontSize: '0.78rem' }}>
+							<TableCell sx={{ ...textCellSx, fontSize: 'data' }}>
 								{line.from_batch?.name ?? '—'}
 								<Typography
 									component="span"
@@ -99,7 +99,7 @@ export const ExitOrderRollTable: React.FC<ExitOrderRollTableProps> = ({ order, o
 									label={line.status_label}
 									color={LINE_COLOR[line.status]}
 									variant="outlined"
-									sx={{ height: 20, fontSize: '0.66rem', fontWeight: 700 }}
+									sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
 								/>
 							</TableCell>
 							<SheetGridStatusCell

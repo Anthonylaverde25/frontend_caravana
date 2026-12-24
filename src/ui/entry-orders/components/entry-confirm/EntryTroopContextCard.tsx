@@ -13,7 +13,7 @@ interface EntryTroopContextCardProps {
 const actionBtnSx = {
   textTransform: 'none',
   fontWeight: 600,
-  fontSize: '0.78rem',
+  fontSize: 'support',
   minWidth: 0,
   px: 1,
   py: 0.35
@@ -24,7 +24,7 @@ const StripField: React.FC<{ label: string; value: string }> = ({ label, value }
     <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontWeight: 600, lineHeight: 1.2 }}>
       {label}
     </Typography>
-    <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.84rem', overflowWrap: 'anywhere' }}>
+    <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support', overflowWrap: 'anywhere' }}>
       {value}
     </Typography>
   </Box>

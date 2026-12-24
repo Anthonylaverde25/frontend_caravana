@@ -158,15 +158,15 @@ export default function BatchQuickEntryDialog({
 
   const filledInputStyle = {
     '& .MuiFilledInput-root': {
-      bgcolor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : '#f8fafc',
+      bgcolor: theme.palette.background.default,
       borderRadius: '6px',
       border: '1px solid',
       borderColor: 'divider',
       '&:hover': {
-        bgcolor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : '#f1f5f9',
+        bgcolor: theme.palette.action.hover,
       },
       '&.Mui-focused': {
-        bgcolor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : '#f1f5f9',
+        bgcolor: theme.palette.action.hover,
         borderColor: 'primary.main',
       },
       '&:before, &:after': { display: 'none' },
@@ -201,11 +201,11 @@ export default function BatchQuickEntryDialog({
         }}
       >
         <Box>
-          <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
             Ingresar Animales al Lote
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            Destino: <Box component="span" sx={{ fontWeight: 700, color: 'primary.main' }}>{batch.name}</Box>
+            Destino: <Box component="span" sx={{ fontWeight: 600, color: 'primary.main' }}>{batch.name}</Box>
           </Typography>
         </Box>
         <IconButton onClick={onClose} size="small" sx={{ color: 'text.secondary' }}>
@@ -366,7 +366,7 @@ export default function BatchQuickEntryDialog({
           sx={{
             p: 2,
             px: 3,
-            bgcolor: theme.palette.mode === 'dark' ? 'background.default' : '#f8fafc',
+            bgcolor: 'background.default',
             borderTop: 1,
             borderColor: 'divider',
             gap: 1.5,
@@ -381,12 +381,12 @@ export default function BatchQuickEntryDialog({
             disabled={isPending}
             sx={{
               px: 3,
-              fontWeight: 700,
+              fontWeight: 600,
               borderRadius: '6px',
               textTransform: 'none',
               boxShadow: 'none',
-              bgcolor: '#16a34a',
-              '&:hover': { bgcolor: '#15803d' },
+              bgcolor: 'primary.main',
+              '&:hover': { bgcolor: 'primary.dark' },
             }}
           >
             {isPending ? 'Guardando...' : 'Confirmar Ingreso'}

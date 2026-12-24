@@ -96,7 +96,7 @@ export const MilestoneWeightsDialog: React.FC<MilestoneWeightsDialogProps> = ({ 
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					{title}
 				</Typography>
@@ -113,7 +113,7 @@ export const MilestoneWeightsDialog: React.FC<MilestoneWeightsDialogProps> = ({ 
 			<DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '16px !important' }}>
 				<Alert
 					severity="info"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					Pesados dentro del plazo de la empresa, su peso cuenta como peso al nacer o de destete; pasado el
 					plazo ya es una pesada de control. Los que dejes en blanco siguen pendientes.
@@ -138,7 +138,7 @@ export const MilestoneWeightsDialog: React.FC<MilestoneWeightsDialogProps> = ({ 
 				{error && (
 					<Alert
 						severity="error"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						{error}
 					</Alert>
@@ -173,7 +173,7 @@ export const MilestoneWeightsDialog: React.FC<MilestoneWeightsDialogProps> = ({ 
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

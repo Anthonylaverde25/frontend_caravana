@@ -15,7 +15,7 @@ export default function BatchChecklist({ title, batches, selected, onChange, err
 
 	return (
 		<Stack spacing={0.5}>
-			<Typography sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary' }}>{title}</Typography>
+			<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'text.secondary' }}>{title}</Typography>
 			<Stack sx={{ maxHeight: 300, overflowY: 'auto' }}>
 				{batches.map((b) => (
 					<FormControlLabel
@@ -28,14 +28,14 @@ export default function BatchChecklist({ title, batches, selected, onChange, err
 							/>
 						}
 						label={
-							<Typography sx={{ fontSize: '0.85rem' }}>
+							<Typography sx={{ fontSize: 'data' }}>
 								{`${b.name} · ${b.heads > 0 ? `${b.heads} cab.` : 'vacío'}`}
 							</Typography>
 						}
 					/>
 				))}
 			</Stack>
-			{error && <Typography sx={{ fontSize: '0.75rem', color: 'error.main' }}>{error}</Typography>}
+			{error && <Typography sx={{ fontSize: 'min', color: 'error.main' }}>{error}</Typography>}
 		</Stack>
 	);
 }

@@ -33,10 +33,10 @@ export function HerdBatchOutOfType({ batchId, onMove }: HerdBatchOutOfTypeProps)
 				spacing={0.5}
 				sx={{ borderLeft: 3, borderColor: 'warning.main', pl: 1.5 }}
 			>
-				<Typography sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'warning.dark' }}>
+				<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'warning.dark' }}>
 					{`${rows.length} ${rows.length === 1 ? 'animal' : 'animales'} fuera del tipo del lote`}
 				</Typography>
-				<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 					{`${rows[0].batch_type_name} no recibe ${what}.`}
 					{receivers.length > 0
 						? ` ${rows.length === 1 ? 'Lo' : 'Los'} ${receivers.length === 1 ? 'recibe' : 'reciben'}: ${receivers.join(', ')}.`

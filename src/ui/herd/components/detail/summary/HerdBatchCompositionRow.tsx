@@ -33,7 +33,7 @@ export function HerdBatchCompositionRow({
 	const cell = {
 		...textCellSx,
 		height: isSex ? 30 : 36,
-		fontSize: isSex ? '0.75rem' : '0.78rem',
+		fontSize: isSex ? 'data' : 'data',
 		color: isSex ? 'text.secondary' : 'text.primary',
 		bgcolor: 'background.paper'
 	} as const;

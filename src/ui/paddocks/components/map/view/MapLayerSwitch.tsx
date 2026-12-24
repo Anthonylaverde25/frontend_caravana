@@ -14,7 +14,7 @@ const buttonSx = {
 	textTransform: 'none',
 	px: 1.75,
 	py: 0.95,
-	fontSize: '0.8rem',
+	fontSize: 'support',
 	fontWeight: 600,
 	lineHeight: 1.3,
 	border: 0,

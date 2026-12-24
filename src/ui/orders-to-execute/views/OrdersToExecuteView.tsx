@@ -118,7 +118,7 @@ export const OrdersToExecuteView: React.FC = () => {
 				{failed && (
 					<Alert
 						severity="warning"
-						sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.5 }}
+						sx={{ borderRadius: '6px', fontSize: 'support', py: 0.5 }}
 					>
 						No se pudo cargar una parte de las órdenes; lo que ves puede estar incompleto.
 					</Alert>
@@ -138,7 +138,7 @@ export const OrdersToExecuteView: React.FC = () => {
 						</FuseSvgIcon>
 						<Typography
 							variant="body1"
-							sx={{ fontWeight: 700, mt: 1 }}
+							sx={{ fontWeight: 600, mt: 1 }}
 						>
 							No hay órdenes pendientes
 						</Typography>

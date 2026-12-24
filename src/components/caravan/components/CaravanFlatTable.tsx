@@ -55,23 +55,21 @@ export function CaravanFlatTable({
 }: CaravanFlatTableProps) {
 	const theme = useTheme();
 	const isDark = theme.palette.mode === 'dark';
-	const headerBg = isDark ? '#1e293b' : '#f8fafc';
-	const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa';
-	const headerBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0';
-	const bodyBorder = isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9';
+	const headerBg = theme.palette.background.default;
+	const zebraBg = alpha(theme.palette.text.primary, 0.02);
+	const headerBorder = theme.palette.divider;
+	const bodyBorder = theme.palette.divider;
 
 	const headerCellStyle = {
 		py: 1.2,
 		px: 1.5,
-		fontSize: '0.7rem',
-		fontWeight: 700,
-		textTransform: 'uppercase' as const,
-		color: isDark ? '#94a3b8' : '#475569',
+		fontSize: 'support',
+		fontWeight: 600,
+		color: 'text.secondary',
 		borderBottom: '1px solid',
 		borderRight: '1px solid',
 		borderColor: headerBorder,
 		whiteSpace: 'nowrap' as const,
-		letterSpacing: '0.04em',
 		bgcolor: headerBg
 	};
 
@@ -114,11 +112,9 @@ export function CaravanFlatTable({
 								align="center"
 								sx={{
 									bgcolor: headerBg,
-									color: isDark ? '#94a3b8' : '#475569',
-									fontWeight: 800,
-									fontSize: '0.7rem',
-									textTransform: 'uppercase',
-									letterSpacing: '0.04em',
+									color: 'text.secondary',
+									fontWeight: 600,
+									fontSize: 'support',
 									borderBottom: '1px solid',
 									borderColor: headerBorder,
 									py: 0.8
@@ -132,10 +128,8 @@ export function CaravanFlatTable({
 								sx={{
 									bgcolor: alpha(theme.palette.primary.main, isDark ? 0.09 : 0.06),
 									color: 'primary.main',
-									fontWeight: 800,
-									fontSize: '0.7rem',
-									textTransform: 'uppercase',
-									letterSpacing: '0.04em',
+									fontWeight: 600,
+									fontSize: 'support',
 									borderBottom: '1px solid',
 									borderColor: headerBorder,
 									py: 0.8
@@ -183,9 +177,7 @@ export function CaravanFlatTable({
 							paginatedRows.map((caravan, index) => {
 								const isSelected = selectedCaravanIds.includes(caravan.id);
 								const rowBg = isSelected
-									? isDark
-										? 'rgba(99, 102, 241, 0.22)'
-										: '#e0e7ff'
+									? 'primary.soft'
 									: index % 2 === 1
 										? zebraBg
 										: 'inherit';
@@ -207,7 +199,7 @@ export function CaravanFlatTable({
 												...bodyCellStyle,
 												textAlign: 'center',
 												color: 'text.secondary',
-												fontSize: '0.75rem',
+												fontSize: 'data',
 												fontWeight: 600
 											}}
 										>
@@ -219,10 +211,10 @@ export function CaravanFlatTable({
 										>
 											<Typography
 												sx={{
-													fontFamily: 'monospace',
-													fontWeight: 800,
+													fontVariantNumeric: 'tabular-nums',
+													fontWeight: 600,
 													color: 'primary.main',
-													fontSize: '0.85rem',
+													fontSize: 'data',
 													lineHeight: 1.1,
 													'&:hover': {
 														textDecoration: 'underline'
@@ -232,26 +224,26 @@ export function CaravanFlatTable({
 												#{caravan.identification}
 											</Typography>
 											{caravan.breed && (
-												<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', display: 'block' }}>
+												<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}>
 													{caravan.breed}
 												</Typography>
 											)}
 										</TableCell>
 										<TableCell sx={bodyCellStyle}>
 											<Chip
-												label={caravan.batch_name || 'SIN LOTE'}
+												label={caravan.batch_name || 'Sin lote'}
 												size="small"
 												variant="outlined"
 												color={caravan.batch_name ? 'primary' : 'default'}
-												sx={{ fontWeight: 700, fontSize: '0.68rem', height: 22 }}
+												sx={{ fontWeight: 600, fontSize: 'min', height: 22 }}
 											/>
 										</TableCell>
 										<TableCell sx={bodyCellStyle}>
-											<Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'text.secondary' }}>
+											<Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support', color: 'text.secondary' }}>
 												{caravan.category_name || caravan.category || '-'}
 											</Typography>
 											{caravan.subcategory_name && (
-												<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', display: 'block' }}>
+												<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}>
 													{caravan.subcategory_name}
 												</Typography>
 											)}
@@ -262,7 +254,7 @@ export function CaravanFlatTable({
 												label={caravan.sex === 'M' ? 'Macho' : 'Hembra'}
 												color={caravan.sex === 'M' ? 'info' : 'secondary'}
 												variant="outlined"
-												sx={{ fontWeight: 700, fontSize: '0.68rem', height: 22 }}
+												sx={{ fontWeight: 600, fontSize: 'min', height: 22 }}
 											/>
 										</TableCell>
 										<TableCell sx={bodyCellStyle}>
@@ -272,7 +264,7 @@ export function CaravanFlatTable({
 														size="small"
 														label={caravan.female_details.is_empty ? 'Vacía' : 'Preñada'}
 														color={caravan.female_details.is_empty ? 'default' : 'secondary'}
-														sx={{ fontWeight: 700, fontSize: '0.65rem', height: 20 }}
+														sx={{ fontWeight: 600, fontSize: 'min', height: 20 }}
 													/>
 												) : (
 													<Typography variant="caption" sx={{ color: 'text.secondary' }}>Vacía</Typography>
@@ -281,19 +273,19 @@ export function CaravanFlatTable({
 												<Typography variant="caption" sx={{ color: 'text.disabled' }}>N/A</Typography>
 											)}
 										</TableCell>
-										<TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>{caravan.breed || '-'}</TableCell>
-										<TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>{caravan.teeth} D</TableCell>
+										<TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>{caravan.breed || '-'}</TableCell>
+										<TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>{caravan.teeth} D</TableCell>
 										<TableCell sx={{ ...bodyCellStyle, textAlign: 'right' }}>
-											<Typography variant="body2" sx={{ color: 'success.main', fontWeight: 700, fontSize: '0.8rem' }}>
+											<Typography variant="body2" sx={{ color: 'success.main', fontWeight: 600, fontSize: 'support' }}>
 												{caravan.current_weight ? `${caravan.current_weight} kg` : '-'}
 											</Typography>
 											{caravan.entry_weight && (
-												<Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.68rem', display: 'block' }}>
+												<Typography variant="caption" sx={{ color: 'text.disabled', fontSize: 'min', display: 'block' }}>
 													ini: {caravan.entry_weight} kg
 												</Typography>
 											)}
 										</TableCell>
-										<TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem', color: 'text.secondary' }}>
+										<TableCell sx={{ ...bodyCellStyle, fontSize: 'data', color: 'text.secondary' }}>
 											{caravan.entry_date || '-'}
 										</TableCell>
 										<TableCell sx={{ ...bodyCellStyle, borderRight: 0, textAlign: 'center' }}>

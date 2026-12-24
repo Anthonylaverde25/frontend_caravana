@@ -27,7 +27,7 @@ export default function WaterloggingExtentOptions({
 }: WaterloggingExtentOptionsProps) {
 	return (
 		<FormControl error={!!error}>
-			<FormLabel sx={{ mb: 1, fontSize: '0.875rem', fontWeight: 600 }}>{question}</FormLabel>
+			<FormLabel sx={{ mb: 1, fontSize: 'data', fontWeight: 600 }}>{question}</FormLabel>
 			<RadioGroup
 				value={value ?? ''}
 				onChange={(event) => onChange(event.target.value as WaterloggingExtent)}
@@ -46,10 +46,10 @@ export default function WaterloggingExtentOptions({
 						sx={{ alignItems: 'flex-start', m: 0, '& .MuiRadio-root': { pt: 0.5, pl: 0 } }}
 						label={
 							<Box>
-								<Typography sx={{ fontSize: '0.875rem', fontWeight: 500 }}>
+								<Typography sx={{ fontSize: 'data', fontWeight: 500 }}>
 									{EXTENT_LABEL[extent]}
 								</Typography>
-								<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+								<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 									{EXTENT_HELP[extent]}
 								</Typography>
 							</Box>

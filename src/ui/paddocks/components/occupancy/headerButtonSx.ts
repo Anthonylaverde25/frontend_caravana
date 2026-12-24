@@ -2,7 +2,7 @@
 export const HEADER_BUTTON_SX = {
 	height: 34,
 	px: 1.5,
-	fontSize: '0.8125rem',
+	fontSize: 'support',
 	fontWeight: 600,
 	textTransform: 'none',
 	borderRadius: '6px',

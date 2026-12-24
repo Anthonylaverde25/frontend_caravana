@@ -63,7 +63,7 @@ export const BatchPickerButton: React.FC<BatchPickerButtonProps> = ({ options, o
 									<FuseSvgIcon size={16}>heroicons-outline:magnifying-glass</FuseSvgIcon>
 								</InputAdornment>
 							),
-							sx: { borderRadius: '8px', fontSize: '0.84rem' }
+							sx: { borderRadius: '8px', fontSize: 'support' }
 						}}
 					/>
 				</Box>
@@ -86,7 +86,7 @@ export const BatchPickerButton: React.FC<BatchPickerButtonProps> = ({ options, o
 						bgcolor: 'background.default'
 					}}
 				>
-					<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 						<Box
 							component="b"
 							sx={{ color: 'text.primary' }}
@@ -104,7 +104,7 @@ export const BatchPickerButton: React.FC<BatchPickerButtonProps> = ({ options, o
 							px: 2,
 							borderRadius: '6px',
 							textTransform: 'none',
-							fontWeight: 700,
+							fontWeight: 600,
 							boxShadow: 'none'
 						}}
 					>

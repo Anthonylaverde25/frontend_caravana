@@ -11,7 +11,7 @@ export const primaryButtonSx = {
 	bgcolor: 'primary.main',
 	color: 'primary.contrastText',
 	px: 3,
-	fontWeight: 700,
+	fontWeight: 600,
 	borderRadius: '6px',
 	textTransform: 'none',
 	boxShadow: 'none',

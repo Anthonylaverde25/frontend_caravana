@@ -32,18 +32,18 @@ export default function BatchDragPreview({ batch, stage }: BatchDragData) {
 			<Box sx={{ minWidth: 0, flex: 1 }}>
 				<Typography
 					noWrap
-					sx={{ fontWeight: 800, fontSize: '0.8rem', color: '#333', lineHeight: 1.2 }}
+					sx={{ fontWeight: 600, fontSize: 'support', color: 'text.primary', lineHeight: 1.2 }}
 				>
 					{batch.name}
 				</Typography>
 				<Typography
 					noWrap
-					sx={{ fontSize: '0.65rem', color: '#888' }}
+					sx={{ fontSize: 'min', color: 'text.secondary' }}
 				>
 					desde {stage.name}
 				</Typography>
 			</Box>
-			<Typography sx={{ fontWeight: 900, fontSize: '0.85rem', color: stage.color, whiteSpace: 'nowrap' }}>
+			<Typography sx={{ fontWeight: 600, fontSize: 'data', color: stage.color, whiteSpace: 'nowrap' }}>
 				{head} cab.
 			</Typography>
 		</Box>

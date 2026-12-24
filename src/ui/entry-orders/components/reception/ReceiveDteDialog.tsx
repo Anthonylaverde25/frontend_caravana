@@ -51,7 +51,7 @@ export const ReceiveDteDialog: React.FC<ReceiveDteDialogProps> = ({ order, dte, 
     <Dialog open={dte != null} onClose={requestClose} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
       <Box sx={{ py: 1.5, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
         <Box>
-          <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
             Recibir · {dte ? dteLabel(dte) : ''}
           </Typography>
           <Typography variant="caption" color="text.secondary">
@@ -131,7 +131,7 @@ export const ReceiveDteDialog: React.FC<ReceiveDteDialogProps> = ({ order, dte, 
           disableElevation
           disabled={reception.isPending}
           onClick={() => reception.submit()}
-          sx={{ px: 4, fontWeight: 700, borderRadius: '6px', textTransform: 'none', whiteSpace: 'nowrap' }}
+          sx={{ px: 4, fontWeight: 600, borderRadius: '6px', textTransform: 'none', whiteSpace: 'nowrap' }}
         >
           {reception.isPending ? 'Registrando…' : 'Registrar recepción'}
         </Button>

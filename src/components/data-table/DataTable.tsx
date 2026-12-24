@@ -143,7 +143,7 @@ function DataTable<TData>(props: MaterialReactTableProps<TData>) {
 							textAlign: 'center',
 							marginX: 0,
 							color: (theme: Theme) => theme.vars.palette.text.disabled,
-							fontSize: 11
+							fontSize: 'min'
 						},
 						backgroundColor: (theme) =>
 							column.getIsPinned() ? theme.vars.palette.background.paper : 'inherit'

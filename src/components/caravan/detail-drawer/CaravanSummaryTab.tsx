@@ -27,7 +27,7 @@ function Kpi({ label, value, detail, color }: { label: string; value: string; de
 			>
 				{label}
 			</Typography>
-			<Typography sx={{ fontSize: '1.25rem', fontWeight: 700, color }}>{value}</Typography>
+			<Typography sx={{ fontSize: 'title', fontWeight: 600, color }}>{value}</Typography>
 			<Typography
 				variant="caption"
 				sx={{ color: 'text.secondary' }}
@@ -61,7 +61,7 @@ function Field({
 			</Typography>
 			<Typography
 				component="dd"
-				sx={{ m: 0, fontSize: '0.82rem', fontWeight: 600, fontFamily: mono ? 'monospace' : undefined }}
+				sx={{ m: 0, fontSize: 'support', fontWeight: 600, fontFamily: mono ? 'monospace' : undefined }}
 			>
 				{children}
 			</Typography>
@@ -72,7 +72,7 @@ function Field({
 const SectionTitle = ({ children }: { children: ReactNode }) => (
 	<Typography
 		component="h3"
-		sx={{ fontSize: '0.82rem', fontWeight: 600, mb: 1.25 }}
+		sx={{ fontSize: 'support', fontWeight: 600, mb: 1.25 }}
 	>
 		{children}
 	</Typography>
@@ -158,7 +158,7 @@ export function CaravanSummaryTab({
 									sx={{
 										p: 0,
 										minWidth: 0,
-										fontSize: '0.75rem',
+										fontSize: 'min',
 										fontWeight: 600,
 										color: 'primary.main',
 										textTransform: 'none'
@@ -208,7 +208,7 @@ export function CaravanSummaryTab({
 											sx={{
 												p: 0,
 												minWidth: 0,
-												fontSize: '0.75rem',
+												fontSize: 'min',
 												fontWeight: 600,
 												color: 'error.main',
 												textTransform: 'none'
@@ -249,7 +249,7 @@ export function CaravanSummaryTab({
 											sx={{
 												p: 0,
 												minWidth: 0,
-												fontSize: '0.75rem',
+												fontSize: 'min',
 												fontWeight: 600,
 												color: 'error.main',
 												textTransform: 'none'

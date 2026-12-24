@@ -14,7 +14,7 @@ export default function NewBatchCropAlert({ paddock }: { paddock: NewBatchPaddoc
 	return (
 		<Alert
 			severity="warning"
-			sx={{ fontSize: '0.8rem', py: 0.5 }}
+			sx={{ fontSize: 'support', py: 0.5 }}
 		>
 			{`${paddock.name} tiene un cultivo para cosecha${plants ? ` (${plants})` : ''}: los animales que entren a este lote se lo van a comer.`}
 		</Alert>

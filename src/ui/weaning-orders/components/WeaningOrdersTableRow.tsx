@@ -1,12 +1,11 @@
 import React from 'react';
 import { useNavigate } from 'react-router';
-import { Box, IconButton, LinearProgress, Stack, TableCell, TableRow, Tooltip, Typography, alpha } from '@mui/material';
+import { Box, IconButton, LinearProgress, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { WeaningOrderSummary } from '@/features/weaning-orders/types';
 import TransferOrderStatusChip, {
-  TransferOrderKindChip,
-  useTransferOrderStatusColor
-} from '@/ui/transfer-orders/components/TransferOrderStatusChip';
+  TransferOrderKindChip } from '@/ui/transfer-orders/components/TransferOrderStatusChip';
+import { TRANSFER_ORDER_STATUS_TONE } from '@/ui/transfer-orders/components/transferOrderStatusTone';
 import { destinationsOf, formatDate, formatDateTime, sheetUrl, sourcesOf, useWeaningOrderTableStyles } from './weaningOrderFormat';
 
 interface WeaningOrdersTableRowProps {
@@ -27,9 +26,8 @@ const sheetTooltip = (order: WeaningOrderSummary): string =>
 /** One weaning order, in the two-line cell pattern: the fact in bold, what qualifies it underneath. */
 export const WeaningOrdersTableRow: React.FC<WeaningOrdersTableRowProps> = ({ order, position, isZebra, onOpen, onIssue }) => {
   const navigate = useNavigate();
-  const colors = useTransferOrderStatusColor();
-  const { bodyCell, primaryText, captionText, zebraBg, border, isDark } = useWeaningOrderTableStyles();
-  const color = colors[order.status];
+  const { bodyCell, primaryText, captionText, zebraBg, border } = useWeaningOrderTableStyles();
+  const tone = `tone.${TRANSFER_ORDER_STATUS_TONE[order.status]}`;
   const progress = order.planned_head_count > 0 ? (order.weaned_head_count / order.planned_head_count) * 100 : 0;
   const iconSx = { border: '1px solid', borderColor: border, borderRadius: '6px', p: 0.5 };
   const by = order.requested_by?.name ? ` · ${order.requested_by.name}` : '';
@@ -82,7 +80,7 @@ export const WeaningOrdersTableRow: React.FC<WeaningOrdersTableRowProps> = ({ or
                   e.stopPropagation();
                   onIssue(order);
                 }}
-                sx={{ ...iconSx, p: 0.4, color: colors.ISSUED, borderColor: alpha(colors.ISSUED, 0.35) }}
+                sx={{ ...iconSx, p: 0.4, color: 'primary.main', borderColor: 'primary.main' }}
               >
                 <FuseSvgIcon size={15}>heroicons-outline:paper-airplane</FuseSvgIcon>
               </IconButton>
@@ -133,8 +131,8 @@ export const WeaningOrdersTableRow: React.FC<WeaningOrdersTableRowProps> = ({ or
             my: 0.5,
             height: 5,
             borderRadius: 3,
-            bgcolor: alpha(color, isDark ? 0.2 : 0.12),
-            '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 3 }
+            bgcolor: `${tone}.soft`,
+            '& .MuiLinearProgress-bar': { bgcolor: `${tone}.main`, borderRadius: 3 }
           }}
         />
         {order.skipped_head_count > 0 && (

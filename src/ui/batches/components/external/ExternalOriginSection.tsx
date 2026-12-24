@@ -77,14 +77,14 @@ export const ExternalOriginSection: React.FC<{ form: ExternalBatchForm }> = ({ f
           slotProps={{ popper: { sx: { zIndex: 10000 } } }}
           renderOption={({ key, ...props }, option) =>
             option.id === NEW_PROVIDER.id ? (
-              <Box component="li" key={key} {...props} sx={{ borderTop: 1, borderColor: 'divider', color: 'primary.main', fontWeight: 700 }}>
+              <Box component="li" key={key} {...props} sx={{ borderTop: 1, borderColor: 'divider', color: 'primary.main', fontWeight: 600 }}>
                 {option.name}
               </Box>
             ) : (
               <Box component="li" key={key} {...props} sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                 <span>{option.name}</span>
                 {option.cuit && (
-                  <Box component="span" sx={{ ml: 'auto', pl: 2, fontSize: '0.75rem', color: 'text.secondary' }}>
+                  <Box component="span" sx={{ ml: 'auto', pl: 2, fontSize: 'min', color: 'text.secondary' }}>
                     {formatCuit(option.cuit)}
                   </Box>
                 )}
@@ -144,7 +144,7 @@ export const ExternalOriginSection: React.FC<{ form: ExternalBatchForm }> = ({ f
             </MenuItem>
           ))}
           {providerFarms.length > 0 && <Divider />}
-          <MenuItem value={NEW_FARM} sx={{ fontWeight: 700, color: 'primary.main' }}>
+          <MenuItem value={NEW_FARM} sx={{ fontWeight: 600, color: 'primary.main' }}>
             + Nuevo establecimiento…
           </MenuItem>
         </TextField>

@@ -154,7 +154,7 @@ function BulkCaravanEntryTable({ batch }: { batch: Batch }) {
   };
 
   // Theme-aware styles
-  const headerBg = isDark ? theme.palette.background.default : '#f8f9fa';
+  const headerBg = theme.palette.background.default;
   const zebraBg = isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.015)';
   const focusBorder = theme.palette.primary.main;
 
@@ -169,7 +169,7 @@ function BulkCaravanEntryTable({ batch }: { batch: Batch }) {
   const inputSx = {
     '& .MuiInputBase-root': {
       borderRadius: 0,
-      fontSize: '0.875rem',
+      fontSize: 'data',
       backgroundColor: 'transparent',
       height: '40px',
       color: theme.palette.text.primary,
@@ -210,24 +210,24 @@ function BulkCaravanEntryTable({ batch }: { batch: Batch }) {
             <Table stickyHeader size="small" sx={{ borderCollapse: 'collapse' }}>
               <TableHead>
                 <TableRow>
-                  <TableCell align="center" sx={{ ...cellStyle, bgcolor: headerBg, color: theme.palette.text.secondary, fontWeight: 700, width: 40 }}>#</TableCell>
-                  <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 150, fontWeight: 700, px: 2, py: 1.5, color: theme.palette.text.primary }}>Caravana</TableCell>
-                  <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 140, fontWeight: 700, px: 2, py: 1.5, color: theme.palette.text.primary }}>Categoría</TableCell>
-                  <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 100, fontWeight: 700, px: 2, py: 1.5, color: theme.palette.text.primary }}>Sexo</TableCell>
-                  <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 120, fontWeight: 700, px: 2, py: 1.5, color: theme.palette.text.primary }}>Est. Reprod.</TableCell>
-                  <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 120, fontWeight: 700, px: 2, py: 1.5, color: theme.palette.text.primary }}>Est. Preñez</TableCell>
-                  <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 120, fontWeight: 700, px: 2, py: 1.5, color: theme.palette.text.primary }}>Meses Gest.</TableCell>
-                  <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 160, fontWeight: 700, px: 2, py: 1.5, color: theme.palette.text.primary }}>Raza</TableCell>
-                  <TableCell align="center" sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 100, fontWeight: 700, px: 2, py: 1.5, color: theme.palette.text.primary }}>Dientes</TableCell>
-                  <TableCell align="right" sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 100, fontWeight: 700, px: 2, py: 1.5, color: theme.palette.text.primary }}>Peso (kg)</TableCell>
-                  <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 140, fontWeight: 700, px: 2, py: 1.5, color: theme.palette.text.primary }}>Fecha Ent.</TableCell>
+                  <TableCell align="center" sx={{ ...cellStyle, bgcolor: headerBg, color: theme.palette.text.secondary, fontWeight: 600, width: 40 }}>#</TableCell>
+                  <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 150, fontWeight: 600, px: 2, py: 1.5, color: theme.palette.text.primary }}>Caravana</TableCell>
+                  <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 140, fontWeight: 600, px: 2, py: 1.5, color: theme.palette.text.primary }}>Categoría</TableCell>
+                  <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 100, fontWeight: 600, px: 2, py: 1.5, color: theme.palette.text.primary }}>Sexo</TableCell>
+                  <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 120, fontWeight: 600, px: 2, py: 1.5, color: theme.palette.text.primary }}>Est. Reprod.</TableCell>
+                  <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 120, fontWeight: 600, px: 2, py: 1.5, color: theme.palette.text.primary }}>Est. Preñez</TableCell>
+                  <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 120, fontWeight: 600, px: 2, py: 1.5, color: theme.palette.text.primary }}>Meses Gest.</TableCell>
+                  <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 160, fontWeight: 600, px: 2, py: 1.5, color: theme.palette.text.primary }}>Raza</TableCell>
+                  <TableCell align="center" sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 100, fontWeight: 600, px: 2, py: 1.5, color: theme.palette.text.primary }}>Dientes</TableCell>
+                  <TableCell align="right" sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 100, fontWeight: 600, px: 2, py: 1.5, color: theme.palette.text.primary }}>Peso (kg)</TableCell>
+                  <TableCell sx={{ ...cellStyle, bgcolor: headerBg, minWidth: 140, fontWeight: 600, px: 2, py: 1.5, color: theme.palette.text.primary }}>Fecha Ent.</TableCell>
                   <TableCell align="center" sx={{ ...cellStyle, bgcolor: headerBg, width: 50, borderRight: 0 }} />
                 </TableRow>
               </TableHead>
               <TableBody>
                 {fields.map((field, index) => (
                   <TableRow key={field.id} sx={{ '&:nth-of-type(even)': { bgcolor: zebraBg } }}>
-                    <TableCell align="center" sx={{ ...cellStyle, bgcolor: headerBg, color: theme.palette.text.disabled, fontSize: '0.75rem' }}>
+                    <TableCell align="center" sx={{ ...cellStyle, bgcolor: headerBg, color: theme.palette.text.disabled, fontSize: 'data' }}>
                       {index + 1}
                     </TableCell>
 
@@ -463,7 +463,7 @@ function BulkCaravanEntryTable({ batch }: { batch: Batch }) {
             bottom: 'var(--sheet-bottom, 0px)',
             left: 'var(--sheet-left, 0px)',
             right: 'var(--sheet-right, 0px)',
-            bgcolor: isDark ? 'rgba(18, 18, 18, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+            bgcolor: 'background.paper',
             backdropFilter: 'blur(8px)',
             borderTop: 1,
             borderColor: theme.palette.divider,
@@ -486,7 +486,7 @@ function BulkCaravanEntryTable({ batch }: { batch: Batch }) {
                 variant="contained"
                 sx={{
                   textTransform: 'none',
-                  fontWeight: 800,
+                  fontWeight: 600,
                   px: 6,
                   bgcolor: theme.palette.primary.main,
                   color: theme.palette.primary.contrastText,

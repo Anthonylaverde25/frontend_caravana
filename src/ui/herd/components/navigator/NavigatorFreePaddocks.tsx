@@ -19,11 +19,9 @@ export function NavigatorFreePaddocks({ paddocks, selectedId, onSelect }: Naviga
 		<Box sx={{ mx: 1.75, mt: 1, pt: 1.5, borderTop: 1, borderColor: 'divider' }}>
 			<Typography
 				sx={{
-					fontSize: '0.7rem',
-					fontWeight: 700,
+					fontSize: 'min',
+					fontWeight: 600,
 					color: 'text.secondary',
-					textTransform: 'uppercase',
-					letterSpacing: '0.05em'
 				}}
 			>
 				{`Libres · ${paddocks.length}`}
@@ -50,17 +48,17 @@ export function NavigatorFreePaddocks({ paddocks, selectedId, onSelect }: Naviga
 					>
 						<Typography
 							noWrap
-							sx={{ flex: 1, minWidth: 0, fontSize: '0.8rem', color: 'text.secondary' }}
+							sx={{ flex: 1, minWidth: 0, fontSize: 'support', color: 'text.secondary' }}
 						>
 							<Box
 								component="span"
-								sx={{ fontWeight: 700, color: selected ? 'primary.main' : 'text.primary' }}
+								sx={{ fontWeight: 600, color: selected ? 'primary.main' : 'text.primary' }}
 							>
 								{p.name}
 							</Box>
 							{formatHa(p.areaHa) ? ` · ${formatHa(p.areaHa)}` : ''}
 						</Typography>
-						<Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+						<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 							{p.daysResting !== null ? `descansa ${sinceLabel(p.daysResting)}` : 'sin uso'}
 						</Typography>
 					</ButtonBase>

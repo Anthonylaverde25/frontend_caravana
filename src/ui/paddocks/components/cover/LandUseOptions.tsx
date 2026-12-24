@@ -22,7 +22,7 @@ interface LandUseOptionsProps {
 export default function LandUseOptions({ question, value, onChange, error }: LandUseOptionsProps) {
 	return (
 		<FormControl error={!!error}>
-			<FormLabel sx={{ mb: 1, fontSize: '0.875rem', fontWeight: 600 }}>{question}</FormLabel>
+			<FormLabel sx={{ mb: 1, fontSize: 'data', fontWeight: 600 }}>{question}</FormLabel>
 			<RadioGroup
 				value={value ?? ''}
 				onChange={(event) => onChange(event.target.value as PaddockLandUse)}
@@ -36,10 +36,10 @@ export default function LandUseOptions({ question, value, onChange, error }: Lan
 						sx={{ alignItems: 'flex-start', m: 0, '& .MuiRadio-root': { pt: 0.5, pl: 0 } }}
 						label={
 							<Box>
-								<Typography sx={{ fontSize: '0.875rem', fontWeight: 500 }}>
+								<Typography sx={{ fontSize: 'data', fontWeight: 500 }}>
 									{LAND_USE_LABEL[use]}
 								</Typography>
-								<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+								<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 									{LAND_USE_HELP[use]}
 								</Typography>
 							</Box>

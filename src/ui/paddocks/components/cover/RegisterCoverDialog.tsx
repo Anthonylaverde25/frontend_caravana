@@ -88,7 +88,7 @@ export default function RegisterCoverDialog(props: RegisterCoverDialogProps) {
 				{replaced && (
 					<Alert
 						severity="info"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						{closesOn ? `El ${formatDate(closesOn)} se cierra` : 'Al empezar el nuevo se cierra'}
 						{` lo que tiene hoy: ${coverLabel(replaced)}, ${sinceText(replaced)}.`}
@@ -104,7 +104,7 @@ export default function RegisterCoverDialog(props: RegisterCoverDialogProps) {
 							/>
 						}
 						label="No sé desde cuándo"
-						slotProps={{ typography: { sx: { fontSize: '0.875rem' } } }}
+						slotProps={{ typography: { sx: { fontSize: 'data' } } }}
 						sx={{ mt: '4px !important' }}
 					/>
 				)}

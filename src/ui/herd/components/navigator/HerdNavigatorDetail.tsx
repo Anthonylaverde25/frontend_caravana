@@ -70,7 +70,7 @@ export function HerdNavigatorDetail({
 
 	return (
 		<Box sx={{ p: 6, textAlign: 'center' }}>
-			<Typography sx={{ fontSize: '0.9rem', color: 'text.secondary' }}>
+			<Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>
 				Elegí un potrero o un lote de la lista.
 			</Typography>
 		</Box>

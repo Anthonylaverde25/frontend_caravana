@@ -14,18 +14,18 @@ interface MapPanelRowProps {
 export default function MapPanelRow({ label, value, detail, action }: MapPanelRowProps) {
 	return (
 		<Box sx={{ display: 'flex', alignItems: 'center', gap: 2, minHeight: 48, py: 0.75 }}>
-			<Typography sx={{ width: 112, flexShrink: 0, fontSize: '0.875rem', color: 'text.secondary' }}>
+			<Typography sx={{ width: 112, flexShrink: 0, fontSize: 'data', color: 'text.secondary' }}>
 				{label}
 			</Typography>
 			<Box sx={{ flex: 1, minWidth: 0 }}>
 				<Typography
 					component="div"
-					sx={{ fontSize: '0.875rem', fontVariantNumeric: 'tabular-nums' }}
+					sx={{ fontSize: 'data', fontVariantNumeric: 'tabular-nums' }}
 				>
 					{value}
 				</Typography>
 				{detail && (
-					<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary', whiteSpace: 'pre-line' }}>
+					<Typography sx={{ fontSize: 'support', color: 'text.secondary', whiteSpace: 'pre-line' }}>
 						{detail}
 					</Typography>
 				)}

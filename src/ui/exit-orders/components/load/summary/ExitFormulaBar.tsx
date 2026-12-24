@@ -73,10 +73,10 @@ export const ExitFormulaBar: React.FC<ExitFormulaBarProps> = ({ mode, pricing, g
 					borderRight: 1,
 					borderColor: missing ? alpha(theme.palette.warning.main, 0.5) : 'divider',
 					bgcolor: missing ? alpha(theme.palette.warning.main, 0.14) : 'action.hover',
-					fontFamily: 'monospace',
+					fontVariantNumeric: 'tabular-nums',
 					fontStyle: 'italic',
-					fontWeight: 800,
-					fontSize: '0.8rem',
+					fontWeight: 600,
+					fontSize: 'support',
 					color: missing ? 'warning.dark' : 'primary.main'
 				})}
 			>
@@ -89,7 +89,7 @@ export const ExitFormulaBar: React.FC<ExitFormulaBarProps> = ({ mode, pricing, g
 					flex: 1,
 					minWidth: 0,
 					px: 1.25,
-					fontSize: '0.78rem',
+					fontSize: 'support',
 					fontFamily: missing ? undefined : 'monospace',
 					fontWeight: missing ? 600 : 500,
 					color: missing ? 'warning.dark' : 'text.primary'
@@ -116,7 +116,7 @@ export const ExitFormulaBar: React.FC<ExitFormulaBarProps> = ({ mode, pricing, g
 					borderRadius: '4px',
 					textTransform: 'none',
 					fontWeight: 600,
-					fontSize: '0.8rem',
+					fontSize: 'support',
 					whiteSpace: 'nowrap',
 					...(missing && { color: 'warning.dark' })
 				}}

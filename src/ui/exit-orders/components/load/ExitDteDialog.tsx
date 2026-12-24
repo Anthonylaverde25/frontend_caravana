@@ -57,7 +57,7 @@ export const ExitDteDialog: React.FC<ExitDteDialogProps> = ({ open, onClose, dte
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					DTE (Documento de Tránsito)
 				</Typography>
@@ -75,7 +75,7 @@ export const ExitDteDialog: React.FC<ExitDteDialogProps> = ({ open, onClose, dte
 				<Stack spacing={2.5}>
 					<Alert
 						severity="info"
-						sx={{ fontSize: '0.8rem', py: 0.5, borderRadius: '6px' }}
+						sx={{ fontSize: 'support', py: 0.5, borderRadius: '6px' }}
 					>
 						Si ya tenés el DTE, cargalo acá. Si no, el egreso se guarda igual y queda marcado «Sin DTE» para
 						cargarlo después.
@@ -143,7 +143,7 @@ export const ExitDteDialog: React.FC<ExitDteDialogProps> = ({ open, onClose, dte
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

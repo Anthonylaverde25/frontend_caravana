@@ -76,7 +76,7 @@ export const HeadsComparison: React.FC<HeadsComparisonProps> = ({ expected, rece
             value={note}
             onChange={(e) => onNote(e.target.value)}
             placeholder="Motivo (opcional), ej: murió uno en el viaje"
-            sx={{ flex: 1, px: 1, fontSize: '0.82rem', bgcolor: 'background.paper', borderRadius: '4px', border: 1, borderColor: 'divider' }}
+            sx={{ flex: 1, px: 1, fontSize: 'support', bgcolor: 'background.paper', borderRadius: '4px', border: 1, borderColor: 'divider' }}
           />
         )}
       </Stack>

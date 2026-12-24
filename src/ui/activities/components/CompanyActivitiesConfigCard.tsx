@@ -9,7 +9,6 @@ import {
   IconButton,
   Tooltip,
   CircularProgress,
-  alpha,
   Alert,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
@@ -59,18 +58,16 @@ export default function CompanyActivitiesConfigCard({ onSuccess, isModal = false
           p: 2,
           mb: 3,
           borderRadius: '8px',
-          bgcolor: '#f8fafc',
-          border: '1px solid #e2e8f0',
+          bgcolor: 'background.default',
+          border: '1px solid', borderColor: 'divider',
         }}
       >
         <Typography
           variant="caption"
           sx={{
             display: 'block',
-            fontWeight: 800,
-            color: '#64748b',
-            textTransform: 'uppercase',
-            letterSpacing: '0.5px',
+            fontWeight: 600,
+            color: 'text.secondary',
             mb: 1.5,
           }}
         >
@@ -78,7 +75,7 @@ export default function CompanyActivitiesConfigCard({ onSuccess, isModal = false
         </Typography>
 
         {hasNoEnabled ? (
-          <Alert severity="warning" sx={{ py: 0.5, fontSize: '0.8rem' }}>
+          <Alert severity="warning" sx={{ py: 0.5, fontSize: 'support' }}>
             La empresa debe tener al menos una actividad habilitada.
           </Alert>
         ) : (
@@ -90,7 +87,7 @@ export default function CompanyActivitiesConfigCard({ onSuccess, isModal = false
               overflowX: 'auto',
               py: 0.5,
               '&::-webkit-scrollbar': { height: 6 },
-              '&::-webkit-scrollbar-thumb': { bgcolor: '#cbd5e1', borderRadius: 3 },
+              '&::-webkit-scrollbar-thumb': { bgcolor: 'divider', borderRadius: 3 },
             }}
           >
             {enabledPipeline.map((stage, idx) => {
@@ -105,7 +102,7 @@ export default function CompanyActivitiesConfigCard({ onSuccess, isModal = false
                       px: 2,
                       py: 1,
                       borderRadius: '6px',
-                      bgcolor: '#ffffff',
+                      bgcolor: 'background.paper',
                       border: `1.5px solid ${color}`,
                       boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
                       display: 'flex',
@@ -114,41 +111,41 @@ export default function CompanyActivitiesConfigCard({ onSuccess, isModal = false
                     }}
                   >
                     <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: color }} />
-                    <Typography variant="body2" sx={{ fontWeight: 800, color: '#1e293b', fontSize: '0.85rem' }}>
+                    <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary', fontSize: 'data' }}>
                       {stage.name}
                     </Typography>
 
                     {stage.isInitial && (
                       <Chip
-                        label="INICIAL"
+                        label="Inicial"
                         size="small"
                         sx={{
                           height: 18,
-                          fontSize: '0.65rem',
-                          fontWeight: 900,
-                          bgcolor: alpha('#10b981', 0.15),
-                          color: '#059669',
+                          fontSize: 'min',
+                          fontWeight: 600,
+                          bgcolor: 'tone.done.soft',
+                          color: 'tone.done.main',
                         }}
                       />
                     )}
 
                     {stage.isFinal && (
                       <Chip
-                        label="ÚLTIMO DESTINO"
+                        label="Último destino"
                         size="small"
                         sx={{
                           height: 18,
-                          fontSize: '0.65rem',
-                          fontWeight: 900,
-                          bgcolor: alpha('#f59e0b', 0.15),
-                          color: '#d97706',
+                          fontSize: 'min',
+                          fontWeight: 600,
+                          bgcolor: 'tone.attention.soft',
+                          color: 'tone.attention.main',
                         }}
                       />
                     )}
                   </Box>
 
                   {!isLast && (
-                    <FuseSvgIcon size={18} sx={{ color: '#94a3b8' }}>
+                    <FuseSvgIcon size={18} sx={{ color: 'text.secondary' }}>
                       heroicons-outline:arrow-right
                     </FuseSvgIcon>
                   )}
@@ -173,15 +170,15 @@ export default function CompanyActivitiesConfigCard({ onSuccess, isModal = false
                 px: 2,
                 borderRadius: '8px',
                 border: '1px solid',
-                borderColor: item.isEnabled ? '#e2e8f0' : '#f1f5f9',
-                bgcolor: item.isEnabled ? '#ffffff' : '#f8fafc',
+                borderColor: item.isEnabled ? 'divider' : 'divider',
+                bgcolor: item.isEnabled ? 'background.paper' : 'background.default',
                 opacity: item.isEnabled ? 1 : 0.65,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 transition: 'all 0.2s',
                 '&:hover': {
-                  borderColor: item.isEnabled ? '#cbd5e1' : '#f1f5f9',
+                  borderColor: item.isEnabled ? 'divider' : 'divider',
                   boxShadow: item.isEnabled ? '0 2px 6px rgba(0,0,0,0.03)' : 'none',
                 },
               }}
@@ -194,7 +191,7 @@ export default function CompanyActivitiesConfigCard({ onSuccess, isModal = false
                     size="small"
                     disabled={index === 0 || !item.isEnabled}
                     onClick={() => handleMove(index, 'up')}
-                    sx={{ p: 0.2, color: '#94a3b8', '&:hover': { color: '#0f172a' } }}
+                    sx={{ p: 0.2, color: 'text.secondary', '&:hover': { color: 'text.primary' } }}
                   >
                     <FuseSvgIcon size={14}>heroicons-outline:chevron-up</FuseSvgIcon>
                   </IconButton>
@@ -202,7 +199,7 @@ export default function CompanyActivitiesConfigCard({ onSuccess, isModal = false
                     size="small"
                     disabled={index === items.length - 1 || !item.isEnabled}
                     onClick={() => handleMove(index, 'down')}
-                    sx={{ p: 0.2, color: '#94a3b8', '&:hover': { color: '#0f172a' } }}
+                    sx={{ p: 0.2, color: 'text.secondary', '&:hover': { color: 'text.primary' } }}
                   >
                     <FuseSvgIcon size={14}>heroicons-outline:chevron-down</FuseSvgIcon>
                   </IconButton>
@@ -221,10 +218,10 @@ export default function CompanyActivitiesConfigCard({ onSuccess, isModal = false
                 <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: color }} />
 
                 <Box>
-                  <Typography variant="body2" sx={{ fontWeight: 800, color: '#1e293b' }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>
                     {item.name}
                   </Typography>
-                  <Typography variant="caption" sx={{ color: '#94a3b8', fontWeight: 600 }}>
+                  <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
                     Código: {item.code}
                   </Typography>
                 </Box>
@@ -246,16 +243,16 @@ export default function CompanyActivitiesConfigCard({ onSuccess, isModal = false
                         ) : undefined
                       }
                       sx={{
-                        fontWeight: 800,
-                        fontSize: '0.72rem',
+                        fontWeight: 600,
+                        fontSize: 'min',
                         height: 24,
-                        bgcolor: item.isInitial ? alpha('#10b981', 0.15) : 'transparent',
-                        color: item.isInitial ? '#059669' : '#94a3b8',
-                        borderColor: item.isInitial ? '#10b981' : '#e2e8f0',
+                        bgcolor: item.isInitial ? 'tone.done.soft' : 'transparent',
+                        color: item.isInitial ? 'tone.done.main' : 'text.secondary',
+                        borderColor: item.isInitial ? 'tone.done.main' : 'divider',
                         borderWidth: 1,
                         borderStyle: 'solid',
                         '&:hover': {
-                          bgcolor: item.isEnabled ? alpha('#10b981', 0.1) : 'transparent',
+                          bgcolor: item.isEnabled ? 'tone.done.soft' : 'transparent',
                         },
                       }}
                     />
@@ -276,16 +273,16 @@ export default function CompanyActivitiesConfigCard({ onSuccess, isModal = false
                         ) : undefined
                       }
                       sx={{
-                        fontWeight: 800,
-                        fontSize: '0.72rem',
+                        fontWeight: 600,
+                        fontSize: 'min',
                         height: 24,
-                        bgcolor: item.isFinal ? alpha('#f59e0b', 0.15) : 'transparent',
-                        color: item.isFinal ? '#d97706' : '#94a3b8',
-                        borderColor: item.isFinal ? '#f59e0b' : '#e2e8f0',
+                        bgcolor: item.isFinal ? 'tone.attention.soft' : 'transparent',
+                        color: item.isFinal ? 'tone.attention.main' : 'text.secondary',
+                        borderColor: item.isFinal ? 'tone.attention.main' : 'divider',
                         borderWidth: 1,
                         borderStyle: 'solid',
                         '&:hover': {
-                          bgcolor: item.isEnabled ? alpha('#f59e0b', 0.1) : 'transparent',
+                          bgcolor: item.isEnabled ? 'tone.attention.soft' : 'transparent',
                         },
                       }}
                     />
@@ -309,7 +306,7 @@ export default function CompanyActivitiesConfigCard({ onSuccess, isModal = false
           }
           sx={{
             textTransform: 'none',
-            fontWeight: 800,
+            fontWeight: 600,
             borderRadius: '6px',
             px: 3,
             boxShadow: 'none',

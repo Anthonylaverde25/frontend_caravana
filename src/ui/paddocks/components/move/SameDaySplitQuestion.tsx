@@ -23,7 +23,7 @@ const dayText = (iso: string) => (iso === todayIso() ? `hoy, ${iso.split('-').re
 export default function SameDaySplitQuestion({ codes, date, value, onChange }: SameDaySplitQuestionProps) {
 	return (
 		<Stack sx={{ mt: 0.5 }}>
-			<Typography sx={{ fontSize: '0.82rem', fontWeight: 700 }}>
+			<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>
 				{`${codes.join(' y ')} se juntaron y se separan ${dayText(date)}. ¿Llegaron a estar juntos?`}
 			</Typography>
 			<RadioGroup
@@ -34,7 +34,7 @@ export default function SameDaySplitQuestion({ codes, date, value, onChange }: S
 					value="true"
 					control={<Radio size="small" />}
 					label={
-						<Typography sx={{ fontSize: '0.82rem' }}>
+						<Typography sx={{ fontSize: 'support' }}>
 							Sí, estuvieron juntos unas horas: los toros de las dos órdenes cuentan como posibles padres ese día
 						</Typography>
 					}
@@ -43,7 +43,7 @@ export default function SameDaySplitQuestion({ codes, date, value, onChange }: S
 					value="false"
 					control={<Radio size="small" />}
 					label={
-						<Typography sx={{ fontSize: '0.82rem' }}>
+						<Typography sx={{ fontSize: 'support' }}>
 							No, fue un error de carga: la juntada no cuenta para los posibles padres
 						</Typography>
 					}

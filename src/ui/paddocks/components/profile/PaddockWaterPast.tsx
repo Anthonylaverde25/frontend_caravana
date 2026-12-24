@@ -32,7 +32,7 @@ export default function PaddockWaterPast({ paddock }: { paddock: PaddockOccupanc
 							justifyContent: 'space-between',
 							gap: 2,
 							minHeight: 32,
-							fontSize: '0.875rem',
+							fontSize: 'data',
 							fontVariantNumeric: 'tabular-nums'
 						}}
 					>
@@ -46,7 +46,7 @@ export default function PaddockWaterPast({ paddock }: { paddock: PaddockOccupanc
 					</Box>
 				))
 			) : (
-				<Typography sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>
 					{waterTendencyLabel(paddock) ?? 'Sin anegamientos cargados.'}
 				</Typography>
 			)}

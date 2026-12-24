@@ -21,7 +21,7 @@ export default function BullInServiceChip({ bull }: { bull: BusyBull }) {
 			clickable
 			title={`${bull.order_code}${since}. Abrir la orden.`}
 			onClick={() => navigate(`/gestation/services/conventional?orderId=${bull.order_id}`)}
-			sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700 }}
+			sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
 		/>
 	);
 }

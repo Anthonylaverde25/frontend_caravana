@@ -36,7 +36,7 @@ export default function JoinServiceChoiceField({ moves, value, onChange, error }
 			spacing={0.5}
 			sx={{ px: 1.5, py: 1, borderRadius: '6px', bgcolor: 'action.hover' }}
 		>
-			<Typography sx={{ fontSize: '0.85rem' }}>
+			<Typography sx={{ fontSize: 'data' }}>
 				{`${names} ${plural ? 'van' : 'va'} a quedar con ${bullCount > 0 ? `los ${bullCount} toros` : 'los toros'} de ${where}`}
 				{withBulls.map((o, i) => (
 					<Fragment key={o.orderId}>
@@ -51,7 +51,7 @@ export default function JoinServiceChoiceField({ moves, value, onChange, error }
 				))}
 				{'. Mientras sigan juntos, todos son posibles padres.'}
 			</Typography>
-			<Typography sx={{ fontSize: '0.85rem', fontWeight: 700, pt: 0.5 }}>
+			<Typography sx={{ fontSize: 'data', fontWeight: 600, pt: 0.5 }}>
 				{`¿Qué servicio ${plural ? 'los' : 'lo'} lleva al tacto?`}
 			</Typography>
 			<RadioGroup
@@ -64,11 +64,11 @@ export default function JoinServiceChoiceField({ moves, value, onChange, error }
 						key={o.orderId}
 						value={String(o.orderId)}
 						control={<Radio size="small" />}
-						label={<Typography sx={{ fontSize: '0.85rem', fontFamily: 'monospace' }}>{o.code}</Typography>}
+						label={<Typography sx={{ fontSize: 'data', fontVariantNumeric: 'tabular-nums' }}>{o.code}</Typography>}
 					/>
 				))}
 			</RadioGroup>
-			<Typography sx={{ fontSize: '0.78rem', color: error ? 'error.main' : 'text.secondary' }}>
+			<Typography sx={{ fontSize: 'support', color: error ? 'error.main' : 'text.secondary' }}>
 				{error ?? 'Esa orden le hace el tacto desde la fecha del movimiento; el otro servicio sigue como está.'}
 			</Typography>
 		</Stack>

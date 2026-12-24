@@ -76,7 +76,7 @@ export function VoidCastrationDialog({ open, onClose, caravan }: VoidCastrationD
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.05rem', fontWeight: 600 }}
+					sx={{ fontSize: 'section', fontWeight: 600 }}
 				>
 					Anular castración
 				</Typography>
@@ -100,7 +100,7 @@ export function VoidCastrationDialog({ open, onClose, caravan }: VoidCastrationD
 						</Typography>
 						<Typography
 							variant="body2"
-							sx={{ color: 'text.secondary', mt: 0.5, fontSize: '0.85rem' }}
+							sx={{ color: 'text.secondary', mt: 0.5, fontSize: 'data' }}
 						>
 							Castrado el {castration?.castrated_on ?? '—'}
 							{castration?.method_label ? ` · ${castration.method_label}` : ''}
@@ -170,7 +170,7 @@ export function VoidCastrationDialog({ open, onClose, caravan }: VoidCastrationD
 					color="error"
 					sx={{
 						px: 3,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none'

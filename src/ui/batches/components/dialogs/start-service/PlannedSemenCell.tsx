@@ -21,13 +21,13 @@ export default function PlannedSemenCell({ value, options, disabled, onChange }:
       onClick={(e) => e.stopPropagation()}
       onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
       SelectProps={{ displayEmpty: true }}
-      InputProps={{ disableUnderline: true, sx: { fontSize: '0.78rem' } }}
+      InputProps={{ disableUnderline: true, sx: { fontSize: 'support' } }}
     >
-      <MenuItem value="" sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+      <MenuItem value="" sx={{ fontSize: 'support', color: 'text.secondary' }}>
         Se decide en la manga
       </MenuItem>
       {options.map((option) => (
-        <MenuItem key={option.itemId} value={option.itemId} sx={{ fontSize: '0.8rem' }}>
+        <MenuItem key={option.itemId} value={option.itemId} sx={{ fontSize: 'support' }}>
           {option.label}
         </MenuItem>
       ))}

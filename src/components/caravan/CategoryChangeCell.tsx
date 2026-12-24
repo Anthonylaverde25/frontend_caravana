@@ -79,7 +79,7 @@ export const CategoryChangeCell: React.FC<CategoryChangeCellProps> = ({
         SelectProps={{ displayEmpty: true }}
         inputProps={{ 'aria-label': ariaLabel }}
         sx={{
-          '& .MuiInputBase-root': { fontSize: '0.8rem', bgcolor: value ? 'action.selected' : 'background.paper' },
+          '& .MuiInputBase-root': { fontSize: 'support', bgcolor: value ? 'action.selected' : 'background.paper' },
           '& .MuiInputBase-input': { py: 0.6 }
         }}
       >
@@ -93,7 +93,7 @@ export const CategoryChangeCell: React.FC<CategoryChangeCellProps> = ({
           <MenuItem
             key={option.key}
             value={option.key}
-            sx={{ pl: option.subcategoryId != null ? 4 : 2, fontWeight: option.subcategoryId == null ? 700 : 400 }}
+            sx={{ pl: option.subcategoryId != null ? 4 : 2, fontWeight: option.subcategoryId == null ? 600 : 400 }}
           >
             {option.label}
             {option.key === currentKey ? ' (actual)' : ''}
@@ -104,7 +104,7 @@ export const CategoryChangeCell: React.FC<CategoryChangeCellProps> = ({
         <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
           {flags.map((flag) => (
             <Tooltip key={flag.label} title={flag.tooltip}>
-              <Chip size="small" color="warning" variant="outlined" label={flag.label} sx={{ height: 20, fontSize: '0.68rem' }} />
+              <Chip size="small" color="warning" variant="outlined" label={flag.label} sx={{ height: 20, fontSize: 'min' }} />
             </Tooltip>
           ))}
         </Stack>

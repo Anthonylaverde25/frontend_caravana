@@ -35,11 +35,11 @@ export default function ProfileSection({ title, note, actions, flush = false, ch
 				<Box sx={{ minWidth: 0 }}>
 					<Typography
 						component="h2"
-						sx={{ fontSize: '1rem', fontWeight: 600, lineHeight: 1.4 }}
+						sx={{ fontSize: 'section', fontWeight: 600, lineHeight: 1.4 }}
 					>
 						{title}
 					</Typography>
-					{note && <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>{note}</Typography>}
+					{note && <Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{note}</Typography>}
 				</Box>
 				{actions}
 			</Box>

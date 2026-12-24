@@ -12,7 +12,7 @@ export const softButtonSx = (open: boolean): SxProps<Theme> => ({
 	borderRadius: '8px',
 	textTransform: 'none',
 	fontWeight: 600,
-	fontSize: '0.82rem',
+	fontSize: 'support',
 	whiteSpace: 'nowrap',
 	color: open ? 'primary.main' : 'text.primary',
 	bgcolor: open ? 'action.selected' : 'action.hover',

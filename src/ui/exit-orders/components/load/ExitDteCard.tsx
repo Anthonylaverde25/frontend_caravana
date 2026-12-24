@@ -44,7 +44,7 @@ export const ExitDteCard: React.FC<ExitDteCardProps> = ({ dte, onOpen }) => {
 				<Typography sx={sectionTitleSx}>DTE</Typography>
 				<Typography
 					noWrap
-					sx={{ fontSize: '0.86rem', fontWeight: 600, color: loaded ? 'text.primary' : 'warning.dark' }}
+					sx={{ fontSize: 'data', fontWeight: 600, color: loaded ? 'text.primary' : 'warning.dark' }}
 				>
 					{loaded ? `N° ${number}` : 'Sin cargar'}
 				</Typography>

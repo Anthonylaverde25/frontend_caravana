@@ -44,8 +44,8 @@ const LotLine: React.FC<{
       sx={{
         flex: 1,
         minWidth: 0,
-        fontWeight: 700,
-        fontSize: '0.85rem',
+        fontWeight: 600,
+        fontSize: 'data',
         color: muted ? 'text.secondary' : 'text.primary'
       }}
       noWrap
@@ -92,7 +92,7 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
   return (
     <Box>
       {!inStep && (
-        <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.8rem', mb: 1 }}>
+        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support', mb: 1 }}>
           Destino
         </Typography>
       )}
@@ -110,7 +110,7 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
           '& .MuiToggleButton-root': {
             textTransform: 'none',
             fontWeight: 600,
-            ...(inStep && { px: 0.5, fontSize: '0.8rem' })
+            ...(inStep && { px: 0.5, fontSize: 'support' })
           }
         }}
       >
@@ -143,7 +143,7 @@ export const ReceptionDestinationBlock: React.FC<ReceptionDestinationBlockProps>
                   : undefined
               }
             >
-              {inStep && <Typography sx={{ fontWeight: 700, fontSize: '0.86rem' }}>{sex === 'M' ? 'Machos' : 'Hembras'}</Typography>}
+              {inStep && <Typography sx={{ fontWeight: 600, fontSize: 'data' }}>{sex === 'M' ? 'Machos' : 'Hembras'}</Typography>}
               <DestinationBatchField
                 variant={inStep ? 'button' : 'field'}
                 label={sex === 'M' ? 'Machos' : 'Hembras'}

@@ -42,7 +42,7 @@ export const ResolveIncidentDialog: React.FC<ResolveIncidentDialogProps> = ({ or
   return (
     <Dialog open={incident != null} onClose={resolve.isPending ? undefined : onClose} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
       <Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
-        <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+        <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
           Resolver novedad
         </Typography>
         <IconButton onClick={onClose} size="small" disabled={resolve.isPending} sx={{ color: 'primary.main' }}>
@@ -53,7 +53,7 @@ export const ResolveIncidentDialog: React.FC<ResolveIncidentDialogProps> = ({ or
       <DialogContent sx={{ p: 3 }}>
         <Stack spacing={2.5}>
           <Alert severity="warning" icon={<FuseSvgIcon size={18}>heroicons-outline:flag</FuseSvgIcon>} sx={{ borderRadius: '6px' }}>
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {incident?.type_label}
             </Typography>
             <Typography variant="body2">{incident?.detail}</Typography>
@@ -91,7 +91,7 @@ export const ResolveIncidentDialog: React.FC<ResolveIncidentDialogProps> = ({ or
           disableElevation
           disabled={resolve.isPending}
           onClick={submit}
-          sx={{ px: 4, fontWeight: 700, borderRadius: '6px', textTransform: 'none' }}
+          sx={{ px: 4, fontWeight: 600, borderRadius: '6px', textTransform: 'none' }}
         >
           {resolve.isPending ? 'Guardando…' : 'Resolver'}
         </Button>

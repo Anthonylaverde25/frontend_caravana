@@ -27,15 +27,15 @@ function BreedingEligibilityChip({ status, reasonLabel, size = 'small' }: Breedi
 	}
 
 	if (status === 'ELIGIBLE') {
-		return <Chip size={size} label="APTA" color="success" variant="outlined" sx={{ fontWeight: 700, fontSize: '0.65rem' }} />;
+		return <Chip size={size} label="Apta" color="success" variant="outlined" sx={{ fontWeight: 600, fontSize: 'min' }} />;
 	}
 
 	return (
 		<Tooltip title={reasonLabel ?? 'Excluida de reproducción sin motivo indicado'}>
 			<Chip
 				size={size}
-				label={reasonLabel ? `EXCLUIDA · ${reasonLabel}` : 'EXCLUIDA'}
-				sx={{ fontWeight: 700, fontSize: '0.65rem', maxWidth: 220, bgcolor: 'action.selected', color: 'text.secondary' }}
+				label={reasonLabel ? `EXCLUIDA · ${reasonLabel}` : 'Excluida'}
+				sx={{ fontWeight: 600, fontSize: 'min', maxWidth: 220, bgcolor: 'action.selected', color: 'text.secondary' }}
 			/>
 		</Tooltip>
 	);

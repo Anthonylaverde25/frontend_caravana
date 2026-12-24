@@ -45,12 +45,12 @@ export const getCaravanColumns = (): MRT_ColumnDef<Caravan>[] => [
     enableColumnFilter: false,
     enableColumnActions: false,
     GroupedCell: ({ cell, row }) => (
-      <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'primary.main', display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'primary.main', display: 'flex', alignItems: 'center', gap: 1 }}>
         <Chip 
           label={`LOTE: ${cell.getValue<string>() || 'SIN ASIGNAR'}`}
           color="primary"
           size="small"
-          sx={{ fontWeight: 800, borderRadius: '4px' }}
+          sx={{ fontWeight: 600, borderRadius: '4px' }}
         />
         <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary' }}>
           ({row.subRows?.length || 0} animales)
@@ -61,12 +61,12 @@ export const getCaravanColumns = (): MRT_ColumnDef<Caravan>[] => [
       const val = cell.getValue<string>();
       return (
         <Chip
-          label={val || 'SIN LOTE'}
+          label={val || 'Sin lote'}
           size="small"
           variant="outlined"
           sx={{ 
-            fontWeight: 700, 
-            fontSize: '0.65rem',
+            fontWeight: 600, 
+            fontSize: 'min',
             height: 20,
             color: val ? 'primary.main' : 'text.disabled',
             borderColor: val ? 'primary.main' : 'divider',
@@ -82,7 +82,7 @@ export const getCaravanColumns = (): MRT_ColumnDef<Caravan>[] => [
     size: 150,
     Cell: ({ cell, row }) => (
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-        <Typography variant="body2" sx={{ fontWeight: 700, color: 'primary.main', fontSize: '0.875rem' }}>
+        <Typography variant="body2" sx={{ fontWeight: 600, color: 'primary.main', fontSize: 'data' }}>
           {cell.getValue<string>()}
         </Typography>
       </Box>
@@ -97,11 +97,11 @@ export const getCaravanColumns = (): MRT_ColumnDef<Caravan>[] => [
       const subName = row.original.subcategory_name;
       return (
         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-          <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary', fontSize: '0.85rem' }}>
+          <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary', fontSize: 'data' }}>
             {catName}
           </Typography>
           {subName && (
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min' }}>
               {subName}
             </Typography>
           )}
@@ -114,7 +114,7 @@ export const getCaravanColumns = (): MRT_ColumnDef<Caravan>[] => [
     header: 'Raza',
     size: 120,
     Cell: ({ cell }) => (
-      <Typography variant="body2" sx={{ fontWeight: 500, color: 'text.primary', fontSize: '0.875rem' }}>
+      <Typography variant="body2" sx={{ fontWeight: 500, color: 'text.primary', fontSize: 'data' }}>
         {cell.getValue<string>() || '-'}
       </Typography>
     ),
@@ -128,8 +128,8 @@ export const getCaravanColumns = (): MRT_ColumnDef<Caravan>[] => [
     Cell: ({ cell }) => {
       const val = cell.getValue<string>();
       return (
-        <Typography variant="caption" sx={{ fontWeight: 700, color: val === 'M' ? 'primary.main' : 'secondary.main' }}>
-          {val === 'M' ? 'MACHO' : val === 'H' ? 'HEMBRA' : val || '-'}
+        <Typography variant="caption" sx={{ fontWeight: 600, color: val === 'M' ? 'primary.main' : 'secondary.main' }}>
+          {val === 'M' ? 'Macho' : val === 'H' ? 'Hembra' : val || '-'}
         </Typography>
       );
     },
@@ -153,13 +153,13 @@ export const getCaravanColumns = (): MRT_ColumnDef<Caravan>[] => [
       const phys = row.original.physiological_state;
       if (!phys) {
         const details = row.original.female_details;
-        if (!details) return <Typography variant="caption">VACÍA</Typography>;
+        if (!details) return <Typography variant="caption">Vacía</Typography>;
         return (
           <Chip 
-            label={details.is_empty ? 'VACÍA' : 'PREÑADA'} 
+            label={details.is_empty ? 'Vacía' : 'Preñada'} 
             size="small" 
             color={details.is_empty ? 'default' : 'secondary'}
-            sx={{ fontWeight: 700, fontSize: '0.65rem', height: 20 }}
+            sx={{ fontWeight: 600, fontSize: 'min', height: 20 }}
           />
         );
       }
@@ -201,7 +201,7 @@ export const getCaravanColumns = (): MRT_ColumnDef<Caravan>[] => [
           size="small"
           color={chipColor}
           variant={stateCode === 'EMPTY_DRY' || stateCode === 'CALF_LOST' ? 'outlined' : 'filled'}
-          sx={{ fontWeight: 700, fontSize: '0.65rem', height: 20 }}
+          sx={{ fontWeight: 600, fontSize: 'min', height: 20 }}
         />
       );
     },
@@ -237,7 +237,7 @@ export const getCaravanColumns = (): MRT_ColumnDef<Caravan>[] => [
     muiTableHeadCellProps: { align: 'right' },
     muiTableBodyCellProps: { align: 'right' },
     Cell: ({ cell }) => cell.getValue() ? (
-      <Typography variant="body2" sx={{ color: 'success.main', fontWeight: 700 }}>
+      <Typography variant="body2" sx={{ color: 'success.main', fontWeight: 600 }}>
         {cell.getValue<number>().toLocaleString()} kg
       </Typography>
     ) : '-',
@@ -252,7 +252,7 @@ export const getCaravanColumns = (): MRT_ColumnDef<Caravan>[] => [
       const val = cell.getValue<string>();
       if (!val) return '-';
       return (
-        <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8125rem' }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: 'support' }}>
           {val}
         </Typography>
       );

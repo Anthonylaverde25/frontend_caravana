@@ -75,7 +75,7 @@ export default function ConsumptionHistoryGrid({ rows }: { rows: BatchHistoryRow
 								{row.headsTreated}
 							</TableCell>
 							<TableCell
-								sx={{ ...textCellSx, fontWeight: 700, ...strike }}
+								sx={{ ...textCellSx, fontWeight: 600, ...strike }}
 								align="right"
 							>
 								{formatMoney(row.cost)}
@@ -106,7 +106,7 @@ export default function ConsumptionHistoryGrid({ rows }: { rows: BatchHistoryRow
 								<Link
 									component={RouterLink}
 									to={href}
-									sx={{ fontSize: '0.82rem', fontWeight: 600 }}
+									sx={{ fontSize: 'support', fontWeight: 600 }}
 								>
 									{row.reference.label}
 								</Link>

@@ -34,42 +34,42 @@ const TYPE_CONFIG: Record<
   }
 > = {
   ENTRY: {
-    label: 'ENTRADA',
+    label: 'Entrada',
     icon: 'heroicons-outline:arrow-down-circle',
     color: 'success',
   },
   TRANSFER: {
-    label: 'TRANSFERENCIA',
+    label: 'Transferencia',
     icon: 'heroicons-outline:arrows-right-left',
     color: 'primary',
   },
   EXIT: {
-    label: 'SALIDA',
+    label: 'Salida',
     icon: 'heroicons-outline:arrow-up-circle',
     color: 'warning',
   },
   SALE: {
-    label: 'VENTA',
+    label: 'Venta',
     icon: 'heroicons-outline:banknotes',
     color: 'warning',
   },
   TRANSFER_VOID: {
-    label: 'PASO DESHECHO',
+    label: 'Paso deshecho',
     icon: 'heroicons-outline:arrow-uturn-left',
     color: 'primary',
   },
   SALE_VOID: {
-    label: 'VENTA ANULADA',
+    label: 'Venta anulada',
     icon: 'heroicons-outline:arrow-uturn-left',
     color: 'primary',
   },
   DEATH: {
-    label: 'MUERTE',
+    label: 'Muerte',
     icon: 'heroicons-outline:x-circle',
     color: 'default',
   },
   ORIGIN: {
-    label: 'ORIGEN',
+    label: 'Origen',
     icon: 'heroicons-outline:home',
     color: 'default',
   },
@@ -87,23 +87,21 @@ export default function MovementDataTable({
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
-  const headerBg = isDark ? '#1e293b' : '#f8fafc';
-  const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa';
-  const headerBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0';
-  const bodyBorder = isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9';
+  const headerBg = theme.palette.background.default;
+  const zebraBg = alpha(theme.palette.text.primary, 0.02);
+  const headerBorder = theme.palette.divider;
+  const bodyBorder = theme.palette.divider;
 
   const headerCellStyle = {
     py: 1.5,
     px: 1.5,
-    fontSize: '0.7rem',
-    fontWeight: 700,
-    textTransform: 'uppercase' as const,
-    color: isDark ? '#94a3b8' : '#475569',
+    fontSize: 'support',
+    fontWeight: 600,
+    color: 'text.secondary',
     borderBottom: '1px solid',
     borderRight: '1px solid',
     borderColor: headerBorder,
     whiteSpace: 'nowrap' as const,
-    letterSpacing: '0.04em',
     bgcolor: headerBg,
   };
 
@@ -196,11 +194,9 @@ export default function MovementDataTable({
                   align="center"
                   sx={{
                     bgcolor: headerBg,
-                    color: isDark ? '#94a3b8' : '#475569',
-                    fontWeight: 800,
-                    fontSize: '0.7rem',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.04em',
+                    color: 'text.secondary',
+                    fontWeight: 600,
+                    fontSize: 'support',
                     borderBottom: '1px solid',
                     borderRight: '1px solid',
                     borderColor: headerBorder,
@@ -215,10 +211,8 @@ export default function MovementDataTable({
                   sx={{
                     bgcolor: alpha(theme.palette.primary.main, isDark ? 0.09 : 0.05),
                     color: 'primary.main',
-                    fontWeight: 800,
-                    fontSize: '0.7rem',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.04em',
+                    fontWeight: 600,
+                    fontSize: 'support',
                     borderBottom: '1px solid',
                     borderRight: '1px solid',
                     borderColor: headerBorder,
@@ -232,11 +226,9 @@ export default function MovementDataTable({
                   align="center"
                   sx={{
                     bgcolor: headerBg,
-                    color: isDark ? '#94a3b8' : '#475569',
-                    fontWeight: 800,
-                    fontSize: '0.7rem',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.04em',
+                    color: 'text.secondary',
+                    fontWeight: 600,
+                    fontSize: 'support',
                     borderBottom: '1px solid',
                     borderColor: headerBorder,
                     py: 1,
@@ -289,7 +281,7 @@ export default function MovementDataTable({
                         ...bodyCellStyle,
                         textAlign: 'center',
                         color: 'text.secondary',
-                        fontSize: '0.75rem',
+                        fontSize: 'data',
                         fontWeight: 600,
                       }}
                     >
@@ -309,10 +301,10 @@ export default function MovementDataTable({
                         <Typography
                           component="span"
                           sx={{
-                            fontFamily: 'monospace',
-                            fontWeight: 800,
+                            fontVariantNumeric: 'tabular-nums',
+                            fontWeight: 600,
                             color: 'text.disabled',
-                            fontSize: '0.85rem',
+                            fontSize: 'data',
                           }}
                         >
                           #N/A
@@ -333,8 +325,8 @@ export default function MovementDataTable({
                         color={config.color}
                         variant={config.color === 'default' ? 'filled' : 'outlined'}
                         sx={{
-                          fontWeight: 700,
-                          fontSize: '0.68rem',
+                          fontWeight: 600,
+                          fontSize: 'min',
                           height: 24,
                           letterSpacing: '0.02em',
                         }}
@@ -351,7 +343,7 @@ export default function MovementDataTable({
                           variant="body2"
                           sx={{
                             fontWeight: 600,
-                            fontSize: '0.78rem',
+                            fontSize: 'support',
                             color: 'text.primary',
                           }}
                         >
@@ -369,8 +361,8 @@ export default function MovementDataTable({
                         <Typography
                           variant="caption"
                           sx={{
-                            fontWeight: 700,
-                            fontSize: '0.78rem',
+                            fontWeight: 600,
+                            fontSize: 'support',
                             color: 'text.secondary',
                           }}
                         >
@@ -386,7 +378,7 @@ export default function MovementDataTable({
                         sx={{
                           color: movement.observations ? 'text.secondary' : 'text.disabled',
                           fontStyle: movement.observations ? 'italic' : 'normal',
-                          fontSize: '0.78rem',
+                          fontSize: 'support',
                         }}
                       >
                         {movement.observations || '-'}
@@ -408,7 +400,7 @@ export default function MovementDataTable({
                         heroicons-outline:magnifying-glass
                       </FuseSvgIcon>
                     </Box>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                       No se encontraron movimientos registrados
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
@@ -438,7 +430,7 @@ export default function MovementDataTable({
             borderTop: '1px solid',
             borderColor: theme.palette.divider,
             '.MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows': {
-              fontSize: '0.78rem',
+              fontSize: 'support',
               color: 'text.secondary',
             },
           }}

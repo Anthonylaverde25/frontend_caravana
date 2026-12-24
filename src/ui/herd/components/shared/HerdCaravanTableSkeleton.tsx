@@ -6,7 +6,7 @@ import {
 	TableCell,
 	TableHead,
 	TableRow,
-	useTheme
+	alpha, useTheme
 } from '@mui/material';
 import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 
@@ -27,24 +27,21 @@ export function HerdCaravanTableSkeleton({
 	showBatch = false
 }: HerdCaravanTableSkeletonProps) {
 	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
-	const headerBg = isDark ? '#1e293b' : '#f8fafc';
-	const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa';
-	const headerBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0';
-	const bodyBorder = isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9';
+	const headerBg = theme.palette.background.default;
+	const zebraBg = alpha(theme.palette.text.primary, 0.02);
+	const headerBorder = theme.palette.divider;
+	const bodyBorder = theme.palette.divider;
 
 	const headerCellStyle = {
 		py: 1.2,
 		px: 1.5,
-		fontSize: '0.7rem',
-		fontWeight: 700,
-		textTransform: 'uppercase' as const,
-		color: isDark ? '#94a3b8' : '#475569',
+		fontSize: 'support',
+		fontWeight: 600,
+		color: 'text.secondary',
 		borderBottom: '1px solid',
 		borderRight: '1px solid',
 		borderColor: headerBorder,
 		whiteSpace: 'nowrap' as const,
-		letterSpacing: '0.04em',
 		bgcolor: headerBg
 	};
 

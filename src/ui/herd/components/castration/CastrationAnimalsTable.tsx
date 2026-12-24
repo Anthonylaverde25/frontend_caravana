@@ -103,7 +103,7 @@ export function CastrationAnimalsTable({
 											onChangeTargetCategory(row.caravanId, val);
 										}}
 										sx={{
-											fontSize: '0.85rem',
+											fontSize: 'data',
 											height: 32,
 											'& .MuiSelect-select': { py: 0.5 }
 										}}
@@ -123,7 +123,7 @@ export function CastrationAnimalsTable({
 								) : (
 									<Typography
 										variant="body2"
-										sx={{ color: 'text.secondary', fontSize: '0.85rem' }}
+										sx={{ color: 'text.secondary', fontSize: 'data' }}
 									>
 										— sigue Ternero
 									</Typography>

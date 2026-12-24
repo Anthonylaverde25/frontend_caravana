@@ -117,7 +117,7 @@ export function BatchWeighingEntryPanel({
 				{loadFailed && (
 					<Alert
 						severity="error"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						No se pudo cargar la composición del lote.
 					</Alert>
@@ -125,7 +125,7 @@ export function BatchWeighingEntryPanel({
 				{errors.averages && (
 					<Alert
 						severity="error"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						{errors.averages}
 					</Alert>
@@ -133,7 +133,7 @@ export function BatchWeighingEntryPanel({
 				{serverError && (
 					<Alert
 						severity="error"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						{serverError}
 					</Alert>

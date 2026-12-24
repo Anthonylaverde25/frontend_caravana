@@ -68,20 +68,20 @@ export function NavigatorPaddockGroup({
 							sx={{
 								flex: 1,
 								minWidth: 0,
-								fontSize: '0.82rem',
-								fontWeight: 700,
+								fontSize: 'support',
+								fontWeight: 600,
 								color: selected ? 'primary.main' : 'text.primary'
 							}}
 						>
 							{name}
 						</Typography>
 						<Typography
-							sx={{ fontSize: '0.75rem', fontWeight: 700 }}
+							sx={{ fontSize: 'min', fontWeight: 600 }}
 						>{`${heads.toLocaleString('es-AR')} cab.`}</Typography>
 					</Box>
 					<Typography
 						noWrap
-						sx={{ fontSize: '0.72rem', color: 'text.secondary' }}
+						sx={{ fontSize: 'min', color: 'text.secondary' }}
 					>
 						{meta}
 					</Typography>

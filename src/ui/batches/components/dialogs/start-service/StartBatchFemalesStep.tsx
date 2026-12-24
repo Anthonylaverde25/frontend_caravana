@@ -149,7 +149,7 @@ export const StartBatchFemalesStep: React.FC<StartBatchFemalesStepProps> = ({
         />
       ) : (
         excludedFemales.length > 0 && (
-          <Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+          <Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
             {excludedFemales.length === 1 ? '1 vientre no apto sigue' : `${excludedFemales.length} vientres no aptos siguen`} en el lote:
             en «Lugar del servicio» decidís si se apartan o quedan con los toros.
           </Alert>
@@ -164,7 +164,7 @@ export const StartBatchFemalesStep: React.FC<StartBatchFemalesStepProps> = ({
       />
 
       {pregnantCount > 0 && (
-        <Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+        <Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
           {pregnantCount === 1
             ? 'Hay 1 vientre preñado en el lote: queda excluido automáticamente.'
             : `Hay ${pregnantCount} vientres preñados en el lote: quedan excluidos automáticamente.`}
@@ -179,7 +179,7 @@ export const StartBatchFemalesStep: React.FC<StartBatchFemalesStepProps> = ({
           borderRadius: '8px',
           border: '1px solid',
           borderColor: 'divider',
-          bgcolor: isDark ? 'background.paper' : '#ffffff',
+          bgcolor: 'background.paper',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -195,7 +195,7 @@ export const StartBatchFemalesStep: React.FC<StartBatchFemalesStepProps> = ({
           sx={{
             flexGrow: 1,
             maxWidth: { sm: 400 },
-            '& .MuiOutlinedInput-root': { borderRadius: '6px', fontSize: '0.85rem' },
+            '& .MuiOutlinedInput-root': { borderRadius: '6px', fontSize: 'data' },
           }}
           InputProps={{
             startAdornment: (
@@ -211,7 +211,7 @@ export const StartBatchFemalesStep: React.FC<StartBatchFemalesStepProps> = ({
             size="small"
             variant="outlined"
             label={`${filteredFemales.length} elegibles`}
-            sx={{ height: 28, px: 0.5, fontWeight: 700, fontSize: '0.75rem' }}
+            sx={{ height: 28, px: 0.5, fontWeight: 600, fontSize: 'min' }}
           />
 
           {picksIndividually && (
@@ -224,7 +224,7 @@ export const StartBatchFemalesStep: React.FC<StartBatchFemalesStepProps> = ({
                   {allSelected ? 'heroicons-outline:x-mark' : 'heroicons-outline:check-circle'}
                 </FuseSvgIcon>
               }
-              sx={{ textTransform: 'none', height: 28, fontSize: '0.75rem', fontWeight: 700, borderRadius: '6px' }}
+              sx={{ textTransform: 'none', height: 28, fontSize: 'min', fontWeight: 600, borderRadius: '6px' }}
             >
               {allSelected ? 'Deseleccionar' : 'Seleccionar Todo'}
             </Button>
@@ -258,8 +258,8 @@ export const StartBatchFemalesStep: React.FC<StartBatchFemalesStepProps> = ({
                 borderRadius: '6px',
                 bgcolor: alpha(active, 0.14),
                 color: active,
-                fontSize: '0.75rem',
-                fontWeight: 800,
+                fontSize: 'min',
+                fontWeight: 600,
               }}
             >
               {selectedFemaleIds.length} {selectedFemaleIds.length === 1 ? 'vientre seleccionado' : 'vientres seleccionados'}
@@ -273,7 +273,7 @@ export const StartBatchFemalesStep: React.FC<StartBatchFemalesStepProps> = ({
             size="small"
             onClick={() => setSelectedFemaleIds([])}
             startIcon={<FuseSvgIcon size={14}>heroicons-outline:x-circle</FuseSvgIcon>}
-            sx={{ textTransform: 'none', fontSize: '0.75rem', fontWeight: 700, color: 'text.secondary', p: 0.5 }}
+            sx={{ textTransform: 'none', fontSize: 'min', fontWeight: 600, color: 'text.secondary', p: 0.5 }}
           >
             Limpiar Selección
           </Button>

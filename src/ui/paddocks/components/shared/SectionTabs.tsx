@@ -34,11 +34,11 @@ export default function SectionTabs<K extends string>({
 					sx={{
 						py: 1,
 						mb: '-1px',
-						fontSize: '0.85rem',
-						fontWeight: value === tab.key ? 700 : 600,
+						fontSize: 'data',
+						fontWeight: value === tab.key ? 600 : 500,
 						color: value === tab.key ? 'text.primary' : 'text.secondary',
 						borderBottom: '2px solid',
-						borderColor: value === tab.key ? 'success.main' : 'transparent',
+						borderColor: value === tab.key ? 'primary.main' : 'transparent',
 						'&:hover': { color: 'text.primary' }
 					}}
 				>

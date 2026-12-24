@@ -77,7 +77,7 @@ export function InternalBatchesTable({
 					<Stack spacing={1}>
 						<Typography
 							variant="h5"
-							sx={{ fontWeight: 800 }}
+							sx={{ fontWeight: 600 }}
 						>
 							{emptyTitle}
 						</Typography>
@@ -128,7 +128,7 @@ export function InternalBatchesTable({
 							borderBottom: '2px solid',
 							borderColor: 'divider',
 							bgcolor: 'action.hover',
-							fontWeight: 800,
+							fontWeight: 600,
 						},
 					}}
 					muiTableBodyCellProps={{

@@ -43,7 +43,7 @@ export function BatchCategoryWeightChart({ batchId, height = 350 }: BatchCategor
 		return (
 			<Alert
 				severity="error"
-				sx={{ fontSize: '0.8rem', py: 0.5 }}
+				sx={{ fontSize: 'support', py: 0.5 }}
 			>
 				No se pudo cargar la curva de peso por categoría.
 			</Alert>
@@ -83,7 +83,7 @@ export function BatchCategoryWeightChart({ batchId, height = 350 }: BatchCategor
 								'& .MuiToggleButton-root': {
 									px: 1.25,
 									py: 0.25,
-									fontSize: '0.72rem',
+									fontSize: 'min',
 									fontWeight: 500,
 									textTransform: 'none',
 									color: 'text.secondary',
@@ -128,7 +128,7 @@ export function BatchCategoryWeightChart({ batchId, height = 350 }: BatchCategor
 				<Button
 					size="small"
 					onClick={() => setAsTable((current) => !current)}
-					sx={{ flexShrink: 0, textTransform: 'none', fontWeight: 600, fontSize: '0.75rem' }}
+					sx={{ flexShrink: 0, textTransform: 'none', fontWeight: 600, fontSize: 'min' }}
 				>
 					{asTable ? 'Ver gráfico' : 'Ver tabla'}
 				</Button>

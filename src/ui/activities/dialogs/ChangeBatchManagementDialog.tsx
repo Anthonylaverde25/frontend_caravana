@@ -79,7 +79,7 @@ export default function ChangeBatchManagementDialog({
         }}
       >
         <Box>
-          <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
             Sistema de Manejo
           </Typography>
           <Typography variant="caption" color="text.secondary">
@@ -96,7 +96,7 @@ export default function ChangeBatchManagementDialog({
         <Stack spacing={2.5}>
           <ManagementSystemSelector value={isConfined} onChange={setIsConfined} />
 
-          <Alert severity="info" sx={{ fontSize: '0.75rem', py: 0.5 }}>
+          <Alert severity="info" sx={{ fontSize: 'min', py: 0.5 }}>
             Cambiar de alimentación no es un movimiento de hacienda: el lote, su tipo, su
             actividad, sus animales y sus pesos quedan intactos.
           </Alert>
@@ -113,7 +113,7 @@ export default function ChangeBatchManagementDialog({
           onClick={handleSubmit}
           disabled={!hasChanged || isPending}
           variant="contained"
-          sx={{ px: 4, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
+          sx={{ px: 4, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
         >
           {isPending ? 'Guardando...' : 'Guardar'}
         </Button>

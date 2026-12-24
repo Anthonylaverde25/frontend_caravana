@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import ViewLayout from 'src/components/ViewLayout';
-import { Box, Button, Chip, CircularProgress, Paper, Stack, Typography, useTheme } from '@mui/material';
+import { Box, Button, Chip, CircularProgress, Paper, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { InbreedingListItem } from '@/core/genetics';
 import { useCompany } from '@/contexts/CompanyContext';
@@ -17,8 +17,6 @@ export interface ReserveBatchViewProps {
 }
 
 function ReserveBatchView({ subHeader }: ReserveBatchViewProps = {}) {
-	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
 	const navigate = useNavigate();
 
 	const { activeCompanyId } = useCompany();
@@ -71,14 +69,14 @@ function ReserveBatchView({ subHeader }: ReserveBatchViewProps = {}) {
 						icon={<FuseSvgIcon size={16}>heroicons-outline:shield-check</FuseSvgIcon>}
 						label="Lote del Sistema (Inmutable)"
 						variant="filled"
-						sx={{ fontWeight: 800, fontSize: '0.75rem', bgcolor: '#6366f1', color: '#ffffff' }}
+						sx={{ fontWeight: 600, fontSize: 'min', bgcolor: 'primary.main', color: 'primary.contrastText' }}
 					/>
 					<Button
 						variant="contained"
 						color="primary"
 						startIcon={<FuseSvgIcon size={18}>heroicons-outline:academic-cap</FuseSvgIcon>}
 						onClick={() => navigate('/gestation/pedigree')}
-						sx={{ fontWeight: 800, textTransform: 'none', borderRadius: '6px', boxShadow: 'none' }}
+						sx={{ fontWeight: 600, textTransform: 'none', borderRadius: '6px', boxShadow: 'none' }}
 					>
 						Apartar Más desde Pedigree
 					</Button>
@@ -88,20 +86,20 @@ function ReserveBatchView({ subHeader }: ReserveBatchViewProps = {}) {
 			<Stack spacing={3}>
 				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: { xs: 1, sm: 2 } }}>
 					<Paper elevation={0} sx={{ p: 2, borderRadius: '8px', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
-						<Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}>Animales en Reserva</Typography>
-						<Typography variant="h5" sx={{ fontWeight: 900, color: '#4f46e5', mt: 0.5 }}>{metrics.total} cabezas</Typography>
+						<Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, }}>Animales en Reserva</Typography>
+						<Typography variant="h5" sx={{ fontWeight: 600, color: 'primary.main', mt: 0.5 }}>{metrics.total} cabezas</Typography>
 					</Paper>
 					<Paper elevation={0} sx={{ p: 2, borderRadius: '8px', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
-						<Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}>Hembras Apartadas</Typography>
-						<Typography variant="h5" sx={{ fontWeight: 900, color: 'secondary.main', mt: 0.5 }}>{metrics.females} hembras (♀)</Typography>
+						<Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, }}>Hembras Apartadas</Typography>
+						<Typography variant="h5" sx={{ fontWeight: 600, color: 'secondary.main', mt: 0.5 }}>{metrics.females} hembras (♀)</Typography>
 					</Paper>
 					<Paper elevation={0} sx={{ p: 2, borderRadius: '8px', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
-						<Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}>Machos Apartados</Typography>
-						<Typography variant="h5" sx={{ fontWeight: 900, color: 'info.main', mt: 0.5 }}>{metrics.males} machos (♂)</Typography>
+						<Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, }}>Machos Apartados</Typography>
+						<Typography variant="h5" sx={{ fontWeight: 600, color: 'info.main', mt: 0.5 }}>{metrics.males} machos (♂)</Typography>
 					</Paper>
 					<Paper elevation={0} sx={{ p: 2, borderRadius: '8px', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
-						<Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}>Peso Promedio en Reserva</Typography>
-						<Typography variant="h5" sx={{ fontWeight: 900, color: 'text.primary', mt: 0.5 }}>{metrics.avgWeight} kg / cab</Typography>
+						<Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, }}>Peso Promedio en Reserva</Typography>
+						<Typography variant="h5" sx={{ fontWeight: 600, color: 'text.primary', mt: 0.5 }}>{metrics.avgWeight} kg / cab</Typography>
 					</Paper>
 				</Box>
 
@@ -111,15 +109,15 @@ function ReserveBatchView({ subHeader }: ReserveBatchViewProps = {}) {
 						p: 2,
 						borderRadius: '6px',
 						border: '1px solid',
-						borderColor: '#c7d2fe',
-						bgcolor: isDark ? 'rgba(99, 102, 241, 0.08)' : '#eef2ff',
-						borderLeft: '4px solid #6366f1',
+						borderColor: 'divider',
+						bgcolor: 'primary.soft',
+						borderLeft: '4px solid', borderLeftColor: 'primary.main',
 					}}
 				>
-					<Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#3730a3' }}>
+					<Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.primary' }}>
 						Inventario de Animales Aislados del Rodeo Activo
 					</Typography>
-					<Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.82rem', mt: 0.3 }}>
+					<Typography variant="body2" sx={{ color: 'text.secondary', fontSize: 'support', mt: 0.3 }}>
 						Los animales listados en esta vista fueron transferidos al Lote Reserva para evitar emparejamientos con alta consanguinidad, para engorde o para faena.
 					</Typography>
 				</Paper>
@@ -131,7 +129,7 @@ function ReserveBatchView({ subHeader }: ReserveBatchViewProps = {}) {
 						<Box sx={{ mb: 2, display: 'flex', justifyContent: 'center' }}>
 							<FuseSvgIcon size={48} color="disabled">heroicons-outline:archive-box</FuseSvgIcon>
 						</Box>
-						<Typography variant="h6" sx={{ fontWeight: 800, color: 'text.primary', mb: 1 }}>
+						<Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary', mb: 1 }}>
 							No hay animales apartados en este momento
 						</Typography>
 						<Button
@@ -139,7 +137,7 @@ function ReserveBatchView({ subHeader }: ReserveBatchViewProps = {}) {
 							color="primary"
 							startIcon={<FuseSvgIcon size={18}>heroicons-outline:academic-cap</FuseSvgIcon>}
 							onClick={() => navigate('/gestation/pedigree')}
-							sx={{ fontWeight: 800, textTransform: 'none', px: 3 }}
+							sx={{ fontWeight: 600, textTransform: 'none', px: 3 }}
 						>
 							Ir a Pedigree & Genealogía
 						</Button>

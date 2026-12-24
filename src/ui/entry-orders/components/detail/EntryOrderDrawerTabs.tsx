@@ -44,8 +44,8 @@ export function EntryOrderDrawerTabs({ tab, onChange, historyCount }: EntryOrder
             borderColor: tab === t.value ? 'primary.main' : 'transparent',
             bgcolor: 'transparent',
             fontFamily: 'inherit',
-            fontSize: '0.82rem',
-            fontWeight: tab === t.value ? 700 : 500,
+            fontSize: 'support',
+            fontWeight: tab === t.value ? 600 : 500,
             color: tab === t.value ? 'primary.main' : 'text.secondary',
             cursor: 'pointer',
             display: 'inline-flex',
@@ -63,8 +63,8 @@ export function EntryOrderDrawerTabs({ tab, onChange, historyCount }: EntryOrder
             <Box
               component="span"
               sx={{
-                fontSize: '0.68rem',
-                fontWeight: 700,
+                fontSize: 'min',
+                fontWeight: 600,
                 bgcolor: (theme) => (tab === t.value ? theme.palette.primary.light : theme.palette.action.hover),
                 color: (theme) => (tab === t.value ? theme.palette.primary.contrastText : theme.palette.text.secondary),
                 borderRadius: '10px',

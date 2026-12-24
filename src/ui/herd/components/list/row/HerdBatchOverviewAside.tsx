@@ -18,13 +18,13 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 		<>
 			<Typography
 				component="dt"
-				sx={{ fontSize: '0.8rem', color: 'text.secondary' }}
+				sx={{ fontSize: 'support', color: 'text.secondary' }}
 			>
 				{label}
 			</Typography>
 			<Typography
 				component="dd"
-				sx={{ m: 0, fontSize: '0.8rem', fontWeight: 600, textAlign: 'right' }}
+				sx={{ m: 0, fontSize: 'support', fontWeight: 600, textAlign: 'right' }}
 			>
 				{children}
 			</Typography>
@@ -87,7 +87,7 @@ export function HerdBatchOverviewAside({ batch }: HerdBatchOverviewAsideProps) {
 				<Stack
 					direction="row"
 					justifyContent="space-between"
-					sx={{ fontSize: '0.8rem' }}
+					sx={{ fontSize: 'support' }}
 				>
 					<Stack
 						direction="row"

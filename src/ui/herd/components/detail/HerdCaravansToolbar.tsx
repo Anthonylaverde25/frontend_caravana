@@ -93,7 +93,7 @@ export function HerdCaravansToolbar({
 				<MenuItem value="identification">Por caravana</MenuItem>
 			</TextField>
 			{total !== null && (
-				<Typography sx={{ ml: { md: 'auto !important' }, fontSize: '0.8rem', color: 'text.secondary' }}>
+				<Typography sx={{ ml: { md: 'auto !important' }, fontSize: 'support', color: 'text.secondary' }}>
 					{`${total} ${total === 1 ? 'caravana' : 'caravanas'}`}
 				</Typography>
 			)}

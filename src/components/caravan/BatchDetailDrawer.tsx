@@ -43,14 +43,14 @@ function InfoCell({ label, value, accent }: { label: string; value: React.ReactN
 			<Typography
 				variant="caption"
 				color="text.secondary"
-				sx={{ fontWeight: 700, fontSize: '0.6rem', textTransform: 'uppercase', display: 'block' }}
+				sx={{ fontWeight: 600, fontSize: 'min', display: 'block' }}
 			>
 				{label}
 			</Typography>
 			<Typography
 				variant="body2"
 				sx={{
-					fontWeight: 700,
+					fontWeight: 600,
 					color:
 						accent === 'primary' ? 'primary.main' : accent === 'success' ? 'success.main' : 'text.primary'
 				}}
@@ -127,13 +127,13 @@ function BatchDetailDrawer({ open, onClose, batch }: BatchDetailDrawerProps) {
 						<Box>
 							<Typography
 								variant="caption"
-								sx={{ fontWeight: 800, color: 'text.secondary', letterSpacing: 1 }}
+								sx={{ fontWeight: 600, color: 'text.secondary', letterSpacing: 1 }}
 							>
-								LOTE / GRUPO PROPIO
+								Lote / grupo propio
 							</Typography>
 							<Typography
 								variant="h5"
-								sx={{ fontWeight: 900, color: 'primary.main', lineHeight: 1.25 }}
+								sx={{ fontWeight: 600, color: 'primary.main', lineHeight: 1.25 }}
 							>
 								{batch.name || 'Sin nombre'}
 							</Typography>
@@ -168,36 +168,36 @@ function BatchDetailDrawer({ open, onClose, batch }: BatchDetailDrawerProps) {
 						}}
 					>
 						<InfoCell
-							label="FINCA / ESTABLECIMIENTO"
+							label="Finca / establecimiento"
 							value={batch.farm_name || '-'}
 						/>
 						<InfoCell
-							label="PROVEEDOR"
+							label="Proveedor"
 							value={
 								batch.provider_name ||
 								(batch.provider_id ? `Proveedor #${batch.provider_id}` : 'Sin proveedor (propio)')
 							}
 						/>
 						<InfoCell
-							label="TIPO DE LOTE"
+							label="Tipo de lote"
 							value={batch.batch_type_name || batch.batch_type_code || '-'}
 							accent="primary"
 						/>
 						<InfoCell
-							label="ACTIVIDAD"
+							label="Actividad"
 							value={batch.activity_name || '-'}
 						/>
 						<InfoCell
-							label="PESO PROMEDIO"
+							label="Peso promedio"
 							value={avgWeight !== null ? `${avgWeight} kg` : batch.weight ? `${batch.weight} kg` : '-'}
 							accent="success"
 						/>
 						<InfoCell
-							label="RANGO DE PESO (MÍN – MÁX)"
+							label="Rango de peso (mín – máx)"
 							value={weightRangeLabel}
 						/>
 						<InfoCell
-							label="SABE COMER"
+							label="Sabe comer"
 							value={
 								knowsToEat === null ? (
 									'-'
@@ -206,28 +206,28 @@ function BatchDetailDrawer({ open, onClose, batch }: BatchDetailDrawerProps) {
 										label={knowsToEat ? 'SÍ' : 'NO'}
 										size="small"
 										color={knowsToEat ? 'success' : 'default'}
-										sx={{ height: 18, fontSize: '0.6rem', fontWeight: 800, borderRadius: '4px' }}
+										sx={{ height: 18, fontSize: 'min', fontWeight: 600, borderRadius: '4px' }}
 									/>
 								)
 							}
 						/>
 						<InfoCell
-							label="EDAD"
+							label="Edad"
 							value={hasAge ? `${batch.age_in_months} meses` : '-'}
 						/>
 						<InfoCell
-							label="ESTADO"
+							label="Estado"
 							value={
 								<Chip
-									label={batch.is_active ? 'ACTIVO' : 'INACTIVO'}
+									label={batch.is_active ? 'Activo' : 'Inactivo'}
 									size="small"
 									color={batch.is_active ? 'success' : 'error'}
-									sx={{ height: 18, fontSize: '0.6rem', fontWeight: 800, borderRadius: '4px' }}
+									sx={{ height: 18, fontSize: 'min', fontWeight: 600, borderRadius: '4px' }}
 								/>
 							}
 						/>
 						<InfoCell
-							label="CREADO"
+							label="Creado"
 							value={formatDate(batch.created_at)}
 						/>
 					</Box>
@@ -235,9 +235,9 @@ function BatchDetailDrawer({ open, onClose, batch }: BatchDetailDrawerProps) {
 					{/* Observations */}
 					<Typography
 						variant="overline"
-						sx={{ fontWeight: 800, color: 'text.secondary', mb: 1, display: 'block' }}
+						sx={{ fontWeight: 600, color: 'text.secondary', mb: 1, display: 'block' }}
 					>
-						OBSERVACIONES
+						Observaciones
 					</Typography>
 					<Box
 						sx={{

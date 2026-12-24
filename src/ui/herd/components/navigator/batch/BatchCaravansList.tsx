@@ -18,7 +18,7 @@ const DEBOUNCE_MS = 300;
 const pagerSx = {
 	height: 30,
 	px: 1.5,
-	fontSize: '0.75rem',
+	fontSize: 'min',
 	fontWeight: 600,
 	textTransform: 'none',
 	borderRadius: '6px'
@@ -75,7 +75,7 @@ export function BatchCaravansList({ batchId, categories, highlightId, onOpen }: 
 				/>
 			</Box>
 			<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-				<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 					{total ? `${offset + 1}–${Math.min(offset + PER_PAGE, total)} de ${total}` : ''}
 				</Typography>
 				<Box sx={{ display: 'flex', gap: 0.75 }}>

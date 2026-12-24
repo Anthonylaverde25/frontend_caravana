@@ -16,7 +16,7 @@ interface DiscardChangesDialogProps {
 export const DiscardChangesDialog: React.FC<DiscardChangesDialogProps> = ({ open, detail, onKeep, onDiscard }) => (
   <Dialog open={open} onClose={onKeep} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1 } }}>
     <Box sx={{ p: 2, px: 3, borderBottom: 1, borderColor: 'divider' }}>
-      <Typography variant="h6" sx={{ fontSize: '1.05rem', fontWeight: 600 }}>
+      <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
         ¿Descartar lo cargado?
       </Typography>
     </Box>
@@ -27,7 +27,7 @@ export const DiscardChangesDialog: React.FC<DiscardChangesDialogProps> = ({ open
       <Button onClick={onDiscard} color="error" sx={{ fontWeight: 600, textTransform: 'none' }}>
         Descartar
       </Button>
-      <Button variant="contained" disableElevation onClick={onKeep} autoFocus sx={{ px: 3, fontWeight: 700, borderRadius: '6px', textTransform: 'none' }}>
+      <Button variant="contained" disableElevation onClick={onKeep} autoFocus sx={{ px: 3, fontWeight: 600, borderRadius: '6px', textTransform: 'none' }}>
         Seguir cargando
       </Button>
     </DialogActions>

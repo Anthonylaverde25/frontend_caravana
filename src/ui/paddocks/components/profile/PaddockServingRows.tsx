@@ -101,7 +101,7 @@ export default function PaddockServingRows({ paddock, canStartService, wideOnly 
 								sx={{
 									p: 0,
 									minWidth: 0,
-									fontSize: '0.8125rem',
+									fontSize: 'support',
 									fontWeight: 600,
 									lineHeight: 1.6,
 									textTransform: 'none',

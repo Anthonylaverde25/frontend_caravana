@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router';
-import { Box, Stack, CircularProgress, Typography, useTheme } from '@mui/material';
+import { Box, Stack, CircularProgress, Typography } from '@mui/material';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import { useActivities } from '@/features/activities/hooks/useActivities';
 import { useBatchTypes } from '@/features/batch-types/hooks/useBatchTypes';
@@ -22,9 +22,7 @@ interface OwnBatchesContainerProps {
 }
 
 export const OwnBatchesContainer: React.FC<OwnBatchesContainerProps> = ({ onCreateBatch }) => {
-  const theme = useTheme();
   const navigate = useNavigate();
-  const isDark = theme.palette.mode === 'dark';
   const { activeCompanyId } = useCompany();
 
   // Dialog & Drawer States
@@ -137,7 +135,7 @@ export const OwnBatchesContainer: React.FC<OwnBatchesContainerProps> = ({ onCrea
       <Box
         sx={{
           p: 3,
-          bgcolor: isDark ? 'background.default' : '#fafafa',
+          bgcolor: 'background.default',
         }}
       >
         {filteredBatches.length > 0 ? (

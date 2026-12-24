@@ -26,10 +26,10 @@ export const TroopDefaultsStrip: React.FC<TroopDefaultsStripProps> = ({ troop })
       variant={field.mode === 'GLOBAL' ? 'filled' : 'outlined'}
       label={
         <>
-          <Typography component="span" sx={{ fontSize: '0.7rem', color: 'text.secondary', mr: 0.5 }}>
+          <Typography component="span" sx={{ fontSize: 'min', color: 'text.secondary', mr: 0.5 }}>
             {label}:
           </Typography>
-          <Typography component="span" sx={{ fontSize: '0.75rem', fontWeight: 700 }}>
+          <Typography component="span" sx={{ fontSize: 'min', fontWeight: 600 }}>
             {field.mode === 'GLOBAL' ? field.value : 'por caravana'}
           </Typography>
         </>
@@ -40,7 +40,7 @@ export const TroopDefaultsStrip: React.FC<TroopDefaultsStripProps> = ({ troop })
 
   return (
     <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" alignItems="center" sx={{ mb: 1 }}>
-      <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+      <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', }}>
         Tropa
       </Typography>
       {chip('Sexo', defaults.sex)}

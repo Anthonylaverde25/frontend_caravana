@@ -92,7 +92,7 @@ function BreedingEligibilityDialog({ open, onClose, caravans, onSaved }: Breedin
 	return (
 		<Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
 			<Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
-				<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+				<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
 					Aptitud reproductiva
 				</Typography>
 				<IconButton onClick={onClose} size="small" sx={{ color: 'primary.main' }}>
@@ -156,7 +156,7 @@ function BreedingEligibilityDialog({ open, onClose, caravans, onSaved }: Breedin
 						</>
 					)}
 
-					<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+					<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 						Rige desde el próximo entore. Un animal que ya está en servicio sigue en su orden hasta que lo retire.
 					</Alert>
 				</Stack>
@@ -170,7 +170,7 @@ function BreedingEligibilityDialog({ open, onClose, caravans, onSaved }: Breedin
 					variant="contained"
 					onClick={handleSubmit}
 					disabled={mutation.isPending}
-					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
+					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
 				>
 					{mutation.isPending ? 'Guardando...' : 'Confirmar'}
 				</Button>

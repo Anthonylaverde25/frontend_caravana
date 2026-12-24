@@ -20,7 +20,7 @@ export default function PaddockMapEnvironment({ paddock }: { paddock: PaddockOcc
 			<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
 				<Typography
 					component="h3"
-					sx={{ fontSize: '0.875rem', fontWeight: 600 }}
+					sx={{ fontSize: 'data', fontWeight: 600 }}
 				>
 					Ambiente
 				</Typography>
@@ -45,7 +45,7 @@ export default function PaddockMapEnvironment({ paddock }: { paddock: PaddockOcc
 						borderColor: 'divider'
 					}}
 				>
-					<Typography sx={{ flex: 1, fontSize: '0.875rem', color: 'text.secondary' }}>
+					<Typography sx={{ flex: 1, fontSize: 'data', color: 'text.secondary' }}>
 						¿Es loma, media loma o bajo? Todavía no está cargado.
 					</Typography>
 					{canWrite && (

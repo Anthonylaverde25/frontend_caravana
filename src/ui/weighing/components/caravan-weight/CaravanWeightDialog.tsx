@@ -96,7 +96,7 @@ export function CaravanWeightDialog({ open, onClose, caravan }: CaravanWeightDia
 				<Box>
 					<Typography
 						variant="h6"
-						sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+						sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 					>
 						Pesajes
 					</Typography>
@@ -168,7 +168,7 @@ export function CaravanWeightDialog({ open, onClose, caravan }: CaravanWeightDia
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

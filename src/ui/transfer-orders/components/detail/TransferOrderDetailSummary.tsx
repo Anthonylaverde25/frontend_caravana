@@ -5,16 +5,16 @@ import { formatDate, formatDateTime } from '../transferOrderFormat';
 
 const Kpi: React.FC<{ label: string; value: number; tone?: string }> = ({ label, value, tone }) => (
   <Paper variant="outlined" sx={{ p: 1.25, borderRadius: '8px', flex: 1, minWidth: 96 }}>
-    <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.64rem' }}>
+    <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', fontSize: 'min' }}>
       {label}
     </Typography>
-    <Typography sx={{ fontWeight: 800, fontSize: '1.35rem', color: tone ?? 'text.primary', lineHeight: 1.2 }}>{value}</Typography>
+    <Typography sx={{ fontWeight: 600, fontSize: 'title', color: tone ?? 'text.primary', lineHeight: 1.2 }}>{value}</Typography>
   </Paper>
 );
 
 const Fact: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <Box>
-    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, display: 'block' }}>
+    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, display: 'block' }}>
       {label}
     </Typography>
     <Typography variant="body2" component="div" sx={{ fontWeight: 600 }}>
@@ -64,7 +64,7 @@ export const TransferOrderDetailSummary: React.FC<{ order: TransferOrder }> = ({
     </Box>
 
     <Box>
-      <Typography variant="overline" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+      <Typography variant="overline" sx={{ fontWeight: 600, color: 'text.secondary' }}>
         Destinos ({order.destinations.length})
       </Typography>
       <Stack spacing={1} sx={{ mt: 0.5 }}>
@@ -76,21 +76,21 @@ export const TransferOrderDetailSummary: React.FC<{ order: TransferOrder }> = ({
         {order.destinations.map((destination) => (
           <Paper key={destination.id} variant="outlined" sx={{ p: 1.25, borderRadius: '8px' }}>
             <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-              <Typography variant="body2" sx={{ fontWeight: 800 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {destination.label}
               </Typography>
               <Chip
                 size="small"
                 variant="outlined"
                 label={destination.target_batch_id ? 'Existente' : 'A crear'}
-                sx={{ fontWeight: 700, height: 20 }}
+                sx={{ fontWeight: 600, height: 20 }}
               />
               <Typography variant="caption" color="text.secondary">
                 {management(destination.management_is_confined)}
                 {destination.new_batch_type_name ? ` · ${destination.new_batch_type_name}` : ''}
               </Typography>
               <Box sx={{ flexGrow: 1 }} />
-              <Typography variant="body2" sx={{ fontWeight: 700 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {destination.moved_head_count} / {destination.planned_head_count} cab.
               </Typography>
             </Stack>

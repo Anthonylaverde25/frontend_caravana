@@ -99,7 +99,7 @@ export function HerdBatchRecentCaravans({ batchId, highlightId, onView, onWeigh 
 					size="small"
 					onClick={() => navigate(herdBatchPath(batchId), { state: origin })}
 					endIcon={<FuseSvgIcon size={16}>heroicons-outline:arrow-right</FuseSvgIcon>}
-					sx={{ fontWeight: 700, textTransform: 'none' }}
+					sx={{ fontWeight: 600, textTransform: 'none' }}
 				>
 					{`Ver las ${total} caravanas`}
 				</Button>

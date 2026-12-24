@@ -49,10 +49,10 @@ export default function StartServiceFooter({
 					disabled={isPending}
 					sx={{
 						textTransform: 'none',
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
-						bgcolor: isLastStep ? '#16a34a' : 'primary.main',
-						'&:hover': { bgcolor: isLastStep ? '#15803d' : 'primary.dark' }
+						bgcolor: isLastStep ? 'primary.main' : 'primary.main',
+						'&:hover': { bgcolor: isLastStep ? 'primary.dark' : 'primary.dark' }
 					}}
 					startIcon={
 						isPending ? (

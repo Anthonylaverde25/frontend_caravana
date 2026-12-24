@@ -164,7 +164,7 @@ export const FullReceptionRow: React.FC<FullReceptionRowProps> = ({ row, index, 
               focusTagOf(index + 1);
             }
           }}
-          inputProps={{ 'data-full-reception-tag': index, style: { fontFamily: 'monospace', fontWeight: 700 } }}
+          inputProps={{ 'data-full-reception-tag': index, style: { fontVariantNumeric: 'tabular-nums', fontWeight: 700 } }}
           sx={inputSx}
         />
       </TableCell>

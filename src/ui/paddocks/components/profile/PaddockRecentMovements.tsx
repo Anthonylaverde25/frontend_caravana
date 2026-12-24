@@ -30,7 +30,7 @@ export default function PaddockRecentMovements({ paddockId, onShowAll }: { paddo
 				/>
 			)}
 			{!isLoading && movements.length === 0 && (
-				<Typography sx={{ px: GUTTER, pb: 2.5, fontSize: '0.875rem', color: 'text.secondary' }}>
+				<Typography sx={{ px: GUTTER, pb: 2.5, fontSize: 'data', color: 'text.secondary' }}>
 					{isError ? 'No se pudieron cargar los movimientos.' : 'Todavía no tiene movimientos registrados.'}
 				</Typography>
 			)}

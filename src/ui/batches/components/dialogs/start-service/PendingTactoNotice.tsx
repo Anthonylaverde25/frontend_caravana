@@ -37,7 +37,7 @@ export const PendingTactoNotice: React.FC<PendingTactoNoticeProps> = ({
   return (
     <Alert
       severity={picksIndividually ? 'info' : 'warning'}
-      sx={{ fontSize: '0.8rem', py: 0.5 }}
+      sx={{ fontSize: 'support', py: 0.5 }}
       action={
         !picksIndividually && (
           <Button
@@ -45,7 +45,7 @@ export const PendingTactoNotice: React.FC<PendingTactoNoticeProps> = ({
             color="inherit"
             variant="outlined"
             onClick={() => onSetApart(females.map((female) => female.id!))}
-            sx={{ textTransform: 'none', fontWeight: 700 }}
+            sx={{ textTransform: 'none', fontWeight: 600 }}
           >
             Apartar
           </Button>

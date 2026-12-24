@@ -63,8 +63,8 @@ export function BatchWeighingSummary({ loads }: BatchWeighingSummaryProps) {
 					>
 						<Typography
 							sx={{
-								fontSize: '1.25rem',
-								fontWeight: 800,
+								fontSize: 'title',
+								fontWeight: 600,
 								lineHeight: 1,
 								fontVariantNumeric: 'tabular-nums'
 							}}
@@ -82,7 +82,7 @@ export function BatchWeighingSummary({ loads }: BatchWeighingSummaryProps) {
 							label={status.label}
 							color={status.color}
 							variant="outlined"
-							sx={{ fontWeight: 700 }}
+							sx={{ fontWeight: 600 }}
 						/>
 					</Stack>
 				);

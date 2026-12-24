@@ -36,8 +36,8 @@ export function NavigatorBatchItem({ name, activity, heads, selected, onSelect }
 				sx={{
 					flex: 1,
 					minWidth: 0,
-					fontSize: '0.82rem',
-					fontWeight: selected ? 700 : 500,
+					fontSize: 'support',
+					fontWeight: selected ? 600 : 500,
 					color: selected ? 'primary.main' : 'text.primary'
 				}}
 			>
@@ -45,12 +45,12 @@ export function NavigatorBatchItem({ name, activity, heads, selected, onSelect }
 			</Typography>
 			{activity && (
 				<Typography
-					sx={{ fontSize: '0.66rem', fontWeight: 700, color: 'info.dark', textTransform: 'uppercase' }}
+					sx={{ fontSize: 'min', fontWeight: 600, color: 'info.dark', }}
 				>
 					{activity}
 				</Typography>
 			)}
-			<Typography sx={{ width: 32, textAlign: 'right', fontSize: '0.75rem', color: 'text.secondary' }}>
+			<Typography sx={{ width: 32, textAlign: 'right', fontSize: 'min', color: 'text.secondary' }}>
 				{heads}
 			</Typography>
 		</ButtonBase>

@@ -27,13 +27,13 @@ const kgOf = (weightKg: number, estimated: boolean): string =>
 export const ExitBalanceSheet: React.FC<ExitBalanceSheetProps> = ({ form, onEditPrice }) => {
 	const theme = useTheme();
 	const { balance, totals, pricing } = form;
-	const bandBg = theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.06)' : '#eef2ef';
+	const bandBg = theme.palette.action.hover;
 	const sumBorder = `2px solid ${theme.palette.text.secondary}`;
 
-	const head = { px: 0.75, py: 0.6, bgcolor: bandBg, fontSize: '0.68rem', fontWeight: 700, color: 'text.secondary' };
+	const head = { px: 0.75, py: 0.6, bgcolor: bandBg, fontSize: 'min', fontWeight: 600, color: 'text.secondary' };
 	const gutter = {
 		bgcolor: bandBg,
-		fontSize: '0.68rem',
+		fontSize: 'min',
 		color: 'text.secondary',
 		display: 'flex',
 		alignItems: 'center',
@@ -41,7 +41,7 @@ export const ExitBalanceSheet: React.FC<ExitBalanceSheetProps> = ({ form, onEdit
 	};
 	const cell = { px: 0.75, py: 0.75, bgcolor: 'background.paper', minWidth: 0 };
 	const num = { ...cell, textAlign: 'right', whiteSpace: 'nowrap' } as const;
-	const sum = { ...num, py: 0.9, bgcolor: 'background.default', fontWeight: 700, borderTop: sumBorder } as const;
+	const sum = { ...num, py: 0.9, bgcolor: 'background.default', fontWeight: 600, borderTop: sumBorder } as const;
 
 	const captionOf = (group: CategoryBalance) => {
 		if (group.pricePerKg != null) return { text: `$ ${whole.format(group.pricePerKg)}/kg`, warn: false };
@@ -65,7 +65,7 @@ export const ExitBalanceSheet: React.FC<ExitBalanceSheetProps> = ({ form, onEdit
 				bgcolor: 'divider',
 				border: 1,
 				borderColor: 'divider',
-				fontSize: '0.8rem',
+				fontSize: 'support',
 				fontVariantNumeric: 'tabular-nums'
 			}}
 		>
@@ -98,13 +98,13 @@ export const ExitBalanceSheet: React.FC<ExitBalanceSheetProps> = ({ form, onEdit
 					<React.Fragment key={group.category}>
 						<Box sx={gutter}>{index + 1}</Box>
 						<Box sx={cell}>
-							<Typography sx={{ fontSize: '0.8rem', fontWeight: 600, lineHeight: 1.25 }}>
+							<Typography sx={{ fontSize: 'support', fontWeight: 600, lineHeight: 1.25 }}>
 								{group.category}
 							</Typography>
 							{caption && (
 								<Typography
 									sx={{
-										fontSize: '0.68rem',
+										fontSize: 'min',
 										fontWeight: caption.warn ? 600 : 400,
 										color: caption.warn ? 'warning.dark' : 'text.secondary'
 									}}
@@ -138,8 +138,8 @@ export const ExitBalanceSheet: React.FC<ExitBalanceSheetProps> = ({ form, onEdit
 										px: 0.5,
 										justifyContent: 'flex-end',
 										textTransform: 'none',
-										fontWeight: 700,
-										fontSize: '0.74rem',
+										fontWeight: 600,
+										fontSize: 'min',
 										color: 'warning.dark',
 										borderRadius: 0
 									}}
@@ -165,7 +165,7 @@ export const ExitBalanceSheet: React.FC<ExitBalanceSheetProps> = ({ form, onEdit
 			{balance.length > 0 && (
 				<>
 					<Box sx={{ ...gutter, borderTop: sumBorder }}>Σ</Box>
-					<Box sx={{ ...sum, textAlign: 'left', fontWeight: 800 }}>Totales</Box>
+					<Box sx={{ ...sum, textAlign: 'left', fontWeight: 600 }}>Totales</Box>
 					<Box sx={sum}>{totals.heads}</Box>
 					<Box sx={sum}>{kgOf(totals.weightKg, totals.weightEstimated)}</Box>
 					<Box sx={{ ...sum, color: totals.amount > 0 ? 'text.primary' : 'text.disabled' }}>

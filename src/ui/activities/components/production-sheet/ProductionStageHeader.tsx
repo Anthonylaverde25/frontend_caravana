@@ -1,4 +1,4 @@
-import { Box, Stack, Typography, alpha } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { ProductionStage } from './batchDropRules';
 import { formatKg, stageTotals } from './batchFigures';
@@ -27,8 +27,8 @@ function StageFigure({ value, label, first = false }: StageFigureProps) {
 		>
 			<Typography
 				sx={{
-					fontSize: '1rem',
-					fontWeight: 700,
+					fontSize: 'section',
+					fontWeight: 600,
 					lineHeight: 1.2,
 					color: 'text.primary',
 					fontVariantNumeric: 'tabular-nums',
@@ -37,7 +37,7 @@ function StageFigure({ value, label, first = false }: StageFigureProps) {
 			>
 				{value}
 			</Typography>
-			<Typography sx={{ fontSize: '0.7rem', lineHeight: 1.3, color: 'text.secondary', whiteSpace: 'nowrap' }}>
+			<Typography sx={{ fontSize: 'min', lineHeight: 1.3, color: 'text.secondary', whiteSpace: 'nowrap' }}>
 				{label}
 			</Typography>
 		</Box>
@@ -58,7 +58,7 @@ export default function ProductionStageHeader({ stage }: ProductionStageHeaderPr
 			sx={{
 				px: 2,
 				py: 1.25,
-				bgcolor: (t) => (t.palette.mode === 'dark' ? alpha(t.palette.common.white, 0.04) : '#f3f4f6'),
+				bgcolor: 'background.default',
 				borderBottom: 1,
 				borderColor: 'divider',
 				display: 'flex',
@@ -94,14 +94,14 @@ export default function ProductionStageHeader({ stage }: ProductionStageHeaderPr
 				<Box sx={{ minWidth: 0 }}>
 					<Typography
 						noWrap
-						sx={{ fontSize: '0.95rem', fontWeight: 600, lineHeight: 1.2, color: 'text.primary' }}
+						sx={{ fontSize: 'section', fontWeight: 600, lineHeight: 1.2, color: 'text.primary' }}
 					>
 						{stage.name}
 					</Typography>
 					{stage.tag && (
 						<Typography
 							noWrap
-							sx={{ fontSize: '0.7rem', lineHeight: 1.3, color: 'text.secondary' }}
+							sx={{ fontSize: 'min', lineHeight: 1.3, color: 'text.secondary' }}
 						>
 							{stage.tag}
 						</Typography>

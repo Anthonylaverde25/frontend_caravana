@@ -12,7 +12,7 @@ const FULL_FLOOD = 30;
 const USE = 28;
 const USE_GAP = 16;
 const MIN_FLOOD = 6;
-const smallSx = { position: 'absolute', whiteSpace: 'nowrap', fontSize: '0.75rem', lineHeight: '16px' } as const;
+const smallSx = { position: 'absolute', whiteSpace: 'nowrap', fontSize: 'min', lineHeight: '16px' } as const;
 
 const floodHeight = ({ share }: WaterChartFlood): number =>
 	share === null ? FULL_FLOOD / 3 : Math.max(MIN_FLOOD, Math.round(share * FULL_FLOOD));
@@ -180,7 +180,7 @@ export default function WaterCrossSection({ chart, narrow }: { chart: WaterChart
 								whiteSpace: 'nowrap',
 								borderRadius: '3px',
 								bgcolor: use.isCurrent ? colors.currentUse : 'action.selected',
-								fontSize: '0.75rem',
+								fontSize: 'min',
 								lineHeight: `${USE}px`
 							}}
 						>

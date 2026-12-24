@@ -83,20 +83,20 @@ export default function TransferAnimalsStep({
         <Button
           size="small"
           onClick={() => onSelectionChange(caravans.map((c) => c.id))}
-          sx={{ textTransform: 'none', fontWeight: 700, whiteSpace: 'nowrap' }}
+          sx={{ textTransform: 'none', fontWeight: 600, whiteSpace: 'nowrap' }}
         >
           Todo el lote
         </Button>
         <Button
           size="small"
           onClick={() => onSelectionChange([])}
-          sx={{ textTransform: 'none', fontWeight: 700, whiteSpace: 'nowrap' }}
+          sx={{ textTransform: 'none', fontWeight: 600, whiteSpace: 'nowrap' }}
         >
           Ninguno
         </Button>
       </Stack>
 
-      <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>
+      <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary' }}>
         {selectedIds.length} de {caravans.length} animales seleccionados
       </Typography>
 

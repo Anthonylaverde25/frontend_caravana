@@ -45,7 +45,7 @@ export default function PaddockBullsActions({ orders, anchor, onCloseMenu, actio
 					const bulls = activeBulls(byId(orderId));
 					return [
 						index > 0 ? <Divider key={`d-${orderId}`} /> : null,
-						<ListSubheader key={`h-${orderId}`} sx={{ lineHeight: '32px', fontFamily: 'monospace', fontWeight: 700 }}>
+						<ListSubheader key={`h-${orderId}`} sx={{ lineHeight: '32px', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
 							{code}
 						</ListSubheader>,
 						...bulls.map((bull) => (

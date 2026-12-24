@@ -9,7 +9,7 @@ export default function PaddockStatus({ paddock }: { paddock: PaddockOccupancy }
 	const free = paddock.kind === 'PEN' ? 'Vacío' : 'Libre';
 
 	return (
-		<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1.5, fontSize: '0.875rem' }}>
+		<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1.5, fontSize: 'data' }}>
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontWeight: 500 }}>
 				<Box
 					aria-hidden

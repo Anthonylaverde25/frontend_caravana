@@ -1,5 +1,4 @@
 import { Box, Link, TableCell, TableRow, Tooltip } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import { Link as RouterLink } from 'react-router';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { SheetGridStatusCell } from '@/components/sheet-grid/SheetGridStatusCell';
@@ -7,7 +6,7 @@ import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { coverLabel, sinceText } from '@/core/paddocks/domain/rules/paddockCoverRules';
 import { daysLabel, formatHa } from '@/core/paddocks/domain/rules/paddockRules';
-import { EMPTY_VALUE, formatKg, SERVICE_COLOR } from '@/ui/herd/utils/herdFormat';
+import { EMPTY_VALUE, formatKg } from '@/ui/herd/utils/herdFormat';
 import { paddockProfilePath } from '@/ui/ximon/ximonRoutes';
 import { serviceEnded } from '../occupancy/servingBullsText';
 import WaterMark from '../waterlogging/WaterMark';
@@ -24,7 +23,7 @@ interface PaddocksTableRowProps {
 const ellipsis = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
 
 export default function PaddocksTableRow({ paddock, index, from, onOpen }: PaddocksTableRowProps) {
-	const { indexSx, textCellSx, zebraBg, isDark } = useGridCellStyles();
+	const { indexSx, textCellSx, zebraBg } = useGridCellStyles();
 	const cell = { ...textCellSx, ...ellipsis, height: 46 } as const;
 	const figure = { ...cell, fontVariantNumeric: 'tabular-nums' } as const;
 	const days = daysInState(paddock);
@@ -46,8 +45,8 @@ export default function PaddocksTableRow({ paddock, index, from, onOpen }: Paddo
 				bgcolor: index % 2 === 1 ? zebraBg : undefined,
 				// A paddock in service stands out from the rest, also under the pointer.
 				...(inService && {
-					bgcolor: alpha(SERVICE_COLOR, isDark ? 0.24 : 0.1),
-					'&.MuiTableRow-hover:hover': { bgcolor: alpha(SERVICE_COLOR, isDark ? 0.32 : 0.16) }
+					bgcolor: 'tone.progress.soft',
+					'&.MuiTableRow-hover:hover': { bgcolor: 'tone.progress.soft' }
 				})
 			}}
 		>
@@ -66,7 +65,7 @@ export default function PaddocksTableRow({ paddock, index, from, onOpen }: Paddo
 				{paddock.kind === 'PEN' && (
 					<Box
 						component="span"
-						sx={{ fontSize: '0.75rem', color: 'text.secondary' }}
+						sx={{ fontSize: 'min', color: 'text.secondary' }}
 					>
 						{' · corral'}
 					</Box>
@@ -159,8 +158,7 @@ export default function PaddocksTableRow({ paddock, index, from, onOpen }: Paddo
 				title={service && !inService ? `${orderCodes}: servicio terminado, quedan los toros solos` : undefined}
 				sx={{
 					...cell,
-					// On the dark tint the service color is hard to read.
-					color: !inService ? 'text.secondary' : isDark ? 'text.primary' : SERVICE_COLOR
+					color: inService ? 'tone.progress.main' : 'text.secondary'
 				}}
 			>
 				{inService ? orderCodes : service ? 'Servicio terminado' : 'Sin servicio'}

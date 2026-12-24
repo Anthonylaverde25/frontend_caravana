@@ -62,7 +62,7 @@ export const TriAttachment: React.FC<TriAttachmentProps> = ({ orderId, onCaravan
           disabled={read.isPending}
           onClick={() => input.current?.click()}
           startIcon={read.isPending ? <CircularProgress size={14} /> : <FuseSvgIcon size={16}>heroicons-outline:paper-clip</FuseSvgIcon>}
-          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px' }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
         >
           {read.isPending ? 'Leyendo el TRI…' : reading ? 'Adjuntar otro TRI' : 'Adjuntar TRI'}
         </Button>
@@ -73,7 +73,7 @@ export const TriAttachment: React.FC<TriAttachmentProps> = ({ orderId, onCaravan
         </Typography>
       </Stack>
       {notes.length > 0 && (
-        <Alert severity="warning" sx={{ mt: 1, py: 0, borderRadius: '6px', '& .MuiAlert-message': { fontSize: '0.78rem' } }}>
+        <Alert severity="warning" sx={{ mt: 1, py: 0, borderRadius: '6px', '& .MuiAlert-message': { fontSize: 'support' } }}>
           {notes.map((note) => (
             <Box key={note}>{note}</Box>
           ))}

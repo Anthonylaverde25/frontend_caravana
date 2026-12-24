@@ -37,7 +37,7 @@ export default function PaddockMapMovements({ paddockId }: { paddockId: number }
 
 	if (days.length === 0) {
 		return (
-			<Typography sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+			<Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>
 				Todavía no tiene movimientos registrados.
 			</Typography>
 		);
@@ -50,7 +50,7 @@ export default function PaddockMapMovements({ paddockId }: { paddockId: number }
 		>
 			<Typography
 				component="h3"
-				sx={{ mb: 0.5, fontSize: '0.875rem', fontWeight: 600 }}
+				sx={{ mb: 0.5, fontSize: 'data', fontWeight: 600 }}
 			>
 				{formatDate(date)}
 			</Typography>
@@ -77,8 +77,8 @@ export default function PaddockMapMovements({ paddockId }: { paddockId: number }
 							<FuseSvgIcon size={16}>{icon}</FuseSvgIcon>
 						</Box>
 						<Box sx={{ minWidth: 0 }}>
-							<Typography sx={{ fontSize: '0.875rem', fontWeight: 500 }}>{event.batchName}</Typography>
-							<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
+							<Typography sx={{ fontSize: 'data', fontWeight: 500 }}>{event.batchName}</Typography>
+							<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 								{[event.kind, event.exitLabel].filter(Boolean).join(' · ')}
 							</Typography>
 						</Box>

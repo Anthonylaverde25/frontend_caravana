@@ -92,7 +92,7 @@ export function HerdNavigatorPane({
 					}}
 					sx={{ bgcolor: 'background.paper' }}
 				/>
-				<Typography sx={{ mt: 1, fontSize: '0.72rem', color: 'text.secondary' }}>
+				<Typography sx={{ mt: 1, fontSize: 'min', color: 'text.secondary' }}>
 					{`${occupied.length} potreros ocupados · ${occupied.reduce((n, p) => n + p.batches.length, 0) + loose.length} lotes`}
 				</Typography>
 			</Box>
@@ -126,11 +126,9 @@ export function HerdNavigatorPane({
 							sx={{
 								px: 1.75,
 								py: 0.75,
-								fontSize: '0.7rem',
-								fontWeight: 700,
+								fontSize: 'min',
+								fontWeight: 600,
 								color: 'text.secondary',
-								textTransform: 'uppercase',
-								letterSpacing: '0.05em'
 							}}
 						>
 							Sin potrero
@@ -155,7 +153,7 @@ export function HerdNavigatorPane({
 					/>
 				)}
 				{query.trim() && visible.length === 0 && visibleLoose.length === 0 && (
-					<Typography sx={{ px: 1.75, py: 2, fontSize: '0.8rem', color: 'text.secondary' }}>
+					<Typography sx={{ px: 1.75, py: 2, fontSize: 'support', color: 'text.secondary' }}>
 						Ningún potrero ni lote coincide.
 					</Typography>
 				)}

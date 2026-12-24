@@ -56,7 +56,7 @@ export function HerdBatchConsumptionPanel({ batchId, onConsume, onShowDetail }: 
 					)}
 					<Typography
 						sx={{
-							fontSize: '0.8rem',
+							fontSize: 'support',
 							color: data.hasPendingCost ? 'warning.dark' : 'text.secondary',
 							fontWeight: data.hasPendingCost ? 600 : 400
 						}}

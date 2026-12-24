@@ -20,7 +20,7 @@ export default function ChuteFieldCells({ row, draft, disabled, onChange }: Chut
 	const teethOptions = teethOptionsFrom(row.teeth);
 	const changedSx = (changed: boolean) => ({
 		...inputSx,
-		'& .MuiInputBase-input': { fontWeight: changed ? 700 : 400, color: changed ? 'primary.main' : 'text.primary' }
+		'& .MuiInputBase-input': { fontWeight: changed ? 600 : 400, color: changed ? 'primary.main' : 'text.primary' }
 	});
 
 	return (
@@ -74,7 +74,7 @@ export default function ChuteFieldCells({ row, draft, disabled, onChange }: Chut
 						<MenuItem
 							key={option.value}
 							value={option.value}
-							sx={{ fontSize: '0.85rem' }}
+							sx={{ fontSize: 'data' }}
 						>
 							{option.label}
 						</MenuItem>

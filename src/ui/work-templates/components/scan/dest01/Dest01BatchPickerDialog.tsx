@@ -20,7 +20,6 @@ import {
   ToggleButton,
   ToggleButtonGroup,
   Typography,
-  alpha,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useBatches } from '@/features/batches/hooks/useBatches';
@@ -171,8 +170,8 @@ export const Dest01BatchPickerDialog: React.FC<Dest01BatchPickerDialogProps> = (
           sx={{
             py: 1,
             borderLeft: '3px solid',
-            borderLeftColor: isSelected ? palette.sapEmerald : 'transparent',
-            '&.Mui-selected, &.Mui-selected:hover': { bgcolor: palette.sapHighlight },
+            borderLeftColor: isSelected ? palette.action : 'transparent',
+            '&.Mui-selected, &.Mui-selected:hover': { bgcolor: palette.actionSoft },
           }}
         >
           <ListItemText
@@ -191,12 +190,12 @@ export const Dest01BatchPickerDialog: React.FC<Dest01BatchPickerDialogProps> = (
                 fontSize: '0.65rem',
                 fontWeight: 700,
                 borderRadius: '4px',
-                bgcolor: alpha(palette.sapEmerald, 0.15),
-                color: palette.sapEmerald,
+                bgcolor: palette.actionSoft,
+                color: palette.action,
               }}
             />
           )}
-          <Box sx={{ width: 20, display: 'flex', color: palette.sapEmerald }}>
+          <Box sx={{ width: 20, display: 'flex', color: palette.action }}>
             {isSelected && <FuseSvgIcon size={20}>heroicons-solid:check-circle</FuseSvgIcon>}
           </Box>
         </ListItemButton>
@@ -266,8 +265,8 @@ export const Dest01BatchPickerDialog: React.FC<Dest01BatchPickerDialogProps> = (
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              bgcolor: alpha(palette.sapEmerald, palette.isDark ? 0.2 : 0.1),
-              color: palette.sapEmerald,
+              bgcolor: palette.actionSoft,
+              color: palette.action,
               flexShrink: 0,
             }}
           >
@@ -385,8 +384,8 @@ export const Dest01BatchPickerDialog: React.FC<Dest01BatchPickerDialogProps> = (
                           fontSize: '0.65rem',
                           fontWeight: 700,
                           borderRadius: '4px',
-                          bgcolor: alpha(palette.sapEmerald, 0.15),
-                          color: palette.sapEmerald,
+                          bgcolor: palette.actionSoft,
+                          color: palette.action,
                         }}
                       />
                     </InputAdornment>
@@ -444,9 +443,6 @@ export const Dest01BatchPickerDialog: React.FC<Dest01BatchPickerDialogProps> = (
             fontWeight: 700,
             borderRadius: '6px',
             px: 3,
-            bgcolor: palette.sapGreen,
-            color: '#ffffff',
-            '&:hover': { bgcolor: palette.sapGreenHover },
             // The app theme forces the colour of contained buttons, so disabled must show by itself.
             '&.Mui-disabled': { opacity: 0.4 },
           }}

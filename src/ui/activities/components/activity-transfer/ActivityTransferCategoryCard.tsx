@@ -59,7 +59,7 @@ export default function ActivityTransferCategoryCard({
 							</Typography>
 							<Typography
 								variant="caption"
-								sx={{ fontWeight: 700, color: c.picked > 0 ? 'primary.main' : 'text.disabled' }}
+								sx={{ fontWeight: 600, color: c.picked > 0 ? 'primary.main' : 'text.disabled' }}
 							>
 								{`${c.picked} de ${c.total}`}
 							</Typography>

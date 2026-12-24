@@ -133,7 +133,7 @@ export function PaddockWeighingEntryPanel({
 				{loadFailed && (
 					<Alert
 						severity="error"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						No se pudo cargar la composición del potrero.
 					</Alert>
@@ -141,7 +141,7 @@ export function PaddockWeighingEntryPanel({
 				{errors.averages && (
 					<Alert
 						severity="error"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						{errors.averages}
 					</Alert>
@@ -149,7 +149,7 @@ export function PaddockWeighingEntryPanel({
 				{serverError && (
 					<Alert
 						severity="error"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						{serverError}
 					</Alert>

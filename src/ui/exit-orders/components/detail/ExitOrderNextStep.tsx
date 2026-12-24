@@ -12,7 +12,7 @@ interface ExitOrderNextStepProps {
 	onClose?: () => void;
 }
 
-const buttonSx = { textTransform: 'none', fontWeight: 700, borderRadius: '6px', whiteSpace: 'nowrap' } as const;
+const buttonSx = { textTransform: 'none', fontWeight: 600, borderRadius: '6px', whiteSpace: 'nowrap' } as const;
 
 /** What is left to do with the order, in one line and one or two buttons. Nothing to do → nothing shown. */
 export const ExitOrderNextStep: React.FC<ExitOrderNextStepProps> = ({ order, onExecute, onAddDte, onClose }) => {

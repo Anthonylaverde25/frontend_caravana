@@ -86,7 +86,7 @@ export function CaravanHistoryTab({ caravan, weights }: CaravanHistoryTabProps) 
 							justifyContent="space-between"
 							spacing={1}
 						>
-							<Typography sx={{ fontSize: '0.85rem', fontWeight: 600 }}>{event.title}</Typography>
+							<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>{event.title}</Typography>
 							<Typography
 								variant="caption"
 								sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}
@@ -95,7 +95,7 @@ export function CaravanHistoryTab({ caravan, weights }: CaravanHistoryTabProps) 
 							</Typography>
 						</Stack>
 						{event.detail && (
-							<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{event.detail}</Typography>
+							<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{event.detail}</Typography>
 						)}
 					</Stack>
 				</Box>

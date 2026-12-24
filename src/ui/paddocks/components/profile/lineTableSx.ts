@@ -7,7 +7,7 @@ const edgesSx = { '&:first-of-type': { pl: GUTTER }, '&:last-of-type': { pr: GUT
 export const lineHeadSx = {
 	px: { xs: 1, sm: 1.5 },
 	py: 1,
-	fontSize: '0.75rem',
+	fontSize: 'min',
 	fontWeight: 500,
 	lineHeight: 1.4,
 	color: 'text.secondary',
@@ -21,7 +21,7 @@ export const lineHeadSx = {
 export const lineCellSx = {
 	px: { xs: 1, sm: 1.5 },
 	py: 1.375,
-	fontSize: '0.875rem',
+	fontSize: 'data',
 	lineHeight: 1.4,
 	color: 'text.primary',
 	verticalAlign: 'top',
@@ -39,7 +39,7 @@ export const lineTotalSx = { ...lineCellSx, fontWeight: 600, borderBottom: 0 } a
 /** Second line of a cell. */
 export const lineDetailSx = {
 	display: 'block',
-	fontSize: '0.8125rem',
+	fontSize: 'support',
 	fontWeight: 400,
 	color: 'text.secondary'
 } as const;

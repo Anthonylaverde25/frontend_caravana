@@ -2,7 +2,6 @@ import { Button } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { sheetBreedingButtonSx, sheetButtonSx } from '../navigatorFormat';
-import { SERVICE_COLOR } from '../../../utils/herdFormat';
 import PaddockBullsMenu from '@/ui/paddocks/components/bulls/PaddockBullsMenu';
 
 interface PaddockSheetActionsProps {
@@ -41,7 +40,7 @@ export function PaddockSheetActions({
 					variant="outlined"
 					onClick={() => onOpenServiceOrder(service.orderId)}
 					startIcon={<FuseSvgIcon size={16}>heroicons-outline:clipboard-document-list</FuseSvgIcon>}
-					sx={{ ...sheetButtonSx, color: SERVICE_COLOR, borderColor: SERVICE_COLOR }}
+					sx={{ ...sheetButtonSx, color: 'tone.progress.main', borderColor: 'tone.progress.main' }}
 				>
 					{`Servicio en curso · ${service.code}`}
 				</Button>

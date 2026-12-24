@@ -35,7 +35,7 @@ const primarySx = {
 	bgcolor: 'primary.main',
 	color: 'primary.contrastText',
 	px: 3.5,
-	fontWeight: 700,
+	fontWeight: 600,
 	borderRadius: '6px',
 	textTransform: 'none',
 	boxShadow: 'none',
@@ -123,7 +123,7 @@ export function SellCaravansDialog({ open, onClose, caravanIds, onDone }: SellCa
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					{caravanIds.length === 1 ? 'Vender' : `Vender ${caravanIds.length} animales`}
 				</Typography>
@@ -146,7 +146,7 @@ export function SellCaravansDialog({ open, onClose, caravanIds, onDone }: SellCa
 						{left > 0 && (
 							<Alert
 								severity="warning"
-								sx={{ fontSize: '0.8rem', py: 0.5 }}
+								sx={{ fontSize: 'support', py: 0.5 }}
 							>
 								{left} animal(es) no pueden salir (muertos, ya vendidos o en un lote de egresos) y
 								quedan fuera.
@@ -167,7 +167,7 @@ export function SellCaravansDialog({ open, onClose, caravanIds, onDone }: SellCa
 
 						<Typography
 							variant="body2"
-							sx={{ fontWeight: 700 }}
+							sx={{ fontWeight: 600 }}
 						>
 							{form.totals.heads} cab.
 							{form.totals.calves > 0 ? ` (con ${form.totals.calves} cría(s))` : ''}

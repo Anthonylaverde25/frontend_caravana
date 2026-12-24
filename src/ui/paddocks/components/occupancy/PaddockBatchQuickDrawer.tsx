@@ -94,7 +94,7 @@ export default function PaddockBatchQuickDrawer({
 						<Box sx={{ minWidth: 0 }}>
 							<Typography
 								noWrap
-								sx={{ fontSize: '0.73rem', fontWeight: 600, color: 'text.secondary' }}
+								sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}
 							>
 								{overline}
 							</Typography>
@@ -108,7 +108,7 @@ export default function PaddockBatchQuickDrawer({
 							>
 								<Typography
 									variant="h6"
-									sx={{ fontSize: '1.1rem', fontWeight: 700, lineHeight: 1.2 }}
+									sx={{ fontSize: 'section', fontWeight: 600, lineHeight: 1.2 }}
 								>
 									{occupant.name}
 								</Typography>
@@ -202,7 +202,7 @@ export default function PaddockBatchQuickDrawer({
 								color: 'primary.contrastText',
 								px: 2,
 								py: 0.75,
-								fontWeight: 700,
+								fontWeight: 600,
 								borderRadius: '6px',
 								textTransform: 'none',
 								boxShadow: 'none',

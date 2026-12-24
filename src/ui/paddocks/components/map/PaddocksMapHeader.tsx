@@ -79,11 +79,11 @@ export default function PaddocksMapHeader({
 			<Box sx={{ flex: '1 1 200px', minWidth: 0 }}>
 				<Typography
 					component="h1"
-					sx={{ fontSize: '1.05rem', fontWeight: 600, lineHeight: 1.3 }}
+					sx={{ fontSize: 'section', fontWeight: 600, lineHeight: 1.3 }}
 				>
 					{editing ? 'Editar contornos' : 'Potreros'}
 				</Typography>
-				<Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>{summary}</Typography>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{summary}</Typography>
 			</Box>
 			<Box
 				sx={{

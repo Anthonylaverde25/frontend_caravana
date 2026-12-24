@@ -182,7 +182,7 @@ export function CaravanFormDialog({
 			PaperProps={{ sx: { borderRadius: '16px' } }}
 		>
 			<form onSubmit={handleFormSubmit}>
-				<DialogTitle sx={{ p: 3, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+				<DialogTitle sx={{ p: 3, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1.5 }}>
 					<FuseSvgIcon color="primary" size={24}>
 						{mode === 'create'
 							? 'heroicons-outline:plus-circle'
@@ -381,7 +381,7 @@ export function CaravanFormDialog({
 							variant="contained"
 							color="primary"
 							disabled={isSubmitting}
-							sx={{ px: 4, fontWeight: 700 }}
+							sx={{ px: 4, fontWeight: 600 }}
 							startIcon={isSubmitting ? <CircularProgress size={20} color="inherit" /> : null}
 						>
 							{mode === 'create' ? 'Guardar Registro' : 'Actualizar Cambios'}

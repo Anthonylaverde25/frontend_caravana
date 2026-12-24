@@ -70,7 +70,7 @@ export default function PaddockProfileActions(props: PaddockProfileActionsProps)
 					<Button
 						{...trigger}
 						variant="contained"
-						sx={{ ...buttonSx, bgcolor: 'primary.main', px: 2.5, fontWeight: 700 }}
+						sx={{ ...buttonSx, bgcolor: 'primary.main', px: 2.5, fontWeight: 600 }}
 					>
 						Agregar lote
 					</Button>

@@ -18,7 +18,7 @@ export const ResultsContextBar = ({ context }: ResultsContextBarProps) => {
   return (
     <Box sx={{ px: 3, py: 1.5, borderBottom: '1px solid', borderColor: 'divider', bgcolor: (theme) => alpha(theme.palette.action.hover, 0.03) }}>
       <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap">
-        <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', textTransform: 'uppercase', letterSpacing: 0.5, mr: 1, display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.disabled', mr: 1, display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <BatchIcon sx={{ fontSize: 16 }} />
           Contexto:
         </Typography>
@@ -28,7 +28,7 @@ export const ResultsContextBar = ({ context }: ResultsContextBarProps) => {
           icon={context.provider_id ? <SuccessIcon sx={{ fontSize: '14px !important' }} /> : <UnknownIcon sx={{ fontSize: '14px !important' }} />}
           label={
             <Box sx={{ display: 'flex', gap: 0.5 }}>
-              <Typography variant="caption" sx={{ fontWeight: 700, opacity: 0.7 }}>CUIT:</Typography>
+              <Typography variant="caption" sx={{ fontWeight: 600, opacity: 0.7 }}>CUIT:</Typography>
               <Typography variant="caption" sx={{ fontWeight: 600 }}>{context.cuit || 'N/A'}</Typography>
             </Box>
           }
@@ -36,12 +36,8 @@ export const ResultsContextBar = ({ context }: ResultsContextBarProps) => {
             borderRadius: '6px',
             height: 28,
             border: 'none',
-            bgcolor: (theme) => theme.palette.mode === 'dark' 
-              ? (context.provider_id ? alpha('#0064d2', 0.2) : alpha('#fff', 0.05))
-              : (context.provider_id ? '#eaf2fb' : '#f2f2f2'),
-            color: (theme) => theme.palette.mode === 'dark'
-              ? (context.provider_id ? '#4dabf7' : '#aaa')
-              : (context.provider_id ? '#0064d2' : '#555'),
+            bgcolor: context.provider_id ? 'tone.progress.soft' : 'tone.neutral.soft',
+            color: context.provider_id ? 'tone.progress.main' : 'tone.neutral.main',
             '& .MuiChip-icon': { color: 'inherit' }
           }}
         />
@@ -51,7 +47,7 @@ export const ResultsContextBar = ({ context }: ResultsContextBarProps) => {
           icon={context.farm_id ? <SuccessIcon sx={{ fontSize: '14px !important' }} /> : <UnknownIcon sx={{ fontSize: '14px !important' }} />}
           label={
             <Box sx={{ display: 'flex', gap: 0.5 }}>
-              <Typography variant="caption" sx={{ fontWeight: 700, opacity: 0.7 }}>RENSPA:</Typography>
+              <Typography variant="caption" sx={{ fontWeight: 600, opacity: 0.7 }}>RENSPA:</Typography>
               <Typography variant="caption" sx={{ fontWeight: 600 }}>{context.renspa || 'N/A'}</Typography>
             </Box>
           }
@@ -59,12 +55,8 @@ export const ResultsContextBar = ({ context }: ResultsContextBarProps) => {
             borderRadius: '6px',
             height: 28,
             border: 'none',
-            bgcolor: (theme) => theme.palette.mode === 'dark' 
-              ? (context.farm_id ? alpha('#0064d2', 0.2) : alpha('#fff', 0.05))
-              : (context.farm_id ? '#eaf2fb' : '#f2f2f2'),
-            color: (theme) => theme.palette.mode === 'dark'
-              ? (context.farm_id ? '#4dabf7' : '#aaa')
-              : (context.farm_id ? '#0064d2' : '#555'),
+            bgcolor: context.farm_id ? 'tone.progress.soft' : 'tone.neutral.soft',
+            color: context.farm_id ? 'tone.progress.main' : 'tone.neutral.main',
             '& .MuiChip-icon': { color: 'inherit' }
           }}
         />
@@ -75,19 +67,17 @@ export const ResultsContextBar = ({ context }: ResultsContextBarProps) => {
           label={
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <Box sx={{ display: 'flex', gap: 0.5 }}>
-                <Typography variant="caption" sx={{ fontWeight: 700, opacity: 0.7 }}>Lote:</Typography>
+                <Typography variant="caption" sx={{ fontWeight: 600, opacity: 0.7 }}>Lote:</Typography>
                 <Typography variant="caption" sx={{ fontWeight: 600 }}>{context.lote || 'Sin nombre'}</Typography>
               </Box>
               <Typography variant="caption" sx={{ 
-                fontSize: '0.55rem', 
-                fontWeight: 900, 
-                textTransform: 'uppercase',
-                bgcolor: (theme) => alpha(context.batch_id ? '#0064d2' : '#a06321', theme.palette.mode === 'dark' ? 0.3 : 0.1),
-                color: (theme) => theme.palette.mode === 'dark' ? (context.batch_id ? '#4dabf7' : '#ffca28') : (context.batch_id ? '#0064d2' : '#a06321'),
+                fontSize: 'min', 
+                fontWeight: 600,
+                color: context.batch_id ? 'tone.progress.main' : 'tone.attention.main',
                 px: 0.6,
                 borderRadius: '4px'
               }}>
-                {context.batch_id ? '✓' : 'NUEVO'}
+                {context.batch_id ? '✓' : 'Nuevo'}
               </Typography>
             </Box>
           }
@@ -95,12 +85,8 @@ export const ResultsContextBar = ({ context }: ResultsContextBarProps) => {
             borderRadius: '6px',
             height: 28,
             border: 'none',
-            bgcolor: (theme) => theme.palette.mode === 'dark' 
-              ? (context.batch_id ? alpha('#0064d2', 0.2) : alpha('#a06321', 0.2))
-              : (context.batch_id ? '#eaf2fb' : '#fdf6e9'),
-            color: (theme) => theme.palette.mode === 'dark'
-              ? (context.batch_id ? '#4dabf7' : '#ffca28')
-              : (context.batch_id ? '#0064d2' : '#a06321'),
+            bgcolor: context.batch_id ? 'tone.progress.soft' : 'tone.attention.soft',
+            color: context.batch_id ? 'tone.progress.main' : 'tone.attention.main',
             '& .MuiChip-icon': { color: 'inherit' }
           }}
         />
@@ -111,20 +97,16 @@ export const ResultsContextBar = ({ context }: ResultsContextBarProps) => {
             icon={context.service_order_id ? <SuccessIcon sx={{ fontSize: '14px !important' }} /> : <UnknownIcon sx={{ fontSize: '14px !important' }} />}
             label={
               <Box sx={{ display: 'flex', gap: 0.5 }}>
-                <Typography variant="caption" sx={{ fontWeight: 700, opacity: 0.7 }}>Orden:</Typography>
-                <Typography variant="caption" sx={{ fontWeight: 700, fontFamily: 'monospace' }}>{context.service_order_code}</Typography>
+                <Typography variant="caption" sx={{ fontWeight: 600, opacity: 0.7 }}>Orden:</Typography>
+                <Typography variant="caption" sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{context.service_order_code}</Typography>
               </Box>
             }
             sx={{
               borderRadius: '6px',
               height: 28,
               border: 'none',
-              bgcolor: (theme) => theme.palette.mode === 'dark'
-                ? (context.service_order_id ? alpha('#2e7d32', 0.2) : alpha('#fff', 0.05))
-                : (context.service_order_id ? '#e8f5e9' : '#f2f2f2'),
-              color: (theme) => theme.palette.mode === 'dark'
-                ? (context.service_order_id ? '#66bb6a' : '#aaa')
-                : (context.service_order_id ? '#2e7d32' : '#555'),
+              bgcolor: context.service_order_id ? 'tone.done.soft' : 'tone.neutral.soft',
+              color: context.service_order_id ? 'tone.done.main' : 'tone.neutral.main',
               '& .MuiChip-icon': { color: 'inherit' }
             }}
           />

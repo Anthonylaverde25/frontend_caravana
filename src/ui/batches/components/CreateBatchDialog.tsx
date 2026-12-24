@@ -205,7 +205,7 @@ function CreateBatchDialog({
           bgcolor: 'background.paper'
         }}
       >
-        <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+        <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
           {lockedType ? `Nuevo ${lockedType.name.toLowerCase()}` : 'Alta Rápida de Lote'}
           {paddock ? ` en ${paddock.name}` : ''}
         </Typography>
@@ -294,7 +294,7 @@ function CreateBatchDialog({
               helperText={errors.weight?.message?.toString()}
               sx={{ bgcolor: 'action.hover' }}
               InputProps={{
-                endAdornment: <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', ml: 1 }}>KG</Typography>
+                endAdornment: <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', ml: 1 }}>KG</Typography>
               }}
             />
 
@@ -309,7 +309,7 @@ function CreateBatchDialog({
                 helperText={errors.min_weight?.message?.toString()}
                 sx={{ bgcolor: 'action.hover' }}
                 InputProps={{
-                  endAdornment: <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', ml: 1 }}>KG</Typography>
+                  endAdornment: <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', ml: 1 }}>KG</Typography>
                 }}
               />
               <TextField
@@ -322,12 +322,12 @@ function CreateBatchDialog({
                 helperText={errors.max_weight?.message?.toString()}
                 sx={{ bgcolor: 'action.hover' }}
                 InputProps={{
-                  endAdornment: <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', ml: 1 }}>KG</Typography>
+                  endAdornment: <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', ml: 1 }}>KG</Typography>
                 }}
               />
             </Stack>
 
-            <Alert severity="info" sx={{ mt: 1, fontSize: '0.75rem', py: 0.5, '& .MuiAlert-message': { width: '100%', lineHeight: 1.3 } }}>
+            <Alert severity="info" sx={{ mt: 1, fontSize: 'min', py: 0.5, '& .MuiAlert-message': { width: '100%', lineHeight: 1.3 } }}>
               <strong>Nota:</strong> Los pesos mínimo y máximo manuales sirven como referencia inicial. Se recalcularán automáticamente en base al pesaje real de los animales una vez asignados.
             </Alert>
 
@@ -352,8 +352,8 @@ function CreateBatchDialog({
                 }
                 label={
                   <Box sx={{ userSelect: 'none' }}>
-                    <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.8rem', lineHeight: 1.1 }}>Sabe Comer</Typography>
-                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.68rem', display: 'block', mt: 0.25 }}>¿Saben comer de comedero?</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support', lineHeight: 1.1 }}>Sabe Comer</Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: 'min', display: 'block', mt: 0.25 }}>¿Saben comer de comedero?</Typography>
                   </Box>
                 }
                 sx={{ flex: 1.2, ml: 1 }}
@@ -397,7 +397,7 @@ function CreateBatchDialog({
               bgcolor: 'primary.main',
               color: 'primary.contrastText',
               px: 4,
-              fontWeight: 700,
+              fontWeight: 600,
               borderRadius: '6px',
               textTransform: 'none',
               boxShadow: 'none',

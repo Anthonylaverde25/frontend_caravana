@@ -29,7 +29,7 @@ interface PaddockSheetProps {
 	onOpenBatch: (batchId: number) => void;
 }
 
-const sectionTitleSx = { px: 3, pt: 2.25, pb: 1, fontSize: '0.9rem', fontWeight: 700 } as const;
+const sectionTitleSx = { px: 3, pt: 2.25, pb: 1, fontSize: 'data', fontWeight: 600 } as const;
 
 /** One category needs no figure beside its name, unless it is told per sex. */
 function singleCategoryHint(categories: PaddockCategoryWeight[]): string {
@@ -125,7 +125,7 @@ export function PaddockSheet({
 		<Box>
 			<SheetHeader
 				overline={
-					<Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}>
 						{PADDOCK_KIND_LABEL[paddock.kind]}
 					</Typography>
 				}
@@ -179,7 +179,7 @@ export function PaddockSheet({
 					}
 				/>
 			) : (
-				<Typography sx={{ px: 3, fontSize: '0.82rem', color: 'text.secondary' }}>
+				<Typography sx={{ px: 3, fontSize: 'support', color: 'text.secondary' }}>
 					El potrero está descansando. Para traer un lote, usá «Mover de potrero» desde su hoja.
 				</Typography>
 			)}

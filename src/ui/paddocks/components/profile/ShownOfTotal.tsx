@@ -20,7 +20,7 @@ export default function ShownOfTotal({ shown, total, onShowAll }: ShownOfTotalPr
 				px: GUTTER,
 				borderTop: 1,
 				borderColor: 'divider',
-				fontSize: '0.8125rem',
+				fontSize: 'support',
 				color: 'text.secondary'
 			}}
 		>

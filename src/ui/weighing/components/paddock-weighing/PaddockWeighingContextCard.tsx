@@ -33,7 +33,7 @@ export function PaddockWeighingContextCard({ paddock, rows, entry }: PaddockWeig
 				sx={{ mt: 1.5 }}
 			>
 				<Stack spacing={0.25}>
-					<Typography sx={{ fontWeight: 800, color: 'primary.main' }}>{paddock.name}</Typography>
+					<Typography sx={{ fontWeight: 600, color: 'primary.main' }}>{paddock.name}</Typography>
 					<Typography
 						variant="caption"
 						color="text.secondary"
@@ -52,7 +52,7 @@ export function PaddockWeighingContextCard({ paddock, rows, entry }: PaddockWeig
 							>
 								<Typography
 									variant="caption"
-									sx={{ fontWeight: 700 }}
+									sx={{ fontWeight: 600 }}
 								>
 									{batch.name}
 								</Typography>
@@ -78,7 +78,7 @@ export function PaddockWeighingContextCard({ paddock, rows, entry }: PaddockWeig
 
 				<Alert
 					severity="info"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					{entry === 'BY_CATEGORY'
 						? 'Cargá un promedio por lote y categoría. La fila que quede vacía conserva el peso de sus animales.'
@@ -88,7 +88,7 @@ export function PaddockWeighingContextCard({ paddock, rows, entry }: PaddockWeig
 				{paddock.service && (
 					<Alert
 						severity="info"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						Los toros de {paddock.service.code} que están en este potrero no entran en esta pesada: se pesan
 						por caravana.

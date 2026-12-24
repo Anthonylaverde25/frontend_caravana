@@ -1,5 +1,4 @@
 import { Box, Typography, Divider } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 
 const Footer = () => {
   return (
@@ -27,22 +26,22 @@ const Footer = () => {
               width: 8, 
               height: 8, 
               borderRadius: '50%', 
-              bgcolor: '#4caf50', 
+              bgcolor: 'tone.done.main', 
               mr: 1,
-              boxShadow: `0 0 0 2px ${alpha('#4caf50', 0.2)}`
+              boxShadow: (theme) => `0 0 0 2px ${theme.palette.tone.done.soft}`
             }} 
           />
-          <Typography variant="caption" sx={{ fontSize: '10px', fontWeight: 500, color: 'text.secondary' }}>
+          <Typography variant="caption" sx={{ fontSize: 'min', fontWeight: 500, color: 'text.secondary' }}>
             System Ready
           </Typography>
         </Box>
         <Divider orientation="vertical" flexItem sx={{ height: 12, my: 'auto' }} />
-        <Typography variant="caption" sx={{ fontSize: '10px', fontWeight: 500, color: 'text.secondary' }}>
+        <Typography variant="caption" sx={{ fontSize: 'min', fontWeight: 500, color: 'text.secondary' }}>
           Last Sync: 10:42 AM
         </Typography>
       </Box>
       <Box>
-        <Typography variant="caption" sx={{ fontSize: '10px', fontWeight: 500, color: 'text.secondary' }}>
+        <Typography variant="caption" sx={{ fontSize: 'min', fontWeight: 500, color: 'text.secondary' }}>
           Fiori Enterprise v4.2.0
         </Typography>
       </Box>

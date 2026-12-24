@@ -104,11 +104,11 @@ export function HerdUnassignedRow({ selectedCaravanId, onViewCaravan, onWeighCar
 					</Box>
 					<Box sx={{ minWidth: 0 }}>
 						<Typography
-							sx={{ fontSize: '0.95rem', fontWeight: 700, color: 'text.primary', lineHeight: 1.3 }}
+							sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary', lineHeight: 1.3 }}
 						>
 							Sin lote asignado
 						</Typography>
-						<Typography sx={{ mt: 0.5, fontSize: '0.75rem', fontWeight: 600, color: 'warning.dark' }}>
+						<Typography sx={{ mt: 0.5, fontSize: 'min', fontWeight: 600, color: 'warning.dark' }}>
 							{`${total.toLocaleString('es-AR')} caravanas fuera de todo lote`}
 						</Typography>
 					</Box>

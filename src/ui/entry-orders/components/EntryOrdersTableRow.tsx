@@ -29,8 +29,8 @@ interface EntryOrdersTableRowProps {
   onLoadDte: () => void;
 }
 
-const CAPTION_SX = { fontSize: '0.66rem', color: 'text.secondary', lineHeight: 1.3, display: 'block' } as const;
-const PRIMARY_SX = { fontWeight: 600, fontSize: '0.82rem', lineHeight: 1.3, color: 'text.primary' } as const;
+const CAPTION_SX = { fontSize: 'min', color: 'text.secondary', lineHeight: 1.3, display: 'block' } as const;
+const PRIMARY_SX = { fontWeight: 600, fontSize: 'support', lineHeight: 1.3, color: 'text.primary' } as const;
 
 /**
  * One entry order of the register, following the canonical SheetGrid row and two-line cell style
@@ -66,10 +66,10 @@ export const EntryOrdersTableRow: React.FC<EntryOrdersTableRowProps> = ({ order,
       <TableCell sx={{ ...textCellSx, py: 0.5 }}>
         <Typography
           sx={{
-            fontFamily: 'monospace',
-            fontWeight: 700,
+            fontVariantNumeric: 'tabular-nums',
+            fontWeight: 600,
             color: 'primary.main',
-            fontSize: '0.82rem',
+            fontSize: 'support',
             lineHeight: 1.3,
             textDecoration: order.status === 'CANCELLED' ? 'line-through' : undefined
           }}
@@ -103,12 +103,12 @@ export const EntryOrdersTableRow: React.FC<EntryOrdersTableRowProps> = ({ order,
       </TableCell>
 
       <TableCell sx={{ ...textCellSx, py: 0.5, maxWidth: 185 }}>
-        <Typography sx={{ ...PRIMARY_SX, fontFamily: 'monospace' }} noWrap title={destinationOf(order)}>
+        <Typography sx={{ ...PRIMARY_SX, fontVariantNumeric: 'tabular-nums' }} noWrap title={destinationOf(order)}>
           {destinationOf(order)}
         </Typography>
         {(order.open_deviations_count ?? 0) > 0 ? (
           // Something entered elsewhere than planned, or the plan changed: told where the destination is.
-          <Typography sx={{ ...CAPTION_SX, color: 'warning.main', fontWeight: 700 }} noWrap title="Revisalo en el detalle de la orden">
+          <Typography sx={{ ...CAPTION_SX, color: 'warning.main', fontWeight: 600 }} noWrap title="Revisalo en el detalle de la orden">
             {order.open_deviations_count === 1 ? '1 desvío por revisar' : `${order.open_deviations_count} desvíos por revisar`}
           </Typography>
         ) : (
@@ -129,7 +129,7 @@ export const EntryOrdersTableRow: React.FC<EntryOrdersTableRowProps> = ({ order,
           </Box>
         ) : (
           <Box>
-            <Typography sx={{ ...PRIMARY_SX, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+            <Typography sx={{ ...PRIMARY_SX, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
               {order.received_count} / {order.head_count ?? 0}
             </Typography>
             {avanceCaptionOf(order) && (
@@ -144,7 +144,7 @@ export const EntryOrdersTableRow: React.FC<EntryOrdersTableRowProps> = ({ order,
       <TableCell sx={{ ...textCellSx, py: 0.5, maxWidth: 150 }} onClick={(e) => e.stopPropagation()}>
         {order.accepts_dte && canExecute ? (
           <Box>
-            <Link component="button" onClick={stop(onLoadDte)} sx={{ fontWeight: 600, fontSize: '0.82rem', lineHeight: 1.3 }}>
+            <Link component="button" onClick={stop(onLoadDte)} sx={{ fontWeight: 600, fontSize: 'support', lineHeight: 1.3 }}>
               Cargar DTE
             </Link>
             {order.dte_count > 0 && (
@@ -159,7 +159,7 @@ export const EntryOrdersTableRow: React.FC<EntryOrdersTableRowProps> = ({ order,
             <Link
               component="button"
               onClick={stop(onOpen)}
-              sx={{ fontWeight: 600, fontSize: '0.82rem', lineHeight: 1.3, ...(order.without_dte ? { color: 'warning.dark' } : {}) }}
+              sx={{ fontWeight: 600, fontSize: 'support', lineHeight: 1.3, ...(order.without_dte ? { color: 'warning.dark' } : {}) }}
             >
               {order.without_dte ? 'Cargar DTE' : 'Recibir'}
             </Link>

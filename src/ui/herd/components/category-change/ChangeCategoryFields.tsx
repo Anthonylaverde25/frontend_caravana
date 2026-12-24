@@ -79,7 +79,7 @@ export function ChangeCategoryFields({
 							? [
 									<ListSubheader
 										key={`h-${group}`}
-										sx={{ lineHeight: '32px', fontSize: '0.75rem', fontWeight: 700 }}
+										sx={{ lineHeight: '32px', fontSize: 'min', fontWeight: 600 }}
 									>
 										{group}
 									</ListSubheader>
@@ -94,7 +94,7 @@ export function ChangeCategoryFields({
 									disabled={o.isCurrent || Boolean(o.refusedReason)}
 									sx={{ display: 'block', whiteSpace: 'normal' }}
 								>
-									<Typography sx={{ fontSize: '0.875rem' }}>
+									<Typography sx={{ fontSize: 'data' }}>
 										{o.label}
 										{o.isCurrent ? ' · actual' : ''}
 									</Typography>
@@ -117,7 +117,7 @@ export function ChangeCategoryFields({
 			</FormControl>
 
 			<FormControl>
-				<FormLabel sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary', mb: 0.5 }}>
+				<FormLabel sx={{ fontSize: 'support', fontWeight: 600, color: 'text.secondary', mb: 0.5 }}>
 					Motivo
 				</FormLabel>
 				<RadioGroup
@@ -133,7 +133,7 @@ export function ChangeCategoryFields({
 							sx={{ alignItems: 'flex-start', mb: 0.5, '& .MuiRadio-root': { pt: 0.25 } }}
 							label={
 								<Box>
-									<Typography sx={{ fontSize: '0.875rem', fontWeight: 600 }}>
+									<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>
 										{option.label}
 									</Typography>
 									<Typography

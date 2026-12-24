@@ -20,7 +20,7 @@ export const DteCaravanCountStatus: React.FC<{ reception: DteReception }> = ({ r
   return (
     <Stack direction="row" spacing={0.5} alignItems="center" sx={{ color: toneOf(state) }}>
       {state === 'COMPLETE' && <FuseSvgIcon size={16}>heroicons-outline:check-circle</FuseSvgIcon>}
-      <Typography sx={{ fontWeight: 800, fontSize: '0.85rem', color: 'inherit' }}>
+      <Typography sx={{ fontWeight: 600, fontSize: 'data', color: 'inherit' }}>
         {reception.caravans} de {reception.caravansExpected}
       </Typography>
     </Stack>
@@ -51,7 +51,7 @@ export const DteCaravanCount: React.FC<{ reception: DteReception }> = ({ recepti
         color={state === 'COMPLETE' ? 'success' : state === 'EMPTY' ? 'inherit' : 'warning'}
         sx={{ height: 6, borderRadius: 3, bgcolor: 'action.hover', color: 'text.disabled' }}
       />
-      <Typography variant="body2" sx={{ mt: 1, fontWeight: state === 'EMPTY' ? 400 : 600, color: toneOf(state), fontSize: '0.82rem' }}>
+      <Typography variant="body2" sx={{ mt: 1, fontWeight: state === 'EMPTY' ? 400 : 600, color: toneOf(state), fontSize: 'support' }}>
         {label}
       </Typography>
 

@@ -1,39 +1,34 @@
-import { useTheme } from '@mui/material';
+import { alpha, useTheme } from '@mui/material';
 
-/** Cell metrics of the canonical datatable (TransferAnimalsTable / pre-service). */
 /**
  * Cell metrics of the canonical datatable (/batches/external-assignment): grouped header row
- * over the column row, uppercase 0.7rem headers, 0.78rem two-line body cells.
+ * over the column row, quiet headers, two-line body cells.
  */
 export const useTransferOrderTableStyles = () => {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
-  const headBg = isDark ? '#1e293b' : '#f8fafc';
-  const border = isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0';
+  const headBg = theme.palette.background.default;
+  const border = theme.palette.divider;
 
   return {
     isDark,
     headerCell: {
       py: 1.5,
       px: 1.5,
-      fontSize: '0.7rem',
-      fontWeight: 700,
-      textTransform: 'uppercase' as const,
-      color: isDark ? '#94a3b8' : '#475569',
+      fontSize: 'support',
+      fontWeight: 500,
+      color: theme.palette.text.secondary,
       borderBottom: '1px solid',
       borderRight: '1px solid',
       borderColor: border,
       whiteSpace: 'nowrap' as const,
-      letterSpacing: '0.04em',
       bgcolor: headBg
     },
     groupCell: {
       py: 1,
-      fontSize: '0.7rem',
-      fontWeight: 800,
-      textTransform: 'uppercase' as const,
-      letterSpacing: '0.04em',
-      color: isDark ? '#94a3b8' : '#475569',
+      fontSize: 'support',
+      fontWeight: 500,
+      color: theme.palette.text.secondary,
       bgcolor: headBg,
       borderBottom: '1px solid',
       borderRight: '1px solid',
@@ -42,17 +37,17 @@ export const useTransferOrderTableStyles = () => {
     bodyCell: {
       px: 1.5,
       py: 1.2,
-      fontSize: '0.78rem',
+      fontSize: 'data',
       borderRight: '1px solid',
       borderBottom: '1px solid',
-      borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9'
+      borderColor: theme.palette.divider
     },
     /** First line of a two-line cell. */
-    primaryText: { fontWeight: 700, fontSize: '0.78rem', color: 'text.primary', lineHeight: 1.3 },
+    primaryText: { fontWeight: 600, fontSize: 'data', color: 'text.primary', lineHeight: 1.3 },
     /** Second line of a two-line cell. */
-    captionText: { color: 'text.secondary', fontSize: '0.68rem', display: 'block' },
+    captionText: { color: 'text.secondary', fontSize: 'min', display: 'block' },
     headBg,
-    zebraBg: isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa',
+    zebraBg: alpha(theme.palette.text.primary, 0.02),
     border
   };
 };

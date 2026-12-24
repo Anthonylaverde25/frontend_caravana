@@ -17,7 +17,7 @@ const ENTRY_LABEL: Record<NewBatchEntry, string> = {
 	ACCEPT: 'Quedan con los toros, pero no lo planifiqué'
 };
 
-const optionSx = { fontSize: '0.85rem' } as const;
+const optionSx = { fontSize: 'data' } as const;
 
 /**
  * What it means to create a batch where bulls are loose: the females that go into it are with them.
@@ -42,7 +42,7 @@ export default function NewBatchPaddockSection({
 			spacing={0.5}
 			sx={{ px: 1.5, py: 1, borderRadius: '6px', bgcolor: 'action.hover' }}
 		>
-			<Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>
+			<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>
 				{`En ${paddock.name} están los toros de ${options.map((o) => o.code).join(' y ')}.`}
 			</Typography>
 			{options.length > 1 && (
@@ -58,12 +58,12 @@ export default function NewBatchPaddockSection({
 								key={o.orderId}
 								value={String(o.orderId)}
 								control={<Radio size="small" />}
-								label={<Typography sx={{ ...optionSx, fontFamily: 'monospace' }}>{o.code}</Typography>}
+								label={<Typography sx={{ ...optionSx, fontVariantNumeric: 'tabular-nums' }}>{o.code}</Typography>}
 							/>
 						))}
 					</RadioGroup>
 					{showError && joinOrderId === null && (
-						<Typography sx={{ fontSize: '0.78rem', color: 'error.main' }}>
+						<Typography sx={{ fontSize: 'support', color: 'error.main' }}>
 							Elegí con qué toros queda el lote.
 						</Typography>
 					)}
@@ -89,7 +89,7 @@ export default function NewBatchPaddockSection({
 				))}
 			</RadioGroup>
 			{showError && entry === null && (
-				<Typography sx={{ fontSize: '0.78rem', color: 'error.main' }}>
+				<Typography sx={{ fontSize: 'support', color: 'error.main' }}>
 					Decí si entran al servicio.
 				</Typography>
 			)}

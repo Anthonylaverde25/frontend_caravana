@@ -18,7 +18,7 @@ export default function PlannedSemenBar({ options, byId, plannedStraws, onApplyT
   return (
     <Stack spacing={1}>
       <Paper elevation={0} sx={{ p: 1.5, borderRadius: '8px', border: 1, borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-        <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>
+        <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary' }}>
           Semen previsto
         </Typography>
         <TextField
@@ -27,13 +27,13 @@ export default function PlannedSemenBar({ options, byId, plannedStraws, onApplyT
           value={itemId}
           onChange={(e) => setItemId(e.target.value === '' ? '' : Number(e.target.value))}
           SelectProps={{ displayEmpty: true }}
-          sx={{ minWidth: 260, '& .MuiOutlinedInput-root': { borderRadius: '6px', fontSize: '0.8rem' } }}
+          sx={{ minWidth: 260, '& .MuiOutlinedInput-root': { borderRadius: '6px', fontSize: 'support' } }}
         >
-          <MenuItem value="" sx={{ fontSize: '0.8rem' }}>
+          <MenuItem value="" sx={{ fontSize: 'support' }}>
             {options.length === 0 ? 'No hay semen activo en el inventario' : 'Elegí un semen'}
           </MenuItem>
           {options.map((option) => (
-            <MenuItem key={option.itemId} value={option.itemId} sx={{ fontSize: '0.8rem' }}>
+            <MenuItem key={option.itemId} value={option.itemId} sx={{ fontSize: 'support' }}>
               {option.label}
             </MenuItem>
           ))}
@@ -44,7 +44,7 @@ export default function PlannedSemenBar({ options, byId, plannedStraws, onApplyT
           disabled={itemId === ''}
           onClick={() => onApplyToAll(itemId === '' ? null : itemId)}
           startIcon={<FuseSvgIcon size={15}>heroicons-outline:arrow-down-on-square-stack</FuseSvgIcon>}
-          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', height: 32 }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', height: 32 }}
         >
           Aplicar a todos los seleccionados
         </Button>

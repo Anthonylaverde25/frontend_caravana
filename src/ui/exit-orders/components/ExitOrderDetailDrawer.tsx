@@ -130,9 +130,9 @@ export const ExitOrderDetailDrawer: React.FC<ExitOrderDetailDrawerProps> = ({ or
 					>
 						<Typography
 							sx={{
-								fontSize: '1.1rem',
-								fontWeight: 700,
-								fontFamily: 'monospace'
+								fontSize: 'section',
+								fontWeight: 600,
+								fontVariantNumeric: 'tabular-nums'
 							}}
 						>
 							{order?.code ?? 'Orden de egreso'}

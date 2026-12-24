@@ -59,8 +59,7 @@ export function HomeViewSwitcher() {
 				gap: 0.25,
 				p: '3px',
 				borderRadius: '8px',
-				bgcolor: (theme) =>
-					theme.palette.mode === 'dark' ? alpha(theme.palette.common.white, 0.06) : 'action.hover'
+				bgcolor: 'action.hover'
 			}}
 		>
 			{visibleViews.map((view) => {

@@ -58,7 +58,7 @@ export function HerdCaravanSearch() {
 					<Box>
 						<Typography
 							variant="body2"
-							sx={{ fontWeight: 700, fontFamily: 'monospace' }}
+							sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
 						>
 							{option.label || option.identification}
 						</Typography>

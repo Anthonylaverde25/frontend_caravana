@@ -52,7 +52,7 @@ const cellStyle = (theme: any) => ({
 const inputSx = (theme: any, isDark: boolean) => ({
   '& .MuiInputBase-root': {
     borderRadius: 0,
-    fontSize: '0.875rem',
+    fontSize: 'data',
     backgroundColor: 'transparent',
     height: '40px',
     color: theme.palette.text.primary,
@@ -144,7 +144,7 @@ function Rep01Row({
           ...cellStyle(theme),
           bgcolor: headerBg,
           color: theme.palette.text.disabled,
-          fontSize: '0.75rem',
+          fontSize: 'data',
           width: 40
         }}
       >
@@ -157,8 +157,8 @@ function Rep01Row({
         sx={{
           ...cellStyle(theme),
           color: theme.palette.text.secondary,
-          fontSize: '0.75rem',
-          fontFamily: 'monospace',
+          fontSize: 'data',
+          fontVariantNumeric: 'tabular-nums',
           width: 60
         }}
       >
@@ -176,9 +176,9 @@ function Rep01Row({
               '& input': {
                 padding: '8px 12px',
                 paddingRight: getFieldMeta('identification').confidence < 0.95 ? '32px' : '12px',
-                fontFamily: 'monospace',
-                fontWeight: 700,
-                color: '#0a6ed1'
+                fontVariantNumeric: 'tabular-nums',
+                fontWeight: 600,
+                color: 'primary.main'
               }
             }}
             value={localCaravan}
@@ -348,7 +348,7 @@ export default function Rep01ResultsTable({
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
-  const headerBg = isDark ? theme.palette.background.default : '#f8f9fa';
+  const headerBg = theme.palette.background.default;
   const zebraBg = isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.015)';
 
   return (
@@ -376,7 +376,7 @@ export default function Rep01ResultsTable({
                     ...cellStyle(theme),
                     bgcolor: headerBg,
                     color: theme.palette.text.secondary,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     width: 40,
                     py: 1.5
                   }}
@@ -389,7 +389,7 @@ export default function Rep01ResultsTable({
                     ...cellStyle(theme),
                     bgcolor: headerBg,
                     color: theme.palette.text.secondary,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     width: 60,
                     py: 1.5
                   }}
@@ -401,7 +401,7 @@ export default function Rep01ResultsTable({
                     ...cellStyle(theme),
                     bgcolor: headerBg,
                     minWidth: 160,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     px: 2,
                     py: 1.5,
                     color: theme.palette.text.primary
@@ -414,7 +414,7 @@ export default function Rep01ResultsTable({
                     ...cellStyle(theme),
                     bgcolor: headerBg,
                     minWidth: 120,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     px: 2,
                     py: 1.5,
                     color: theme.palette.text.primary
@@ -427,7 +427,7 @@ export default function Rep01ResultsTable({
                     ...cellStyle(theme),
                     bgcolor: headerBg,
                     minWidth: 160,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     px: 2,
                     py: 1.5,
                     color: theme.palette.text.primary
@@ -440,7 +440,7 @@ export default function Rep01ResultsTable({
                     ...cellStyle(theme),
                     bgcolor: headerBg,
                     minWidth: 180,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     px: 2,
                     py: 1.5,
                     color: theme.palette.text.primary
@@ -453,7 +453,7 @@ export default function Rep01ResultsTable({
                     ...cellStyle(theme),
                     bgcolor: headerBg,
                     minWidth: 200,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     px: 2,
                     py: 1.5,
                     color: theme.palette.text.primary

@@ -95,7 +95,7 @@ export function DehorningAnimalsTable({
 									flexWrap="wrap"
 									useFlexGap
 								>
-									<Typography sx={{ fontSize: '0.84rem', fontWeight: 500 }}>
+									<Typography sx={{ fontSize: 'support', fontWeight: 500 }}>
 										{row.categoryName ?? row.categoryCode ?? 'Sin categoría'}
 									</Typography>
 									{stageParts.map((part) => (
@@ -104,7 +104,7 @@ export function DehorningAnimalsTable({
 											label={part}
 											size="small"
 											variant="outlined"
-											sx={{ height: 20, fontSize: '0.68rem' }}
+											sx={{ height: 20, fontSize: 'min' }}
 										/>
 									))}
 								</Stack>
@@ -117,7 +117,7 @@ export function DehorningAnimalsTable({
 									...textCellSx,
 									...(errors.length > 0 ? errorRing : {}),
 									color: errors.length > 0 ? 'error.main' : 'text.secondary',
-									fontSize: '0.78rem'
+									fontSize: 'data'
 								}}
 							>
 								{notice || '—'}

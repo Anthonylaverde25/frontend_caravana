@@ -124,9 +124,9 @@ export const useResultsColumns = ({ localRows, handleCellEdit, identifiedTemplat
             <Typography 
               variant="body2" 
               sx={{ 
-                fontSize: '0.75rem',
+                fontSize: 'min',
                 color: hasCritical ? 'error.main' : hasWarning ? 'warning.main' : 'inherit',
-                fontWeight: (hasWarning || hasCritical) ? 'bold' : 'normal'
+                fontWeight: (hasWarning || hasCritical) ? 600 : 'normal'
               }}
             >
               {val || '—'}
@@ -163,7 +163,7 @@ export const useResultsColumns = ({ localRows, handleCellEdit, identifiedTemplat
               handleCellEdit(row.index, field, newValue);
             },
             children: (schemaField.options || []).map((opt: any) => (
-              <MenuItem key={opt.value} value={opt.value} sx={{ fontSize: '0.75rem' }}>
+              <MenuItem key={opt.value} value={opt.value} sx={{ fontSize: 'min' }}>
                 {opt.label || opt.value}
               </MenuItem>
             )),

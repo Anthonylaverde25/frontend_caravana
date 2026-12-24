@@ -63,7 +63,7 @@ export default function PassToGrowingDialog({ source, paddockId, heifers, onClos
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					{`Pasar a Recría · ${source.name}`}
 				</Typography>
@@ -78,11 +78,11 @@ export default function PassToGrowingDialog({ source, paddockId, heifers, onClos
 
 			<DialogContent sx={{ p: 3 }}>
 				<Stack spacing={2.5}>
-					<Typography sx={{ fontSize: '0.85rem', color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>
 						Los toros sirven lotes de Cría y de Recría. Las vaquillonas cambian de lote y siguen en el mismo potrero.
 					</Typography>
 					<Box>
-						<Typography sx={{ fontSize: '0.9rem', fontWeight: 700 }}>¿Qué vaquillonas pasan?</Typography>
+						<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>¿Qué vaquillonas pasan?</Typography>
 						<PassToGrowingHeifers
 							heifers={heifers}
 							leftOut={form.leftOut}
@@ -94,7 +94,7 @@ export default function PassToGrowingDialog({ source, paddockId, heifers, onClos
 						/>
 					</Box>
 					<Box>
-						<Typography sx={{ fontSize: '0.9rem', fontWeight: 700 }}>¿Qué destino tienen ahora?</Typography>
+						<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>¿Qué destino tienen ahora?</Typography>
 						<RadioGroup
 							value={form.destination ?? ''}
 							onChange={(e) => {
@@ -112,7 +112,7 @@ export default function PassToGrowingDialog({ source, paddockId, heifers, onClos
 											sx={{ py: 0.5 }}
 										/>
 									}
-									label={<Typography sx={{ fontSize: '0.875rem' }}>{label}</Typography>}
+									label={<Typography sx={{ fontSize: 'data' }}>{label}</Typography>}
 								/>
 							))}
 						</RadioGroup>
@@ -173,7 +173,7 @@ export default function PassToGrowingDialog({ source, paddockId, heifers, onClos
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

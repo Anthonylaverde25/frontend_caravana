@@ -28,11 +28,11 @@ export default function MapPanelHeader({ title, detail, closeLabel, onClose, div
 			<Box sx={{ minWidth: 0 }}>
 				<Typography
 					component="h2"
-					sx={{ fontSize: '1.2rem', fontWeight: 600, lineHeight: 1.3 }}
+					sx={{ fontSize: 'title', fontWeight: 600, lineHeight: 1.3 }}
 				>
 					{title}
 				</Typography>
-				<Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>{detail}</Typography>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{detail}</Typography>
 			</Box>
 			<IconButton
 				onClick={onClose}

@@ -8,7 +8,7 @@ interface ReleaseBullsStatusProps {
 	place: ServicePlaceStep;
 }
 
-const note = { borderRadius: '6px', fontSize: '0.8rem', py: 0.5 } as const;
+const note = { borderRadius: '6px', fontSize: 'support', py: 0.5 } as const;
 
 /**
  * The foot of the left column: what is still missing or, once there are batches and bulls, what

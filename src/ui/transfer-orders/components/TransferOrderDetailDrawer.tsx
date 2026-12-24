@@ -80,7 +80,7 @@ export const TransferOrderDetailDrawer: React.FC<TransferOrderDetailDrawerProps>
         <FuseSvgIcon size={22}>heroicons-outline:clipboard-document-check</FuseSvgIcon>
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
           <Stack direction="row" spacing={1} alignItems="center">
-            <Typography sx={{ fontSize: '1.1rem', fontWeight: 700, fontFamily: 'monospace' }}>
+            <Typography sx={{ fontSize: 'section', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
               {order?.code ?? 'Orden de transferencia'}
             </Typography>
             {order && <TransferOrderStatusChip status={order.status} />}

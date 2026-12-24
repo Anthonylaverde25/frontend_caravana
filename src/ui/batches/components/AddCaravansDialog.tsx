@@ -183,11 +183,11 @@ function AddCaravansDialog({ open, onClose, batch }: AddCaravansDialogProps) {
         }}
       >
         <Stack spacing={0.5}>
-          <Typography variant="h6" sx={{ fontSize: '1.25rem', fontWeight: 700, color: 'text.primary' }}>
+          <Typography variant="h6" sx={{ fontSize: 'title', fontWeight: 600, color: 'text.primary' }}>
             Añadir Caravanas
           </Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
-            Lote: <Box component="span" sx={{ color: 'primary.main', fontWeight: 800 }}>{batch.name}</Box> • Establecimiento: {batch.farm_name}
+            Lote: <Box component="span" sx={{ color: 'primary.main', fontWeight: 600 }}>{batch.name}</Box> • Establecimiento: {batch.farm_name}
           </Typography>
         </Stack>
         <IconButton onClick={handleClose} size="small" sx={{ color: 'text.secondary' }}>
@@ -518,11 +518,11 @@ function AddCaravansDialog({ open, onClose, batch }: AddCaravansDialogProps) {
                 bgcolor: 'primary.main',
                 color: 'primary.contrastText',
                 px: 4,
-                fontWeight: 800,
+                fontWeight: 600,
                 borderRadius: '6px',
                 textTransform: 'none',
                 boxShadow: 'none',
-                '&:hover': { bgcolor: 'primary.dark', boxShadow: '0 4px 12px rgba(10, 110, 209, 0.25)' }
+                '&:hover': { bgcolor: 'primary.dark', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }
               }}
             >
               {isPending ? <CircularProgress size={20} sx={{ mr: 1, color: 'inherit' }} /> : null}

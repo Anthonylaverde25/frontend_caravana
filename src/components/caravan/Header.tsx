@@ -53,7 +53,7 @@ const Header = () => {
             component="div"
             sx={{
               display: { xs: 'none', sm: 'block' },
-              fontWeight: 700,
+              fontWeight: 600,
               color: 'primary.main',
               mr: 4
             }}

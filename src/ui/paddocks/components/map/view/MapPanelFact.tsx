@@ -31,9 +31,9 @@ export default function MapPanelFact({ icon, color = '#64748B', label, value, de
 				<FuseSvgIcon size={22}>{icon}</FuseSvgIcon>
 			</Box>
 			<Box sx={{ flex: 1, minWidth: 0 }}>
-				<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>{label}</Typography>
-				<Typography sx={{ fontSize: '0.9375rem', fontWeight: 500 }}>{value}</Typography>
-				{detail && <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>{detail}</Typography>}
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{label}</Typography>
+				<Typography sx={{ fontSize: 'data', fontWeight: 500 }}>{value}</Typography>
+				{detail && <Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{detail}</Typography>}
 			</Box>
 			{action}
 		</Box>

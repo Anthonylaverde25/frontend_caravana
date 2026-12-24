@@ -23,7 +23,7 @@ interface ExitOrdersTableProps {
  * how many left, and what they weighed and were worth.
  */
 export const ExitOrdersTable: React.FC<ExitOrdersTableProps> = ({ orders, onOpen }) => {
-	const { headerCell, border, isDark } = useTransferOrderTableStyles();
+	const { headerCell, border } = useTransferOrderTableStyles();
 	const [page, setPage] = useState(0);
 	const [rowsPerPage, setRowsPerPage] = useState(15);
 
@@ -88,7 +88,7 @@ export const ExitOrdersTable: React.FC<ExitOrdersTableProps> = ({ orders, onOpen
 				rowsPerPageOptions={[10, 15, 25, 50]}
 				labelRowsPerPage="Filas por página:"
 				labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
-				sx={{ borderTop: 1, borderColor: border, bgcolor: isDark ? 'rgba(255, 255, 255, 0.01)' : '#fafafa' }}
+				sx={{ borderTop: 1, borderColor: border, bgcolor: 'background.default' }}
 			/>
 		</Paper>
 	);

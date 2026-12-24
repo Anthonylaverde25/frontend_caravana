@@ -23,7 +23,7 @@ export default function BoundaryAreaCard({ measuredHa, declaredHa, warnings, err
 				>
 					Medidas
 				</Typography>
-				<Typography sx={{ fontWeight: 700, fontSize: '1.1rem' }}>
+				<Typography sx={{ fontWeight: 600, fontSize: 'section' }}>
 					{measuredHa === null ? '—' : hectares(measuredHa)}
 				</Typography>
 			</Box>
@@ -45,7 +45,7 @@ export default function BoundaryAreaCard({ measuredHa, declaredHa, warnings, err
 				<Alert
 					key={`${w.code}-${w.message}`}
 					severity="warning"
-					sx={{ fontSize: '0.8rem', py: 0.25 }}
+					sx={{ fontSize: 'support', py: 0.25 }}
 				>
 					{w.message}
 				</Alert>
@@ -53,7 +53,7 @@ export default function BoundaryAreaCard({ measuredHa, declaredHa, warnings, err
 			{error && (
 				<Alert
 					severity="error"
-					sx={{ fontSize: '0.8rem', py: 0.25 }}
+					sx={{ fontSize: 'support', py: 0.25 }}
 				>
 					{error}
 				</Alert>

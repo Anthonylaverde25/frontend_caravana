@@ -5,16 +5,14 @@ import { categoryTitle, sexBreakdown, sexPlural, unweighedLabel } from '@/core/b
 const kg = (value: number | null) => `${Math.round(value ?? 0).toLocaleString('es-AR')} kg`;
 
 const figureSx = {
-	fontWeight: 700,
+	fontWeight: 600,
 	color: 'text.primary',
 	fontVariantNumeric: 'tabular-nums'
 } as const;
 
 const labelSx = {
-	fontSize: '0.7rem',
-	fontWeight: 700,
-	textTransform: 'uppercase',
-	letterSpacing: '0.04em',
+	fontSize: 'min',
+	fontWeight: 600,
 	color: 'text.secondary',
 	mr: 0.5
 } as const;
@@ -28,7 +26,7 @@ function CategoryWeight({ category }: { category: PaddockCategoryWeight }) {
 		<Tooltip title={`${category.weighed} de ${category.heads} cabezas pesadas`}>
 			<Typography
 				component="span"
-				sx={{ fontSize: '0.78rem', color: 'text.secondary', cursor: 'default' }}
+				sx={{ fontSize: 'support', color: 'text.secondary', cursor: 'default' }}
 			>
 				{`${categoryTitle(category)} `}
 				<Box

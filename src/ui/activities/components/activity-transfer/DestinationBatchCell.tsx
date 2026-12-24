@@ -103,7 +103,7 @@ export default function DestinationBatchCell({
 				{withBatches.flatMap((option) => [
 					<ListSubheader
 						key={`h-${option.activity.id}`}
-						sx={{ lineHeight: '30px', fontSize: '0.68rem', fontWeight: 800, color: option.activity.color }}
+						sx={{ lineHeight: '30px', fontSize: 'min', fontWeight: 600, color: option.activity.color }}
 					>
 						{destinationGroupLabel(option.activity)}
 					</ListSubheader>,
@@ -111,7 +111,7 @@ export default function DestinationBatchCell({
 						<MenuItem
 							key={batch.id}
 							value={String(batch.id)}
-							sx={{ fontSize: '0.85rem', pl: 3 }}
+							sx={{ fontSize: 'data', pl: 3 }}
 						>
 							{`${batch.name}${batch.batchTypeName ? ` · ${batch.batchTypeName}` : ''} · ${headOf(batch)} cab.`}
 						</MenuItem>
@@ -120,7 +120,7 @@ export default function DestinationBatchCell({
 				{withBatches.length === 0 && (
 					<MenuItem
 						disabled
-						sx={{ fontSize: '0.8rem' }}
+						sx={{ fontSize: 'support' }}
 					>
 						No hay lotes para esta categoría en otra actividad
 					</MenuItem>
@@ -128,7 +128,7 @@ export default function DestinationBatchCell({
 				<Divider />
 				<MenuItem
 					value={CREATE}
-					sx={{ fontSize: '0.85rem', fontWeight: 700, color: 'primary.main' }}
+					sx={{ fontSize: 'data', fontWeight: 600, color: 'primary.main' }}
 				>
 					<ListItemIcon sx={{ color: 'primary.main', minWidth: 28 }}>
 						<FuseSvgIcon size={16}>heroicons-outline:plus</FuseSvgIcon>
@@ -138,7 +138,7 @@ export default function DestinationBatchCell({
 				{value && (
 					<MenuItem
 						value={CLEAR}
-						sx={{ fontSize: '0.85rem', color: 'text.secondary' }}
+						sx={{ fontSize: 'data', color: 'text.secondary' }}
 					>
 						Quitar lote
 					</MenuItem>

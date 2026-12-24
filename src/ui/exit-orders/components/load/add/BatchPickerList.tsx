@@ -32,7 +32,7 @@ const groupByActivity = (options: BatchOption[]): [string, BatchOption[]][] => {
 export const BatchPickerList: React.FC<BatchPickerListProps> = ({ options, onToggle }) => {
 	if (options.length === 0) {
 		return (
-			<Typography sx={{ px: 2, py: 3, fontSize: '0.8rem', color: 'text.secondary', textAlign: 'center' }}>
+			<Typography sx={{ px: 2, py: 3, fontSize: 'support', color: 'text.secondary', textAlign: 'center' }}>
 				Ningún lote coincide
 			</Typography>
 		);
@@ -50,10 +50,8 @@ export const BatchPickerList: React.FC<BatchPickerListProps> = ({ options, onTog
 							px: 1.75,
 							pt: 1.25,
 							pb: 0.5,
-							fontSize: '0.68rem',
-							fontWeight: 800,
-							letterSpacing: '0.06em',
-							textTransform: 'uppercase',
+							fontSize: 'min',
+							fontWeight: 600,
 							color: 'text.secondary'
 						}}
 					>
@@ -88,7 +86,7 @@ export const BatchPickerList: React.FC<BatchPickerListProps> = ({ options, onTog
 								<Box sx={{ flex: 1, minWidth: 0 }}>
 									<Typography
 										noWrap
-										sx={{ fontSize: '0.84rem', fontWeight: 600 }}
+										sx={{ fontSize: 'support', fontWeight: 600 }}
 									>
 										{batch.name}
 									</Typography>
@@ -102,7 +100,7 @@ export const BatchPickerList: React.FC<BatchPickerListProps> = ({ options, onTog
 								</Box>
 								<Typography
 									sx={{
-										fontSize: '0.74rem',
+										fontSize: 'min',
 										fontWeight: 600,
 										whiteSpace: 'nowrap',
 										color: whole ? 'primary.main' : part ? 'info.dark' : 'text.secondary'

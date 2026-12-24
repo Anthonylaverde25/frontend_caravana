@@ -151,7 +151,7 @@ export default function BatchGraphTesterPanel({
 
   const filledInputStyle = {
     '& .MuiFilledInput-root': {
-      bgcolor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : '#ffffff',
+      bgcolor: theme.palette.background.paper,
       borderRadius: '6px',
       border: '1px solid',
       borderColor: 'divider',
@@ -169,9 +169,9 @@ export default function BatchGraphTesterPanel({
           p: 2.5,
           my: 2,
           borderRadius: '8px',
-          bgcolor: theme.palette.mode === 'dark' ? 'rgba(59, 130, 246, 0.08)' : '#eff6ff',
+          bgcolor: 'primary.soft',
           border: '1px solid',
-          borderColor: theme.palette.mode === 'dark' ? 'rgba(59, 130, 246, 0.3)' : '#bfdbfe',
+          borderColor: 'divider',
         }}
       >
         <Stack spacing={2}>
@@ -190,10 +190,10 @@ export default function BatchGraphTesterPanel({
                 <FuseSvgIcon size={18}>heroicons-outline:beaker</FuseSvgIcon>
               </Box>
               <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'text.primary' }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.primary' }}>
                   Simulador de Curva y Comportamiento del Gráfico
                 </Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
+                <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min' }}>
                   Inyecta ingresos y egresos con fechas arbitrarias para observar la matemática del grafo.
                 </Typography>
               </Box>
@@ -209,13 +209,13 @@ export default function BatchGraphTesterPanel({
             sx={{
               p: 1.5,
               borderRadius: '6px',
-              bgcolor: theme.palette.mode === 'dark' ? 'rgba(0, 0, 0, 0.2)' : '#ffffff',
+              bgcolor: 'background.paper',
               border: 1,
               borderColor: 'divider',
             }}
           >
-            <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', display: 'block', mb: 1 }}>
-              INYECCIÓN RÁPIDA DE ANIMAL EN LOTE
+            <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', mb: 1 }}>
+              Inyección rápida de animal en lote
             </Typography>
             <Box
               sx={{
@@ -274,13 +274,13 @@ export default function BatchGraphTesterPanel({
                   )
                 }
                 sx={{
-                  fontWeight: 700,
+                  fontWeight: 600,
                   textTransform: 'none',
                   borderRadius: '6px',
                   boxShadow: 'none',
                   py: 1,
-                  bgcolor: '#16a34a',
-                  '&:hover': { bgcolor: '#15803d' },
+                  bgcolor: 'primary.main',
+                  '&:hover': { bgcolor: 'primary.dark' },
                 }}
               >
                 Inyectar Ingreso
@@ -303,18 +303,18 @@ export default function BatchGraphTesterPanel({
                 )
               }
               sx={{
-                fontWeight: 700,
+                fontWeight: 600,
                 textTransform: 'none',
                 borderRadius: '6px',
                 boxShadow: 'none',
-                bgcolor: '#0a6ed1',
-                '&:hover': { bgcolor: '#08549e' },
+                bgcolor: 'primary.main',
+                '&:hover': { bgcolor: 'primary.dark' },
               }}
             >
               Simular Ciclo Completo (Ingreso 2026-02-01 → Control 2026-03-15 → Salto 2026-04-20)
             </Button>
 
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min' }}>
               💡 <b>Tip de lectura:</b> La línea azul dibuja el promedio (kg/cab) con saltos verticales en los traslados; la línea violeta punteada es la masa total en kilos que se conserva.
             </Typography>
           </Stack>

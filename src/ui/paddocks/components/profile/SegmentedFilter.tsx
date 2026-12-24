@@ -30,7 +30,7 @@ export default function SegmentedFilter<T extends string>(props: SegmentedFilter
 					minHeight: { xs: 44, sm: 34 },
 					px: 1.5,
 					py: 0,
-					fontSize: '0.8125rem',
+					fontSize: 'support',
 					fontWeight: 500,
 					textTransform: 'none',
 					color: 'text.primary',

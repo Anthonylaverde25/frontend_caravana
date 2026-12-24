@@ -89,7 +89,7 @@ export function HerdBatchWeightPanel({ batch, onWeighBatch, onWeighByCaravan }: 
 			) : isError ? (
 				<Alert
 					severity="error"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					No se pudo cargar la curva de peso.
 				</Alert>
@@ -133,7 +133,7 @@ export function HerdBatchWeightPanel({ batch, onWeighBatch, onWeighByCaravan }: 
 												'& .MuiToggleButton-root': {
 													px: 1.25,
 													py: 0.25,
-													fontSize: '0.72rem',
+													fontSize: 'min',
 													fontWeight: 500,
 													textTransform: 'none',
 													color: 'text.secondary',

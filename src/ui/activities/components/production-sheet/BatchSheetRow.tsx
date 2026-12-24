@@ -71,7 +71,7 @@ export default function BatchSheetRow({
 				<Typography
 					noWrap
 					title={batch.name}
-					sx={{ fontSize: '0.9rem', fontWeight: 600, color: 'text.primary', lineHeight: 1.3 }}
+					sx={{ fontSize: 'data', fontWeight: 600, color: 'text.primary', lineHeight: 1.3 }}
 				>
 					{batch.name}
 				</Typography>

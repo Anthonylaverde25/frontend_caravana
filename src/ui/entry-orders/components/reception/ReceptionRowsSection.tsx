@@ -25,7 +25,7 @@ interface ReceptionRowsSectionProps {
   sexCheck?: SexCheck | null;
 }
 
-const linkSx = { textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', minWidth: 0, px: 1, py: 0.25 } as const;
+const linkSx = { textTransform: 'none', fontWeight: 600, fontSize: 'min', minWidth: 0, px: 1, py: 0.25 } as const;
 
 /**
  * The caravans written down for the animals that arrived, counted against the head of the DTE in
@@ -42,7 +42,7 @@ export const ReceptionRowsSection: React.FC<ReceptionRowsSectionProps> = ({ draf
     <Box>
       <TroopDefaultsStrip troop={troop} />
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 1 }}>
-        <Typography sx={{ fontWeight: 700, fontSize: '0.9rem' }}>Caravanas</Typography>
+        <Typography sx={{ fontWeight: 600, fontSize: 'data' }}>Caravanas</Typography>
         <Typography
           variant="caption"
           sx={{

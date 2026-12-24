@@ -72,7 +72,7 @@ export default function PaddockFigures({ paddock, canWrite, onWeigh, onRecordWat
 								{salinity && (
 									<Box
 										component="span"
-										sx={{ display: 'block', fontSize: '0.75rem', color: 'text.secondary' }}
+										sx={{ display: 'block', fontSize: 'min', color: 'text.secondary' }}
 									>
 										{salinityLabel(salinity)}
 									</Box>

@@ -14,7 +14,7 @@ import {
 import { alpha } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { registerBirthsPath } from '@/ui/birth-orders/components/register/registerBirths';
-import { herdBatchPath, SERVICE_COLOR } from '@/ui/herd/utils/herdFormat';
+import { herdBatchPath } from '@/ui/herd/utils/herdFormat';
 import type { GestationBatchGroup } from '../gestationListUtils';
 import { useOriginState } from '@/hooks/useBackUrl';
 
@@ -55,7 +55,7 @@ export function GestationBatchRowActions({ group, onOpenServiceOrder }: Gestatio
 						<IconButton
 							aria-label="Ver orden de servicio"
 							onClick={onOpenServiceOrder}
-							sx={{ ...iconButtonSx, color: SERVICE_COLOR, bgcolor: alpha(SERVICE_COLOR, 0.1) }}
+							sx={{ ...iconButtonSx, color: 'tone.progress.main', bgcolor: 'tone.progress.soft' }}
 						>
 							<FuseSvgIcon size={18}>heroicons-outline:clipboard-document-list</FuseSvgIcon>
 						</IconButton>

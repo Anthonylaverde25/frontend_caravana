@@ -42,7 +42,7 @@ export default function ProductionSheetFilters({
               ? ''
               : 'Sólo lotes que declararon su manejo'
         }
-        FormHelperTextProps={{ sx: { fontSize: '0.6rem', ml: 0 } }}
+        FormHelperTextProps={{ sx: { fontSize: 'min', ml: 0 } }}
       >
         <MenuItem value="ALL">Todos</MenuItem>
         <MenuItem value="EXTENSIVE">A campo (extensivo)</MenuItem>
@@ -60,10 +60,10 @@ export default function ProductionSheetFilters({
         }
         label={
           <Box sx={{ userSelect: 'none' }}>
-            <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.75rem', lineHeight: 1.1 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'min', lineHeight: 1.1 }}>
               Ocultar lotes vacíos
             </Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>
+            <Typography variant="caption" color="text.secondary" sx={{ fontSize: 'min' }}>
               Los lotes vacíos siguen siendo reutilizables
             </Typography>
           </Box>

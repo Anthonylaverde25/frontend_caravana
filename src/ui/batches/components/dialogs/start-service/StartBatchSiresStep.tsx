@@ -114,7 +114,7 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
           borderRadius: '8px',
           border: 1,
           borderColor: 'divider',
-          bgcolor: isDark ? 'background.default' : '#f8fafc',
+          bgcolor: 'background.default',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -123,7 +123,7 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
         }}
       >
         <Box>
-          <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
             Asignación de Torada (Reproductores)
           </Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -136,13 +136,13 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
             size="small"
             label={`${selectedMaleIds.length} Toros seleccionados`}
             color="primary"
-            sx={{ fontWeight: 700 }}
+            sx={{ fontWeight: 600 }}
           />
           <Chip
             size="small"
             label={`Ratio: ${bullRatio}%`}
             color={bullRatioChipColor(ratioLevel)}
-            sx={{ fontWeight: 800 }}
+            sx={{ fontWeight: 600 }}
           />
         </Stack>
       </Paper>
@@ -161,7 +161,7 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
           borderRadius: '8px',
           border: '1px solid',
           borderColor: 'divider',
-          bgcolor: isDark ? 'background.paper' : '#ffffff',
+          bgcolor: 'background.paper',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -177,7 +177,7 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
           sx={{
             flexGrow: 1,
             maxWidth: { sm: 400 },
-            '& .MuiOutlinedInput-root': { borderRadius: '6px', fontSize: '0.85rem' },
+            '& .MuiOutlinedInput-root': { borderRadius: '6px', fontSize: 'data' },
           }}
           InputProps={{
             startAdornment: (
@@ -193,7 +193,7 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
             size="small"
             variant="outlined"
             label={`${eligibleMaleIds.length} disponibles`}
-            sx={{ height: 28, px: 0.5, fontWeight: 700, fontSize: '0.75rem' }}
+            sx={{ height: 28, px: 0.5, fontWeight: 600, fontSize: 'min' }}
           />
 
           <Button
@@ -206,7 +206,7 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
                 {allEligibleSelected ? 'heroicons-outline:x-mark' : 'heroicons-outline:check-circle'}
               </FuseSvgIcon>
             }
-            sx={{ textTransform: 'none', height: 28, fontSize: '0.75rem', fontWeight: 700, borderRadius: '6px' }}
+            sx={{ textTransform: 'none', height: 28, fontSize: 'min', fontWeight: 600, borderRadius: '6px' }}
           >
             {allEligibleSelected ? 'Deseleccionar' : 'Seleccionar Aptos'}
           </Button>
@@ -241,8 +241,8 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
                 borderRadius: '6px',
                 bgcolor: alpha(active, 0.14),
                 color: active,
-                fontSize: '0.75rem',
-                fontWeight: 800,
+                fontSize: 'min',
+                fontWeight: 600,
               }}
             >
               {selectedMaleIds.length} {selectedMaleIds.length === 1 ? 'toro seleccionado' : 'toros seleccionados'} ({bullRatio}%)
@@ -256,7 +256,7 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
             size="small"
             onClick={() => setSelectedMaleIds([])}
             startIcon={<FuseSvgIcon size={14}>heroicons-outline:x-circle</FuseSvgIcon>}
-            sx={{ textTransform: 'none', fontSize: '0.75rem', fontWeight: 700, color: 'text.secondary', p: 0.5 }}
+            sx={{ textTransform: 'none', fontSize: 'min', fontWeight: 600, color: 'text.secondary', p: 0.5 }}
           >
             Limpiar Selección
           </Button>

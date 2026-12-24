@@ -60,7 +60,7 @@ export const WeighingOrderDetailDrawer: React.FC<WeighingOrderDetailDrawerProps>
 						spacing={1}
 						alignItems="center"
 					>
-						<Typography sx={{ fontSize: '1.1rem', fontWeight: 700, fontFamily: 'monospace' }}>
+						<Typography sx={{ fontSize: 'section', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
 							{order?.code ?? 'Orden de pesaje'}
 						</Typography>
 						{order && (
@@ -114,7 +114,7 @@ export const WeighingOrderDetailDrawer: React.FC<WeighingOrderDetailDrawerProps>
 							>
 								<Typography
 									variant="overline"
-									sx={{ fontWeight: 800, color: 'text.secondary' }}
+									sx={{ fontWeight: 600, color: 'text.secondary' }}
 								>
 									Resumen del pesaje
 								</Typography>

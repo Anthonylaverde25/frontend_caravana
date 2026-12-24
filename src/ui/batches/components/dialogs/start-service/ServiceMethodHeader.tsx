@@ -24,7 +24,6 @@ export default function ServiceMethodHeader({
   setIsControlledService,
   serviceableCount,
   exposedCount,
-  isDark,
 }: ServiceMethodHeaderProps) {
   const isAi = method === 'AI';
   const hint = isAi
@@ -41,7 +40,7 @@ export default function ServiceMethodHeader({
         borderRadius: '8px',
         border: 1,
         borderColor: 'divider',
-        bgcolor: isDark ? 'background.default' : '#f8fafc',
+        bgcolor: 'background.default',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -50,7 +49,7 @@ export default function ServiceMethodHeader({
       }}
     >
       <Box>
-        <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
           Vientres de {batchName}
         </Typography>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -63,7 +62,7 @@ export default function ServiceMethodHeader({
           exclusive
           value={method}
           onChange={(_, value: ServiceMethod | null) => value && onMethodChange(value)}
-          sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 700, fontSize: '0.75rem', px: 1.5, py: 0.5 } }}
+          sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600, fontSize: 'min', px: 1.5, py: 0.5 } }}
         >
           <ToggleButton value="NATURAL">Monta natural</ToggleButton>
           <ToggleButton value="AI">Inseminación artificial</ToggleButton>
@@ -71,10 +70,10 @@ export default function ServiceMethodHeader({
         {!isAi && (
           <FormControlLabel
             control={<Switch size="small" checked={isControlledService} onChange={(e) => setIsControlledService(e.target.checked)} />}
-            label={<Typography variant="caption" sx={{ fontWeight: 700 }}>Servicio controlado</Typography>}
+            label={<Typography variant="caption" sx={{ fontWeight: 600 }}>Servicio controlado</Typography>}
           />
         )}
-        <Chip size="small" color="primary" variant="outlined" label={`${exposedCount} ${isAi ? 'a inseminar' : 'expuestas'}`} sx={{ fontWeight: 700 }} />
+        <Chip size="small" color="primary" variant="outlined" label={`${exposedCount} ${isAi ? 'a inseminar' : 'expuestas'}`} sx={{ fontWeight: 600 }} />
       </Stack>
     </Paper>
   );

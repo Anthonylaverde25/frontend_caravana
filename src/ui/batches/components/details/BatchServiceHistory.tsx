@@ -25,7 +25,7 @@ const STATUS_LABELS: Record<string, { label: string; color: 'default' | 'info' |
 export default function BatchServiceHistory({ batchId, orders, isLoading, onOpenOrder }: BatchServiceHistoryProps) {
   return (
     <Box>
-      <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
         <FuseSvgIcon size={18} sx={{ color: 'primary.main' }}>heroicons-outline:heart</FuseSvgIcon>
         Servicios del Lote
       </Typography>
@@ -42,12 +42,12 @@ export default function BatchServiceHistory({ batchId, orders, isLoading, onOpen
         <Table size="small" sx={{ border: 1, borderColor: 'divider' }}>
           <TableHead>
             <TableRow sx={{ bgcolor: 'action.hover' }}>
-              <TableCell sx={{ fontWeight: 700 }}>Orden</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>Estado</TableCell>
-              <TableCell sx={{ fontWeight: 700 }}>Ventana</TableCell>
-              <TableCell sx={{ fontWeight: 700 }} align="right">Vientres</TableCell>
-              <TableCell sx={{ fontWeight: 700 }} align="right">Ingresaron / Salieron</TableCell>
-              <TableCell sx={{ fontWeight: 700 }} align="right">Preñez</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>Orden</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>Estado</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>Ventana</TableCell>
+              <TableCell sx={{ fontWeight: 600 }} align="right">Vientres</TableCell>
+              <TableCell sx={{ fontWeight: 600 }} align="right">Ingresaron / Salieron</TableCell>
+              <TableCell sx={{ fontWeight: 600 }} align="right">Preñez</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -61,7 +61,7 @@ export default function BatchServiceHistory({ batchId, orders, isLoading, onOpen
 
               return (
                 <TableRow key={order.id} hover sx={{ cursor: 'pointer' }} onClick={() => onOpenOrder(order)}>
-                  <TableCell sx={{ fontFamily: 'monospace', fontWeight: 700, color: 'primary.main' }}>
+                  <TableCell sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: 'primary.main' }}>
                     {order.code}
                     {unplannedHere && (
                       <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
@@ -70,7 +70,7 @@ export default function BatchServiceHistory({ batchId, orders, isLoading, onOpen
                     )}
                   </TableCell>
                   <TableCell>
-                    <Chip label={status.label} color={status.color} size="small" variant="outlined" sx={{ fontWeight: 700, height: 22 }} />
+                    <Chip label={status.label} color={status.color} size="small" variant="outlined" sx={{ fontWeight: 600, height: 22 }} />
                   </TableCell>
                   <TableCell>
                     {order.actual_start_date || order.planned_start_date}

@@ -83,12 +83,12 @@ export default function ActivityTransferToolbar({
 					size="small"
 					color={selectedCount > 0 ? 'primary' : 'default'}
 					label={`${selectedCount} de ${totalCount} seleccionados`}
-					sx={{ fontWeight: 700 }}
+					sx={{ fontWeight: 600 }}
 				/>
 				<Button
 					size="small"
 					onClick={onMarkVisible}
-					sx={{ textTransform: 'none', fontWeight: 700 }}
+					sx={{ textTransform: 'none', fontWeight: 600 }}
 				>
 					Marcar visibles
 				</Button>
@@ -96,7 +96,7 @@ export default function ActivityTransferToolbar({
 					size="small"
 					onClick={onClear}
 					disabled={selectedCount === 0}
-					sx={{ textTransform: 'none', fontWeight: 700 }}
+					sx={{ textTransform: 'none', fontWeight: 600 }}
 				>
 					Desmarcar todo
 				</Button>

@@ -69,7 +69,7 @@ export const CorrectDteHeadCountDialog: React.FC<CorrectDteHeadCountDialogProps>
     <Dialog open onClose={() => !correct.isPending && onClose()} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
       <Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
         <Box>
-          <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
             Corregir cabezas · {dteLabel(dte)}
           </Typography>
           <Typography variant="caption" color="text.secondary">
@@ -83,7 +83,7 @@ export const CorrectDteHeadCountDialog: React.FC<CorrectDteHeadCountDialogProps>
 
       <DialogContent sx={{ p: 3 }}>
         <Stack spacing={2.5}>
-          <Alert severity="info" sx={{ borderRadius: '6px', py: 0.5, fontSize: '0.8rem' }}>
+          <Alert severity="info" sx={{ borderRadius: '6px', py: 0.5, fontSize: 'support' }}>
             Corregí sólo un error de carga. Si llegaron más animales que los que dice el papel, eso es una novedad para el proveedor, no una corrección.
           </Alert>
           <TextField
@@ -128,7 +128,7 @@ export const CorrectDteHeadCountDialog: React.FC<CorrectDteHeadCountDialogProps>
         <Button onClick={onClose} disabled={correct.isPending} variant="text" sx={{ fontWeight: 600, color: 'primary.main', textTransform: 'none' }}>
           Cancelar
         </Button>
-        <Button variant="contained" disableElevation disabled={correct.isPending} onClick={submit} sx={{ px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none' }}>
+        <Button variant="contained" disableElevation disabled={correct.isPending} onClick={submit} sx={{ px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none' }}>
           {correct.isPending ? 'Corrigiendo…' : 'Corregir'}
         </Button>
       </DialogActions>

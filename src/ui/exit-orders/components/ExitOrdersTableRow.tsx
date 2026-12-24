@@ -1,12 +1,11 @@
 import React from 'react';
-import { LinearProgress, Stack, TableCell, TableRow, Typography, alpha } from '@mui/material';
+import { LinearProgress, Stack, TableCell, TableRow, Typography } from '@mui/material';
 import type { ExitOrderSummary } from '@/features/exit-orders/types';
 import { useTransferOrderTableStyles } from '@/ui/transfer-orders/components/transferOrderFormat';
 import ExitOrderStatusChip, {
 	ExitOrderRegisteredChip,
-	WithoutDteChip,
-	useExitOrderStatusColor
-} from './ExitOrderStatusChip';
+	WithoutDteChip } from './ExitOrderStatusChip';
+import { EXIT_ORDER_STATUS_TONE } from './exitOrderStatusTone';
 import { formatDate, formatDateTime, formatKg, formatMoney } from './exitOrderFormat';
 
 interface ExitOrdersTableRowProps {
@@ -18,9 +17,8 @@ interface ExitOrdersTableRowProps {
 
 /** One order, in two-line cells: the fact in bold, what qualifies it underneath. */
 export const ExitOrdersTableRow: React.FC<ExitOrdersTableRowProps> = ({ order, position, isZebra, onOpen }) => {
-	const colors = useExitOrderStatusColor();
-	const { bodyCell, primaryText, captionText, zebraBg, isDark } = useTransferOrderTableStyles();
-	const color = colors[order.status];
+	const { bodyCell, primaryText, captionText, zebraBg } = useTransferOrderTableStyles();
+	const tone = `tone.${EXIT_ORDER_STATUS_TONE[order.status]}`;
 	const progress = order.planned_head_count > 0 ? (order.exited_count / order.planned_head_count) * 100 : 0;
 
 	return (
@@ -34,17 +32,17 @@ export const ExitOrdersTableRow: React.FC<ExitOrdersTableRowProps> = ({ order, p
 			}}
 		>
 			<TableCell
-				sx={{ ...bodyCell, textAlign: 'center', color: 'text.secondary', fontSize: '0.75rem', fontWeight: 600 }}
+				sx={{ ...bodyCell, textAlign: 'center', color: 'text.secondary', fontSize: 'data', fontWeight: 600 }}
 			>
 				{position}
 			</TableCell>
 			<TableCell sx={bodyCell}>
 				<Typography
 					sx={{
-						fontFamily: 'monospace',
-						fontWeight: 800,
+						fontVariantNumeric: 'tabular-nums',
+						fontWeight: 600,
 						color: 'primary.main',
-						fontSize: '0.85rem',
+						fontSize: 'data',
 						lineHeight: 1.1
 					}}
 				>
@@ -97,8 +95,8 @@ export const ExitOrdersTableRow: React.FC<ExitOrdersTableRowProps> = ({ order, p
 						my: 0.5,
 						height: 5,
 						borderRadius: 3,
-						bgcolor: alpha(color, isDark ? 0.2 : 0.12),
-						'& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 3 }
+						bgcolor: `${tone}.soft`,
+						'& .MuiLinearProgress-bar': { bgcolor: `${tone}.main`, borderRadius: 3 }
 					}}
 				/>
 				{order.skipped_count > 0 && (

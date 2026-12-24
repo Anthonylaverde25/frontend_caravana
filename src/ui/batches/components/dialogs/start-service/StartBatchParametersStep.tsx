@@ -7,7 +7,6 @@ import {
   MenuItem,
   Paper,
   Chip,
-  useTheme,
 } from '@mui/material';
 import { TemporalWindowExplanationDialog } from '@/ui/gestation/components/dialogs/TemporalWindowExplanationDialog';
 
@@ -38,8 +37,6 @@ export const StartBatchParametersStep: React.FC<StartBatchParametersStepProps> =
   femaleCount,
   maleCount,
 }) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
   const [isWindowInfoOpen, setIsWindowInfoOpen] = useState(false);
 
   const totalHeadCount = femaleCount + maleCount;
@@ -55,10 +52,10 @@ export const StartBatchParametersStep: React.FC<StartBatchParametersStepProps> =
           borderRadius: '8px',
           border: 1,
           borderColor: 'divider',
-          bgcolor: isDark ? 'background.default' : '#f8fafc',
+          bgcolor: 'background.default',
         }}
       >
-        <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1.5 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1.5 }}>
           Composición del Servicio sobre el Lote
         </Typography>
 
@@ -73,7 +70,7 @@ export const StartBatchParametersStep: React.FC<StartBatchParametersStepProps> =
             <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
               Lote en Servicio
             </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {batchName}
             </Typography>
           </Box>
@@ -82,7 +79,7 @@ export const StartBatchParametersStep: React.FC<StartBatchParametersStepProps> =
             <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
               Vientres Expuestos
             </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 800, color: 'primary.main' }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, color: 'primary.main' }}>
               {femaleCount} cabezas
             </Typography>
           </Box>
@@ -91,7 +88,7 @@ export const StartBatchParametersStep: React.FC<StartBatchParametersStepProps> =
             <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
               Toros en servicio
             </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 800, color: 'secondary.main' }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, color: 'secondary.main' }}>
               {maleCount} toros ({ratio}%)
             </Typography>
           </Box>
@@ -104,7 +101,7 @@ export const StartBatchParametersStep: React.FC<StartBatchParametersStepProps> =
               size="small"
               color="primary"
               label={`${totalHeadCount} Cabezas`}
-              sx={{ fontWeight: 800 }}
+              sx={{ fontWeight: 600 }}
             />
           </Box>
         </Box>
@@ -115,7 +112,7 @@ export const StartBatchParametersStep: React.FC<StartBatchParametersStepProps> =
         <Typography variant="caption" color="text.secondary">
           No se crea ningún lote: el servicio queda registrado como una orden sobre {batchName}. Los toros no
           cambian de lote: siguen en su Torada y salen con los vientres al lugar del servicio.{' '}
-          <Box component="span" onClick={() => setIsWindowInfoOpen(true)} sx={{ color: 'primary.main', fontWeight: 700, cursor: 'pointer' }}>
+          <Box component="span" onClick={() => setIsWindowInfoOpen(true)} sx={{ color: 'primary.main', fontWeight: 600, cursor: 'pointer' }}>
             ¿Por qué una ventana de 60-90 días?
           </Box>
         </Typography>

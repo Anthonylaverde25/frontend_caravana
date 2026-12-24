@@ -10,7 +10,7 @@ export const headerActionSx: SxProps<Theme> = {
 	borderRadius: '6px',
 	textTransform: 'none',
 	fontWeight: 500,
-	fontSize: '0.8125rem',
+	fontSize: 'support',
 	color: 'text.secondary',
 	'& .MuiButton-startIcon': { mr: 0.75 },
 	'&:hover': { bgcolor: 'action.hover', color: 'text.primary' }

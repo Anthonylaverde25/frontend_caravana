@@ -32,11 +32,11 @@ export default function PaddockMapBatches({ occupancy, onMove }: PaddockMapBatch
 			<Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
 				<Typography
 					component="h3"
-					sx={{ fontSize: '0.875rem', fontWeight: 600 }}
+					sx={{ fontSize: 'data', fontWeight: 600 }}
 				>
 					Lotes adentro
 				</Typography>
-				<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary', mr: onMove ? 5.5 : 0 }}>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary', mr: onMove ? 5.5 : 0 }}>
 					cabezas
 				</Typography>
 			</Box>
@@ -60,7 +60,7 @@ export default function PaddockMapBatches({ occupancy, onMove }: PaddockMapBatch
 						}}
 					>
 						<Box sx={{ flex: 1, minWidth: 0 }}>
-							<Typography sx={{ fontSize: '0.875rem' }}>{batch.name}</Typography>
+							<Typography sx={{ fontSize: 'data' }}>{batch.name}</Typography>
 							{batches.length > 1 && (
 								<Box
 									sx={{
@@ -86,7 +86,7 @@ export default function PaddockMapBatches({ occupancy, onMove }: PaddockMapBatch
 							sx={{
 								minWidth: 32,
 								textAlign: 'right',
-								fontSize: '0.9375rem',
+								fontSize: 'data',
 								fontWeight: 500,
 								fontVariantNumeric: 'tabular-nums'
 							}}

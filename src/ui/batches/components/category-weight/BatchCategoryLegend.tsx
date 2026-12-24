@@ -20,7 +20,7 @@ export function BatchCategoryLegend({ curves, onFocus }: BatchCategoryLegendProp
 					sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}
 				>
 					<Box sx={{ width: 14, height: 3, borderRadius: '2px', bgcolor: curve.color, flexShrink: 0 }} />
-					<Typography sx={{ fontSize: '0.75rem', color: 'text.primary', whiteSpace: 'nowrap' }}>
+					<Typography sx={{ fontSize: 'min', color: 'text.primary', whiteSpace: 'nowrap' }}>
 						{curve.name}
 					</Typography>
 				</Box>

@@ -80,12 +80,12 @@ export default function PaddockSidebarList({
 		<Box
 			component="aside"
 			aria-label="Selector de potreros"
-			sx={(theme) => ({
+			sx={() => ({
 				display: 'flex',
 				flexDirection: 'column',
 				height: '100%',
 				minHeight: 0,
-				bgcolor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.02)' : '#F1F5F9'
+				bgcolor: 'action.hover'
 			})}
 		>
 			<Box sx={{ p: 1.5, borderBottom: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
@@ -163,7 +163,7 @@ export default function PaddockSidebarList({
 							px: 1,
 							border: 'none',
 							borderRadius: '5px !important',
-							fontSize: '0.72rem',
+							fontSize: 'min',
 							fontWeight: 600,
 							textTransform: 'none',
 							color: 'text.secondary',
@@ -184,7 +184,7 @@ export default function PaddockSidebarList({
 
 			<Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 1.5 }}>
 				{visiblePaddocks.length === 0 ? (
-					<Typography sx={{ py: 3, px: 1, textAlign: 'center', fontSize: '0.8rem', color: 'text.secondary' }}>
+					<Typography sx={{ py: 3, px: 1, textAlign: 'center', fontSize: 'support', color: 'text.secondary' }}>
 						Ningún potrero coincide con el filtro actual.
 					</Typography>
 				) : (
@@ -204,11 +204,9 @@ export default function PaddockSidebarList({
 					<Box sx={{ mt: 2.5, pt: 1.75, borderTop: 1, borderColor: 'divider' }}>
 						<Typography
 							sx={{
-								fontSize: '0.72rem',
-								fontWeight: 700,
+								fontSize: 'min',
+								fontWeight: 600,
 								color: 'text.secondary',
-								textTransform: 'uppercase',
-								letterSpacing: '0.04em',
 								mb: 1
 							}}
 						>
@@ -227,7 +225,7 @@ export default function PaddockSidebarList({
 									variant="outlined"
 									label={`${b.name} · ${b.heads} cab.`}
 									onClick={canMove ? () => onAssignLooseBatch({ id: b.id, name: b.name }) : undefined}
-									sx={{ bgcolor: 'background.paper', fontSize: '0.74rem' }}
+									sx={{ bgcolor: 'background.paper', fontSize: 'min' }}
 								/>
 							))}
 						</Stack>

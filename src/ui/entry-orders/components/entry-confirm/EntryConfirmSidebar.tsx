@@ -22,7 +22,7 @@ interface EntryConfirmSidebarProps {
 
 const Figure: React.FC<{ label: string; value: number; tone?: 'warning' | 'success' }> = ({ label, value, tone }) => (
   <Box sx={{ flex: 1, minWidth: 0 }}>
-    <Typography sx={{ fontSize: '1.25rem', fontWeight: 800, lineHeight: 1.1, color: tone ? `${tone}.main` : 'text.primary' }}>{value}</Typography>
+    <Typography sx={{ fontSize: 'title', fontWeight: 600, lineHeight: 1.1, color: tone ? `${tone}.main` : 'text.primary' }}>{value}</Typography>
     <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.2, display: 'block' }}>
       {label}
     </Typography>

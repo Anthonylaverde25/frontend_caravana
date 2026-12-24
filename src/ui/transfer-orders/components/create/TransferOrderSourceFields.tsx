@@ -29,7 +29,7 @@ export const TransferOrderSourceFields: React.FC<TransferOrderSourceFieldsProps>
 
   return (
     <Stack spacing={1.5}>
-      <Typography variant="overline" sx={{ fontWeight: 700, color: 'text.secondary', lineHeight: 1.5 }}>
+      <Typography variant="overline" sx={{ fontWeight: 600, color: 'text.secondary', lineHeight: 1.5 }}>
         Origen
       </Typography>
 
@@ -75,7 +75,7 @@ export const TransferOrderSourceFields: React.FC<TransferOrderSourceFieldsProps>
       {openOrders.length > 0 && (
         <Alert
           severity="info"
-          sx={{ fontSize: '0.78rem', py: 0.5, alignItems: 'center', '& .MuiAlert-message': { lineHeight: 1.35 } }}
+          sx={{ fontSize: 'support', py: 0.5, alignItems: 'center', '& .MuiAlert-message': { lineHeight: 1.35 } }}
         >
           Este lote tiene {openOrders.length === 1 ? 'una orden abierta' : `${openOrders.length} órdenes abiertas`}:{' '}
           {openOrders.map((order, index) => (
@@ -85,7 +85,7 @@ export const TransferOrderSourceFields: React.FC<TransferOrderSourceFieldsProps>
                 size="small"
                 color="inherit"
                 onClick={() => onOpenOrder(order)}
-                sx={{ textTransform: 'none', fontWeight: 700, p: 0, minWidth: 0, verticalAlign: 'baseline', textDecoration: 'underline' }}
+                sx={{ textTransform: 'none', fontWeight: 600, p: 0, minWidth: 0, verticalAlign: 'baseline', textDecoration: 'underline' }}
               >
                 {order.code}
               </Button>{' '}

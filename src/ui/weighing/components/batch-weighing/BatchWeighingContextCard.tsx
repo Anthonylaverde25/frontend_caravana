@@ -30,7 +30,7 @@ export function BatchWeighingContextCard({ batch, categories, entry }: BatchWeig
 				sx={{ mt: 1.5 }}
 			>
 				<Stack spacing={0.25}>
-					<Typography sx={{ fontWeight: 800, color: 'primary.main' }}>{batch.name}</Typography>
+					<Typography sx={{ fontWeight: 600, color: 'primary.main' }}>{batch.name}</Typography>
 					{context && (
 						<Typography
 							variant="caption"
@@ -57,7 +57,7 @@ export function BatchWeighingContextCard({ batch, categories, entry }: BatchWeig
 							>
 								<Typography
 									variant="caption"
-									sx={{ fontWeight: 700 }}
+									sx={{ fontWeight: 600 }}
 								>
 									{category.name ?? 'Sin categoría'}
 								</Typography>
@@ -80,7 +80,7 @@ export function BatchWeighingContextCard({ batch, categories, entry }: BatchWeig
 				{mixed && entry === 'BY_CATEGORY' && (
 					<Alert
 						severity="info"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						Cargá un promedio por cada categoría que pesaste. La que quede vacía conserva el peso de sus
 						animales.
@@ -89,7 +89,7 @@ export function BatchWeighingContextCard({ batch, categories, entry }: BatchWeig
 				{mixed && entry === 'LOADS' && (
 					<Alert
 						severity="info"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						Indicá qué categoría subió a cada jaula. Si subieron mezcladas, ese peso no se puede repartir:
 						pesalas por separado.

@@ -21,11 +21,11 @@ interface HerdBatchFigureProps {
 export function HerdBatchFigure({ label, value, hint, tone = 'default' }: HerdBatchFigureProps) {
 	return (
 		<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25, minWidth: 0 }}>
-			<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{label}</Typography>
-			<Typography sx={{ fontSize: '1.25rem', fontWeight: 600, lineHeight: 1.2, color: TONE_COLOR[tone] }}>
+			<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>{label}</Typography>
+			<Typography sx={{ fontSize: 'title', fontWeight: 600, lineHeight: 1.2, color: TONE_COLOR[tone] }}>
 				{value}
 			</Typography>
-			{hint && <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>{hint}</Typography>}
+			{hint && <Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>{hint}</Typography>}
 		</Box>
 	);
 }

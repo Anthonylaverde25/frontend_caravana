@@ -78,7 +78,7 @@ export default function ReleaseBullsBatchesSection({ wizard, paddockId }: { wiza
 						color="primary"
 						label={`${exposedCount} vientre(s) entran`}
 						sx={{
-							fontWeight: 700,
+							fontWeight: 600,
 							alignSelf: { xs: 'flex-start', sm: 'center' }
 						}}
 					/>
@@ -126,7 +126,7 @@ export default function ReleaseBullsBatchesSection({ wizard, paddockId }: { wiza
 				{selectedBatchIds.length > 0 && staying.length > 0 && (
 					<Alert
 						severity="info"
-						sx={{ fontSize: '0.8rem', py: 0.5, borderRadius: '6px' }}
+						sx={{ fontSize: 'support', py: 0.5, borderRadius: '6px' }}
 					>
 						{`${staying.map((g) => g.name).join(', ')} también ${staying.length > 1 ? 'están' : 'está'} en el potrero: al soltar los toros te preguntamos qué hacer.`}
 					</Alert>

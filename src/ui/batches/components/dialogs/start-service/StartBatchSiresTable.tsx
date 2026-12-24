@@ -173,7 +173,7 @@ export const StartBatchSiresTable: React.FC<StartBatchSiresTableProps> = ({
                         ...bodyCellStyle,
                         textAlign: 'center',
                         color: 'text.secondary',
-                        fontSize: '0.75rem',
+                        fontSize: 'data',
                         fontWeight: 600,
                       }}
                     >
@@ -183,41 +183,41 @@ export const StartBatchSiresTable: React.FC<StartBatchSiresTableProps> = ({
                     <TableCell sx={bodyCellStyle}>
                       <Typography
                         sx={{
-                          fontFamily: 'monospace',
-                          fontWeight: 800,
+                          fontVariantNumeric: 'tabular-nums',
+                          fontWeight: 600,
                           color: 'primary.main',
-                          fontSize: '0.85rem',
+                          fontSize: 'data',
                           lineHeight: 1.1,
                         }}
                       >
                         #{male.identification}
                       </Typography>
                       {male.breed && (
-                        <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', display: 'block' }}>
+                        <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}>
                           {male.breed}
                         </Typography>
                       )}
                     </TableCell>
 
-                    <TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>
+                    <TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>
                       {male.breed || '—'}
                     </TableCell>
 
                     <TableCell sx={bodyCellStyle}>
-                      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'text.primary' }}>
+                      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support', color: 'text.primary' }}>
                         {male.batch_name ?? 'Torada General'}
                       </Typography>
                     </TableCell>
 
-                    <TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem', textAlign: 'center' }}>
+                    <TableCell sx={{ ...bodyCellStyle, fontSize: 'data', textAlign: 'center' }}>
                       {male.teeth ? `${male.teeth} D` : '—'}
                     </TableCell>
 
-                    <TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem', fontWeight: 600, textAlign: 'right' }}>
+                    <TableCell sx={{ ...bodyCellStyle, fontSize: 'data', fontWeight: 600, textAlign: 'right' }}>
                       {male.current_weight ? `${male.current_weight} kg` : '—'}
                     </TableCell>
 
-                    <TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem', textAlign: 'center' }}>
+                    <TableCell sx={{ ...bodyCellStyle, fontSize: 'data', textAlign: 'center' }}>
                       {health?.scrotal_circumference_cm ? `${health.scrotal_circumference_cm} cm` : '—'}
                     </TableCell>
 

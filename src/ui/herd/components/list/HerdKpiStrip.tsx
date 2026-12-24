@@ -24,12 +24,12 @@ function KpiCell({ label, value, detail, valueColor }: KpiCellProps) {
 		<Box sx={{ px: 2.5, py: 2, display: 'flex', flexDirection: 'column', gap: 0.5, minWidth: 0 }}>
 			<Typography
 				variant="caption"
-				sx={{ color: 'text.secondary', fontSize: '0.8rem' }}
+				sx={{ color: 'text.secondary', fontSize: 'support' }}
 			>
 				{label}
 			</Typography>
 			<Typography
-				sx={{ fontSize: '1.6rem', fontWeight: 700, lineHeight: 1.15, color: valueColor ?? 'text.primary' }}
+				sx={{ fontSize: 'figure', fontWeight: 600, lineHeight: 1.15, color: valueColor ?? 'text.primary' }}
 			>
 				{value}
 			</Typography>
@@ -97,29 +97,29 @@ export function HerdKpiStrip({ batches }: HerdKpiStripProps) {
 				sx={{
 					display: 'block',
 					textAlign: 'left',
-					bgcolor: (theme) => (unassigned.count > 0 ? alpha(theme.palette.warning.main, 0.08) : 'transparent')
+					bgcolor: (theme) => (unassigned.count > 0 ? theme.palette.tone.attention.soft : 'transparent')
 				}}
 			>
 				<Box sx={{ px: 2.5, py: 2, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
 					<Typography
 						variant="caption"
-						sx={{ color: 'warning.dark', fontWeight: 600, fontSize: '0.8rem' }}
+						sx={{ color: unassigned.count > 0 ? 'tone.attention.main' : 'text.secondary', fontSize: 'support' }}
 					>
 						{unassigned.label}
 					</Typography>
 					<Typography
 						sx={{
-							fontSize: '1.6rem',
-							fontWeight: 700,
+							fontSize: 'figure',
+							fontWeight: 600,
 							lineHeight: 1.15,
-							color: unassigned.count > 0 ? 'warning.dark' : 'text.primary'
+							color: unassigned.count > 0 ? 'tone.attention.main' : 'text.primary'
 						}}
 					>
 						{unassigned.value}
 					</Typography>
 					<Typography
 						variant="caption"
-						sx={{ color: 'warning.dark', textDecoration: unassigned.count > 0 ? 'underline' : 'none' }}
+						sx={{ color: unassigned.count > 0 ? 'tone.attention.main' : 'text.secondary', textDecoration: unassigned.count > 0 ? 'underline' : 'none' }}
 					>
 						{unassigned.detail}
 					</Typography>

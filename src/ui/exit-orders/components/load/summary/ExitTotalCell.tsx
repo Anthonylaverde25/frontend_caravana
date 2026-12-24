@@ -50,12 +50,12 @@ export const ExitTotalCell: React.FC<ExitTotalCellProps> = ({ form, partial }) =
 			})}
 		>
 			<Box sx={{ display: 'flex', flexDirection: 'column' }}>
-				<Typography sx={{ fontSize: '0.82rem', fontWeight: 700 }}>
+				<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>
 					{partial ? 'Total parcial' : LABELS[mode]}
 				</Typography>
 				<Typography
 					sx={{
-						fontSize: '0.7rem',
+						fontSize: 'min',
 						fontWeight: partial ? 600 : 400,
 						color: partial ? 'warning.dark' : 'text.secondary',
 						fontVariantNumeric: 'tabular-nums'
@@ -70,8 +70,8 @@ export const ExitTotalCell: React.FC<ExitTotalCellProps> = ({ form, partial }) =
 			</Box>
 			<Typography
 				sx={{
-					fontSize: hasAmount ? '1.35rem' : '1.05rem',
-					fontWeight: hasAmount ? 800 : 700,
+					fontSize: hasAmount ? 'title' : 'section',
+					fontWeight: hasAmount ? 600 : 500,
 					letterSpacing: '-0.01em',
 					whiteSpace: 'nowrap',
 					fontVariantNumeric: 'tabular-nums',

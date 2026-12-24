@@ -19,12 +19,12 @@ const number = (value: number) => value.toLocaleString('es-AR');
 function ScaleRow({ title, colors, labels }: { title: string; colors: Record<0 | 1 | 2, string>; labels: string[] }) {
 	return (
 		<Box>
-			<Typography sx={{ fontSize: '0.75rem', fontWeight: 600, mb: 0.5 }}>{title}</Typography>
+			<Typography sx={{ fontSize: 'min', fontWeight: 600, mb: 0.5 }}>{title}</Typography>
 			<Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', columnGap: '2px' }}>
 				{([0, 1, 2] as const).map((step) => (
 					<Box key={step}>
 						<Box sx={{ height: 8, bgcolor: colors[step] }} />
-						<Typography sx={{ fontSize: '0.69rem', color: 'text.secondary', mt: 0.25, lineHeight: 1.3 }}>
+						<Typography sx={{ fontSize: 'min', color: 'text.secondary', mt: 0.25, lineHeight: 1.3 }}>
 							{labels[step]}
 						</Typography>
 					</Box>
@@ -40,7 +40,7 @@ function Swatches({ items }: { items: { label: string; color: string }[] }) {
 			{items.map(({ label, color }) => (
 				<Box
 					key={label}
-					sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontSize: '0.72rem', lineHeight: 1.3 }}
+					sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontSize: 'min', lineHeight: 1.3 }}
 				>
 					<Box
 						sx={{
@@ -96,7 +96,7 @@ export default function PaddockMapLegend({ layer, folded = false, withUse = fals
 				aria-expanded={open}
 				sx={{ width: '100%', px: 1.75, py: 1, justifyContent: 'space-between', gap: 1, borderRadius: '8px' }}
 			>
-				<Typography sx={{ fontSize: '0.8rem', fontWeight: 600 }}>Referencias</Typography>
+				<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>Referencias</Typography>
 				<FuseSvgIcon size={14}>
 					{open ? 'heroicons-outline:chevron-down' : 'heroicons-outline:chevron-up'}
 				</FuseSvgIcon>
@@ -114,7 +114,7 @@ export default function PaddockMapLegend({ layer, folded = false, withUse = fals
 							<Swatches
 								items={LAND_USES.map((use) => ({ label: LAND_USE_LABEL[use], color: USE_COLORS[use] }))}
 							/>
-							<Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+							<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 								Sin relleno: corral o sin uso cargado.
 							</Typography>
 						</>
@@ -138,7 +138,7 @@ export default function PaddockMapLegend({ layer, folded = false, withUse = fals
 								spacing={1}
 							>
 								<Box sx={{ width: 18, height: 10, border: '2px solid #64748B', bgcolor: PEN_COLOR }} />
-								<Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+								<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 									Corral, sin escala de días
 								</Typography>
 							</Stack>
@@ -151,7 +151,7 @@ export default function PaddockMapLegend({ layer, folded = false, withUse = fals
 								colors={LOAD_SCALE}
 								labels={range(LOAD_LIMITS, `hasta ${number(LOAD_LIMITS[0])}`)}
 							/>
-							<Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+							<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 								Sin relleno: vacío, corral o sin superficie declarada.
 							</Typography>
 						</>

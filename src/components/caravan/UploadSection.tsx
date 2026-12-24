@@ -51,8 +51,8 @@ const DropZone = styled(Paper, {
   justifyContent: 'center',
   textAlign: 'center',
   position: 'relative',
-  border: status === 'success' ? '1px solid #dadce0' : '2px dashed',
-  borderColor: isDragOver ? theme.palette.primary.main : status === 'error' ? theme.palette.error.light : status === 'success' ? '#dadce0' : theme.palette.divider,
+  border: status === 'success' ? '1px solid' : '2px dashed',
+  borderColor: isDragOver ? theme.palette.primary.main : status === 'error' ? theme.palette.error.light : status === 'success' ? theme.palette.divider : theme.palette.divider,
   backgroundColor: isDragOver ? alpha(theme.palette.primary.main, 0.02) : theme.palette.background.paper,
   transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
   cursor: status === 'idle' || status === 'error' ? 'pointer' : 'default',
@@ -261,14 +261,14 @@ const UploadSection = () => {
               {/* Provider Selector & Mock Button */}
               {(status === 'idle' || status === 'error') && (
                 <Box sx={{ position: 'absolute', top: 16, right: 16, display: 'flex', gap: 1, zIndex: 2 }} onClick={(e) => e.stopPropagation()}>
-                  <Chip label="Azure" size="small" onClick={() => setOcrProvider('azure')} color={ocrProvider === 'azure' ? 'primary' : 'default'} sx={{ fontSize: '0.65rem' }} />
+                  <Chip label="Azure" size="small" onClick={() => setOcrProvider('azure')} color={ocrProvider === 'azure' ? 'primary' : 'default'} sx={{ fontSize: 'min' }} />
                 </Box>
               )}
 
               {/* Content based on status */}
               {(status === 'idle' || status === 'error') && !isDragOver && (
                 <>
-                  <Avatar sx={{ bgcolor: alpha('#1a73e8', 0.08), color: 'primary.main', width: 80, height: 80, mb: 3 }}><InsertDriveFileIcon sx={{ fontSize: 40 }} /></Avatar>
+                  <Avatar sx={{ bgcolor: 'primary.soft', color: 'primary.main', width: 80, height: 80, mb: 3 }}><InsertDriveFileIcon sx={{ fontSize: 40 }} /></Avatar>
                   <Typography variant="h5" sx={{ mb: 1, fontWeight: 500 }}>Select a spreadsheet</Typography>
                   <Button variant="contained" disableElevation onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }} sx={{ py: 1.5, px: 5 }}>Browse Files</Button>
 
@@ -313,7 +313,7 @@ const UploadSection = () => {
 
               {status === 'error' && (
                 <>
-                  <Avatar sx={{ bgcolor: alpha('#d32f2f', 0.1), color: 'error.main', width: 80, height: 80, mb: 3 }}><ErrorIcon sx={{ fontSize: 48 }} /></Avatar>
+                  <Avatar sx={{ bgcolor: 'tone.danger.soft', color: 'error.main', width: 80, height: 80, mb: 3 }}><ErrorIcon sx={{ fontSize: 48 }} /></Avatar>
                   <Typography variant="body1" color="error" sx={{ mb: 4 }}>{errorMessage || driveError}</Typography>
                   <Button variant="contained" color="error" onClick={() => resetState()}>Try Again</Button>
                 </>

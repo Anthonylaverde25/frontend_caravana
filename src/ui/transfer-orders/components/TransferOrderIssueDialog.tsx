@@ -25,7 +25,7 @@ interface TransferOrderIssueDialogProps {
 
 const Fact: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <Box>
-    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, display: 'block' }}>
+    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, display: 'block' }}>
       {label}
     </Typography>
     <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -72,8 +72,8 @@ export const TransferOrderIssueDialog: React.FC<TransferOrderIssueDialogProps> =
       PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1 } }}
     >
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 1.5 }}>
-        <Typography sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
-          Emitir orden · <Box component="span" sx={{ fontFamily: 'monospace' }}>{order?.code}</Box>
+        <Typography sx={{ fontSize: 'section', fontWeight: 600 }}>
+          Emitir orden · <Box component="span" sx={{ fontVariantNumeric: 'tabular-nums' }}>{order?.code}</Box>
         </Typography>
         <IconButton size="small" onClick={close} disabled={issue.isPending}>
           <FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
@@ -99,13 +99,13 @@ export const TransferOrderIssueDialog: React.FC<TransferOrderIssueDialogProps> =
             <Fact label="Destino(s)">{destinations}</Fact>
           </Box>
 
-          <Alert severity="info" sx={{ borderRadius: '6px', fontSize: '0.82rem' }}>
+          <Alert severity="info" sx={{ borderRadius: '6px', fontSize: 'support' }}>
             Al emitirla, la orden compromete estos animales: ninguna otra orden podrá tomarlos, la planilla se
             puede imprimir y la orden se puede ejecutar. Ya no se edita; para cambiarla habrá que anularla.
           </Alert>
 
           {error && (
-            <Alert severity="error" sx={{ borderRadius: '6px', fontSize: '0.82rem' }}>
+            <Alert severity="error" sx={{ borderRadius: '6px', fontSize: 'support' }}>
               {error}
             </Alert>
           )}

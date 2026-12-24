@@ -62,7 +62,7 @@ export const ExternalBatchSection: React.FC<ExternalBatchSectionProps> = ({ form
 
   return (
     <Stack spacing={1.25}>
-      <Typography variant="body2" sx={{ fontSize: '0.8rem', lineHeight: 1.5 }}>
+      <Typography variant="body2" sx={{ fontSize: 'support', lineHeight: 1.5 }}>
         Lo que quede sin destino entra al lote de tránsito <strong>«{name}»</strong>
         {mode === 'AUTO' && auction !== '' ? ' (subasta y N° de orden)' : ''}.{' '}
         {!editing && (
@@ -94,7 +94,7 @@ export const ExternalBatchSection: React.FC<ExternalBatchSectionProps> = ({ form
                 setValue('batch_name_mode', 'AUTO');
                 setEditing(false);
               }}
-              sx={{ ...linkSx, mt: 0.5, fontSize: '0.75rem' }}
+              sx={{ ...linkSx, mt: 0.5, fontSize: 'min' }}
             >
               Usar el de la subasta ({auction}-{number ?? '…'})
             </Button>

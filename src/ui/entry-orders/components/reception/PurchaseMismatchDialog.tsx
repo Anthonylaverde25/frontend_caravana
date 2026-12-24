@@ -39,7 +39,7 @@ export const PurchaseMismatchDialog: React.FC<PurchaseMismatchDialogProps> = ({ 
   return (
     <Dialog open={mismatch != null} onClose={onReview} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1 } }}>
       <Box sx={{ p: 2, px: 3, borderBottom: 1, borderColor: 'divider' }}>
-        <Typography variant="h6" sx={{ fontSize: '1.05rem', fontWeight: 600 }}>
+        <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
           Lo cargado no coincide con la compra
         </Typography>
       </Box>
@@ -64,7 +64,7 @@ export const PurchaseMismatchDialog: React.FC<PurchaseMismatchDialogProps> = ({ 
         <Button onClick={onRegister} sx={{ fontWeight: 600, textTransform: 'none' }}>
           Registrar igual
         </Button>
-        <Button variant="contained" disableElevation onClick={onReview} autoFocus sx={{ px: 3, fontWeight: 700, borderRadius: '6px', textTransform: 'none' }}>
+        <Button variant="contained" disableElevation onClick={onReview} autoFocus sx={{ px: 3, fontWeight: 600, borderRadius: '6px', textTransform: 'none' }}>
           Revisar
         </Button>
       </DialogActions>

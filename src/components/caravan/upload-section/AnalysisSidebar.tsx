@@ -49,7 +49,7 @@ const AnalysisSidebar = ({
 
         {/* Section Number Field */}
         <Box>
-          <Typography variant="subtitle2" sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1, fontWeight: 700 }}>
+          <Typography variant="subtitle2" sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1, fontWeight: 600 }}>
             <SectionIcon sx={{ fontSize: 18, color: 'primary.main' }} />
             Jornada Sugerida
           </Typography>
@@ -72,7 +72,7 @@ const AnalysisSidebar = ({
 
         {/* Workday Type Selector */}
         <Box>
-          <Typography variant="subtitle2" sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1, fontWeight: 700 }}>
+          <Typography variant="subtitle2" sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1, fontWeight: 600 }}>
             <EventIcon sx={{ fontSize: 18, color: 'primary.main' }} />
             Tipo de Jornada
           </Typography>
@@ -107,7 +107,7 @@ const AnalysisSidebar = ({
 
         {/* Annotations Field */}
         <Box>
-          <Typography variant="subtitle2" sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1, fontWeight: 700 }}>
+          <Typography variant="subtitle2" sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1, fontWeight: 600 }}>
             <NotesIcon sx={{ fontSize: 18, color: 'primary.main' }} />
             Anotaciones
           </Typography>

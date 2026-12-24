@@ -22,10 +22,10 @@ export default function Rep01ImportOutcome({ serviceOrderId, result }: Rep01Impo
   return (
     <Alert
       severity={pending === 0 && open ? 'success' : 'info'}
-      sx={{ mx: 2, mb: 1, fontSize: '0.8rem' }}
+      sx={{ mx: 2, mb: 1, fontSize: 'support' }}
       action={
         open ? (
-          <Button size="small" onClick={() => navigate(`/gestation/services/conventional?closeOrder=${serviceOrderId}`)} sx={{ textTransform: 'none', fontWeight: 700 }}>
+          <Button size="small" onClick={() => navigate(`/gestation/services/conventional?closeOrder=${serviceOrderId}`)} sx={{ textTransform: 'none', fontWeight: 600 }}>
             {pending === 0 ? 'Cerrar orden ahora' : 'Completar y cerrar orden'}
           </Button>
         ) : undefined

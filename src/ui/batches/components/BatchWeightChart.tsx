@@ -77,7 +77,7 @@ export function BatchWeightChart({ data, height = 380, showTableToggle = true }:
                         <>
                             <LegendItem color={colors.movementIn} shape="diamond" label="Entraron animales" />
                             <LegendItem color={colors.movementOut} shape="diamond" label="Salieron animales" />
-                            <Typography sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
+                            <Typography sx={{ color: 'text.secondary', fontSize: 'min' }}>
                                 Un escalón vertical es un traslado de hacienda, no un cambio de peso.
                             </Typography>
                         </>
@@ -87,7 +87,7 @@ export function BatchWeightChart({ data, height = 380, showTableToggle = true }:
                     <Button
                         size="small"
                         onClick={() => setAsTable((current) => !current)}
-                        sx={{ flexShrink: 0, textTransform: 'none', fontWeight: 600, fontSize: '0.75rem' }}
+                        sx={{ flexShrink: 0, textTransform: 'none', fontWeight: 600, fontSize: 'min' }}
                     >
                         {asTable ? 'Ver gráfico' : 'Ver tabla'}
                     </Button>
@@ -109,7 +109,7 @@ function LegendItem({ color, shape, label }: { color: string; shape: 'circle' | 
                     transform: shape === 'diamond' ? 'rotate(45deg)' : 'none',
                 }}
             />
-            <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', fontWeight: 600 }}>{label}</Typography>
+            <Typography sx={{ fontSize: 'min', color: 'text.secondary', fontWeight: 600 }}>{label}</Typography>
         </Stack>
     );
 }

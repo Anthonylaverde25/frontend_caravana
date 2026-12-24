@@ -108,7 +108,7 @@ export default function ReleaseBullsSiresSection({
 					spacing={1}
 				>
 					<Typography sx={sectionTitleSx}>4. Toros a soltar</Typography>
-					<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 						{`${eligibleIds.length} disponible(s) · siguen en su Torada, marcados en servicio`}
 					</Typography>
 				</Stack>
@@ -149,7 +149,7 @@ export default function ReleaseBullsSiresSection({
 							onClick={toggleAll}
 							sx={{
 								textTransform: 'none',
-								fontSize: '0.76rem',
+								fontSize: 'support',
 								fontWeight: 600,
 								borderRadius: '6px',
 								bgcolor: 'action.hover',
@@ -167,7 +167,7 @@ export default function ReleaseBullsSiresSection({
 								onClick={() => setSelectedMaleIds([])}
 								sx={{
 									textTransform: 'none',
-									fontSize: '0.76rem',
+									fontSize: 'support',
 									fontWeight: 600,
 									color: 'text.secondary',
 									borderRadius: '6px'

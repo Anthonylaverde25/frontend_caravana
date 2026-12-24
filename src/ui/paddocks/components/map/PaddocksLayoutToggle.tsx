@@ -23,7 +23,7 @@ export default function PaddocksLayoutToggle({ value, onChange }: PaddocksLayout
 					px: 1.5,
 					py: 0.4,
 					gap: 0.75,
-					fontSize: '0.8rem',
+					fontSize: 'support',
 					fontWeight: 600,
 					textTransform: 'none',
 					borderColor: 'divider'

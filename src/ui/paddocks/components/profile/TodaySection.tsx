@@ -31,7 +31,7 @@ export default function TodaySection({ cards, action, children }: TodaySectionPr
 			>
 				<Typography
 					component="h2"
-					sx={{ fontSize: '1rem', fontWeight: 600 }}
+					sx={{ fontSize: 'section', fontWeight: 600 }}
 				>
 					Hoy
 				</Typography>
@@ -72,12 +72,12 @@ function Card({ label, value, unit, note, muted = false }: TodayCard) {
 				boxShadow: '0 1px 2px rgba(31, 35, 43, 0.07)'
 			}}
 		>
-			<Typography sx={{ fontSize: '0.8125rem', lineHeight: '18px', color: 'text.secondary' }}>{label}</Typography>
+			<Typography sx={{ fontSize: 'support', lineHeight: '18px', color: 'text.secondary' }}>{label}</Typography>
 			<Typography
 				sx={{
 					mt: 0.75,
 					mb: 0.5,
-					fontSize: value.length > FIGURE_LENGTH || muted ? '1.125rem' : { xs: '1.25rem', sm: '1.5rem' },
+					fontSize: value.length > FIGURE_LENGTH || muted ? 'section' : { xs: 'title', sm: 'figure' },
 					fontWeight: 600,
 					lineHeight: value.length > FIGURE_LENGTH ? '24px' : '30px',
 					letterSpacing: '-0.015em',
@@ -91,7 +91,7 @@ function Card({ label, value, unit, note, muted = false }: TodayCard) {
 						component="span"
 						sx={{
 							ml: 0.625,
-							fontSize: '0.875rem',
+							fontSize: 'data',
 							fontWeight: 400,
 							lineHeight: 1,
 							letterSpacing: 0,
@@ -103,7 +103,7 @@ function Card({ label, value, unit, note, muted = false }: TodayCard) {
 				)}
 			</Typography>
 			{note && (
-				<Typography sx={{ fontSize: '0.8125rem', lineHeight: '18px', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'support', lineHeight: '18px', color: 'text.secondary' }}>
 					{note}
 				</Typography>
 			)}

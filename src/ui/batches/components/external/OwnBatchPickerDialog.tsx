@@ -14,9 +14,7 @@ import {
   ListItemText,
   Stack,
   TextField,
-  Typography,
-  alpha
-} from '@mui/material';
+  Typography} from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import { useTransferPalette } from '@/ui/activities/components/transfer/transferPalette';
@@ -127,15 +125,15 @@ export const OwnBatchPickerDialog: React.FC<OwnBatchPickerDialogProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              bgcolor: alpha(palette.sapEmerald, palette.isDark ? 0.2 : 0.1),
-              color: palette.sapEmerald,
+              bgcolor: palette.actionSoft,
+              color: palette.action,
               flexShrink: 0
             }}
           >
             <FuseSvgIcon size={20}>heroicons-outline:rectangle-stack</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontSize: '1.05rem', fontWeight: 600, lineHeight: 1.25 }}>
+            <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, lineHeight: 1.25 }}>
               Lote propio destino
             </Typography>
             <Typography
@@ -188,9 +186,7 @@ export const OwnBatchPickerDialog: React.FC<OwnBatchPickerDialogProps> = ({
                         display: 'block',
                         px: 2,
                         py: 0.75,
-                        fontWeight: 700,
-                        letterSpacing: 0.5,
-                        textTransform: 'uppercase',
+                        fontWeight: 600,
                         color: 'text.secondary',
                         bgcolor: palette.softBg,
                         borderBottom: '1px solid',
@@ -208,13 +204,13 @@ export const OwnBatchPickerDialog: React.FC<OwnBatchPickerDialogProps> = ({
                             selected={isSelected}
                             onClick={() => setPickedId(b.id)}
                             onDoubleClick={() => onPick(b)}
-                            sx={{ py: 1, '&.Mui-selected': { bgcolor: alpha(palette.sapEmerald, 0.08) } }}
+                            sx={{ py: 1, '&.Mui-selected': { bgcolor: palette.actionSoft } }}
                           >
                             <ListItemText
                               primary={b.name}
                               primaryTypographyProps={{
-                                fontWeight: 700,
-                                fontSize: '0.85rem'
+                                fontWeight: 600,
+                                fontSize: 'data'
                               }}
                               secondary={[
                                 b.batch_type_name,
@@ -224,9 +220,9 @@ export const OwnBatchPickerDialog: React.FC<OwnBatchPickerDialogProps> = ({
                               ]
                                 .filter(Boolean)
                                 .join(' · ')}
-                              secondaryTypographyProps={{ fontSize: '0.72rem' }}
+                              secondaryTypographyProps={{ fontSize: 'min' }}
                             />
-                            <Box sx={{ width: 20, display: 'flex', color: palette.sapEmerald }}>
+                            <Box sx={{ width: 20, display: 'flex', color: palette.action }}>
                               {isSelected && <FuseSvgIcon size={20}>heroicons-solid:check-circle</FuseSvgIcon>}
                             </Box>
                           </ListItemButton>
@@ -265,7 +261,7 @@ export const OwnBatchPickerDialog: React.FC<OwnBatchPickerDialogProps> = ({
           variant="contained"
           disableElevation
           onClick={submit}
-          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', px: 3 }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', px: 3 }}
         >
           Elegir lote
         </Button>

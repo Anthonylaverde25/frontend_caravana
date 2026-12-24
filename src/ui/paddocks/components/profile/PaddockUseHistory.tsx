@@ -39,7 +39,7 @@ export default function PaddockUseHistory({ paddock, canWrite }: PaddockUseHisto
 			{isError && (
 				<Typography
 					color="error"
-					sx={{ px: GUTTER, pb: 2.5, fontSize: '0.875rem' }}
+					sx={{ px: GUTTER, pb: 2.5, fontSize: 'data' }}
 				>
 					No se pudieron cargar los usos del suelo.
 				</Typography>

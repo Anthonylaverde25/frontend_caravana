@@ -36,7 +36,7 @@ function Tag({ at: [x, y], color, children }: { at: Point; color: string; childr
 				border: `1.5px dashed ${color}`,
 				bgcolor: '#FFFFFF',
 				color: '#1F232B',
-				fontSize: '0.72rem',
+				fontSize: 'min',
 				fontWeight: 600,
 				whiteSpace: 'nowrap'
 			}}

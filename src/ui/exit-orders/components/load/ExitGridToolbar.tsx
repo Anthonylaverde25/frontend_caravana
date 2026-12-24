@@ -23,7 +23,7 @@ const segmentSx = {
 	px: 1.5,
 	py: 0.5,
 	fontWeight: 600,
-	fontSize: '0.8rem',
+	fontSize: 'support',
 	border: 0,
 	borderRadius: '6px !important',
 	color: 'text.secondary',
@@ -113,7 +113,7 @@ export const ExitGridToolbar: React.FC<ExitGridToolbarProps> = ({
 							<FuseSvgIcon size={16}>heroicons-outline:funnel</FuseSvgIcon>
 						</InputAdornment>
 					),
-					sx: { height: 36, borderRadius: '8px', fontSize: '0.82rem' }
+					sx: { height: 36, borderRadius: '8px', fontSize: 'support' }
 				}}
 			/>
 		)}

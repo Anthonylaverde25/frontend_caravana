@@ -39,7 +39,7 @@ export default function PaddockMapSheetDetails({
 
 	if (!hasEnvironment && target === null && !measured) {
 		return (
-			<Typography sx={{ px: 3, py: 2, fontSize: '0.875rem', color: 'text.secondary' }}>
+			<Typography sx={{ px: 3, py: 2, fontSize: 'data', color: 'text.secondary' }}>
 				Todavía no tiene detalles cargados.
 			</Typography>
 		);
@@ -76,7 +76,7 @@ export default function PaddockMapSheetDetails({
 				/>
 			)}
 			{drawnBy && (
-				<Typography sx={{ mt: 1.5, fontSize: '0.8125rem', color: 'text.secondary' }}>
+				<Typography sx={{ mt: 1.5, fontSize: 'support', color: 'text.secondary' }}>
 					Contorno dibujado por {drawnBy}
 				</Typography>
 			)}

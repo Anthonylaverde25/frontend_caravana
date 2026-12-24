@@ -32,12 +32,12 @@ export function HerdBatchNoveltiesTab({ alerts = [] }: HerdBatchNoveltiesTabProp
 					alerts.length > 0 ? (
 						<Stack direction="row" spacing={1.5} alignItems="center">
 							{errorCount > 0 && (
-								<Typography variant="caption" sx={{ color: 'error.main', fontWeight: 700 }}>
+								<Typography variant="caption" sx={{ color: 'error.main', fontWeight: 600 }}>
 									{errorCount} {errorCount === 1 ? 'crítica' : 'críticas'}
 								</Typography>
 							)}
 							{warningCount > 0 && (
-								<Typography variant="caption" sx={{ color: 'warning.dark', fontWeight: 700 }}>
+								<Typography variant="caption" sx={{ color: 'warning.dark', fontWeight: 600 }}>
 									{warningCount} {warningCount === 1 ? 'advertencia' : 'advertencias'}
 								</Typography>
 							)}
@@ -74,10 +74,10 @@ export function HerdBatchNoveltiesTab({ alerts = [] }: HerdBatchNoveltiesTabProp
 								<FuseSvgIcon size={40}>heroicons-outline:check-circle</FuseSvgIcon>
 							</Box>
 							<Stack spacing={0.5} maxWidth={460}>
-								<Typography variant="h6" sx={{ fontWeight: 800, color: 'text.primary', fontSize: '1.05rem' }}>
+								<Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary', fontSize: 'section' }}>
 									Sin novedades pendientes en este lote
 								</Typography>
-								<Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.85rem' }}>
+								<Typography variant="body2" sx={{ color: 'text.secondary', fontSize: 'data' }}>
 									Todos los eventos sanitarios, reproductivos, movimientos y pesajes se encuentran al día. Cuando surja un desvío o aviso que requiera atención, aparecerá listado aquí.
 								</Typography>
 							</Stack>
@@ -111,10 +111,10 @@ export function HerdBatchNoveltiesTab({ alerts = [] }: HerdBatchNoveltiesTabProp
 											{severity.icon}
 										</FuseSvgIcon>
 										<Box sx={{ minWidth: 0 }}>
-											<Typography sx={{ fontSize: '0.88rem', fontWeight: 600, color: 'text.primary' }}>
+											<Typography sx={{ fontSize: 'data', fontWeight: 600, color: 'text.primary' }}>
 												{alert.message}
 											</Typography>
-											<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
+											<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min' }}>
 												{severity.label} · Tipo: {alert.type}
 											</Typography>
 										</Box>
@@ -126,7 +126,7 @@ export function HerdBatchNoveltiesTab({ alerts = [] }: HerdBatchNoveltiesTabProp
 											onClick={action.onClick}
 											sx={{
 												borderRadius: '6px',
-												fontWeight: 700,
+												fontWeight: 600,
 												textTransform: 'none',
 												whiteSpace: 'nowrap',
 												flexShrink: 0

@@ -120,7 +120,7 @@ export default function ActivityTransferBulkBar({
 						<MenuItem
 							key={option.key}
 							value={option.key}
-							sx={{ fontSize: '0.85rem', pl: option.subcategoryId ? 3 : 2 }}
+							sx={{ fontSize: 'data', pl: option.subcategoryId ? 3 : 2 }}
 						>
 							{option.label}
 						</MenuItem>
@@ -147,7 +147,7 @@ export default function ActivityTransferBulkBar({
 				{withBatches.flatMap((option) => [
 					<ListSubheader
 						key={`h-${option.activity.id}`}
-						sx={{ lineHeight: '30px', fontSize: '0.68rem', fontWeight: 800, color: option.activity.color }}
+						sx={{ lineHeight: '30px', fontSize: 'min', fontWeight: 600, color: option.activity.color }}
 					>
 						{destinationGroupLabel(option.activity)}
 					</ListSubheader>,
@@ -155,7 +155,7 @@ export default function ActivityTransferBulkBar({
 						<MenuItem
 							key={batch.id}
 							value={String(batch.id)}
-							sx={{ fontSize: '0.85rem', pl: 3 }}
+							sx={{ fontSize: 'data', pl: 3 }}
 						>
 							{`${batch.name}${batch.batchTypeName ? ` · ${batch.batchTypeName}` : ''}`}
 						</MenuItem>
@@ -164,7 +164,7 @@ export default function ActivityTransferBulkBar({
 				{withBatches.length === 0 && (
 					<MenuItem
 						disabled
-						sx={{ fontSize: '0.8rem' }}
+						sx={{ fontSize: 'support' }}
 					>
 						Ningún lote recibe a todos: filtrá por sexo o categoría
 					</MenuItem>
@@ -172,7 +172,7 @@ export default function ActivityTransferBulkBar({
 				<Divider />
 				<MenuItem
 					value={CREATE}
-					sx={{ fontSize: '0.85rem', fontWeight: 700, color: 'primary.main' }}
+					sx={{ fontSize: 'data', fontWeight: 600, color: 'primary.main' }}
 				>
 					<ListItemIcon sx={{ color: 'primary.main', minWidth: 28 }}>
 						<FuseSvgIcon size={16}>heroicons-outline:plus</FuseSvgIcon>

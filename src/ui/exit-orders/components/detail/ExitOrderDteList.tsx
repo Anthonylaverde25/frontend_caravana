@@ -20,7 +20,7 @@ export const ExitOrderDteList: React.FC<ExitOrderDteListProps> = ({ order, onRem
 		<Box>
 			<Typography
 				variant="overline"
-				sx={{ fontWeight: 800, color: 'text.secondary' }}
+				sx={{ fontWeight: 600, color: 'text.secondary' }}
 			>
 				DTE ({order.dtes.length})
 			</Typography>
@@ -31,7 +31,7 @@ export const ExitOrderDteList: React.FC<ExitOrderDteListProps> = ({ order, onRem
 				{order.without_dte && (
 					<Alert
 						severity="warning"
-						sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.25 }}
+						sx={{ borderRadius: '6px', fontSize: 'support', py: 0.25 }}
 					>
 						Salieron {order.exited_count} animal(es) sin DTE cargado. Cargalo cuando lo tengas.
 					</Alert>
@@ -64,7 +64,7 @@ export const ExitOrderDteList: React.FC<ExitOrderDteListProps> = ({ order, onRem
 							<Box sx={{ flexGrow: 1, minWidth: 0 }}>
 								<Typography
 									variant="body2"
-									sx={{ fontWeight: 800, fontFamily: 'monospace' }}
+									sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
 								>
 									{dte.dte_number}
 								</Typography>
@@ -93,7 +93,7 @@ export const ExitOrderDteList: React.FC<ExitOrderDteListProps> = ({ order, onRem
 				{differs && (
 					<Alert
 						severity="info"
-						sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.25 }}
+						sx={{ borderRadius: '6px', fontSize: 'support', py: 0.25 }}
 					>
 						Los DTE suman {order.dte_head_count} cabeza(s) y salieron {order.exited_count}. Revisá si falta
 						un DTE o si el documento tiene un error.

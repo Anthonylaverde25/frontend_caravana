@@ -6,7 +6,7 @@ interface MovePreviewSummaryProps {
 	moves: PaddockMove[];
 }
 
-const lineSx = { fontSize: '0.85rem', color: 'text.primary' } as const;
+const lineSx = { fontSize: 'data', color: 'text.primary' } as const;
 
 const headsLabel = (heads: number) => (heads > 0 ? `${heads} cab.` : 'vacío');
 
@@ -39,7 +39,7 @@ export default function MovePreviewSummary({ moves }: MovePreviewSummaryProps) {
 	return (
 		<Stack spacing={1.5}>
 			<Typography
-				sx={{ fontSize: '0.8rem', color: 'text.secondary' }}
+				sx={{ fontSize: 'support', color: 'text.secondary' }}
 			>{`Fecha: ${formatDate(date)}`}</Typography>
 			{moves.map((m) => (
 				<Stack
@@ -47,7 +47,7 @@ export default function MovePreviewSummary({ moves }: MovePreviewSummaryProps) {
 					spacing={0.25}
 				>
 					<Typography
-						sx={{ ...lineSx, fontWeight: 700 }}
+						sx={{ ...lineSx, fontWeight: 600 }}
 					>{`${m.batch.name} · ${headsLabel(m.batch.heads)}`}</Typography>
 					{m.from && <Typography sx={lineSx}>{leavesLine(m)}</Typography>}
 				</Stack>
@@ -68,7 +68,7 @@ export default function MovePreviewSummary({ moves }: MovePreviewSummaryProps) {
 				<Alert
 					key={w}
 					severity="warning"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					{w}
 				</Alert>

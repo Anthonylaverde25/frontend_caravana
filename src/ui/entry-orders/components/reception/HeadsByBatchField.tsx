@@ -25,7 +25,7 @@ export const HeadsByBatchField: React.FC<HeadsByBatchFieldProps> = ({ batches, v
 
   return (
     <Box>
-      <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.8rem', mb: 1 }}>
+      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support', mb: 1 }}>
         {withCaravans
           ? heads === 1
             ? '¿A qué lote fue la cabeza sin caravana?'
@@ -36,7 +36,7 @@ export const HeadsByBatchField: React.FC<HeadsByBatchFieldProps> = ({ batches, v
         {batches.map((batch) => (
           <Stack key={String(batch.key)} direction="row" spacing={1.5} alignItems="center">
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }} noWrap>
+              <Typography sx={{ fontWeight: 600, fontSize: 'data' }} noWrap>
                 {batch.name}
               </Typography>
               <Typography variant="caption" color="text.secondary" noWrap component="div">

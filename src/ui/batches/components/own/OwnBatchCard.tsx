@@ -7,7 +7,6 @@ import {
   Chip,
   IconButton,
   Tooltip,
-  alpha,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Batch } from '@/core/batches/domain/entities/Batch';
@@ -59,31 +58,29 @@ export const OwnBatchCard: React.FC<OwnBatchCardProps> = ({
       <Stack direction="row" spacing={3} alignItems="center">
         <Box>
           <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center" sx={{ mb: 0.5 }}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'text.primary' }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.primary' }}>
               {batch.name}
             </Typography>
 
             {batch.activity_name && (
               <>
-                <Typography variant="caption" sx={{ color: 'divider', fontWeight: 900 }}>
+                <Typography variant="caption" sx={{ color: 'divider', fontWeight: 600 }}>
                   |
                 </Typography>
                 <Typography
                   variant="caption"
                   sx={{
-                    fontWeight: 700,
+                    fontWeight: 600,
                     color: 'primary.main',
-                    textTransform: 'uppercase',
-                    letterSpacing: 0.5,
                   }}
                 >
                   {batch.activity_name}
                 </Typography>
-                <Typography variant="caption" sx={{ color: 'divider', fontWeight: 900 }}>
+                <Typography variant="caption" sx={{ color: 'divider', fontWeight: 600 }}>
                   |
                 </Typography>
-                <Typography variant="caption" sx={{ fontWeight: 800, color: 'secondary.main' }}>
-                  {batch.current_weight ? `${batch.current_weight} kg/cab` : 'SIN PESO'}
+                <Typography variant="caption" sx={{ fontWeight: 600, color: 'secondary.main' }}>
+                  {batch.current_weight ? `${batch.current_weight} kg/cab` : 'Sin peso'}
                 </Typography>
               </>
             )}
@@ -116,8 +113,8 @@ export const OwnBatchCard: React.FC<OwnBatchCardProps> = ({
                 size="small"
                 sx={{
                   height: 20,
-                  fontSize: '0.65rem',
-                  fontWeight: 700,
+                  fontSize: 'min',
+                  fontWeight: 600,
                   bgcolor: 'primary.light',
                   color: 'primary.contrastText',
                   border: 'none',
@@ -143,11 +140,9 @@ export const OwnBatchCard: React.FC<OwnBatchCardProps> = ({
               size="small"
               onClick={() => onOpenService(batch.active_service_order!.id)}
               sx={{
-                color: '#ea580c',
-                bgcolor: alpha('#ea580c', 0.1),
-                border: '1px solid',
-                borderColor: alpha('#ea580c', 0.35),
-                '&:hover': { bgcolor: alpha('#ea580c', 0.22) },
+                color: 'tone.progress.main',
+                bgcolor: 'tone.progress.soft',
+                '&:hover': { bgcolor: 'tone.progress.soft' },
               }}
             >
               <FuseSvgIcon size={20}>heroicons-outline:fire</FuseSvgIcon>
@@ -161,11 +156,9 @@ export const OwnBatchCard: React.FC<OwnBatchCardProps> = ({
               size="small"
               onClick={() => onStartService(batch)}
               sx={{
-                color: '#d97706',
-                bgcolor: alpha('#d97706', 0.1),
-                border: '1px solid',
-                borderColor: alpha('#d97706', 0.35),
-                '&:hover': { bgcolor: alpha('#d97706', 0.22) },
+                color: 'primary.main',
+                bgcolor: 'primary.soft',
+                '&:hover': { bgcolor: 'primary.soft' },
               }}
             >
               <FuseSvgIcon size={20}>heroicons-outline:fire</FuseSvgIcon>
@@ -206,7 +199,7 @@ export const OwnBatchCard: React.FC<OwnBatchCardProps> = ({
             size="small"
             onClick={() => onAddCaravans(batch)}
             sx={{
-              color: (t) => (t.palette.mode === 'dark' ? '#ffffff' : 'primary.main'),
+              color: 'primary.main',
               bgcolor: 'action.hover',
               '&:hover': { bgcolor: 'action.selected' },
             }}
@@ -220,7 +213,7 @@ export const OwnBatchCard: React.FC<OwnBatchCardProps> = ({
           size="small"
           color={batch.is_active ? 'success' : 'default'}
           variant="outlined"
-          sx={{ fontWeight: 600, fontSize: '0.7rem' }}
+          sx={{ fontWeight: 600, fontSize: 'min' }}
         />
       </Stack>
     </Paper>

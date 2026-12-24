@@ -75,7 +75,7 @@ export default function CorrectPlantsDialog({ cover, onClose }: CorrectPlantsDia
 			error={domain}
 		>
 			<Stack spacing={2.5}>
-				<Typography sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>
 					{`${cover.landUseLabel}, ${sinceText(cover)}. El uso sigue igual: sólo cambian sus plantas.`}
 					{cover.forages.length > 0 && ' Para sacar una, tocá la × al lado de su nombre.'}
 					{sowsOnStart(cover.landUse) && ' Si sembraste algo nuevo, registrá un uso nuevo.'}

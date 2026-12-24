@@ -112,7 +112,7 @@ export const DistributionLineRow: React.FC<DistributionLineRowProps> = ({
           fontWeight: 600,
           py: 0.25,
           px: compact ? 0.5 : 1.25,
-          fontSize: compact ? '0.72rem' : '0.78rem',
+          fontSize: compact ? 'min' : 'support',
           whiteSpace: 'nowrap'
         }
       }}
@@ -140,9 +140,9 @@ export const DistributionLineRow: React.FC<DistributionLineRowProps> = ({
               px: 0.5,
               borderRadius: '6px',
               bgcolor: 'action.hover',
-              fontFamily: 'monospace',
-              fontWeight: 700,
-              fontSize: '0.75rem',
+              fontVariantNumeric: 'tabular-nums',
+              fontWeight: 600,
+              fontSize: 'min',
               color: 'text.secondary',
               flexShrink: 0
             }}
@@ -150,11 +150,11 @@ export const DistributionLineRow: React.FC<DistributionLineRowProps> = ({
             {line.position}
           </Box>
         )}
-        <Typography noWrap sx={{ fontWeight: 700, fontSize: compact ? '0.86rem' : '0.92rem', lineHeight: 1.25 }}>
+        <Typography noWrap sx={{ fontWeight: 600, fontSize: compact ? 'data' : 'data', lineHeight: 1.25 }}>
           {line.categoryName}
         </Typography>
         {caption && (
-          <Typography component="span" variant="caption" color="text.secondary" noWrap sx={{ fontWeight: line.headLabel ? 700 : 500 }}>
+          <Typography component="span" variant="caption" color="text.secondary" noWrap sx={{ fontWeight: line.headLabel ? 600 : 500 }}>
             {caption}
           </Typography>
         )}
@@ -201,7 +201,7 @@ export const DistributionLineRow: React.FC<DistributionLineRowProps> = ({
           {groups.map((group) => (
             <Box key={`${group.breed ?? 0}-${group.scope}`} sx={rowSx}>
               <Stack direction="row" spacing={1} alignItems="baseline" sx={{ minWidth: 0, pl: compact ? 1.5 : 0.5 }}>
-                <Typography noWrap variant="body2" title={groupLabel(line, group)} sx={{ fontSize: '0.84rem', color: split === 'NONE' ? 'text.secondary' : 'text.primary', fontWeight: split === 'NONE' ? 500 : 600 }}>
+                <Typography noWrap variant="body2" title={groupLabel(line, group)} sx={{ fontSize: 'support', color: split === 'NONE' ? 'text.secondary' : 'text.primary', fontWeight: split === 'NONE' ? 500 : 600 }}>
                   {split === 'NONE' ? 'Toda la categoría' : groupLabel(line, group)}
                 </Typography>
                 {!compact && split !== 'NONE' && (

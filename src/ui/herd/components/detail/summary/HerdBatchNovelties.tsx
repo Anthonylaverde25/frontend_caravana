@@ -48,7 +48,7 @@ export function HerdBatchNovelties({ alerts, onShowAll }: HerdBatchNoveltiesProp
 			>
 				{severity.icon}
 			</FuseSvgIcon>
-			<Typography sx={{ flex: '1 1 200px', minWidth: 0, fontSize: '0.8125rem' }}>{alert.message}</Typography>
+			<Typography sx={{ flex: '1 1 200px', minWidth: 0, fontSize: 'support' }}>{alert.message}</Typography>
 			{others > 0 && (
 				<Button
 					variant="text"

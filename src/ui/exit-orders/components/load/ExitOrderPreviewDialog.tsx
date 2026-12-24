@@ -51,7 +51,7 @@ const InfoRow: React.FC<{ icon: string; label: string; value: React.ReactNode }>
 			>
 				{label}
 			</Typography>
-			<Typography sx={{ fontSize: '0.88rem', fontWeight: 500, color: 'text.primary', mt: 0.2 }}>
+			<Typography sx={{ fontSize: 'data', fontWeight: 500, color: 'text.primary', mt: 0.2 }}>
 				{value}
 			</Typography>
 		</Box>
@@ -105,7 +105,7 @@ export const ExitOrderPreviewDialog: React.FC<ExitOrderPreviewDialogProps> = ({
 				<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
 					<Typography
 						variant="h6"
-						sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+						sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 					>
 						Previsualización de Orden
 					</Typography>
@@ -113,7 +113,7 @@ export const ExitOrderPreviewDialog: React.FC<ExitOrderPreviewDialogProps> = ({
 						<Chip
 							size="small"
 							label={orderCode}
-							sx={{ fontWeight: 700, borderRadius: '6px', fontSize: '0.75rem' }}
+							sx={{ fontWeight: 600, borderRadius: '6px', fontSize: 'min' }}
 						/>
 					)}
 				</Box>
@@ -132,11 +132,9 @@ export const ExitOrderPreviewDialog: React.FC<ExitOrderPreviewDialogProps> = ({
 					{/* 1. Hacienda y Despacho */}
 					<Typography
 						sx={{
-							fontSize: '0.82rem',
-							fontWeight: 700,
+							fontSize: 'support',
+							fontWeight: 600,
 							color: 'text.secondary',
-							textTransform: 'uppercase',
-							letterSpacing: '0.5px'
 						}}
 					>
 						Hacienda y Despacho
@@ -161,8 +159,8 @@ export const ExitOrderPreviewDialog: React.FC<ExitOrderPreviewDialogProps> = ({
 								</Typography>
 								<Typography
 									sx={{
-										fontSize: '1.15rem',
-										fontWeight: 800,
+										fontSize: 'section',
+										fontWeight: 600,
 										color: totals.heads > 0 ? 'text.primary' : 'error.main'
 									}}
 								>
@@ -178,7 +176,7 @@ export const ExitOrderPreviewDialog: React.FC<ExitOrderPreviewDialogProps> = ({
 									>
 										Kilos {totals.weightEstimated ? 'estimados' : 'totales'}
 									</Typography>
-									<Typography sx={{ fontSize: '1.15rem', fontWeight: 800 }}>
+									<Typography sx={{ fontSize: 'section', fontWeight: 600 }}>
 										{formatKg(totals.weightKg)}
 									</Typography>
 								</Box>
@@ -191,7 +189,7 @@ export const ExitOrderPreviewDialog: React.FC<ExitOrderPreviewDialogProps> = ({
 								>
 									{mode === 'issue' ? 'Fecha de carga' : 'Fecha de egreso'}
 								</Typography>
-								<Typography sx={{ fontSize: '1.15rem', fontWeight: 800 }}>
+								<Typography sx={{ fontSize: 'section', fontWeight: 600 }}>
 									{formatDate(form.header.exitDate)}
 								</Typography>
 							</Box>
@@ -203,11 +201,9 @@ export const ExitOrderPreviewDialog: React.FC<ExitOrderPreviewDialogProps> = ({
 					{/* 2. Cliente / Comprador */}
 					<Typography
 						sx={{
-							fontSize: '0.82rem',
-							fontWeight: 700,
+							fontSize: 'support',
+							fontWeight: 600,
 							color: 'text.secondary',
-							textTransform: 'uppercase',
-							letterSpacing: '0.5px'
 						}}
 					>
 						Cliente / Comprador
@@ -216,7 +212,7 @@ export const ExitOrderPreviewDialog: React.FC<ExitOrderPreviewDialogProps> = ({
 					{!partner ? (
 						<Alert
 							severity="warning"
-							sx={{ borderRadius: '6px', fontSize: '0.82rem' }}
+							sx={{ borderRadius: '6px', fontSize: 'support' }}
 						>
 							Todavía no se seleccionó un comprador. Elegilo en el formulario para asignarlo a la orden.
 						</Alert>
@@ -243,7 +239,7 @@ export const ExitOrderPreviewDialog: React.FC<ExitOrderPreviewDialogProps> = ({
 										<FuseSvgIcon size={24}>heroicons-outline:building-office-2</FuseSvgIcon>
 									</Box>
 									<Box sx={{ minWidth: 0, flex: 1 }}>
-										<Typography sx={{ fontWeight: 700, fontSize: '0.96rem', lineHeight: 1.2 }}>
+										<Typography sx={{ fontWeight: 600, fontSize: 'section', lineHeight: 1.2 }}>
 											{partner.name}
 										</Typography>
 										{partner.commercial_name && partner.commercial_name !== partner.name && (
@@ -296,11 +292,9 @@ export const ExitOrderPreviewDialog: React.FC<ExitOrderPreviewDialogProps> = ({
 						<>
 							<Typography
 								sx={{
-									fontSize: '0.82rem',
-									fontWeight: 700,
+									fontSize: 'support',
+									fontWeight: 600,
 									color: 'text.secondary',
-									textTransform: 'uppercase',
-									letterSpacing: '0.5px'
 								}}
 							>
 								Condición de Cobro y Facturación
@@ -319,7 +313,7 @@ export const ExitOrderPreviewDialog: React.FC<ExitOrderPreviewDialogProps> = ({
 										totals.amount > 0 ? (
 											<Typography
 												component="span"
-												sx={{ fontWeight: 700, fontSize: '1rem', color: 'primary.main' }}
+												sx={{ fontWeight: 600, fontSize: 'section', color: 'primary.main' }}
 											>
 												{formatMoney(totals.amount)}
 											</Typography>
@@ -331,7 +325,7 @@ export const ExitOrderPreviewDialog: React.FC<ExitOrderPreviewDialogProps> = ({
 								{form.pricingGap && totals.heads > 0 && (
 									<Alert
 										severity="warning"
-										sx={{ borderRadius: '6px', fontSize: '0.78rem', py: 0.5 }}
+										sx={{ borderRadius: '6px', fontSize: 'support', py: 0.5 }}
 									>
 										{form.pricingGap}
 									</Alert>
@@ -347,11 +341,9 @@ export const ExitOrderPreviewDialog: React.FC<ExitOrderPreviewDialogProps> = ({
 						<>
 							<Typography
 								sx={{
-									fontSize: '0.82rem',
-									fontWeight: 700,
+									fontSize: 'support',
+									fontWeight: 600,
 									color: 'text.secondary',
-									textTransform: 'uppercase',
-									letterSpacing: '0.5px'
 								}}
 							>
 								Documento de Tránsito (DTE)
@@ -368,7 +360,7 @@ export const ExitOrderPreviewDialog: React.FC<ExitOrderPreviewDialogProps> = ({
 												spacing={1}
 												alignItems="center"
 											>
-												<Typography sx={{ fontWeight: 700 }}>
+												<Typography sx={{ fontWeight: 600 }}>
 													DTE N° {dte.number.trim()}
 												</Typography>
 												<Typography
@@ -443,7 +435,7 @@ export const ExitOrderPreviewDialog: React.FC<ExitOrderPreviewDialogProps> = ({
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

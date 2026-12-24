@@ -17,14 +17,14 @@ export const DteAnimalsTable: React.FC<DteAnimalsTableProps> = ({ order, dte }) 
   <Table size="small">
     <TableHead>
       <TableRow>
-        <TableCell sx={{ fontWeight: 700 }}>Caravana</TableCell>
-        <TableCell sx={{ fontWeight: 700 }}>Sexo</TableCell>
-        <TableCell sx={{ fontWeight: 700 }}>Categoría</TableCell>
-        <TableCell sx={{ fontWeight: 700 }}>Raza</TableCell>
-        <TableCell sx={{ fontWeight: 700 }}>Recibida</TableCell>
-        <TableCell sx={{ fontWeight: 700 }}>Lote actual</TableCell>
+        <TableCell sx={{ fontWeight: 600 }}>Caravana</TableCell>
+        <TableCell sx={{ fontWeight: 600 }}>Sexo</TableCell>
+        <TableCell sx={{ fontWeight: 600 }}>Categoría</TableCell>
+        <TableCell sx={{ fontWeight: 600 }}>Raza</TableCell>
+        <TableCell sx={{ fontWeight: 600 }}>Recibida</TableCell>
+        <TableCell sx={{ fontWeight: 600 }}>Lote actual</TableCell>
         <TableCell
-          sx={{ fontWeight: 700 }}
+          sx={{ fontWeight: 600 }}
           align="right"
         >
           Peso
@@ -34,7 +34,7 @@ export const DteAnimalsTable: React.FC<DteAnimalsTableProps> = ({ order, dte }) 
     <TableBody>
       {(dte.animals ?? []).map((animal) => (
         <TableRow key={animal.id}>
-          <TableCell sx={{ fontFamily: 'monospace', fontWeight: 700 }}>{animal.identification}</TableCell>
+          <TableCell sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{animal.identification}</TableCell>
           <TableCell>{animal.sex === 'M' ? 'Macho' : 'Hembra'}</TableCell>
           <TableCell>
             {order.categories.find((c) => c.position === animal.category_position)?.name ?? 'Sin declarar'}

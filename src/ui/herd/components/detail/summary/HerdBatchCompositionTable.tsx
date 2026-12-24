@@ -141,7 +141,7 @@ export function HerdBatchCompositionTable({ categories, range }: HerdBatchCompos
 							sx={{
 								...foot,
 								...edgeLeft,
-								fontSize: '0.75rem',
+								fontSize: 'data',
 								color: 'text.secondary',
 								borderRight: 0
 							}}
@@ -154,7 +154,7 @@ export function HerdBatchCompositionTable({ categories, range }: HerdBatchCompos
 							sx={{
 								...foot,
 								...edgeRight,
-								fontSize: '0.75rem',
+								fontSize: 'data',
 								fontWeight: 500,
 								whiteSpace: 'nowrap'
 							}}

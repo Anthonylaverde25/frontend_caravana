@@ -89,7 +89,7 @@ export default function ProductionStageColumn({
 						border: '1.5px dashed',
 						borderColor: 'divider',
 						borderRadius: '8px',
-						fontSize: '0.75rem',
+						fontSize: 'min',
 						color: 'text.secondary',
 						textAlign: 'center'
 					}}
@@ -123,8 +123,8 @@ export default function ProductionStageColumn({
 							borderRadius: '6px',
 							bgcolor: stage.color,
 							color: 'common.white',
-							fontSize: '0.8rem',
-							fontWeight: 700,
+							fontSize: 'support',
+							fontWeight: 600,
 							boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
 						}}
 					>

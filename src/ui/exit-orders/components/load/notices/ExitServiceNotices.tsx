@@ -22,7 +22,7 @@ export default function ExitServiceNotices({ caravanIds, exitDate }: ExitService
 				<Alert
 					key={notice.message}
 					severity={notice.severity}
-					sx={{ fontSize: '0.8rem', py: 0.5, borderRadius: '6px' }}
+					sx={{ fontSize: 'support', py: 0.5, borderRadius: '6px' }}
 				>
 					{notice.message}
 				</Alert>

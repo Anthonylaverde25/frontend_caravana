@@ -6,7 +6,7 @@ import {
 	HIGH_CONTRAST_SHADES,
 	type PaletteShades
 } from './actionPalettes';
-import { type ThemeMode, tonePalette } from './statusTones';
+import { type StatusTone, type ThemeMode, tonePalette } from './statusTones';
 
 const NEUTRALS = {
 	light: {
@@ -25,11 +25,7 @@ const NEUTRALS = {
 			A200: '#E5E7EB',
 			A400: '#6B7280',
 			A700: '#374151'
-		},
-		success: { main: '#22C55E', light: '#4ADE80', dark: '#15803D', contrastText: '#1F232B' },
-		info: { main: '#3B82F6', light: '#60A5FA', dark: '#1D4ED8', contrastText: '#FFFFFF' },
-		warning: { main: '#F59E0B', light: '#FBBF24', dark: '#B45309', contrastText: '#1F232B' },
-		error: { main: '#EF4444', light: '#F87171', dark: '#B91C1C', contrastText: '#FFFFFF' }
+		}
 	},
 	dark: {
 		grey: {
@@ -47,13 +43,22 @@ const NEUTRALS = {
 			A200: '#1E2026',
 			A400: '#2D3139',
 			A700: '#6B7280'
-		},
-		success: { main: '#22C55E', light: '#4ADE80', dark: '#15803D', contrastText: '#0F1115' },
-		info: { main: '#3B82F6', light: '#60A5FA', dark: '#1D4ED8', contrastText: '#FFFFFF' },
-		warning: { main: '#F59E0B', light: '#FBBF24', dark: '#B45309', contrastText: '#0F1115' },
-		error: { main: '#EF4444', light: '#F87171', dark: '#B91C1C', contrastText: '#FFFFFF' }
+		}
 	}
 } as const;
+
+/** The feedback colours of MUI (alerts, form errors, `color="success"`) are the status tones. */
+const feedbackColors = (mode: ThemeMode) => {
+	const tones = tonePalette(mode);
+	const color = (tone: StatusTone) => ({
+		main: tones[tone].main,
+		light: tones[tone].main,
+		dark: tones[tone].main,
+		contrastText: mode === 'light' ? '#FFFFFF' : '#0F1115'
+	});
+
+	return { success: color('done'), info: color('progress'), warning: color('attention'), error: color('danger') };
+};
 
 const FILL_LIGHT = '#EDF1F2';
 
@@ -110,6 +115,7 @@ export function buildAppTheme({
 		palette: {
 			mode,
 			...NEUTRALS[mode],
+			...feedbackColors(mode),
 			primary: action,
 			// Every form control defaults to `secondary`: the same colour keeps focus and selection in the palette.
 			secondary: { ...action },

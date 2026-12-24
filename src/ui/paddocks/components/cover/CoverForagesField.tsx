@@ -70,7 +70,7 @@ export default function CoverForagesField(props: CoverForagesFieldProps) {
 						{forage.name}
 						<Typography
 							component="span"
-							sx={{ ml: 'auto', pl: 2, fontSize: '0.75rem', color: 'text.secondary' }}
+							sx={{ ml: 'auto', pl: 2, fontSize: 'min', color: 'text.secondary' }}
 						>
 							{forage.lifeCycleLabel}
 						</Typography>
@@ -111,7 +111,7 @@ export default function CoverForagesField(props: CoverForagesFieldProps) {
 						columnGap={2}
 						rowGap={0.5}
 					>
-						<Typography sx={{ flex: '1 1 120px', minWidth: 0, fontSize: '0.875rem', fontWeight: 500 }}>
+						<Typography sx={{ flex: '1 1 120px', minWidth: 0, fontSize: 'data', fontWeight: 500 }}>
 							{forage.name}
 						</Typography>
 						{growsByItself(landUse) && (
@@ -125,7 +125,7 @@ export default function CoverForagesField(props: CoverForagesFieldProps) {
 									/>
 								}
 								label="La sembramos"
-								slotProps={{ typography: { sx: { fontSize: '0.875rem' } } }}
+								slotProps={{ typography: { sx: { fontSize: 'data' } } }}
 								sx={{ mr: 0 }}
 							/>
 						)}

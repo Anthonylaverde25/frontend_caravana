@@ -128,7 +128,7 @@ export const WriteOffPendingHeadsDialog: React.FC<WriteOffPendingHeadsDialogProp
       >
         <Typography
           variant="h6"
-          sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+          sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
         >
           Dar de baja cabezas por identificar
         </Typography>
@@ -146,7 +146,7 @@ export const WriteOffPendingHeadsDialog: React.FC<WriteOffPendingHeadsDialogProp
         <Stack spacing={3}>
           <Alert
             severity="info"
-            sx={{ fontSize: '0.8rem', py: 0.5 }}
+            sx={{ fontSize: 'support', py: 0.5 }}
           >
             Para las cabezas que llegaron pero nunca van a tener caravana (murieron o se perdieron antes de
             caravanearlas). El lote deja de contarlas y queda una novedad con el motivo.
@@ -227,7 +227,7 @@ export const WriteOffPendingHeadsDialog: React.FC<WriteOffPendingHeadsDialogProp
             bgcolor: 'primary.main',
             color: 'primary.contrastText',
             px: 3.5,
-            fontWeight: 700,
+            fontWeight: 600,
             borderRadius: '6px',
             textTransform: 'none',
             boxShadow: 'none',

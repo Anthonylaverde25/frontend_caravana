@@ -47,10 +47,10 @@ export default function RemoveCoverDialog({ cover, reopens, onClose }: RemoveCov
 			pending={isPending}
 			error={error}
 		>
-			<Typography sx={{ fontSize: '0.875rem' }}>
+			<Typography sx={{ fontSize: 'data' }}>
 				{`Se borra ${coverLabel(cover)}, ${sinceText(cover)}. No se puede deshacer.`}
 			</Typography>
-			<Typography sx={{ mt: 1, fontSize: '0.875rem', color: 'text.secondary' }}>{outcome()}</Typography>
+			<Typography sx={{ mt: 1, fontSize: 'data', color: 'text.secondary' }}>{outcome()}</Typography>
 		</CatalogDialogFrame>
 	);
 }

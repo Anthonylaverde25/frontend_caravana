@@ -23,10 +23,10 @@ export function SheetStatStrip({ stats }: { stats: SheetStat[] }) {
 					key={s.label}
 					sx={{ px: 3, py: 1.75 }}
 				>
-					<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{s.label}</Typography>
-					<Typography sx={{ fontSize: '1.1rem', fontWeight: 700, mt: 0.25 }}>{s.value}</Typography>
+					<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>{s.label}</Typography>
+					<Typography sx={{ fontSize: 'section', fontWeight: 600, mt: 0.25 }}>{s.value}</Typography>
 					{s.hint && (
-						<Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', mt: 0.25 }}>
+						<Typography sx={{ fontSize: 'min', color: 'text.secondary', mt: 0.25 }}>
 							{s.hint}
 						</Typography>
 					)}

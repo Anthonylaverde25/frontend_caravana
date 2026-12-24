@@ -53,7 +53,7 @@ export default function DehorningDialog({
 				}}
 			>
 				<Box>
-					<Typography sx={{ fontSize: '1.1rem', fontWeight: 600 }}>Registrar descorne</Typography>
+					<Typography sx={{ fontSize: 'section', fontWeight: 600 }}>Registrar descorne</Typography>
 					<Typography
 						variant="caption"
 						color="text.secondary"

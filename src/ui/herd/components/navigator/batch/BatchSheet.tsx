@@ -43,7 +43,7 @@ export function BatchSheet({ batch, paddock, canMove, actions, caravanDialogs, o
 							onClick={() => onOpenPaddock(paddock.id)}
 							sx={{
 								gap: 0.5,
-								fontSize: '0.75rem',
+								fontSize: 'min',
 								fontWeight: 600,
 								color: 'primary.main',
 								borderRadius: '4px'
@@ -53,7 +53,7 @@ export function BatchSheet({ batch, paddock, canMove, actions, caravanDialogs, o
 							{crumb}
 						</ButtonBase>
 					) : (
-						<Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary' }}>
+						<Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}>
 							{crumb}
 						</Typography>
 					)
@@ -64,7 +64,7 @@ export function BatchSheet({ batch, paddock, canMove, actions, caravanDialogs, o
 						{batch.activity_name && (
 							<Box
 								component="span"
-								sx={{ color: 'info.dark', fontWeight: 700, textTransform: 'uppercase' }}
+								sx={{ color: 'info.dark', fontWeight: 600, }}
 							>
 								{batch.activity_name}
 							</Box>

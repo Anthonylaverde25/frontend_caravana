@@ -73,7 +73,7 @@ export default function PaddockBatchesTab({
 						}
 					}}
 				/>
-				<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 					{`${visible.length} ${visible.length === 1 ? 'lote' : 'lotes'}`}
 				</Typography>
 			</Stack>

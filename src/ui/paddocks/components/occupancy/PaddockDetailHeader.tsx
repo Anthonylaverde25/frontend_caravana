@@ -56,7 +56,7 @@ export default function PaddockDetailHeader({ paddock, actions }: PaddockDetailH
 				>
 					<Typography
 						component="h2"
-						sx={{ fontSize: '1.3rem', fontWeight: 700, lineHeight: 1.2 }}
+						sx={{ fontSize: 'title', fontWeight: 600, lineHeight: 1.2 }}
 					>
 						{paddock.name}
 					</Typography>
@@ -82,7 +82,7 @@ export default function PaddockDetailHeader({ paddock, actions }: PaddockDetailH
 						<Typography
 							component="span"
 							sx={{
-								fontSize: '0.8rem',
+								fontSize: 'support',
 								fontWeight: 600,
 								color: paddock.isOccupied ? 'text.primary' : 'text.secondary',
 								lineHeight: 1
@@ -93,7 +93,7 @@ export default function PaddockDetailHeader({ paddock, actions }: PaddockDetailH
 					</Box>
 					<WaterMark paddock={paddock} />
 				</Stack>
-				<Typography sx={{ mt: 0.5, fontSize: '0.82rem', color: 'text.secondary' }}>
+				<Typography sx={{ mt: 0.5, fontSize: 'support', color: 'text.secondary' }}>
 					{subtitleParts.filter(Boolean).join(' · ') || '—'}
 				</Typography>
 			</Box>

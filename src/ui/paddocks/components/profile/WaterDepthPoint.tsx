@@ -51,7 +51,7 @@ export default function WaterDepthPoint({ point, color, nearEdge }: WaterDepthPo
 						pointerEvents: 'none'
 					}}
 				>
-					<Box sx={{ fontSize: '0.8125rem', fontWeight: 600 }}>{point.value}</Box>
+					<Box sx={{ fontSize: 'support', fontWeight: 600 }}>{point.value}</Box>
 				</Box>
 			)}
 		</Box>

@@ -47,13 +47,13 @@ export function CaravanReproductiveHistory({ caravanId }: CaravanReproductiveHis
 		>
 			<Typography
 				component="h3"
-				sx={{ fontSize: '0.82rem', fontWeight: 600, mb: 1.25 }}
+				sx={{ fontSize: 'support', fontWeight: 600, mb: 1.25 }}
 			>
 				Historial reproductivo
 			</Typography>
 
 			{data.events.length === 0 ? (
-				<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 					Todavía no estuvo en un servicio ni tuvo preñeces registradas.
 				</Typography>
 			) : (
@@ -83,7 +83,7 @@ export function CaravanReproductiveHistory({ caravanId }: CaravanReproductiveHis
 									justifyContent="space-between"
 									spacing={1}
 								>
-									<Typography sx={{ fontSize: '0.83rem', fontWeight: 600 }}>{event.title}</Typography>
+									<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>{event.title}</Typography>
 									<Typography
 										variant="caption"
 										sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}
@@ -92,7 +92,7 @@ export function CaravanReproductiveHistory({ caravanId }: CaravanReproductiveHis
 									</Typography>
 								</Stack>
 								{event.detail && (
-									<Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>{event.detail}</Typography>
+									<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{event.detail}</Typography>
 								)}
 							</Stack>
 						</Box>
@@ -103,7 +103,7 @@ export function CaravanReproductiveHistory({ caravanId }: CaravanReproductiveHis
 			{data.events.length > FIRST_SHOWN && (
 				<ButtonBase
 					onClick={() => setShowAll((value) => !value)}
-					sx={{ fontSize: '0.78rem', fontWeight: 600, color: 'primary.main' }}
+					sx={{ fontSize: 'support', fontWeight: 600, color: 'primary.main' }}
 				>
 					{showAll ? 'Ver menos' : `Ver los ${data.events.length}`}
 				</ButtonBase>

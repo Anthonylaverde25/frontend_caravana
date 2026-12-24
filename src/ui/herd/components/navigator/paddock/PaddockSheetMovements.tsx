@@ -34,7 +34,7 @@ export function PaddockSheetMovements({ paddockId }: { paddockId: number }) {
 	return (
 		<Box sx={{ px: 3, pb: 2.5 }}>
 			{events.length === 0 && (
-				<Typography sx={{ py: 1, fontSize: '0.8rem', color: 'text.secondary' }}>
+				<Typography sx={{ py: 1, fontSize: 'support', color: 'text.secondary' }}>
 					Todavía no tiene movimientos.
 				</Typography>
 			)}
@@ -50,11 +50,11 @@ export function PaddockSheetMovements({ paddockId }: { paddockId: number }) {
 						borderColor: 'divider'
 					}}
 				>
-					<Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>{formatDate(e.date)}</Typography>
-					<Typography sx={{ fontSize: '0.82rem' }}>{e.text}</Typography>
+					<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{formatDate(e.date)}</Typography>
+					<Typography sx={{ fontSize: 'support' }}>{e.text}</Typography>
 				</Box>
 			))}
-			<Typography sx={{ pt: 1.25, fontSize: '0.75rem', color: 'text.secondary' }}>
+			<Typography sx={{ pt: 1.25, fontSize: 'min', color: 'text.secondary' }}>
 				El historial completo está en «Historial de Movimientos».
 			</Typography>
 		</Box>

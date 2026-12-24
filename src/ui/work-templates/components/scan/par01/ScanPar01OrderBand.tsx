@@ -1,7 +1,8 @@
 import React from 'react';
-import { Alert, AlertTitle, Box, Button, CircularProgress, Stack, Typography, alpha } from '@mui/material';
+import { Alert, AlertTitle, Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import TransferOrderStatusChip, { useTransferOrderStatusColor } from '@/ui/transfer-orders/components/TransferOrderStatusChip';
+import TransferOrderStatusChip from '@/ui/transfer-orders/components/TransferOrderStatusChip';
+import { TRANSFER_ORDER_STATUS_TONE } from '@/ui/transfer-orders/components/transferOrderStatusTone';
 import { sheetUrl } from '@/ui/birth-orders/components/birthOrderFormat';
 import type { Par01BirthOrderState } from '../../../hooks/usePar01BirthOrder';
 
@@ -20,7 +21,6 @@ interface ScanPar01OrderBandProps {
  * away.
  */
 export const ScanPar01OrderBand: React.FC<ScanPar01OrderBandProps> = ({ order, onObtainOrder, isObtaining, isSaving }) => {
-  const colors = useTransferOrderStatusColor();
 
   if (!order.code) {
     return (
@@ -69,7 +69,7 @@ export const ScanPar01OrderBand: React.FC<ScanPar01OrderBandProps> = ({ order, o
   }
 
   const found = order.order;
-  const color = colors[found.status];
+  const tone = `tone.${TRANSFER_ORDER_STATUS_TONE[found.status]}`;
 
   return (
     <Box>
@@ -77,13 +77,13 @@ export const ScanPar01OrderBand: React.FC<ScanPar01OrderBandProps> = ({ order, o
         sx={{
           p: 1.5,
           borderRadius: '8px',
-          border: `1px solid ${alpha(color, 0.4)}`,
-          borderLeft: `4px solid ${color}`,
-          bgcolor: alpha(color, 0.05)
+          border: '1px solid', borderColor: `${tone}.main`,
+          borderLeftWidth: 4,
+          bgcolor: `${tone}.soft`
         }}
       >
         <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
-          <FuseSvgIcon size={18} sx={{ color }}>
+          <FuseSvgIcon size={18} sx={{ color: `${tone}.main` }}>
             heroicons-outline:clipboard-document-check
           </FuseSvgIcon>
           <Typography sx={{ fontWeight: 800, fontFamily: 'monospace', letterSpacing: '0.5px' }}>ORDEN {found.code}</Typography>

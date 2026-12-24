@@ -64,7 +64,7 @@ export const FullReceptionSidebar: React.FC<FullReceptionSidebarProps> = ({ orde
         }
       >
         {identifying ? (
-          <Typography variant="body2" sx={{ fontSize: '0.82rem' }}>
+          <Typography variant="body2" sx={{ fontSize: 'support' }}>
             {reception.arrivalDate ? `Llegaron el ${formatDate(reception.arrivalDate)}` : 'Ya recibidas'}: las caravanas entran con esa fecha.
           </Typography>
         ) : (
@@ -100,7 +100,7 @@ export const FullReceptionSidebar: React.FC<FullReceptionSidebarProps> = ({ orde
               .filter(Boolean)
               .join(' · ')}
             {injured > 0 && (
-              <Box component="span" sx={{ color: 'warning.dark', fontWeight: 700 }}>
+              <Box component="span" sx={{ color: 'warning.dark', fontWeight: 600 }}>
                 {!byCaravans && (caravans > 0 || withoutCaravan > 0) ? ' · ' : ''}
                 {injured} con lesión
               </Box>

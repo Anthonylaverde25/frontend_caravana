@@ -42,7 +42,7 @@ export const WeighLaterBar: React.FC<WeighLaterBarProps> = ({
     <>
       <Alert
         severity={missing > 0 ? "warning" : "info"}
-        sx={{ fontSize: "0.8rem", py: 0.5, mb: 1.5, alignItems: "center" }}
+        sx={{ fontSize: 'support', py: 0.5, mb: 1.5, alignItems: "center" }}
         action={
           missing > 0 ? (
             <Button

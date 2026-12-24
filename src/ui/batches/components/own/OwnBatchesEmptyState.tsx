@@ -42,12 +42,12 @@ export const OwnBatchesEmptyState: React.FC<OwnBatchesEmptyStateProps> = ({
         </Box>
 
         <Stack spacing={0.5} maxWidth={440}>
-          <Typography variant="h6" sx={{ fontWeight: 800, color: 'text.primary', fontSize: '1.05rem' }}>
+          <Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary', fontSize: 'section' }}>
             {hasActiveFilters
               ? 'Sin resultados para los filtros seleccionados'
               : 'No hay lotes propios registrados'}
           </Typography>
-          <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.85rem' }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: 'data' }}>
             {hasActiveFilters
               ? 'No se encontraron lotes que coincidan con la combinación actual de búsqueda, actividades o tipos.'
               : 'Empiece creando el primer lote propio de su establecimiento para clasificar y gestionar sus tropas de ganado.'}
@@ -64,7 +64,7 @@ export const OwnBatchesEmptyState: React.FC<OwnBatchesEmptyStateProps> = ({
               mt: 1,
               borderRadius: '6px',
               textTransform: 'none',
-              fontWeight: 700,
+              fontWeight: 600,
               px: 3,
             }}
           >
@@ -80,7 +80,7 @@ export const OwnBatchesEmptyState: React.FC<OwnBatchesEmptyStateProps> = ({
               mt: 1,
               borderRadius: '6px',
               textTransform: 'none',
-              fontWeight: 700,
+              fontWeight: 600,
               px: 3,
             }}
           >

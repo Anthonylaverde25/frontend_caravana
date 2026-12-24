@@ -29,12 +29,12 @@ export const getInternalBatchColumns = (): MRT_ColumnDef<Batch>[] => [
 				<Typography variant="body2">{val}</Typography>
 			) : (
 				<Chip
-					label="INTERNO"
+					label="Interno"
 					size="small"
 					sx={{
 						height: 20,
-						fontSize: '0.65rem',
-						fontWeight: 700,
+						fontSize: 'min',
+						fontWeight: 600,
 						bgcolor: 'action.selected',
 						color: 'text.secondary',
 						border: 'none',
@@ -55,8 +55,8 @@ export const getInternalBatchColumns = (): MRT_ColumnDef<Batch>[] => [
 					size="small"
 					sx={{
 						height: 20,
-						fontSize: '0.65rem',
-						fontWeight: 700,
+						fontSize: 'min',
+						fontWeight: 600,
 						bgcolor: 'primary.light',
 						color: 'primary.contrastText',
 						border: 'none',
@@ -81,7 +81,7 @@ export const getInternalBatchColumns = (): MRT_ColumnDef<Batch>[] => [
 			return weight ? (
 				<Typography
 					variant="subtitle2"
-					sx={{ fontWeight: 700, color: 'secondary.main' }}
+					sx={{ fontWeight: 600, color: 'secondary.main' }}
 				>
 					{weight} kg/cab
 				</Typography>
@@ -105,7 +105,7 @@ export const getInternalBatchColumns = (): MRT_ColumnDef<Batch>[] => [
 				size="small"
 				color={cell.getValue<boolean>() ? 'success' : 'default'}
 				variant="outlined"
-				sx={{ fontWeight: 600, fontSize: '0.7rem' }}
+				sx={{ fontWeight: 600, fontSize: 'min' }}
 			/>
 		),
 	},

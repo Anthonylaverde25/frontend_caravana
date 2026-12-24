@@ -39,7 +39,7 @@ export default function DestinationPaddockField({ destinationBatchIds, value, on
 
 	return (
 		<Stack spacing={1.5}>
-			<Typography sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary' }}>
+			<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'text.secondary' }}>
 				{prompts.length === 1 ? 'El lote destino no está en ningún potrero' : 'Estos lotes destino no están en ningún potrero'}
 			</Typography>
 			{prompts.map((p) => (

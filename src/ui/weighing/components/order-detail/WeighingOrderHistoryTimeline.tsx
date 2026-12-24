@@ -72,7 +72,7 @@ export const WeighingOrderHistoryTimeline: React.FC<{ history: WeighingOrderHist
 		<Box>
 			<Typography
 				variant="overline"
-				sx={{ fontWeight: 800, color: 'text.secondary' }}
+				sx={{ fontWeight: 600, color: 'text.secondary' }}
 			>
 				Historial
 			</Typography>
@@ -94,7 +94,7 @@ export const WeighingOrderHistoryTimeline: React.FC<{ history: WeighingOrderHist
 						<Box sx={{ pb: 1.5 }}>
 							<Typography
 								variant="body2"
-								sx={{ fontWeight: 700 }}
+								sx={{ fontWeight: 600 }}
 							>
 								{describeEntry(entry)}
 							</Typography>

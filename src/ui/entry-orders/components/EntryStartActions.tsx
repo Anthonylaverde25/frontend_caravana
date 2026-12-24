@@ -56,7 +56,7 @@ export const EntryStartActions: React.FC<EntryStartActionsProps> = ({ onSaved })
           disableElevation
           onClick={() => setMode('order')}
           startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus-circle</FuseSvgIcon>}
-          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', px: 3 }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', px: 3 }}
         >
           Nueva orden de ingreso
         </Button>

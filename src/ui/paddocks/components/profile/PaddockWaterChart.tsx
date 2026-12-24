@@ -37,7 +37,7 @@ export default function PaddockWaterChart({ paddock, onShowHistory }: PaddockWat
 
 		return (
 			<ProfileSection title="Evolución del agua">
-				<Typography sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>
 					{told ?? `Con ${MIN_READINGS} mediciones de napa se ve acá cómo sube y baja.`}
 				</Typography>
 			</ProfileSection>
@@ -78,7 +78,7 @@ export default function PaddockWaterChart({ paddock, onShowHistory }: PaddockWat
 						mt: 1
 					}}
 				>
-					<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>{told}</Typography>
+					<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{told}</Typography>
 					<TextAction onClick={onShowHistory}>Ver los registros</TextAction>
 				</Box>
 			)}

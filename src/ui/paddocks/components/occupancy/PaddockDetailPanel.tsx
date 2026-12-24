@@ -120,11 +120,11 @@ export default function PaddockDetailPanel({
 						{paddock.notes && (
 							<Box sx={{ px: 3, pt: 0.5, pb: 3 }}>
 								<Typography
-									sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'text.secondary', mb: 0.5 }}
+									sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary', mb: 0.5 }}
 								>
 									Notas
 								</Typography>
-								<Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>
+								<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 									{paddock.notes}
 								</Typography>
 							</Box>

@@ -1,4 +1,4 @@
-import { Box, Tooltip, Typography, useTheme } from '@mui/material';
+import { Box, Tooltip, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 
 export interface CaravanTagLinkProps {
@@ -20,8 +20,6 @@ export function CaravanTagLink({
 	onClick,
 	icon = 'heroicons-outline:identification'
 }: CaravanTagLinkProps) {
-	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
 
 	const content = (
 		<Box
@@ -43,9 +41,9 @@ export function CaravanTagLink({
 				mx: -0.5,
 				whiteSpace: 'nowrap',
 				'&:hover, &:focus-visible': {
-					bgcolor: isDark ? 'rgba(59, 130, 246, 0.15)' : '#eff6ff',
+					bgcolor: 'primary.soft',
 					'& .caravan-tag-text': {
-						color: isDark ? '#60a5fa' : '#0a6ed1',
+						color: 'primary.main',
 						textDecoration: 'underline'
 					}
 				},
@@ -56,8 +54,8 @@ export function CaravanTagLink({
 				sx={{
 					p: 0.5,
 					borderRadius: '6px',
-					bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : '#f1f5f9',
-					color: isDark ? '#60a5fa' : '#0a6ed1',
+					bgcolor: 'action.hover',
+					color: 'primary.main',
 					display: 'flex',
 					flexShrink: 0
 				}}
@@ -69,10 +67,10 @@ export function CaravanTagLink({
 					className="caravan-tag-text"
 					variant="body2"
 					sx={{
-						fontWeight: 800,
-						fontFamily: 'monospace',
+						fontWeight: 600,
+						fontVariantNumeric: 'tabular-nums',
 						lineHeight: 1.2,
-						color: isDark ? '#ffffff' : '#0f172a'
+						color: 'text.primary'
 					}}
 				>
 					{label}
@@ -80,7 +78,7 @@ export function CaravanTagLink({
 				{subtitle && (
 					<Typography
 						variant="caption"
-						sx={{ color: 'text.secondary', fontSize: '0.7rem', display: 'block', lineHeight: 1.2 }}
+						sx={{ color: 'text.secondary', fontSize: 'min', display: 'block', lineHeight: 1.2 }}
 					>
 						{subtitle}
 					</Typography>

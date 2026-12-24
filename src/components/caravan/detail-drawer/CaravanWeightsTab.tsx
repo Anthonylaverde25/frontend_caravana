@@ -12,7 +12,7 @@ const CHART_W = 440;
 const CHART_H = 150;
 
 const headSx = {
-	fontSize: '0.72rem',
+	fontSize: 'min',
 	fontWeight: 600,
 	color: 'text.secondary',
 	py: 1,
@@ -46,7 +46,7 @@ export function CaravanWeightsTab({ identification, weights }: CaravanWeightsTab
 			>
 				<Typography
 					component="h3"
-					sx={{ fontSize: '0.82rem', fontWeight: 600, mb: 1.25 }}
+					sx={{ fontSize: 'support', fontWeight: 600, mb: 1.25 }}
 				>
 					Evolución del peso
 				</Typography>
@@ -129,16 +129,16 @@ export function CaravanWeightsTab({ identification, weights }: CaravanWeightsTab
 					<TableBody>
 						{rows.map((row) => (
 							<TableRow key={row.id}>
-								<TableCell sx={{ fontSize: '0.8rem' }}>{formatDate(row.date)}</TableCell>
+								<TableCell sx={{ fontSize: 'data' }}>{formatDate(row.date)}</TableCell>
 								<TableCell
-									sx={{ fontSize: '0.8rem', fontWeight: 600 }}
+									sx={{ fontSize: 'data', fontWeight: 600 }}
 									align="right"
 								>
 									{formatKg(row.weight)}
 								</TableCell>
 								<TableCell
 									sx={{
-										fontSize: '0.8rem',
+										fontSize: 'data',
 										color: row.diff !== null && row.diff > 0 ? 'success.dark' : 'text.secondary'
 									}}
 									align="right"
@@ -146,7 +146,7 @@ export function CaravanWeightsTab({ identification, weights }: CaravanWeightsTab
 									{row.diff === null ? '—' : `${row.diff >= 0 ? '+' : ''}${formatKg(row.diff)}`}
 								</TableCell>
 								<TableCell
-									sx={{ fontSize: '0.8rem', color: 'text.secondary' }}
+									sx={{ fontSize: 'data', color: 'text.secondary' }}
 									title={row.typeName}
 								>
 									{row.source}

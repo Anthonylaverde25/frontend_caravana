@@ -142,8 +142,8 @@ export function QuickCreateWeaningBatchDialog({
               width: 34,
               height: 34,
               borderRadius: '6px',
-              bgcolor: 'rgba(139, 92, 246, 0.1)',
-              color: '#8b5cf6',
+              bgcolor: 'primary.soft',
+              color: 'primary.main',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -152,10 +152,10 @@ export function QuickCreateWeaningBatchDialog({
             <FuseSvgIcon size={20}>heroicons-outline:clock</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontSize: '1.05rem', fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}>
+            <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}>
               Nuevo Lote de Destete
             </Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min' }}>
               Parámetros generales de destino
             </Typography>
           </Box>
@@ -219,9 +219,9 @@ export function QuickCreateWeaningBatchDialog({
               fontWeight: 600,
               textTransform: 'none',
               borderRadius: '6px',
-              bgcolor: '#8b5cf6',
+              bgcolor: 'primary.main',
               boxShadow: 'none',
-              '&:hover': { bgcolor: '#7c3aed', boxShadow: 'none' },
+              '&:hover': { boxShadow: 'none' },
             }}
           >
             Confirmar Lote

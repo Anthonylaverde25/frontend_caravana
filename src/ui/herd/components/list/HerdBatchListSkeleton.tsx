@@ -56,7 +56,7 @@ function BatchFiltersBarSkeleton() {
 				p: 2.5,
 				borderBottom: 1,
 				borderColor: 'divider',
-				bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'background.default' : '#f8fafc')
+				bgcolor: 'background.default'
 			}}
 		>
 			{/* Search input placeholder */}

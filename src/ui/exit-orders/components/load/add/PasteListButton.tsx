@@ -70,13 +70,13 @@ export const PasteListButton: React.FC<PasteListButtonProps> = ({ caravans, onAd
 							sx: {
 								borderRadius: '8px',
 								bgcolor: 'action.hover',
-								fontFamily: 'monospace',
-								fontSize: '0.82rem'
+								fontVariantNumeric: 'tabular-nums',
+								fontSize: 'support'
 							}
 						}}
 					/>
 					{match && (
-						<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, fontSize: '0.8rem' }}>
+						<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, fontSize: 'support' }}>
 							<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
 								<Dot color="primary.main" />
 								{found} se agregan a la orden
@@ -91,8 +91,8 @@ export const PasteListButton: React.FC<PasteListButtonProps> = ({ caravans, onAd
 										<Typography
 											component="span"
 											sx={{
-												fontFamily: 'monospace',
-												fontSize: '0.78rem',
+												fontVariantNumeric: 'tabular-nums',
+												fontSize: 'support',
 												color: 'warning.dark',
 												wordBreak: 'break-word'
 											}}
@@ -121,7 +121,7 @@ export const PasteListButton: React.FC<PasteListButtonProps> = ({ caravans, onAd
 								px: 2,
 								borderRadius: '6px',
 								textTransform: 'none',
-								fontWeight: 700,
+								fontWeight: 600,
 								boxShadow: 'none'
 							}}
 						>

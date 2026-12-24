@@ -23,7 +23,7 @@ export function CaravanReproductionCard({ caravan }: CaravanReproductionCardProp
 		>
 			<Typography
 				component="h3"
-				sx={{ fontSize: '0.82rem', fontWeight: 600, mb: 1.25 }}
+				sx={{ fontSize: 'support', fontWeight: 600, mb: 1.25 }}
 			>
 				Reproducción
 			</Typography>
@@ -39,8 +39,8 @@ export function CaravanReproductionCard({ caravan }: CaravanReproductionCardProp
 				>
 					<Typography
 						sx={{
-							fontSize: '1rem',
-							fontWeight: 700,
+							fontSize: 'section',
+							fontWeight: 600,
 							color: repro.pregnant ? 'success.dark' : 'text.primary'
 						}}
 					>

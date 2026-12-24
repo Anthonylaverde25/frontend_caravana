@@ -11,9 +11,7 @@ import {
 	OutlinedInput,
 	Chip,
 	Tooltip,
-	Button,
-	useTheme
-} from '@mui/material';
+	Button} from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 
 interface CaravanFilterBarProps {
@@ -53,8 +51,6 @@ export function CaravanFilterBar({
 	hasItems,
 	onExportTxt
 }: CaravanFilterBarProps) {
-	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
 
 	return (
 		<Paper
@@ -64,8 +60,8 @@ export function CaravanFilterBar({
 				mb: 2,
 				borderRadius: '8px',
 				border: '1px solid',
-				borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-				bgcolor: isDark ? '#1e293b' : '#ffffff',
+				borderColor: 'divider',
+				bgcolor: 'background.paper',
 				boxShadow: '0 1px 2px rgba(0,0,0,0.02)'
 			}}
 		>
@@ -87,7 +83,7 @@ export function CaravanFilterBar({
 						maxWidth: { md: 380 },
 						'& .MuiOutlinedInput-root': {
 							borderRadius: '6px',
-							fontSize: '0.85rem'
+							fontSize: 'data'
 						}
 					}}
 					InputProps={{
@@ -113,7 +109,7 @@ export function CaravanFilterBar({
 								const val = selected as number | '';
 								if (val === '' || val == null) {
 									return (
-										<Typography sx={{ color: 'text.secondary', fontSize: '0.85rem', lineHeight: 1.4 }}>
+										<Typography sx={{ color: 'text.secondary', fontSize: 'data', lineHeight: 1.4 }}>
 											Todos los Lotes
 										</Typography>
 									);
@@ -122,7 +118,7 @@ export function CaravanFilterBar({
 								return (
 									<Typography
 										sx={{
-											fontSize: '0.85rem',
+											fontSize: 'data',
 											lineHeight: 1.4,
 											textOverflow: 'ellipsis',
 											overflow: 'hidden',
@@ -147,21 +143,21 @@ export function CaravanFilterBar({
 							}
 							sx={{
 								borderRadius: '6px',
-								fontSize: '0.85rem',
+								fontSize: 'data',
 								'& .MuiOutlinedInput-root': {
 									borderRadius: '6px',
 									'& .MuiInputBase-input': {
 										py: 1.15,
-										fontSize: '0.85rem',
+										fontSize: 'data',
 										display: 'flex',
 										alignItems: 'center'
 									}
 								},
 								'& .MuiOutlinedInput-notchedOutline': {
-									borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#d1d5db'
+									borderColor: 'divider'
 								},
 								'&:hover .MuiOutlinedInput-notchedOutline': {
-									borderColor: isDark ? 'rgba(255, 255, 255, 0.25)' : '#9ca3af'
+									borderColor: 'text.disabled'
 								}
 							}}
 						>
@@ -181,7 +177,7 @@ export function CaravanFilterBar({
 							onChange={(e) => onSexChange(e.target.value as 'ALL' | 'M' | 'H')}
 							sx={{
 								borderRadius: '6px',
-								fontSize: '0.85rem',
+								fontSize: 'data',
 								'& .MuiInputBase-input': { py: 1.15 }
 							}}
 						>
@@ -201,7 +197,7 @@ export function CaravanFilterBar({
 							px: 0.5,
 							fontWeight: 600,
 							whiteSpace: 'nowrap',
-							fontSize: '0.75rem',
+							fontSize: 'min',
 							'& .MuiChip-label': { px: 1 }
 						}}
 					/>
@@ -230,7 +226,7 @@ export function CaravanFilterBar({
 								px: 2,
 								height: 30,
 								textTransform: 'none',
-								fontSize: '0.8rem',
+								fontSize: 'support',
 								borderRadius: '6px'
 							}}
 						>
@@ -254,7 +250,7 @@ export function CaravanFilterBar({
 							px: 2,
 							height: 30,
 							textTransform: 'none',
-							fontSize: '0.8rem',
+							fontSize: 'support',
 							borderRadius: '6px'
 						}}
 					>
@@ -274,7 +270,7 @@ export function CaravanFilterBar({
 							px: 1.5,
 							height: 30,
 							textTransform: 'none',
-							fontSize: '0.8rem',
+							fontSize: 'support',
 							borderRadius: '6px'
 						}}
 					>

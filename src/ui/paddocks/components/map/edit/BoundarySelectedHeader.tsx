@@ -12,7 +12,7 @@ export default function BoundarySelectedHeader({ name, onChange }: BoundarySelec
 		<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
 			<Typography
 				noWrap
-				sx={{ fontWeight: 700, fontSize: '1rem' }}
+				sx={{ fontWeight: 600, fontSize: 'section' }}
 			>
 				{name}
 			</Typography>

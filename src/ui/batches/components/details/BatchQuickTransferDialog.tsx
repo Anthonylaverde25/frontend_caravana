@@ -178,15 +178,15 @@ export default function BatchQuickTransferDialog({
 
   const filledInputStyle = {
     '& .MuiFilledInput-root': {
-      bgcolor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : '#f8fafc',
+      bgcolor: theme.palette.background.default,
       borderRadius: '6px',
       border: '1px solid',
       borderColor: 'divider',
       '&:hover': {
-        bgcolor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : '#f1f5f9',
+        bgcolor: theme.palette.action.hover,
       },
       '&.Mui-focused': {
-        bgcolor: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : '#f1f5f9',
+        bgcolor: theme.palette.action.hover,
         borderColor: 'primary.main',
       },
       '&:before, &:after': { display: 'none' },
@@ -221,11 +221,11 @@ export default function BatchQuickTransferDialog({
         }}
       >
         <Box>
-          <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
             Egresar / Trasladar Animales
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            Lote Origen: <Box component="span" sx={{ fontWeight: 700, color: 'primary.main' }}>{batch.name}</Box> ({batchCaravans.length} cabezas actuales)
+            Lote Origen: <Box component="span" sx={{ fontWeight: 600, color: 'primary.main' }}>{batch.name}</Box> ({batchCaravans.length} cabezas actuales)
           </Typography>
         </Box>
         <IconButton onClick={onClose} size="small" sx={{ color: 'text.secondary' }}>
@@ -252,7 +252,7 @@ export default function BatchQuickTransferDialog({
                   <FuseSvgIcon size={16} sx={{ color: 'warning.main' }}>
                     heroicons-outline:archive-box
                   </FuseSvgIcon>
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     Lote Reserva del Sistema
                   </Typography>
                 </Box>
@@ -308,7 +308,7 @@ export default function BatchQuickTransferDialog({
               gap={1}
               sx={{ mb: 1.5 }}
             >
-              <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                 Seleccionar Animales a Egresar ({selectedIds.length} de {batchCaravans.length} seleccionados)
               </Typography>
 
@@ -374,7 +374,7 @@ export default function BatchQuickTransferDialog({
                 <CircularProgress size={24} />
               </Box>
             ) : batchCaravans.length === 0 ? (
-              <Alert severity="warning" sx={{ fontSize: '0.8rem' }}>
+              <Alert severity="warning" sx={{ fontSize: 'support' }}>
                 Este lote no posee animales registrados actualmente para egresar.
               </Alert>
             ) : (
@@ -385,7 +385,7 @@ export default function BatchQuickTransferDialog({
                   border: 1,
                   borderColor: 'divider',
                   borderRadius: '6px',
-                  bgcolor: theme.palette.mode === 'dark' ? 'background.default' : '#fafafa',
+                  bgcolor: 'background.default',
                 }}
               >
                 <List dense disablePadding>
@@ -412,7 +412,7 @@ export default function BatchQuickTransferDialog({
                           <ListItemText
                             primary={
                               <Stack direction="row" spacing={1} alignItems="center">
-                                <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                                <Typography variant="body2" sx={{ fontWeight: 600 }}>
                                   {animalLabel(caravan)}
                                 </Typography>
                                 <Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -445,26 +445,26 @@ export default function BatchQuickTransferDialog({
               sx={{
                 p: 2,
                 borderRadius: '6px',
-                bgcolor: theme.palette.mode === 'dark' ? 'rgba(234, 88, 12, 0.1)' : '#fff7ed',
+                bgcolor: 'tone.attention.soft',
                 border: '1px solid',
-                borderColor: '#ea580c',
+                borderColor: 'tone.attention.main',
               }}
             >
-              <Typography variant="caption" sx={{ fontWeight: 800, color: '#ea580c', textTransform: 'uppercase' }}>
+              <Typography variant="caption" sx={{ fontWeight: 600, color: 'tone.attention.main', }}>
                 Impacto en el Gráfico del Lote
               </Typography>
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, 1fr)' }, gap: { xs: 1, sm: 2 }, mt: 1 }}>
                 <Box>
                   <Typography variant="caption" color="text.secondary">Animales que salen</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>{selectedIds.length} cabezas</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>{selectedIds.length} cabezas</Typography>
                 </Box>
                 <Box>
                   <Typography variant="caption" color="text.secondary">Kilos a restar</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>{movingMass.toLocaleString('es-AR')} kg</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>{movingMass.toLocaleString('es-AR')} kg</Typography>
                 </Box>
                 <Box>
                   <Typography variant="caption" color="text.secondary">Lote origen quedará con</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     {batchCaravans.length - selectedIds.length} cabezas
                   </Typography>
                 </Box>
@@ -478,7 +478,7 @@ export default function BatchQuickTransferDialog({
         sx={{
           p: 2,
           px: 3,
-          bgcolor: theme.palette.mode === 'dark' ? 'background.default' : '#f8fafc',
+          bgcolor: 'background.default',
           borderTop: 1,
           borderColor: 'divider',
           gap: 1.5,
@@ -493,12 +493,10 @@ export default function BatchQuickTransferDialog({
           disabled={selectedIds.length === 0 || isPending}
           sx={{
             px: 3,
-            fontWeight: 700,
+            fontWeight: 600,
             borderRadius: '6px',
             textTransform: 'none',
             boxShadow: 'none',
-            bgcolor: '#ea580c',
-            '&:hover': { bgcolor: '#c2410c' },
           }}
         >
           {isPending

@@ -45,14 +45,14 @@ export const ExcludedFemalesNotice: React.FC<ExcludedFemalesNoticeProps> = ({
     <>
       <Alert
         severity={isControlledService ? 'info' : 'warning'}
-        sx={{ fontSize: '0.8rem', py: 0.5, '& .MuiAlert-message': { width: '100%' } }}
+        sx={{ fontSize: 'support', py: 0.5, '& .MuiAlert-message': { width: '100%' } }}
         action={
           <Stack direction="row" spacing={1}>
-            <Button size="small" color="inherit" onClick={() => setExpanded((v) => !v)} sx={{ textTransform: 'none', fontWeight: 700 }}>
+            <Button size="small" color="inherit" onClick={() => setExpanded((v) => !v)} sx={{ textTransform: 'none', fontWeight: 600 }}>
               {expanded ? 'Ocultar' : `Ver (${count})`}
             </Button>
             {!isControlledService && (
-              <Button size="small" color="inherit" variant="outlined" onClick={() => onSetApart(ids)} sx={{ textTransform: 'none', fontWeight: 700 }}>
+              <Button size="small" color="inherit" variant="outlined" onClick={() => onSetApart(ids)} sx={{ textTransform: 'none', fontWeight: 600 }}>
                 Apartar
               </Button>
             )}
@@ -75,7 +75,7 @@ export const ExcludedFemalesNotice: React.FC<ExcludedFemalesNoticeProps> = ({
               deleteIcon={
 <FuseSvgIcon size={14}>heroicons-outline:check-circle</FuseSvgIcon>
               }
-              sx={{ fontWeight: 600, fontSize: '0.7rem' }}
+              sx={{ fontWeight: 600, fontSize: 'min' }}
             />
           ))}
           <Typography variant="caption" color="text.secondary" sx={{ width: '100%' }}>

@@ -119,7 +119,7 @@ export const ShareOrderWhatsAppDialog: React.FC<ShareOrderWhatsAppDialogProps> =
 				}}
 			>
 				<Box sx={{ minWidth: 0 }}>
-					<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+					<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
 						{title}
 					</Typography>
 					{subtitle && (
@@ -168,14 +168,14 @@ export const ShareOrderWhatsAppDialog: React.FC<ShareOrderWhatsAppDialogProps> =
 				)}
 
 				{share.isError && employeeId !== null && (
-					<Alert severity="error" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+					<Alert severity="error" sx={{ fontSize: 'support', py: 0.5 }}>
 						{apiErrorMessage(share.error)}
 					</Alert>
 				)}
 
 				{share.data && !share.isFetching && !share.isError && (
 					<>
-						<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+						<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 							Destinatario: <strong>{share.data.employee.name}</strong> ({share.data.employee.phone})
 						</Alert>
 						<TextField
@@ -217,7 +217,7 @@ export const ShareOrderWhatsAppDialog: React.FC<ShareOrderWhatsAppDialogProps> =
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

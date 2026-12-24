@@ -33,7 +33,7 @@ export const WeighingIncidentField: React.FC<WeighingIncidentFieldProps> = ({ va
 				/>
 			}
 			label="Hubo un problema con el pesaje (abre una novedad)"
-			slotProps={{ typography: { fontSize: '0.8rem' } }}
+			slotProps={{ typography: { fontSize: 'support' } }}
 		/>
 		{value && (
 			<>

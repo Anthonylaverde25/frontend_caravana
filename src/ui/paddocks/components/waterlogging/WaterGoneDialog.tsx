@@ -54,7 +54,7 @@ export default function WaterGoneDialog({ paddock, water, onClose }: WaterGoneDi
 			error={domain}
 		>
 			<Stack spacing={2}>
-				<Typography sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>
 					{`Figura anegado desde el ${formatDate(water.startedOn)}.`}
 				</Typography>
 				<WaterDateField

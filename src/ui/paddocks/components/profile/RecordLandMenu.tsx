@@ -84,7 +84,7 @@ export default function RecordLandMenu(props: RecordLandMenuProps) {
 								setAnchor(null);
 								onSelect();
 							}}
-							sx={{ minHeight: { xs: 44, sm: 40 }, fontSize: '0.875rem' }}
+							sx={{ minHeight: { xs: 44, sm: 40 }, fontSize: 'data' }}
 						>
 							{label}
 						</MenuItem>

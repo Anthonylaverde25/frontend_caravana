@@ -98,7 +98,7 @@ export function RegisterDeathDialog({ open, onClose, animals, onDone, submitter,
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					{animals.length === 1 ? 'Registrar muerte' : `Registrar muerte de ${animals.length} animales`}
 				</Typography>
@@ -125,7 +125,7 @@ export function RegisterDeathDialog({ open, onClose, animals, onDone, submitter,
 						{notice && (
 							<Alert
 								severity="info"
-								sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.5 }}
+								sx={{ borderRadius: '6px', fontSize: 'support', py: 0.5 }}
 							>
 								{notice}
 							</Alert>
@@ -167,7 +167,7 @@ export function RegisterDeathDialog({ open, onClose, animals, onDone, submitter,
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 4,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

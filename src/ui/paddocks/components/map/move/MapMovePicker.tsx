@@ -101,7 +101,7 @@ export default function MapMovePicker({ move, overview, onBatch, onDestination, 
 			/>
 			<div className="min-h-0 flex-1 overflow-y-auto px-6 pb-4">
 				{choices.length === 0 && (
-					<Typography sx={{ py: 2, fontSize: '0.84rem', color: 'text.secondary' }}>
+					<Typography sx={{ py: 2, fontSize: 'support', color: 'text.secondary' }}>
 						{batch ? 'No hay otro potrero activo.' : 'No hay lotes para mover.'}
 					</Typography>
 				)}
@@ -123,8 +123,8 @@ export default function MapMovePicker({ move, overview, onBatch, onDestination, 
 							'&:hover': { bgcolor: 'action.hover' }
 						}}
 					>
-						<Typography sx={{ fontSize: '0.875rem', fontWeight: 600 }}>{choice.title}</Typography>
-						<Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>{choice.detail}</Typography>
+						<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>{choice.title}</Typography>
+						<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{choice.detail}</Typography>
 					</ButtonBase>
 				))}
 			</div>

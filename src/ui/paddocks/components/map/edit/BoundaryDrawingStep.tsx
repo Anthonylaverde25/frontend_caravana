@@ -41,7 +41,7 @@ export default function BoundaryDrawingStep({
 				<Typography variant="body2">
 					<b>{draft.points}</b> {draft.points === 1 ? 'esquina' : 'esquinas'}
 				</Typography>
-				<Typography sx={{ fontWeight: 700 }}>{draft.ha === null ? '— ha' : hectares(draft.ha)}</Typography>
+				<Typography sx={{ fontWeight: 600 }}>{draft.ha === null ? '— ha' : hectares(draft.ha)}</Typography>
 			</Box>
 			<Typography
 				variant="caption"
@@ -54,7 +54,7 @@ export default function BoundaryDrawingStep({
 			{error && (
 				<Alert
 					severity="warning"
-					sx={{ fontSize: '0.8rem', py: 0.25 }}
+					sx={{ fontSize: 'support', py: 0.25 }}
 				>
 					{error}
 				</Alert>

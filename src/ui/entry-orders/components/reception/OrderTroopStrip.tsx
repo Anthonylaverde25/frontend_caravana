@@ -12,14 +12,14 @@ interface OrderTroopStripProps {
 const StripField: React.FC<{ label: string; value: string; mono?: boolean }> = ({ label, value, mono }) => (
   <Box sx={{ minWidth: 0, flex: '0 1 auto', px: { sm: 2.5 }, '&:first-of-type': { pl: 0 } }}>
     <Typography
-      sx={{ display: 'block', fontSize: '0.66rem', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'text.secondary', lineHeight: 1.4 }}
+      sx={{ display: 'block', fontSize: 'min', fontWeight: 600, color: 'text.secondary', lineHeight: 1.4 }}
     >
       {label}
     </Typography>
     <Typography
       noWrap
       title={value}
-      sx={{ fontWeight: 600, fontSize: '0.86rem', lineHeight: 1.35, ...(mono && { fontFamily: 'monospace', fontWeight: 800 }) }}
+      sx={{ fontWeight: 600, fontSize: 'data', lineHeight: 1.35, ...(mono && { fontVariantNumeric: 'tabular-nums', fontWeight: 600 }) }}
     >
       {value}
     </Typography>

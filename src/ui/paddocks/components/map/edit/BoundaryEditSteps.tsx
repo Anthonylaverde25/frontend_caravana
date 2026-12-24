@@ -32,8 +32,8 @@ export default function BoundaryEditSteps({ step }: { step: EditStep }) {
 								borderRadius: '50%',
 								display: 'grid',
 								placeItems: 'center',
-								fontSize: '0.75rem',
-								fontWeight: 700,
+								fontSize: 'min',
+								fontWeight: 600,
 								bgcolor: current ? 'primary.main' : done ? 'success.main' : 'action.selected',
 								color: current || done ? 'common.white' : 'text.secondary'
 							}}
@@ -43,7 +43,7 @@ export default function BoundaryEditSteps({ step }: { step: EditStep }) {
 						<Typography
 							variant="caption"
 							noWrap
-							sx={{ fontWeight: current ? 700 : 500, color: current ? 'text.primary' : 'text.secondary' }}
+							sx={{ fontWeight: current ? 600 : 500, color: current ? 'text.primary' : 'text.secondary' }}
 						>
 							{label}
 						</Typography>

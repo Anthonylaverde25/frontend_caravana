@@ -99,7 +99,7 @@ export const EntryOrderDetailDrawer: React.FC<EntryOrderDetailDrawerProps> = ({ 
         <FuseSvgIcon size={22}>heroicons-outline:truck</FuseSvgIcon>
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
           <Stack direction="row" spacing={1} alignItems="center">
-            <Typography sx={{ fontSize: '1.1rem', fontWeight: 700, fontFamily: 'monospace' }}>{order?.code ?? 'Orden de ingreso'}</Typography>
+            <Typography sx={{ fontSize: 'section', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{order?.code ?? 'Orden de ingreso'}</Typography>
             {order && <EntryOrderStatusChip status={order.status} progress={order} />}
             {order?.without_dte && <WithoutDteChip />}
           </Stack>

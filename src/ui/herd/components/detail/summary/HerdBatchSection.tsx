@@ -36,7 +36,7 @@ export function HerdBatchSection({ title, actions, children, dense = false }: He
 			>
 				<Typography
 					component="h2"
-					sx={{ flex: '1 1 auto', fontSize: '0.95rem', fontWeight: 700, color: 'text.primary' }}
+					sx={{ flex: '1 1 auto', fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					{title}
 				</Typography>

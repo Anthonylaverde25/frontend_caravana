@@ -52,24 +52,22 @@ export function BatchesTable({ filter = 'all', onCreateBatch }: BatchesTableProp
 	const { data: batches = [], isLoading: isLoadingBatches } = useBatches();
 
 	// Spreadsheet/industrial palette (mismo patrón que ExternalBatchAssignmentView)
-	const headerBg = isDark ? '#1e293b' : '#f8fafc';
-	const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa';
-	const headerBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0';
-	const bodyBorder = isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9';
-	const active = isDark ? '#60a5fa' : '#0a6ed1';
+	const headerBg = theme.palette.background.default;
+	const zebraBg = alpha(theme.palette.text.primary, 0.02);
+	const headerBorder = theme.palette.divider;
+	const bodyBorder = theme.palette.divider;
+	const active = theme.palette.primary.main;
 
 	const headerCellStyle = {
 		py: 1.5,
 		px: 1.5,
-		fontSize: '0.7rem',
-		fontWeight: 700,
-		textTransform: 'uppercase' as const,
-		color: isDark ? '#94a3b8' : '#475569',
+		fontSize: 'support',
+		fontWeight: 600,
+		color: 'text.secondary',
 		borderBottom: '1px solid',
 		borderRight: '1px solid',
 		borderColor: headerBorder,
 		whiteSpace: 'nowrap' as const,
-		letterSpacing: '0.04em',
 		bgcolor: headerBg,
 		'& .Mui-TableHeadCell-Content-Labels': {
 			flex: 1,
@@ -174,7 +172,7 @@ export function BatchesTable({ filter = 'all', onCreateBatch }: BatchesTableProp
 										borderRadius: '6px',
 										border: '1px solid',
 										borderColor: alpha(active, isDark ? 0.4 : 0.25),
-										bgcolor: isDark ? alpha(active, 0.16) : alpha('#0a6ed1', 0.07)
+										bgcolor: 'primary.soft'
 									}}
 								>
 									<Stack
@@ -191,7 +189,7 @@ export function BatchesTable({ filter = 'all', onCreateBatch }: BatchesTableProp
 												height: 30,
 												borderRadius: '8px',
 												bgcolor: active,
-												color: '#ffffff',
+												color: 'primary.contrastText',
 												flexShrink: 0,
 												boxShadow: '0 2px 6px rgba(0,0,0,0.15)'
 											}}
@@ -201,9 +199,9 @@ export function BatchesTable({ filter = 'all', onCreateBatch }: BatchesTableProp
 										<Typography
 											variant="subtitle2"
 											sx={{
-												fontWeight: 800,
+												fontWeight: 600,
 												color: 'text.primary',
-												fontSize: '0.85rem',
+												fontSize: 'data',
 												lineHeight: 1.3
 											}}
 										>
@@ -215,11 +213,11 @@ export function BatchesTable({ filter = 'all', onCreateBatch }: BatchesTableProp
 										variant="outlined"
 										label={`${providerBatches.length} ${providerBatches.length === 1 ? 'lote' : 'lotes'}`}
 										sx={{
-											fontWeight: 700,
+											fontWeight: 600,
 											color: active,
 											borderColor: alpha(active, 0.4),
 											bgcolor: 'background.paper',
-											fontSize: '0.72rem',
+											fontSize: 'min',
 											height: 24
 										}}
 									/>
@@ -268,8 +266,8 @@ export function BatchesTable({ filter = 'all', onCreateBatch }: BatchesTableProp
 														<TableCell sx={bodyCellStyle}>
 															<Typography
 																sx={{
-																	fontWeight: 700,
-																	fontSize: '0.8rem',
+																	fontWeight: 600,
+																	fontSize: 'support',
 																	color: 'text.primary',
 																	lineHeight: 1.2
 																}}
@@ -281,10 +279,8 @@ export function BatchesTable({ filter = 'all', onCreateBatch }: BatchesTableProp
 																	variant="caption"
 																	sx={{
 																		color: active,
-																		fontWeight: 700,
-																		textTransform: 'uppercase',
-																		fontSize: '0.62rem',
-																		letterSpacing: 0.4,
+																		fontWeight: 600,
+																		fontSize: 'min',
 																		display: 'block'
 																	}}
 																>
@@ -292,16 +288,16 @@ export function BatchesTable({ filter = 'all', onCreateBatch }: BatchesTableProp
 																</Typography>
 															)}
 														</TableCell>
-														<TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>
+														<TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>
 															{batch.farm_name || 'Propio (RENSPA Compañía)'}
 														</TableCell>
-														<TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>
+														<TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>
 															{batch.activity_name || '-'}
 														</TableCell>
 														<TableCell
 															sx={{
 																...bodyCellStyle,
-																fontSize: '0.78rem',
+																fontSize: 'data',
 																fontWeight: 600,
 																color: 'success.main'
 															}}
@@ -310,12 +306,12 @@ export function BatchesTable({ filter = 'all', onCreateBatch }: BatchesTableProp
 																? `${formatKg(batch.total_weight)} · ${batch.weighed_category_count} categorías`
 																: batch.current_weight
 																	? `${batch.current_weight} kg/cab`
-																	: 'SIN PESO'}
+																	: 'Sin peso'}
 														</TableCell>
-														<TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>
+														<TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>
 															{batch.batch_type_name || '-'}
 														</TableCell>
-														<TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>
+														<TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>
 															{batch.entry_order ? (
 																// Received over bought; head in transit have no caravan yet.
 																<Tooltip
@@ -350,8 +346,8 @@ export function BatchesTable({ filter = 'all', onCreateBatch }: BatchesTableProp
 																	color={batch.is_active ? 'success' : 'default'}
 																	variant="outlined"
 																	sx={{
-																		fontWeight: 700,
-																		fontSize: '0.68rem',
+																		fontWeight: 600,
+																		fontSize: 'min',
 																		height: 22
 																	}}
 																/>
@@ -499,7 +495,7 @@ export function BatchesTable({ filter = 'all', onCreateBatch }: BatchesTableProp
 					muiTableBodyRowProps={{
 						sx: {
 							'&:nth-of-type(odd)': { bgcolor: zebraBg },
-							'&:hover': { bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : alpha(active, 0.04) }
+							'&:hover': { bgcolor: 'action.hover' }
 						}
 					}}
 				/>

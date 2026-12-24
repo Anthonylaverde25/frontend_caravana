@@ -50,7 +50,7 @@ export function WeighedTogetherOptions({ shared, together, onToggle }: WeighedTo
 					{together.has(category.key) && category.farApart && (
 						<Alert
 							severity="warning"
-							sx={{ fontSize: '0.8rem', py: 0.5 }}
+							sx={{ fontSize: 'support', py: 0.5 }}
 						>
 							Hoy pesan muy distinto (
 							{category.batches.map((b) => `${b.name} ${kg(b.averageKg)}`).join(' · ')}): un solo promedio

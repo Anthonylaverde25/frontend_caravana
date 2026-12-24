@@ -17,7 +17,7 @@ export function TagCalvesContextCard({ batchName, pending, taggedAt, onTaggedAtC
 			justifyContent="space-between"
 		>
 			<Stack spacing={0.25}>
-				<Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }}>{batchName}</Typography>
+				<Typography sx={{ fontWeight: 600, fontSize: 'section' }}>{batchName}</Typography>
 				<Typography
 					variant="caption"
 					color="text.secondary"

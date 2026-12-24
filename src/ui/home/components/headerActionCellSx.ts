@@ -18,7 +18,7 @@ const baseHeaderActionCellSx: SxProps<Theme> = {
 	borderColor: 'divider',
 	textTransform: 'none',
 	whiteSpace: 'nowrap',
-	fontSize: '0.8125rem',
+	fontSize: 'support',
 	lineHeight: 1.2,
 	transition: 'background-color 0.15s ease, color 0.15s ease',
 	'& .MuiButton-startIcon': { mr: 0.85, ml: 0 },

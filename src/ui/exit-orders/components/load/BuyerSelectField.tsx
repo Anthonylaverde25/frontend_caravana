@@ -53,7 +53,7 @@ export default function BuyerSelectField({ value, onChange, error, disabled }: B
 				{buyers.length > 0 && <Divider />}
 				<MenuItem
 					value={NEW_BUYER}
-					sx={{ fontWeight: 700, color: 'primary.main' }}
+					sx={{ fontWeight: 600, color: 'primary.main' }}
 				>
 					+ Nuevo comprador…
 				</MenuItem>

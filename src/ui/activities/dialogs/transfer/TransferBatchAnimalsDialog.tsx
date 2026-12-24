@@ -153,7 +153,7 @@ export default function TransferBatchAnimalsDialog({
         }}
       >
         <Box>
-          <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
             Transferir Animales
           </Typography>
           <Typography variant="caption" color="text.secondary">
@@ -168,7 +168,7 @@ export default function TransferBatchAnimalsDialog({
 
       <DialogContent sx={{ p: 3 }}>
         <Stack spacing={3}>
-          <Alert severity="info" sx={{ fontSize: '0.75rem', py: 0.5 }}>
+          <Alert severity="info" sx={{ fontSize: 'min', py: 0.5 }}>
             El lote de origen conserva su actividad, su tipo y su sistema de manejo: lo que se
             mueve son los animales, y el movimiento queda registrado en el historial de cada
             caravana.
@@ -195,8 +195,8 @@ export default function TransferBatchAnimalsDialog({
           <Divider />
 
           <Box>
-            <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>
-              ANIMALES A TRANSFERIR
+            <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary' }}>
+              Animales a transferir
             </Typography>
             <Box sx={{ mt: 1 }}>
               <TransferAnimalsStep
@@ -220,7 +220,7 @@ export default function TransferBatchAnimalsDialog({
           onClick={handleSubmit}
           disabled={!canSubmit}
           variant="contained"
-          sx={{ px: 4, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
+          sx={{ px: 4, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
         >
           {isPending ? 'Transfiriendo...' : `Transferir ${selectedIds.length} animales`}
         </Button>

@@ -125,7 +125,7 @@ function Detail({ alert = false, children }: { alert?: boolean; children: ReactN
 	return (
 		<Box
 			component="span"
-			sx={{ display: 'block', fontSize: '0.8125rem', color: alert ? 'warning.dark' : 'text.secondary' }}
+			sx={{ display: 'block', fontSize: 'support', color: alert ? 'warning.dark' : 'text.secondary' }}
 		>
 			{children}
 		</Box>
@@ -142,7 +142,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 				py: 1.25,
 				borderTop: 1,
 				borderColor: 'divider',
-				fontSize: '0.875rem'
+				fontSize: 'data'
 			}}
 		>
 			<Typography sx={{ flexShrink: 0, fontSize: 'inherit', color: 'text.secondary' }}>{label}</Typography>

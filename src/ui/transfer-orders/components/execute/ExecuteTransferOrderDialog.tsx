@@ -109,7 +109,7 @@ export const ExecuteTransferOrderDialog: React.FC<ExecuteTransferOrderDialogProp
       PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}
     >
       <Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
-        <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+        <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
           Ejecutar orden {order.code}
         </Typography>
         <IconButton onClick={onClose} size="small" sx={{ color: 'primary.main' }}>
@@ -142,7 +142,7 @@ export const ExecuteTransferOrderDialog: React.FC<ExecuteTransferOrderDialogProp
           />
 
           {rowErrors && Object.keys(rowErrors).length > 0 && (
-            <Alert severity="error" variant="outlined" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+            <Alert severity="error" variant="outlined" sx={{ fontSize: 'support', py: 0.5 }}>
               {Object.keys(rowErrors).length} animal(es) no se pueden mover así: nada se movió. Corregí su categoría
               (en rojo) y volvé a ejecutar.
             </Alert>
@@ -173,7 +173,7 @@ export const ExecuteTransferOrderDialog: React.FC<ExecuteTransferOrderDialogProp
           onClick={confirm}
           disabled={isPending || Boolean(dateError)}
           variant="contained"
-          sx={{ px: 4, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
+          sx={{ px: 4, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
         >
           {isPending ? 'Ejecutando…' : `Mover ${pendingIds.length} animal(es)`}
         </Button>

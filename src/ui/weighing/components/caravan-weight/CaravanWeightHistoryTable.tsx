@@ -65,16 +65,16 @@ export function CaravanWeightHistoryTable({ weights, isLoading }: CaravanWeightH
 			>
 				<TableHead>
 					<TableRow>
-						<TableCell sx={{ fontWeight: 700 }}>Fecha</TableCell>
-						<TableCell sx={{ fontWeight: 700 }}>Tipo</TableCell>
+						<TableCell sx={{ fontWeight: 600 }}>Fecha</TableCell>
+						<TableCell sx={{ fontWeight: 600 }}>Tipo</TableCell>
 						<TableCell
-							sx={{ fontWeight: 700 }}
+							sx={{ fontWeight: 600 }}
 							align="right"
 						>
 							Peso
 						</TableCell>
 						<TableCell
-							sx={{ fontWeight: 700 }}
+							sx={{ fontWeight: 600 }}
 							align="center"
 						>
 							Estado
@@ -116,7 +116,7 @@ export function CaravanWeightHistoryTable({ weights, isLoading }: CaravanWeightH
 							</TableCell>
 							<TableCell
 								align="right"
-								sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}
+								sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}
 							>
 								<Tooltip
 									title={w.notes ?? ''}

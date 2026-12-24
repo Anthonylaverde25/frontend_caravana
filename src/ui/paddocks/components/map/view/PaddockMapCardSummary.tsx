@@ -92,7 +92,7 @@ export default function PaddockMapCardSummary({
 						<Box key={label}>
 							<Typography
 								component="dt"
-								sx={{ fontSize: '0.75rem', color: 'text.secondary' }}
+								sx={{ fontSize: 'min', color: 'text.secondary' }}
 							>
 								{label}
 							</Typography>
@@ -100,7 +100,7 @@ export default function PaddockMapCardSummary({
 								component="dd"
 								sx={{
 									m: 0,
-									fontSize: '1.05rem',
+									fontSize: 'section',
 									fontWeight: 600,
 									lineHeight: 1.35,
 									fontVariantNumeric: 'tabular-nums'
@@ -117,7 +117,7 @@ export default function PaddockMapCardSummary({
 				<Box sx={{ mt: 1.5, pt: 1.25, borderTop: 1, borderColor: 'divider' }}>
 					<Typography
 						component="h3"
-						sx={{ fontSize: '0.8rem', fontWeight: 600 }}
+						sx={{ fontSize: 'support', fontWeight: 600 }}
 					>
 						{title}
 					</Typography>
@@ -131,7 +131,7 @@ export default function PaddockMapCardSummary({
 								py: 0.9,
 								borderBottom: 1,
 								borderColor: 'divider',
-								fontSize: '0.84rem'
+								fontSize: 'support'
 							}}
 						>
 							<span>{row.name}</span>
@@ -144,7 +144,7 @@ export default function PaddockMapCardSummary({
 						</Box>
 					))}
 					{rows.length > MAX_BATCHES && (
-						<Typography sx={{ pt: 0.9, fontSize: '0.8rem', color: 'text.secondary' }}>
+						<Typography sx={{ pt: 0.9, fontSize: 'support', color: 'text.secondary' }}>
 							y {rows.length - MAX_BATCHES} más, en «{isFree ? 'Movimientos' : 'Abrir potrero'}»
 						</Typography>
 					)}

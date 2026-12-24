@@ -282,7 +282,7 @@ export function CageGroupsSheet({
 					mt: 1.5,
 					textTransform: 'none',
 					fontWeight: 600,
-					fontSize: '0.8125rem',
+					fontSize: 'support',
 					bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08),
 					color: 'primary.main',
 					borderRadius: '6px',

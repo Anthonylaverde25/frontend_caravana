@@ -23,7 +23,7 @@ interface EntryOrderDteListProps {
   onAttachDocument: (dte: EntryOrderDte) => void;
 }
 
-const buttonSx = { textTransform: 'none', fontWeight: 700, borderRadius: '6px', py: 0.25 } as const;
+const buttonSx = { textTransform: 'none', fontWeight: 600, borderRadius: '6px', py: 0.25 } as const;
 
 /** "lesión al arribo: ojo 2, aplomo 1", or null when no caravan came with one. */
 const findingsOf = (dte: EntryOrderDte): string | null => {
@@ -67,7 +67,7 @@ export const EntryOrderDteList: React.FC<EntryOrderDteListProps> = ({ order, onR
 
   return (
     <Box>
-      <Typography variant="overline" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+      <Typography variant="overline" sx={{ fontWeight: 600, color: 'text.secondary' }}>
         {order.without_dte ? 'DTE e ingresos sin DTE' : 'DTE cargados'}
       </Typography>
       {order.dtes.length === 0 ? (
@@ -85,7 +85,7 @@ export const EntryOrderDteList: React.FC<EntryOrderDteListProps> = ({ order, onR
               <AccordionSummary expandIcon={<FuseSvgIcon size={18}>heroicons-outline:chevron-down</FuseSvgIcon>}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, width: '100%', pr: 1, flexWrap: 'wrap' }}>
                   <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                    <Typography sx={{ fontWeight: 800, fontFamily: 'monospace', color: dte.dte_number ? 'text.primary' : 'warning.dark' }}>{dteLabel(dte)}</Typography>
+                    <Typography sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: dte.dte_number ? 'text.primary' : 'warning.dark' }}>{dteLabel(dte)}</Typography>
                     <Typography variant="caption" color="text.secondary">
                       {progressOf(dte)}
                       {dte.dte_date ? ` · emitido ${formatDate(dte.dte_date)}` : ''}

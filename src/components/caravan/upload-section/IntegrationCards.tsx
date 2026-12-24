@@ -15,16 +15,16 @@ import {
   Info as InfoIcon,
   Check as CheckIcon
 } from '@mui/icons-material';
-import { styled, alpha } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
 
 const IntegrationCard = styled(Card)(({ theme }) => ({
   borderRadius: 16,
   backgroundColor: theme.palette.background.paper,
-  border: '1px solid #dadce0',
+  border: `1px solid ${theme.palette.divider}`,
   boxShadow: 'none',
   '&:hover': {
-    backgroundColor: '#f8f9fa',
-    borderColor: '#dadce0',
+    backgroundColor: theme.palette.action.hover,
+    borderColor: theme.palette.divider,
     boxShadow: '0 1px 2px 0 rgba(60,64,67,.30), 0 1px 3px 1px rgba(60,64,67,.15)',
   },
 }));
@@ -53,8 +53,8 @@ const IntegrationCards = ({ isConnected, isDriveLoading, openPicker, disconnect 
             justifyContent: 'flex-start', 
             gap: 3,
             ...(isConnected && {
-              bgcolor: alpha('#1a73e8', 0.03),
-              '&:hover': { bgcolor: alpha('#1a73e8', 0.06) }
+              bgcolor: 'primary.soft',
+              '&:hover': { bgcolor: 'primary.soft' }
             })
           }}
         >
@@ -89,7 +89,7 @@ const IntegrationCards = ({ isConnected, isDriveLoading, openPicker, disconnect 
                   size="small" 
                   color="primary" 
                   variant="filled"
-                  sx={{ height: 16, fontSize: '0.6rem', fontWeight: 800, borderRadius: 1 }}
+                  sx={{ height: 16, fontSize: 'min', fontWeight: 600, borderRadius: 1 }}
                 />
               )}
             </Typography>
@@ -109,7 +109,7 @@ const IntegrationCards = ({ isConnected, isDriveLoading, openPicker, disconnect 
                 top: '50%', 
                 transform: 'translateY(-50%)',
                 color: 'text.secondary',
-                '&:hover': { color: 'error.main', bgcolor: alpha('#d32f2f', 0.05) },
+                '&:hover': { color: 'error.main', bgcolor: 'tone.danger.soft' },
                 zIndex: 2,
                 transition: 'all 0.2s'
               }}
@@ -122,7 +122,7 @@ const IntegrationCards = ({ isConnected, isDriveLoading, openPicker, disconnect 
 
       <IntegrationCard>
         <CardActionArea sx={{ p: 3, display: 'flex', justifyContent: 'flex-start', gap: 3 }}>
-          <Avatar sx={{ bgcolor: alpha('#1a73e8', 0.05), color: '#1a73e8', width: 44, height: 44, borderRadius: 2 }}>
+          <Avatar sx={{ bgcolor: 'primary.soft', color: 'primary.main', width: 44, height: 44, borderRadius: 2 }}>
             <LinkIcon />
           </Avatar>
           <Box>
@@ -134,7 +134,7 @@ const IntegrationCards = ({ isConnected, isDriveLoading, openPicker, disconnect 
 
       <IntegrationCard>
         <CardActionArea sx={{ p: 3, display: 'flex', justifyContent: 'flex-start', gap: 3 }}>
-          <Avatar sx={{ bgcolor: alpha('#1a73e8', 0.05), color: '#1a73e8', width: 44, height: 44, borderRadius: 2 }}>
+          <Avatar sx={{ bgcolor: 'primary.soft', color: 'primary.main', width: 44, height: 44, borderRadius: 2 }}>
             <CloudSyncIcon />
           </Avatar>
           <Box>
@@ -150,10 +150,10 @@ const IntegrationCards = ({ isConnected, isDriveLoading, openPicker, disconnect 
           icon={<InfoIcon fontSize="small" />}
           sx={{ 
             borderRadius: 4, 
-            bgcolor: alpha('#1a73e8', 0.04), 
+            bgcolor: 'primary.soft', 
             border: '1px solid',
-            borderColor: alpha('#1a73e8', 0.1),
-            '& .MuiAlert-message': { fontSize: '0.8rem', color: 'text.secondary', py: 1 } 
+            borderColor: 'primary.main',
+            '& .MuiAlert-message': { fontSize: 'support', color: 'text.secondary', py: 1 } 
           }}
         >
           Ensure all spreadsheets contain a header row.

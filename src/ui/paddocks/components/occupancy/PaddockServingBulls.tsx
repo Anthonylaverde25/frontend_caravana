@@ -2,8 +2,8 @@ import { Stack, Typography } from '@mui/material';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { serviceEnded, servingAwayLines, servingHereLines } from './servingBullsText';
 
-const titleSx = { fontSize: '0.75rem', fontWeight: 700, color: 'text.secondary' } as const;
-const lineSx = { fontSize: '0.82rem', fontFamily: 'monospace' } as const;
+const titleSx = { fontSize: 'min', fontWeight: 600, color: 'text.secondary' } as const;
+const lineSx = { fontSize: 'support', fontVariantNumeric: 'tabular-nums' } as const;
 
 /**
  * Bulls counted where they physically are: those serving here (from a batch elsewhere) and those of
@@ -44,7 +44,7 @@ export default function PaddockServingBulls({ paddock }: { paddock: PaddockOccup
 							{line}
 						</Typography>
 					))}
-					<Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 						Siguen siendo de su lote; se cuentan en el potrero donde están.
 					</Typography>
 				</Stack>

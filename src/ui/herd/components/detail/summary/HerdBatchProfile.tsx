@@ -16,7 +16,7 @@ interface HerdBatchProfileProps {
 	onMoveOutOfType?: (caravanIds: number[], targetBatchId?: number) => void;
 }
 
-const linkSx = { p: 0, minWidth: 0, fontSize: '0.8125rem', fontWeight: 500, textTransform: 'none' } as const;
+const linkSx = { p: 0, minWidth: 0, fontSize: 'support', fontWeight: 500, textTransform: 'none' } as const;
 
 /**
  * The side sheet of the batch: what it is (activity, type, management, notes) and who is in it.
@@ -71,7 +71,7 @@ export function HerdBatchProfile({
 						<Label>Observaciones</Label>
 						<Typography
 							component="dd"
-							sx={{ m: 0, mt: 0.25, fontSize: '0.8125rem', whiteSpace: 'pre-line' }}
+							sx={{ m: 0, mt: 0.25, fontSize: 'support', whiteSpace: 'pre-line' }}
 						>
 							{batch.observaciones}
 						</Typography>
@@ -95,7 +95,7 @@ function Label({ children }: { children: React.ReactNode }) {
 	return (
 		<Typography
 			component="dt"
-			sx={{ fontSize: '0.75rem', color: 'text.secondary' }}
+			sx={{ fontSize: 'min', color: 'text.secondary' }}
 		>
 			{children}
 		</Typography>
@@ -108,7 +108,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 			<Label>{label}</Label>
 			<Typography
 				component="dd"
-				sx={{ m: 0, mt: 0.25, fontSize: '0.8125rem', fontWeight: 500 }}
+				sx={{ m: 0, mt: 0.25, fontSize: 'support', fontWeight: 500 }}
 			>
 				{children}
 			</Typography>

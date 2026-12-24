@@ -14,7 +14,7 @@ export const PendingWeighingsTab: React.FC = () => {
 		return (
 			<Alert
 				severity="success"
-				sx={{ fontSize: '0.8rem', py: 0.5 }}
+				sx={{ fontSize: 'support', py: 0.5 }}
 			>
 				No hay crías por pesar: todo peso al nacer y de destete está cargado.
 			</Alert>

@@ -88,7 +88,7 @@ export default function PaddocksTablePanel() {
 		return (
 			<Alert
 				severity="info"
-				sx={{ fontSize: '0.8rem', py: 0.5 }}
+				sx={{ fontSize: 'support', py: 0.5 }}
 			>
 				Todavía no hay potreros. Cargalos en Configuración → Potreros.
 			</Alert>

@@ -105,7 +105,7 @@ export const DistributeDestinationsDialog: React.FC<DistributeDestinationsDialog
           </Box>
           <Box sx={{ minWidth: 0 }}>
             <Stack direction="row" spacing={1} alignItems="center">
-              <Typography variant="h6" sx={{ fontSize: '1.08rem', fontWeight: 600, color: 'text.primary', lineHeight: 1.25 }}>
+              <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary', lineHeight: 1.25 }}>
                 Distribuir la tropa
               </Typography>
               {lines.length > 0 && (
@@ -113,7 +113,7 @@ export const DistributeDestinationsDialog: React.FC<DistributeDestinationsDialog
                   label={`${lines.length} ${lines.length === 1 ? 'categoría' : 'categorías'}`}
                   size="small"
                   variant="outlined"
-                  sx={{ height: 22, fontSize: '0.72rem', fontWeight: 600, borderRadius: '6px' }}
+                  sx={{ height: 22, fontSize: 'min', fontWeight: 600, borderRadius: '6px' }}
                 />
               )}
             </Stack>
@@ -131,7 +131,7 @@ export const DistributeDestinationsDialog: React.FC<DistributeDestinationsDialog
         <Box sx={{ p: { xs: 2, sm: 3 }, overflowY: { md: 'auto' }, minHeight: 0 }}>
           <Stack spacing={2}>
             {note && (
-              <Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5, borderRadius: '8px' }}>
+              <Alert severity="info" sx={{ fontSize: 'support', py: 0.5, borderRadius: '8px' }}>
                 {note}
               </Alert>
             )}
@@ -232,7 +232,7 @@ export const DistributeDestinationsDialog: React.FC<DistributeDestinationsDialog
           onClick={() => onApply(draft)}
           disabled={isPending}
           variant="contained"
-          sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
+          sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
         >
           {isPending ? 'Guardando...' : applyLabel}
         </Button>

@@ -88,7 +88,7 @@ export function BatchDetailsDialog({ open, onClose, batch, onStartService }: Bat
                             <FuseSvgIcon size={24}>heroicons-outline:chart-bar</FuseSvgIcon>
                         </Box>
                         <Box>
-                            <Typography variant="h6" sx={{ fontWeight: 800, lineHeight: 1.2 }}>
+                            <Typography variant="h6" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
                                 Detalles del Lote: {batch.name}
                             </Typography>
                             <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
@@ -134,7 +134,7 @@ export function BatchDetailsDialog({ open, onClose, batch, onStartService }: Bat
                                 bgcolor: 'background.paper',
                             }}
                         >
-                            <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                                 <FuseSvgIcon size={18} sx={{ color: 'primary.main' }}>heroicons-outline:presentation-chart-line</FuseSvgIcon>
                                 Curva de Crecimiento & Conservación de Masa
                             </Typography>
@@ -150,7 +150,7 @@ export function BatchDetailsDialog({ open, onClose, batch, onStartService }: Bat
 
                         {/* Weight & Movement Log Table */}
                         <Box>
-                            <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                                 <FuseSvgIcon size={18} sx={{ color: 'primary.main' }}>heroicons-outline:list-bullet</FuseSvgIcon>
                                 Registro de Pesajes y Movimientos
                             </Typography>

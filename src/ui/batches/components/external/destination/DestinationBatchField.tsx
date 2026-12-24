@@ -83,9 +83,9 @@ export const DestinationBatchField: React.FC<DestinationBatchFieldProps> = ({
             minWidth: 0,
             py: 0.6,
             textAlign: 'left',
-            fontSize: '0.84rem',
+            fontSize: 'support',
             lineHeight: 1.25,
-            fontWeight: name ? 700 : 500,
+            fontWeight: name ? 600 : 500,
             color: 'inherit',
             // A long batch name goes to a second line rather than being cut.
             display: '-webkit-box',
@@ -154,7 +154,7 @@ export const DestinationBatchField: React.FC<DestinationBatchFieldProps> = ({
               cursor: 'pointer',
               '& input': {
                 cursor: 'pointer',
-                fontWeight: name ? 700 : 400,
+                fontWeight: name ? 600 : 400,
                 color: name ? 'text.primary' : 'text.secondary'
               }
             },

@@ -103,7 +103,7 @@ export function HerdBatchHeaderActions({
 					bgcolor: 'primary.main',
 					borderRadius: '6px',
 					px: 2.5,
-					fontWeight: 700,
+					fontWeight: 600,
 					textTransform: 'none',
 					boxShadow: 'none'
 				}}

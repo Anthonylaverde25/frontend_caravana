@@ -81,10 +81,10 @@ function HerdEmptyBatchesKpiStrip({
 			}}
 		>
 			<Box sx={{ px: 2.5, py: 2, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-				<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.8rem' }}>
+				<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'support' }}>
 					Lotes vacíos disponibles
 				</Typography>
-				<Typography sx={{ fontSize: '1.6rem', fontWeight: 700, lineHeight: 1.15, color: 'text.primary' }}>
+				<Typography sx={{ fontSize: 'figure', fontWeight: 600, lineHeight: 1.15, color: 'text.primary' }}>
 					{batches.length.toLocaleString('es-AR')}
 				</Typography>
 				<Typography variant="caption" sx={{ color: 'text.secondary' }} noWrap>
@@ -93,10 +93,10 @@ function HerdEmptyBatchesKpiStrip({
 			</Box>
 
 			<Box sx={{ px: 2.5, py: 2, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-				<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.8rem' }}>
+				<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'support' }}>
 					Establecimientos
 				</Typography>
-				<Typography sx={{ fontSize: '1.6rem', fontWeight: 700, lineHeight: 1.15, color: 'text.primary' }}>
+				<Typography sx={{ fontSize: 'figure', fontWeight: 600, lineHeight: 1.15, color: 'text.primary' }}>
 					{uniqueFarms.toLocaleString('es-AR')}
 				</Typography>
 				<Typography variant="caption" sx={{ color: 'text.secondary' }} noWrap>
@@ -105,10 +105,10 @@ function HerdEmptyBatchesKpiStrip({
 			</Box>
 
 			<Box sx={{ px: 2.5, py: 2, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-				<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.8rem' }}>
+				<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'support' }}>
 					Actividades configuradas
 				</Typography>
-				<Typography sx={{ fontSize: '1.6rem', fontWeight: 700, lineHeight: 1.15, color: 'text.primary' }}>
+				<Typography sx={{ fontSize: 'figure', fontWeight: 600, lineHeight: 1.15, color: 'text.primary' }}>
 					{uniqueActivities.toLocaleString('es-AR')}
 				</Typography>
 				<Typography variant="caption" sx={{ color: 'text.secondary' }} noWrap>
@@ -117,10 +117,10 @@ function HerdEmptyBatchesKpiStrip({
 			</Box>
 
 			<Box sx={{ px: 2.5, py: 2, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-				<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.8rem' }}>
+				<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'support' }}>
 					Carga Animal
 				</Typography>
-				<Typography sx={{ fontSize: '1.6rem', fontWeight: 700, lineHeight: 1.15, color: '#16a34a' }}>
+				<Typography sx={{ fontSize: 'figure', fontWeight: 600, lineHeight: 1.15, color: 'tone.done.main' }}>
 					0 cab.
 				</Typography>
 				<Typography variant="caption" sx={{ color: 'text.secondary' }} noWrap>
@@ -300,10 +300,10 @@ export function HerdBatchList({
 								<FuseSvgIcon size={40}>heroicons-outline:check-circle</FuseSvgIcon>
 							</Box>
 							<Stack spacing={0.5} maxWidth={440}>
-								<Typography variant="h6" sx={{ fontWeight: 800, color: 'text.primary', fontSize: '1.05rem' }}>
+								<Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary', fontSize: 'section' }}>
 									No hay lotes vacíos actualmente
 								</Typography>
-								<Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.85rem' }}>
+								<Typography variant="body2" sx={{ color: 'text.secondary', fontSize: 'data' }}>
 									Todos los lotes propios de su establecimiento cuentan con hacienda asignada. Si necesita crear un nuevo lote para futuras tropas o descansos de potrero, puede crearlo aquí.
 								</Typography>
 							</Stack>
@@ -317,7 +317,7 @@ export function HerdBatchList({
 										mt: 1,
 										borderRadius: '6px',
 										textTransform: 'none',
-										fontWeight: 700,
+										fontWeight: 600,
 										px: 3
 									}}
 								>

@@ -52,12 +52,12 @@ export const DocumentHeaderBar = ({ context, identifiedTemplate }: DocumentHeade
         <Box sx={{ p: 1.5, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
             <EstablishmentIcon sx={{ fontSize: 12, color: 'text.disabled' }} />
-            <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', textTransform: 'uppercase', fontSize: '0.55rem', letterSpacing: '0.5px' }}>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.disabled', fontSize: 'min', }}>
               Establecimiento
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.85rem' }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'data' }}>
               {context?.establecimiento || '—'}
             </Typography>
             {context?.farm_id ? (
@@ -67,8 +67,8 @@ export const DocumentHeaderBar = ({ context, identifiedTemplate }: DocumentHeade
                 size="small"
                 sx={{
                   height: 18,
-                  fontSize: '0.55rem',
-                  fontWeight: 700,
+                  fontSize: 'min',
+                  fontWeight: 600,
                   bgcolor: (theme) => alpha(theme.palette.success.main, 0.1),
                   color: 'success.main',
                   '& .MuiChip-icon': { color: 'inherit' }
@@ -81,8 +81,8 @@ export const DocumentHeaderBar = ({ context, identifiedTemplate }: DocumentHeade
                 size="small"
                 sx={{
                   height: 18,
-                  fontSize: '0.55rem',
-                  fontWeight: 700,
+                  fontSize: 'min',
+                  fontWeight: 600,
                   bgcolor: (theme) => alpha(theme.palette.warning.main, 0.1),
                   color: 'warning.main',
                   '& .MuiChip-icon': { color: 'inherit' }
@@ -108,12 +108,12 @@ export const DocumentHeaderBar = ({ context, identifiedTemplate }: DocumentHeade
           >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               <OrderIcon sx={{ fontSize: 12, color: 'text.disabled' }} />
-              <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', textTransform: 'uppercase', fontSize: '0.55rem', letterSpacing: '0.5px' }}>
+              <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.disabled', fontSize: 'min', }}>
                 Service Order
               </Typography>
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Typography variant="body2" sx={{ fontWeight: 900, fontSize: '0.85rem', fontFamily: 'monospace', letterSpacing: '0.5px' }}>
+              <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'data', fontVariantNumeric: 'tabular-nums', letterSpacing: '0.5px' }}>
                 {serviceOrderCode}
               </Typography>
               {context?.service_order_id ? (
@@ -142,7 +142,7 @@ export const DocumentHeaderBar = ({ context, identifiedTemplate }: DocumentHeade
           >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               <CodeIcon sx={{ fontSize: 12, color: 'text.disabled' }} />
-              <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.disabled', textTransform: 'uppercase', fontSize: '0.55rem', letterSpacing: '0.5px' }}>
+              <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.disabled', fontSize: 'min', }}>
                 Template Code
               </Typography>
             </Box>
@@ -150,7 +150,7 @@ export const DocumentHeaderBar = ({ context, identifiedTemplate }: DocumentHeade
               label={templateCode}
               size="small"
               color="primary"
-              sx={{ fontWeight: 900, fontFamily: 'monospace', letterSpacing: '1px', fontSize: '0.75rem' }}
+              sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums', letterSpacing: '1px', fontSize: 'min' }}
             />
           </Box>
         )}
@@ -240,12 +240,12 @@ const HeaderCell = ({
   >
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'text.disabled' }}>
       {icon}
-      <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', fontSize: '0.55rem', letterSpacing: '0.5px' }}>
+      <Typography variant="caption" sx={{ fontWeight: 600, fontSize: 'min', }}>
         {label}
       </Typography>
     </Box>
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-      <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.78rem' }}>
+      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support' }}>
         {value}
       </Typography>
       {showBadge && (

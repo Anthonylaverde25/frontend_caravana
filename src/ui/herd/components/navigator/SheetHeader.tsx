@@ -32,13 +32,13 @@ export function SheetHeader({ overline, title, subtitle, actions, actionsPlaceme
 				{overline}
 				<Typography
 					component="h2"
-					sx={{ mt: 0.5, fontSize: '1.35rem', fontWeight: 700, lineHeight: 1.25 }}
+					sx={{ mt: 0.5, fontSize: 'title', fontWeight: 600, lineHeight: 1.25 }}
 				>
 					{title}
 				</Typography>
 				<Typography
 					component="div"
-					sx={{ mt: 0.5, fontSize: '0.82rem', color: 'text.secondary' }}
+					sx={{ mt: 0.5, fontSize: 'support', color: 'text.secondary' }}
 				>
 					{subtitle}
 				</Typography>

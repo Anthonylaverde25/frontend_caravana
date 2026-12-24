@@ -59,18 +59,16 @@ export default function ActivityTransferDestinationCard({ totals }: ActivityTran
 								<Typography
 									sx={{
 										flex: 1,
-										fontWeight: 800,
-										fontSize: '0.78rem',
+										fontWeight: 600,
+										fontSize: 'support',
 										color: activity.activityColor,
-										textTransform: 'uppercase',
-										letterSpacing: '0.04em'
 									}}
 								>
 									{activity.activityName}
 								</Typography>
 								<Typography
 									variant="caption"
-									sx={{ fontWeight: 700, color: 'text.secondary' }}
+									sx={{ fontWeight: 600, color: 'text.secondary' }}
 								>
 									{`${activity.head} cab.`}
 								</Typography>
@@ -92,7 +90,7 @@ export default function ActivityTransferDestinationCard({ totals }: ActivityTran
 									<Typography
 										variant="body2"
 										noWrap
-										sx={{ fontWeight: 700, flex: 1, minWidth: 0 }}
+										sx={{ fontWeight: 600, flex: 1, minWidth: 0 }}
 									>
 										{ref.batchName}
 									</Typography>
@@ -102,12 +100,12 @@ export default function ActivityTransferDestinationCard({ totals }: ActivityTran
 											size="small"
 											color="success"
 											variant="outlined"
-											sx={{ height: 20, fontSize: '0.68rem', fontWeight: 700 }}
+											sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
 										/>
 									)}
 									<Typography
 										variant="body2"
-										sx={{ fontWeight: 800, color: 'primary.main', whiteSpace: 'nowrap' }}
+										sx={{ fontWeight: 600, color: 'primary.main', whiteSpace: 'nowrap' }}
 									>
 										{`${count} cab.`}
 									</Typography>
@@ -131,7 +129,7 @@ export default function ActivityTransferDestinationCard({ totals }: ActivityTran
 				<Typography
 					variant="caption"
 					component="p"
-					sx={{ mt: 1, color: 'warning.dark', fontWeight: 700 }}
+					sx={{ mt: 1, color: 'warning.dark', fontWeight: 600 }}
 				>
 					{`${totals.missing} animal(es) sin lote destino`}
 				</Typography>

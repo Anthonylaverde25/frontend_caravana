@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Box, Stack, Typography } from '@mui/material';
+import type { StatusTone } from '@/configs/theme/statusTones';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { WeightRecord } from '../BatchWeightChart';
 
@@ -7,17 +8,15 @@ interface BatchWeightLogTableProps {
     history: WeightRecord[];
 }
 
-const COLUMNS = ['FECHA', 'ETAPA / ACTIVIDAD', 'TIPO', 'CABEZAS', 'PESO KG', 'DIF. (+/-)'];
+const COLUMNS = ['Fecha', 'Etapa / actividad', 'Tipo', 'Cabezas', 'Peso kg', 'Dif. (+/-)'];
 const GRID = '1fr 1.4fr 1fr 1fr 1fr 1.2fr';
 
-const TYPE_STYLE: Record<string, { bg: string; color: string; border: string }> = {
-    MOVEMENT_IN: { bg: '#e8f5e9', color: '#1b5e20', border: '#c8e6c9' },
-    MOVEMENT_OUT: { bg: '#fff1e6', color: '#9a3412', border: '#fed7aa' },
-    TRANSFER: { bg: '#e3f2fd', color: '#0d47a1', border: '#bbdefb' },
-    INITIAL: { bg: '#f3e8ff', color: '#6d28d9', border: '#e9d5ff' },
+const TYPE_TONE: Record<string, StatusTone> = {
+    MOVEMENT_IN: 'done',
+    MOVEMENT_OUT: 'attention',
+    TRANSFER: 'progress',
+    INITIAL: 'neutral',
 };
-
-const DEFAULT_TYPE_STYLE = { bg: '#f5f5f5', color: '#616161', border: '#e0e0e0' };
 
 const formatNumber = (value: number, digits = 1) =>
     value.toLocaleString('es-AR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -39,21 +38,21 @@ export default function BatchWeightLogTable({ history }: BatchWeightLogTableProp
     }, [history]);
 
     return (
-        <Box sx={{ border: '1px solid #c6c6c6', borderRadius: '4px', overflow: 'hidden' }}>
-            <Box sx={{ display: 'grid', gridTemplateColumns: GRID, bgcolor: '#f3f3f3', borderBottom: '2px solid #c6c6c6' }}>
+        <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '4px', overflow: 'hidden' }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: GRID, bgcolor: 'background.default', borderBottom: '2px solid', borderBottomColor: 'divider' }}>
                 {COLUMNS.map((col) => (
                     <Box
                         key={col}
                         sx={{
                             p: 1,
-                            borderRight: '1px solid #c6c6c6',
+                            borderRight: '1px solid', borderRightColor: 'divider',
                             '&:last-child': { borderRight: 0 },
                             display: 'flex',
                             justifyContent: 'center',
                             alignItems: 'center',
                         }}
                     >
-                        <Typography variant="caption" sx={{ fontWeight: 900, color: '#444', fontSize: '0.65rem', letterSpacing: 0.5 }}>
+                        <Typography variant="caption" sx={{ fontWeight: 500, color: 'text.secondary', fontSize: 'support' }}>
                             {col}
                         </Typography>
                     </Box>
@@ -71,7 +70,7 @@ export default function BatchWeightLogTable({ history }: BatchWeightLogTableProp
             {sortedHistory.map((record, index) => {
                 // The list arrives newest first, so the previous point in time is the next row.
                 const previous = index < sortedHistory.length - 1 ? sortedHistory[index + 1] : null;
-                const typeStyle = TYPE_STYLE[record.type] ?? DEFAULT_TYPE_STYLE;
+                const tone = `tone.${TYPE_TONE[record.type] ?? 'neutral'}`;
 
                 const sameComposition =
                     previous != null &&
@@ -103,20 +102,20 @@ export default function BatchWeightLogTable({ history }: BatchWeightLogTableProp
                         sx={{
                             display: 'grid',
                             gridTemplateColumns: GRID,
-                            borderBottom: '1px solid #e0e0e0',
+                            borderBottom: '1px solid', borderBottomColor: 'divider',
                             '&:last-child': { borderBottom: 0 },
-                            bgcolor: isBase ? '#e8f5e9' : 'transparent',
-                            '&:hover': { bgcolor: isBase ? '#dcedc8' : '#f8f9fa' },
+                            bgcolor: isBase ? 'tone.done.soft' : 'transparent',
+                            '&:hover': { bgcolor: isBase ? 'tone.done.soft' : 'action.hover' },
                         }}
                     >
                         <Cell>
-                            <Typography variant="body2" sx={{ fontWeight: 900, fontSize: '0.75rem', color: isBase ? '#2e7d32' : '#555' }}>
+                            <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'data', color: isBase ? 'tone.done.main' : 'text.secondary' }}>
                                 {record.weighing_date}
                             </Typography>
                         </Cell>
 
                         <Cell align="flex-start">
-                            <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.7rem', color: '#333' }}>
+                            <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'data', color: 'text.primary' }}>
                                 {(record as any).activity_name || '-'}
                             </Typography>
                         </Cell>
@@ -125,15 +124,13 @@ export default function BatchWeightLogTable({ history }: BatchWeightLogTableProp
                             <Typography
                                 variant="caption"
                                 sx={{
-                                    fontWeight: 900,
-                                    fontSize: '0.58rem',
+                                    fontWeight: 600,
+                                    fontSize: 'min',
                                     px: 1,
                                     py: 0.2,
-                                    borderRadius: '2px',
-                                    bgcolor: typeStyle.bg,
-                                    color: typeStyle.color,
-                                    border: '1px solid',
-                                    borderColor: typeStyle.border,
+                                    borderRadius: '6px',
+                                    bgcolor: `${tone}.soft`,
+                                    color: `${tone}.main`,
                                 }}
                             >
                                 {record.type}
@@ -142,16 +139,16 @@ export default function BatchWeightLogTable({ history }: BatchWeightLogTableProp
 
                         <Cell>
                             {record.caravans_count == null ? (
-                                <Typography variant="caption" sx={{ color: '#b45309', fontSize: '0.62rem', fontWeight: 700 }}>
+                                <Typography variant="caption" sx={{ color: 'tone.attention.main', fontSize: 'min', fontWeight: 600 }}>
                                     sin registrar
                                 </Typography>
                             ) : (
                                 <Box sx={{ textAlign: 'center' }}>
-                                    <Typography variant="body2" sx={{ fontWeight: 800, fontSize: '0.75rem', color: '#333' }}>
+                                    <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'data', color: 'text.primary' }}>
                                         {record.caravans_count}
                                     </Typography>
                                     {record.weighed_count != null && record.weighed_count !== record.caravans_count && (
-                                        <Typography variant="caption" sx={{ display: 'block', fontSize: '0.58rem', color: '#b45309' }}>
+                                        <Typography variant="caption" sx={{ display: 'block', fontSize: 'min', color: 'tone.attention.main' }}>
                                             {record.weighed_count} pesadas
                                         </Typography>
                                     )}
@@ -161,11 +158,11 @@ export default function BatchWeightLogTable({ history }: BatchWeightLogTableProp
 
                         <Cell>
                             <Box sx={{ textAlign: 'center' }}>
-                                <Typography variant="body2" sx={{ fontWeight: 900, fontSize: '0.8rem', color: record.weight == null ? '#999' : 'primary.main' }}>
+                                <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'data', color: record.weight == null ? 'text.secondary' : 'primary.main' }}>
                                     {record.weight != null ? formatNumber(record.weight) : '—'}
                                 </Typography>
                                 {record.total_weight != null && (
-                                    <Typography variant="caption" sx={{ display: 'block', fontSize: '0.58rem', color: '#7b61ff', fontWeight: 700 }}>
+                                    <Typography variant="caption" sx={{ display: 'block', fontSize: 'min', color: 'text.secondary', fontWeight: 600 }}>
                                         {formatNumber(record.total_weight, 0)} kg tot.
                                     </Typography>
                                 )}
@@ -174,8 +171,8 @@ export default function BatchWeightLogTable({ history }: BatchWeightLogTableProp
 
                         <Cell>
                             {isBase && (
-                                <Typography variant="caption" sx={{ color: '#2e7d32', fontWeight: 900, letterSpacing: 0.5, fontSize: '0.62rem' }}>
-                                    BASE
+                                <Typography variant="caption" sx={{ color: 'tone.done.main', fontWeight: 600, letterSpacing: 0.5, fontSize: 'min' }}>
+                                    Base
                                 </Typography>
                             )}
 
@@ -185,12 +182,12 @@ export default function BatchWeightLogTable({ history }: BatchWeightLogTableProp
                                 <Stack alignItems="center">
                                     <Typography
                                         variant="caption"
-                                        sx={{ fontWeight: 900, fontSize: '0.66rem', color: headDelta > 0 ? '#1b5e20' : '#9a3412' }}
+                                        sx={{ fontWeight: 600, fontSize: 'data', color: headDelta > 0 ? 'tone.done.main' : 'tone.attention.main' }}
                                     >
                                         {headDelta > 0 ? `+${headDelta}` : headDelta} cab.
                                     </Typography>
                                     {massDelta != null && (
-                                        <Typography variant="caption" sx={{ fontSize: '0.58rem', color: '#7b61ff', fontWeight: 700 }}>
+                                        <Typography variant="caption" sx={{ fontSize: 'min', color: 'text.secondary', fontWeight: 600 }}>
                                             {massDelta > 0 ? '+' : '−'}
                                             {formatNumber(Math.abs(massDelta), 0)} kg
                                         </Typography>
@@ -200,17 +197,17 @@ export default function BatchWeightLogTable({ history }: BatchWeightLogTableProp
 
                             {!isBase && gain != null && (headDelta === 0 || headDelta == null) && (
                                 <Stack direction="row" spacing={0.5} alignItems="center">
-                                    <FuseSvgIcon size={12} sx={{ color: gain >= 0 ? '#4caf50' : '#f44336' }}>
+                                    <FuseSvgIcon size={12} sx={{ color: gain >= 0 ? 'tone.done.main' : 'tone.danger.main' }}>
                                         {gain >= 0 ? 'heroicons-outline:arrow-trending-up' : 'heroicons-outline:arrow-trending-down'}
                                     </FuseSvgIcon>
-                                    <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.7rem', color: gain >= 0 ? '#2e7d32' : '#d32f2f' }}>
+                                    <Typography variant="caption" sx={{ fontWeight: 600, fontSize: 'data', color: gain >= 0 ? 'tone.done.main' : 'tone.danger.main' }}>
                                         {gain > 0 ? `+${formatNumber(gain)}` : formatNumber(gain)}
                                     </Typography>
                                 </Stack>
                             )}
 
                             {!isBase && gain == null && (headDelta === 0 || headDelta == null) && (
-                                <Typography variant="caption" sx={{ color: '#999', fontSize: '0.62rem' }}>
+                                <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min' }}>
                                     —
                                 </Typography>
                             )}
@@ -227,7 +224,7 @@ function Cell({ children, align = 'center' }: { children: React.ReactNode; align
         <Box
             sx={{
                 p: 1,
-                borderRight: '1px solid #e0e0e0',
+                borderRight: '1px solid', borderRightColor: 'divider',
                 '&:last-child': { borderRight: 0 },
                 display: 'flex',
                 justifyContent: align,

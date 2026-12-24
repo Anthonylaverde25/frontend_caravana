@@ -132,7 +132,7 @@ function DataTableTopToolbar<TData extends MRT_RowData>({ table }: MRT_TopToolba
 						display: 'flex',
 						justifyContent: 'center',
 						width: '100%',
-						fontSize: 13
+						fontSize: 'support'
 					}
 				}}
 			/>

@@ -156,7 +156,7 @@ export const RegisterEntryConfirmView: React.FC = () => {
             onClick={() => submit()}
             disabled={register.isPending}
             startIcon={<FuseSvgIcon size={18}>heroicons-outline:check</FuseSvgIcon>}
-            sx={{ px: 3, fontWeight: 700, borderRadius: '6px', textTransform: 'none' }}
+            sx={{ px: 3, fontWeight: 600, borderRadius: '6px', textTransform: 'none' }}
           >
             {register.isPending ? 'Registrando…' : `Registrar ingreso · ${received} caravana(s)`}
           </Button>

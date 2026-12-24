@@ -48,7 +48,7 @@ export default function ManageCompanyActivitiesDialog({
               width: 36,
               height: 36,
               borderRadius: '8px',
-              bgcolor: '#f1f5f9',
+              bgcolor: 'action.hover',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -58,7 +58,7 @@ export default function ManageCompanyActivitiesDialog({
             <FuseSvgIcon size={20}>heroicons-outline:arrows-right-left</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+            <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
               Flujo Productivo & Actividades
             </Typography>
             <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>

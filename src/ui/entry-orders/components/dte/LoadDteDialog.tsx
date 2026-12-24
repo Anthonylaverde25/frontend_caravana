@@ -83,7 +83,7 @@ export const LoadDteDialog: React.FC<LoadDteDialogProps> = ({ orderId, withoutDo
     >
       <Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
         <Box sx={{ minWidth: 0 }}>
-          <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
             Cargar DTE
           </Typography>
           {order && (
@@ -140,7 +140,7 @@ export const LoadDteDialog: React.FC<LoadDteDialogProps> = ({ orderId, withoutDo
           disabled={!order || isPending}
           onClick={submit}
           startIcon={isPending ? <CircularProgress size={14} color="inherit" /> : undefined}
-          sx={{ px: 4, fontWeight: 700, borderRadius: '6px', textTransform: 'none' }}
+          sx={{ px: 4, fontWeight: 600, borderRadius: '6px', textTransform: 'none' }}
         >
           {isPending ? 'Cargando…' : 'Cargar DTE'}
         </Button>

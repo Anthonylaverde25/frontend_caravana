@@ -55,7 +55,7 @@ export default function PaddockAreaFigures({ paddock, readOnly = false }: { padd
 			>
 				<Box
 					component="span"
-					sx={{ fontWeight: 700 }}
+					sx={{ fontWeight: 600 }}
 				>
 					Medidas en el mapa: {hectares(measured.measuredHa)}
 				</Box>

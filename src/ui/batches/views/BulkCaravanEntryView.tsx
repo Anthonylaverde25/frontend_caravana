@@ -67,10 +67,10 @@ function BulkCaravanEntryView() {
           <Stack direction="row" spacing={1} alignItems="center">
             <FuseSvgIcon size={20} sx={{ color: 'primary.main' }}>heroicons-outline:home-modern</FuseSvgIcon>
             <Box>
-              <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', lineHeight: 1 }}>
+              <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontWeight: 600, lineHeight: 1 }}>
                 Establecimiento
               </Typography>
-              <Typography variant="body1" sx={{ fontWeight: 700 }}>
+              <Typography variant="body1" sx={{ fontWeight: 600 }}>
                 {batch.getFarm().name}
               </Typography>
             </Box>
@@ -81,10 +81,10 @@ function BulkCaravanEntryView() {
           <Stack direction="row" spacing={1} alignItems="center">
             <FuseSvgIcon size={20} sx={{ color: 'primary.main' }}>heroicons-outline:queue-list</FuseSvgIcon>
             <Box>
-              <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', lineHeight: 1 }}>
+              <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontWeight: 600, lineHeight: 1 }}>
                 Lote Seleccionado
               </Typography>
-              <Typography variant="body1" sx={{ fontWeight: 700, color: 'primary.main' }}>
+              <Typography variant="body1" sx={{ fontWeight: 600, color: 'primary.main' }}>
                 {name}
               </Typography>
             </Box>

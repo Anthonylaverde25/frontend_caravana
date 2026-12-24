@@ -1,4 +1,4 @@
-import { Box, Typography, alpha } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 
 interface ManagementSystemSelectorProps {
@@ -13,15 +13,13 @@ const OPTIONS = [
     value: false,
     label: 'A campo (extensivo)',
     description: 'Pastura, verdeo o campo natural',
-    icon: 'heroicons-outline:sun',
-    color: '#16a34a'
+    icon: 'heroicons-outline:sun'
   },
   {
     value: true,
     label: 'A corral (confinado)',
     description: 'Alimentación en batea, corral o piquete de acostumbramiento',
-    icon: 'heroicons-outline:home',
-    color: '#ea580c'
+    icon: 'heroicons-outline:home'
   }
 ] as const;
 
@@ -41,9 +39,9 @@ export default function ManagementSystemSelector({
     <Box>
       <Typography
         variant="caption"
-        sx={{ fontWeight: 700, color: 'text.secondary', display: 'block', mb: 1 }}
+        sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', mb: 1 }}
       >
-        SISTEMA DE MANEJO *
+        Sistema de manejo *
       </Typography>
 
       <Box sx={{ display: 'flex', gap: 1.5 }}>
@@ -69,24 +67,24 @@ export default function ManagementSystemSelector({
                 cursor: 'pointer',
                 borderRadius: '8px',
                 border: 2,
-                borderColor: isSelected ? option.color : 'divider',
-                bgcolor: isSelected ? alpha(option.color, 0.08) : 'action.hover',
+                borderColor: isSelected ? 'primary.main' : 'divider',
+                bgcolor: isSelected ? 'primary.soft' : 'action.hover',
                 transition: 'all 0.15s',
-                '&:hover': { borderColor: option.color }
+                '&:hover': { borderColor: 'primary.main' }
               }}
             >
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                <Box sx={{ color: option.color, display: 'flex' }}>
+                <Box sx={{ color: isSelected ? 'primary.main' : 'text.secondary', display: 'flex' }}>
                   <FuseSvgIcon size={18}>{option.icon}</FuseSvgIcon>
                 </Box>
-                <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.8rem' }}>
+                <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support' }}>
                   {option.label}
                 </Typography>
               </Box>
               <Typography
                 variant="caption"
                 color="text.secondary"
-                sx={{ fontSize: '0.68rem', lineHeight: 1.3, display: 'block' }}
+                sx={{ fontSize: 'min', lineHeight: 1.3, display: 'block' }}
               >
                 {option.description}
               </Typography>
@@ -97,7 +95,7 @@ export default function ManagementSystemSelector({
 
       <Typography
         variant="caption"
-        sx={{ display: 'block', mt: 0.75, color: error ? 'error.main' : 'text.secondary', fontSize: '0.68rem' }}
+        sx={{ display: 'block', mt: 0.75, color: error ? 'error.main' : 'text.secondary', fontSize: 'min' }}
       >
         {error || 'Puede cambiarse más adelante sin mover animales ni alterar el tipo de lote.'}
       </Typography>

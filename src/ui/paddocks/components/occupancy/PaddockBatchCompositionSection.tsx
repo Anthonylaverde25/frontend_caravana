@@ -20,7 +20,7 @@ export default function PaddockBatchCompositionSection({ overview, isLoading }: 
 
 	return (
 		<Box>
-			<Typography sx={{ fontSize: '0.82rem', fontWeight: 700, mb: 1 }}>Composición</Typography>
+			<Typography sx={{ fontSize: 'support', fontWeight: 600, mb: 1 }}>Composición</Typography>
 			{isLoading ? (
 				<Stack spacing={1}>
 					<Skeleton
@@ -57,7 +57,7 @@ export default function PaddockBatchCompositionSection({ overview, isLoading }: 
 						<Stack
 							direction="row"
 							justifyContent="space-between"
-							sx={{ mt: 0.75, fontSize: '0.76rem', color: 'text.secondary' }}
+							sx={{ mt: 0.75, fontSize: 'support', color: 'text.secondary' }}
 						>
 							<Stack
 								direction="row"
@@ -95,10 +95,10 @@ export default function PaddockBatchCompositionSection({ overview, isLoading }: 
 					{categories.length > 0 && (
 						<Stack
 							spacing={0.5}
-							sx={(theme) => ({
+							sx={() => ({
 								p: 1.25,
 								borderRadius: '8px',
-								bgcolor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.03)' : '#F8FAFC',
+								bgcolor: 'background.default',
 								border: 1,
 								borderColor: 'divider'
 							})}
@@ -128,7 +128,7 @@ export default function PaddockBatchCompositionSection({ overview, isLoading }: 
 									>
 										<Typography
 											sx={{
-												fontSize: isSex ? '0.76rem' : '0.8rem',
+												fontSize: isSex ? 'support' : 'support',
 												fontWeight: isSex ? 400 : 600,
 												color: isSex ? 'text.secondary' : 'text.primary',
 												pl: isSex ? 1.5 : 0
@@ -138,14 +138,14 @@ export default function PaddockBatchCompositionSection({ overview, isLoading }: 
 										</Typography>
 										<Typography
 											sx={{
-												fontSize: '0.78rem',
+												fontSize: 'support',
 												color: 'text.secondary',
 												fontVariantNumeric: 'tabular-nums'
 											}}
 										>
 											<Box
 												component="span"
-												sx={{ fontWeight: 700, color: 'text.primary' }}
+												sx={{ fontWeight: 600, color: 'text.primary' }}
 											>
 												{`${row.count.toLocaleString('es-AR')} cab.`}
 											</Box>

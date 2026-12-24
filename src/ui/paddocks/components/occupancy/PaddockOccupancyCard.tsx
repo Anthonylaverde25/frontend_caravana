@@ -12,10 +12,6 @@ interface PaddockOccupancyCardProps {
 	onSelect: (paddockId: number) => void;
 }
 
-const SERVICE_ACCENT = '#C2410C';
-/** Same slate as the detail badge: the service ended and only its bulls are left. */
-const ENDED_ACCENT = '#64748B';
-
 /**
  * Compact selectable paddock card for the sidebar rail.
  * Surfaces occupancy state, area, stock load, active service, and open alerts at a glance.
@@ -38,6 +34,9 @@ export default function PaddockOccupancyCard({ paddock, selected, onSelect }: Pa
 	const batchLabel =
 		paddock.batches.length === 1 ? '1 lote' : paddock.batches.length > 1 ? `${paddock.batches.length} lotes` : null;
 
+	// Once the service ended, only its bulls are left.
+	const serviceTone = paddock.service && serviceEnded(paddock.service) ? 'tone.neutral' : 'tone.progress';
+
 	return (
 		<ButtonBase
 			component="button"
@@ -53,7 +52,7 @@ export default function PaddockOccupancyCard({ paddock, selected, onSelect }: Pa
 				border: 1,
 				borderColor: selected ? 'primary.main' : alpha(theme.palette.text.primary, 0.1),
 				bgcolor: selected
-					? alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.18 : 0.1)
+					? 'primary.soft'
 					: 'background.paper',
 				boxShadow: selected
 					? `0 2px 8px ${alpha(theme.palette.primary.main, 0.14)}`
@@ -66,10 +65,8 @@ export default function PaddockOccupancyCard({ paddock, selected, onSelect }: Pa
 				'&:hover': {
 					borderColor: selected ? 'primary.main' : alpha(theme.palette.text.primary, 0.22),
 					bgcolor: selected
-						? alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.22 : 0.13)
-						: theme.palette.mode === 'dark'
-							? 'rgba(255,255,255,0.06)'
-							: '#FFFFFF',
+						? 'primary.soft'
+						: 'background.paper',
 					boxShadow: selected
 						? `0 2px 8px ${alpha(theme.palette.primary.main, 0.18)}`
 						: '0 2px 6px rgba(15, 23, 42, 0.09)'
@@ -95,8 +92,8 @@ export default function PaddockOccupancyCard({ paddock, selected, onSelect }: Pa
 					<Typography
 						noWrap
 						sx={{
-							fontSize: '0.88rem',
-							fontWeight: 700,
+							fontSize: 'data',
+							fontWeight: 600,
 							color: selected ? 'primary.main' : 'text.primary'
 						}}
 					>
@@ -106,7 +103,7 @@ export default function PaddockOccupancyCard({ paddock, selected, onSelect }: Pa
 						<Chip
 							label="Corral"
 							size="small"
-							sx={{ height: 18, fontSize: '0.65rem', fontWeight: 600 }}
+							sx={{ height: 18, fontSize: 'min', fontWeight: 600 }}
 						/>
 					)}
 				</Stack>
@@ -117,7 +114,7 @@ export default function PaddockOccupancyCard({ paddock, selected, onSelect }: Pa
 					label={statusText}
 					sx={{
 						height: 20,
-						fontSize: '0.66rem',
+						fontSize: 'min',
 						fontWeight: 600,
 						flexShrink: 0,
 						'& .MuiChip-label': { px: 0.75 }
@@ -127,13 +124,13 @@ export default function PaddockOccupancyCard({ paddock, selected, onSelect }: Pa
 
 			<Typography
 				noWrap
-				sx={{ mt: 0.6, fontSize: '0.76rem', color: 'text.secondary' }}
+				sx={{ mt: 0.6, fontSize: 'support', color: 'text.secondary' }}
 			>
 				{paddock.isOccupied && (
 					<Box
 						component="span"
 						sx={{
-							fontWeight: 700,
+							fontWeight: 600,
 							color: 'text.primary',
 							fontVariantNumeric: 'tabular-nums'
 						}}
@@ -155,7 +152,7 @@ export default function PaddockOccupancyCard({ paddock, selected, onSelect }: Pa
 					sx={{ mt: 0.85 }}
 				>
 					{batchLabel && (
-						<Typography sx={{ fontSize: '0.7rem', fontWeight: 600, color: 'text.secondary' }}>
+						<Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}>
 							{batchLabel}
 						</Typography>
 					)}
@@ -172,27 +169,27 @@ export default function PaddockOccupancyCard({ paddock, selected, onSelect }: Pa
 								px: 0.75,
 								py: 0.15,
 								borderRadius: '4px',
-								bgcolor: serviceEnded(paddock.service) ? ENDED_ACCENT : SERVICE_ACCENT,
-								color: '#FFFFFF'
+								bgcolor: `${serviceTone}.soft`,
+								color: `${serviceTone}.main`
 							}}
 						>
 							<FuseSvgIcon size={11}>heroicons-outline:fire</FuseSvgIcon>
 							<Typography
 								component="span"
-								sx={{ fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.04em', lineHeight: 1.3 }}
+								sx={{ fontSize: 'min', fontWeight: 600, lineHeight: 1.3 }}
 							>
-								{serviceEnded(paddock.service) ? 'TOROS SOLOS' : 'EN SERVICIO'}
+								{serviceEnded(paddock.service) ? 'Toros solos' : 'En servicio'}
 							</Typography>
 							<Typography
 								component="span"
 								aria-hidden="true"
-								sx={{ fontSize: '0.62rem', opacity: 0.6 }}
+								sx={{ fontSize: 'min', opacity: 0.6 }}
 							>
 								·
 							</Typography>
 							<Typography
 								component="span"
-								sx={{ fontSize: '0.62rem', fontFamily: 'monospace', fontWeight: 600, lineHeight: 1.3 }}
+								sx={{ fontSize: 'min', fontVariantNumeric: 'tabular-nums', fontWeight: 600, lineHeight: 1.3 }}
 							>
 								{[paddock.service.code, ...paddock.service.together.map((t) => t.code)].join(' + ')}
 							</Typography>
@@ -207,12 +204,12 @@ export default function PaddockOccupancyCard({ paddock, selected, onSelect }: Pa
 								px: 0.75,
 								py: 0.15,
 								borderRadius: '4px',
-								bgcolor: alpha(theme.palette.warning.main, 0.15),
-								color: theme.palette.warning.dark
+								bgcolor: theme.palette.tone.attention.soft,
+								color: theme.palette.tone.attention.main
 							})}
 						>
 							<FuseSvgIcon size={12}>heroicons-outline:exclamation-triangle</FuseSvgIcon>
-							<Typography sx={{ fontSize: '0.66rem', fontWeight: 700, lineHeight: 1.3 }}>
+							<Typography sx={{ fontSize: 'min', fontWeight: 600, lineHeight: 1.3 }}>
 								{paddock.openIncidents.length === 1
 									? '1 alerta'
 									: `${paddock.openIncidents.length} alertas`}

@@ -124,7 +124,7 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
             <FuseSvgIcon size={20}>heroicons-outline:fire</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1.1rem', lineHeight: 1.2 }}>
+            <Typography variant="h6" sx={{ fontWeight: 600, fontSize: 'section', lineHeight: 1.2 }}>
               Iniciar Servicio: {batch.name}
             </Typography>
             <Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -143,7 +143,7 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
             {w.steps.map((label) => (
               <Step key={label}>
                 <StepLabel>
-                  <Typography variant="caption" sx={{ fontWeight: 700 }}>{label}</Typography>
+                  <Typography variant="caption" sx={{ fontWeight: 600 }}>{label}</Typography>
                 </StepLabel>
               </Step>
             ))}

@@ -30,7 +30,7 @@ export default function LandProfile({ parts }: { parts: EnvironmentPart[] }) {
 					columnGap: 1.25,
 					rowGap: 1,
 					mt: 1.5,
-					fontSize: '0.875rem',
+					fontSize: 'data',
 					fontVariantNumeric: 'tabular-nums'
 				}}
 			>
@@ -54,7 +54,7 @@ export default function LandProfile({ parts }: { parts: EnvironmentPart[] }) {
 				))}
 			</Box>
 			{!isToScale(parts) && (
-				<Typography sx={{ mt: 1, fontSize: '0.8125rem', color: 'text.secondary' }}>
+				<Typography sx={{ mt: 1, fontSize: 'support', color: 'text.secondary' }}>
 					Dibujo sin escala: faltan hectáreas.
 				</Typography>
 			)}

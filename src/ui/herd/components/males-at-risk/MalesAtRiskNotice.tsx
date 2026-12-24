@@ -43,16 +43,16 @@ export default function MalesAtRiskNotice({ batchId, paddockId, batchOf }: Males
 						spacing={0.5}
 						sx={{ borderLeft: 3, borderColor: 'warning.main', pl: 1.5 }}
 					>
-						<Typography sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'warning.dark' }}>
+						<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'warning.dark' }}>
 							{malesAtRiskTitle(males)}
 						</Typography>
-						<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+						<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 							{malesAtRiskCompany(males)}
 						</Typography>
 						{malesAtRiskLines(males).map((line) => (
 							<Typography
 								key={line}
-								sx={{ fontSize: '0.75rem', color: 'text.primary' }}
+								sx={{ fontSize: 'min', color: 'text.primary' }}
 							>
 								{line}
 							</Typography>
@@ -67,7 +67,7 @@ export default function MalesAtRiskNotice({ batchId, paddockId, batchOf }: Males
 								useFlexGap
 							>
 								{batches.length > 1 && (
-									<Typography sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{name}</Typography>
+									<Typography sx={{ fontSize: 'min', fontWeight: 600 }}>{name}</Typography>
 								)}
 								{can(Permission.HERD_ANIMALS_WRITE) && (
 									<Button

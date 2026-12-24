@@ -19,7 +19,7 @@ export function MapTag({ tone, label }: { tone: keyof typeof TAG_TONES; label: s
 				px: 1.1,
 				py: 0.4,
 				borderRadius: '6px',
-				fontSize: '0.78rem',
+				fontSize: 'support',
 				fontWeight: 600,
 				lineHeight: 1.35,
 				...TAG_TONES[tone]

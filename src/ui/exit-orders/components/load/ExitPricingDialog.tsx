@@ -40,7 +40,7 @@ export const ExitPricingDialog: React.FC<ExitPricingDialogProps> = ({ open, form
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					{agreement ? 'Precio pactado (opcional)' : '¿Cómo se cobró?'}
 				</Typography>
@@ -74,7 +74,7 @@ export const ExitPricingDialog: React.FC<ExitPricingDialogProps> = ({ open, form
 			>
 				<Typography
 					variant="body2"
-					sx={{ fontWeight: 700 }}
+					sx={{ fontWeight: 600 }}
 				>
 					{form.totals.amount > 0 ? `Total ${formatMoney(form.totals.amount)}` : 'Sin importe'}
 				</Typography>
@@ -85,7 +85,7 @@ export const ExitPricingDialog: React.FC<ExitPricingDialogProps> = ({ open, form
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

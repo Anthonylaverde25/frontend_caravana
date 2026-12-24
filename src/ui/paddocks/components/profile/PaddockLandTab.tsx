@@ -63,7 +63,7 @@ export default function PaddockLandTab(props: PaddockLandTabProps) {
 							{land.length > 0 ? (
 								<LandProfile parts={land} />
 							) : (
-								<Typography sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+								<Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>
 									Sin cargar: si es loma, media loma o bajo.
 								</Typography>
 							)}

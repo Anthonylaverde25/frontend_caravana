@@ -165,7 +165,7 @@ export function CastrationDialog({ open, onClose, batch, selectedCaravans }: Cas
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					Castrar machos {batch?.name ? `· Lote ${batch.name}` : ''}
 				</Typography>
@@ -232,7 +232,7 @@ export function CastrationDialog({ open, onClose, batch, selectedCaravans }: Cas
 			>
 				<Typography
 					variant="body2"
-					sx={{ color: 'text.secondary', fontSize: '0.82rem' }}
+					sx={{ color: 'text.secondary', fontSize: 'support' }}
 				>
 					{checkedTotal > 0
 						? `${checkedCalves} terneros siguen Ternero · ${checkedToritos} toritos cambian de categoría`
@@ -255,7 +255,7 @@ export function CastrationDialog({ open, onClose, batch, selectedCaravans }: Cas
 								bgcolor: 'primary.main',
 								color: 'primary.contrastText',
 								px: 3,
-								fontWeight: 700,
+								fontWeight: 600,
 								borderRadius: '6px',
 								textTransform: 'none',
 								boxShadow: 'none',

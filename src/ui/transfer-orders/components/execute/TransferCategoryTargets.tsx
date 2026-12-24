@@ -103,7 +103,7 @@ export const TransferCategoryTargets: React.FC<TransferCategoryTargetsProps> = (
             alignItems={{ sm: 'center' }}
           >
             <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 280 }}>
-              <Typography sx={{ fontWeight: 700 }}>{group.categoryLabel}</Typography>
+              <Typography sx={{ fontWeight: 600 }}>{group.categoryLabel}</Typography>
               {group.sex && <Chip size="small" label={SEX_LABEL[group.sex] ?? group.sex} />}
               <Typography variant="caption" color="text.secondary">
                 {group.caravanIds.length} cab.
@@ -162,7 +162,7 @@ export const TransferCategoryTargets: React.FC<TransferCategoryTargetsProps> = (
                     : undefined
                 }
               >
-                <Typography sx={{ fontFamily: 'monospace', minWidth: 140, color: rowErrors[caravan.id] ? 'error.main' : undefined }}>
+                <Typography sx={{ fontVariantNumeric: 'tabular-nums', minWidth: 140, color: rowErrors[caravan.id] ? 'error.main' : undefined }}>
                   {caravan.identification}
                 </Typography>
                 <Typography variant="caption" color="text.secondary" sx={{ minWidth: 140 }}>

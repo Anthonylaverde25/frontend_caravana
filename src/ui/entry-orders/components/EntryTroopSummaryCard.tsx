@@ -22,7 +22,7 @@ export const EntryTroopSummaryCard: React.FC<EntryTroopSummaryCardProps> = ({ ti
   <Paper elevation={0} sx={{ border: 1, borderColor: 'divider', borderRadius: '8px', p: 2 }}>
     <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={2}>
       <Box>
-        <Typography sx={{ fontWeight: 700 }}>{title}</Typography>
+        <Typography sx={{ fontWeight: 600 }}>{title}</Typography>
         {subtitle && (
           <Typography variant="caption" color="text.secondary">
             {subtitle}

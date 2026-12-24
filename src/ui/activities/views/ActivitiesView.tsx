@@ -176,12 +176,12 @@ export default function ActivitiesView({ subHeader }: ActivitiesViewProps = {}) 
 						startIcon={<FuseSvgIcon size={18}>heroicons-outline:clipboard-document-check</FuseSvgIcon>}
 						sx={{
 							textTransform: 'none',
-							fontWeight: 700,
+							fontWeight: 600,
 							borderRadius: '4px',
 							bgcolor: 'white',
-							borderColor: '#c6c6c6',
+							borderColor: 'divider',
 							color: 'text.primary',
-							'&:hover': { bgcolor: '#f5f5f5' },
+							'&:hover': { bgcolor: 'action.hover' },
 						}}
 					>
 						Registrar transferencia
@@ -194,7 +194,7 @@ export default function ActivitiesView({ subHeader }: ActivitiesViewProps = {}) 
 						startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus</FuseSvgIcon>}
 						sx={{
 							textTransform: 'none',
-							fontWeight: 700,
+							fontWeight: 600,
 							borderRadius: '4px',
 							boxShadow: 'none',
 							'&:hover': { boxShadow: 'none' },
@@ -220,16 +220,16 @@ export default function ActivitiesView({ subHeader }: ActivitiesViewProps = {}) 
 				PaperProps={{
 					sx: {
 						boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
-						border: '1px solid #e0e0e0',
+						border: '1px solid', borderColor: 'divider',
 						minWidth: 240,
 						borderRadius: '8px',
 					},
 				}}
 			>
-				<Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid #f0f0f0', mb: 1 }}>
+				<Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid', borderBottomColor: 'divider', mb: 1 }}>
 					<Typography
 						variant="caption"
-						sx={{ fontWeight: 900, color: '#999', textTransform: 'uppercase', fontSize: '0.65rem' }}
+						sx={{ fontWeight: 600, color: 'text.secondary', fontSize: 'min' }}
 					>
 						{selectedBatch?.name}
 					</Typography>
@@ -237,7 +237,7 @@ export default function ActivitiesView({ subHeader }: ActivitiesViewProps = {}) 
 
 				<MenuItem
 					onClick={handleTransfer}
-					sx={{ fontSize: '0.8rem', fontWeight: 700, py: 1.2, px: 2, gap: 1.5 }}
+					sx={{ fontSize: 'support', fontWeight: 600, py: 1.2, px: 2, gap: 1.5 }}
 				>
 					<FuseSvgIcon size={18}>heroicons-outline:arrows-right-left</FuseSvgIcon>
 					Transferir animales
@@ -245,7 +245,7 @@ export default function ActivitiesView({ subHeader }: ActivitiesViewProps = {}) 
 
 				<MenuItem
 					onClick={handlePrintCact01}
-					sx={{ fontSize: '0.8rem', fontWeight: 700, py: 1.2, px: 2, gap: 1.5 }}
+					sx={{ fontSize: 'support', fontWeight: 600, py: 1.2, px: 2, gap: 1.5 }}
 				>
 					<FuseSvgIcon size={18}>heroicons-outline:printer</FuseSvgIcon>
 					Imprimir Planilla CACT-01
@@ -253,7 +253,7 @@ export default function ActivitiesView({ subHeader }: ActivitiesViewProps = {}) 
 
 				<MenuItem
 					onClick={handleChangeManagement}
-					sx={{ fontSize: '0.8rem', fontWeight: 700, py: 1.2, px: 2, gap: 1.5 }}
+					sx={{ fontSize: 'support', fontWeight: 600, py: 1.2, px: 2, gap: 1.5 }}
 				>
 					<FuseSvgIcon size={18}>
 						{selectedBatch?.isConfined === true ? 'heroicons-outline:sun' : 'heroicons-outline:home'}

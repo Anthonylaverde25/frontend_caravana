@@ -89,12 +89,12 @@ export const VoidExitSaleDialog: React.FC<VoidExitSaleDialogProps> = ({ order, o
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					Anular venta ·{' '}
 					<Box
 						component="span"
-						sx={{ fontFamily: 'monospace' }}
+						sx={{ fontVariantNumeric: 'tabular-nums' }}
 					>
 						{order?.code}
 					</Box>
@@ -181,7 +181,7 @@ export const VoidExitSaleDialog: React.FC<VoidExitSaleDialogProps> = ({ order, o
 						color="error"
 						sx={{
 							px: 3.5,
-							fontWeight: 700,
+							fontWeight: 600,
 							borderRadius: '6px',
 							textTransform: 'none',
 							boxShadow: 'none'

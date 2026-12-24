@@ -39,13 +39,13 @@ export const ResultsHeader = ({
           <TableChartIcon sx={{ fontSize: 18 }} />
         </Avatar>
         <Box>
-          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>Resultados del Análisis</Typography>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>Resultados del Análisis</Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Typography variant="caption" color="text.secondary">{animalCount} animales detectados</Typography>
             <Chip 
               label={ocrProvider === 'azure' ? 'Azure Engine' : 'Google AI Engine'} 
               size="small" 
-              sx={{ height: 16, fontSize: '0.6rem', bgcolor: (theme) => alpha(ocrProvider === 'azure' ? '#0078d4' : '#4285f4', 0.1), color: ocrProvider === 'azure' ? '#0078d4' : '#4285f4', borderColor: 'transparent' }} 
+              sx={{ height: 16, fontSize: 'min', bgcolor: 'primary.soft', color: 'primary.main', borderColor: 'transparent' }} 
             />
             {suggestedWorkdayCode && (
               <Chip 
@@ -54,8 +54,8 @@ export const ResultsHeader = ({
                 size="small" 
                 sx={{ 
                   height: 16, 
-                  fontSize: '0.6rem', 
-                  fontWeight: 700,
+                  fontSize: 'min', 
+                  fontWeight: 600,
                   bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08), 
                   color: 'primary.main', 
                   borderColor: 'transparent',
@@ -71,7 +71,7 @@ export const ResultsHeader = ({
         {importStatus === 'done' && importResult && (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'success.main' }}>
             <CheckCircleIcon sx={{ fontSize: 16 }} />
-            <Typography variant="caption" fontWeight="bold">{importResult.imported} importados</Typography>
+            <Typography variant="caption" fontWeight={600}>{importResult.imported} importados</Typography>
           </Box>
         )}
 
@@ -79,7 +79,7 @@ export const ResultsHeader = ({
           variant="outlined"
           onClick={onReset}
           size="small"
-          sx={{ borderRadius: 2, textTransform: 'none', fontSize: '0.75rem' }}
+          sx={{ borderRadius: 2, textTransform: 'none', fontSize: 'min' }}
           startIcon={<CloudUploadIcon />}
         >
           Nuevo Documento
@@ -91,7 +91,7 @@ export const ResultsHeader = ({
           onClick={onImport}
           disabled={importStatus === 'importing' || importStatus === 'done'}
           size="small"
-          sx={{ borderRadius: 2, textTransform: 'none', px: 3, fontWeight: 700, fontSize: '0.75rem' }}
+          sx={{ borderRadius: 2, textTransform: 'none', px: 3, fontWeight: 600, fontSize: 'min' }}
           startIcon={importStatus === 'importing' ? <CircularProgress size={16} color="inherit" /> : <StorageIcon />}
         >
           {importStatus === 'importing' ? 'Importando...' : importStatus === 'done' ? 'Importado ✓' : 'Confirmar Importación'}

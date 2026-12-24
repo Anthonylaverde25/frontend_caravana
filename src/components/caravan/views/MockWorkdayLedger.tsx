@@ -49,7 +49,7 @@ const MockWorkdayLedger = () => {
         header: 'CÓDIGO DE JORNADA',
         size: 150,
         Cell: ({ cell }) => (
-          <Typography variant="body2" fontWeight="bold" sx={{ color: 'primary.main', cursor: 'pointer', '&:hover': { textDecoration: 'underline' }}}>
+          <Typography variant="body2" fontWeight={600} sx={{ color: 'primary.main', cursor: 'pointer', '&:hover': { textDecoration: 'underline' }}}>
             {cell.getValue<string>()}
           </Typography>
         ),
@@ -75,7 +75,7 @@ const MockWorkdayLedger = () => {
               label={typeData.label} 
               color={typeData.color as any} 
               size="small" 
-              sx={{ fontWeight: 'bold', borderRadius: 1 }} 
+              sx={{ fontWeight: 600, borderRadius: 1 }} 
             />
           );
         }
@@ -110,7 +110,7 @@ const MockWorkdayLedger = () => {
       }}>
         <TimelineIcon sx={{ fontSize: 48, opacity: 0.8 }} />
         <Box>
-          <Typography variant="h5" fontWeight="700">Historial de Operaciones (Mock)</Typography>
+          <Typography variant="h5" fontWeight={600}>Historial de Operaciones (Mock)</Typography>
           <Typography variant="body2" sx={{ opacity: 0.8 }}>
             Aquí podrás auditar todas las jornadas de trabajo realizadas. Haz click en un código para ver el detalle de los animales procesados ese día.
           </Typography>

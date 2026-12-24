@@ -16,7 +16,7 @@ export const hasValue = (...values: unknown[]): boolean => values.some((value) =
 export const filledSx = { '& .MuiFilledInput-root': { bgcolor: 'action.hover' } } as const;
 
 export const kgAdornment = (
-  <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', ml: 1 }}>
+  <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', ml: 1 }}>
     KG
   </Typography>
 );
@@ -44,7 +44,7 @@ export const Kicker: React.FC<{ children: React.ReactNode; sx?: SxProps<Theme>; 
   <Typography
     component={component}
     sx={[
-      { m: 0, fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'text.secondary' },
+      { m: 0, fontSize: 'min', fontWeight: 600, color: 'text.secondary' },
       ...(Array.isArray(sx) ? sx : [sx])
     ]}
   >

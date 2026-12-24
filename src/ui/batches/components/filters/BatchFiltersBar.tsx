@@ -12,7 +12,6 @@ import {
   IconButton,
   Typography,
   useTheme,
-  alpha,
   Badge,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
@@ -64,10 +63,9 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
   extraFilters,
 }) => {
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
-  const borderColor = isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0';
-  const controlBg = isDark ? 'rgba(255, 255, 255, 0.04)' : '#ffffff';
+  const borderColor = theme.palette.divider;
+  const controlBg = theme.palette.background.paper;
 
   const operationalStatusOptions: {
     id: BatchOperationalStatus;
@@ -86,7 +84,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
         p: 2.5,
         borderBottom: 1,
         borderColor: 'divider',
-        bgcolor: isDark ? 'background.default' : '#f8fafc',
+        bgcolor: 'background.default',
       }}
     >
       {/* Top Row: Search Input */}
@@ -144,7 +142,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
                     <FuseSvgIcon size={16} sx={{ color: 'text.secondary' }}>
                       heroicons-outline:rectangle-stack
                     </FuseSvgIcon>
-                    <Typography variant="body2" sx={{ fontSize: '0.82rem', fontWeight: 500 }}>
+                    <Typography variant="body2" sx={{ fontSize: 'support', fontWeight: 500 }}>
                       Todos los Lotes
                     </Typography>
                   </Stack>
@@ -156,7 +154,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
                   <FuseSvgIcon size={16} sx={{ color: 'primary.main' }}>
                     {opt?.icon || 'heroicons-outline:rectangle-stack'}
                   </FuseSvgIcon>
-                  <Typography variant="body2" sx={{ fontSize: '0.82rem', fontWeight: 700, color: 'primary.main' }}>
+                  <Typography variant="body2" sx={{ fontSize: 'support', fontWeight: 600, color: 'primary.main' }}>
                     {opt?.label || selected}
                   </Typography>
                 </Stack>
@@ -173,7 +171,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
                   <FuseSvgIcon size={16} sx={{ color: 'text.secondary' }}>
                     {opt.icon}
                   </FuseSvgIcon>
-                  <Typography variant="body2" sx={{ fontSize: '0.82rem' }}>
+                  <Typography variant="body2" sx={{ fontSize: 'support' }}>
                     {opt.label}
                   </Typography>
                 </Stack>
@@ -198,7 +196,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
                     <FuseSvgIcon size={16} sx={{ color: 'text.secondary' }}>
                       heroicons-outline:tag
                     </FuseSvgIcon>
-                    <Typography variant="body2" sx={{ fontSize: '0.82rem', fontWeight: 500 }}>
+                    <Typography variant="body2" sx={{ fontSize: 'support', fontWeight: 500 }}>
                       Todas las Actividades
                     </Typography>
                   </Stack>
@@ -210,7 +208,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
                   <FuseSvgIcon size={16} sx={{ color: 'primary.main' }}>
                     heroicons-outline:tag
                   </FuseSvgIcon>
-                  <Typography variant="body2" sx={{ fontSize: '0.82rem', fontWeight: 700, color: 'primary.main' }}>
+                  <Typography variant="body2" sx={{ fontSize: 'support', fontWeight: 600, color: 'primary.main' }}>
                     {opt?.name || `Actividad #${selected}`}
                   </Typography>
                 </Stack>
@@ -232,7 +230,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
                   alignItems="center"
                   sx={{ width: '100%' }}
                 >
-                  <Typography variant="body2" sx={{ fontSize: '0.82rem' }}>
+                  <Typography variant="body2" sx={{ fontSize: 'support' }}>
                     {opt.name}
                   </Typography>
                   <Chip
@@ -240,8 +238,8 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
                     label={opt.count}
                     sx={{
                       height: 18,
-                      fontSize: '0.65rem',
-                      fontWeight: 700,
+                      fontSize: 'min',
+                      fontWeight: 600,
                       bgcolor: 'action.hover',
                     }}
                   />
@@ -267,7 +265,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
                     <FuseSvgIcon size={16} sx={{ color: 'text.secondary' }}>
                       heroicons-outline:squares-2x2
                     </FuseSvgIcon>
-                    <Typography variant="body2" sx={{ fontSize: '0.82rem', fontWeight: 500 }}>
+                    <Typography variant="body2" sx={{ fontSize: 'support', fontWeight: 500 }}>
                       Todos los Tipos
                     </Typography>
                   </Stack>
@@ -279,7 +277,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
                   <FuseSvgIcon size={16} sx={{ color: 'primary.main' }}>
                     heroicons-outline:squares-2x2
                   </FuseSvgIcon>
-                  <Typography variant="body2" sx={{ fontSize: '0.82rem', fontWeight: 700, color: 'primary.main' }}>
+                  <Typography variant="body2" sx={{ fontSize: 'support', fontWeight: 600, color: 'primary.main' }}>
                     {opt?.name || `Tipo #${selected}`}
                   </Typography>
                 </Stack>
@@ -301,7 +299,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
                   alignItems="center"
                   sx={{ width: '100%' }}
                 >
-                  <Typography variant="body2" sx={{ fontSize: '0.82rem' }}>
+                  <Typography variant="body2" sx={{ fontSize: 'support' }}>
                     {opt.name}
                   </Typography>
                   <Chip
@@ -309,8 +307,8 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
                     label={opt.count}
                     sx={{
                       height: 18,
-                      fontSize: '0.65rem',
-                      fontWeight: 700,
+                      fontSize: 'min',
+                      fontWeight: 600,
                       bgcolor: 'action.hover',
                     }}
                   />
@@ -339,7 +337,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
                       <FuseSvgIcon size={16} sx={{ color: 'text.secondary' }}>
                         heroicons-outline:building-office-2
                       </FuseSvgIcon>
-                      <Typography variant="body2" sx={{ fontSize: '0.82rem', fontWeight: 500 }}>
+                      <Typography variant="body2" sx={{ fontSize: 'support', fontWeight: 500 }}>
                         Todos los Campos
                       </Typography>
                     </Stack>
@@ -351,7 +349,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
                     <FuseSvgIcon size={16} sx={{ color: 'primary.main' }}>
                       heroicons-outline:building-office-2
                     </FuseSvgIcon>
-                    <Typography variant="body2" sx={{ fontSize: '0.82rem', fontWeight: 700 }}>
+                    <Typography variant="body2" sx={{ fontSize: 'support', fontWeight: 600 }}>
                       {opt?.name || `Campo #${selected}`}
                     </Typography>
                   </Stack>
@@ -373,7 +371,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
                     alignItems="center"
                     sx={{ width: '100%' }}
                   >
-                    <Typography variant="body2" sx={{ fontSize: '0.82rem' }}>
+                    <Typography variant="body2" sx={{ fontSize: 'support' }}>
                       {opt.name}
                     </Typography>
                     <Chip
@@ -381,8 +379,8 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
                       label={opt.count}
                       sx={{
                         height: 18,
-                        fontSize: '0.65rem',
-                        fontWeight: 700,
+                        fontSize: 'min',
+                        fontWeight: 600,
                         bgcolor: 'action.hover',
                       }}
                     />
@@ -400,7 +398,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
             onChange={(e) => onLifecycleStatusChange(e.target.value as BatchLifecycleStatus)}
             displayEmpty
             renderValue={(selected) => (
-              <Typography variant="body2" sx={{ fontSize: '0.82rem', fontWeight: 500 }}>
+              <Typography variant="body2" sx={{ fontSize: 'support', fontWeight: 500 }}>
                 {selected === 'ALL'
                   ? 'Todos los estados'
                   : selected === 'ACTIVE'
@@ -429,7 +427,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
             sx={{
               borderRadius: '6px',
               textTransform: 'none',
-              fontSize: '0.78rem',
+              fontSize: 'support',
               fontWeight: 600,
               color: 'text.secondary',
               borderColor,
@@ -446,7 +444,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
                 label={activeFiltersCount}
                 size="small"
                 color="primary"
-                sx={{ height: 18, fontSize: '0.65rem', fontWeight: 800 }}
+                sx={{ height: 18, fontSize: 'min', fontWeight: 600 }}
               />
             </Stack>
           </Button>
@@ -472,8 +470,8 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
             variant="overline"
             sx={{
               color: 'text.secondary',
-              fontWeight: 700,
-              fontSize: '0.72rem',
+              fontWeight: 600,
+              fontSize: 'min',
               letterSpacing: '0.5px',
             }}
           >
@@ -486,8 +484,8 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
             icon={<FuseSvgIcon size={14}>heroicons-outline:rectangle-stack</FuseSvgIcon>}
             label={`${summaryKPIs.totalBatches} de ${totalAvailableBatches} lotes`}
             sx={{
-              fontSize: '0.74rem',
-              fontWeight: 700,
+              fontSize: 'min',
+              fontWeight: 600,
               borderColor,
               bgcolor: controlBg,
             }}
@@ -499,8 +497,8 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
             icon={<FuseSvgIcon size={14}>heroicons-outline:users</FuseSvgIcon>}
             label={`${summaryKPIs.totalHeads.toLocaleString()} Cabezas`}
             sx={{
-              fontSize: '0.74rem',
-              fontWeight: 700,
+              fontSize: 'min',
+              fontWeight: 600,
               borderColor,
               bgcolor: controlBg,
               color: 'primary.main',
@@ -511,18 +509,16 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
             <Chip
               size="small"
               icon={
-                <FuseSvgIcon size={14} sx={{ color: '#ea580c !important' }}>
+                <FuseSvgIcon size={14} sx={{ color: 'inherit !important' }}>
                   heroicons-outline:fire
                 </FuseSvgIcon>
               }
               label={`${summaryKPIs.inServiceCount} en Entore`}
               sx={{
-                fontSize: '0.74rem',
-                fontWeight: 800,
-                bgcolor: alpha('#ea580c', 0.12),
-                color: '#ea580c',
-                border: '1px solid',
-                borderColor: alpha('#ea580c', 0.35),
+                fontSize: 'min',
+                fontWeight: 600,
+                bgcolor: 'tone.progress.soft',
+                color: 'tone.progress.main',
               }}
             />
           )}
@@ -534,7 +530,7 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
               icon={<FuseSvgIcon size={14}>heroicons-outline:scale</FuseSvgIcon>}
               label={`Promedio: ${summaryKPIs.averageWeightKg} kg/cab`}
               sx={{
-                fontSize: '0.74rem',
+                fontSize: 'min',
                 fontWeight: 600,
                 borderColor,
                 bgcolor: controlBg,

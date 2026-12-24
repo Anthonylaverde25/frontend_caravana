@@ -76,15 +76,13 @@ export default function PaddockDetailBatches({
 									border: 1,
 									borderColor: alpha(theme.palette.text.primary, 0.1),
 									borderRadius: '8px',
-									bgcolor: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.04)' : '#F1F5F9',
+									bgcolor: 'action.hover',
 									transition: theme.transitions.create(['border-color', 'background-color'], {
 										duration: theme.transitions.duration.shortest
 									}),
 									'&:hover': {
 										bgcolor:
-											theme.palette.mode === 'dark'
-												? 'rgba(255,255,255,0.07)'
-												: '#E9EFF6',
+											'action.hover',
 										borderColor: alpha(theme.palette.text.primary, 0.18)
 									},
 									'&:focus-visible': {
@@ -96,15 +94,15 @@ export default function PaddockDetailBatches({
 								<Box sx={{ minWidth: 0, flex: '1 1 200px' }}>
 									<Typography
 										noWrap
-										sx={{ fontSize: '0.9rem', fontWeight: 700, color: 'text.primary' }}
+										sx={{ fontSize: 'data', fontWeight: 600, color: 'text.primary' }}
 									>
 										{occupant.name}
 									</Typography>
-									<Typography sx={{ fontSize: '0.76rem', color: 'text.secondary', mt: 0.25 }}>
+									<Typography sx={{ fontSize: 'support', color: 'text.secondary', mt: 0.25 }}>
 										<Box
 											component="span"
 											sx={{
-												fontWeight: 700,
+												fontWeight: 600,
 												color: 'text.primary',
 												fontVariantNumeric: 'tabular-nums'
 											}}
@@ -143,7 +141,7 @@ export default function PaddockDetailBatches({
 						bgcolor: 'background.default'
 					}}
 				>
-					<Typography sx={{ fontSize: '0.84rem', color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 						{paddock.daysResting !== null
 							? `Potrero descansando hace ${sinceLabel(paddock.daysResting)}. No tiene lotes asignados actualmente.`
 							: 'Este potrero no tiene lotes asignados actualmente.'}

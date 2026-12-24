@@ -23,7 +23,7 @@ export function CaravanSelectionBanner({
 }: CaravanSelectionBannerProps) {
 	const theme = useTheme();
 	const isDark = theme.palette.mode === 'dark';
-	const active = isDark ? '#60a5fa' : '#0a6ed1';
+	const active = theme.palette.primary.main;
 
 	if (selectedCount === 0) return null;
 
@@ -52,8 +52,8 @@ export function CaravanSelectionBanner({
 						borderRadius: '6px',
 						bgcolor: alpha(active, 0.14),
 						color: active,
-						fontSize: '0.75rem',
-						fontWeight: 700,
+						fontSize: 'min',
+						fontWeight: 600,
 						whiteSpace: 'nowrap'
 					}}
 				>
@@ -71,7 +71,7 @@ export function CaravanSelectionBanner({
 					onClick={onTransfer}
 					startIcon={<FuseSvgIcon size={16}>heroicons-outline:arrows-right-left</FuseSvgIcon>}
 					sx={{
-						fontWeight: 700,
+						fontWeight: 600,
 						textTransform: 'none',
 						px: 2,
 						whiteSpace: 'nowrap',

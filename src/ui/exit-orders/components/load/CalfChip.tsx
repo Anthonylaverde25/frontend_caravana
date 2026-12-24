@@ -31,7 +31,7 @@ export const CalfChip: React.FC<CalfChipProps> = ({ calves, decision, onChange, 
 				label={`Cría ${names} · ${CALF_DECISION_LABELS[value].toLowerCase()}`}
 				onDelete={(e) => setAnchor((e.currentTarget as HTMLElement).parentElement)}
 				deleteIcon={<FuseSvgIcon size={14}>heroicons-outline:chevron-down</FuseSvgIcon>}
-				sx={{ height: 20, fontSize: '0.66rem', fontWeight: 700, ml: 0.5, maxWidth: 220 }}
+				sx={{ height: 20, fontSize: 'min', fontWeight: 600, ml: 0.5, maxWidth: 220 }}
 			/>
 			<Menu
 				anchorEl={anchor}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Box, Button, Chip, Paper, Stack, TextField, Typography, alpha, useTheme } from '@mui/material';
+import { Box, Button, Paper, Stack, TextField, Typography } from '@mui/material';
+import StatusTag from '@/components/status-tag/StatusTag';
 import { useReviewEntryOrderDeviation } from '@/features/entry-orders/hooks/useEntryOrderMutations';
 import { type EntryOrderDeviation, entryOrderErrorMessage } from '@/features/entry-orders/types';
 import { formatDateTime } from '../entryOrderFormat';
@@ -17,11 +18,9 @@ const MAX_CARAVANS = 6;
  * the seller is not involved, unlike the incidents.
  */
 export const EntryOrderDeviationList: React.FC<EntryOrderDeviationListProps> = ({ orderId, deviations }) => {
-  const theme = useTheme();
   const review = useReviewEntryOrderDeviation();
   const [reviewing, setReviewing] = useState<number | null>(null);
   const [note, setNote] = useState('');
-  const accent = theme.palette.mode === 'dark' ? '#fbbf24' : '#a16207';
 
   if (deviations.length === 0) return null;
 
@@ -38,7 +37,7 @@ export const EntryOrderDeviationList: React.FC<EntryOrderDeviationListProps> = (
 
   return (
     <Box>
-      <Typography variant="overline" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+      <Typography variant="overline" sx={{ fontWeight: 600, color: 'text.secondary' }}>
         Desvíos del plan
       </Typography>
       <Stack spacing={1} sx={{ mt: 0.5 }}>
@@ -50,20 +49,16 @@ export const EntryOrderDeviationList: React.FC<EntryOrderDeviationListProps> = (
             <Paper
               key={deviation.id}
               elevation={0}
-              sx={{ p: 1.5, border: 1, borderColor: isOpen ? alpha(accent, 0.4) : 'divider', borderRadius: '6px', bgcolor: isOpen ? alpha(accent, 0.05) : undefined }}
+              sx={{ p: 1.5, border: 1, borderColor: isOpen ? 'tone.attention.main' : 'divider', borderRadius: '6px', bgcolor: isOpen ? 'tone.attention.soft' : undefined }}
             >
               <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                 <Box sx={{ flexGrow: 1, minWidth: 0 }}>
                   <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.25 }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>
+                    <Typography sx={{ fontWeight: 600, fontSize: 'data' }}>
                       {deviation.kind_label}
                       {deviation.head_count > 0 ? ` · ${deviation.head_count} cab.` : ''}
                     </Typography>
-                    <Chip
-                      size="small"
-                      label={isOpen ? 'Por revisar' : 'Revisado'}
-                      sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700, color: isOpen ? accent : 'text.secondary', bgcolor: isOpen ? alpha(accent, 0.12) : 'action.hover' }}
-                    />
+                    <StatusTag tone={isOpen ? 'attention' : 'neutral'}>{isOpen ? 'Por revisar' : 'Revisado'}</StatusTag>
                   </Stack>
                   <Typography variant="body2">
                     <Box component="span" sx={{ color: 'text.secondary' }}>Planificado: </Box>
@@ -74,7 +69,7 @@ export const EntryOrderDeviationList: React.FC<EntryOrderDeviationListProps> = (
                     <strong>{deviation.actual ?? '—'}</strong>
                   </Typography>
                   {caravans && (
-                    <Typography variant="caption" color="text.secondary" component="div" sx={{ fontFamily: 'monospace' }}>
+                    <Typography variant="caption" color="text.secondary" component="div" sx={{ fontVariantNumeric: 'tabular-nums' }}>
                       {caravans}
                     </Typography>
                   )}
@@ -105,7 +100,7 @@ export const EntryOrderDeviationList: React.FC<EntryOrderDeviationListProps> = (
                         inputProps={{ maxLength: 500 }}
                         error={review.isError}
                         helperText={review.isError ? entryOrderErrorMessage(review.error, 'No se pudo marcar como revisado') : undefined}
-                        sx={{ '& .MuiFilledInput-root': { bgcolor: 'action.hover', fontSize: '0.82rem' } }}
+                        sx={{ '& .MuiFilledInput-root': { bgcolor: 'action.hover', fontSize: 'support' } }}
                       />
                       <Button size="small" onClick={() => setReviewing(null)} sx={{ textTransform: 'none', fontWeight: 600 }}>
                         Cancelar
@@ -116,7 +111,7 @@ export const EntryOrderDeviationList: React.FC<EntryOrderDeviationListProps> = (
                         disableElevation
                         disabled={review.isPending}
                         onClick={() => submit(deviation)}
-                        sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', whiteSpace: 'nowrap' }}
+                        sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', whiteSpace: 'nowrap' }}
                       >
                         Marcar revisado
                       </Button>
@@ -132,7 +127,7 @@ export const EntryOrderDeviationList: React.FC<EntryOrderDeviationListProps> = (
                       setNote('');
                       review.reset();
                     }}
-                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', flexShrink: 0 }}
+                    sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', flexShrink: 0 }}
                   >
                     Revisar
                   </Button>

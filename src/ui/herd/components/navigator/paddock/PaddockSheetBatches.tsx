@@ -12,7 +12,7 @@ interface PaddockSheetBatchesProps {
 }
 
 const columns = 'minmax(0, 1.6fr) 110px 80px minmax(0, 1fr) 90px 150px';
-const headSx = { fontSize: '0.72rem', fontWeight: 600, color: 'text.secondary' } as const;
+const headSx = { fontSize: 'min', fontWeight: 600, color: 'text.secondary' } as const;
 
 /** The batches the paddock holds: each one opens its own sheet or moves alone. */
 export function PaddockSheetBatches({ batches, activityOf, canMove, onOpen, onMove }: PaddockSheetBatchesProps) {
@@ -84,40 +84,39 @@ export function PaddockSheetBatches({ batches, activityOf, canMove, onOpen, onMo
 							<Typography
 								role="cell"
 								noWrap
-								sx={{ fontSize: '0.85rem', fontWeight: 700 }}
+								sx={{ fontSize: 'data', fontWeight: 600 }}
 							>
 								{b.name}
 							</Typography>
 							<Typography
-								sx={{ fontSize: '0.7rem', color: 'text.secondary' }}
+								sx={{ fontSize: 'min', color: 'text.secondary' }}
 							>{`en el potrero ${sinceLabel(b.days ?? 0)}`}</Typography>
 						</Box>
 						<Typography
 							role="cell"
 							sx={{
-								fontSize: '0.72rem',
-								fontWeight: 700,
+								fontSize: 'min',
+								fontWeight: 600,
 								color: 'info.dark',
-								textTransform: 'uppercase'
 							}}
 						>
 							{activityOf(b.id) ?? '—'}
 						</Typography>
 						<Typography
 							role="cell"
-							sx={{ fontSize: '0.85rem', fontWeight: 600, textAlign: 'right' }}
+							sx={{ fontSize: 'data', fontWeight: 600, textAlign: 'right' }}
 						>
 							{b.heads}
 						</Typography>
 						<Typography
 							role="cell"
-							sx={{ fontSize: '0.82rem', color: 'text.secondary' }}
+							sx={{ fontSize: 'support', color: 'text.secondary' }}
 						>
 							{kgLabel(b.totalKg)}
 						</Typography>
 						<Typography
 							role="cell"
-							sx={{ fontSize: '0.82rem', color: 'text.secondary' }}
+							sx={{ fontSize: 'support', color: 'text.secondary' }}
 						>
 							{b.females || '—'}
 						</Typography>
@@ -137,7 +136,7 @@ export function PaddockSheetBatches({ batches, activityOf, canMove, onOpen, onMo
 							<Button
 								size="small"
 								onClick={() => onOpen(b.id)}
-								sx={{ textTransform: 'none', fontWeight: 700, minWidth: 0 }}
+								sx={{ textTransform: 'none', fontWeight: 600, minWidth: 0 }}
 							>
 								Ver lote
 							</Button>

@@ -56,26 +56,24 @@ export interface ExternalBatchAssignmentViewProps {
 export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatchAssignmentViewProps = {}) {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
-  const headerBg = isDark ? '#1e293b' : '#f8fafc';
-  const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa';
-  const headerBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0';
-  const bodyBorder = isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9';
+  const headerBg = theme.palette.background.default;
+  const zebraBg = alpha(theme.palette.text.primary, 0.02);
+  const headerBorder = theme.palette.divider;
+  const bodyBorder = theme.palette.divider;
 
   const headerCellStyle = {
     py: 1.5,
     px: 1.5,
-    fontSize: '0.7rem',
-    fontWeight: 700,
-    textTransform: 'uppercase' as const,
-    color: isDark ? '#94a3b8' : '#475569',
+    fontSize: 'support',
+    fontWeight: 600,
+    color: 'text.secondary',
     borderBottom: '1px solid',
     borderRight: '1px solid',
     borderColor: headerBorder,
     whiteSpace: 'nowrap' as const,
-    letterSpacing: '0.04em',
     bgcolor: headerBg,
   };
-  const active = isDark ? '#60a5fa' : '#0a6ed1';
+  const active = theme.palette.primary.main;
 
   const bodyCellStyle = {
     px: 1.5,
@@ -352,8 +350,8 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
             mb: 2,
             borderRadius: '8px',
             border: '1px solid',
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-            bgcolor: isDark ? '#1e293b' : '#ffffff',
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
             boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
           }}
         >
@@ -375,7 +373,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                 maxWidth: { md: 380 },
                 '& .MuiOutlinedInput-root': {
                   borderRadius: '6px',
-                  fontSize: '0.85rem',
+                  fontSize: 'data',
                 },
               }}
               InputProps={{
@@ -399,14 +397,14 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                     const val = selected as number | '';
                     if (val === '' || val == null) {
                       return (
-                        <Typography sx={{ color: 'text.secondary', fontSize: '0.85rem', lineHeight: 1.4 }}>
+                        <Typography sx={{ color: 'text.secondary', fontSize: 'data', lineHeight: 1.4 }}>
                           Todos los Proveedores
                         </Typography>
                       );
                     }
                     const s = suppliers.find(x => x.id === val);
                     return (
-                      <Typography sx={{ fontSize: '0.85rem', lineHeight: 1.4, textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                      <Typography sx={{ fontSize: 'data', lineHeight: 1.4, textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
                         {s ? `${s.name} (${s.commercial_name || s.cuit})` : ''}
                       </Typography>
                     );
@@ -423,21 +421,21 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                   }
                   sx={{
                     borderRadius: '6px',
-                    fontSize: '0.85rem',
+                    fontSize: 'data',
                     '& .MuiOutlinedInput-root': {
                       borderRadius: '6px',
                       '& .MuiInputBase-input': {
                         py: 1.15,
-                        fontSize: '0.85rem',
+                        fontSize: 'data',
                         display: 'flex',
                         alignItems: 'center',
                       },
                     },
                     '& .MuiOutlinedInput-notchedOutline': {
-                      borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#d1d5db',
+                      borderColor: 'divider',
                     },
                     '&:hover .MuiOutlinedInput-notchedOutline': {
-                      borderColor: isDark ? 'rgba(255, 255, 255, 0.25)' : '#9ca3af',
+                      borderColor: 'text.disabled',
                     },
                   }}
                 >
@@ -460,14 +458,14 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                     const val = selected as number | '';
                     if (val === '' || val == null) {
                       return (
-                        <Typography sx={{ color: 'text.secondary', fontSize: '0.85rem', lineHeight: 1.4 }}>
+                        <Typography sx={{ color: 'text.secondary', fontSize: 'data', lineHeight: 1.4 }}>
                           Todos los Lotes
                         </Typography>
                       );
                     }
                     const b = externalBatches.find(x => x.id === val);
                     return (
-                      <Typography sx={{ fontSize: '0.85rem', lineHeight: 1.4, textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                      <Typography sx={{ fontSize: 'data', lineHeight: 1.4, textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
                         {b ? `${b.name} (${b.provider_name || 'Externo'})` : ''}
                       </Typography>
                     );
@@ -484,21 +482,21 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                   }
                   sx={{
                     borderRadius: '6px',
-                    fontSize: '0.85rem',
+                    fontSize: 'data',
                     '& .MuiOutlinedInput-root': {
                       borderRadius: '6px',
                       '& .MuiInputBase-input': {
                         py: 1.15,
-                        fontSize: '0.85rem',
+                        fontSize: 'data',
                         display: 'flex',
                         alignItems: 'center',
                       },
                     },
                     '& .MuiOutlinedInput-notchedOutline': {
-                      borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#d1d5db',
+                      borderColor: 'divider',
                     },
                     '&:hover .MuiOutlinedInput-notchedOutline': {
-                      borderColor: isDark ? 'rgba(255, 255, 255, 0.25)' : '#9ca3af',
+                      borderColor: 'text.disabled',
                     },
                   }}
                 >
@@ -516,7 +514,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                 size="small"
                 variant="outlined"
                 label={`${allEligibleCaravanIds.length} elegibles`}
-                sx={{ height: 30, px: 0.5, fontWeight: 600, whiteSpace: 'nowrap', fontSize: '0.75rem', '& .MuiChip-label': { px: 1 } }}
+                sx={{ height: 30, px: 0.5, fontWeight: 600, whiteSpace: 'nowrap', fontSize: 'min', '& .MuiChip-label': { px: 1 } }}
               />
 
               {/* Toggle de Vista */}
@@ -526,7 +524,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                   size="small"
                   onClick={() => setViewMode(prev => prev === 'flat' ? 'hierarchy' : 'flat')}
                   startIcon={<FuseSvgIcon size={16}>{viewMode === 'flat' ? 'heroicons-outline:building-library' : 'heroicons-outline:table-cells'}</FuseSvgIcon>}
-                  sx={{ whiteSpace: 'nowrap', px: 2, height: 30, textTransform: 'none', fontSize: '0.8rem', borderRadius: '6px' }}
+                  sx={{ whiteSpace: 'nowrap', px: 2, height: 30, textTransform: 'none', fontSize: 'support', borderRadius: '6px' }}
                 >
                   {viewMode === 'flat' ? 'Proveedor → Lotes' : 'Tabla plana'}
                 </Button>
@@ -539,7 +537,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                 startIcon={<FuseSvgIcon size={16}>{selectedCaravanIds.length === allEligibleCaravanIds.length && allEligibleCaravanIds.length > 0 ? 'heroicons-outline:x-mark' : 'heroicons-outline:check-circle'}</FuseSvgIcon>}
                 onClick={handleSelectAllGlobal}
                 disabled={allEligibleCaravanIds.length === 0}
-                sx={{ whiteSpace: 'nowrap', px: 2, height: 30, textTransform: 'none', fontSize: '0.8rem', borderRadius: '6px' }}
+                sx={{ whiteSpace: 'nowrap', px: 2, height: 30, textTransform: 'none', fontSize: 'support', borderRadius: '6px' }}
               >
                 {selectedCaravanIds.length === allEligibleCaravanIds.length && allEligibleCaravanIds.length > 0
                   ? 'Deseleccionar'
@@ -575,8 +573,8 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                   borderRadius: '6px',
                   bgcolor: alpha(active, 0.14),
                   color: active,
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
+                  fontSize: 'min',
+                  fontWeight: 600,
                   whiteSpace: 'nowrap',
                 }}
               >
@@ -595,7 +593,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                 onClick={() => setIsPickerOpen(true)}
                 startIcon={<FuseSvgIcon size={16}>heroicons-outline:arrow-right-start-on-rectangle</FuseSvgIcon>}
                 sx={{
-                  fontWeight: 700,
+                  fontWeight: 600,
                   textTransform: 'none',
                   px: 2,
                   whiteSpace: 'nowrap',
@@ -661,7 +659,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                       bgcolor: isDark
                         ? alpha(active, 0.16)
                         : `linear-gradient(90deg, ${alpha(active, 0.1)} 0%, ${alpha(active, 0.03)} 100%)`,
-                      backgroundColor: isDark ? alpha(active, 0.16) : alpha('#0a6ed1', 0.07),
+                      backgroundColor: 'primary.soft',
                     }}
                   >
                     <Stack direction="row" spacing={1.5} alignItems="center">
@@ -674,7 +672,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                           height: 32,
                           borderRadius: '8px',
                           bgcolor: active,
-                          color: '#ffffff',
+                          color: 'primary.contrastText',
                           flexShrink: 0,
                           boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
                         }}
@@ -682,10 +680,10 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                         <FuseSvgIcon size={18}>heroicons-outline:building-storefront</FuseSvgIcon>
                       </Box>
                       <Box>
-                        <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1.2 }}>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}>
                           {group.providerName}
                         </Typography>
-                        <Typography variant="caption" sx={{ color: isDark ? 'rgba(255, 255, 255, 0.65)' : 'text.secondary', fontWeight: 500 }}>
+                        <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>
                           {group.batches.length} {group.batches.length === 1 ? 'lote' : 'lotes'} &bull; {group.totalTime} cabezas
                         </Typography>
                       </Box>
@@ -696,7 +694,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                       variant="outlined"
                       label={`${group.totalTime} cabezas`}
                       sx={{
-                        fontWeight: 700,
+                        fontWeight: 600,
                         color: active,
                         borderColor: alpha(active, 0.4),
                         bgcolor: 'background.paper',
@@ -711,7 +709,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                     const selectedCountInBatch = batchIds.filter(id => selectedCaravanIds.includes(id)).length;
 
                     return (
-                      <Box key={batch.id} sx={{ '& + &': { borderTop: '2px solid', borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#e5e7eb' } }}>
+                      <Box key={batch.id} sx={{ '& + &': { borderTop: '2px solid', borderColor: 'divider' } }}>
                         {/* Cabecera de Lote */}
                         <Stack
                           direction={{ xs: 'column', md: 'row' }}
@@ -723,7 +721,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                             py: 1.25,
                             borderLeft: '4px solid',
                             borderLeftColor: selectedCountInBatch > 0 ? 'primary.main' : alpha(active, 0.35),
-                            bgcolor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#eef2f7',
+                            bgcolor: 'action.hover',
                           }}
                         >
                           <Stack direction="row" spacing={1.5} alignItems="center">
@@ -743,7 +741,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                               <FuseSvgIcon size={15}>heroicons-outline:rectangle-stack</FuseSvgIcon>
                             </Box>
                             <Box>
-                              <Typography variant="body2" sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1.2 }}>
+                              <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}>
                                 {batch.name}
                               </Typography>
                               <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>
@@ -756,14 +754,14 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                               size="small"
                               variant="outlined"
                               label={`${bCaravans.length} cabezas`}
-                              sx={{ fontSize: '0.72rem', height: 22, fontWeight: 600, bgcolor: 'background.paper' }}
+                              sx={{ fontSize: 'min', height: 22, fontWeight: 600, bgcolor: 'background.paper' }}
                             />
                             {selectedCountInBatch > 0 && (
                               <Chip
                                 size="small"
                                 color="primary"
                                 label={`${selectedCountInBatch} seleccionadas`}
-                                sx={{ fontSize: '0.72rem', height: 22, fontWeight: 700 }}
+                                sx={{ fontSize: 'min', height: 22, fontWeight: 600 }}
                               />
                             )}
                           </Stack>
@@ -797,7 +795,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                               {bCaravans.map((caravan, index) => {
                                 const isSelected = selectedCaravanIds.includes(caravan.id);
                                 const rowBg = isSelected
-                                  ? (isDark ? 'rgba(99, 102, 241, 0.22)' : '#e0e7ff')
+                                  ? 'primary.soft'
                                   : index % 2 === 1
                                   ? zebraBg
                                   : 'inherit';
@@ -811,23 +809,23 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                                     <TableCell sx={{ ...bodyCellStyle, textAlign: 'center', p: 0.5 }}>
                                       <Checkbox checked={isSelected} size="small" sx={{ p: 0.5 }} />
                                     </TableCell>
-                                    <TableCell sx={{ ...bodyCellStyle, textAlign: 'center', color: 'text.secondary', fontSize: '0.75rem', fontWeight: 600 }}>
+                                    <TableCell sx={{ ...bodyCellStyle, textAlign: 'center', color: 'text.secondary', fontSize: 'data', fontWeight: 600 }}>
                                       {index + 1}
                                     </TableCell>
                                     <TableCell sx={bodyCellStyle}>
-                                      <Typography sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'primary.main', fontSize: '0.85rem', lineHeight: 1.1 }}>
+                                      <Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: 'primary.main', fontSize: 'data', lineHeight: 1.1 }}>
                                         #{caravan.identification}
                                       </Typography>
-                                      <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', display: 'block' }}>
+                                      <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}>
                                         {caravan.breed || ''}
                                       </Typography>
                                     </TableCell>
                                      <TableCell sx={bodyCellStyle}>
-                                       <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'text.secondary' }}>
+                                       <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support', color: 'text.secondary' }}>
                                          {caravan.category_name || caravan.category || '-'}
                                        </Typography>
                                        {caravan.subcategory_name && (
-                                         <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', display: 'block' }}>
+                                         <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}>
                                            {caravan.subcategory_name}
                                          </Typography>
                                        )}
@@ -838,13 +836,13 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                                         label={caravan.sex === 'M' ? 'Macho' : 'Hembra'}
                                         color={caravan.sex === 'M' ? 'info' : 'secondary'}
                                         variant="outlined"
-                                        sx={{ fontWeight: 700, fontSize: '0.68rem', height: 22 }}
+                                        sx={{ fontWeight: 600, fontSize: 'min', height: 22 }}
                                       />
                                     </TableCell>
-                                    <TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>{caravan.breed || '-'}</TableCell>
-                                    <TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>{caravan.teeth} D</TableCell>
-                                    <TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>{caravan.entry_weight ? `${caravan.entry_weight} kg` : '-'}</TableCell>
-                                    <TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>{caravan.renspa || 'NO_DEFINIDO'}</TableCell>
+                                    <TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>{caravan.breed || '-'}</TableCell>
+                                    <TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>{caravan.teeth} D</TableCell>
+                                    <TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>{caravan.entry_weight ? `${caravan.entry_weight} kg` : '-'}</TableCell>
+                                    <TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>{caravan.renspa || 'NO_DEFINIDO'}</TableCell>
                                     <TableCell sx={{ ...bodyCellStyle, borderRight: 0 }}>
                                       <Chip size="small" label="En Lote Externo" color="warning" variant="outlined" />
                                     </TableCell>
@@ -888,10 +886,10 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                   {/* Fila 1: Cabeceras de Grupo */}
                   <TableRow>
                     <TableCell padding="none" sx={{ bgcolor: headerBg, width: 44, borderBottom: '1px solid', borderColor: headerBorder }} />
-                    <TableCell colSpan={7} align="center" sx={{ bgcolor: headerBg, color: isDark ? '#94a3b8' : '#475569', fontWeight: 800, fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.04em', borderBottom: '1px solid', borderColor: headerBorder, py: 1 }}>
+                    <TableCell colSpan={7} align="center" sx={{ bgcolor: headerBg, color: 'text.secondary', fontWeight: 600, fontSize: 'support', borderBottom: '1px solid', borderColor: headerBorder, py: 1 }}>
                       Datos de la Caravana
                     </TableCell>
-                    <TableCell colSpan={3} align="center" sx={{ bgcolor: alpha(theme.palette.primary.main, isDark ? 0.09 : 0.06), color: 'primary.main', fontWeight: 800, fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.04em', borderBottom: '1px solid', borderColor: headerBorder, py: 1 }}>
+                    <TableCell colSpan={3} align="center" sx={{ bgcolor: alpha(theme.palette.primary.main, isDark ? 0.09 : 0.06), color: 'primary.main', fontWeight: 600, fontSize: 'support', borderBottom: '1px solid', borderColor: headerBorder, py: 1 }}>
                       Destino / Estado
                     </TableCell>
                   </TableRow>
@@ -923,7 +921,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                   {paginatedRows.map(({ caravan, batch }, index) => {
                     const isSelected = selectedCaravanIds.includes(caravan.id);
                     const rowBg = isSelected
-                      ? (isDark ? 'rgba(99, 102, 241, 0.22)' : '#e0e7ff')
+                      ? 'primary.soft'
                       : index % 2 === 1
                       ? zebraBg
                       : 'inherit';
@@ -941,25 +939,25 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                         <TableCell sx={{ ...bodyCellStyle, textAlign: 'center', p: 0.5 }}>
                           <Checkbox checked={isSelected} size="small" sx={{ p: 0.5 }} />
                         </TableCell>
-                        <TableCell sx={{ ...bodyCellStyle, textAlign: 'center', color: 'text.secondary', fontSize: '0.75rem', fontWeight: 600 }}>
+                        <TableCell sx={{ ...bodyCellStyle, textAlign: 'center', color: 'text.secondary', fontSize: 'data', fontWeight: 600 }}>
                           {page * rowsPerPage + index + 1}
                         </TableCell>
                         <TableCell sx={bodyCellStyle}>
-                          <Typography sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'primary.main', fontSize: '0.85rem', lineHeight: 1.1 }}>
+                          <Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: 'primary.main', fontSize: 'data', lineHeight: 1.1 }}>
                             #{caravan.identification}
                           </Typography>
                           {caravan.category && (
-                            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', display: 'block' }}>
+                            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}>
                               {caravan.breed || ''}
                             </Typography>
                           )}
                         </TableCell>
                         <TableCell sx={bodyCellStyle}>
-                          <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'text.secondary' }}>
+                          <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support', color: 'text.secondary' }}>
                             {caravan.category_name || caravan.category || '-'}
                           </Typography>
                           {caravan.subcategory_name && (
-                            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', display: 'block' }}>
+                            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}>
                               {caravan.subcategory_name}
                             </Typography>
                           )}
@@ -970,21 +968,21 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                             label={caravan.sex === 'M' ? 'Macho' : 'Hembra'}
                             color={caravan.sex === 'M' ? 'info' : 'secondary'}
                             variant="outlined"
-                            sx={{ fontWeight: 700, fontSize: '0.68rem', height: 22 }}
+                            sx={{ fontWeight: 600, fontSize: 'min', height: 22 }}
                           />
                         </TableCell>
-                        <TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>{caravan.breed || '-'}</TableCell>
-                        <TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>{caravan.teeth} D</TableCell>
-                        <TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>{caravan.entry_weight ? `${caravan.entry_weight} kg` : '-'}</TableCell>
+                        <TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>{caravan.breed || '-'}</TableCell>
+                        <TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>{caravan.teeth} D</TableCell>
+                        <TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>{caravan.entry_weight ? `${caravan.entry_weight} kg` : '-'}</TableCell>
                         <TableCell sx={bodyCellStyle}>
-                          <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.78rem', color: 'text.primary' }}>
+                          <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support', color: 'text.primary' }}>
                             {batch.name}
                           </Typography>
-                          <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', display: 'block' }}>
+                          <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}>
                             {batch.provider_name || 'Proveedor Externo'}
                           </Typography>
                         </TableCell>
-                        <TableCell sx={{ ...bodyCellStyle, fontSize: '0.78rem' }}>{caravan.renspa || 'NO_DEFINIDO'}</TableCell>
+                        <TableCell sx={{ ...bodyCellStyle, fontSize: 'data' }}>{caravan.renspa || 'NO_DEFINIDO'}</TableCell>
                         <TableCell sx={{ ...bodyCellStyle, borderRight: 0 }}>
                           <Chip size="small" label="En Lote Externo" color="warning" variant="outlined" />
                         </TableCell>
@@ -1000,7 +998,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
                             heroicons-outline:magnifying-glass
                           </FuseSvgIcon>
                         </Box>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                           No se encontraron animales con los filtros seleccionados
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
@@ -1026,7 +1024,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
               sx={{
                 borderTop: 1,
                 borderColor: theme.palette.divider,
-                bgcolor: isDark ? 'rgba(255, 255, 255, 0.01)' : '#fafafa',
+                bgcolor: 'background.default',
               }}
             />
           </Paper>
@@ -1034,7 +1032,7 @@ export default function ExternalBatchAssignmentView({ subHeader }: ExternalBatch
 
         {/* Modal de Confirmación */}
         <Dialog open={isConfirmOpen} onClose={handleCloseConfirm}>
-          <DialogTitle sx={{ fontWeight: 700 }}>Confirmar Asignación a Lote Propio</DialogTitle>
+          <DialogTitle sx={{ fontWeight: 600 }}>Confirmar Asignación a Lote Propio</DialogTitle>
           <DialogContent dividers>
             <Typography variant="body2" sx={{ mb: 2 }}>
               ¿Confirma la transferencia de <strong>{selectedCaravanIds.length === 1 ? '1 caravana' : `${selectedCaravanIds.length} caravanas`}</strong> al lote propio{' '}

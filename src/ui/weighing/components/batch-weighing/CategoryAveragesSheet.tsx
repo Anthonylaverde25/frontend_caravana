@@ -176,7 +176,7 @@ export function CategoryAveragesSheet({
 				direction="row"
 				justifyContent="flex-end"
 				spacing={3}
-				sx={{ mt: 1.5, fontSize: '0.85rem' }}
+				sx={{ mt: 1.5, fontSize: 'data' }}
 			>
 				<Typography sx={{ fontSize: 'inherit' }}>
 					Se actualizan:{' '}

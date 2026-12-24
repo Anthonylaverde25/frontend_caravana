@@ -66,7 +66,7 @@ export function CaravanDrawerActions({ onWeigh, onMove, onEdit, onSell, onRegist
 					sx={{
 						...buttonBaseSx,
 						px: 2.25,
-						fontWeight: 700,
+						fontWeight: 600,
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						'&:hover': { bgcolor: 'primary.dark', boxShadow: 'none' }

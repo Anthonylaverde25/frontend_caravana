@@ -55,7 +55,7 @@ function ReplacementReleaseDialog({ open, message, animals, onCancel, onConfirm 
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					Animales de reposición a Invernada
 				</Typography>
@@ -73,7 +73,7 @@ function ReplacementReleaseDialog({ open, message, animals, onCancel, onConfirm 
 					<Alert
 						severity="warning"
 						icon={<FuseSvgIcon size={18}>heroicons-outline:exclamation-triangle</FuseSvgIcon>}
-						sx={{ borderRadius: '6px', fontSize: '0.8rem' }}
+						sx={{ borderRadius: '6px', fontSize: 'support' }}
 					>
 						{message} Invernada es engorde para faena: siguen en su categoría, sin la subcategoría
 						Reposición. El cambio queda en el historial de categorías de cada animal.
@@ -101,12 +101,12 @@ function ReplacementReleaseDialog({ open, message, animals, onCancel, onConfirm 
 									<TableCell sx={indexSx}>{index + 1}</TableCell>
 									<SheetGridTagCell tag={animal.identification} />
 									<TableCell sx={textCellSx}>{animal.from_label}</TableCell>
-									<TableCell sx={{ ...textCellSx, fontWeight: 700 }}>{animal.to_label}</TableCell>
+									<TableCell sx={{ ...textCellSx, fontWeight: 600 }}>{animal.to_label}</TableCell>
 									<TableCell sx={textCellSx}>
 										{animal.target_batch_name}
 										<Typography
 											component="span"
-											sx={{ fontSize: '0.72rem', color: 'text.secondary', ml: 0.5 }}
+											sx={{ fontSize: 'min', color: 'text.secondary', ml: 0.5 }}
 										>
 											· {animal.target_activity_name}
 										</Typography>
@@ -144,7 +144,7 @@ function ReplacementReleaseDialog({ open, message, animals, onCancel, onConfirm 
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

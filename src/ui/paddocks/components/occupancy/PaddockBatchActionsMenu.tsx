@@ -73,7 +73,7 @@ export default function PaddockBatchActionsMenu({
 						px: 1.1,
 						borderRadius: '6px',
 						textTransform: 'none',
-						fontSize: '0.78rem',
+						fontSize: 'support',
 						fontWeight: 600,
 						color: 'text.secondary',
 						'&:hover': { bgcolor: 'action.hover', color: 'text.primary' }
@@ -93,7 +93,7 @@ export default function PaddockBatchActionsMenu({
 						px: 1.25,
 						borderRadius: '6px',
 						textTransform: 'none',
-						fontSize: '0.78rem',
+						fontSize: 'support',
 						fontWeight: 600,
 						color: 'primary.main',
 						bgcolor: alpha(theme.palette.primary.main, 0.06),
@@ -136,7 +136,7 @@ export default function PaddockBatchActionsMenu({
 						<ListItemIcon>
 							<FuseSvgIcon size={16}>heroicons-outline:scale</FuseSvgIcon>
 						</ListItemIcon>
-						<ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>Pesar lote</ListItemText>
+						<ListItemText primaryTypographyProps={{ fontSize: 'support' }}>Pesar lote</ListItemText>
 					</MenuItem>
 				)}
 				{batch && (
@@ -144,7 +144,7 @@ export default function PaddockBatchActionsMenu({
 						<ListItemIcon>
 							<FuseSvgIcon size={16}>heroicons-outline:plus</FuseSvgIcon>
 						</ListItemIcon>
-						<ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>Añadir caravanas</ListItemText>
+						<ListItemText primaryTypographyProps={{ fontSize: 'support' }}>Añadir caravanas</ListItemText>
 					</MenuItem>
 				)}
 				{showStartService && batch && (
@@ -154,7 +154,7 @@ export default function PaddockBatchActionsMenu({
 						<ListItemIcon>
 							<FuseSvgIcon size={16}>heroicons-outline:heart</FuseSvgIcon>
 						</ListItemIcon>
-						<ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>Iniciar servicio</ListItemText>
+						<ListItemText primaryTypographyProps={{ fontSize: 'support' }}>Iniciar servicio</ListItemText>
 					</MenuItem>
 				)}
 				{batch && batch.untagged_calf_count > 0 && (
@@ -162,7 +162,7 @@ export default function PaddockBatchActionsMenu({
 						<ListItemIcon>
 							<FuseSvgIcon size={16}>heroicons-outline:tag</FuseSvgIcon>
 						</ListItemIcon>
-						<ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>
+						<ListItemText primaryTypographyProps={{ fontSize: 'support' }}>
 							{`Caravanear crías (${batch.untagged_calf_count})`}
 						</ListItemText>
 					</MenuItem>
@@ -172,7 +172,7 @@ export default function PaddockBatchActionsMenu({
 						<ListItemIcon>
 							<FuseSvgIcon size={16}>heroicons-outline:beaker</FuseSvgIcon>
 						</ListItemIcon>
-						<ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>Registrar consumo</ListItemText>
+						<ListItemText primaryTypographyProps={{ fontSize: 'support' }}>Registrar consumo</ListItemText>
 					</MenuItem>
 				)}
 				{batch && <Divider sx={{ my: 0.5 }} />}
@@ -180,13 +180,13 @@ export default function PaddockBatchActionsMenu({
 					<ListItemIcon>
 						<FuseSvgIcon size={16}>heroicons-outline:table-cells</FuseSvgIcon>
 					</ListItemIcon>
-					<ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>Pesaje por caravana</ListItemText>
+					<ListItemText primaryTypographyProps={{ fontSize: 'support' }}>Pesaje por caravana</ListItemText>
 				</MenuItem>
 				<MenuItem onClick={() => runAndClose(() => navigate(`/herd/batches/${occupant.id}/weight-sheet`))}>
 					<ListItemIcon>
 						<FuseSvgIcon size={16}>heroicons-outline:printer</FuseSvgIcon>
 					</ListItemIcon>
-					<ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>
+					<ListItemText primaryTypographyProps={{ fontSize: 'support' }}>
 						Planilla de control de peso
 					</ListItemText>
 				</MenuItem>

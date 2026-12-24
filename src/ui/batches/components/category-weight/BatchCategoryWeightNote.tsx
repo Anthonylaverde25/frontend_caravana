@@ -1,7 +1,7 @@
 import { Box, Typography } from '@mui/material';
 import { CategoryCurve, hasChangedWeighedCount } from './categoryWeightModel';
 
-const noteSx = { fontSize: '0.75rem', color: 'text.secondary' } as const;
+const noteSx = { fontSize: 'min', color: 'text.secondary' } as const;
 
 /** What the lines of the chart mean, and the dashed stretch only when one is drawn. */
 export function BatchCategoryWeightNote({

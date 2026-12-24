@@ -14,7 +14,7 @@ interface DteEntryFormProps {
 }
 
 const filledSx = { '& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRadius: '6px' } } as const;
-const linkSx = { textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', minWidth: 0, px: 1, py: 0.25 } as const;
+const linkSx = { textTransform: 'none', fontWeight: 600, fontSize: 'min', minWidth: 0, px: 1, py: 0.25 } as const;
 
 /**
  * The DTE being loaded: its number, date and the head it declares, counted against what the order
@@ -58,7 +58,7 @@ export const DteEntryForm: React.FC<DteEntryFormProps> = ({ draft, pending, with
           error={!!headerError('dte_number')}
           helperText={headerError('dte_number')}
           InputProps={{ disableUnderline: true }}
-          inputProps={{ style: { fontFamily: 'monospace', fontWeight: 700 } }}
+          inputProps={{ style: { fontVariantNumeric: 'tabular-nums', fontWeight: 700 } }}
           sx={filledSx}
         />
         <TextField

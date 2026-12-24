@@ -33,7 +33,7 @@ export const PendingMilestoneWeighingsPanel: React.FC<{ filter: PendingMilestone
 		<>
 			<Alert
 				severity={urgent > 0 ? 'error' : 'warning'}
-				sx={{ fontSize: '0.8rem', py: 0.5, alignItems: 'center' }}
+				sx={{ fontSize: 'support', py: 0.5, alignItems: 'center' }}
 				action={
 					<Button
 						size="small"

@@ -27,13 +27,13 @@ export const VoidExitSaleEffects: React.FC<VoidExitSaleEffectsProps> = ({
 				severity="error"
 				sx={{ borderRadius: '6px' }}
 			>
-				<Typography sx={{ fontSize: '0.85rem', fontWeight: 600, mb: 0.5 }}>
+				<Typography sx={{ fontSize: 'data', fontWeight: 600, mb: 0.5 }}>
 					La venta no se puede anular:
 				</Typography>
 				{preview.blockers.map((blocker) => (
 					<Typography
 						key={blocker}
-						sx={{ fontSize: '0.85rem' }}
+						sx={{ fontSize: 'data' }}
 					>
 						{blocker}
 					</Typography>
@@ -43,7 +43,7 @@ export const VoidExitSaleEffects: React.FC<VoidExitSaleEffectsProps> = ({
 
 		{preview.can_void && (
 			<Box>
-				<Typography sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary', mb: 1 }}>
+				<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'text.secondary', mb: 1 }}>
 					Al anularla, los animales vuelven como si nunca hubieran salido:
 				</Typography>
 				<Stack spacing={0.75}>
@@ -60,7 +60,7 @@ export const VoidExitSaleEffects: React.FC<VoidExitSaleEffectsProps> = ({
 							>
 								heroicons-outline:arrow-uturn-left
 							</FuseSvgIcon>
-							<Typography sx={{ fontSize: '0.875rem' }}>{effect}</Typography>
+							<Typography sx={{ fontSize: 'data' }}>{effect}</Typography>
 						</Stack>
 					))}
 				</Stack>
@@ -72,7 +72,7 @@ export const VoidExitSaleEffects: React.FC<VoidExitSaleEffectsProps> = ({
 				severity="warning"
 				sx={{ borderRadius: '6px' }}
 			>
-				<Typography sx={{ fontSize: '0.85rem' }}>
+				<Typography sx={{ fontSize: 'data' }}>
 					El DTE {preview.dte_numbers.join(', ')} sigue vigente en SENASA: la anulación acá no lo
 					anula allá.
 				</Typography>
@@ -84,10 +84,10 @@ export const VoidExitSaleEffects: React.FC<VoidExitSaleEffectsProps> = ({
 							onChange={(event) => onAcknowledgeDte(event.target.checked)}
 						/>
 					}
-					label={<Typography sx={{ fontSize: '0.85rem' }}>Entendido, lo anulo en SENASA.</Typography>}
+					label={<Typography sx={{ fontSize: 'data' }}>Entendido, lo anulo en SENASA.</Typography>}
 				/>
 				{dteError && (
-					<Typography sx={{ fontSize: '0.8rem', color: 'error.main' }}>{dteError}</Typography>
+					<Typography sx={{ fontSize: 'support', color: 'error.main' }}>{dteError}</Typography>
 				)}
 			</Alert>
 		)}

@@ -24,11 +24,11 @@ export function HerdKpiCard({ label, value, hint, tone = 'default' }: HerdKpiCar
 		>
 			<Typography
 				variant="caption"
-				sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.5 }}
+				sx={{ fontWeight: 600, color: 'text.secondary', }}
 			>
 				{label}
 			</Typography>
-			<Typography sx={{ fontSize: '1.4rem', fontWeight: 800, color: TONE_COLOR[tone], lineHeight: 1.3, mt: 0.5 }}>
+			<Typography sx={{ fontSize: 'figure', fontWeight: 600, color: TONE_COLOR[tone], lineHeight: 1.3, mt: 0.5 }}>
 				{value}
 			</Typography>
 			{hint && (

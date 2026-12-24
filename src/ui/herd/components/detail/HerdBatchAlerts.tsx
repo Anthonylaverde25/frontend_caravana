@@ -20,14 +20,14 @@ export function HerdBatchAlerts({ alerts }: HerdBatchAlertsProps) {
 		>
 			<Typography
 				variant="subtitle2"
-				sx={{ fontWeight: 800, mb: 1.5 }}
+				sx={{ fontWeight: 600, mb: 1.5 }}
 			>
 				Novedades
 			</Typography>
 			{alerts.length === 0 ? (
 				<Alert
 					severity="success"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					Sin novedades pendientes en este lote.
 				</Alert>
@@ -40,14 +40,14 @@ export function HerdBatchAlerts({ alerts }: HerdBatchAlertsProps) {
 							<Alert
 								key={`${alert.type}-${alert.link?.id ?? index}`}
 								severity={alert.severity}
-								sx={{ fontSize: '0.8rem', py: 0.25, alignItems: 'center' }}
+								sx={{ fontSize: 'support', py: 0.25, alignItems: 'center' }}
 								action={
 									action ? (
 										<Button
 											size="small"
 											color="inherit"
 											onClick={action.onClick}
-											sx={{ fontWeight: 700, textTransform: 'none', whiteSpace: 'nowrap' }}
+											sx={{ fontWeight: 600, textTransform: 'none', whiteSpace: 'nowrap' }}
 										>
 											{action.label}
 										</Button>

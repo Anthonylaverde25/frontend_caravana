@@ -84,9 +84,9 @@ export const TroopBreedCells: React.FC<TroopBreedCellsProps> = ({
 					...textCellSx,
 					width: 48,
 					px: 0.5,
-					fontFamily: 'monospace',
-					fontWeight: 800,
-					fontSize: '0.78rem',
+					fontVariantNumeric: 'tabular-nums',
+					fontWeight: 600,
+					fontSize: 'data',
 					color: 'text.secondary'
 				}}
 			>

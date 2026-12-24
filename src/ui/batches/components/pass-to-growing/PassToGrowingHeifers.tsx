@@ -56,7 +56,7 @@ export default function PassToGrowingHeifers({ heifers, leftOut, onChange, error
 						/>
 					}
 					label={
-						<Typography sx={{ fontSize: '0.875rem' }}>
+						<Typography sx={{ fontSize: 'data' }}>
 							{chosen === heifers.length ? `Todas (${heifers.length})` : `${chosen} de ${heifers.length}`}
 						</Typography>
 					}

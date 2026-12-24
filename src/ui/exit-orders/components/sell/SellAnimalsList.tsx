@@ -24,7 +24,7 @@ export const SellAnimalsList: React.FC<{ form: ExitLoadForm }> = ({ form }) => {
 			>
 				<Typography
 					variant="caption"
-					sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase', flexGrow: 1 }}
+					sx={{ fontWeight: 600, color: 'text.secondary', flexGrow: 1 }}
 				>
 					Animales ({form.rows.length})
 				</Typography>
@@ -65,10 +65,10 @@ export const SellAnimalsList: React.FC<{ form: ExitLoadForm }> = ({ form }) => {
 									>
 										<Typography
 											sx={{
-												fontFamily: 'monospace',
-												fontWeight: 700,
+												fontVariantNumeric: 'tabular-nums',
+												fontWeight: 600,
 												color: 'primary.main',
-												fontSize: '0.85rem',
+												fontSize: 'data',
 												whiteSpace: 'nowrap'
 											}}
 										>
@@ -120,7 +120,7 @@ export const SellAnimalsList: React.FC<{ form: ExitLoadForm }> = ({ form }) => {
 								)}
 								<Typography
 									variant="caption"
-									sx={{ width: 110, textAlign: 'right', fontWeight: 700 }}
+									sx={{ width: 110, textAlign: 'right', fontWeight: 600 }}
 								>
 									{formatMoney(priced?.amount ?? null)}
 								</Typography>

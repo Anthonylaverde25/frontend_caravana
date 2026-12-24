@@ -36,7 +36,7 @@ export default function PaddockEmptyLine({ paddock, loose, onBring }: PaddockEmp
 				py: 2
 			}}
 		>
-			<Typography sx={{ flex: '1 1 260px', fontSize: '0.875rem' }}>
+			<Typography sx={{ flex: '1 1 260px', fontSize: 'data' }}>
 				<strong>No tiene lotes.</strong>
 				{` ${[nextActionLabel(paddock, null), looseLabel(loose)].filter(Boolean).join(' ')}`}
 			</Typography>

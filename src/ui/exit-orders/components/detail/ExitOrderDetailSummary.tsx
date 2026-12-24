@@ -11,11 +11,11 @@ const Kpi: React.FC<{ label: string; value: React.ReactNode; tone?: string }> = 
 	>
 		<Typography
 			variant="caption"
-			sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.64rem' }}
+			sx={{ fontWeight: 600, color: 'text.secondary', fontSize: 'min' }}
 		>
 			{label}
 		</Typography>
-		<Typography sx={{ fontWeight: 800, fontSize: '1.35rem', color: tone ?? 'text.primary', lineHeight: 1.2 }}>
+		<Typography sx={{ fontWeight: 600, fontSize: 'title', color: tone ?? 'text.primary', lineHeight: 1.2 }}>
 			{value}
 		</Typography>
 	</Paper>
@@ -26,7 +26,7 @@ const Fact: React.FC<{ label: string; children: React.ReactNode }> = ({ label, c
 		<Typography
 			variant="caption"
 			color="text.secondary"
-			sx={{ fontWeight: 700, display: 'block' }}
+			sx={{ fontWeight: 600, display: 'block' }}
 		>
 			{label}
 		</Typography>

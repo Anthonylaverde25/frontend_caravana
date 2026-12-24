@@ -41,7 +41,7 @@ export default function ActivityTransferSourceCard({ batch, headCount }: Activit
 				sx={{ mt: 1.5 }}
 			>
 				<Box>
-					<Typography sx={{ fontWeight: 700, fontSize: '0.95rem', lineHeight: 1.3 }}>{batch.name}</Typography>
+					<Typography sx={{ fontWeight: 600, fontSize: 'section', lineHeight: 1.3 }}>{batch.name}</Typography>
 					{batch.farmName && (
 						<Typography
 							variant="caption"
@@ -69,11 +69,9 @@ export default function ActivityTransferSourceCard({ batch, headCount }: Activit
 						</Typography>
 						<Typography
 							sx={{
-								fontWeight: 800,
-								fontSize: '0.8rem',
+								fontWeight: 600,
+								fontSize: 'support',
 								color,
-								textTransform: 'uppercase',
-								letterSpacing: '0.04em'
 							}}
 						>
 							{batch.activityName}

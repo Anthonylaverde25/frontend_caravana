@@ -160,7 +160,7 @@ export const ExternalDestinationSection: React.FC<ExternalDestinationSectionProp
       )}
 
       {mode === 'LATER' && (
-        <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
+        <Typography variant="body2" color="text.secondary" sx={{ fontSize: 'support' }}>
           {atReception
             ? 'Los animales entran a un lote de tránsito y se asignan a un lote propio después.'
             : 'Se elige al recibir cada DTE: a qué lote va cada categoría, raza y sexo.'}

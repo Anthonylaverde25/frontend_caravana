@@ -16,7 +16,7 @@ export default function BatchEmptyingNotice({ caravanIds, destinationBatchIds = 
 	return (
 		<Stack spacing={1}>
 			{data.notices.map((n) => (
-				<Alert key={n.batchId} severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+				<Alert key={n.batchId} severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 					{n.message}
 				</Alert>
 			))}

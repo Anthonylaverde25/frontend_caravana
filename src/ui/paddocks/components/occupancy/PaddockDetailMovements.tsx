@@ -24,7 +24,7 @@ export default function PaddockDetailMovements({ paddockId }: { paddockId: numbe
 	return (
 		<Box sx={{ px: 3, pb: 3 }}>
 			{events.length === 0 ? (
-				<Typography sx={{ py: 1, fontSize: '0.82rem', color: 'text.secondary' }}>
+				<Typography sx={{ py: 1, fontSize: 'support', color: 'text.secondary' }}>
 					Todavía no tiene movimientos registrados.
 				</Typography>
 			) : (
@@ -40,11 +40,11 @@ export default function PaddockDetailMovements({ paddockId }: { paddockId: numbe
 							borderColor: 'divider'
 						}}
 					>
-						<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+						<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 							{formatDate(event.date)}
 						</Typography>
 						<Typography
-							sx={{ fontSize: '0.82rem' }}
+							sx={{ fontSize: 'support' }}
 						>{`${event.kind} ${event.batchName}${event.exitLabel ? ` · ${event.exitLabel}` : ''}`}</Typography>
 					</Box>
 				))

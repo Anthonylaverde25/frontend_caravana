@@ -31,18 +31,18 @@ export default function PaddockMapFigures({ paddock }: { paddock: PaddockOccupan
 				>
 					<Typography
 						component="dt"
-						sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}
+						sx={{ fontSize: 'support', color: 'text.secondary' }}
 					>
 						{label}
 					</Typography>
 					<Typography
 						component="dd"
-						sx={{ m: 0, fontSize: '1.125rem', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+						sx={{ m: 0, fontSize: 'section', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
 					>
 						{value.toLocaleString('es-AR')}{' '}
 						<Box
 							component="span"
-							sx={{ fontSize: '0.8125rem', fontWeight: 400, color: 'text.secondary' }}
+							sx={{ fontSize: 'support', fontWeight: 400, color: 'text.secondary' }}
 						>
 							{unit}
 						</Box>

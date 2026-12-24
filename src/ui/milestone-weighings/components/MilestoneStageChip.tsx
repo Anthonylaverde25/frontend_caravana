@@ -12,7 +12,7 @@ export const MilestoneStageChip: React.FC<{
 		label={STAGE_LABELS[stage]}
 		color={STAGE_COLORS[stage]}
 		variant={stage === 'ON_TIME' ? 'outlined' : 'filled'}
-		sx={{ height: 22, fontSize: '0.72rem', fontWeight: 600 }}
+		sx={{ height: 22, fontSize: 'min', fontWeight: 600 }}
 	/>
 );
 

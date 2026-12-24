@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Stack, Typography } from '@mui/material';
 import { ENTRY_ORDER_INCIDENT_LABELS, ENTRY_ORDER_STATUS_LABELS, EntryOrderHistoryEntry } from '@/features/entry-orders/types';
-import { useEntryOrderStatusColor } from '../EntryOrderStatusChip';
+import { ENTRY_ORDER_STATUS_TONE } from '../entryOrderStatusTone';
 import { formatDate, formatDateTime } from '../entryOrderFormat';
 
 const describe = (entry: EntryOrderHistoryEntry): string => {
@@ -141,13 +141,12 @@ export const EntryOrderHistoryTimeline: React.FC<EntryOrderHistoryTimelineProps>
   showTitle = true,
   newestFirst = false
 }) => {
-  const colors = useEntryOrderStatusColor();
   const entries = newestFirst ? [...history].reverse() : history;
 
   return (
     <Box>
       {showTitle && (
-        <Typography variant="overline" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+        <Typography variant="overline" sx={{ fontWeight: 600, color: 'text.secondary' }}>
           Historial
         </Typography>
       )}
@@ -155,11 +154,11 @@ export const EntryOrderHistoryTimeline: React.FC<EntryOrderHistoryTimelineProps>
         {entries.map((entry, index) => (
           <Box key={entry.id} sx={{ display: 'flex', gap: 1.5 }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', pt: 0.6 }}>
-              <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: colors[entry.to_status] }} />
+              <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: `tone.${ENTRY_ORDER_STATUS_TONE[entry.to_status]}.main` }} />
               {index < entries.length - 1 && <Box sx={{ width: 2, flexGrow: 1, bgcolor: 'divider', my: 0.5 }} />}
             </Box>
             <Box sx={{ pb: 1.5 }}>
-              <Typography variant="body2" sx={{ fontWeight: 700 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {describe(entry)}
               </Typography>
               <Typography variant="caption" color="text.secondary">

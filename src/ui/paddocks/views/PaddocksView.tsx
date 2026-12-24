@@ -108,7 +108,7 @@ export default function PaddocksView({ subHeader, homeMode = false }: PaddocksVi
 				showHeader={false}
 				className="p-0 sm:p-0"
 			>
-				<HomeViewHeader actions={<PaddocksHeaderKpis batches={stocked} />} />
+				<HomeViewHeader center={<PaddocksHeaderKpis batches={stocked} />} />
 				<Box
 					component="main"
 					sx={{ p: { xs: 2, sm: 3 } }}
@@ -126,7 +126,7 @@ export default function PaddocksView({ subHeader, homeMode = false }: PaddocksVi
 						<Box>
 							<Typography
 								variant="h6"
-								sx={{ fontWeight: 700, lineHeight: 1.2, fontSize: '1.05rem' }}
+								sx={{ fontWeight: 600, lineHeight: 1.2, fontSize: 'section' }}
 							>
 								Potreros
 							</Typography>

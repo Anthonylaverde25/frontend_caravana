@@ -28,8 +28,8 @@ export default function BatchHeadBadge({ head, stageColor }: BatchHeadBadgeProps
 			<Typography
 				aria-hidden
 				sx={{
-					fontSize: '1.25rem',
-					fontWeight: 700,
+					fontSize: 'title',
+					fontWeight: 600,
 					lineHeight: 1.1,
 					fontVariantNumeric: 'tabular-nums',
 					color: (t) => ink(t.palette.mode === 'dark')
@@ -39,7 +39,7 @@ export default function BatchHeadBadge({ head, stageColor }: BatchHeadBadgeProps
 			</Typography>
 			<Typography
 				aria-hidden
-				sx={{ fontSize: '0.68rem', lineHeight: 1.2, color: (t) => ink(t.palette.mode === 'dark') }}
+				sx={{ fontSize: 'min', lineHeight: 1.2, color: (t) => ink(t.palette.mode === 'dark') }}
 			>
 				cab.
 			</Typography>

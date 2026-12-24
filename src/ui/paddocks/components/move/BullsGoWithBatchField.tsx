@@ -56,7 +56,7 @@ export default function BullsGoWithBatchField({ moves, value, onChange }: BullsG
 					/>
 				}
 				label={
-					<Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>
+					<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>
 						{'Los toros de '}
 						<OrderCodes services={services} />
 						{` van con ${moving.length > 1 ? 'los lotes' : 'el lote'}`}
@@ -64,13 +64,13 @@ export default function BullsGoWithBatchField({ moves, value, onChange }: BullsG
 				}
 			/>
 			{ending.length === 0 && (
-				<Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', pl: 4 }}>{consequence}</Typography>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary', pl: 4 }}>{consequence}</Typography>
 			)}
 			{ending.map((s) => (
 				<Alert
 					key={s.orderId}
 					severity="warning"
-					sx={{ fontSize: '0.8rem', py: 0.5, mt: 1 }}
+					sx={{ fontSize: 'support', py: 0.5, mt: 1 }}
 				>
 					{`${s.code} termina su servicio el ${date}: ${names(s.servedBatches)} se va y los toros quedan solos en ${from}. `}
 					{'Pasa al tacto con lo que estuvo expuesto. Los toros siguen ahí, en su Torada, hasta que registres el retiro o una orden nueva los tome. Al confirmar el movimiento lo aceptás.'}
@@ -83,7 +83,7 @@ export default function BullsGoWithBatchField({ moves, value, onChange }: BullsG
 						<Alert
 							key={w}
 							severity="warning"
-							sx={{ fontSize: '0.8rem', py: 0.5, mt: 1 }}
+							sx={{ fontSize: 'support', py: 0.5, mt: 1 }}
 						>
 							{w}
 						</Alert>

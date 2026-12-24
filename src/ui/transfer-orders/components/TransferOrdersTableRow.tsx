@@ -1,9 +1,10 @@
 import React from 'react';
 import { useNavigate } from 'react-router';
-import { Box, IconButton, LinearProgress, Stack, TableCell, TableRow, Tooltip, Typography, alpha } from '@mui/material';
+import { Box, IconButton, LinearProgress, Stack, TableCell, TableRow, Tooltip, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { TransferOrderSummary } from '@/features/transfer-orders/types';
-import TransferOrderStatusChip, { TransferOrderKindChip, useTransferOrderStatusColor } from './TransferOrderStatusChip';
+import TransferOrderStatusChip, { TransferOrderKindChip } from './TransferOrderStatusChip';
+import { TRANSFER_ORDER_STATUS_TONE } from './transferOrderStatusTone';
 import { formatDate, formatDateTime, useTransferOrderTableStyles } from './transferOrderFormat';
 
 interface TransferOrdersTableRowProps {
@@ -44,9 +45,8 @@ export const TransferOrdersTableRow: React.FC<TransferOrdersTableRowProps> = ({
   onIssue
 }) => {
   const navigate = useNavigate();
-  const colors = useTransferOrderStatusColor();
-  const { bodyCell, primaryText, captionText, zebraBg, border, isDark } = useTransferOrderTableStyles();
-  const color = colors[order.status];
+  const { bodyCell, primaryText, captionText, zebraBg, border } = useTransferOrderTableStyles();
+  const tone = `tone.${TRANSFER_ORDER_STATUS_TONE[order.status]}`;
   const progress = order.planned_head_count > 0 ? (order.moved_head_count / order.planned_head_count) * 100 : 0;
   const iconSx = { border: '1px solid', borderColor: border, borderRadius: '6px', p: 0.5 };
 
@@ -57,11 +57,11 @@ export const TransferOrdersTableRow: React.FC<TransferOrdersTableRowProps> = ({
       sx={{ cursor: 'pointer', bgcolor: isZebra ? zebraBg : 'inherit', transition: 'background-color 0.15s ease' }}
     >
       {/* Datos de la orden */}
-      <TableCell sx={{ ...bodyCell, textAlign: 'center', color: 'text.secondary', fontSize: '0.75rem', fontWeight: 600 }}>
+      <TableCell sx={{ ...bodyCell, textAlign: 'center', color: 'text.secondary', fontSize: 'data', fontWeight: 600 }}>
         {position}
       </TableCell>
       <TableCell sx={bodyCell}>
-        <Typography sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'primary.main', fontSize: '0.85rem', lineHeight: 1.1 }}>
+        <Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: 'primary.main', fontSize: 'data', lineHeight: 1.1 }}>
           {order.code}
         </Typography>
         <Typography variant="caption" sx={captionText}>
@@ -105,9 +105,9 @@ export const TransferOrdersTableRow: React.FC<TransferOrdersTableRowProps> = ({
                 sx={{
                   ...iconSx,
                   p: 0.4,
-                  color: colors.ISSUED,
-                  borderColor: alpha(colors.ISSUED, 0.35),
-                  '&:hover': { bgcolor: alpha(colors.ISSUED, 0.1) }
+                  color: 'primary.main',
+                  borderColor: 'primary.main',
+                  '&:hover': { bgcolor: 'primary.soft' }
                 }}
               >
                 <FuseSvgIcon size={15}>heroicons-outline:paper-airplane</FuseSvgIcon>
@@ -160,8 +160,8 @@ export const TransferOrdersTableRow: React.FC<TransferOrdersTableRowProps> = ({
             my: 0.5,
             height: 5,
             borderRadius: 3,
-            bgcolor: alpha(color, isDark ? 0.2 : 0.12),
-            '& .MuiLinearProgress-bar': { bgcolor: color, borderRadius: 3 }
+            bgcolor: `${tone}.soft`,
+            '& .MuiLinearProgress-bar': { bgcolor: `${tone}.main`, borderRadius: 3 }
           }}
         />
         {order.skipped_head_count > 0 && (

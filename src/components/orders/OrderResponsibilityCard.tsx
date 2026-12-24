@@ -71,7 +71,7 @@ export const OrderResponsibilityCard: React.FC<OrderResponsibilityCardProps> = (
 				>
 					<Typography
 						variant="overline"
-						sx={{ fontWeight: 800, color: 'text.secondary', lineHeight: 1.2 }}
+						sx={{ fontWeight: 600, color: 'text.secondary', lineHeight: 1.2 }}
 					>
 						Responsable de ejecución
 					</Typography>
@@ -82,7 +82,7 @@ export const OrderResponsibilityCard: React.FC<OrderResponsibilityCardProps> = (
 							variant="outlined"
 							icon={<FuseSvgIcon size={14}>heroicons-outline:chat-bubble-left-right</FuseSvgIcon>}
 							label={`Comunicada a ${lastNotified.employee.name ?? 'Personal'} · ${formatDateTime(lastNotified.at)}`}
-							sx={{ fontSize: '0.72rem', fontWeight: 600 }}
+							sx={{ fontSize: 'min', fontWeight: 600 }}
 						/>
 					)}
 				</Box>
@@ -132,7 +132,7 @@ export const OrderResponsibilityCard: React.FC<OrderResponsibilityCardProps> = (
 							Completada en campo por{' '}
 							<Box
 								component="span"
-								sx={{ fontWeight: 700, color: 'text.primary' }}
+								sx={{ fontWeight: 600, color: 'text.primary' }}
 							>
 								{completedBy.name ?? `Personal #${completedBy.id}`}
 							</Box>

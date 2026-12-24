@@ -1,4 +1,4 @@
-import { Box, Button, Chip, Stack, useTheme } from '@mui/material';
+import { Box, Button, Chip, Stack } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useNavigate } from 'react-router';
 import Lser01SheetButton from './Lser01SheetButton';
@@ -37,7 +37,6 @@ export default function BatchDetailsToolbar({
   onStartService,
   onOpenActiveService,
 }: BatchDetailsToolbarProps) {
-  const theme = useTheme();
   const navigate = useNavigate();
 
   const activeService = batch.active_service_order ?? null;
@@ -47,7 +46,7 @@ export default function BatchDetailsToolbar({
       sx={{
         p: 2,
         borderRadius: '8px',
-        bgcolor: theme.palette.mode === 'dark' ? 'background.default' : '#f8fafc',
+        bgcolor: 'background.default',
         border: 1,
         borderColor: 'divider',
         display: 'flex',
@@ -67,7 +66,7 @@ export default function BatchDetailsToolbar({
               : `${batch.caravans_count ?? 0} cabezas`
           }
           size="small"
-          sx={{ fontWeight: 700, px: 0.5 }}
+          sx={{ fontWeight: 600, px: 0.5 }}
           color="default"
           variant="outlined"
         />
@@ -75,7 +74,7 @@ export default function BatchDetailsToolbar({
           icon={<FuseSvgIcon size={16}>heroicons-outline:scale</FuseSvgIcon>}
           label={`Prom: ${formatNumber(batch.current_weight)} kg`}
           size="small"
-          sx={{ fontWeight: 700, px: 0.5 }}
+          sx={{ fontWeight: 600, px: 0.5 }}
           color="primary"
           variant="outlined"
         />
@@ -84,7 +83,7 @@ export default function BatchDetailsToolbar({
             icon={<FuseSvgIcon size={16}>heroicons-outline:circle-stack</FuseSvgIcon>}
             label={`Total: ${formatNumber(batch.total_weight, 0)} kg`}
             size="small"
-            sx={{ fontWeight: 700, px: 0.5 }}
+            sx={{ fontWeight: 600, px: 0.5 }}
             color="secondary"
             variant="outlined"
           />
@@ -107,13 +106,10 @@ export default function BatchDetailsToolbar({
             startIcon={<FuseSvgIcon size={18}>heroicons-outline:fire</FuseSvgIcon>}
             onClick={onStartService}
             sx={{
-              fontWeight: 700,
+              fontWeight: 600,
               textTransform: 'none',
               borderRadius: '6px',
               boxShadow: 'none',
-              bgcolor: '#d97706',
-              color: '#ffffff',
-              '&:hover': { bgcolor: '#b45309' },
             }}
           >
             Iniciar Servicio
@@ -130,12 +126,10 @@ export default function BatchDetailsToolbar({
           startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus</FuseSvgIcon>}
           onClick={onOpenEntry}
           sx={{
-            fontWeight: 700,
+            fontWeight: 600,
             textTransform: 'none',
             borderRadius: '6px',
             boxShadow: 'none',
-            bgcolor: '#16a34a',
-            '&:hover': { bgcolor: '#15803d' },
           }}
         >
           Ingresar Animales
@@ -147,12 +141,10 @@ export default function BatchDetailsToolbar({
           startIcon={<FuseSvgIcon size={18}>heroicons-outline:arrow-right-circle</FuseSvgIcon>}
           onClick={onOpenTransfer}
           sx={{
-            fontWeight: 700,
+            fontWeight: 600,
             textTransform: 'none',
             borderRadius: '6px',
             boxShadow: 'none',
-            bgcolor: '#ea580c',
-            '&:hover': { bgcolor: '#c2410c' },
           }}
         >
           Egresar / Trasladar
@@ -165,7 +157,7 @@ export default function BatchDetailsToolbar({
           startIcon={<FuseSvgIcon size={18}>heroicons-outline:beaker</FuseSvgIcon>}
           onClick={onToggleTester}
           sx={{
-            fontWeight: 700,
+            fontWeight: 600,
             textTransform: 'none',
             borderRadius: '6px',
             boxShadow: 'none',

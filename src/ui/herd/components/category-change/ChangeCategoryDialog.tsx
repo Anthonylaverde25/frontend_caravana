@@ -154,7 +154,7 @@ export function ChangeCategoryDialog({ open, onClose, animals: selected, onDone 
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					{single ? `Cambiar categoría · ${single.label}` : `Cambiar categoría · ${animals.length} animales`}
 				</Typography>
@@ -182,7 +182,7 @@ export function ChangeCategoryDialog({ open, onClose, animals: selected, onDone 
 				) : (
 					<Stack spacing={2.5}>
 						{single && (
-							<Typography sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+							<Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>
 								Categoría actual:{' '}
 								<Box
 									component="strong"
@@ -258,7 +258,7 @@ export function ChangeCategoryDialog({ open, onClose, animals: selected, onDone 
 							bgcolor: 'primary.main',
 							color: 'primary.contrastText',
 							px: 3.5,
-							fontWeight: 700,
+							fontWeight: 600,
 							borderRadius: '6px',
 							textTransform: 'none',
 							boxShadow: 'none',

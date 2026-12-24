@@ -1,12 +1,9 @@
 import { Box, Tooltip, Typography } from '@mui/material';
-import type { Theme } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { ActivityBatch } from '@/core/activities/domain/entities/Activity';
 import { formatKg, unweighedCount } from './batchFigures';
 
 /** Amber that reads at 4.5:1 on the white sheet; the theme's lighter warning in dark mode. */
-const warningInk = (t: Theme) => (t.palette.mode === 'dark' ? t.palette.warning.light : '#b45309');
-
 interface BatchIdentityLineProps {
 	batch: ActivityBatch;
 	/** False when nobody declared the management system: then nothing is claimed about it. */
@@ -42,7 +39,7 @@ export function BatchIdentityLine({ batch, showManagementSystem, showFarm }: Bat
 		<Typography
 			component="div"
 			noWrap
-			sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontSize: '0.78rem', color: 'text.secondary' }}
+			sx={{ display: 'flex', alignItems: 'center', gap: 0.75, fontSize: 'support', color: 'text.secondary' }}
 		>
 			{parts.flatMap((part, i) => (i === 0 ? [part] : [<span key={`sep-${i}`} aria-hidden>·</span>, part]))}
 		</Typography>
@@ -64,7 +61,7 @@ export function BatchFiguresLine({ batch }: BatchFiguresLineProps) {
 
 	if (isEmpty) {
 		return (
-			<Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>
+			<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 				{batch.wasEmptied ? 'Vacío · reutilizable' : 'Sin animales'}
 			</Typography>
 		);
@@ -72,7 +69,7 @@ export function BatchFiguresLine({ batch }: BatchFiguresLineProps) {
 
 	return (
 		<Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
-			<Typography sx={{ fontSize: '0.78rem', color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
+			<Typography sx={{ fontSize: 'support', color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
 				{batch.current_weight != null ? (
 					<>
 						{formatKg(batch.current_weight)} kg{' '}
@@ -94,7 +91,7 @@ export function BatchFiguresLine({ batch }: BatchFiguresLineProps) {
 				{unweighed > 0 && batch.current_weight != null && (
 					<Tooltip title={`Promedio sobre ${batch.weighed_count} de ${batch.count}`}>
 						<Typography
-							sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: '0.75rem', fontWeight: 600, color: warningInk, whiteSpace: 'nowrap' }}
+							sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 'min', fontWeight: 600, color: 'tone.attention.main', whiteSpace: 'nowrap' }}
 						>
 							<FuseSvgIcon size={13}>heroicons-outline:exclamation-triangle</FuseSvgIcon>
 							{unweighed} sin pesar
@@ -103,7 +100,7 @@ export function BatchFiguresLine({ batch }: BatchFiguresLineProps) {
 				)}
 				{pending > 0 && (
 					<Tooltip title="Recibidas por cabezas; sus caravanas están por cargar">
-						<Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: warningInk, whiteSpace: 'nowrap' }}>
+						<Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'tone.attention.main', whiteSpace: 'nowrap' }}>
 							{pending} por identificar
 						</Typography>
 					</Tooltip>

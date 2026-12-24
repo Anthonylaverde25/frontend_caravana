@@ -82,7 +82,7 @@ export default function MapMoveConfirm({ batch, from, to, onAnother, onCancel, o
 					<Typography
 						component="label"
 						htmlFor="map-move-date"
-						sx={{ fontSize: '0.82rem', color: 'text.secondary' }}
+						sx={{ fontSize: 'support', color: 'text.secondary' }}
 					>
 						¿Qué día?
 					</Typography>
@@ -106,7 +106,7 @@ export default function MapMoveConfirm({ batch, from, to, onAnother, onCancel, o
 							px: 1.5,
 							py: 1.25,
 							borderRadius: '8px',
-							fontSize: '0.84rem',
+							fontSize: 'support',
 							fontWeight: 500,
 							bgcolor: notice.alert ? '#FFEDD5' : '#D1FAE5',
 							color: notice.alert ? '#9A3412' : '#065F46'
@@ -118,7 +118,7 @@ export default function MapMoveConfirm({ batch, from, to, onAnother, onCancel, o
 						<Alert
 							key={warning}
 							severity="warning"
-							sx={{ fontSize: '0.8rem', py: 0.5 }}
+							sx={{ fontSize: 'support', py: 0.5 }}
 						>
 							{warning}
 						</Alert>
@@ -127,7 +127,7 @@ export default function MapMoveConfirm({ batch, from, to, onAnother, onCancel, o
 					{(move.domain ?? move.errors.paddock_id) && (
 						<Alert
 							severity="error"
-							sx={{ fontSize: '0.8rem', py: 0.5 }}
+							sx={{ fontSize: 'support', py: 0.5 }}
 						>
 							{move.domain ?? move.errors.paddock_id}
 						</Alert>

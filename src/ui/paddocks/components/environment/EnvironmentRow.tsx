@@ -43,8 +43,8 @@ export default function EnvironmentRow({ code, hectares, share, error, onToggle,
 				sx={{ flex: '1 1 220px', m: 0, '& .MuiCheckbox-root': { pl: 0 } }}
 				label={
 					<Box>
-						<Typography sx={{ fontSize: '0.875rem', fontWeight: 500 }}>{label}</Typography>
-						<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+						<Typography sx={{ fontSize: 'data', fontWeight: 500 }}>{label}</Typography>
+						<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 							{ENVIRONMENT_HELP[code]}
 						</Typography>
 					</Box>
@@ -74,7 +74,7 @@ export default function EnvironmentRow({ code, hectares, share, error, onToggle,
 						sx={{
 							width: 48,
 							textAlign: 'right',
-							fontSize: '0.8125rem',
+							fontSize: 'support',
 							color: 'text.secondary',
 							fontVariantNumeric: 'tabular-nums'
 						}}

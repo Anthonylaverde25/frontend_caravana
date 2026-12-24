@@ -10,7 +10,7 @@ export default function PassToGrowingTargetField({ form }: { form: PassToGrowing
 
 	return (
 		<Box>
-			<Typography sx={{ fontSize: '0.9rem', fontWeight: 700 }}>¿A qué lote pasan?</Typography>
+			<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>¿A qué lote pasan?</Typography>
 			<RadioGroup
 				value={target ?? ''}
 				onChange={(e) => {
@@ -23,7 +23,7 @@ export default function PassToGrowingTargetField({ form }: { form: PassToGrowing
 					disabled={options.length === 0}
 					control={<Radio size="small" />}
 					label={
-						<Typography sx={{ fontSize: '0.875rem' }}>
+						<Typography sx={{ fontSize: 'data' }}>
 							{options.length === 0
 								? 'A uno de Recría de este potrero (no hay ninguno que las reciba)'
 								: 'A uno de Recría de este potrero'}
@@ -59,7 +59,7 @@ export default function PassToGrowingTargetField({ form }: { form: PassToGrowing
 				<FormControlLabel
 					value="NEW"
 					control={<Radio size="small" />}
-					label={<Typography sx={{ fontSize: '0.875rem' }}>A uno nuevo en este potrero</Typography>}
+					label={<Typography sx={{ fontSize: 'data' }}>A uno nuevo en este potrero</Typography>}
 				/>
 				{target === 'NEW' && (
 					<Stack spacing={2}>

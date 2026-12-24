@@ -45,7 +45,7 @@ export default function TargetCategoryCell({
 				sx={{
 					...inputSx,
 					'& .MuiSelect-select': {
-						fontWeight: changed ? 700 : 400,
+						fontWeight: changed ? 600 : 400,
 						color: changed ? 'primary.main' : 'text.primary'
 					}
 				}}
@@ -54,7 +54,7 @@ export default function TargetCategoryCell({
 					<MenuItem
 						key={option.key}
 						value={option.key}
-						sx={{ fontSize: '0.85rem', pl: option.subcategoryId ? 3 : 2 }}
+						sx={{ fontSize: 'data', pl: option.subcategoryId ? 3 : 2 }}
 					>
 						{option.key === currentKey ? `${option.label} (actual)` : option.label}
 					</MenuItem>

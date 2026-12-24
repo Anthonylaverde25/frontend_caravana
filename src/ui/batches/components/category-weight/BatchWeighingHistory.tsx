@@ -14,12 +14,12 @@ export function BatchWeighingHistory({ rows, activeDay = null, onHoverDay }: Bat
 		<Box>
 			<Typography
 				component="h3"
-				sx={{ fontSize: '0.75rem', lineHeight: '20px', fontWeight: 400, color: 'text.secondary', pb: 0.75 }}
+				sx={{ fontSize: 'min', lineHeight: '20px', fontWeight: 400, color: 'text.secondary', pb: 0.75 }}
 			>
 				Historial de pesajes
 			</Typography>
 			{rows.length === 0 && (
-				<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>Todavía no hay pesajes.</Typography>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>Todavía no hay pesajes.</Typography>
 			)}
 			{rows.map((row) => (
 				<Box
@@ -36,13 +36,13 @@ export function BatchWeighingHistory({ rows, activeDay = null, onHoverDay }: Bat
 					}}
 				>
 					<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 1.5 }}>
-						<Typography sx={{ fontSize: '0.8125rem', fontWeight: 600 }}>{row.label}</Typography>
+						<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>{row.label}</Typography>
 						{row.kilos ? (
-							<Typography sx={{ fontSize: '0.8125rem', fontWeight: 600, whiteSpace: 'nowrap' }}>
+							<Typography sx={{ fontSize: 'support', fontWeight: 600, whiteSpace: 'nowrap' }}>
 								{row.kilos}
 							</Typography>
 						) : (
-							<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary', whiteSpace: 'nowrap' }}>
+							<Typography sx={{ fontSize: 'support', color: 'text.secondary', whiteSpace: 'nowrap' }}>
 								{row.note}
 							</Typography>
 						)}
@@ -50,7 +50,7 @@ export function BatchWeighingHistory({ rows, activeDay = null, onHoverDay }: Bat
 					{row.lines.map((line) => (
 						<Box
 							key={line.key}
-							sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: '3px', fontSize: '0.75rem' }}
+							sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: '3px', fontSize: 'min' }}
 						>
 							<Box
 								sx={{ width: 10, height: 3, borderRadius: '2px', bgcolor: line.color, flexShrink: 0 }}

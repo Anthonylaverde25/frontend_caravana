@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router';
-import { Box, Chip, Paper, Stack, Typography, alpha, useTheme } from '@mui/material';
+import { Box, Paper, Stack, Typography, alpha, useTheme } from '@mui/material';
+import StatusTag from '@/components/status-tag/StatusTag';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { EntryOrder, EntryOrderReceiptSheet } from '@/features/entry-orders/types';
 import { ing03Url } from '@/ui/work-templates/templates/ing03';
@@ -27,14 +28,14 @@ const progressOf = (sheet: EntryOrderReceiptSheet): string => {
 export const EntryOrderReceiptSheetList: React.FC<{ order: EntryOrder }> = ({ order }) => {
   const navigate = useNavigate();
   const theme = useTheme();
-  const active = theme.palette.mode === 'dark' ? '#60a5fa' : '#0a6ed1';
+  const active = theme.palette.primary.main;
   const sheets = order.receipt_sheets ?? [];
 
   if (sheets.length === 0) return null;
 
   return (
     <Box>
-      <Typography variant="overline" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+      <Typography variant="overline" sx={{ fontWeight: 600, color: 'text.secondary' }}>
         Hojas de recepción (ING-03)
       </Typography>
       <Stack spacing={1} sx={{ mt: 0.5 }}>
@@ -58,14 +59,10 @@ export const EntryOrderReceiptSheetList: React.FC<{ order: EntryOrder }> = ({ or
               <FuseSvgIcon size={18} color="action">heroicons-outline:document-text</FuseSvgIcon>
               <Box sx={{ flexGrow: 1, minWidth: 0 }}>
                 <Stack direction="row" spacing={1} alignItems="center">
-                  <Typography sx={{ fontWeight: 800, fontFamily: 'monospace', fontSize: '0.85rem' }}>
+                  <Typography sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums', fontSize: 'data' }}>
                     {sheet.label} · {dteLabel(sheet)}
                   </Typography>
-                  <Chip
-                    size="small"
-                    label={sheet.status_label}
-                    sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700, color: sheet.is_active ? active : 'text.secondary', bgcolor: sheet.is_active ? alpha(active, 0.12) : 'action.hover' }}
-                  />
+                  <StatusTag tone={sheet.is_active ? 'progress' : 'neutral'}>{sheet.status_label}</StatusTag>
                 </Stack>
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                   {headsOf(sheet.expected_head_count)} en blanco · {progressOf(sheet)}

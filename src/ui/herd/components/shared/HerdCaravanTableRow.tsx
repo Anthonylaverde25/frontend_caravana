@@ -8,7 +8,7 @@ import HerdCaravanRowActions from './HerdCaravanRowActions';
 import BullInServiceChip from './BullInServiceChip';
 import type { BusyBull } from '@/features/gestation/hooks/useServiceOrderIssuance';
 
-const compactChipSx = { height: 20, fontSize: '0.65rem', fontWeight: 700 };
+const compactChipSx = { height: 20, fontSize: 'min', fontWeight: 600 };
 
 interface HerdCaravanTableRowProps {
 	caravan: CaravanSummary;
@@ -134,7 +134,7 @@ export function HerdCaravanTableRow({
 			<TableCell sx={cellSx}>
 				<Typography
 					variant="body2"
-					sx={{ fontWeight: 600, fontSize: '0.78rem' }}
+					sx={{ fontWeight: 600, fontSize: 'support' }}
 				>
 					{caravan.category_name ?? '—'}
 				</Typography>

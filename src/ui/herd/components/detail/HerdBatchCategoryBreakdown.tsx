@@ -16,7 +16,7 @@ export function HerdBatchCategoryBreakdown({ categories }: HerdBatchCategoryBrea
 		>
 			<Typography
 				variant="subtitle2"
-				sx={{ fontWeight: 800, mb: 1.5 }}
+				sx={{ fontWeight: 600, mb: 1.5 }}
 			>
 				Composición por categoría
 			</Typography>
@@ -37,7 +37,7 @@ export function HerdBatchCategoryBreakdown({ categories }: HerdBatchCategoryBrea
 							>
 								<Typography
 									variant="caption"
-									sx={{ fontWeight: 700 }}
+									sx={{ fontWeight: 600 }}
 								>
 									{category.name ?? 'Sin categoría'}
 								</Typography>

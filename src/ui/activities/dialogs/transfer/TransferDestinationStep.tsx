@@ -138,14 +138,14 @@ export default function TransferDestinationStep({
                 <Box sx={{ color: 'primary.main', display: 'flex' }}>
                   <FuseSvgIcon size={18}>{option.icon}</FuseSvgIcon>
                 </Box>
-                <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.8rem' }}>
+                <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support' }}>
                   {option.label}
                 </Typography>
               </Box>
               <Typography
                 variant="caption"
                 color="text.secondary"
-                sx={{ fontSize: '0.68rem', lineHeight: 1.3, display: 'block' }}
+                sx={{ fontSize: 'min', lineHeight: 1.3, display: 'block' }}
               >
                 {option.description}
               </Typography>

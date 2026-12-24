@@ -62,14 +62,14 @@ export const EntryTroopDetailDrawer: React.FC<EntryTroopDetailDrawerProps> = ({ 
     >
       <Box sx={{ minWidth: 0 }}>
         <Stack direction="row" spacing={1} alignItems="center">
-          <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
             Tropa comprada
           </Typography>
           <Chip
             label={`${summary.headCount} ${summary.headCount === 1 ? 'cabeza' : 'cabezas'}`}
             size="small"
             variant="outlined"
-            sx={{ height: 22, fontSize: '0.72rem', fontWeight: 600, borderRadius: '6px' }}
+            sx={{ height: 22, fontSize: 'min', fontWeight: 600, borderRadius: '6px' }}
           />
         </Stack>
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25, overflowWrap: 'anywhere' }}>
@@ -131,7 +131,7 @@ export const EntryTroopDetailDrawer: React.FC<EntryTroopDetailDrawerProps> = ({ 
           bgcolor: 'primary.main',
           color: 'primary.contrastText',
           px: 3.5,
-          fontWeight: 700,
+          fontWeight: 600,
           borderRadius: '6px',
           textTransform: 'none',
           boxShadow: 'none',

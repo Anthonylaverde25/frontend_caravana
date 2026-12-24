@@ -34,7 +34,7 @@ export function HerdFigureGrid({ figures }: { figures: HerdFigure[] }) {
 						>
 							<Typography
 								component="dt"
-								sx={{ fontSize: '0.75rem', color: 'text.secondary' }}
+								sx={{ fontSize: 'min', color: 'text.secondary' }}
 							>
 								{figure.label}
 							</Typography>
@@ -43,7 +43,7 @@ export function HerdFigureGrid({ figures }: { figures: HerdFigure[] }) {
 								sx={{
 									m: 0,
 									mt: 0.25,
-									fontSize: figure.muted ? '1.15rem' : '1.75rem',
+									fontSize: figure.muted ? 'section' : 'figure',
 									lineHeight: figure.muted ? '2.1rem' : 1.2,
 									fontWeight: 600,
 									color: figure.muted ? 'text.secondary' : undefined,
@@ -54,7 +54,7 @@ export function HerdFigureGrid({ figures }: { figures: HerdFigure[] }) {
 							</Typography>
 							<Typography
 								component="dd"
-								sx={{ m: 0, mt: 0.25, fontSize: '0.75rem', color: 'text.secondary' }}
+								sx={{ m: 0, mt: 0.25, fontSize: 'min', color: 'text.secondary' }}
 							>
 								{figure.hint}
 							</Typography>

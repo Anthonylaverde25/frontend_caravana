@@ -89,7 +89,7 @@ export function RegisterAbortionDialog({ open, onClose, caravan }: RegisterAbort
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.05rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					Registrar aborto
 				</Typography>
@@ -107,13 +107,13 @@ export function RegisterAbortionDialog({ open, onClose, caravan }: RegisterAbort
 					<Box sx={{ p: 2, bgcolor: 'action.hover', borderRadius: '6px' }}>
 						<Typography
 							variant="subtitle2"
-							sx={{ fontWeight: 700, fontSize: '0.95rem' }}
+							sx={{ fontWeight: 600, fontSize: 'section' }}
 						>
 							#{caravan.identification ?? caravan.label}
 						</Typography>
 						<Typography
 							variant="body2"
-							sx={{ color: 'text.secondary', mt: 0.5, fontSize: '0.85rem' }}
+							sx={{ color: 'text.secondary', mt: 0.5, fontSize: 'data' }}
 						>
 							Categoría actual: <strong>{caravan.category_name ?? caravan.category ?? '—'}</strong>
 							{caravan.subcategory_name ? ` · ${caravan.subcategory_name}` : ''}

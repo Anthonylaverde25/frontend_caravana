@@ -22,7 +22,7 @@ export default function PaddockMapSheetSummary({ occupancy, onMove }: PaddockMap
 
 	if (!occupancy || (!hasBatches && !lastLeftOn && !isPasture)) {
 		return (
-			<Typography sx={{ px: 3, py: 2, fontSize: '0.875rem', color: 'text.secondary' }}>
+			<Typography sx={{ px: 3, py: 2, fontSize: 'data', color: 'text.secondary' }}>
 				No tiene lotes adentro.
 			</Typography>
 		);

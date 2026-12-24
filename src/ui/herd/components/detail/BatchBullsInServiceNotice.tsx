@@ -22,7 +22,7 @@ export default function BatchBullsInServiceNotice({ bulls }: { bulls: BusyBull[]
 	return (
 		<Alert
 			severity="info"
-			sx={{ mx: 3, mb: 1, fontSize: '0.8rem', py: 0.5 }}
+			sx={{ mx: 3, mb: 1, fontSize: 'support', py: 0.5 }}
 		>
 			{bulls.length === 1 ? '1 toro de este lote está' : `${bulls.length} toros de este lote están`} en servicio
 			fuera del lote: {listed}

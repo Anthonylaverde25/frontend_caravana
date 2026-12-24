@@ -29,7 +29,7 @@ export default function LoneBullsProposalField({ moves, value, onChange }: LoneB
 
 	return (
 		<Stack sx={{ px: 1.5, py: 1, borderRadius: '6px', bgcolor: 'action.hover' }}>
-			<Typography sx={{ fontSize: '0.82rem' }}>
+			<Typography sx={{ fontSize: 'support' }}>
 				{`En ${paddock} quedaron solos los toros ${tags} de `}
 				<ServiceOrderCodeLink
 					orderId={lone.orderId}
@@ -37,7 +37,7 @@ export default function LoneBullsProposalField({ moves, value, onChange }: LoneB
 				/>
 				{`, cuyo servicio terminó el ${formatDate(lone.endedOn)}.`}
 			</Typography>
-			<Typography sx={{ fontSize: '0.85rem', fontWeight: 700, mt: 0.5 }}>
+			<Typography sx={{ fontSize: 'data', fontWeight: 600, mt: 0.5 }}>
 				{`¿Arrancás una orden de servicio nueva con ${move.batch.name} y esos toros desde el ${formatDate(move.date)}?`}
 			</Typography>
 			<RadioGroup
@@ -48,7 +48,7 @@ export default function LoneBullsProposalField({ moves, value, onChange }: LoneB
 					value="true"
 					control={<Radio size="small" />}
 					label={
-						<Typography sx={{ fontSize: '0.82rem' }}>
+						<Typography sx={{ fontSize: 'support' }}>
 							Sí: después de mover se abre «Iniciar servicio» con esos toros y esa fecha
 						</Typography>
 					}
@@ -57,7 +57,7 @@ export default function LoneBullsProposalField({ moves, value, onChange }: LoneB
 					value="false"
 					control={<Radio size="small" />}
 					label={
-						<Typography sx={{ fontSize: '0.82rem' }}>
+						<Typography sx={{ fontSize: 'support' }}>
 							No: queda el aviso de toros sin orden junto a hembras
 						</Typography>
 					}
