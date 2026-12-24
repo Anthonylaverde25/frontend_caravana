@@ -1,5 +1,5 @@
 import type { PaddockCover, PaddockLandUse } from '../entities/PaddockCover';
-import { formatDate } from './paddockRules';
+import { formatDate, joinWords } from './paddockRules';
 
 export const LAND_USES: PaddockLandUse[] = ['FORAGE', 'NATURAL', 'STUBBLE', 'CROP'];
 
@@ -57,4 +57,27 @@ export function proposedSowing(
 	if (kept) return kept.sownOn;
 
 	return sowsOnStart(landUse) ? startedOn : null;
+}
+
+/** What the paddock has, in a few words: "Maíz", "Rastrojo de soja", "Campo natural con Lotus tenuis". */
+export function coverTitle(cover: PaddockCover): string {
+	const names = joinWords(cover.forages.map((f) => f.name));
+
+	if (!names) return cover.landUseLabel;
+
+	if (cover.landUse === 'NATURAL') return `Campo natural con ${names}`;
+
+	return cover.landUse === 'STUBBLE' ? `Rastrojo de ${names.toLocaleLowerCase('es')}` : names;
+}
+
+/** "Siembra del 15/11/2025", or each plant with its day; null when it is unknown or the day the use started. */
+export function sowingText(cover: PaddockCover): string | null {
+	const sown = cover.forages.filter((f) => f.sownOn);
+	const days = new Set(sown.map((f) => f.sownOn));
+
+	if (days.size === 0 || (days.size === 1 && days.has(cover.startedOn))) return null;
+
+	return days.size === 1
+		? `Siembra del ${formatDate(sown[0].sownOn)}`
+		: `Siembra: ${sown.map((f) => `${f.name} ${formatDate(f.sownOn)}`).join(', ')}`;
 }

@@ -8,6 +8,8 @@ export interface PaddockMovement {
 	batchName: string;
 	/** Where it went or why it left; only on an exit. */
 	exitLabel: string | null;
+	/** Days it was in; only on an exit. */
+	days: number | null;
 }
 
 /** The movements of a paddock out of its stays, newest first. */
@@ -20,7 +22,8 @@ export function paddockMovements(stays: BatchPaddockStay[]): PaddockMovement[] {
 				date: stay.enteredOn,
 				kind: 'Entró',
 				batchName,
-				exitLabel: null
+				exitLabel: null,
+				days: null
 			};
 
 			return stay.leftOn
@@ -31,7 +34,8 @@ export function paddockMovements(stays: BatchPaddockStay[]): PaddockMovement[] {
 							date: stay.leftOn,
 							kind: 'Salió',
 							batchName,
-							exitLabel: stay.exitSourceLabel
+							exitLabel: stay.exitSourceLabel,
+							days: stay.days
 						}
 					]
 				: [entry];

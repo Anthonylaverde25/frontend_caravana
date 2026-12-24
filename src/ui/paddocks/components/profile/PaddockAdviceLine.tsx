@@ -1,56 +1,32 @@
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { PaddockAdvice } from './paddockProfileModel';
 
-interface PaddockAdviceLineProps {
-	advice: PaddockAdvice;
-	/** Null without permission, or with no batch to move. */
-	onRotate: (() => void) | null;
-}
-
-/** What the days or the land ask for, with where the animals could go and the way to do it. */
-export default function PaddockAdviceLine({ advice, onRotate }: PaddockAdviceLineProps) {
+/** What the days or the land ask for, with where the animals could go; «Rotar» is in the header. */
+export default function PaddockAdviceLine({ advice }: { advice: PaddockAdvice }) {
 	return (
 		<Box
 			sx={{
 				display: 'flex',
-				flexWrap: 'wrap',
 				alignItems: 'center',
 				gap: 1.5,
-				px: { xs: 2.5, md: 3.5 },
+				px: { xs: 1.75, sm: 2.5 },
 				py: 1.5,
-				bgcolor: (theme) => alpha(theme.palette.warning.main, 0.08)
+				borderRadius: '10px',
+				bgcolor: (theme) => alpha(theme.palette.warning.main, 0.12)
 			}}
 		>
 			<FuseSvgIcon
-				size={18}
+				size={20}
 				sx={{ color: 'warning.dark', flexShrink: 0 }}
 			>
-				heroicons-outline:arrows-right-left
+				heroicons-outline:exclamation-circle
 			</FuseSvgIcon>
-			<Box sx={{ flex: '1 1 240px', minWidth: 0 }}>
-				<Typography sx={{ fontSize: '0.875rem', fontWeight: 600 }}>{advice.title}</Typography>
-				{advice.detail && (
-					<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>{advice.detail}</Typography>
-				)}
-			</Box>
-			{onRotate && (
-				<Button
-					variant="outlined"
-					color="inherit"
-					onClick={onRotate}
-					sx={{
-						borderRadius: '6px',
-						borderColor: 'divider',
-						bgcolor: 'background.paper',
-						fontWeight: 600,
-						textTransform: 'none'
-					}}
-				>
-					Rotar
-				</Button>
-			)}
+			<Typography sx={{ fontSize: '0.875rem' }}>
+				<strong>{`${advice.title}.`}</strong>
+				{advice.detail && ` ${advice.detail}`}
+			</Typography>
 		</Box>
 	);
 }

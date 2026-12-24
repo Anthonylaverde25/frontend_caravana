@@ -69,3 +69,11 @@ export function categoryAveragesLabel(categories: PaddockCategoryWeight[]): stri
 
 	return `${told.join(' · ')} kg`;
 }
+
+/** "loma, media loma y bajo". */
+export function joinWords(words: string[]): string {
+	const last = words[words.length - 1] ?? '';
+
+	// "e" before the sound of an i, but not before "hie".
+	return words.length < 2 ? last : `${words.slice(0, -1).join(', ')} ${/^h?i(?!e)/i.test(last) ? 'e' : 'y'} ${last}`;
+}

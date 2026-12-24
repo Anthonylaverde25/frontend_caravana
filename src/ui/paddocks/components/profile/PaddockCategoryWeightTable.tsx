@@ -2,13 +2,17 @@ import { Box, Table, TableBody, TableCell, TableFooter, TableHead, TableRow } fr
 import ResponsiveTableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import { categoryTitle, sexBreakdown } from '@/core/batches/domain/rules/categorySexes';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
-import HerdBatchSection from '@/ui/herd/components/detail/summary/HerdBatchSection';
 import { EMPTY_VALUE } from '@/ui/herd/utils/herdFormat';
 import { lineCellSx, lineDetailSx, lineHeadSx, lineTotalSx } from './lineTableSx';
 import { weighedHeads } from './paddockProfileModel';
+import ProfileSection from './ProfileSection';
 
 const number = (value: number | null, digits = 0) =>
 	value ? value.toLocaleString('es-AR', { maximumFractionDigits: digits }) : EMPTY_VALUE;
+
+/** The average is of the weighed ones: told when some are missing. */
+const weighedText = (weighed: number, heads: number) =>
+	weighed === 0 ? 'Sin pesar' : `${weighed} de ${heads} pesadas`;
 
 const SEX_NAME = { M: ['macho', 'machos'], H: ['hembra', 'hembras'] } as const;
 
@@ -27,13 +31,16 @@ export default function PaddockCategoryWeightTable({ paddock }: { paddock: Paddo
 		));
 
 	return (
-		<HerdBatchSection title="Peso por categoría">
+		<ProfileSection
+			flush
+			title="Peso por categoría"
+		>
 			<ResponsiveTableContainer phoneLayout="scroll">
 				<Table>
 					<TableHead>
 						<TableRow>
 							<TableCell sx={lineHeadSx}>Categoría</TableCell>
-							{['Cab.', 'Pesadas', 'kg/cab.', 'Total kg'].map((label) => (
+							{['Cab.', 'kg/cab.', 'Total kg'].map((label) => (
 								<TableCell
 									key={label}
 									align="right"
@@ -52,6 +59,14 @@ export default function PaddockCategoryWeightTable({ paddock }: { paddock: Paddo
 								<TableRow key={category.categoryId ?? 'none'}>
 									<TableCell sx={lineCellSx}>
 										{categoryTitle(category)}
+										{category.weighed < category.heads && (
+											<Box
+												component="span"
+												sx={lineDetailSx}
+											>
+												{weighedText(category.weighed, category.heads)}
+											</Box>
+										)}
 										{sexes.map((part) => (
 											<Box
 												key={part.sex}
@@ -65,12 +80,7 @@ export default function PaddockCategoryWeightTable({ paddock }: { paddock: Paddo
 										))}
 									</TableCell>
 									{figures(
-										[
-											category.heads,
-											category.weighed,
-											number(category.averageKg, 1),
-											number(category.totalKg)
-										],
+										[category.heads, number(category.averageKg, 1), number(category.totalKg)],
 										lineCellSx
 									)}
 								</TableRow>
@@ -80,13 +90,23 @@ export default function PaddockCategoryWeightTable({ paddock }: { paddock: Paddo
 					{paddock.categoryWeights.length > 1 && (
 						<TableFooter>
 							<TableRow>
-								<TableCell sx={lineTotalSx}>Total</TableCell>
-								{figures([heads, weighed, EMPTY_VALUE, number(paddock.totalKg)], lineTotalSx)}
+								<TableCell sx={lineTotalSx}>
+									Total
+									{weighed < heads && (
+										<Box
+											component="span"
+											sx={lineDetailSx}
+										>
+											{weighedText(weighed, heads)}
+										</Box>
+									)}
+								</TableCell>
+								{figures([heads, EMPTY_VALUE, number(paddock.totalKg)], lineTotalSx)}
 							</TableRow>
 						</TableFooter>
 					)}
 				</Table>
 			</ResponsiveTableContainer>
-		</HerdBatchSection>
+		</ProfileSection>
 	);
 }

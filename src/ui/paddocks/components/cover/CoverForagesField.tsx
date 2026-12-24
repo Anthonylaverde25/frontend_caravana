@@ -48,6 +48,8 @@ export default function CoverForagesField(props: CoverForagesFieldProps) {
 				getOptionKey={(forage) => forage.id}
 				isOptionEqualToValue={(a, b) => a.id === b.id}
 				onChange={(_, forages) => onChange(forages.map((f) => f.id))}
+				// Five at a time: the whole catalog would cover the window.
+				slotProps={{ listbox: { sx: { maxHeight: 180 } } }}
 				noOptionsText="No está en la lista. Se agrega en Configuración → Forrajes."
 				renderOption={({ key, ...optionProps }, forage) => (
 					<li
@@ -67,6 +69,7 @@ export default function CoverForagesField(props: CoverForagesFieldProps) {
 					<TextField
 						{...params}
 						label={LABEL[landUse]}
+						placeholder={value.length === 0 ? 'Escribí para buscar' : undefined}
 						variant="filled"
 						error={!!errors.forages}
 						helperText={errors.forages ?? HELP[landUse]}

@@ -73,6 +73,11 @@ a[role=button] {
     z-index: 9999;
 }
 
+/* The list of an Autocomplete inside a modal opens above it, not behind. */
+.MuiAutocomplete-popper {
+    z-index: 10000;
+}
+
 /* A notice raised from inside a modal (a check on click) must be seen above it. */
 .notistack-SnackbarContainer {
     z-index: 10000 !important;

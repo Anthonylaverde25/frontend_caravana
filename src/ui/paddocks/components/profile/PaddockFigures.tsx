@@ -5,7 +5,7 @@ import { formatDate, formatHa } from '@/core/paddocks/domain/rules/paddockRules'
 import { waterArea, waterLabel, waterSince } from '@/core/paddocks/domain/rules/paddockWaterloggingRules';
 import { salinityLabel, waterTableChange, waterTableLabel } from '@/core/paddocks/domain/rules/paddockWaterTableRules';
 import HerdFigureGrid, { type HerdFigure } from '@/ui/herd/components/detail/summary/HerdFigureGrid';
-import WaterTableDialog from '../water-table/WaterTableDialog';
+import RecordMeasureDialog, { type WaterTableMeasure } from '../water-table/RecordMeasureDialog';
 import type { WaterloggingRequest } from '../waterlogging/WaterloggingDialogs';
 import { occupiedFigures, restFigure, weighedHeads } from './paddockProfileModel';
 import TextAction from './TextAction';
@@ -20,7 +20,7 @@ interface PaddockFiguresProps {
 
 /** The figures at the top: the animals while there are any, the state of the land while there are none. */
 export default function PaddockFigures({ paddock, canWrite, onWeigh, onRecordWater }: PaddockFiguresProps) {
-	const [recordingDepth, setRecordingDepth] = useState(false);
+	const [measuring, setMeasuring] = useState<WaterTableMeasure | null>(null);
 	const { waterlogging: water, waterTable: depth, waterTableSalinity: salinity } = paddock;
 
 	const occupied = (): HerdFigure[] => {
@@ -78,7 +78,12 @@ export default function PaddockFigures({ paddock, canWrite, onWeigh, onRecordWat
 									</Box>
 								)}
 								{canWrite && (
-									<TextAction onClick={() => setRecordingDepth(true)}>Registrar napa</TextAction>
+									<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2 }}>
+										<TextAction onClick={() => setMeasuring('depth')}>Registrar napa</TextAction>
+										<TextAction onClick={() => setMeasuring('salinity')}>
+											Registrar salinidad
+										</TextAction>
+									</Box>
 								)}
 							</>
 						)
@@ -90,13 +95,11 @@ export default function PaddockFigures({ paddock, canWrite, onWeigh, onRecordWat
 	return (
 		<>
 			<HerdFigureGrid figures={paddock.isOccupied ? occupied() : free()} />
-			{recordingDepth && (
-				<WaterTableDialog
-					paddock={paddock}
-					reading={null}
-					onClose={() => setRecordingDepth(false)}
-				/>
-			)}
+			<RecordMeasureDialog
+				paddock={paddock}
+				measure={measuring}
+				onClose={() => setMeasuring(null)}
+			/>
 		</>
 	);
 }

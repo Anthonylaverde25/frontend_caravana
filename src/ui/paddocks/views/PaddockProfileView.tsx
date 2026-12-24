@@ -121,7 +121,7 @@ export default function PaddockProfileView() {
 						}),
 						...waterloggingItems(paddock, canMove, actions.recordWater)
 					]}
-					onRotate={advice && tab === 'summary' ? null : rotate}
+					onRotate={rotate}
 					onReleaseBulls={canRelease ? () => actions.releaseBulls(paddock) : null}
 				/>
 			}
@@ -146,15 +146,12 @@ export default function PaddockProfileView() {
 						/>
 					}
 					loose={data.withoutPaddock}
-					canWrite={canMove}
 					canStartService={canStartService}
 					onWeigh={weigh}
-					onRotate={rotate}
 					onMoveBatch={canMove ? moveBatch : null}
 					onBring={canMove ? () => setDialog('bring') : null}
 					onRegisterUse={canMove ? registerUse : null}
 					onEditEnvironments={canMove ? editEnvironments : null}
-					onRecordWater={canMove ? actions.recordWater : null}
 					onOpenMap={() => navigate(`${PADDOCKS_ROUTE}?layout=map&paddock=${paddock.id}`)}
 					onShowTab={showTab}
 				/>

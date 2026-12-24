@@ -27,6 +27,15 @@ export function waterArea(water: PaddockWaterlogging, paddockHa: string | null):
 		: `${bare(water.areaHa)} de ${formatHa(paddockHa)} con agua`;
 }
 
+/** Hectares left dry by a waterlogging of a part; null when they are not known or none is left. */
+export function dryHectares(water: PaddockWaterlogging | null, paddockHa: string | null): number | null {
+	if (!water || water.extent === 'TOTAL' || water.areaHa === null || paddockHa === null) return null;
+
+	const dry = Number(paddockHa) - Number(water.areaHa);
+
+	return dry > 0 ? dry : null;
+}
+
 /** "Desde hoy", "Desde el 15/12/2026, hace 8 días". */
 export const waterSince = ({ startedOn, days }: PaddockWaterlogging): string =>
 	days === 0 ? 'Desde hoy' : `Desde el ${formatDate(startedOn)}, hace ${daysLabel(days)}`;

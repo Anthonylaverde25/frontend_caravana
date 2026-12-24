@@ -1,6 +1,7 @@
 import { Box, Typography } from '@mui/material';
 import type { LooseBatch, PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { nextActionLabel } from '@/core/paddocks/domain/rules/paddockMapRules';
+import { GUTTER } from './lineTableSx';
 import TextAction from './TextAction';
 
 interface PaddockEmptyLineProps {
@@ -31,7 +32,7 @@ export default function PaddockEmptyLine({ paddock, loose, onBring }: PaddockEmp
 				alignItems: 'center',
 				columnGap: 2,
 				rowGap: 0.5,
-				px: { xs: 2.5, md: 3.5 },
+				px: GUTTER,
 				py: 2
 			}}
 		>

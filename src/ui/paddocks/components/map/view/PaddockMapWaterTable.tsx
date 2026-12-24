@@ -4,25 +4,21 @@ import { Box, Button } from '@mui/material';
 import { Permission } from '@/core/access/permissions';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { formatDate } from '@/core/paddocks/domain/rules/paddockRules';
-import { salinityLabel, waterTableChange, waterTableLabel } from '@/core/paddocks/domain/rules/paddockWaterTableRules';
+import { formatSalinity, waterTableChange, waterTableLabel } from '@/core/paddocks/domain/rules/paddockWaterTableRules';
 import { useCan } from '@/features/access/useCan';
 import { useOriginState } from '@/hooks/useBackUrl';
 import { paddockProfilePath } from '@/ui/ximon/ximonRoutes';
-import WaterTableDialog from '../../water-table/WaterTableDialog';
+import RecordMeasureDialog, { type WaterTableMeasure } from '../../water-table/RecordMeasureDialog';
 import MapPanelAction from './MapPanelAction';
 import MapPanelFact from './MapPanelFact';
 
-/** «Napa» in the paddock's sheet: its last depth and its last salinity, with «Registrar» and «Ver historial». */
+/** The water table in the paddock's sheet: its last depth and its last salinity, each with «Registrar». */
 export default function PaddockMapWaterTable({ paddock }: { paddock: PaddockOccupancy }) {
 	const canWrite = useCan()(Permission.HERD_BATCHES_WRITE);
 	const navigate = useNavigate();
 	const origin = useOriginState();
-	const [recording, setRecording] = useState(false);
+	const [measuring, setMeasuring] = useState<WaterTableMeasure | null>(null);
 	const { waterTable: last, waterTableSalinity: salinity } = paddock;
-	const lines = [
-		last && [`Medida el ${formatDate(last.measuredOn)}`, waterTableChange(last)].filter(Boolean).join('. '),
-		salinity && salinityLabel(salinity)
-	].filter(Boolean);
 
 	return (
 		<>
@@ -31,16 +27,10 @@ export default function PaddockMapWaterTable({ paddock }: { paddock: PaddockOccu
 				label="Napa"
 				value={last ? waterTableLabel(last) : 'Profundidad sin medir'}
 				detail={
-					lines.length > 0
-						? lines.map((line) => (
-								<Box
-									key={line}
-									component="span"
-									sx={{ display: 'block' }}
-								>
-									{line}
-								</Box>
-							))
+					last
+						? [`Medida el ${formatDate(last.measuredOn)}`, waterTableChange(last)]
+								.filter(Boolean)
+								.join('. ')
 						: undefined
 				}
 				action={
@@ -49,12 +39,27 @@ export default function PaddockMapWaterTable({ paddock }: { paddock: PaddockOccu
 							label="Registrar napa"
 							// Always in words: a pencil would read as correcting the last one.
 							text="Registrar"
-							onClick={() => setRecording(true)}
+							onClick={() => setMeasuring('depth')}
 						/>
 					)
 				}
 			/>
-			{lines.length > 0 && (
+			<MapPanelFact
+				icon="lucide:flask-conical"
+				label="Salinidad de la napa"
+				value={salinity ? formatSalinity(salinity.salinityDsM) : 'Sin medir'}
+				detail={salinity ? `${salinity.levelLabel}. Muestra del ${formatDate(salinity.sampledOn)}` : undefined}
+				action={
+					canWrite && (
+						<MapPanelAction
+							label="Registrar salinidad"
+							text="Registrar"
+							onClick={() => setMeasuring('salinity')}
+						/>
+					)
+				}
+			/>
+			{(last || salinity) && (
 				<Box sx={{ pl: 7.5, mt: -0.5, mb: 0.5 }}>
 					<Button
 						variant="outlined"
@@ -67,13 +72,11 @@ export default function PaddockMapWaterTable({ paddock }: { paddock: PaddockOccu
 					</Button>
 				</Box>
 			)}
-			{recording && (
-				<WaterTableDialog
-					paddock={paddock}
-					reading={null}
-					onClose={() => setRecording(false)}
-				/>
-			)}
+			<RecordMeasureDialog
+				paddock={paddock}
+				measure={measuring}
+				onClose={() => setMeasuring(null)}
+			/>
 		</>
 	);
 }

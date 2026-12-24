@@ -21,10 +21,10 @@ export const weighedHeads = (paddock: PaddockOccupancy) =>
 const capitalized = (text: string) => `${text[0].toUpperCase()}${text.slice(1)}`;
 const countOf = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** "103 de lotes y 2 toros", or "10 lotes" when nobody else is in. */
-function headsHint({ batches, bullsServingHere: { length: bulls }, heads }: PaddockOccupancy): string {
+/** "3 lotes y 2 toros", or "10 lotes" when nobody else is in. */
+export function headsHint({ batches, bullsServingHere: { length: bulls } }: PaddockOccupancy): string {
 	return bulls > 0
-		? `${heads - bulls} de lotes y ${countOf(bulls, 'toro', 'toros')}`
+		? `${countOf(batches.length, 'lote', 'lotes')} y ${countOf(bulls, 'toro', 'toros')}`
 		: countOf(batches.length, 'lote', 'lotes');
 }
 

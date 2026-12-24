@@ -1,17 +1,20 @@
 import type { ReactNode } from 'react';
-import { Box } from '@mui/material';
+import { Box, Button } from '@mui/material';
 import type { LooseBatch, PaddockOccupancy, PaddockOccupant } from '@/core/paddocks/domain/entities/PaddockOccupancy';
-import type { WaterloggingRequest } from '../waterlogging/WaterloggingDialogs';
 import PaddockAdviceLine from './PaddockAdviceLine';
 import PaddockCategoryWeightTable from './PaddockCategoryWeightTable';
 import PaddockEmptyLine from './PaddockEmptyLine';
-import PaddockFigures from './PaddockFigures';
+import PaddockOccupancyTimeline from './PaddockOccupancyTimeline';
 import PaddockOccupants from './PaddockOccupants';
 import type { PaddockAdvice } from './paddockProfileModel';
 import PaddockProfileSheet from './PaddockProfileSheet';
 import type { PaddockTab } from './PaddockProfileTabs';
 import PaddockRecentMovements from './PaddockRecentMovements';
 import PaddockWaterChart from './PaddockWaterChart';
+import ProfileSplit from './ProfileSplit';
+import { quietButtonSx } from './quietButtonSx';
+import { summaryCards } from './todayCards';
+import TodaySection from './TodaySection';
 
 interface PaddockSummaryTabProps {
 	paddock: PaddockOccupancy;
@@ -19,101 +22,94 @@ interface PaddockSummaryTabProps {
 	/** The alerts of the paddock. */
 	novelties: ReactNode;
 	loose: LooseBatch[];
-	canWrite: boolean;
 	canStartService: boolean;
 	/** Each one null without permission. */
 	onWeigh: (() => void) | null;
-	onRotate: (() => void) | null;
 	onMoveBatch: ((batch: PaddockOccupant) => void) | null;
 	onBring: (() => void) | null;
 	onRegisterUse: (() => void) | null;
 	onEditEnvironments: (() => void) | null;
-	onRecordWater: ((request: WaterloggingRequest) => void) | null;
 	onOpenMap: () => void;
 	onShowTab: (tab: PaddockTab) => void;
 }
 
-const pairSx = {
-	display: 'flex',
-	flexWrap: 'wrap',
-	'& > *': { flex: '1 1 360px' },
-	// Covers the line of the first one when they wrap, so each keeps only its own.
-	'& > * + *': { boxShadow: (theme) => `-1px -1px 0 ${theme.palette.divider}` },
-	overflow: 'hidden'
-} as const;
-
-/** "Resumen": the land on the side sheet; beside it, who is in or, in a free paddock, how it recovers. */
+/** "Resumen": how it is today; who is in or, in a free paddock, how its land goes; how it was used; what moved. */
 export default function PaddockSummaryTab(props: PaddockSummaryTabProps) {
-	const { paddock, advice, novelties, loose, onShowTab } = props;
-	const movements = (
-		<PaddockRecentMovements
-			paddockId={paddock.id}
-			onShowAll={() => onShowTab('movements')}
+	const { paddock, advice, novelties, loose, onWeigh, onShowTab } = props;
+	const timeline = <PaddockOccupancyTimeline paddockId={paddock.id} />;
+	const land = (
+		<PaddockProfileSheet
+			paddock={paddock}
+			onRegisterUse={props.onRegisterUse}
+			onEditEnvironments={props.onEditEnvironments}
+			onOpenMap={props.onOpenMap}
 		/>
 	);
 
 	return (
-		// Reversed: when there is no room for both, the sheet goes below what changes by the day.
-		<Box sx={{ flex: 1, display: 'flex', flexWrap: 'wrap-reverse', bgcolor: 'background.paper' }}>
-			<PaddockProfileSheet
-				paddock={paddock}
-				onRegisterUse={props.onRegisterUse}
-				onEditEnvironments={props.onEditEnvironments}
-				onRecordWater={props.onRecordWater}
-				onOpenMap={props.onOpenMap}
-			/>
-			<Box
-				sx={{
-					flex: '999 1 560px',
-					minWidth: 0,
-					borderLeft: { md: 1 },
-					borderColor: { md: 'divider' },
-					'& > * + *': { borderTop: 1, borderColor: 'divider' }
-				}}
+		<Box sx={{ '& > * + *': { borderTop: 1, borderColor: 'divider' } }}>
+			<TodaySection
+				cards={summaryCards(paddock)}
+				action={
+					onWeigh && (
+						<Button
+							variant="outlined"
+							color="inherit"
+							onClick={onWeigh}
+							sx={quietButtonSx}
+						>
+							Pesar potrero
+						</Button>
+					)
+				}
 			>
-				<PaddockFigures
-					paddock={paddock}
-					canWrite={props.canWrite}
-					onWeigh={props.onWeigh}
-					onRecordWater={props.onRecordWater}
-				/>
-				{advice && (
-					<PaddockAdviceLine
-						advice={advice}
-						onRotate={props.onRotate}
-					/>
-				)}
-				{novelties}
-				{paddock.isOccupied ? (
-					<>
+				{advice && <PaddockAdviceLine advice={advice} />}
+			</TodaySection>
+			{novelties}
+			{paddock.isOccupied ? (
+				<ProfileSplit
+					main={
 						<PaddockOccupants
 							paddock={paddock}
 							canStartService={props.canStartService}
 							onMove={props.onMoveBatch}
 							onShowAll={() => onShowTab('batches')}
 						/>
-						<Box sx={pairSx}>
-							{paddock.categoryWeights.length > 0 && <PaddockCategoryWeightTable paddock={paddock} />}
-							{movements}
-						</Box>
-					</>
-				) : (
-					<>
-						<PaddockEmptyLine
-							paddock={paddock}
-							loose={loose}
-							onBring={props.onBring}
-						/>
-						{paddock.kind === 'PASTURE' && (
-							<PaddockWaterChart
+					}
+					side={land}
+				/>
+			) : (
+				<ProfileSplit
+					main={
+						<>
+							<PaddockEmptyLine
 								paddock={paddock}
-								onShowHistory={() => onShowTab('land')}
+								loose={loose}
+								onBring={props.onBring}
 							/>
-						)}
-						{paddock.daysResting !== null && movements}
-					</>
-				)}
-			</Box>
+							{paddock.kind === 'PASTURE' && (
+								<PaddockWaterChart
+									paddock={paddock}
+									onShowHistory={() => onShowTab('land')}
+								/>
+							)}
+						</>
+					}
+					side={land}
+				/>
+			)}
+			{paddock.categoryWeights.length > 0 ? (
+				<ProfileSplit
+					main={timeline}
+					side={<PaddockCategoryWeightTable paddock={paddock} />}
+				/>
+			) : (
+				timeline
+			)}
+			<PaddockRecentMovements
+				paddockId={paddock.id}
+				onShowAll={() => onShowTab('movements')}
+			/>
 		</Box>
 	);
 }

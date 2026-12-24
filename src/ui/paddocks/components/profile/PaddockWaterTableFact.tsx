@@ -1,24 +1,25 @@
 import { useState } from 'react';
-import { Box, Button } from '@mui/material';
+import { Box } from '@mui/material';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { formatDate } from '@/core/paddocks/domain/rules/paddockRules';
 import { salinityLabel, waterTableChange, waterTableLabel } from '@/core/paddocks/domain/rules/paddockWaterTableRules';
-import WaterTableDialog from '../water-table/WaterTableDialog';
+import RecordMeasureDialog, { type WaterTableMeasure } from '../water-table/RecordMeasureDialog';
+import TextAction from './TextAction';
 
 interface PaddockWaterTableFactProps {
 	paddock: PaddockOccupancy;
 	canWrite: boolean;
 }
 
-/** The last reading of the water table in the side sheet of the paddock, with «Registrar napa». */
+/** The last reading of the water table in the side sheet of the paddock, with the ways to record a depth or a salinity. */
 export default function PaddockWaterTableFact({ paddock, canWrite }: PaddockWaterTableFactProps) {
-	const [recording, setRecording] = useState(false);
+	const [measuring, setMeasuring] = useState<WaterTableMeasure | null>(null);
 	const last = paddock.waterTable;
 	const change = last && waterTableChange(last);
 
 	return (
 		<>
-			{last ? waterTableLabel(last) : 'Sin medir'}
+			{last ? waterTableLabel(last) : 'Profundidad sin medir'}
 			{last && (
 				<Box
 					component="span"
@@ -44,30 +45,16 @@ export default function PaddockWaterTableFact({ paddock, canWrite }: PaddockWate
 				</Box>
 			)}
 			{canWrite && (
-				<Button
-					variant="text"
-					size="small"
-					onClick={() => setRecording(true)}
-					sx={{
-						display: 'block',
-						mt: 0.5,
-						p: 0,
-						minWidth: 0,
-						fontSize: '0.8125rem',
-						fontWeight: 500,
-						textTransform: 'none'
-					}}
-				>
-					Registrar napa
-				</Button>
+				<Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2, mt: 0.5 }}>
+					<TextAction onClick={() => setMeasuring('depth')}>Registrar napa</TextAction>
+					<TextAction onClick={() => setMeasuring('salinity')}>Registrar salinidad</TextAction>
+				</Box>
 			)}
-			{recording && (
-				<WaterTableDialog
-					paddock={paddock}
-					reading={null}
-					onClose={() => setRecording(false)}
-				/>
-			)}
+			<RecordMeasureDialog
+				paddock={paddock}
+				measure={measuring}
+				onClose={() => setMeasuring(null)}
+			/>
 		</>
 	);
 }

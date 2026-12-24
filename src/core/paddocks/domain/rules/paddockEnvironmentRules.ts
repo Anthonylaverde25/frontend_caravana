@@ -1,5 +1,5 @@
 import type { PaddockEnvironment, PaddockEnvironmentCode } from '../entities/PaddockEnvironment';
-import { formatHa } from './paddockRules';
+import { formatHa, joinWords } from './paddockRules';
 
 /** From the highest land to the lowest, the order the API answers in. */
 export const PADDOCK_ENVIRONMENTS: PaddockEnvironmentCode[] = [
@@ -119,4 +119,42 @@ export function environmentLines(paddock: { environments: PaddockEnvironment[]; 
 
 		return [label, area, share && `(${share})`].filter(Boolean).join(' ');
 	});
+}
+
+const LOW_LAND: (PaddockEnvironmentCode | null)[] = ['LOWLAND', 'SWEET_LOWLAND', 'SALINE_LOWLAND'];
+
+/** The land in a few words: "Todo es bajo", "Loma en su mayor parte", or its kinds one after the other. */
+export function environmentTitle(parts: EnvironmentPart[]): string {
+	const kinds = parts.filter((part) => part.code !== null);
+
+	if (parts.length > 1 && parts.every((part) => LOW_LAND.includes(part.code))) return 'Todo es bajo';
+
+	if (kinds.length === 1) return kinds[0].label;
+
+	const total = parts.reduce((sum, part) => sum + (part.hectares ?? 0), 0);
+	const main = kinds.find((part) => (part.hectares ?? 0) > total / 2);
+
+	if (main && parts.every((part) => part.hectares !== null)) return `${main.label} en su mayor parte`;
+
+	const [first, ...rest] = kinds.map((part) => part.label);
+
+	return joinWords([first, ...rest.map((label) => label.toLocaleLowerCase('es'))]);
+}
+
+/** "75 ha altas, 45 ha bajas"; without every hectare, its kinds in a few words. */
+export function highAndLowText(parts: EnvironmentPart[]): string {
+	if (parts.length === 0 || parts.some((part) => part.hectares === null)) return environmentTitle(parts);
+
+	const sum = (chosen: EnvironmentPart[]) => chosen.reduce((total, part) => total + (part.hectares ?? 0), 0);
+	const low = sum(parts.filter((part) => LOW_LAND.includes(part.code)));
+	const unclassified = sum(parts.filter((part) => part.code === null));
+	const high = sum(parts) - low - unclassified;
+
+	return [
+		high > 0 && `${formatHa(String(high))} altas`,
+		low > 0 && `${formatHa(String(low))} bajas`,
+		unclassified > 0 && `${formatHa(String(unclassified))} sin clasificar`
+	]
+		.filter(Boolean)
+		.join(', ');
 }

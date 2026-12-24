@@ -4,10 +4,9 @@ import type { GeoRing } from '@/core/paddocks/domain/entities/PaddockBoundary';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { usePaddockBoundaries } from '@/features/paddocks/hooks/usePaddockBoundaries';
 import { readingOf } from '../map/view/paddockMapReading';
-import TextAction from './TextAction';
 
 const WIDTH = 260;
-const MAX_HEIGHT = 170;
+const MAX_HEIGHT = 130;
 const MARGIN = 3;
 
 /** Every ring in one drawing, north up; longitude shrinks with latitude, as on the ground. */
@@ -38,7 +37,7 @@ function fieldDrawing(rings: GeoRing[]) {
 }
 
 /** Where the paddock is in the field: its outline in the color of its state among the others in grey. */
-export default function PaddockLocator({ paddock, onOpenMap }: { paddock: PaddockOccupancy; onOpenMap: () => void }) {
+export default function PaddockLocator({ paddock }: { paddock: PaddockOccupancy }) {
 	const { data } = usePaddockBoundaries();
 	const boundaries = (data?.boundaries ?? []).filter((b) => b.isActive);
 	const own = boundaries.findIndex((b) => b.paddockId === paddock.id);
@@ -55,7 +54,7 @@ export default function PaddockLocator({ paddock, onOpenMap }: { paddock: Paddoc
 				viewBox={`0 0 ${width} ${height}`}
 				role="img"
 				aria-label={`${paddock.name} en el campo`}
-				sx={{ display: 'block', width: '100%', maxWidth: 420, mb: 1, color: 'divider' }}
+				sx={{ display: 'block', width: '100%', height: 150, color: 'divider' }}
 			>
 				{points.map(
 					(outline, index) =>
@@ -76,7 +75,6 @@ export default function PaddockLocator({ paddock, onOpenMap }: { paddock: Paddoc
 					sx={{ fill: (theme) => (paddock.isOccupied ? alpha(color, 0.8) : theme.palette.background.paper) }}
 				/>
 			</Box>
-			<TextAction onClick={onOpenMap}>Ver en el mapa</TextAction>
 		</Box>
 	);
 }

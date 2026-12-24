@@ -4,10 +4,10 @@ import ResponsiveTableContainer from '@/components/sheet-grid/ResponsiveTableCon
 import type { PaddockOccupancy, PaddockOccupant } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { daysLabel, sinceLabel } from '@/core/paddocks/domain/rules/paddockRules';
 import { useOriginState } from '@/hooks/useBackUrl';
-import HerdBatchSection from '@/ui/herd/components/detail/summary/HerdBatchSection';
 import { EMPTY_VALUE, formatKg, herdBatchPath } from '@/ui/herd/utils/herdFormat';
 import { lineCellSx, lineDetailSx, lineHeadSx, lineTotalSx } from './lineTableSx';
 import PaddockServingRows from './PaddockServingRows';
+import ProfileSection from './ProfileSection';
 import TextAction from './TextAction';
 
 /** Batches told one by one; a single one left over is told too instead of being folded. */
@@ -62,7 +62,11 @@ export default function PaddockOccupants({ paddock, canStartService, onMove, onS
 	);
 
 	return (
-		<HerdBatchSection title="Quiénes están">
+		<ProfileSection
+			flush
+			title="Quiénes están"
+			actions={<TextAction onClick={onShowAll}>Ver los lotes</TextAction>}
+		>
 			<ResponsiveTableContainer phoneLayout="scroll">
 				<Table>
 					<TableHead>
@@ -76,9 +80,9 @@ export default function PaddockOccupants({ paddock, canStartService, onMove, onS
 							</TableCell>
 							<TableCell
 								align="right"
-								sx={{ ...lineHeadSx, width: { xs: 92, sm: 130 } }}
+								sx={{ ...lineHeadSx, width: { xs: 92, sm: 120 } }}
 							>
-								Peso
+								Kilos
 							</TableCell>
 							<TableCell
 								align="right"
@@ -91,14 +95,17 @@ export default function PaddockOccupants({ paddock, canStartService, onMove, onS
 					</TableHead>
 					<TableBody>
 						{shown.map((batch) => (
-							<TableRow key={batch.id}>
+							<TableRow
+								key={batch.id}
+								hover
+							>
 								<TableCell sx={lineCellSx}>
 									<Link
 										component={RouterLink}
 										to={herdBatchPath(batch.id)}
 										state={origin}
 										underline="hover"
-										sx={{ fontWeight: 500 }}
+										sx={{ fontWeight: 600 }}
 									>
 										{batch.name}
 									</Link>
@@ -151,6 +158,6 @@ export default function PaddockOccupants({ paddock, canStartService, onMove, onS
 					</TableFooter>
 				</Table>
 			</ResponsiveTableContainer>
-		</HerdBatchSection>
+		</ProfileSection>
 	);
 }
