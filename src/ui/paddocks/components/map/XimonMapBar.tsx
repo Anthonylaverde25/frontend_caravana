@@ -7,22 +7,26 @@ import { useAssistantConversation } from '@/features/assistant/hooks/useAssistan
 import { useDictation } from '@/features/assistant/hooks/useDictation';
 import DictationControls from '@/ui/assistant/components/dictation/DictationControls';
 import { dictationPlaceholder } from '@/ui/assistant/components/dictation/dictationPlaceholder';
+import { useAssistantPanel } from '@/ui/assistant/AssistantPanelContext';
 import VirtualAssistantDrawer from '@/ui/assistant/VirtualAssistantDrawer';
 
 /**
  * Asks XIMON from the map. The answer (and the confirmation of whatever it would register) opens in
- * its usual drawer: without the AI, batches still move with «Mover lote» or from the sheet.
+ * its usual panel: without the AI, batches still move with «Mover lote» or from the sheet.
  */
 export default function XimonMapBar() {
 	const [text, setText] = useState('');
 	const [open, setOpen] = useState(false);
+	const panel = useAssistantPanel();
 	const inputRef = useRef<HTMLInputElement>(null);
 	const ask = (message: string) => {
 		if (!message.trim()) return;
 
 		void sendThreadMessage(conversationStore.createDraftTab(), message);
 		setText('');
-		setOpen(true);
+
+		if (panel) panel.open();
+		else setOpen(true);
 	};
 	const dictation = useDictation({ value: text, onChange: setText, onSend: ask });
 	const listening = dictation.status === 'listening';
@@ -92,10 +96,12 @@ export default function XimonMapBar() {
 					</IconButton>
 				)}
 			</Paper>
-			<VirtualAssistantDrawer
-				open={open}
-				onClose={() => setOpen(false)}
-			/>
+			{!panel && (
+				<VirtualAssistantDrawer
+					open={open}
+					onClose={() => setOpen(false)}
+				/>
+			)}
 		</>
 	);
 }

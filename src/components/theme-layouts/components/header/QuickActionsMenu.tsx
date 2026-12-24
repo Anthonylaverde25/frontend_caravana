@@ -1,10 +1,11 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { Dialog, Box, Typography, alpha } from '@mui/material';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import useNavigationItems from '@/components/theme-layouts/components/navigation/hooks/useNavigationItems';
 import { useGrantedPermissions } from '@/features/access/useCan';
 import { satisfies } from '@/core/access/permissions';
-import { XIMON_ROUTE, type XimonPromptNavigationState } from '@/ui/ximon/ximonRoutes';
+import { useAssistantPanel } from '@/ui/assistant/AssistantPanelContext';
+import { promptFromNavigationState, XIMON_ROUTE, type XimonPromptNavigationState } from '@/ui/ximon/ximonRoutes';
 import { SETTINGS_NAVIGATION_GROUPS, settingsSectionPath } from '@/ui/settings/config/settingsNavigation';
 import {
   HeaderQuickAction,
@@ -22,6 +23,8 @@ export type QuickActionsMenuProps = {
   renderTrigger?: (open: () => void) => React.ReactNode;
 };
 
+const ASK_XIMON_ID = 'ask-ximon';
+
 const normalize = (value: string): string =>
   value
     .normalize('NFD')
@@ -37,6 +40,8 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const assistantPanel = useAssistantPanel();
   const granted = useGrantedPermissions();
   const { flattenData } = useNavigationItems();
 
@@ -134,7 +139,7 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = 
         normalize(`${item.title} ${item.subtitle} ${item.category} ${item.keywords ?? ''}`).includes(q)
       );
     const ask: HeaderQuickAction = {
-      id: 'ask-ximon',
+      id: ASK_XIMON_ID,
       category: 'Preguntar a XIMON',
       title: `«${question}»`,
       subtitle: 'Abre una consulta con esta pregunta',
@@ -154,10 +159,15 @@ export const QuickActionsMenu: React.FC<QuickActionsMenuProps> = ({ className = 
 
   const handleSelectAction = useCallback(
     (action: HeaderQuickAction) => {
-      navigate(action.route, { state: action.state });
+      const question = action.id === ASK_XIMON_ID ? promptFromNavigationState(action.state) : null;
+
+      // Beside the screen when the frame has the panel; on XIMON's screens, in the page.
+      if (question && assistantPanel && !pathname.startsWith(XIMON_ROUTE)) assistantPanel.ask(question);
+      else navigate(action.route, { state: action.state });
+
       handleClose();
     },
-    [navigate, handleClose]
+    [navigate, handleClose, assistantPanel, pathname]
   );
 
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {

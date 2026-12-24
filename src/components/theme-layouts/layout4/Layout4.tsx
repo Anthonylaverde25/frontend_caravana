@@ -4,11 +4,13 @@ import { Outlet, useLocation } from 'react-router';
 import useFuseLayoutSettings from '@fuse/core/FuseLayout/useFuseLayoutSettings';
 import FuseSuspense from '@fuse/core/FuseSuspense';
 import useThemeMediaQuery from '@fuse/hooks/useThemeMediaQuery';
+import { AssistantPanelProvider } from '@/ui/assistant/AssistantPanelContext';
+import AssistantSidePanel from './components/AssistantSidePanel';
 import FrameHeader from './components/FrameHeader';
 import MobileModuleDrawer from './components/MobileModuleDrawer';
 import ModuleMenu from './components/ModuleMenu';
 import ModuleRail from './components/ModuleRail';
-import { PAGE_HEIGHT, SHEET_BOTTOM_GAP } from './frameMeasures';
+import { PAGE_HEIGHT, SHEET_BOTTOM_GAP, SHEET_EDGES } from './frameMeasures';
 import useFrameColors from './hooks/useFrameColors';
 import type { Layout4ConfigDefaultsType } from './Layout4Config';
 
@@ -32,75 +34,83 @@ function Layout4({ children }: { children?: ReactNode }) {
 	}, [pathname]);
 
 	return (
-		<Box
-			id="fuse-layout"
-			sx={{
-				display: 'flex',
-				flexDirection: 'column',
-				flex: '1 1 auto',
-				width: '100%',
-				minWidth: 0,
-				bgcolor: colors.background,
-				...(isCompact ? { minHeight: '100svh' } : { height: '100dvh', overflow: 'hidden' }),
-				...(config.mode === 'container' && {
-					'& .container': { maxWidth: config.containerWidth, width: '100%', mx: 'auto' }
-				})
-			}}
-		>
-			{config.toolbar.display && <FrameHeader compact={isCompact} />}
-			{hasNavigation && isCompact && <MobileModuleDrawer />}
-
+		<AssistantPanelProvider>
 			<Box
-				id="fuse-frame-body"
+				id="fuse-layout"
 				sx={{
 					display: 'flex',
-					flex: 1,
+					flexDirection: 'column',
+					flex: '1 1 auto',
+					width: '100%',
 					minWidth: 0,
-					...(!isCompact && { minHeight: 0, pr: 1, pb: `${SHEET_BOTTOM_GAP}px`, pl: hasRail ? 0 : 1 })
+					bgcolor: colors.background,
+					...(isCompact ? { minHeight: '100svh' } : { height: '100dvh', overflow: 'hidden' }),
+					...(config.mode === 'container' && {
+						'& .container': { maxWidth: config.containerWidth, width: '100%', mx: 'auto' }
+					})
 				}}
 			>
-				{hasRail && <ModuleRail />}
+				{config.toolbar.display && <FrameHeader compact={isCompact} />}
+				{hasNavigation && isCompact && <MobileModuleDrawer />}
+
 				<Box
-					component="main"
-					id="fuse-main"
+					id="fuse-frame-body"
 					sx={{
 						display: 'flex',
-						flexDirection: 'column',
 						flex: 1,
 						minWidth: 0,
-						bgcolor: 'background.paper',
-						...(!isCompact && { border: 1, borderColor: 'divider', borderRadius: '12px', overflow: 'hidden' })
+						...(!isCompact && { minHeight: 0, pr: 1, pb: `${SHEET_BOTTOM_GAP}px`, pl: hasRail ? 0 : 1 })
 					}}
 				>
-					{hasRail && <ModuleMenu />}
+					{hasRail && <ModuleRail />}
 					<Box
-						ref={sheetRef}
-						id="fuse-sheet"
+						component="main"
+						id="fuse-main"
 						sx={{
-							position: 'relative',
 							display: 'flex',
 							flexDirection: 'column',
-							flex: '1 1 auto',
+							flex: 1,
 							minWidth: 0,
-							// A long screen scrolls in the sheet, with its title, instead of being squeezed into it.
-							'& > *, & > .FusePageSimple-root': { flexShrink: 0 },
-							...(!isCompact && { minHeight: 0, overflowY: 'auto', '--page-height': PAGE_HEIGHT })
+							bgcolor: 'background.paper',
+							...(!isCompact && { border: 1, borderColor: 'divider', borderRadius: '12px', overflow: 'hidden' })
 						}}
 					>
-						<FuseSuspense>
-							<Outlet />
-						</FuseSuspense>
-						{children}
+						{hasRail && <ModuleMenu />}
+						<Box
+							id="fuse-sheet-row"
+							sx={{ display: 'flex', flex: '1 1 auto', minWidth: 0, ...(!isCompact && { minHeight: 0 }), ...(hasRail && SHEET_EDGES) }}
+						>
+							<Box
+								ref={sheetRef}
+								id="fuse-sheet"
+								sx={{
+									position: 'relative',
+									display: 'flex',
+									flexDirection: 'column',
+									flex: '1 1 0',
+									minWidth: 0,
+									// A long screen scrolls in the sheet, with its title, instead of being squeezed into it.
+									'& > *, & > .FusePageSimple-root': { flexShrink: 0 },
+									...(!isCompact && { minHeight: 0, overflowY: 'auto', '--page-height': PAGE_HEIGHT })
+								}}
+							>
+								<FuseSuspense>
+									<Outlet />
+								</FuseSuspense>
+								{children}
+							</Box>
+							{hasNavigation && <AssistantSidePanel />}
+						</Box>
 					</Box>
 				</Box>
-			</Box>
 
-			{config.rightSidePanel.display && (
-				<Suspense>
-					<QuickPanel />
-				</Suspense>
-			)}
-		</Box>
+				{config.rightSidePanel.display && (
+					<Suspense>
+						<QuickPanel />
+					</Suspense>
+				)}
+			</Box>
+		</AssistantPanelProvider>
 	);
 }
 

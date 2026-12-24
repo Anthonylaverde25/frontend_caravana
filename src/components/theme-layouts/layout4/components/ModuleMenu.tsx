@@ -4,9 +4,9 @@ import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
 import { useLocation } from 'react-router';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import VirtualAssistantDrawer from '@/ui/assistant/VirtualAssistantDrawer';
+import { useAssistantPanel } from '@/ui/assistant/AssistantPanelContext';
 import { XIMON_ROUTE } from '@/ui/ximon/ximonRoutes';
-import { MENU_HEIGHT } from '../frameMeasures';
+import { ASK_XIMON_BUTTON_ID, ASSISTANT_PANEL_ID, MENU_HEIGHT } from '../frameMeasures';
 import useModules from '../hooks/useModules';
 import useVisibleCount from '../hooks/useVisibleCount';
 import FrameMenu from './FrameMenu';
@@ -19,10 +19,10 @@ const GAP = 4;
 function ModuleMenu() {
 	const { activeModule, activeScreen } = useModules();
 	const { pathname } = useLocation();
+	const panel = useAssistantPanel();
 	const screens = activeModule?.screens ?? [];
 	const { rowRef, measureRef, count } = useVisibleCount(screens.length, GAP, activeScreen?.id);
 	const [moreAnchor, setMoreAnchor] = useState<HTMLElement | null>(null);
-	const [isAsking, setIsAsking] = useState(false);
 	const hidden = screens.slice(count);
 	const isHiddenActive = hidden.some((screen) => screen.id === activeScreen?.id);
 
@@ -96,18 +96,20 @@ function ModuleMenu() {
 			</Box>
 
 			{/* On XIMON's own screens the question is asked in the page. */}
-			{!pathname.startsWith(XIMON_ROUTE) && (
+			{panel && !pathname.startsWith(XIMON_ROUTE) && (
 				<Button
+					id={ASK_XIMON_BUTTON_ID}
+					aria-expanded={panel.isOpen}
+					aria-controls={panel.isOpen ? ASSISTANT_PANEL_ID : undefined}
 					variant="outlined"
 					color="inherit"
-					onClick={() => setIsAsking(true)}
+					onClick={panel.isOpen ? panel.close : panel.open}
 					startIcon={<FuseSvgIcon size={16}>lucide:sparkles</FuseSvgIcon>}
-					sx={{ flexShrink: 0, height: 32, minHeight: 32, px: 1.375, borderRadius: '6px', borderColor: 'text.disabled', fontSize: 'data', fontWeight: 500 }}
+					sx={{ flexShrink: 0, height: 32, minHeight: 32, px: 1.375, borderRadius: '6px', borderColor: 'text.disabled', bgcolor: panel.isOpen ? 'action.hover' : undefined, fontSize: 'data', fontWeight: 500 }}
 				>
 					Preguntar a XIMON
 				</Button>
 			)}
-			<VirtualAssistantDrawer open={isAsking} onClose={() => setIsAsking(false)} />
 		</Box>
 	);
 }

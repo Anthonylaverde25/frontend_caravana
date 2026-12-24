@@ -60,7 +60,7 @@ export function AssistantDrawerHeader({
 				</FuseSvgIcon>
 				<Box sx={{ minWidth: 0, flex: 1 }}>
 					<Typography sx={{ fontSize: '1.05rem', fontWeight: 600, lineHeight: 1.2, color: 'text.primary' }}>
-						Asistente Virtual
+						XIMON
 					</Typography>
 					{onSelectConversation ? (
 						<ButtonBase
@@ -93,7 +93,7 @@ export function AssistantDrawerHeader({
 							variant="caption"
 							color="text.secondary"
 						>
-							XIMON Ganadero AI · Consulta y registra
+							Consulta y registra
 						</Typography>
 					)}
 				</Box>

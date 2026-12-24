@@ -115,6 +115,9 @@ export function MessageList({
 	};
 
 	useEffect(() => {
+		// An empty conversation is read from its greeting.
+		if (turns.length === 0) return;
+
 		endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
 	}, [turns.length, pending]);
 

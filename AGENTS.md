@@ -89,6 +89,8 @@ All dialogs, forms, and control panels follow these visual token rules:
 ### Frame and navigation (`theme-layouts/layout4/`)
 - Icon rail (modules), header and module menu come from `src/configs/navigationConfig.ts`, filtered by permission. A new screen is one entry there; its inner tabs go in `sections`, and its forms or records with another path in `matches`, so the menu keeps the screen marked.
 - From `md` the sheet scrolls, not the window. Below, the window scrolls and the menu is a side drawer.
+- XIMON opens through `useAssistantPanel()`: beside the sheet from `lg`, over it below. A screen never mounts its own drawer while the panel exists. The sheet gets narrower, so a table keeps a `minWidth` and scrolls inside.
+- A bar fixed at the bottom uses `var(--sheet-left|right|bottom, 0px)`, so it covers neither the rail nor XIMON.
 - A screen opened from the menu shows no breadcrumb (`useIsMenuScreen`); a page inside one keeps it.
 
 ## 5. Work Templates & Scanning Standards

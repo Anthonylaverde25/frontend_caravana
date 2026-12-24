@@ -90,12 +90,18 @@ function FuseScrollbars(props: FuseScrollbarsProps) {
 	}, []);
 
 	useEffect(() => {
+		// The library only measures again on a window resize; the container also changes on its own.
+		const observer = new ResizeObserver(() => psRef.current?.update());
+
 		if (customScrollbars && containerRef.current && !isMobile) {
 			psRef.current = new PerfectScrollbar(containerRef.current, option);
 			hookUpEvents();
+			observer.observe(containerRef.current);
 		}
 
 		return () => {
+			observer.disconnect();
+
 			if (psRef.current) {
 				psRef.current.destroy();
 				psRef.current = null;

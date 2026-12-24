@@ -41,6 +41,7 @@
     #fuse-footer,
     #fuse-navbar,
     #fuse-module-menu,
+    #fuse-assistant-panel,
     #fuse-settings-presets,
     #fuse-layout .ps > .ps__rail-x,
     #fuse-layout .ps > .ps__rail-y {
@@ -51,6 +52,7 @@
     #fuse-layout,
     #fuse-frame-body,
     #fuse-main,
+    #fuse-sheet-row,
     #fuse-sheet {
         display: block !important;
         height: auto !important;

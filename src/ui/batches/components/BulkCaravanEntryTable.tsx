@@ -459,9 +459,10 @@ function BulkCaravanEntryTable({ batch }: { batch: Batch }) {
         <Box
           sx={{
             position: 'fixed',
-            bottom: 0,
-            left: 0,
-            right: 0,
+            // Under the sheet only: not over the rail nor over XIMON.
+            bottom: 'var(--sheet-bottom, 0px)',
+            left: 'var(--sheet-left, 0px)',
+            right: 'var(--sheet-right, 0px)',
             bgcolor: isDark ? 'rgba(18, 18, 18, 0.95)' : 'rgba(255, 255, 255, 0.95)',
             backdropFilter: 'blur(8px)',
             borderTop: 1,

@@ -24,6 +24,8 @@ interface ComposerProps {
 	disabled?: boolean;
 	concurrencyLimitReached?: boolean;
 	maxConcurrent?: number;
+	/** Takes the focus on opening and on changing conversation. */
+	autoFocus?: boolean;
 	onSend: (text: string) => void;
 	onCancel?: () => void;
 }
@@ -38,6 +40,7 @@ export function Composer({
 	disabled = false,
 	concurrencyLimitReached = false,
 	maxConcurrent = MAX_CONCURRENT_REQUESTS,
+	autoFocus = false,
 	onSend,
 	onCancel
 }: ComposerProps) {
@@ -52,6 +55,16 @@ export function Composer({
 	const dictation = useDictation({ value, onChange: change, onSend: submit, scope: threadId });
 	const listening = dictation.status === 'listening';
 	const send = () => (dictation.active ? dictation.finishAndSend() : submit(value));
+
+	useEffect(() => {
+		const input = inputRef.current;
+
+		if (!autoFocus || !input) return;
+
+		input.focus();
+		// After a question that arrived written, not before it.
+		input.setSelectionRange(input.value.length, input.value.length);
+	}, [autoFocus, threadId]);
 
 	// Enter must reach the box, not the microphone button that was just pressed.
 	useEffect(() => {
