@@ -4,8 +4,8 @@ import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOc
 import { measuredArea } from '@/core/paddocks/domain/rules/boundaryRules';
 import { daysLabel, formatHa } from '@/core/paddocks/domain/rules/paddockRules';
 import { useAdoptMeasuredAction } from '../../shared/useAdoptMeasuredAction';
-import MapPanelAction from './MapPanelAction';
-import MapPanelFact from './MapPanelFact';
+import DrawerAction from '@/components/detail-drawer/DrawerAction';
+import DrawerFact from '@/components/detail-drawer/DrawerFact';
 import PaddockMapEnvironment from './PaddockMapEnvironment';
 
 interface PaddockMapSheetDetailsProps {
@@ -49,7 +49,7 @@ export default function PaddockMapSheetDetails({
 		<Box sx={{ px: 3, py: 1.5 }}>
 			{hasEnvironment && <PaddockMapEnvironment paddock={occupancy} />}
 			{target !== null && (
-				<MapPanelFact
+				<DrawerFact
 					icon="heroicons-outline:clock"
 					label="Descanso objetivo"
 					value={daysLabel(target)}
@@ -57,7 +57,7 @@ export default function PaddockMapSheetDetails({
 				/>
 			)}
 			{measured && (
-				<MapPanelFact
+				<DrawerFact
 					icon="lucide:ruler"
 					label="Medido en el mapa"
 					value={formatHa(paddock.measuredAreaHa) ?? '—'}
@@ -65,7 +65,7 @@ export default function PaddockMapSheetDetails({
 					action={
 						canEditArea &&
 						measured.adoptable && (
-							<MapPanelAction
+							<DrawerAction
 								label="Usar las medidas como superficie"
 								text="Usar"
 								disabled={pending}

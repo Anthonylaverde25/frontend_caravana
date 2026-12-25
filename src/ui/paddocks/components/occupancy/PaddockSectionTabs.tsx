@@ -1,5 +1,5 @@
 import { Box } from '@mui/material';
-import SectionTabs from '../shared/SectionTabs';
+import DrawerTabs from '@/components/detail-drawer/DrawerTabs';
 
 export type PaddockSection = 'batches' | 'movements';
 
@@ -13,7 +13,7 @@ interface PaddockSectionTabsProps {
 export default function PaddockSectionTabs({ value, batchCount, onChange }: PaddockSectionTabsProps) {
 	return (
 		<Box sx={{ my: 1.5 }}>
-			<SectionTabs
+			<DrawerTabs
 				value={value}
 				label="Detalle del potrero"
 				tabs={[

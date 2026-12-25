@@ -4,7 +4,7 @@ import { alpha } from '@mui/material/styles';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { readingOf } from './paddockMapReading';
 import { movableBatchesOf, type MovableBatch } from '../move/usePaddocksMapMove';
-import MapPanelAction from './MapPanelAction';
+import DrawerAction from '@/components/detail-drawer/DrawerAction';
 
 const FOLDED = 3;
 
@@ -94,7 +94,7 @@ export default function PaddockMapBatches({ occupancy, onMove }: PaddockMapBatch
 							{batch.heads.toLocaleString('es-AR')}
 						</Typography>
 						{onMove && (
-							<MapPanelAction
+							<DrawerAction
 								label={`Mover ${batch.name}`}
 								icon="heroicons-outline:arrows-right-left"
 								onClick={() => onMove(batch)}

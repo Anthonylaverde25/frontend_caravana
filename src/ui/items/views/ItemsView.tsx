@@ -9,12 +9,15 @@ import { useItemCategories } from '@/features/items/hooks/useItemCategories';
 import { buildTree, CategoryNode } from '@/core/items/domain/rules/categoryTree';
 import ItemsToolbar, { BehaviorFilter } from '../components/list/ItemsToolbar';
 import ItemsGrid from '../components/list/ItemsGrid';
+import ItemDetailDrawer from '../components/detail-drawer/ItemDetailDrawer';
 import ItemFormDialog from '../components/dialogs/ItemFormDialog';
 import ItemsCategorySubheader from '../components/header/ItemsCategorySubheader';
 import { useItemsTab } from '../components/header/useItemsTab';
 import { SEMEN_TAB } from '../components/header/itemTabs';
 import SemenInventoryPanel from '@/ui/semen/components/SemenInventoryPanel';
 import { useOriginState } from '@/hooks/useBackUrl';
+
+const ITEM_PARAM = 'item';
 
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -62,6 +65,19 @@ export default function ItemsView() {
 			setSearchParams(next, { replace: true });
 		}
 	}, [searchParams, setSearchParams]);
+
+	// In the URL, so «Volver» from its full record finds the drawer open.
+	const openItemId = Number(searchParams.get(ITEM_PARAM)) || null;
+	const showItem = (itemId: number | null) =>
+		setSearchParams(
+			(params) => {
+				if (itemId === null) params.delete(ITEM_PARAM);
+				else params.set(ITEM_PARAM, String(itemId));
+
+				return params;
+			},
+			{ replace: true }
+		);
 
 	const hasAlert = (i: (typeof items)[number]) => !!i.stock && (i.stock.hasNegative || i.stock.hasCritical);
 	const alertsCount = items.filter(hasAlert).length;
@@ -138,11 +154,17 @@ export default function ItemsView() {
 							items={visible}
 							loading={isLoading}
 							emptyMessage={items.length === 0 ? 'Todavía no cargaste artículos ni servicios.' : 'Ningún ítem coincide con los filtros.'}
-							onOpen={(item) => navigate(`/items/${item.id}`, { state: origin })}
+							onOpen={(item) => showItem(item.id)}
 						/>
 					</Box>
 				</Stack>
 			)}
+
+			<ItemDetailDrawer
+				itemId={openItemId}
+				listed={items.find((i) => i.id === openItemId) ?? null}
+				onClose={() => showItem(null)}
+			/>
 
 			<ItemFormDialog
 				open={creating}

@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 import type { Paddock } from '@/core/paddocks/domain/entities/Paddock';
 import type { PaddockBoundary } from '@/core/paddocks/domain/entities/PaddockBoundary';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
-import SectionTabs from '../../shared/SectionTabs';
+import DrawerTabs from '@/components/detail-drawer/DrawerTabs';
 import type { MovableBatch } from '../move/usePaddocksMapMove';
 import PaddockMapHero from './PaddockMapHero';
 import PaddockMapMovements from './PaddockMapMovements';
@@ -64,7 +64,7 @@ export default function PaddockMapSheet({
 					onClose={onClose}
 				/>
 				<Box sx={{ pt: 0.5 }}>
-					<SectionTabs<SheetTab>
+					<DrawerTabs<SheetTab>
 						value={tab}
 						label={`Ficha de ${paddock.name}`}
 						inset={3}

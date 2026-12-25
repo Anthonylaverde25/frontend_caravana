@@ -1,6 +1,6 @@
 import { ButtonBase, Stack } from '@mui/material';
 
-interface SectionTabsProps<K extends string> {
+interface DrawerTabsProps<K extends string> {
 	value: K;
 	tabs: { key: K; label: string }[];
 	label: string;
@@ -9,14 +9,8 @@ interface SectionTabsProps<K extends string> {
 	inset?: number;
 }
 
-/** Underlined tabs of a paddock's sheet, the same in the list and over the map. */
-export default function SectionTabs<K extends string>({
-	value,
-	tabs,
-	label,
-	onChange,
-	inset = 3
-}: SectionTabsProps<K>) {
+/** Underlined tabs of a detail sheet, the same in every drawer and over the map. */
+export default function DrawerTabs<K extends string>({ value, tabs, label, onChange, inset = 3 }: DrawerTabsProps<K>) {
 	return (
 		<Stack
 			direction="row"

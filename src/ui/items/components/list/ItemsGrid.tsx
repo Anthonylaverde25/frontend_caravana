@@ -36,7 +36,7 @@ function StockCell({ item }: { item: Item }) {
 	);
 }
 
-/** The catalog as a read-only grid; a row opens the item's file. */
+/** The catalog as a read-only grid; a row opens the item's drawer. */
 export default function ItemsGrid({ items, loading, emptyMessage, onOpen }: ItemsGridProps) {
 	const { headSx, indexSx, textCellSx, zebraBg } = useGridCellStyles();
 

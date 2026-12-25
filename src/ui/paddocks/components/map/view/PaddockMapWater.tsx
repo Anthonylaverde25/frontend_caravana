@@ -6,8 +6,8 @@ import { waterLabel, waterSince, waterTendencyLabel } from '@/core/paddocks/doma
 import { useCan } from '@/features/access/useCan';
 import { WATER_COLOR } from '../../waterlogging/waterColor';
 import WaterloggingDialogs, { type WaterloggingRequest } from '../../waterlogging/WaterloggingDialogs';
-import MapPanelAction from './MapPanelAction';
-import MapPanelFact from './MapPanelFact';
+import DrawerAction from '@/components/detail-drawer/DrawerAction';
+import DrawerFact from '@/components/detail-drawer/DrawerFact';
 
 /** «Anegamiento» in the paddock's sheet: the water it has today, or what its history and its land say. */
 export default function PaddockMapWater({ paddock }: { paddock: PaddockOccupancy }) {
@@ -19,7 +19,7 @@ export default function PaddockMapWater({ paddock }: { paddock: PaddockOccupancy
 
 	return (
 		<>
-			<MapPanelFact
+			<DrawerFact
 				icon="lucide:droplets"
 				color={water ? WATER_COLOR : undefined}
 				label="Anegamiento"
@@ -27,7 +27,7 @@ export default function PaddockMapWater({ paddock }: { paddock: PaddockOccupancy
 				detail={detail || undefined}
 				action={
 					canWrite && (
-						<MapPanelAction
+						<DrawerAction
 							label={water ? 'Corregir anegamiento' : 'Marcar anegado'}
 							text={water ? undefined : 'Marcar'}
 							onClick={() =>

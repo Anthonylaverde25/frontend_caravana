@@ -201,10 +201,8 @@ export function PartnersTable() {
 			)}
 
 			<PartnerDetailDrawer
-				open={drawerPartner !== null}
+				partner={drawerPartner}
 				onClose={() => setDrawerPartner(null)}
-				partnerId={drawerPartner?.id}
-				initialPartner={drawerPartner}
 				onEdit={(p) => setEditTargetId(p.id)}
 				onEditRoles={setRolesTarget}
 				onAddFarm={handleOpenAddFarm}

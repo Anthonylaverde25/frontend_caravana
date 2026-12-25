@@ -58,7 +58,7 @@ A screen never writes a colour or a font size: it names a function and the theme
 - **Data keeps its own colour:** charts, the map, activities, sexes, the inbreeding scale. A category, a sex or an activity is not a status.
 - **Type scale** (`typeScale.ts`), by name in `sx.fontSize`: `min` 12 (detail under a datum), `support` 13 (headers, helper text), `data` 14 (the datum), `section` 16, `title` 20, `figure` 24. Nothing below 12px. Weights: 400, 500 and 600.
 - Sentence case everywhere, no capitals or letter spacing. Numbers that line up use `fontVariantNumeric: 'tabular-nums'`, not a monospace font.
-- **Shared pieces:** `status-tag/StatusTag` (`StatusDot` beside plain text), `segmented-filter/SegmentedFilter` (filters with counts), `section-tabs/SectionTabs`, `sheet-grid/`. Each module declares only its status → tone table, in a file without colours (e.g. `entryOrderStatusTone.ts`).
+- **Shared pieces:** `status-tag/StatusTag` (`StatusDot` beside plain text), `segmented-filter/SegmentedFilter` (filters with counts), `section-tabs/SectionTabs`, `sheet-grid/`, `detail-drawer/` (the side sheet of a record: tinted `DrawerHero` with one main figure, the tabs Resumen, Detalles and Movimientos, `DrawerActions` at the foot). Each module declares only its status → tone table, in a file without colours (e.g. `entryOrderStatusTone.ts`).
 - Theme names work in `sx` only. An inline `style`, an SVG attribute, `styled()` or `alpha()` needs `theme.palette.*` from `useTheme()`.
 - **Printed sheets are exempt** (`work-templates/templates/`, print dialogs, the fiscal paper): they keep their own ink.
 

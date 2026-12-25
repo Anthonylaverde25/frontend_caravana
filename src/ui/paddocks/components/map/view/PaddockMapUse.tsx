@@ -7,8 +7,8 @@ import { forageNames, LAND_USE_LABEL, sinceText } from '@/core/paddocks/domain/r
 import { useCan } from '@/features/access/useCan';
 import CorrectPlantsDialog from '../../cover/CorrectPlantsDialog';
 import RegisterCoverDialog from '../../cover/RegisterCoverDialog';
-import MapPanelAction from './MapPanelAction';
-import MapPanelFact from './MapPanelFact';
+import DrawerAction from '@/components/detail-drawer/DrawerAction';
+import DrawerFact from '@/components/detail-drawer/DrawerFact';
 
 const USE_MARK: Record<PaddockLandUse, { icon: string; color: string }> = {
 	FORAGE: { icon: 'lucide:sprout', color: '#15803D' },
@@ -27,7 +27,7 @@ export default function PaddockMapUse({ paddock }: { paddock: PaddockOccupancy }
 
 	return (
 		<>
-			<MapPanelFact
+			<DrawerFact
 				{...(cover ? USE_MARK[cover.landUse] : { icon: 'lucide:sprout' })}
 				// With no plants there is only the use to tell: it takes the place of the plants.
 				label={cover && plants ? LAND_USE_LABEL[cover.landUse] : 'Uso'}
@@ -35,7 +35,7 @@ export default function PaddockMapUse({ paddock }: { paddock: PaddockOccupancy }
 				detail={cover ? sinceText(cover).replace(/^./, (first) => first.toUpperCase()) : undefined}
 				action={
 					canRegister && (
-						<MapPanelAction
+						<DrawerAction
 							label={cover ? 'Corregir plantas' : 'Registrar uso'}
 							text={cover ? undefined : 'Cargar'}
 							onClick={() => (cover ? setCorrecting(true) : setRegistering(true))}

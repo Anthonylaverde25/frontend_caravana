@@ -6,7 +6,7 @@ import { environmentBreakdown } from '@/core/paddocks/domain/rules/paddockEnviro
 import { useCan } from '@/features/access/useCan';
 import PaddockEnvironmentsDialog from '../../environment/PaddockEnvironmentsDialog';
 import LandProfile from './LandProfile';
-import MapPanelAction from './MapPanelAction';
+import DrawerAction from '@/components/detail-drawer/DrawerAction';
 
 /** «Ambiente» in the paddock's sheet: its kinds of land drawn as a profile, with the way to declare them. */
 export default function PaddockMapEnvironment({ paddock }: { paddock: PaddockOccupancy }) {
@@ -25,7 +25,7 @@ export default function PaddockMapEnvironment({ paddock }: { paddock: PaddockOcc
 					Ambiente
 				</Typography>
 				{declared && canWrite && (
-					<MapPanelAction
+					<DrawerAction
 						label="Editar ambiente"
 						onClick={() => setEditing(true)}
 					/>

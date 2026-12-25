@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { formatDate } from '@/core/paddocks/domain/rules/paddockRules';
 import { usePaddockHistory } from '@/features/paddocks/hooks/usePaddockOccupancy';
-import MapPanelAction from './MapPanelAction';
-import MapPanelFact from './MapPanelFact';
+import DrawerAction from '@/components/detail-drawer/DrawerAction';
+import DrawerFact from '@/components/detail-drawer/DrawerFact';
 
 /** Names that still read at a glance; more than these are counted, and unfold. */
 const READABLE = 2;
@@ -17,14 +17,14 @@ export default function PaddockMapLastBatches({ paddockId, leftOn }: { paddockId
 	const folds = names.length > READABLE;
 
 	return names.length === 0 ? null : (
-		<MapPanelFact
+		<DrawerFact
 			icon="heroicons-outline:rectangle-stack"
 			label={names.length > 1 ? 'Últimos lotes' : 'Último lote'}
 			value={folds && !open ? `${names.length} lotes` : names.join(', ')}
 			detail={`Hasta el ${formatDate(leftOn)}`}
 			action={
 				folds && (
-					<MapPanelAction
+					<DrawerAction
 						label={open ? 'Ocultar los nombres' : 'Ver los nombres'}
 						text={open ? 'Ocultar' : 'Ver'}
 						onClick={() => setOpen(!open)}

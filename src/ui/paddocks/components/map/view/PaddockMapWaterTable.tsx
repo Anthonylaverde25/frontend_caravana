@@ -9,8 +9,8 @@ import { useCan } from '@/features/access/useCan';
 import { useOriginState } from '@/hooks/useBackUrl';
 import { paddockProfilePath } from '@/ui/ximon/ximonRoutes';
 import RecordMeasureDialog, { type WaterTableMeasure } from '../../water-table/RecordMeasureDialog';
-import MapPanelAction from './MapPanelAction';
-import MapPanelFact from './MapPanelFact';
+import DrawerAction from '@/components/detail-drawer/DrawerAction';
+import DrawerFact from '@/components/detail-drawer/DrawerFact';
 
 /** The water table in the paddock's sheet: its last depth and its last salinity, each with «Registrar». */
 export default function PaddockMapWaterTable({ paddock }: { paddock: PaddockOccupancy }) {
@@ -22,7 +22,7 @@ export default function PaddockMapWaterTable({ paddock }: { paddock: PaddockOccu
 
 	return (
 		<>
-			<MapPanelFact
+			<DrawerFact
 				icon="lucide:ruler"
 				label="Napa"
 				value={last ? waterTableLabel(last) : 'Profundidad sin medir'}
@@ -35,7 +35,7 @@ export default function PaddockMapWaterTable({ paddock }: { paddock: PaddockOccu
 				}
 				action={
 					canWrite && (
-						<MapPanelAction
+						<DrawerAction
 							label="Registrar napa"
 							// Always in words: a pencil would read as correcting the last one.
 							text="Registrar"
@@ -44,14 +44,14 @@ export default function PaddockMapWaterTable({ paddock }: { paddock: PaddockOccu
 					)
 				}
 			/>
-			<MapPanelFact
+			<DrawerFact
 				icon="lucide:flask-conical"
 				label="Salinidad de la napa"
 				value={salinity ? formatSalinity(salinity.salinityDsM) : 'Sin medir'}
 				detail={salinity ? `${salinity.levelLabel}. Muestra del ${formatDate(salinity.sampledOn)}` : undefined}
 				action={
 					canWrite && (
-						<MapPanelAction
+						<DrawerAction
 							label="Registrar salinidad"
 							text="Registrar"
 							onClick={() => setMeasuring('salinity')}
