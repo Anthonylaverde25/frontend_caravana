@@ -8,9 +8,9 @@ import {
 	Select,
 	MenuItem,
 	Chip,
-	Tooltip,
 	Button} from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import ListingLayoutToggle from '@/components/data-table/ListingLayoutToggle';
 import PartnerGroupToggle, { PartnerGroupFilter } from './PartnerGroupToggle';
 
 interface PartnerFilterBarProps {
@@ -23,8 +23,6 @@ interface PartnerFilterBarProps {
 	onStatusChange: (value: 'ALL' | 'ACTIVE' | 'INACTIVE') => void;
 	totalPartnersCount: number;
 	totalFarmsCount: number;
-	viewMode: 'hierarchy' | 'flat';
-	onToggleViewMode: () => void;
 	isAllSelected: boolean;
 	onToggleSelectAll: () => void;
 	hasPartners: boolean;
@@ -45,8 +43,6 @@ export function PartnerFilterBar({
 	onStatusChange,
 	totalPartnersCount,
 	totalFarmsCount,
-	viewMode,
-	onToggleViewMode,
 	isAllSelected,
 	onToggleSelectAll,
 	hasPartners,
@@ -134,37 +130,7 @@ export function PartnerFilterBar({
 						}}
 					/>
 
-					{/* View Mode Toggle */}
-					<Tooltip
-						title={
-							viewMode === 'hierarchy'
-								? 'Cambiar a vista de tabla plana'
-								: 'Cambiar a organización Clientes y proveedores → Establecimientos'
-						}
-					>
-						<Button
-							variant="outlined"
-							size="small"
-							onClick={onToggleViewMode}
-							startIcon={
-								<FuseSvgIcon size={16}>
-									{viewMode === 'flat'
-										? 'heroicons-outline:building-storefront'
-										: 'heroicons-outline:table-cells'}
-								</FuseSvgIcon>
-							}
-							sx={{
-								whiteSpace: 'nowrap',
-								px: 2,
-								height: 30,
-								textTransform: 'none',
-								fontSize: 'support',
-								borderRadius: '6px'
-							}}
-						>
-							{viewMode === 'flat' ? 'Con sus granjas' : 'Tabla plana'}
-						</Button>
-					</Tooltip>
+					<ListingLayoutToggle listLabel="Tarjetas" />
 
 					{/* Select All Button */}
 					<Button

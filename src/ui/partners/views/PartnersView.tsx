@@ -36,13 +36,6 @@ function PartnersView() {
 					spacing={1.5}
 				>
 					<Button
-						variant="text"
-						startIcon={<FuseSvgIcon size={20}>heroicons-outline:arrow-down-tray</FuseSvgIcon>}
-						sx={{ fontWeight: 600, color: 'primary.main', textTransform: 'none' }}
-					>
-						Exportar
-					</Button>
-					<Button
 						variant="contained"
 						startIcon={<FuseSvgIcon size={20}>heroicons-outline:plus-circle</FuseSvgIcon>}
 						onClick={() => setIsDialogOpen(true)}

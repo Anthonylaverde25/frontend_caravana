@@ -2,12 +2,14 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Paper, Stack, Typography } from '@mui/material';
 import type { BirthHistoryRecord } from '@/features/gestation/hooks/useBirthHistory';
 import type { WeaningOrderSummary } from '@/features/weaning-orders/types';
+import { useListingLayout } from '@/components/data-table/useListingLayout';
 import TagCalvesDialog from '@/ui/herd/components/tag-calves/TagCalvesDialog';
 import { CommitmentFilter, SexFilter, isWeaningCode } from './birthsTypes';
 import { batchKeyOf, useAtFootGroups } from './useAtFootGroups';
 import BirthsFilterBar from './BirthsFilterBar';
 import BirthsSelectionBanner, { SelectionKind } from './BirthsSelectionBanner';
 import BirthsBatchGroupCard from './BirthsBatchGroupCard';
+import AtFootTablePanel from './table/AtFootTablePanel';
 
 interface AtFootPanelProps {
 	atFoot: BirthHistoryRecord[];
@@ -35,6 +37,7 @@ export const AtFootPanel: React.FC<AtFootPanelProps> = ({
 	onRegisterWeaned,
 	onExecute
 }) => {
+	const [layout] = useListingLayout();
 	const [search, setSearch] = useState('');
 	const [commitment, setCommitment] = useState<CommitmentFilter>('all');
 	const [sex, setSex] = useState<SexFilter>('ALL');
@@ -115,29 +118,56 @@ export const AtFootPanel: React.FC<AtFootPanelProps> = ({
 
 	const clear = () => setSelected(new Set());
 
+	const filters = {
+		searchQuery: search,
+		onSearchChange: setSearch,
+		batchKey,
+		onBatchChange,
+		batchOptions,
+		commitment,
+		onCommitmentChange: setCommitment,
+		commitmentCounts,
+		sex,
+		onSexChange: setSex
+	};
+	const banner = (
+		<BirthsSelectionBanner
+			selectedCount={chosen.length}
+			summary={summary}
+			selection={selection}
+			onWean={(target) => onWean(target, [...selected])}
+			onRegisterWeaned={(orderId) => onRegisterWeaned(orderId, [...selected])}
+			onClearSelection={clear}
+		/>
+	);
+	const tagDialog = tagging && <TagCalvesDialog open onClose={() => setTagging(null)} batch={tagging} />;
+
+	if (layout === 'table' && atFoot.length > 0) {
+		return (
+			<>
+				<AtFootTablePanel
+					atFoot={batchKey === 'all' ? atFoot : atFoot.filter((r) => batchKeyOf(r) === batchKey)}
+					groups={groups}
+					orders={orders}
+					filters={filters}
+					selectionBar={banner}
+					selected={selected}
+					onToggle={toggle}
+					onSetMany={setMany}
+					onOpenOrder={onOpenOrder}
+					onExecute={onExecute}
+					onTagCalves={setTagging}
+				/>
+				{tagDialog}
+			</>
+		);
+	}
+
 	return (
 		<Stack spacing={2}>
-			<BirthsFilterBar
-				searchQuery={search}
-				onSearchChange={setSearch}
-				batchKey={batchKey}
-				onBatchChange={onBatchChange}
-				batchOptions={batchOptions}
-				commitment={commitment}
-				onCommitmentChange={setCommitment}
-				commitmentCounts={commitmentCounts}
-				sex={sex}
-				onSexChange={setSex}
-			/>
+			<BirthsFilterBar {...filters} />
 
-			<BirthsSelectionBanner
-				selectedCount={chosen.length}
-				summary={summary}
-				selection={selection}
-				onWean={(target) => onWean(target, [...selected])}
-				onRegisterWeaned={(orderId) => onRegisterWeaned(orderId, [...selected])}
-				onClearSelection={clear}
-			/>
+			{banner}
 
 			{groups.length === 0 ? (
 				<Paper elevation={0} sx={{ p: 6, textAlign: 'center', border: 1, borderColor: 'divider', borderRadius: '8px' }}>
@@ -167,7 +197,7 @@ export const AtFootPanel: React.FC<AtFootPanelProps> = ({
 				))
 			)}
 
-			{tagging && <TagCalvesDialog open onClose={() => setTagging(null)} batch={tagging} />}
+			{tagDialog}
 		</Stack>
 	);
 };

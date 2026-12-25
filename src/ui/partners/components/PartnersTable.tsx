@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { Box, CircularProgress, Stack, Paper, Typography } from '@mui/material';
 import { usePartners } from '@/features/partners/hooks/usePartners';
 import { useCreateFarm } from '@/features/partners/hooks/useCreateFarm';
@@ -8,7 +8,8 @@ import { useNavigate } from 'react-router';
 import PartnerFilterBar from './PartnerFilterBar';
 import PartnerSelectionBanner from './PartnerSelectionBanner';
 import PartnerGroupCard from './PartnerGroupCard';
-import PartnerFlatTable from './PartnerFlatTable';
+import PartnersListingTable from './table/PartnersListingTable';
+import PartnersTableToolbar from './table/PartnersTableToolbar';
 import AddFarmDialog from './AddFarmDialog';
 import PartnerRolesDialog, { PartnerRolesTarget } from './PartnerRolesDialog';
 import EditPartnerDialog from './EditPartnerDialog';
@@ -17,12 +18,13 @@ import { Partner } from '@/core/partners/domain/entities/Partner';
 import { usePartnerListFilters } from './usePartnerListFilters';
 import { downloadPartnersCsv } from './partnersCsv';
 import { useOriginState } from '@/hooks/useBackUrl';
+import { useListingLayout } from '@/components/data-table/useListingLayout';
+import ListingSkeleton from '@/components/data-table/ListingSkeleton';
 
 /**
  * PartnersTable Component
  * Canonical Container Orchestrator adhering to SRP and Clean Architecture (< 200 lines).
- * Follows the ExternalBatchAssignment pattern: provides hierarchy (Clientes y proveedores → Establecimientos)
- * and flat table modes with zero nested accordion clutter.
+ * As a table (default) or, with `?layout=list`, as one card per partner with its farms.
  */
 export function PartnersTable() {
 	const navigate = useNavigate();
@@ -32,12 +34,10 @@ export function PartnersTable() {
 	const { enqueueSnackbar } = useSnackbar();
 
 	// View & Filter States
-	const [viewMode, setViewMode] = useState<'hierarchy' | 'flat'>('flat');
+	const [layout] = useListingLayout();
 	const filters = usePartnerListFilters(partners);
 	const { searchTerm, selectedStatus, selectedGroup, filteredPartners } = filters;
 	const [selectedPartnerIds, setSelectedPartnerIds] = useState<number[]>([]);
-	const [page, setPage] = useState(0);
-	const [rowsPerPage, setRowsPerPage] = useState(15);
 
 	// Dialog States
 	const [isAddFarmDialogOpen, setIsAddFarmDialogOpen] = useState(false);
@@ -48,11 +48,6 @@ export function PartnersTable() {
 	const editTarget = partners.find((p) => p.id === editTargetId) ?? null;
 	const [drawerPartner, setDrawerPartner] = useState<Partner | null>(null);
 
-	// Reset pagination on filter change
-	useEffect(() => {
-		setPage(0);
-	}, [searchTerm, selectedStatus, selectedGroup]);
-
 	const allEligibleIds = useMemo(() => filteredPartners.map((s: any) => s.id), [filteredPartners]);
 
 	const totalFarmsCount = useMemo(() => {
@@ -62,16 +57,6 @@ export function PartnersTable() {
 	// Selection handlers
 	const handleTogglePartner = useCallback((id: number) => {
 		setSelectedPartnerIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
-	}, []);
-
-	const handleToggleAllPage = useCallback((pageIds: number[]) => {
-		setSelectedPartnerIds((prev) => {
-			const areAllPresent = pageIds.length > 0 && pageIds.every((id) => prev.includes(id));
-			if (areAllPresent) {
-				return prev.filter((id) => !pageIds.includes(id));
-			}
-			return Array.from(new Set([...prev, ...pageIds]));
-		});
 	}, []);
 
 	const handleToggleSelectAll = useCallback(() => {
@@ -123,7 +108,9 @@ export function PartnersTable() {
 	}, [selectedPartnerIds, allEligibleIds, partners]);
 
 	if (isLoading) {
-		return (
+		return layout === 'table' ? (
+			<ListingSkeleton />
+		) : (
 			<Box className="flex items-center justify-center p-32">
 				<CircularProgress />
 			</Box>
@@ -141,75 +128,76 @@ export function PartnersTable() {
 
 	return (
 		<Box className="w-full">
-			{/* Canonical Filter Toolbar */}
-			<PartnerFilterBar
-				searchTerm={searchTerm}
-				onSearchChange={filters.setSearchTerm}
-				selectedGroup={selectedGroup}
-				onGroupChange={filters.setSelectedGroup}
-				groupCounts={filters.groupCounts}
-				selectedStatus={selectedStatus}
-				onStatusChange={filters.setSelectedStatus}
-				totalPartnersCount={filteredPartners.length}
-				totalFarmsCount={totalFarmsCount}
-				viewMode={viewMode}
-				onToggleViewMode={() => setViewMode((prev) => (prev === 'flat' ? 'hierarchy' : 'flat'))}
-				isAllSelected={selectedPartnerIds.length === allEligibleIds.length && allEligibleIds.length > 0}
-				onToggleSelectAll={handleToggleSelectAll}
-				hasPartners={allEligibleIds.length > 0}
-				onExport={handleExport}
-			/>
-
-			{/* Canonical Selection Banner */}
-			<PartnerSelectionBanner
-				selectedCount={selectedPartnerIds.length}
-				onExportSelected={handleExport}
-				onClearSelection={() => setSelectedPartnerIds([])}
-			/>
-
-			{/* Views */}
-			{viewMode === 'hierarchy' ? (
-				filteredPartners.length === 0 ? (
-					<Paper sx={{ p: 5, textAlign: 'center', border: 1, borderColor: 'divider', borderRadius: 2 }}>
-						<Typography variant="h6" color="text.secondary" gutterBottom>
-							No se encontraron clientes ni proveedores con los filtros actuales.
-						</Typography>
-						<Typography variant="body2" color="text.secondary">
-							Prueba ajustando los criterios de búsqueda o el estado.
-						</Typography>
-					</Paper>
-				) : (
-					<Stack spacing={0}>
-						{filteredPartners.map((partner: any) => (
-							<PartnerGroupCard
-								key={partner.id}
-								partner={partner}
-								isSelected={selectedPartnerIds.includes(partner.id)}
-								onToggleSelect={handleTogglePartner}
-								onOpen={setDrawerPartner}
-								onAddFarm={handleOpenAddFarm}
-								onViewDetails={handleViewDetails}
-								onEdit={(p: Partner) => setEditTargetId(p.id)}
-							/>
-						))}
-					</Stack>
-				)
+			{layout === 'table' ? (
+				<Stack spacing={1.75}>
+					<PartnersTableToolbar
+						filtersState={filters}
+						selectedCount={selectedPartnerIds.length}
+						onExport={handleExport}
+					/>
+					<PartnersListingTable
+						partners={filteredPartners}
+						totalPartners={partners.length}
+						selectedIds={selectedPartnerIds}
+						onToggle={handleTogglePartner}
+						onToggleAll={handleToggleSelectAll}
+						onOpen={setDrawerPartner}
+						onAddFarm={handleOpenAddFarm}
+						onViewDetails={handleViewDetails}
+						onEditRoles={setRolesTarget}
+						onEdit={(p: Partner) => setEditTargetId(p.id)}
+					/>
+				</Stack>
 			) : (
-				<PartnerFlatTable
-					partners={filteredPartners}
-					selectedPartnerIds={selectedPartnerIds}
-					page={page}
-					rowsPerPage={rowsPerPage}
-					onPageChange={setPage}
-					onRowsPerPageChange={setRowsPerPage}
-					onTogglePartner={handleTogglePartner}
-					onToggleAllPage={handleToggleAllPage}
-					onOpen={setDrawerPartner}
-					onAddFarm={handleOpenAddFarm}
-					onViewDetails={handleViewDetails}
-					onEditRoles={setRolesTarget}
-					onEdit={(p: Partner) => setEditTargetId(p.id)}
-				/>
+				<>
+					<PartnerFilterBar
+						searchTerm={searchTerm}
+						onSearchChange={filters.setSearchTerm}
+						selectedGroup={selectedGroup}
+						onGroupChange={filters.setSelectedGroup}
+						groupCounts={filters.groupCounts}
+						selectedStatus={selectedStatus}
+						onStatusChange={filters.setSelectedStatus}
+						totalPartnersCount={filteredPartners.length}
+						totalFarmsCount={totalFarmsCount}
+						isAllSelected={selectedPartnerIds.length === allEligibleIds.length && allEligibleIds.length > 0}
+						onToggleSelectAll={handleToggleSelectAll}
+						hasPartners={allEligibleIds.length > 0}
+						onExport={handleExport}
+					/>
+
+					<PartnerSelectionBanner
+						selectedCount={selectedPartnerIds.length}
+						onExportSelected={handleExport}
+						onClearSelection={() => setSelectedPartnerIds([])}
+					/>
+
+					{filteredPartners.length === 0 ? (
+						<Paper sx={{ p: 5, textAlign: 'center', border: 1, borderColor: 'divider', borderRadius: 2 }}>
+							<Typography variant="h6" color="text.secondary" gutterBottom>
+								No se encontraron clientes ni proveedores con los filtros actuales.
+							</Typography>
+							<Typography variant="body2" color="text.secondary">
+								Prueba ajustando los criterios de búsqueda o el estado.
+							</Typography>
+						</Paper>
+					) : (
+						<Stack spacing={0}>
+							{filteredPartners.map((partner: any) => (
+								<PartnerGroupCard
+									key={partner.id}
+									partner={partner}
+									isSelected={selectedPartnerIds.includes(partner.id)}
+									onToggleSelect={handleTogglePartner}
+									onOpen={setDrawerPartner}
+									onAddFarm={handleOpenAddFarm}
+									onViewDetails={handleViewDetails}
+									onEdit={(p: Partner) => setEditTargetId(p.id)}
+								/>
+							))}
+						</Stack>
+					)}
+				</>
 			)}
 
 			<PartnerDetailDrawer

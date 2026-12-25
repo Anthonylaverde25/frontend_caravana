@@ -1,10 +1,9 @@
 import React from 'react';
-import { Button, Chip, InputAdornment, Paper, Stack, TextField, Tooltip } from '@mui/material';
+import { Chip, InputAdornment, Paper, Stack, TextField } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import ListingLayoutToggle from '@/components/data-table/ListingLayoutToggle';
 import TransferOrdersStatusFilter, { TransferOrderStatusFilterValue } from '@/ui/transfer-orders/components/TransferOrdersStatusFilter';
 import { useGroupedOrderStyles } from './grouped/useGroupedOrderStyles';
-
-export type BirthOrdersViewMode = 'grouped' | 'flat';
 
 interface BirthOrdersToolbarProps {
   search: string;
@@ -15,11 +14,9 @@ interface BirthOrdersToolbarProps {
   overdueOnly: boolean;
   onToggleOverdue: () => void;
   withOverdue: number;
-  viewMode: BirthOrdersViewMode;
-  onToggleView: () => void;
 }
 
-/** Search, filters and the grouped / flat switch, in the filter bar of "Asignar a lote propio". */
+/** Search, filters and the table / cards switch, in the filter bar of "Asignar a lote propio". */
 export const BirthOrdersToolbar: React.FC<BirthOrdersToolbarProps> = ({
   search,
   onSearch,
@@ -28,9 +25,7 @@ export const BirthOrdersToolbar: React.FC<BirthOrdersToolbarProps> = ({
   counts,
   overdueOnly,
   onToggleOverdue,
-  withOverdue,
-  viewMode,
-  onToggleView
+  withOverdue
 }) => {
   const { toolbarSx } = useGroupedOrderStyles();
 
@@ -66,19 +61,7 @@ export const BirthOrdersToolbar: React.FC<BirthOrdersToolbarProps> = ({
             sx={{ height: 30, fontWeight: 600 }}
           />
           <TransferOrdersStatusFilter value={status} onChange={onStatus} counts={counts} />
-          <Tooltip title={viewMode === 'grouped' ? 'Cambiar a vista de tabla plana' : 'Cambiar a organización jerárquica (Orden → Lotes)'}>
-            <Button
-              variant="outlined"
-              size="small"
-              onClick={onToggleView}
-              startIcon={
-                <FuseSvgIcon size={16}>{viewMode === 'flat' ? 'heroicons-outline:clipboard-document-list' : 'heroicons-outline:table-cells'}</FuseSvgIcon>
-              }
-              sx={{ whiteSpace: 'nowrap', px: 2, height: 30, textTransform: 'none', fontSize: 'support', borderRadius: '6px' }}
-            >
-              {viewMode === 'flat' ? 'Orden → Lotes' : 'Tabla plana'}
-            </Button>
-          </Tooltip>
+          <ListingLayoutToggle listLabel="Tarjetas" />
         </Stack>
       </Stack>
     </Paper>

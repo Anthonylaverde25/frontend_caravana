@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Box, Button, CircularProgress, Stack } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { useListingLayout } from '@/components/data-table/useListingLayout';
 import ViewLayout from 'src/components/ViewLayout';
 import { useBirthHistory } from '@/features/gestation/hooks/useBirthHistory';
 import { useWeaningOrders } from '@/features/weaning-orders/hooks/useWeaningOrders';
@@ -71,6 +72,7 @@ export default function CalvesHubView({ tab: tabProp, starting }: CalvesHubViewP
 	const paternityState = usePaternityState();
 	const paternitySubmit = usePaternitySubmit(paternityState);
 
+	const [layout] = useListingLayout();
 	const [batchKey, setBatchKey] = useState<string | 'all'>('all');
 	const [isStarting, setIsStarting] = useState(Boolean(starting));
 	const [isCreateBatchOpen, setIsCreateBatchOpen] = useState(false);
@@ -237,7 +239,8 @@ export default function CalvesHubView({ tab: tabProp, starting }: CalvesHubViewP
 					</Box>
 				) : (
 					<>
-						{tab !== 'deviations' && tab !== 'paternity' && tab !== 'batches' && tab !== 'weighings' && (
+						{/* The table of calves at foot brings its own figures. */}
+						{(tab === 'orders' || (tab === 'at-foot' && (layout === 'list' || atFoot.length === 0))) && (
 							<BirthsKpiStrip records={tab === 'at-foot' ? inBatch : atFoot} />
 						)}
 

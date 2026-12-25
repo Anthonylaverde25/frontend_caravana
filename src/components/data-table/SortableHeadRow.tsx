@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { TableCell, TableHead, TableRow, TableSortLabel } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
@@ -19,8 +20,8 @@ interface SortableHeadRowProps<K extends string> {
 	columns: TableColumn<K>[];
 	sort: TableSort<K> | null;
 	onSort: (sort: TableSort<K> | null) => void;
-	/** Title of the narrow grey column: "#" for the row number, empty for the arrow that opens the row. */
-	leading?: '#' | '';
+	/** The narrow grey column: "#" over the row numbers, empty over the arrows, or the box that picks every row. */
+	leading?: ReactNode;
 }
 
 /** The header of a listing: one row, and the columns that sort say which way. */

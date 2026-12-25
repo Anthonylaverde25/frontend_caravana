@@ -60,7 +60,7 @@ export default function SlimKpiStrip({ items, ariaLabel }: { items: SlimKpi[]; a
 					<ButtonBase
 						key={id}
 						onClick={onClick}
-						sx={{ display: 'block', textAlign: 'left', bgcolor: attention ? 'tone.attention.soft' : undefined }}
+						sx={{ display: 'block', textAlign: 'left', px: 2, py: 0.75, bgcolor: attention ? 'tone.attention.soft' : undefined }}
 					>
 						{content}
 					</ButtonBase>

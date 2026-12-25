@@ -1,6 +1,7 @@
 import React from 'react';
 import { FormControl, InputAdornment, MenuItem, Select, Stack, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import ListingLayoutToggle from '@/components/data-table/ListingLayoutToggle';
 import { CommitmentFilter, SexFilter } from './birthsTypes';
 
 interface BatchOption {
@@ -9,7 +10,7 @@ interface BatchOption {
 	count: number;
 }
 
-interface BirthsFilterBarProps {
+export interface BirthsFilterBarProps {
 	searchQuery: string;
 	onSearchChange: (value: string) => void;
 	batchKey: string | 'all';
@@ -110,6 +111,8 @@ export const BirthsFilterBar: React.FC<BirthsFilterBarProps> = ({
 				♀ Hembras
 			</ToggleButton>
 		</ToggleButtonGroup>
+
+		<ListingLayoutToggle listLabel="Tarjetas" />
 	</Stack>
 );
 
