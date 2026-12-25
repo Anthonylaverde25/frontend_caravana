@@ -9,9 +9,29 @@ interface HerdBatchTableToolbarProps {
 	totalBatches: number;
 }
 
-/** One line over the table: search, activity with its counts, paddock and type of batch. */
+type HerdStateFilter = 'ALL' | 'IN_SERVICE' | 'ACTIVE' | 'INACTIVE';
+
+const STATE_OPTIONS: { value: HerdStateFilter; label: string }[] = [
+	{ value: 'ALL', label: 'Todos los estados' },
+	{ value: 'IN_SERVICE', label: 'En servicio' },
+	{ value: 'ACTIVE', label: 'Activos' },
+	{ value: 'INACTIVE', label: 'Inactivos' }
+];
+
+const selectSx = {
+	minWidth: 170,
+	'& .MuiSelect-select': { fontSize: 'support', fontWeight: 500 },
+	'& .MuiOutlinedInput-notchedOutline': { borderColor: 'divider' }
+} as const;
+
+/** One line over the table: search, activity with its counts, paddock, type of batch and state. */
 export default function HerdBatchTableToolbar({ filtersState, totalBatches }: HerdBatchTableToolbarProps) {
 	const { filters, activityOptions, batchTypeOptions, activeFiltersCount } = filtersState;
+	const state: HerdStateFilter = filters.operationalStatus === 'IN_SERVICE' ? 'IN_SERVICE' : filters.lifecycleStatus;
+	const setState = (next: HerdStateFilter) => {
+		filtersState.setOperationalStatus(next === 'IN_SERVICE' ? 'IN_SERVICE' : 'ALL');
+		filtersState.setLifecycleStatus(next === 'IN_SERVICE' ? 'ALL' : next);
+	};
 
 	return (
 		<Stack
@@ -60,11 +80,7 @@ export default function HerdBatchTableToolbar({ filtersState, totalBatches }: He
 				onChange={(event) =>
 					filtersState.setBatchTypeId(event.target.value === 'ALL' ? 'ALL' : Number(event.target.value))
 				}
-				sx={{
-					minWidth: 170,
-					'& .MuiSelect-select': { fontSize: 'support', fontWeight: 500 },
-					'& .MuiOutlinedInput-notchedOutline': { borderColor: 'divider' }
-				}}
+				sx={selectSx}
 				slotProps={{ htmlInput: { 'aria-label': 'Tipo de lote' } }}
 			>
 				<MenuItem value="ALL">Todos los tipos</MenuItem>
@@ -79,7 +95,23 @@ export default function HerdBatchTableToolbar({ filtersState, totalBatches }: He
 						</MenuItem>
 					))}
 			</TextField>
-			{/* Counts them all: one set in the other view, with no control here, can be cleared too. */}
+			<TextField
+				select
+				size="small"
+				value={state}
+				onChange={(event) => setState(event.target.value as HerdStateFilter)}
+				sx={selectSx}
+				slotProps={{ htmlInput: { 'aria-label': 'Estado del lote' } }}
+			>
+				{STATE_OPTIONS.map((option) => (
+					<MenuItem
+						key={option.value}
+						value={option.value}
+					>
+						{option.label}
+					</MenuItem>
+				))}
+			</TextField>
 			{activeFiltersCount > 0 && (
 				<Button
 					variant="text"

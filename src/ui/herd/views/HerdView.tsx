@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Box, Button, Paper, Stack } from '@mui/material';
+import { Box, Button, Stack } from '@mui/material';
 import ViewLayout from 'src/components/ViewLayout';
-import ListingTabsBar from '@/components/data-table/ListingTabsBar';
-import { useListingLayout } from '@/components/data-table/useListingLayout';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import CreateBatchDialog from 'src/ui/batches/components/CreateBatchDialog';
 import HerdBatchList from '../components/list/HerdBatchList';
@@ -25,7 +23,6 @@ function HerdView({ subHeader, emptyBatchesOnly = false, stockedBatchesOnly = fa
 	const dialogs = useHerdCaravanDialogs();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { openCreate } = dialogs;
-	const [layout] = useListingLayout();
 
 	useEffect(() => {
 		if (searchParams.get('new') !== 'caravan') return;
@@ -42,12 +39,7 @@ function HerdView({ subHeader, emptyBatchesOnly = false, stockedBatchesOnly = fa
 					? 'Lotes propios sin hacienda asignada actualmente. Listos para recibir ingresos, traslados o asignaciones.'
 					: 'Tus lotes y sus caravanas en un solo lugar. Expandí un lote para ver sus últimos ingresos.'
 			}
-			subHeader={
-				<ListingTabsBar
-					tabs={subHeader}
-					listLabel="Tarjetas"
-				/>
-			}
+			subHeader={subHeader}
 			actions={
 				<Stack
 					direction={{ xs: 'column', sm: 'row' }}
@@ -81,22 +73,12 @@ function HerdView({ subHeader, emptyBatchesOnly = false, stockedBatchesOnly = fa
 			}
 		>
 			<Box component="main">
-				<Paper
-					elevation={0}
-					// The table brings its own frame.
-					sx={
-						layout === 'table'
-							? { bgcolor: 'transparent' }
-							: { borderRadius: '8px', border: 1, borderColor: 'divider', overflow: 'hidden' }
-					}
-				>
-					<HerdBatchList
-						onCreateBatch={() => setIsCreateBatchOpen(true)}
-						dialogs={dialogs}
-						emptyBatchesOnly={emptyBatchesOnly}
-						stockedBatchesOnly={stockedBatchesOnly}
-					/>
-				</Paper>
+				<HerdBatchList
+					onCreateBatch={() => setIsCreateBatchOpen(true)}
+					dialogs={dialogs}
+					emptyBatchesOnly={emptyBatchesOnly}
+					stockedBatchesOnly={stockedBatchesOnly}
+				/>
 			</Box>
 
 			<CreateBatchDialog

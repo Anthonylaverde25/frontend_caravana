@@ -5,7 +5,7 @@ import { Box, ButtonBase, Paper, Typography } from '@mui/material';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import { useCaravansSummary } from '@/features/caravans/hooks/useCaravansSummary';
 import { buildHerdKpiSummary } from '../../utils/herdKpiSummary';
-import { herdBatchPath, UNASSIGNED_ANCHOR, UNASSIGNED_BATCH } from '../../utils/herdFormat';
+import { herdBatchPath, UNASSIGNED_BATCH } from '../../utils/herdFormat';
 import { useOriginState } from '@/hooks/useBackUrl';
 
 interface HerdKpiStripProps {
@@ -46,7 +46,7 @@ function KpiCell({ label, value, detail, valueColor }: KpiCellProps) {
 
 /**
  * Summary of the visible batches: head, active batches, head in service, weighted average weight,
- * and the caravans in no batch as a shortcut to their row.
+ * and the caravans in no batch as a shortcut to their page.
  */
 export function HerdKpiStrip({ batches }: HerdKpiStripProps) {
 	const navigate = useNavigate();
@@ -56,16 +56,7 @@ export function HerdKpiStrip({ batches }: HerdKpiStripProps) {
 	const summary = useMemo(() => buildHerdKpiSummary(batches, unassignedCount), [batches, unassignedCount]);
 	const { unassigned } = summary;
 
-	const goToUnassigned = () => {
-		const target = document.getElementById(UNASSIGNED_ANCHOR);
-
-		if (target) {
-			target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-			return;
-		}
-
-		navigate(herdBatchPath(UNASSIGNED_BATCH), { state: origin });
-	};
+	const goToUnassigned = () => navigate(herdBatchPath(UNASSIGNED_BATCH), { state: origin });
 
 	return (
 		<Paper

@@ -16,7 +16,8 @@ export function useListingCellStyles() {
 		...figure,
 		height: 38,
 		position: { xs: 'static', sm: 'sticky' },
-		bottom: 0,
+		// One pixel under the edge: flush with it, the rows that pass below show through.
+		bottom: '-1px',
 		zIndex: 2,
 		bgcolor: grid.headerBg,
 		color: 'text.primary',

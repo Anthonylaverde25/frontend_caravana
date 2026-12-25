@@ -9,8 +9,7 @@ interface PaddockServiceBadgeProps {
 }
 
 /**
- * «En servicio · code» tab sitting astride the top-right border of the paddock detail panel,
- * matching Hacienda Propia's HerdBatchServiceTab. Clickable to open the active service order. Two
+ * «En servicio · code» tab sitting astride the top-right border of the paddock detail panel. Clickable to open the active service order. Two
  * services sharing the paddock (a juntada) show both codes; the click opens the first.
  */
 export function PaddockServiceBadge({ service }: PaddockServiceBadgeProps) {

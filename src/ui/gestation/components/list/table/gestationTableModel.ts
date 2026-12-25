@@ -51,7 +51,7 @@ export function daysToBirthLabel(dueDate: string | null): string | null {
 	return dueDate.slice(0, 10) < format(new Date(), 'yyyy-MM-dd') ? 'Ya pasó' : 'Hoy';
 }
 
-/** The figures of GestationKpiCards in one line. */
+/** The figures over the table. */
 export function gestationSlimKpis(groups: GestationBatchGroup[]): SlimKpi[] {
 	const stats = computeGestationBatchStats(groups.flatMap((group) => group.caravans));
 	const percent = (count: number) => `${Math.round((count / Math.max(1, stats.total)) * 100)} %`;

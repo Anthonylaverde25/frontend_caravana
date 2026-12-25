@@ -194,12 +194,10 @@ export default function HerdBatchTableRow({
 				sx={{ ...cell, px: 1, cursor: 'default' }}
 			>
 				<HerdBatchRowActions
-					compact
 					batch={batch}
 					onAddCaravans={() => handlers.onAddCaravans(batch)}
 					onWeighBatch={() => handlers.onWeighBatch(batch)}
 					onConsume={() => handlers.onConsume(batch)}
-					onStartService={() => onStartService(batch)}
 					onTagCalves={() => handlers.onTagCalves(batch)}
 				/>
 			</TableCell>

@@ -11,7 +11,7 @@ interface HerdBatchTablePanelProps extends Omit<HerdBatchesTableProps, 'batches'
 	onCreateBatch: () => void;
 }
 
-/** Hacienda as a table: its figures, its filters and the batches, over the same filters as the cards. */
+/** Hacienda as a table: its figures, its filters and the batches. */
 export default function HerdBatchTablePanel({
 	filtersState,
 	emptyBatchesOnly,

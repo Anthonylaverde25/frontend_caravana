@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Box, Button, Paper, Stack, Typography } from '@mui/material';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { Box, Typography } from '@mui/material';
+import ListingSkeleton from '@/components/data-table/ListingSkeleton';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import { useActivities } from '@/features/activities/hooks/useActivities';
@@ -9,35 +9,15 @@ import { useBatchTypes } from '@/features/batch-types/hooks/useBatchTypes';
 import { useServiceOrders } from '@/features/gestation/hooks/useServiceOrders';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useCompany } from '@/contexts/CompanyContext';
-import { BatchFiltersBar } from 'src/ui/batches/components/filters/BatchFiltersBar';
 import { useBatchFilters } from 'src/ui/batches/components/filters/useBatchFilters';
-import BatchPaddockFilter from '@/ui/paddocks/components/shared/BatchPaddockFilter';
-import { OwnBatchesEmptyState } from 'src/ui/batches/components/own/OwnBatchesEmptyState';
 import AddCaravansDialog from 'src/ui/batches/components/AddCaravansDialog';
 import StartBatchServiceDialog from 'src/ui/batches/components/dialogs/StartBatchServiceDialog';
 import ServiceOrderDetailDrawer from '@/ui/gestation/components/service-order-drawer/ServiceOrderDetailDrawer';
-import HerdBatchRow from './HerdBatchRow';
 import { BatchWeighingDialog } from '@/ui/weighing/components/batch-weighing/BatchWeighingDialog';
 import ConsumptionDialog from '@/ui/stock/components/consumption/ConsumptionDialog';
-import HerdUnassignedRow from './HerdUnassignedRow';
 import TagCalvesDialog from '../tag-calves/TagCalvesDialog';
-import HerdKpiStrip from './HerdKpiStrip';
-import HerdEmptyBatchesKpiStrip from './HerdEmptyBatchesKpiStrip';
 import HerdBatchTablePanel from './table/HerdBatchTablePanel';
-import { useListingLayout } from '@/components/data-table/useListingLayout';
 import HerdCaravanDialogs from '../shared/HerdCaravanDialogs';
-import HerdBatchListSkeleton from './HerdBatchListSkeleton';
-import { cascadeAtomSx, cascadeEndMs, cascadeSx } from 'src/components/motion/entranceMotion';
-import { useEntranceOnce } from 'src/components/motion/useEntranceOnce';
-
-/**
- * Entrance once the skeleton gives way: KPIs, then filters, then the batch rows. Quick tempo, so the
- * list is readable in about half a second; later filtering never replays it.
- */
-const KPI_BLOCK = 0;
-const FILTERS_BLOCK = 1;
-const ROWS_BLOCK = 2;
-const LIST_ENTRANCE_MS = cascadeEndMs({ block: ROWS_BLOCK, atom: 12, tempo: 'quick' });
 import type { HerdCaravanDialogsState } from '../../hooks/useHerdCaravanDialogs';
 
 interface HerdBatchListProps {
@@ -51,7 +31,7 @@ interface HerdBatchListProps {
 const asArray = <T,>(value: T[] | undefined): T[] => (Array.isArray(value) ? value : []);
 
 /**
- * Own batches with their filters and KPIs. Each row expands to its latest caravans on demand.
+ * Own batches in a table with their figures and filters. Each row opens to its latest caravans.
  */
 export function HerdBatchList({
 	onCreateBatch,
@@ -60,7 +40,6 @@ export function HerdBatchList({
 	stockedBatchesOnly = false
 }: HerdBatchListProps) {
 	const navigate = useNavigate();
-	const [layout] = useListingLayout();
 	const { activeCompanyId } = useCompany();
 	const [addingTo, setAddingTo] = useState<Batch | null>(null);
 	const [serviceFor, setServiceFor] = useState<Batch | null>(null);
@@ -93,11 +72,9 @@ export function HerdBatchList({
 		// No farms: own batches have none (the company is its own farm), so there is no farm filter.
 		batchTypes: asArray(batchTypes)
 	});
-	const { filters, filteredBatches, activeFiltersCount, resetFilters } = filtersState;
-	const entering = useEntranceOnce(LIST_ENTRANCE_MS, !isLoading && !isError);
 
 	if (isLoading) {
-		return <HerdBatchListSkeleton />;
+		return <ListingSkeleton />;
 	}
 
 	if (isError) {
@@ -109,171 +86,23 @@ export function HerdBatchList({
 		);
 	}
 
-	const selectedCaravanId = dialogs.viewing?.id ?? null;
-
 	return (
 		<Box sx={{ width: '100%' }}>
-			{layout === 'table' ? (
-				<HerdBatchTablePanel
-					filtersState={filtersState}
-					totalBatches={ownBatches.length}
-					emptyBatchesOnly={emptyBatchesOnly}
-					selectedCaravanId={selectedCaravanId}
-					onCreateBatch={onCreateBatch}
-					onViewCaravan={dialogs.openView}
-					onWeighCaravan={dialogs.openWeigh}
-					onAddCaravans={setAddingTo}
-					onWeighBatch={setWeighing}
-					onConsume={setConsumingIn}
-					onTagCalves={setTaggingIn}
-					onStartService={setServiceFor}
-					onOpenServiceOrder={setOpenServiceOrderId}
-				/>
-			) : (
-				<>
-					<Box
-						sx={{
-							p: { xs: 2, md: 3 },
-							pb: { xs: 0, md: 0 },
-							...(entering ? cascadeSx({ block: KPI_BLOCK, tempo: 'quick' }) : {})
-						}}
-					>
-						{emptyBatchesOnly ? (
-							<HerdEmptyBatchesKpiStrip
-								batches={filteredBatches}
-								totalEmptyCount={ownBatches.length}
-								activeFiltersCount={activeFiltersCount}
-							/>
-						) : (
-							<HerdKpiStrip batches={filteredBatches} />
-						)}
-					</Box>
-					<Box sx={entering ? cascadeSx({ block: FILTERS_BLOCK, tempo: 'quick' }) : undefined}>
-						<BatchFiltersBar
-							filters={filters}
-							onSearchChange={filtersState.setSearch}
-							onActivityChange={filtersState.setActivityId}
-							onBatchTypeChange={filtersState.setBatchTypeId}
-							onFarmChange={filtersState.setFarmId}
-							onLifecycleStatusChange={filtersState.setLifecycleStatus}
-							onOperationalStatusChange={filtersState.setOperationalStatus}
-							onResetFilters={resetFilters}
-							activeFiltersCount={activeFiltersCount}
-							activityOptions={filtersState.activityOptions}
-							batchTypeOptions={filtersState.batchTypeOptions}
-							farmOptions={filtersState.farmOptions}
-							summaryKPIs={filtersState.summaryKPIs}
-							totalAvailableBatches={ownBatches.length}
-							hideSummary
-							extraFilters={<BatchPaddockFilter value={filters.paddockId} options={filtersState.paddockOptions} onChange={filtersState.setPaddockId} />}
-						/>
-					</Box>
-
-					<Box sx={{ p: { xs: 2, md: 3 }, bgcolor: 'background.default' }}>
-						{filteredBatches.length > 0 ? (
-							<Stack spacing={1.5}>
-								<Typography
-									variant="caption"
-									sx={{ color: 'text.secondary', textAlign: 'right' }}
-								>
-									{`${filteredBatches.length} de ${ownBatches.length} lotes`}
-									{activeFiltersCount > 0 &&
-										` · ${activeFiltersCount} filtro${activeFiltersCount > 1 ? 's' : ''} aplicado${activeFiltersCount > 1 ? 's' : ''}`}
-								</Typography>
-								{filteredBatches.map((batch, index) => (
-									<Box
-										key={batch.id}
-										sx={
-											entering
-												? cascadeAtomSx({ block: ROWS_BLOCK, atom: index, tempo: 'quick' })
-												: undefined
-										}
-									>
-										<HerdBatchRow
-											batch={batch}
-											defaultExpanded={index === 0}
-											selectedCaravanId={selectedCaravanId}
-											onViewCaravan={dialogs.openView}
-											onWeighCaravan={dialogs.openWeigh}
-											onAddCaravans={setAddingTo}
-											onWeighBatch={setWeighing}
-											onConsume={setConsumingIn}
-											onTagCalves={setTaggingIn}
-											onStartService={setServiceFor}
-											onOpenServiceOrder={setOpenServiceOrderId}
-										/>
-									</Box>
-								))}
-								{!emptyBatchesOnly && activeFiltersCount === 0 && (
-									<HerdUnassignedRow
-										selectedCaravanId={selectedCaravanId}
-										onViewCaravan={dialogs.openView}
-										onWeighCaravan={dialogs.openWeigh}
-									/>
-								)}
-							</Stack>
-						) : emptyBatchesOnly && activeFiltersCount === 0 ? (
-							<Paper
-								elevation={0}
-								sx={{
-									p: 6,
-									py: 8,
-									borderRadius: '8px',
-									border: '1px dashed',
-									borderColor: 'divider',
-									textAlign: 'center',
-									bgcolor: 'background.paper'
-								}}
-							>
-								<Stack spacing={2.5} alignItems="center" justifyContent="center">
-									<Box
-										sx={{
-											p: 2,
-											bgcolor: 'action.hover',
-											color: 'success.main',
-											borderRadius: '50%',
-											display: 'flex'
-										}}
-									>
-										<FuseSvgIcon size={40}>heroicons-outline:check-circle</FuseSvgIcon>
-									</Box>
-									<Stack spacing={0.5} maxWidth={440}>
-										<Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary', fontSize: 'section' }}>
-											No hay lotes vacíos actualmente
-										</Typography>
-										<Typography variant="body2" sx={{ color: 'text.secondary', fontSize: 'data' }}>
-											Todos los lotes propios de su establecimiento cuentan con hacienda asignada. Si necesita crear un nuevo lote para futuras tropas o descansos de potrero, puede crearlo aquí.
-										</Typography>
-									</Stack>
-									{onCreateBatch && (
-										<Button
-											variant="contained"
-											size="small"
-											onClick={onCreateBatch}
-											startIcon={<FuseSvgIcon size={16}>heroicons-outline:plus-circle</FuseSvgIcon>}
-											sx={{
-												mt: 1,
-												borderRadius: '6px',
-												textTransform: 'none',
-												fontWeight: 600,
-												px: 3
-											}}
-										>
-											Crear Nuevo Lote
-										</Button>
-									)}
-								</Stack>
-							</Paper>
-						) : (
-							<OwnBatchesEmptyState
-								hasActiveFilters={activeFiltersCount > 0}
-								onResetFilters={resetFilters}
-								onCreateBatch={onCreateBatch}
-							/>
-						)}
-					</Box>
-				</>
-			)}
+			<HerdBatchTablePanel
+				filtersState={filtersState}
+				totalBatches={ownBatches.length}
+				emptyBatchesOnly={emptyBatchesOnly}
+				selectedCaravanId={dialogs.viewing?.id ?? null}
+				onCreateBatch={onCreateBatch}
+				onViewCaravan={dialogs.openView}
+				onWeighCaravan={dialogs.openWeigh}
+				onAddCaravans={setAddingTo}
+				onWeighBatch={setWeighing}
+				onConsume={setConsumingIn}
+				onTagCalves={setTaggingIn}
+				onStartService={setServiceFor}
+				onOpenServiceOrder={setOpenServiceOrderId}
+			/>
 
 			{/* Mounted only while open: these dialogs derive state from queries that are idle when closed. */}
 			{addingTo && (

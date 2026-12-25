@@ -5,9 +5,6 @@ import type { CaravanSummary } from '@/core/caravans/domain/entities/CaravanSumm
 /** Route parameter for the caravans in no batch. */
 export const UNASSIGNED_BATCH = 'unassigned';
 
-/** DOM anchor of the unassigned row, the target of its KPI. */
-export const UNASSIGNED_ANCHOR = 'sin-lote';
-
 /** Caravans shown when a batch row expands. */
 export const RECENT_COUNT = 10;
 

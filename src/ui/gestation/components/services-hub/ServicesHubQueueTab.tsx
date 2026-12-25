@@ -11,12 +11,8 @@ import { useServiceOrderClosing } from '../dialogs/close-diagnosis/useServiceOrd
 import { defaultReturnTo, tactoStartPath, type TactoEntryState } from '../tacto-start/tactoStart';
 import { isOpenStatus } from '../../utils/serviceOrderStatus';
 import { useServicesQueue } from './queue/useServicesQueue';
-import { useListingLayout } from '@/components/data-table/useListingLayout';
 import ServicesOrdersTable from './table/ServicesOrdersTable';
 import ServicesTableToolbar from './table/ServicesTableToolbar';
-import ServicesPhaseStrip from './queue/ServicesPhaseStrip';
-import ServicesQueueFilters from './queue/ServicesQueueFilters';
-import ServicesQueueTable from './queue/ServicesQueueTable';
 import ServicesDrawerNextStep from './queue/ServicesDrawerNextStep';
 import type { QueueOrderHandlers } from './queue/ServicesNextStepActions';
 import ServicesQueueDialogs, { type BullReplacement } from './queue/ServicesQueueDialogs';
@@ -47,7 +43,6 @@ export default function ServicesHubQueueTab({ orders, batches, caravans, onSwitc
   const [searchParams, setSearchParams] = useSearchParams();
   const closing = useServiceOrderClosing();
   const approveMutation = useApproveServiceOrder();
-  const [layout] = useListingLayout();
   const [grouped, setGrouped] = useState(false);
 
   const [withdrawingOrder, setWithdrawingOrder] = useState<ServiceOrder | null>(null);
@@ -148,7 +143,7 @@ export default function ServicesHubQueueTab({ orders, batches, caravans, onSwitc
             Ver el historial
           </Link>
         </Paper>
-      ) : layout === 'table' ? (
+      ) : (
         <Stack spacing={1.75}>
           <ServicesTableToolbar model={queue} batchOptions={batchOptions} grouped={grouped} onGrouped={setGrouped} />
           <ServicesOrdersTable
@@ -161,29 +156,6 @@ export default function ServicesHubQueueTab({ orders, batches, caravans, onSwitc
             onResetFilters={queue.reset}
             {...handlers}
           />
-        </Stack>
-      ) : (
-        <Stack spacing={2}>
-          <ServicesPhaseStrip allTile={queue.allTile} tiles={queue.tiles} selected={queue.filters.stage} onSelect={queue.setStage} />
-          <ServicesQueueFilters model={queue} batchOptions={batchOptions} />
-          {queue.sections.length === 0 ? (
-            <Paper elevation={0} sx={{ ...emptySx, borderStyle: 'dashed' }}>
-              <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
-                Ninguna orden coincide con los filtros.
-              </Typography>
-              <Link component="button" onClick={queue.reset} sx={{ mt: 1, fontWeight: 600 }}>
-                Quitar filtros
-              </Link>
-            </Paper>
-          ) : (
-            <ServicesQueueTable
-              sections={queue.sections}
-              caravans={caravans}
-              batchNameOf={batchNameOf}
-              isApproving={approveMutation.isPending}
-              {...handlers}
-            />
-          )}
         </Stack>
       )}
 

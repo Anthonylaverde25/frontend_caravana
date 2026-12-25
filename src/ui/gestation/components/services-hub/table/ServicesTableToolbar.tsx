@@ -1,7 +1,7 @@
 import { Chip, FormControlLabel, InputAdornment, Stack, Switch, TextField } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import SegmentedFilter from '@/components/data-table/SegmentedFilter';
-import { STAGE_LABELS, type QueueStage } from '../../../utils/servicesQueue';
+import { STAGE_LABELS } from '../../../utils/servicesQueue';
 import type { QueueFilters, ServicesQueueModel } from '../queue/useServicesQueue';
 
 interface ServicesTableToolbarProps {
@@ -13,15 +13,11 @@ interface ServicesTableToolbarProps {
 
 /** One line over the table: search, the phases with their counts, and whether the rows go grouped by them. */
 export default function ServicesTableToolbar({ model, batchOptions, grouped, onGrouped }: ServicesTableToolbarProps) {
-	const { filters, tiles, allTile } = model;
+	const { filters, stageCounts, allCount } = model;
 	const batch = filters.batchId === 'ALL' ? null : batchOptions.find((option) => option.id === filters.batchId);
 	const stages: { value: QueueFilters['stage']; label: string; count: number }[] = [
-		{ value: 'ALL', label: 'Todas', count: allTile.count },
-		...(Object.keys(tiles) as QueueStage[]).map((stage) => ({
-			value: stage,
-			label: STAGE_LABELS[stage],
-			count: tiles[stage].count
-		}))
+		{ value: 'ALL', label: 'Todas', count: allCount },
+		...stageCounts.map(({ stage, count }) => ({ value: stage, label: STAGE_LABELS[stage], count }))
 	];
 
 	return (
@@ -55,7 +51,7 @@ export default function ServicesTableToolbar({ model, batchOptions, grouped, onG
 				onChange={model.setStage}
 			/>
 			{filters.batchId !== 'ALL' && (
-				// It comes from a link, or from the selector of the other view.
+				// It comes from a link; from here, the search finds a batch by its name.
 				<Chip
 					label={`Lote: ${batch?.name ?? `#${filters.batchId}`}`}
 					onDelete={() => model.setBatchId('ALL')}

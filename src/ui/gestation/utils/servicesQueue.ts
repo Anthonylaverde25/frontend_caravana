@@ -1,6 +1,6 @@
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import type { StatusTone } from '@/configs/theme/statusTones';
-import { getServiceOrderPhase, PHASE_LABELS, PHASE_TONES, type ServiceOrderPhase } from './serviceOrderPhase';
+import { getServiceOrderPhase, PHASE_LABELS, type ServiceOrderPhase } from './serviceOrderPhase';
 import { isOpenStatus } from './serviceOrderStatus';
 import { computeServiceOrderTemporalStatus } from './serviceOrderTemporalStatus';
 import { groupOrdersForTray, trayTimeLabel } from './diagnosisTray';
@@ -38,16 +38,6 @@ export const STAGE_LABELS: Record<QueueStage, string> = {
   INSEMINATING: 'Inseminando',
   TACTO: 'Tacto',
   READY_TO_CLOSE: 'Lista para cerrar',
-};
-
-/** "Tacto" joins the pending and the ones in progress: what waits is what the tile warns about. */
-export const STAGE_TONES: Record<QueueStage, StatusTone> = {
-  PLANNED: PHASE_TONES.PLANNED,
-  DRAFT: PHASE_TONES.DRAFT,
-  IN_SERVICE: PHASE_TONES.IN_SERVICE,
-  INSEMINATING: PHASE_TONES.INSEMINATING,
-  TACTO: PHASE_TONES.BULLS_WITHDRAWN,
-  READY_TO_CLOSE: PHASE_TONES.READY_TO_CLOSE,
 };
 
 const QUEUE_SUBTITLES: Record<QueuePhase, string> = {

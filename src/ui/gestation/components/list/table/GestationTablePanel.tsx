@@ -55,7 +55,6 @@ export default function GestationTablePanel({
 				items={kpis}
 			/>
 			<GestationFiltersBar
-				inline
 				filters={filters}
 				activeFiltersCount={activeFiltersCount}
 				onSearchChange={(search) => setFilters((prev) => ({ ...prev, search }))}

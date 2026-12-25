@@ -38,10 +38,6 @@ interface BatchFiltersBarProps {
   farmOptions: BatchOptionCount[];
   summaryKPIs: BatchFilterSummaryKPIs;
   totalAvailableBatches: number;
-  /** Hides the results strip, for views that show their own KPIs. */
-  hideSummary?: boolean;
-  /** Filters a screen adds after the common ones (the paddock in /herd). */
-  extraFilters?: React.ReactNode;
 }
 
 export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
@@ -59,8 +55,6 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
   farmOptions,
   summaryKPIs,
   totalAvailableBatches,
-  hideSummary = false,
-  extraFilters,
 }) => {
   const theme = useTheme();
 
@@ -318,8 +312,6 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
           </Select>
         </FormControl>
 
-        {extraFilters}
-
         {/* Farm Filter (if farms available) */}
         {farmOptions.length > 0 && (
           <FormControl size="small" sx={{ minWidth: 190, bgcolor: controlBg, borderRadius: '6px' }}>
@@ -452,7 +444,6 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
       </Stack>
 
       {/* Summary KPI Strip */}
-      {!hideSummary && (
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         spacing={2}
@@ -545,7 +536,6 @@ export const BatchFiltersBar: React.FC<BatchFiltersBarProps> = ({
           </Typography>
         )}
       </Stack>
-      )}
     </Box>
   );
 };

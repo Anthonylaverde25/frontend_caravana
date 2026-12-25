@@ -16,42 +16,9 @@ export interface QueueFilters {
   stage: QueueStage | 'ALL';
 }
 
-export interface StageTile {
-  count: number;
-  caption: string;
-}
-
-function activeBulls(order: ServiceOrder): number {
-  if (order.male_details && order.male_details.length > 0) return order.male_details.filter((d) => d.status === 'ACTIVE').length;
-  return order.active_male_caravan_ids?.length ?? order.male_caravan_ids.length;
-}
-
-/** What each tile of the phase strip says under its count, over the orders it counts. */
-function stageCaption(stage: QueueStage, orders: ServiceOrder[]): string {
-  switch (stage) {
-    case 'PLANNED':
-      return 'todavía no empezaron';
-    case 'DRAFT':
-      return 'emitidas sin aprobar';
-    case 'IN_SERVICE':
-      return `${orders.reduce((sum, o) => sum + activeBulls(o), 0)} toros en servicio`;
-    case 'INSEMINATING': {
-      const done = orders.reduce((sum, o) => sum + (o.insemination_summary?.inseminated ?? 0), 0);
-      const total = orders.reduce((sum, o) => sum + (o.insemination_summary?.females ?? 0), 0);
-      return `${done} de ${total} inseminadas`;
-    }
-    case 'TACTO': {
-      const pending = orders.filter((o) => queuePhaseOf(o) === 'BULLS_WITHDRAWN').length;
-      return `pendiente ${pending} · en curso ${orders.length - pending}`;
-    }
-    case 'READY_TO_CLOSE':
-      return 'todo tactado';
-  }
-}
-
 /**
- * Search, batch and phase filters of the work queue. The strip counts each phase over the orders
- * the search and the batch let through, so a tile never reads zero only because it is not selected.
+ * Search, batch and phase filters of the work queue. Each phase is counted over the orders
+ * the search and the batch let through, so it never reads zero only because it is not selected.
  */
 export function useServicesQueue(
   orders: ServiceOrder[],
@@ -78,20 +45,13 @@ export function useServicesQueue(
         matchesTraySearch(order, batchNameOf(order), filters.search)
     );
     const ofStage = (stage: QueueStage) => base.filter((order) => STAGE_OF[queuePhaseOf(order)] === stage);
-    const tiles = Object.fromEntries(
-      activeStages.map((stage) => {
-        const inStage = ofStage(stage);
-        return [stage, { count: inStage.length, caption: stageCaption(stage, inStage) }];
-      })
-    ) as Record<QueueStage, StageTile>;
+    const stageCounts = activeStages.map((stage) => ({ stage, count: ofStage(stage).length }));
     const visible = filters.stage === 'ALL' ? base : ofStage(filters.stage);
-    const openFemales = base.reduce((sum, o) => sum + o.female_caravan_ids.length, 0);
 
     return {
       sections: groupQueueOrders(visible),
-      tiles,
-      allTile: { count: base.length, caption: `órdenes · ${openFemales} vientres` } satisfies StageTile,
-      visibleCount: visible.length,
+      stageCounts,
+      allCount: base.length,
       totalCount: orders.filter(isQueueOrder).length,
     };
   }, [orders, batchNameOf, filters, activeStages]);

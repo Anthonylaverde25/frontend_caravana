@@ -23,8 +23,7 @@ interface KpiTile {
 }
 
 /**
- * KPI strip at the top of /entry-orders, mirroring ServicesPhaseStrip on
- * /gestation/services/conventional: counts orders and heads per stage and acts as a quick filter.
+ * KPI strip at the top of /entry-orders: counts orders and heads per stage and acts as a quick filter.
  */
 export const EntryOrdersKpiStrip: React.FC<EntryOrdersKpiStripProps> = ({ orders, selected, onSelect }) => {
 

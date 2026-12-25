@@ -94,7 +94,6 @@ export default function GestationTableRow({ entry, index, expanded, onToggle, on
 				sx={{ ...cell, px: 1, cursor: 'default' }}
 			>
 				<GestationBatchRowActions
-					compact
 					group={group}
 					onOpenServiceOrder={service ? () => onOpenServiceOrder(service.id) : undefined}
 				/>
