@@ -1,5 +1,6 @@
-import { InputAdornment, Stack, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material';
+import { InputAdornment, Stack, TextField } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import SegmentedFilter from '@/components/data-table/SegmentedFilter';
 import PaddockEnvironmentFilter from './PaddockEnvironmentFilter';
 import type { PaddockEnvironmentFilterValue, PaddockStateFilter } from './paddockTableModel';
 
@@ -46,23 +47,12 @@ export default function PaddocksTableToolbar(props: PaddocksTableToolbarProps) {
 					}
 				}}
 			/>
-			<ToggleButtonGroup
-				size="small"
-				exclusive
+			<SegmentedFilter
+				ariaLabel="Filtrar por estado"
 				value={state}
-				onChange={(_, value: PaddockStateFilter | null) => value && onState(value)}
-				aria-label="Filtrar por estado"
-				sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600, px: 1.5 } }}
-			>
-				{FILTERS.map((filter) => (
-					<ToggleButton
-						key={filter.value}
-						value={filter.value}
-					>
-						{`${filter.label} ${counts[filter.value]}`}
-					</ToggleButton>
-				))}
-			</ToggleButtonGroup>
+				onChange={onState}
+				options={FILTERS.map((filter) => ({ ...filter, count: counts[filter.value] }))}
+			/>
 			<PaddockEnvironmentFilter
 				value={environment}
 				onChange={onEnvironment}

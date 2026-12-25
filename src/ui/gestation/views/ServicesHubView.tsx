@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ViewLayout from 'src/components/ViewLayout';
+import ListingTabsBar from '@/components/data-table/ListingTabsBar';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useServiceOrders } from '@/features/gestation/hooks/useServiceOrders';
 import { useBatches } from '@/features/batches/hooks/useBatches';
@@ -84,19 +85,21 @@ export default function ServicesHubView() {
 		);
 	}
 
+	const tabs = (
+		<ServicesHubSubheader
+			activeTab={activeTab}
+			onTabChange={handleTabChange}
+			conventionalCount={conventionalCount}
+			inseminationCount={inseminationCount}
+			historyCount={historyCount}
+		/>
+	);
+
 	return (
 		<ViewLayout
 			title="Servicios"
 			subtitle={subtitle}
-			subHeader={
-				<ServicesHubSubheader
-					activeTab={activeTab}
-					onTabChange={handleTabChange}
-					conventionalCount={conventionalCount}
-					inseminationCount={inseminationCount}
-					historyCount={historyCount}
-				/>
-			}
+			subHeader={activeTab === 'history' ? tabs : <ListingTabsBar tabs={tabs} listLabel="Lista" />}
 			actions={
 				<Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: { xs: 1, sm: 1.5 } }}>
 					<Button

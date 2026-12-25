@@ -22,6 +22,9 @@ import ConsumptionDialog from '@/ui/stock/components/consumption/ConsumptionDial
 import HerdUnassignedRow from './HerdUnassignedRow';
 import TagCalvesDialog from '../tag-calves/TagCalvesDialog';
 import HerdKpiStrip from './HerdKpiStrip';
+import HerdEmptyBatchesKpiStrip from './HerdEmptyBatchesKpiStrip';
+import HerdBatchTablePanel from './table/HerdBatchTablePanel';
+import { useListingLayout } from '@/components/data-table/useListingLayout';
 import HerdCaravanDialogs from '../shared/HerdCaravanDialogs';
 import HerdBatchListSkeleton from './HerdBatchListSkeleton';
 import { cascadeAtomSx, cascadeEndMs, cascadeSx } from 'src/components/motion/entranceMotion';
@@ -47,90 +50,6 @@ interface HerdBatchListProps {
 
 const asArray = <T,>(value: T[] | undefined): T[] => (Array.isArray(value) ? value : []);
 
-function HerdEmptyBatchesKpiStrip({
-	batches,
-	totalEmptyCount,
-	activeFiltersCount
-}: {
-	batches: Batch[];
-	totalEmptyCount: number;
-	activeFiltersCount: number;
-}) {
-	const uniqueFarms = useMemo(
-		() => new Set(batches.map((b) => b.farm_name).filter(Boolean)).size,
-		[batches]
-	);
-	const uniqueActivities = useMemo(
-		() => new Set(batches.map((b) => b.activity_name).filter(Boolean)).size,
-		[batches]
-	);
-
-	return (
-		<Paper
-			component="section"
-			aria-label="Resumen de Lotes Vacíos"
-			elevation={0}
-			sx={{
-				display: 'grid',
-				gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(auto-fit, minmax(200px, 1fr))' },
-				border: 1,
-				borderColor: 'divider',
-				borderRadius: '10px',
-				overflow: 'hidden',
-				'& > *:not(:last-child)': { borderRight: 1, borderColor: 'divider' }
-			}}
-		>
-			<Box sx={{ px: 2.5, py: 2, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-				<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'support' }}>
-					Lotes vacíos disponibles
-				</Typography>
-				<Typography sx={{ fontSize: 'figure', fontWeight: 600, lineHeight: 1.15, color: 'text.primary' }}>
-					{batches.length.toLocaleString('es-AR')}
-				</Typography>
-				<Typography variant="caption" sx={{ color: 'text.secondary' }} noWrap>
-					{activeFiltersCount > 0 ? `de ${totalEmptyCount} lotes vacíos` : 'sin hacienda asignada'}
-				</Typography>
-			</Box>
-
-			<Box sx={{ px: 2.5, py: 2, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-				<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'support' }}>
-					Establecimientos
-				</Typography>
-				<Typography sx={{ fontSize: 'figure', fontWeight: 600, lineHeight: 1.15, color: 'text.primary' }}>
-					{uniqueFarms.toLocaleString('es-AR')}
-				</Typography>
-				<Typography variant="caption" sx={{ color: 'text.secondary' }} noWrap>
-					con disponibilidad de potrero
-				</Typography>
-			</Box>
-
-			<Box sx={{ px: 2.5, py: 2, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-				<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'support' }}>
-					Actividades configuradas
-				</Typography>
-				<Typography sx={{ fontSize: 'figure', fontWeight: 600, lineHeight: 1.15, color: 'text.primary' }}>
-					{uniqueActivities.toLocaleString('es-AR')}
-				</Typography>
-				<Typography variant="caption" sx={{ color: 'text.secondary' }} noWrap>
-					destinos productivos listos
-				</Typography>
-			</Box>
-
-			<Box sx={{ px: 2.5, py: 2, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-				<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'support' }}>
-					Carga Animal
-				</Typography>
-				<Typography sx={{ fontSize: 'figure', fontWeight: 600, lineHeight: 1.15, color: 'tone.done.main' }}>
-					0 cab.
-				</Typography>
-				<Typography variant="caption" sx={{ color: 'text.secondary' }} noWrap>
-					listos para ingreso o traslado
-				</Typography>
-			</Box>
-		</Paper>
-	);
-}
-
 /**
  * Own batches with their filters and KPIs. Each row expands to its latest caravans on demand.
  */
@@ -141,6 +60,7 @@ export function HerdBatchList({
 	stockedBatchesOnly = false
 }: HerdBatchListProps) {
 	const navigate = useNavigate();
+	const [layout] = useListingLayout();
 	const { activeCompanyId } = useCompany();
 	const [addingTo, setAddingTo] = useState<Batch | null>(null);
 	const [serviceFor, setServiceFor] = useState<Batch | null>(null);
@@ -193,147 +113,167 @@ export function HerdBatchList({
 
 	return (
 		<Box sx={{ width: '100%' }}>
-			<Box
-				sx={{
-					p: { xs: 2, md: 3 },
-					pb: { xs: 0, md: 0 },
-					...(entering ? cascadeSx({ block: KPI_BLOCK, tempo: 'quick' }) : {})
-				}}
-			>
-				{emptyBatchesOnly ? (
-					<HerdEmptyBatchesKpiStrip
-						batches={filteredBatches}
-						totalEmptyCount={ownBatches.length}
-						activeFiltersCount={activeFiltersCount}
-					/>
-				) : (
-					<HerdKpiStrip batches={filteredBatches} />
-				)}
-			</Box>
-			<Box sx={entering ? cascadeSx({ block: FILTERS_BLOCK, tempo: 'quick' }) : undefined}>
-				<BatchFiltersBar
-					filters={filters}
-					onSearchChange={filtersState.setSearch}
-					onActivityChange={filtersState.setActivityId}
-					onBatchTypeChange={filtersState.setBatchTypeId}
-					onFarmChange={filtersState.setFarmId}
-					onLifecycleStatusChange={filtersState.setLifecycleStatus}
-					onOperationalStatusChange={filtersState.setOperationalStatus}
-					onResetFilters={resetFilters}
-					activeFiltersCount={activeFiltersCount}
-					activityOptions={filtersState.activityOptions}
-					batchTypeOptions={filtersState.batchTypeOptions}
-					farmOptions={filtersState.farmOptions}
-					summaryKPIs={filtersState.summaryKPIs}
-					totalAvailableBatches={ownBatches.length}
-					hideSummary
-					extraFilters={<BatchPaddockFilter value={filters.paddockId} options={filtersState.paddockOptions} onChange={filtersState.setPaddockId} />}
+			{layout === 'table' ? (
+				<HerdBatchTablePanel
+					filtersState={filtersState}
+					totalBatches={ownBatches.length}
+					emptyBatchesOnly={emptyBatchesOnly}
+					selectedCaravanId={selectedCaravanId}
+					onCreateBatch={onCreateBatch}
+					onViewCaravan={dialogs.openView}
+					onWeighCaravan={dialogs.openWeigh}
+					onAddCaravans={setAddingTo}
+					onWeighBatch={setWeighing}
+					onConsume={setConsumingIn}
+					onTagCalves={setTaggingIn}
+					onStartService={setServiceFor}
+					onOpenServiceOrder={setOpenServiceOrderId}
 				/>
-			</Box>
-
-			<Box sx={{ p: { xs: 2, md: 3 }, bgcolor: 'background.default' }}>
-				{filteredBatches.length > 0 ? (
-					<Stack spacing={1.5}>
-						<Typography
-							variant="caption"
-							sx={{ color: 'text.secondary', textAlign: 'right' }}
-						>
-							{`${filteredBatches.length} de ${ownBatches.length} lotes`}
-							{activeFiltersCount > 0 &&
-								` · ${activeFiltersCount} filtro${activeFiltersCount > 1 ? 's' : ''} aplicado${activeFiltersCount > 1 ? 's' : ''}`}
-						</Typography>
-						{filteredBatches.map((batch, index) => (
-							<Box
-								key={batch.id}
-								sx={
-									entering
-										? cascadeAtomSx({ block: ROWS_BLOCK, atom: index, tempo: 'quick' })
-										: undefined
-								}
-							>
-								<HerdBatchRow
-									batch={batch}
-									defaultExpanded={index === 0}
-									selectedCaravanId={selectedCaravanId}
-									onViewCaravan={dialogs.openView}
-									onWeighCaravan={dialogs.openWeigh}
-									onAddCaravans={setAddingTo}
-									onWeighBatch={setWeighing}
-									onConsume={setConsumingIn}
-									onTagCalves={setTaggingIn}
-									onStartService={setServiceFor}
-									onOpenServiceOrder={setOpenServiceOrderId}
-								/>
-							</Box>
-						))}
-						{!emptyBatchesOnly && activeFiltersCount === 0 && (
-							<HerdUnassignedRow
-								selectedCaravanId={selectedCaravanId}
-								onViewCaravan={dialogs.openView}
-								onWeighCaravan={dialogs.openWeigh}
-							/>
-						)}
-					</Stack>
-				) : emptyBatchesOnly && activeFiltersCount === 0 ? (
-					<Paper
-						elevation={0}
+			) : (
+				<>
+					<Box
 						sx={{
-							p: 6,
-							py: 8,
-							borderRadius: '8px',
-							border: '1px dashed',
-							borderColor: 'divider',
-							textAlign: 'center',
-							bgcolor: 'background.paper'
+							p: { xs: 2, md: 3 },
+							pb: { xs: 0, md: 0 },
+							...(entering ? cascadeSx({ block: KPI_BLOCK, tempo: 'quick' }) : {})
 						}}
 					>
-						<Stack spacing={2.5} alignItems="center" justifyContent="center">
-							<Box
+						{emptyBatchesOnly ? (
+							<HerdEmptyBatchesKpiStrip
+								batches={filteredBatches}
+								totalEmptyCount={ownBatches.length}
+								activeFiltersCount={activeFiltersCount}
+							/>
+						) : (
+							<HerdKpiStrip batches={filteredBatches} />
+						)}
+					</Box>
+					<Box sx={entering ? cascadeSx({ block: FILTERS_BLOCK, tempo: 'quick' }) : undefined}>
+						<BatchFiltersBar
+							filters={filters}
+							onSearchChange={filtersState.setSearch}
+							onActivityChange={filtersState.setActivityId}
+							onBatchTypeChange={filtersState.setBatchTypeId}
+							onFarmChange={filtersState.setFarmId}
+							onLifecycleStatusChange={filtersState.setLifecycleStatus}
+							onOperationalStatusChange={filtersState.setOperationalStatus}
+							onResetFilters={resetFilters}
+							activeFiltersCount={activeFiltersCount}
+							activityOptions={filtersState.activityOptions}
+							batchTypeOptions={filtersState.batchTypeOptions}
+							farmOptions={filtersState.farmOptions}
+							summaryKPIs={filtersState.summaryKPIs}
+							totalAvailableBatches={ownBatches.length}
+							hideSummary
+							extraFilters={<BatchPaddockFilter value={filters.paddockId} options={filtersState.paddockOptions} onChange={filtersState.setPaddockId} />}
+						/>
+					</Box>
+
+					<Box sx={{ p: { xs: 2, md: 3 }, bgcolor: 'background.default' }}>
+						{filteredBatches.length > 0 ? (
+							<Stack spacing={1.5}>
+								<Typography
+									variant="caption"
+									sx={{ color: 'text.secondary', textAlign: 'right' }}
+								>
+									{`${filteredBatches.length} de ${ownBatches.length} lotes`}
+									{activeFiltersCount > 0 &&
+										` · ${activeFiltersCount} filtro${activeFiltersCount > 1 ? 's' : ''} aplicado${activeFiltersCount > 1 ? 's' : ''}`}
+								</Typography>
+								{filteredBatches.map((batch, index) => (
+									<Box
+										key={batch.id}
+										sx={
+											entering
+												? cascadeAtomSx({ block: ROWS_BLOCK, atom: index, tempo: 'quick' })
+												: undefined
+										}
+									>
+										<HerdBatchRow
+											batch={batch}
+											defaultExpanded={index === 0}
+											selectedCaravanId={selectedCaravanId}
+											onViewCaravan={dialogs.openView}
+											onWeighCaravan={dialogs.openWeigh}
+											onAddCaravans={setAddingTo}
+											onWeighBatch={setWeighing}
+											onConsume={setConsumingIn}
+											onTagCalves={setTaggingIn}
+											onStartService={setServiceFor}
+											onOpenServiceOrder={setOpenServiceOrderId}
+										/>
+									</Box>
+								))}
+								{!emptyBatchesOnly && activeFiltersCount === 0 && (
+									<HerdUnassignedRow
+										selectedCaravanId={selectedCaravanId}
+										onViewCaravan={dialogs.openView}
+										onWeighCaravan={dialogs.openWeigh}
+									/>
+								)}
+							</Stack>
+						) : emptyBatchesOnly && activeFiltersCount === 0 ? (
+							<Paper
+								elevation={0}
 								sx={{
-									p: 2,
-									bgcolor: 'action.hover',
-									color: 'success.main',
-									borderRadius: '50%',
-									display: 'flex'
+									p: 6,
+									py: 8,
+									borderRadius: '8px',
+									border: '1px dashed',
+									borderColor: 'divider',
+									textAlign: 'center',
+									bgcolor: 'background.paper'
 								}}
 							>
-								<FuseSvgIcon size={40}>heroicons-outline:check-circle</FuseSvgIcon>
-							</Box>
-							<Stack spacing={0.5} maxWidth={440}>
-								<Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary', fontSize: 'section' }}>
-									No hay lotes vacíos actualmente
-								</Typography>
-								<Typography variant="body2" sx={{ color: 'text.secondary', fontSize: 'data' }}>
-									Todos los lotes propios de su establecimiento cuentan con hacienda asignada. Si necesita crear un nuevo lote para futuras tropas o descansos de potrero, puede crearlo aquí.
-								</Typography>
-							</Stack>
-							{onCreateBatch && (
-								<Button
-									variant="contained"
-									size="small"
-									onClick={onCreateBatch}
-									startIcon={<FuseSvgIcon size={16}>heroicons-outline:plus-circle</FuseSvgIcon>}
-									sx={{
-										mt: 1,
-										borderRadius: '6px',
-										textTransform: 'none',
-										fontWeight: 600,
-										px: 3
-									}}
-								>
-									Crear Nuevo Lote
-								</Button>
-							)}
-						</Stack>
-					</Paper>
-				) : (
-					<OwnBatchesEmptyState
-						hasActiveFilters={activeFiltersCount > 0}
-						onResetFilters={resetFilters}
-						onCreateBatch={onCreateBatch}
-					/>
-				)}
-			</Box>
+								<Stack spacing={2.5} alignItems="center" justifyContent="center">
+									<Box
+										sx={{
+											p: 2,
+											bgcolor: 'action.hover',
+											color: 'success.main',
+											borderRadius: '50%',
+											display: 'flex'
+										}}
+									>
+										<FuseSvgIcon size={40}>heroicons-outline:check-circle</FuseSvgIcon>
+									</Box>
+									<Stack spacing={0.5} maxWidth={440}>
+										<Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary', fontSize: 'section' }}>
+											No hay lotes vacíos actualmente
+										</Typography>
+										<Typography variant="body2" sx={{ color: 'text.secondary', fontSize: 'data' }}>
+											Todos los lotes propios de su establecimiento cuentan con hacienda asignada. Si necesita crear un nuevo lote para futuras tropas o descansos de potrero, puede crearlo aquí.
+										</Typography>
+									</Stack>
+									{onCreateBatch && (
+										<Button
+											variant="contained"
+											size="small"
+											onClick={onCreateBatch}
+											startIcon={<FuseSvgIcon size={16}>heroicons-outline:plus-circle</FuseSvgIcon>}
+											sx={{
+												mt: 1,
+												borderRadius: '6px',
+												textTransform: 'none',
+												fontWeight: 600,
+												px: 3
+											}}
+										>
+											Crear Nuevo Lote
+										</Button>
+									)}
+								</Stack>
+							</Paper>
+						) : (
+							<OwnBatchesEmptyState
+								hasActiveFilters={activeFiltersCount > 0}
+								onResetFilters={resetFilters}
+								onCreateBatch={onCreateBatch}
+							/>
+						)}
+					</Box>
+				</>
+			)}
 
 			{/* Mounted only while open: these dialogs derive state from queries that are idle when closed. */}
 			{addingTo && (

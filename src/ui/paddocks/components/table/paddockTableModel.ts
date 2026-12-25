@@ -1,3 +1,4 @@
+import { sortRows, type TableSort } from '@/components/data-table/tableSort';
 import type { PaddockEnvironmentCode } from '@/core/paddocks/domain/entities/PaddockEnvironment';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { coverLabel } from '@/core/paddocks/domain/rules/paddockCoverRules';
@@ -6,10 +7,7 @@ export type PaddockStateFilter = 'ALL' | 'OCCUPIED' | 'FREE';
 /** A kind of land, all of them, or the paddocks nobody described (pens have none and are left out). */
 export type PaddockEnvironmentFilterValue = 'ALL' | 'NONE' | PaddockEnvironmentCode;
 export type PaddockSortKey = 'days' | 'heads' | 'kg' | 'area' | 'load';
-export interface PaddockSort {
-	key: PaddockSortKey;
-	direction: 'desc' | 'asc';
-}
+export type PaddockSort = TableSort<PaddockSortKey>;
 
 /** Days in its current state: occupied or resting; null when it was never used. */
 export const daysInState = (paddock: PaddockOccupancy): number | null =>
@@ -57,23 +55,5 @@ export function hasEnvironment(paddock: PaddockOccupancy, filter: PaddockEnviron
 }
 
 /** Sorted by one column; a paddock without that figure goes last in both directions. */
-export function sortByColumn(paddocks: PaddockOccupancy[], sort: PaddockSort | null): PaddockOccupancy[] {
-	if (!sort) return paddocks;
-
-	const valueOf = VALUE[sort.key];
-
-	return [...paddocks].sort((a, b) => {
-		const [x, y] = [valueOf(a), valueOf(b)];
-
-		if (x === null || y === null) return Number(x === null) - Number(y === null);
-
-		return sort.direction === 'desc' ? y - x : x - y;
-	});
-}
-
-/** Three clicks on a column: most first, least first, back to the operational order. */
-export function nextSort(current: PaddockSort | null, key: PaddockSortKey): PaddockSort | null {
-	if (current?.key !== key) return { key, direction: 'desc' };
-
-	return current.direction === 'desc' ? { key, direction: 'asc' } : null;
-}
+export const sortByColumn = (paddocks: PaddockOccupancy[], sort: PaddockSort | null): PaddockOccupancy[] =>
+	sortRows(paddocks, sort, VALUE);

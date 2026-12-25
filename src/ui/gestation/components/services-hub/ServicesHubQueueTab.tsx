@@ -11,6 +11,9 @@ import { useServiceOrderClosing } from '../dialogs/close-diagnosis/useServiceOrd
 import { defaultReturnTo, tactoStartPath, type TactoEntryState } from '../tacto-start/tactoStart';
 import { isOpenStatus } from '../../utils/serviceOrderStatus';
 import { useServicesQueue } from './queue/useServicesQueue';
+import { useListingLayout } from '@/components/data-table/useListingLayout';
+import ServicesOrdersTable from './table/ServicesOrdersTable';
+import ServicesTableToolbar from './table/ServicesTableToolbar';
 import ServicesPhaseStrip from './queue/ServicesPhaseStrip';
 import ServicesQueueFilters from './queue/ServicesQueueFilters';
 import ServicesQueueTable from './queue/ServicesQueueTable';
@@ -44,6 +47,8 @@ export default function ServicesHubQueueTab({ orders, batches, caravans, onSwitc
   const [searchParams, setSearchParams] = useSearchParams();
   const closing = useServiceOrderClosing();
   const approveMutation = useApproveServiceOrder();
+  const [layout] = useListingLayout();
+  const [grouped, setGrouped] = useState(false);
 
   const [withdrawingOrder, setWithdrawingOrder] = useState<ServiceOrder | null>(null);
   const [rejectingOrder, setRejectingOrder] = useState<ServiceOrder | null>(null);
@@ -57,18 +62,19 @@ export default function ServicesHubQueueTab({ orders, batches, caravans, onSwitc
 
   const batchNames = useMemo(() => new Map(batches.map((b) => [b.id, b.name])), [batches]);
   // The batches the order serves today (P17); one that already left counts only when none is left.
-  const batchNameOf = useCallback(
+  const batchNamesOf = useCallback(
     (order: ServiceOrder) => {
       const served = order.batches ?? [];
       const running = served.filter((b) => b.served_until === null);
       const listed = running.length > 0 ? running : served;
 
-      if (listed.length > 0) return listed.map((b) => batchNames.get(b.batch_id) || b.batch_name || `Lote #${b.batch_id}`).join(' + ');
-
-      return orderBatchLabel(order);
+      return listed.length > 0
+        ? listed.map((b) => batchNames.get(b.batch_id) || b.batch_name || `Lote #${b.batch_id}`)
+        : [orderBatchLabel(order)];
     },
     [batchNames]
   );
+  const batchNameOf = useCallback((order: ServiceOrder) => batchNamesOf(order).join(' + '), [batchNamesOf]);
   const batchOptions = useMemo(() => batches.map((b) => ({ id: b.id as number, name: b.name as string })), [batches]);
 
   const queue = useServicesQueue(orders, batchNameOf, Number(searchParams.get('batchId')) || null, serviceType);
@@ -142,6 +148,20 @@ export default function ServicesHubQueueTab({ orders, batches, caravans, onSwitc
             Ver el historial
           </Link>
         </Paper>
+      ) : layout === 'table' ? (
+        <Stack spacing={1.75}>
+          <ServicesTableToolbar model={queue} batchOptions={batchOptions} grouped={grouped} onGrouped={setGrouped} />
+          <ServicesOrdersTable
+            sections={queue.sections}
+            grouped={grouped}
+            caravans={caravans}
+            batchNamesOf={batchNamesOf}
+            isInsemination={serviceType === 'insemination'}
+            isApproving={approveMutation.isPending}
+            onResetFilters={queue.reset}
+            {...handlers}
+          />
+        </Stack>
       ) : (
         <Stack spacing={2}>
           <ServicesPhaseStrip allTile={queue.allTile} tiles={queue.tiles} selected={queue.filters.stage} onSelect={queue.setStage} />

@@ -27,8 +27,8 @@ interface ServicesNextStepActionsProps extends QueueOrderHandlers {
   batchName: string;
   caravans: Caravan[];
   isApproving?: boolean;
-  /** "row": last cell of the queue; "panel": the "Próximo paso" block of the detail drawer. */
-  variant?: 'row' | 'panel';
+  /** "row": last cell of the queue; "cell": the same in a one-line table; "panel": the "Próximo paso" block of the drawer. */
+  variant?: 'row' | 'cell' | 'panel';
 }
 
 const TACTO_ICON = 'heroicons-outline:clipboard-document-check';
@@ -66,6 +66,8 @@ export default function ServicesNextStepActions({ order, batchName, caravans, is
   const planned = usePlannedOrderActions(order);
   const pending = pendingToClose(order);
   const isPanel = variant === 'panel';
+  const isCell = variant === 'cell';
+  const buttonHeight = isPanel ? 40 : isCell ? 30 : 34;
   // The backend swaps a bull only while the order is in service (bulls in the batch).
   const activeBullIds = order.male_details?.length
     ? order.male_details.filter((d) => d.status === 'ACTIVE').map((d) => d.male_caravan_id)
@@ -118,18 +120,20 @@ export default function ServicesNextStepActions({ order, batchName, caravans, is
       ].filter(Boolean);
 
   return (
-    <Box onClick={(event) => event.stopPropagation()} sx={{ display: 'flex', alignItems: 'center', gap: 0.75, width: isPanel ? '100%' : 'auto' }}>
+    <Box onClick={(event) => event.stopPropagation()} sx={{ display: 'flex', alignItems: 'center', gap: 0.75, width: isPanel || isCell ? '100%' : 'auto' }}>
       <Button
         // The filled button of the screen is "Nueva Orden": on a row, the same action goes soft.
         variant={isPanel ? 'contained' : 'soft'}
         disableElevation
         disabled={isDraft && isApproving}
         onClick={run[step]}
-        startIcon={<FuseSvgIcon size={16}>{STEP_UI[step].icon}</FuseSvgIcon>}
+        startIcon={isCell ? undefined : <FuseSvgIcon size={16}>{STEP_UI[step].icon}</FuseSvgIcon>}
         sx={{
-          flex: isPanel ? 1 : 'none',
-          minWidth: isPanel ? 0 : { xs: 0, sm: 140 },
-          height: isPanel ? 40 : 34,
+          flex: isPanel || isCell ? 1 : 'none',
+          minWidth: isPanel || isCell ? 0 : { xs: 0, sm: 140 },
+          height: buttonHeight,
+          minHeight: buttonHeight,
+          ...(isCell && { fontSize: 'support' }),
           px: 1.5,
           borderRadius: '6px',
           fontWeight: 600,
@@ -144,7 +148,7 @@ export default function ServicesNextStepActions({ order, batchName, caravans, is
           aria-haspopup="menu"
           aria-expanded={menuAnchor !== null}
           onClick={(event) => setMenuAnchor(event.currentTarget)}
-          sx={{ width: isPanel ? 40 : 34, height: isPanel ? 40 : 34, borderRadius: '6px', border: 1, borderColor: 'divider', color: 'text.secondary', bgcolor: menuAnchor ? 'action.selected' : 'transparent' }}
+          sx={{ width: buttonHeight, height: buttonHeight, borderRadius: '6px', border: isCell ? 0 : 1, borderColor: 'divider', color: 'text.secondary', bgcolor: menuAnchor ? 'action.selected' : 'transparent' }}
         >
           <FuseSvgIcon size={18}>heroicons-outline:ellipsis-vertical</FuseSvgIcon>
         </IconButton>

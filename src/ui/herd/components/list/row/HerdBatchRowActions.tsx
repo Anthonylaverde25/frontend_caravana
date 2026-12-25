@@ -17,9 +17,12 @@ interface HerdBatchRowActionsProps {
 	onStartService: () => void;
 	onOpenServiceOrder?: () => void;
 	onTagCalves: () => void;
+	/** In the table the paddock and the service have their own columns: only the work on the batch is left. */
+	compact?: boolean;
 }
 
-const iconButtonSx = { width: 36, height: 36, borderRadius: '8px' } as const;
+const rowIconSx = { width: 36, height: 36, borderRadius: '8px' } as const;
+const cellIconSx = { width: 30, height: 30, minWidth: 30, minHeight: 30, p: 0, borderRadius: '6px' } as const;
 
 /**
  * The work on a batch as a whole: service, weighing, adding caravans; the rest in the ⋮ menu.
@@ -32,8 +35,10 @@ export function HerdBatchRowActions({
 	onConsume,
 	onStartService,
 	onOpenServiceOrder,
-	onTagCalves
+	onTagCalves,
+	compact = false
 }: HerdBatchRowActionsProps) {
+	const iconButtonSx = compact ? cellIconSx : rowIconSx;
 	const navigate = useNavigate();
 	const origin = useOriginState();
 	const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
@@ -51,42 +56,44 @@ export function HerdBatchRowActions({
 			direction="row"
 			spacing={0.5}
 			alignItems="center"
-			sx={{ flexShrink: 0, pr: 1.5 }}
+			sx={{ flexShrink: 0, pr: compact ? 0 : 1.5 }}
 		>
 			{/* The death and exit batches hold animals that are gone: they graze nowhere. */}
-			{!isTerminalBatchType(batch.batch_type_code) && (
+			{!compact && !isTerminalBatchType(batch.batch_type_code) && (
 				<Box sx={{ mr: { xs: 0.5, sm: 1 } }}>
 					<HerdBatchPaddockChip batch={batch} />
 				</Box>
 			)}
-			<Box sx={{ width: 36, height: 36 }}>
-				{canStartService && (
-					<Tooltip title="Iniciar servicio">
-						<IconButton
-							aria-label="Iniciar servicio"
-							onClick={onStartService}
-							sx={{
-								...iconButtonSx,
-								color: 'success.dark',
-								bgcolor: (theme) => alpha(theme.palette.success.main, 0.1)
-							}}
-						>
-							<FuseSvgIcon size={18}>heroicons-outline:heart</FuseSvgIcon>
-						</IconButton>
-					</Tooltip>
-				)}
-				{batch.active_service_order && onOpenServiceOrder && (
-					<Tooltip title="Ver orden de servicio">
-						<IconButton
-							aria-label="Ver orden de servicio"
-							onClick={onOpenServiceOrder}
-							sx={{ ...iconButtonSx, color: 'tone.progress.main', bgcolor: 'tone.progress.soft' }}
-						>
-							<FuseSvgIcon size={18}>heroicons-outline:clipboard-document-list</FuseSvgIcon>
-						</IconButton>
-					</Tooltip>
-				)}
-			</Box>
+			{!compact && (
+				<Box sx={{ width: 36, height: 36 }}>
+					{canStartService && (
+						<Tooltip title="Iniciar servicio">
+							<IconButton
+								aria-label="Iniciar servicio"
+								onClick={onStartService}
+								sx={{
+									...iconButtonSx,
+									color: 'success.dark',
+									bgcolor: (theme) => alpha(theme.palette.success.main, 0.1)
+								}}
+							>
+								<FuseSvgIcon size={18}>heroicons-outline:heart</FuseSvgIcon>
+							</IconButton>
+						</Tooltip>
+					)}
+					{batch.active_service_order && onOpenServiceOrder && (
+						<Tooltip title="Ver orden de servicio">
+							<IconButton
+								aria-label="Ver orden de servicio"
+								onClick={onOpenServiceOrder}
+								sx={{ ...iconButtonSx, color: 'tone.progress.main', bgcolor: 'tone.progress.soft' }}
+							>
+								<FuseSvgIcon size={18}>heroicons-outline:clipboard-document-list</FuseSvgIcon>
+							</IconButton>
+						</Tooltip>
+					)}
+				</Box>
+			)}
 
 			{/* Never disabled by head count: that count is a snapshot the weighing itself refreshes. */}
 			<Tooltip title="Pesar lote">
@@ -108,11 +115,13 @@ export function HerdBatchRowActions({
 				</IconButton>
 			</Tooltip>
 
-			<Divider
-				orientation="vertical"
-				flexItem
-				sx={{ mx: 0.5, my: 1 }}
-			/>
+			{!compact && (
+				<Divider
+					orientation="vertical"
+					flexItem
+					sx={{ mx: 0.5, my: 1 }}
+				/>
+			)}
 
 			<Tooltip title="Más acciones">
 				<IconButton

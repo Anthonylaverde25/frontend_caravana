@@ -28,6 +28,8 @@ interface GestationFiltersBarProps {
 	onRiskChange: (risk: GestationRiskFilter) => void;
 	onAlertFilterChange: (alertFilter: GestationAlertFilter) => void;
 	onResetFilters: () => void;
+	/** Over the table: search and selectors in one line, without the bar around them. */
+	inline?: boolean;
 }
 
 const STAGE_OPTIONS: { id: GestationStageFilter; label: string }[] = [
@@ -137,7 +139,8 @@ export function GestationFiltersBar({
 	onStageChange,
 	onRiskChange,
 	onAlertFilterChange,
-	onResetFilters
+	onResetFilters,
+	inline = false
 }: GestationFiltersBarProps) {
 	const theme = useTheme();
 	const borderColor = theme.palette.divider;
@@ -145,17 +148,20 @@ export function GestationFiltersBar({
 
 	return (
 		<Box
-			sx={{
-				p: 2.5,
-				borderBottom: 1,
-				borderColor: 'divider',
-				bgcolor: 'background.default'
-			}}
+			sx={
+				inline
+					? { display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center' }
+					: { p: 2.5, borderBottom: 1, borderColor: 'divider', bgcolor: 'background.default' }
+			}
 		>
-			<Box sx={{ mb: 2 }}>
+			<Box sx={inline ? { width: { xs: '100%', sm: 'auto' } } : { mb: 2 }}>
 				<TextField
 					size="small"
-					placeholder="Buscar por nombre de lote, caravana (#identificación) o categoría..."
+					placeholder={
+						inline
+							? 'Buscar lote, caravana o categoría'
+							: 'Buscar por nombre de lote, caravana (#identificación) o categoría...'
+					}
 					value={filters.search}
 					onChange={(e) => onSearchChange(e.target.value)}
 					InputProps={{
@@ -183,7 +189,7 @@ export function GestationFiltersBar({
 						) : null
 					}}
 					sx={{
-						width: { xs: '100%', md: 460 },
+						width: { xs: '100%', md: inline ? 320 : 460 },
 						bgcolor: controlBg,
 						borderRadius: '6px',
 						'& .MuiOutlinedInput-notchedOutline': { borderColor }
@@ -197,6 +203,7 @@ export function GestationFiltersBar({
 				alignItems={{ xs: 'stretch', sm: 'center' }}
 				flexWrap="wrap"
 				useFlexGap
+				sx={inline ? { width: { xs: '100%', sm: 'auto' } } : undefined}
 			>
 				<FilterDropdown
 					value={filters.stage}
