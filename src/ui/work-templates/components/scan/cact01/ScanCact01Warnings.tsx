@@ -13,6 +13,7 @@ const TITLES: Record<string, string> = {
   MANAGEMENT_SYSTEM_UNDECLARED: 'Un lote de destino no tiene declarado el manejo',
   CATEGORY_MISMATCH: 'La categoría del papel no coincide con la del sistema',
   TEETH_REGRESSION: 'La dentición leída es menor que la registrada',
+  UNTAGGED_CALF_GOES_WITH_MOTHER: 'Las crías sin caravana van con su madre',
   WEIGHT_OUTLIER: 'Un peso quedó muy lejos del resto de la tropa',
 };
 

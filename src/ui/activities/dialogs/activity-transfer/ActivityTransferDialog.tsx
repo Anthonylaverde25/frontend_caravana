@@ -19,6 +19,7 @@ import {
 	countBySex,
 	filterTransferRows,
 	toTransferRows,
+	withCalvesAtFoot,
 	type TransferSexFilter
 } from '../../components/activity-transfer/activityTransfer';
 import type { TransferSheetMode } from '../../hooks/useActivityTransferRoute';
@@ -68,7 +69,8 @@ export default function ActivityTransferDialog({ open, onClose, batch, mode = 'o
 
 	const [search, setSearch] = useState('');
 	const [sex, setSex] = useState<TransferSexFilter>('ALL');
-	const [chosen, setChosen] = useState<Set<number>>(new Set());
+	/** The tagged animals the user ticked; an untagged calf comes in with its mother. */
+	const [ticked, setTicked] = useState<Set<number>>(new Set());
 	const [seeded, setSeeded] = useState(false);
 	const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 	/** The animals a batch is being created for: one from its cell, several from the bulk bar. */
@@ -81,9 +83,10 @@ export default function ActivityTransferDialog({ open, onClose, batch, mode = 'o
 	const placeRefilled = usePlaceRefilledBatches();
 
 	const rows = useMemo(() => (batch ? toTransferRows(caravans, batch.id) : []), [caravans, batch]);
+	const chosen = useMemo(() => withCalvesAtFoot(rows, ticked), [rows, ticked]);
 	const visible = useMemo(() => filterTransferRows(rows, search, sex), [rows, search, sex]);
 	const sexCounts = useMemo(() => countBySex(rows), [rows]);
-	const selectableCount = useMemo(() => rows.filter((r) => r.tagged).length, [rows]);
+	const selectableCount = useMemo(() => rows.filter((r) => r.tagged || r.motherId !== null).length, [rows]);
 	const categories = useMemo(() => countByCategory(rows, chosen), [rows, chosen]);
 	const rawTargets = useTransferTargets(rows, open, batch?.id, !registering);
 	const rawDestination = useTransferAssignments({
@@ -126,7 +129,7 @@ export default function ActivityTransferDialog({ open, onClose, batch, mode = 'o
 
 		setSearch('');
 		setSex('ALL');
-		setChosen(new Set());
+		setTicked(new Set());
 		setSeeded(false);
 		setIsConfirmOpen(false);
 		setCreateRequest(null);
@@ -140,14 +143,15 @@ export default function ActivityTransferDialog({ open, onClose, batch, mode = 'o
 	useEffect(() => {
 		if (!open || seeded || isLoading) return;
 
-		setChosen(registering ? new Set() : new Set(rows.filter((r) => r.tagged).map((r) => r.id)));
+		setTicked(registering ? new Set() : new Set(rows.filter((r) => r.tagged).map((r) => r.id)));
 		setSeeded(true);
 	}, [open, seeded, isLoading, rows, registering]);
 
 	const setMany = (ids: number[], on: boolean) =>
-		setChosen((prev) => {
+		setTicked((prev) => {
 			const next = new Set(prev);
-			ids.forEach((id) => (on ? next.add(id) : next.delete(id)));
+			const tagged = new Set(rows.filter((r) => r.tagged).map((r) => r.id));
+			ids.filter((id) => tagged.has(id)).forEach((id) => (on ? next.add(id) : next.delete(id)));
 			return next;
 		});
 
@@ -227,7 +231,7 @@ export default function ActivityTransferDialog({ open, onClose, batch, mode = 'o
 					isLoading={isLoading}
 					chosen={chosen}
 					onSetMany={setMany}
-					onClearChosen={() => setChosen(new Set())}
+					onClearChosen={() => setTicked(new Set())}
 					search={search}
 					onSearchChange={setSearch}
 					sex={sex}

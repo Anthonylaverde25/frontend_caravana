@@ -28,6 +28,7 @@ import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import { useBulkTransferCaravans } from '@/features/caravans/hooks/useBulkTransferCaravans';
 import { animalLabel, isTagged, searchableTag } from '@/core/caravans/domain/services/animalLabel';
+import { travelsWith } from '@/core/caravans/domain/services/calfAtFoot';
 import { useSeparationWeaning } from '@/ui/weaning-orders/components/separation/useSeparationWeaning';
 import { isTerminalBatchType } from '@/core/batch-types/domain/terminalBatchTypes';
 
@@ -58,7 +59,8 @@ export default function BatchQuickTransferDialog({
   const { mutate: transfer, isPending } = useBulkTransferCaravans();
   const askWeaning = useSeparationWeaning();
 
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  /** The tagged animals the user ticked. */
+  const [tickedIds, setSelectedIds] = useState<number[]>([]);
   const [targetBatchId, setTargetBatchId] = useState<string>('__RESERVE__');
   const [movementDate, setMovementDate] = useState<string>(
     new Date().toISOString().split('T')[0]
@@ -84,7 +86,17 @@ export default function BatchQuickTransferDialog({
     return allCaravans.filter((c: any) => c.batch_id === batch.id);
   }, [allCaravans, batch?.id]);
 
-  // What can be moved: a calf without its tag or a dead animal stays where it is.
+  // The ticked ones, and with each mother her calf at foot still without tag.
+  const liveCaravans = useMemo(() => batchCaravans.filter((c: any) => !c.death), [batchCaravans]);
+  const selectedIds = useMemo<number[]>(() => {
+    const calves = liveCaravans.filter((c: any) => {
+      const motherId = travelsWith(c, liveCaravans);
+      return motherId !== null && tickedIds.includes(motherId);
+    });
+    return [...tickedIds, ...calves.map((c: any) => c.id).filter((id: number) => !tickedIds.includes(id))];
+  }, [liveCaravans, tickedIds]);
+
+  // What can be ticked: a calf without its tag goes with its mother, a dead animal stays where it is.
   const movableCaravans = useMemo(
     () => batchCaravans.filter((c: any) => isTagged(c) && !c.death),
     [batchCaravans]
@@ -422,7 +434,9 @@ export default function BatchQuickTransferDialog({
                             }
                             secondary={
                               !isTagged(caravan)
-                                ? 'Sin caravana: caravaneala desde el lote para trasladarla'
+                                ? travelsWith(caravan, liveCaravans) !== null
+                                  ? 'Sin caravana: va con su madre'
+                                  : 'Sin caravana: caravaneala desde el lote para trasladarla'
                                 : caravan.death
                                   ? 'Registrado como muerto'
                                   : caravan.entry_weight != null

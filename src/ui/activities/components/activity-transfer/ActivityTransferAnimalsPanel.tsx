@@ -1,6 +1,6 @@
 import { Box, CircularProgress, Paper, Stack, Typography } from '@mui/material';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
-import type { TransferAnimalRow, TransferSexFilter } from './activityTransfer';
+import { withItsCalves, type TransferAnimalRow, type TransferSexFilter } from './activityTransfer';
 import ActivityTransferToolbar from './ActivityTransferToolbar';
 import ActivityTransferBulkBar from './ActivityTransferBulkBar';
 import ActivityTransferAnimalsGrid from './ActivityTransferAnimalsGrid';
@@ -60,6 +60,7 @@ export default function ActivityTransferAnimalsPanel({
 	chuteOf
 }: ActivityTransferAnimalsPanelProps) {
 	const bulk = useBulkDecisions({
+		rows,
 		visible,
 		chosen,
 		targets: targets.targets,
@@ -72,7 +73,7 @@ export default function ActivityTransferAnimalsPanel({
 	const createForRow = (caravanId: number) => {
 		const row = rows.find((r) => r.id === caravanId);
 
-		if (row) onCreateBatch({ caravanIds: [row.id], groups: [groupOfRow(row, targets.targets)] });
+		if (row) onCreateBatch({ caravanIds: [row.id], groups: withItsCalves(rows, row).map((r) => groupOfRow(r, targets.targets)) });
 	};
 
 	return (

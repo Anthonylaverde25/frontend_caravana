@@ -52,6 +52,8 @@ export interface TransferOrderAnimal {
   id: number;
   caravan_id: number;
   identification: string | null;
+  /** The tag, or "Cría de 4521 ♂" for a calf that went with its mother before having one. */
+  label: string;
   sex: string | null;
   category_name: string | null;
   /** The current category as the sheet prints it: "Vaquillona / Reposición". */

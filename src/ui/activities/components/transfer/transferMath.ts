@@ -2,7 +2,7 @@ import { ActivityBatch } from '@/core/activities/domain/entities/Activity';
 
 export interface TransferableCaravan {
 	id: number;
-	/** Null while a calf born here waits for its tag: it cannot be moved until it gets one. */
+	/** Null while a calf born here waits for its tag: until then it moves only with its mother. */
 	identification: string | null;
 	label?: string;
 	sex?: 'M' | 'H' | null;

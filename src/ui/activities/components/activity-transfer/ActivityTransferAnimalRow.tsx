@@ -39,7 +39,8 @@ interface ActivityTransferAnimalRowProps {
 	chute?: ChuteRowProps;
 }
 
-const UNTAGGED_NOTICE = 'Sin caravana: se caravanea antes de transferirla.';
+const UNTAGGED_NOTICE = 'Sin caravana y sin su madre en este lote: se caravanea antes de transferirla.';
+const WITH_MOTHER_NOTICE = 'Sin caravana: va con su madre, al mismo lote.';
 
 /** One animal of the source batch: tick, identity, its line (whole or castrated) and its target category. */
 export default function ActivityTransferAnimalRow({
@@ -102,7 +103,7 @@ export default function ActivityTransferAnimalRow({
 			)}
 			<DestinationBatchCell
 				options={destinationOptions}
-				value={row.tagged && chosen ? destination : null}
+				value={chosen ? destination : null}
 				disabled={!row.tagged || !chosen}
 				onChange={onDestinationChange}
 				onCreate={onDestinationCreate}
@@ -126,7 +127,7 @@ export default function ActivityTransferAnimalRow({
 			<SheetGridStatusCell
 				error={chosen ? chute?.error : undefined}
 				warning={chosen ? chute?.warning : undefined}
-				info={row.tagged ? undefined : UNTAGGED_NOTICE}
+				info={row.tagged ? undefined : row.motherId !== null ? WITH_MOTHER_NOTICE : UNTAGGED_NOTICE}
 			/>
 		</TableRow>
 	);

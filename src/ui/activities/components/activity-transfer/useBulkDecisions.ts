@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
 import type { CategoryOption } from '@/features/categories/categoryLabels';
-import type { AssignedBatch, TransferAnimalRow } from './activityTransfer';
+import { withItsCalves, type AssignedBatch, type TransferAnimalRow } from './activityTransfer';
 import { groupOfRow } from './transferGroups';
 import type { DestinationOptions } from './useTransferAssignments';
 
 interface Args {
+	/** Every animal of the batch: a ticked mother brings her untagged calf, on screen or not. */
+	rows: TransferAnimalRow[];
 	/** The rows on screen, after the sex filter and the search. */
 	visible: TransferAnimalRow[];
 	chosen: Set<number>;
@@ -20,6 +22,7 @@ interface Args {
  * batch is offered only when it fits all of them, so one choice never leaves a cell in a wrong state.
  */
 export function useBulkDecisions({
+	rows,
 	visible,
 	chosen,
 	targets,
@@ -30,7 +33,10 @@ export function useBulkDecisions({
 }: Args) {
 	const scope = useMemo(() => visible.filter((r) => r.tagged && chosen.has(r.id)), [visible, chosen]);
 	const ids = useMemo(() => scope.map((r) => r.id), [scope]);
-	const groups = useMemo(() => scope.map((r) => groupOfRow(r, targets)), [scope, targets]);
+	const groups = useMemo(
+		() => scope.flatMap((r) => withItsCalves(rows, r)).map((r) => groupOfRow(r, targets)),
+		[rows, scope, targets]
+	);
 
 	// The target categories every animal in scope may take (by sex, castration and age).
 	const categoryOptions = useMemo(() => {

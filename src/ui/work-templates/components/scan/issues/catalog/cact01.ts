@@ -103,6 +103,11 @@ export const CACT01_GUIDES: Record<string, IssueGuide> = {
     title: 'Categoría distinta a la registrada',
     solution: 'Se conserva la categoría del sistema. Si está mal, corregila desde la ficha del animal.'
   },
+  UNTAGGED_CALF_GOES_WITH_MOTHER: {
+    category: 'animal',
+    title: 'Cría sin caravana, con su madre',
+    solution: 'La planilla no puede nombrarla: pasa al mismo lote que su madre. Caravaneala desde el lote cuando puedas.'
+  },
   TEETH_REGRESSION: {
     category: 'measures',
     title: 'Dentición menor a la registrada',

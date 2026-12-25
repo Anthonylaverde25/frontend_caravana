@@ -4,6 +4,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import CategoryOptionSelect from '@/components/caravan/CategoryOptionSelect';
 import { useAnimalCategories } from '@/features/categories/hooks/useAnimalCategories';
 import { formatRange, pregnantToCull, weightOutOfRange } from '@/features/transfer-orders/zootechnicalFlags';
+import { animalLabel } from '@/core/caravans/domain/services/animalLabel';
 import type { CategoryTarget, TransferCategoryPlan } from '@/ui/activities/hooks/useTransferCategoryPlan';
 import type { TransferableCaravan } from '@/ui/activities/components/transfer/transferMath';
 
@@ -163,7 +164,7 @@ export const TransferCategoryTargets: React.FC<TransferCategoryTargetsProps> = (
                 }
               >
                 <Typography sx={{ fontFamily: 'monospace', minWidth: 140, color: rowErrors[caravan.id] ? 'error.main' : undefined }}>
-                  {caravan.identification}
+                  {animalLabel(caravan)}
                 </Typography>
                 <Typography variant="caption" color="text.secondary" sx={{ minWidth: 140 }}>
                   {caravan.category_name ?? 'Sin categoría'}
