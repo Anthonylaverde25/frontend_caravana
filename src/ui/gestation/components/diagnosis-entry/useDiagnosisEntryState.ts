@@ -4,9 +4,8 @@ import {
   DiagnosisEntryValue,
   EntryResult,
   entryOf,
-  entryProblem,
   withResult,
-} from './diagnosisEntryModel';
+} from '@/core/service-orders/domain/rules/diagnosisEntry';
 
 /**
  * Local state of a diagnosis round on screen: one value per female, row selection for bulk
@@ -63,28 +62,6 @@ export function useDiagnosisEntryState() {
     });
   }, []);
 
-  /**
-   * Flags the rows of `femaleIds` that cannot be sent; returns true when all are fine. `mustLeave`
-   * tells the females still with the bulls (an empty of theirs needs a batch to leave to).
-   */
-  const validate = useCallback(
-    (femaleIds: number[], requireResult: boolean, mustLeave: (femaleId: number) => boolean = () => false): boolean => {
-      const problems: Record<number, string> = {};
-      femaleIds.forEach((id) => {
-        const value = entryOf(values, id);
-        if (requireResult && value.result === 'UNCHECKED') {
-          problems[id] = 'Falta el resultado';
-          return;
-        }
-        const problem = entryProblem(value, mustLeave(id));
-        if (problem) problems[id] = problem;
-      });
-      setFlagged(problems);
-      return Object.keys(problems).length === 0;
-    },
-    [values]
-  );
-
   const flag = useCallback((femaleIds: number[], message: string) => {
     setFlagged(Object.fromEntries(femaleIds.map((id) => [id, message])));
   }, []);
@@ -103,7 +80,7 @@ export function useDiagnosisEntryState() {
     [values]
   );
 
-  return { values, selected, flagged, statedCount, update, setResult, toggleSelected, selectMany, validate, flag, flagEach, reset };
+  return { values, selected, flagged, statedCount, update, setResult, toggleSelected, selectMany, flag, flagEach, reset };
 }
 
 export type DiagnosisEntryController = ReturnType<typeof useDiagnosisEntryState>;

@@ -6,7 +6,7 @@ import SheetGridGroupRow from '@/components/sheet-grid/SheetGridGroupRow';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { DiagnosisBatchSummary, DiagnosisFemale } from '@/features/gestation/hooks/useServiceOrders';
 import DiagnosisEntryRow, { type BatchOption } from '../diagnosis-entry/DiagnosisEntryRow';
-import { entryOf } from '../diagnosis-entry/diagnosisEntryModel';
+import { entryOf } from '@/core/service-orders/domain/rules/diagnosisEntry';
 import type { DiagnosisEntryController } from '../diagnosis-entry/useDiagnosisEntryState';
 import TactoSheetToolbar, { TACTO_FILTERS } from './TactoSheetToolbar';
 import { type TactoFemaleFilter, groupByBatch, matchesFilter } from './tactoStart';

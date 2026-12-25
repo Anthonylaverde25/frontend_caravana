@@ -2,7 +2,7 @@ import { Button, Chip, InputAdornment, Stack, TextField, ToggleButton, ToggleBut
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { DeclarableReason } from '@/features/gestation/hooks/useServiceOrders';
 import DiagnosisBulkBar from '../diagnosis-entry/DiagnosisBulkBar';
-import type { EntryResult } from '../diagnosis-entry/diagnosisEntryModel';
+import type { EntryResult } from '@/core/service-orders/domain/rules/diagnosisEntry';
 import { TACTO_FILTER_LABELS, type TactoFemaleFilter } from './tactoStart';
 
 export const TACTO_FILTERS: TactoFemaleFilter[] = ['pending', 'provisional', 'diagnosed', 'stated', 'all'];

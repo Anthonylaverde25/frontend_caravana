@@ -6,7 +6,7 @@ import type {
   ServiceClosureRemainingFemalesAction,
   UnplannedExposureSummary,
 } from '@/features/gestation/hooks/useServiceOrders';
-import { DiagnosisEntryState, entryOf, isPendingOn, toPayload } from '../../diagnosis-entry/diagnosisEntryModel';
+import { DiagnosisEntryState, entryOf, isPendingOn, toPayload } from '@/core/service-orders/domain/rules/diagnosisEntry';
 
 export type CloseStep = 'confirm' | 'bulls' | 'breeding';
 

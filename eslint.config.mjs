@@ -9,6 +9,7 @@ import eslintPluginReactHooks from 'eslint-plugin-react-hooks';
 import { FlatCompat } from '@eslint/eslintrc';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import httpExceptions from './eslint.http-exceptions.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -207,5 +208,17 @@ export default tseslint.config({
                 "message": "Labels are written in sentence case, not in capitals (AGENTS.md §4)."
             }
         ]
+    }
+}, {
+    // A screen asks a hook of src/features; only the repositories of src/core know the API.
+    files: ['src/ui/**/*.{ts,tsx}', 'src/components/**/*.{ts,tsx}', 'src/app/**/*.{ts,tsx}'],
+    ignores: [...httpExceptions, '**/*.test.ts'],
+    rules: {
+        "no-restricted-imports": ["error", {
+            "paths": ['axios', '@/utils/axios', '@/utils/api'].map((name) => ({
+                name,
+                message: 'A screen does not call the API: use a hook of src/features over a repository of src/core.'
+            }))
+        }]
     }
 });

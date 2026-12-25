@@ -8,7 +8,7 @@ import DiagnosisResultToggle from './DiagnosisResultToggle';
 import DiagnosisPregnancyCells from './DiagnosisPregnancyCells';
 import DiagnosisExitCells from './DiagnosisExitCells';
 import { previousVerdictNotices } from './previousVerdictNotices';
-import { type DiagnosisEntryValue, type EntryResult, stillExposedOn } from './diagnosisEntryModel';
+import { type DiagnosisEntryValue, type EntryResult, stillExposedOn } from '@/core/service-orders/domain/rules/diagnosisEntry';
 
 export interface BatchOption {
   id: number;

@@ -2,7 +2,7 @@ import { Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/mate
 import { useState } from 'react';
 import type { DeclarableReason } from '@/features/gestation/hooks/useServiceOrders';
 import { NOT_DIAGNOSED_REASON_LABELS } from '@/ui/gestation/utils/reproductiveVerdict';
-import type { EntryResult } from './diagnosisEntryModel';
+import type { EntryResult } from '@/core/service-orders/domain/rules/diagnosisEntry';
 
 interface DiagnosisBulkBarProps {
   selectedCount: number;

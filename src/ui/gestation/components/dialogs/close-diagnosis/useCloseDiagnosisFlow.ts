@@ -7,7 +7,7 @@ import { apiErrorData } from '@/ui/gestation/utils/apiError';
 import { notifyConceptionWarnings } from '@/ui/gestation/utils/conceptionWarnings';
 import { useClosingQuestions } from '@/features/gestation/hooks/useClosingQuestions';
 import { useBreedingAnswers } from '../../breeding-step/useBreedingAnswers';
-import { type DiagnosisEntryState, toPayload } from '../../diagnosis-entry/diagnosisEntryModel';
+import { type DiagnosisEntryState, toPayload } from '@/core/service-orders/domain/rules/diagnosisEntry';
 import { useDiagnosisRoundContext } from '../../diagnosis-entry/useDiagnosisRoundContext';
 import { useNotInseminated } from '../../insemination-entry/useNotInseminated';
 import { useConceptionOrigins } from './useConceptionOrigins';

@@ -1,119 +1,107 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useSnackbar } from 'notistack';
-import {
-  type DiagnosisFemale,
-  type ServiceOrder,
-  useBulkRegisterGestationDiagnosis,
-  useMarkNotDiagnosed,
-} from '@/features/gestation/hooks/useServiceOrders';
-import { type DiagnosisEntryState, entryOf, isPendingOn, stillExposedOn, toPayload } from '../diagnosis-entry/diagnosisEntryModel';
+import type { DiagnosisFemale } from '@/core/service-orders/domain/entities/Diagnosis';
+import { TactoIncompleteError, TactoRejectedError } from '@/core/service-orders/domain/errors/TactoErrors';
+import type { DiagnosisEntryState } from '@/core/service-orders/domain/rules/diagnosisEntry';
+import { rowsOfRound, summarizeRound, type TactoMode } from '@/core/service-orders/domain/rules/tactoRound';
+import { useRegisterTactoRound } from '@/features/gestation/hooks/useRegisterTactoRound';
+import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import type { DiagnosisEntryController } from '../diagnosis-entry/useDiagnosisEntryState';
+import { notifyConceptionWarnings } from '../../utils/conceptionWarnings';
 import { formatDay } from '../../utils/reproductiveVerdict';
-import { conceptionWarningsOf, notifyConceptionWarnings } from '../../utils/conceptionWarnings';
-import { tactoRowErrors } from './tactoErrors';
-import type { TactoMode } from './tactoStart';
 
 interface TactoSubmitInput {
-  order: ServiceOrder | null;
-  mode: TactoMode;
-  roundDate: string;
-  returnTo: string;
-  females: DiagnosisFemale[];
-  entry: DiagnosisEntryController;
+	order: ServiceOrder | null;
+	mode: TactoMode;
+	roundDate: string;
+	returnTo: string;
+	females: DiagnosisFemale[];
+	entry: DiagnosisEntryController;
 }
 
 /**
- * What the round sends and how. A female left "Sin tactar" is not sent. "round" saves the stated
- * rows; "close" requires a result for every pending female and hands the rows to the closing,
- * which sends them with it. Validated on click; the backend answer is painted on its rows.
+ * The main button of "Cargar tacto": "round" records the round, "close" hands the rows to the
+ * closing, which sends them with it. Here only the messages, the flagged rows and where to go next.
  */
 export function useTactoSubmit({ order, mode, roundDate, returnTo, females, entry }: TactoSubmitInput) {
-  const navigate = useNavigate();
-  const { enqueueSnackbar } = useSnackbar();
-  const register = useBulkRegisterGestationDiagnosis();
-  const markNotDiagnosed = useMarkNotDiagnosed();
-  const [closingEntries, setClosingEntries] = useState<DiagnosisEntryState | null>(null);
+	const navigate = useNavigate();
+	const { enqueueSnackbar } = useSnackbar();
+	const register = useRegisterTactoRound();
+	const [closingEntries, setClosingEntries] = useState<DiagnosisEntryState | null>(null);
+	const summary = useMemo(() => summarizeRound(females, entry.values, roundDate), [females, entry.values, roundDate]);
 
-  const pendingIds = useMemo(
-    () => females.filter((female) => isPendingOn(female, roundDate)).map((female) => female.female_caravan_id),
-    [females, roundDate]
-  );
-  const statedIds = females.map((f) => f.female_caravan_id).filter((id) => entryOf(entry.values, id).result !== 'UNCHECKED');
-  const counts = { pregnant: 0, empty: 0, notDiagnosed: 0 };
-  statedIds.forEach((id) => {
-    const result = entryOf(entry.values, id).result;
-    if (result === 'PREGNANT') counts.pregnant++;
-    else if (result === 'EMPTY') counts.empty++;
-    else counts.notDiagnosed++;
-  });
-  const missingToClose = pendingIds.filter((id) => entryOf(entry.values, id).result === 'UNCHECKED').length;
+	const tellProblem = (error: unknown) => {
+		if (error instanceof TactoIncompleteError) {
+			if (error.byFemale) entry.flagEach(error.byFemale);
 
-  /** The rows to send, or null (rows flagged) when something is missing. */
-  const rowsToSend = (): DiagnosisEntryState | null => {
-    const ids = mode === 'close' ? [...new Set([...pendingIds, ...statedIds])] : statedIds;
-    if (mode === 'round' && ids.length === 0) {
-      enqueueSnackbar('Marcá el resultado de al menos un vientre.', { variant: 'warning' });
-      return null;
-    }
-    // Closing decides where the non-pregnant go: only a round asks an exposed empty to leave.
-    const mustLeave = (id: number) => {
-      const female = mode === 'round' ? females.find((f) => f.female_caravan_id === id) : undefined;
-      return female !== undefined && stillExposedOn(female, roundDate);
-    };
-    if (!entry.validate(ids, mode === 'close', mustLeave)) {
-      enqueueSnackbar(
-        missingToClose > 0 && mode === 'close'
-          ? `Faltan ${missingToClose} vientre(s) pendientes sin resultado: cargalo o declaralo "Sin diagnóstico".`
-          : 'Revisá las filas marcadas en rojo.',
-        { variant: 'warning' }
-      );
-      return null;
-    }
-    return Object.fromEntries(ids.map((id) => [id, entryOf(entry.values, id)]));
-  };
+			enqueueSnackbar(error.message, { variant: 'warning' });
+			return;
+		}
 
-  const save = async () => {
-    const rows = rowsToSend();
-    if (!rows || !order) return;
-    const { diagnoses, notDiagnosed } = toPayload(rows);
-    try {
-      let warnings: string[] = [];
-      if (diagnoses.length > 0) {
-        const recorded = await register.mutateAsync(diagnoses.map((d) => ({ ...d, service_order_id: order.id, diagnosis_date: roundDate })));
-        warnings = conceptionWarningsOf(recorded);
-      }
-      if (notDiagnosed.length > 0) {
-        await markNotDiagnosed.mutateAsync({ id: order.id, roundDate, females: notDiagnosed });
-      }
-      enqueueSnackbar(`${Object.keys(rows).length} vientre(s) registrados en la ronda del ${formatDay(roundDate)}.`, { variant: 'success' });
-      notifyConceptionWarnings(enqueueSnackbar, warnings);
-      navigate(returnTo);
-    } catch (error) {
-      const { byFemale, general } = tactoRowErrors(error, diagnoses.map((d) => d.caravan_id), females);
-      entry.flagEach(byFemale);
-      enqueueSnackbar(general ?? 'Revisá las filas marcadas en rojo.', { variant: 'error' });
-    }
-  };
+		const byFemale = error instanceof TactoRejectedError ? error.byFemale : {};
+		const hasRows = Object.keys(byFemale).length > 0;
+		const message = error instanceof TactoRejectedError ? error.message : 'Error al registrar los diagnósticos.';
 
-  const continueToClosing = () => {
-    const rows = rowsToSend();
-    if (rows) setClosingEntries(rows);
-  };
+		entry.flagEach(byFemale);
+		enqueueSnackbar(hasRows ? 'Revisá las filas marcadas en rojo.' : message, { variant: 'error' });
+	};
 
-  return {
-    submit: mode === 'close' ? continueToClosing : save,
-    closingEntries,
-    cancelClosing: () => setClosingEntries(null),
-    onPendingRejected: (ids: number[], message: string) => {
-      setClosingEntries(null);
-      entry.flag(ids, 'Falta el diagnóstico');
-      enqueueSnackbar(message, { variant: 'warning' });
-    },
-    statedCount: statedIds.length,
-    counts,
-    missingToClose,
-    pendingCount: pendingIds.length,
-    isSaving: register.isPending || markNotDiagnosed.isPending,
-  };
+	/** The rows to send, the red ones cleared; null, and the problem told, when something is missing. */
+	const checkedRows = (): DiagnosisEntryState | null => {
+		try {
+			const rows = rowsOfRound(mode, females, entry.values, roundDate);
+
+			entry.flagEach({});
+
+			return rows;
+		} catch (error) {
+			tellProblem(error);
+
+			return null;
+		}
+	};
+
+	const save = async () => {
+		if (!checkedRows() || !order) return;
+
+		try {
+			const { registered, warnings } = await register.mutateAsync({
+				orderId: order.id,
+				roundDate,
+				females,
+				entries: entry.values
+			});
+
+			enqueueSnackbar(`${registered} vientre(s) registrados en la ronda del ${formatDay(roundDate)}.`, {
+				variant: 'success'
+			});
+			notifyConceptionWarnings(enqueueSnackbar, warnings);
+			navigate(returnTo);
+		} catch (error) {
+			tellProblem(error);
+		}
+	};
+
+	const continueToClosing = () => {
+		const rows = checkedRows();
+
+		if (rows) setClosingEntries(rows);
+	};
+
+	return {
+		submit: mode === 'close' ? continueToClosing : save,
+		closingEntries,
+		cancelClosing: () => setClosingEntries(null),
+		onPendingRejected: (ids: number[], message: string) => {
+			setClosingEntries(null);
+			entry.flag(ids, 'Falta el diagnóstico');
+			enqueueSnackbar(message, { variant: 'warning' });
+		},
+		statedCount: summary.statedIds.length,
+		counts: summary.counts,
+		missingToClose: summary.missingToClose,
+		pendingCount: summary.pendingIds.length,
+		isSaving: register.isPending
+	};
 }

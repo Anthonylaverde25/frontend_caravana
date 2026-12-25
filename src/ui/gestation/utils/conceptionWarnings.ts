@@ -1,24 +1,7 @@
 import type { EnqueueSnackbar } from 'notistack';
 
-/** The backend's warning on a tacto row whose months place the conception outside her service. */
-export interface ConceptionWarning {
-  caravan_id: number;
-  identification: string;
-  direction: 'BEFORE' | 'AFTER';
-  days: number;
-  message: string;
-}
-
 const AUTO_HIDE_MS = 20000;
 const MAX_DETAILED = 3;
-
-/** Warnings carried by the rows of a bulk tacto answer (each row may hold one). */
-export function conceptionWarningsOf(rows: unknown): string[] {
-  if (!Array.isArray(rows)) return [];
-  return rows
-    .map((row) => (row as { conception_warning?: ConceptionWarning | null })?.conception_warning?.message)
-    .filter((message): message is string => typeof message === 'string' && message !== '');
-}
 
 /**
  * The tacto was recorded; these rows were left as an open incident of the order. Shown long

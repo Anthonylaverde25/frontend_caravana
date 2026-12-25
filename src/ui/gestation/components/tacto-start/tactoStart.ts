@@ -1,12 +1,8 @@
 import type { DiagnosisFemale, DiagnosisRound, ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
-import { isPendingOn } from '../diagnosis-entry/diagnosisEntryModel';
+import type { TactoMode } from '@/core/service-orders/domain/rules/tactoRound';
+import { isPendingOn } from '@/core/service-orders/domain/rules/diagnosisEntry';
 
-/**
- * "round": a diagnosis round, saved on its own; the order stays open. "close": the missing
- * verdicts of "Cerrar orden": every pending female is required and nothing is saved until the
- * closing, which sends the verdicts and the closing together.
- */
-export type TactoMode = 'round' | 'close';
+export type { TactoMode };
 
 /** Router state of the entry points: where "Cargar tacto" was opened from, and why. */
 export interface TactoEntryState {

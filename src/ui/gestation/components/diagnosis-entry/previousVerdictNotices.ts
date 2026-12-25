@@ -1,6 +1,6 @@
 import type { DiagnosisFemale } from '@/features/gestation/hooks/useServiceOrders';
 import { VERDICT_SHORT_LABELS, formatDay } from '@/ui/gestation/utils/reproductiveVerdict';
-import { type EntryResult, emptyConfirmFrom } from './diagnosisEntryModel';
+import { type EntryResult, emptyConfirmFrom } from '@/core/service-orders/domain/rules/diagnosisEntry';
 
 export interface VerdictNotices {
   /** What deserves a look before saving: a re-check, an early empty. */

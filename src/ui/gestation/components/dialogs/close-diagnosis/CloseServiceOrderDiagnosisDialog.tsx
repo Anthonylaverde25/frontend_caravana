@@ -3,7 +3,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useLocation, useNavigate } from 'react-router';
 import { useSnackbar } from 'notistack';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
-import type { DiagnosisEntryState } from '../../diagnosis-entry/diagnosisEntryModel';
+import type { DiagnosisEntryState } from '@/core/service-orders/domain/rules/diagnosisEntry';
 import { type TactoEntryState, tactoStartPath } from '../../tacto-start/tactoStart';
 import CloseConfirmationStep from './CloseConfirmationStep';
 import BreedingStep from './BreedingStep';

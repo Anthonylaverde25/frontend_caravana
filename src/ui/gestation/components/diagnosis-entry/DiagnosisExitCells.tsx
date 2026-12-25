@@ -2,7 +2,7 @@ import { MenuItem, TableCell, TextField } from '@mui/material';
 import type { DeclarableReason } from '@/features/gestation/hooks/useServiceOrders';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import { DECLARABLE_REASONS, NOT_DIAGNOSED_REASON_LABELS } from '@/ui/gestation/utils/reproductiveVerdict';
-import type { DiagnosisEntryValue } from './diagnosisEntryModel';
+import type { DiagnosisEntryValue } from '@/core/service-orders/domain/rules/diagnosisEntry';
 import type { BatchOption } from './DiagnosisEntryRow';
 
 interface DiagnosisExitCellsProps {

@@ -2,7 +2,7 @@ import { MenuItem, TableCell, TextField, Tooltip, Typography } from '@mui/materi
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { DiagnosisSireCandidate, SuggestedSire } from '@/features/gestation/hooks/useServiceOrders';
 import { STAGE_LABELS, stageFromMonths } from '@/ui/gestation/utils/reproductiveVerdict';
-import type { DiagnosisEntryValue, GestationStageCode } from './diagnosisEntryModel';
+import type { DiagnosisEntryValue, GestationStageCode } from '@/core/service-orders/domain/rules/diagnosisEntry';
 
 interface DiagnosisPregnancyCellsProps {
   value: DiagnosisEntryValue;

@@ -1,5 +1,5 @@
 import { ToggleButton, ToggleButtonGroup } from '@mui/material';
-import type { EntryResult } from './diagnosisEntryModel';
+import type { EntryResult } from '@/core/service-orders/domain/rules/diagnosisEntry';
 
 interface DiagnosisResultToggleProps {
   value: EntryResult;
