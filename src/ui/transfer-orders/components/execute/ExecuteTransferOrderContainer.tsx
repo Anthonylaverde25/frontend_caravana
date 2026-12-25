@@ -8,6 +8,7 @@ import {
 } from '@/features/transfer-orders/hooks/useTransferOrderMutations';
 import type { TransferOrder, TransferRowError } from '@/features/transfer-orders/types';
 import type { TransferableCaravan } from '@/ui/activities/components/transfer/transferMath';
+import { animalLabel } from '@/core/caravans/domain/services/animalLabel';
 import { useSeparationWeaning } from '@/ui/weaning-orders/components/separation/useSeparationWeaning';
 import ExecuteTransferOrderDialog from './ExecuteTransferOrderDialog';
 
@@ -24,7 +25,7 @@ const refusedRows = (error: unknown, caravans: TransferableCaravan[]): Record<nu
 
   if (!rows?.length) return null;
 
-  const idByTag = new Map(caravans.map((c) => [c.identification, c.id]));
+  const idByTag = new Map(caravans.map((c) => [animalLabel(c), c.id]));
   const result: Record<number, string> = {};
 
   rows.forEach((row) => {

@@ -43,7 +43,7 @@ export function buildGroups(
 ): TransferGroup[] {
 	const groups = new Map<string, TransferGroup>();
 
-	rows.filter((row) => row.tagged && chosen.has(row.id)).forEach((row) => {
+	rows.filter((row) => chosen.has(row.id)).forEach((row) => {
 		const key = groupKeyOf(row, targets);
 		const pair = targetPairOf(row, targets);
 		const group = groups.get(key) ?? {

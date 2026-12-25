@@ -58,7 +58,7 @@ export function useChuteFieldData(rows: TransferAnimalRow[], open: boolean, sour
 	 * index of the animal in the payload that was sent. Answers how many rows it marked.
 	 */
 	const applyServerErrors = (body: ChuteValidationBody | undefined, sentIds: number[]): number => {
-		const idByTag = new Map(rows.filter((r) => r.tagged).map((r) => [r.tag.toUpperCase(), r.id]));
+		const idByTag = new Map(rows.map((r) => [r.tag.toUpperCase(), r.id]));
 		const byId: Record<number, string> = {};
 		const push = (id: number | undefined, message: string) => {
 			if (id != null) byId[id] = byId[id] ? `${byId[id]} · ${message}` : message;

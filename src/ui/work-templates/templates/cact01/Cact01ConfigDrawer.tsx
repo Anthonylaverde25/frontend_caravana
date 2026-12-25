@@ -128,7 +128,7 @@ export const Cact01ConfigDrawer: React.FC<Cact01ConfigDrawerProps> = ({ open, on
 
           return {
             caravanId: animal.caravan_id,
-            identification: animal.identification ?? `#${animal.caravan_id}`,
+            identification: animal.label,
             sex: animal.sex,
             category: animal.category_label ?? animal.category_name,
             categoryNew: animal.target_category_label,

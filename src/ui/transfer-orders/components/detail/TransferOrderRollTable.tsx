@@ -19,7 +19,7 @@ export const TransferOrderRollTable: React.FC<{ order: TransferOrder }> = ({ ord
       [...order.animals].sort(
         (a, b) =>
           Number(b.status === 'PENDING') - Number(a.status === 'PENDING') ||
-          (a.identification ?? '').localeCompare(b.identification ?? '')
+          a.label.localeCompare(b.label)
       ),
     [order.animals]
   );
@@ -47,7 +47,7 @@ export const TransferOrderRollTable: React.FC<{ order: TransferOrder }> = ({ ord
               return (
                 <TableRow key={animal.id}>
                   <TableCell sx={{ ...bodyCell, fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
-                    {animal.identification ?? `#${animal.caravan_id}`}
+                    {animal.label}
                     {animal.sex && (
                       <Typography component="span" variant="caption" color="text.secondary">
                         {' '}· {animal.sex}

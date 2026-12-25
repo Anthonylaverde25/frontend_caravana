@@ -3,6 +3,7 @@ import type { CastrationStatus } from '@/core/caravans/domain/entities/Castratio
 import type { AnimalCategory, AnimalSubcategory } from '@/core/categories/domain/entities/AnimalCategory';
 import { shortSubcategoryName } from '@/features/categories/categoryLabels';
 import { animalLabel, compareByTag, isTagged, searchableTag } from '@/core/caravans/domain/services/animalLabel';
+import { travelsWith } from '@/core/caravans/domain/services/calfAtFoot';
 
 export type TransferSexFilter = 'ALL' | 'M' | 'H';
 
@@ -10,8 +11,10 @@ export type TransferSexFilter = 'ALL' | 'M' | 'H';
 export interface TransferAnimalRow {
 	id: number;
 	tag: string;
-	/** Transfers work by tag: an untagged calf is shown but cannot be ticked. */
+	/** Transfers work by tag: an untagged calf is not ticked, it goes with its mother. */
 	tagged: boolean;
+	/** The mother an untagged calf at foot goes with, in this same batch. */
+	motherId: number | null;
 	sex: 'M' | 'H' | null;
 	breed: string | null;
 	category: string | null;
@@ -43,13 +46,15 @@ export const SEX_LABEL: Record<'M' | 'H', string> = { M: 'Macho', H: 'Hembra' };
 
 /** The live animals of the batch, sorted by tag. Dead or sold animals are never operated on. */
 export function toTransferRows(caravans: Caravan[], batchId: number): TransferAnimalRow[] {
-	return caravans
-		.filter((c) => c.batch_id === batchId && !c.death && !c.exit)
+	const live = caravans.filter((c) => c.batch_id === batchId && !c.death && !c.exit);
+
+	return live
 		.sort(compareByTag)
 		.map((c) => ({
 			id: c.id,
 			tag: animalLabel(c),
 			tagged: isTagged(c),
+			motherId: travelsWith(c, live),
 			sex: c.sex,
 			breed: c.breed,
 			category: categoryLabelOf(c),
@@ -63,6 +68,18 @@ export function toTransferRows(caravans: Caravan[], batchId: number): TransferAn
 			gestationMonths: c.active_gestation?.gestation_months ?? null,
 			search: searchableTag(c)
 		}));
+}
+
+/** The ticked animals plus the untagged calves at foot of the ticked mothers. */
+export function withCalvesAtFoot(rows: TransferAnimalRow[], ticked: Set<number>): Set<number> {
+	const calves = rows.filter((row) => row.motherId !== null && ticked.has(row.motherId)).map((row) => row.id);
+
+	return calves.length > 0 ? new Set([...ticked, ...calves]) : ticked;
+}
+
+/** An animal and the untagged calves that go with it: one batch has to receive them all. */
+export function withItsCalves(rows: TransferAnimalRow[], row: TransferAnimalRow): TransferAnimalRow[] {
+	return [row, ...rows.filter((calf) => calf.motherId === row.id)];
 }
 
 export function filterTransferRows(

@@ -39,7 +39,8 @@ export function useTransferTargets(
 
 			const next = { ...prev };
 			missing.forEach((row) => {
-				const key = suggest ? suggestedKey(categories, row) : currentKey(row);
+				// A calf at foot that goes with its mother stays what it is.
+				const key = suggest && row.tagged ? suggestedKey(categories, row) : currentKey(row);
 
 				if (key) next[row.id] = key;
 			});

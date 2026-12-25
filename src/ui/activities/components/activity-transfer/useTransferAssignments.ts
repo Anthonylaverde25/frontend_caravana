@@ -5,7 +5,7 @@ import { useActivities } from '@/features/activities/hooks/useActivities';
 import { useBatchTypes } from '@/features/batch-types/hooks/useBatchTypes';
 import { useAnimalCategories } from '@/features/categories/hooks/useAnimalCategories';
 import { stageUi } from '../production-sheet/stageUi';
-import type { ActivityTotals, AssignedBatch, TransferAnimalRow } from './activityTransfer';
+import { withItsCalves, type ActivityTotals, type AssignedBatch, type TransferAnimalRow } from './activityTransfer';
 import { batchAccepts, buildGroups, groupOfRow, isTypedFor, type TransferGroup } from './transferGroups';
 
 /** The batches one animal may go to, by destination activity. */
@@ -50,7 +50,7 @@ export function useTransferAssignments({
 	const { data: activities = [] } = useActivities(activeCompanyId);
 	const { data: batchTypes = [] } = useBatchTypes();
 	const { categories } = useAnimalCategories();
-	const [assignments, setAssignments] = useState<Record<number, AssignedBatch>>({});
+	const [assigned, setAssignments] = useState<Record<number, AssignedBatch>>({});
 
 	useEffect(() => {
 		if (open) setAssignments({});
@@ -97,8 +97,15 @@ export function useTransferAssignments({
 		[strictOptionsFor, atChute]
 	);
 
+	// A mother goes with her untagged calf: her batch has to receive both.
 	const strictOptionsByRow = useMemo(
-		() => new Map(rows.map((row) => [row.id, strictOptionsFor([groupOfRow(row, targets)])])),
+		() =>
+			new Map(
+				rows.map((row) => [
+					row.id,
+					strictOptionsFor(withItsCalves(rows, row).map((animal) => groupOfRow(animal, targets)))
+				])
+			),
 		[rows, targets, strictOptionsFor]
 	);
 
@@ -129,7 +136,17 @@ export function useTransferAssignments({
 	}, [optionsByRow, destinations]);
 
 	const groups = useMemo(() => buildGroups(rows, chosen, targets, categories), [rows, chosen, targets, categories]);
-	const moving = useMemo(() => rows.filter((r) => r.tagged && chosen.has(r.id)), [rows, chosen]);
+	const moving = useMemo(() => rows.filter((r) => chosen.has(r.id)), [rows, chosen]);
+
+	/** What was assigned, and for an untagged calf the batch of its mother. */
+	const assignments = useMemo(() => {
+		const result = { ...assigned };
+		rows.forEach((row) => {
+			if (row.motherId !== null && assigned[row.motherId]) result[row.id] = assigned[row.motherId];
+		});
+
+		return result;
+	}, [rows, assigned]);
 
 	const totals = useMemo(() => {
 		const byActivity = new Map<number, ActivityTotals>();
@@ -175,12 +192,12 @@ export function useTransferAssignments({
 	/** Assigned batches that do not take the animal's category: dropped when the chute is turned off. */
 	const unfitWithCategory = useMemo(
 		() =>
-			Object.entries(assignments).filter(
+			Object.entries(assigned).filter(
 				([id, ref]) =>
 					destinations.some((a) => a.batches.some((b) => b.id === ref.batchId)) &&
 					!strictOptionsByRow.get(Number(id))?.some((o) => o.batches.some((b) => b.id === ref.batchId))
 			).length,
-		[assignments, strictOptionsByRow, destinations]
+		[assigned, strictOptionsByRow, destinations]
 	);
 
 	/** The code of a destination activity: a pregnant female to finishing is warned about. */
