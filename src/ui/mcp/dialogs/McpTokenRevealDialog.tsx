@@ -27,15 +27,15 @@ export default function McpTokenRevealDialog({ issued, onClose }: { issued: Issu
 		>
 			{issued && (
 				<Stack spacing={2}>
-					<Alert severity="warning" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+					<Alert severity="warning" sx={{ fontSize: 'support', py: 0.5 }}>
 						Copiá el token ahora: por seguridad no se vuelve a mostrar. Si lo perdés, revocá esta conexión y creá otra.
 					</Alert>
 					<Stack spacing={0.75}>
-						<Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>Token</Typography>
+						<Typography sx={{ fontWeight: 600, fontSize: 'data' }}>Token</Typography>
 						<CopyableValue value={issued.plainTextToken} />
 					</Stack>
 					<Stack spacing={0.75}>
-						<Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>Configuración del cliente</Typography>
+						<Typography sx={{ fontWeight: 600, fontSize: 'data' }}>Configuración del cliente</Typography>
 						<McpClientSnippets serverUrl={issued.serverUrl} token={issued.plainTextToken} />
 					</Stack>
 				</Stack>

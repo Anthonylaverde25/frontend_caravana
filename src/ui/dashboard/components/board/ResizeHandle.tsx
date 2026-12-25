@@ -202,9 +202,9 @@ export function ResizeHandle({
 							previewDims.rowSpan === 2 ? '· Alto doble' : ''
 						}`}
 						sx={{
-							fontWeight: 700,
+							fontWeight: 600,
 							boxShadow: 3,
-							fontSize: '0.75rem'
+							fontSize: 'min'
 						}}
 					/>
 				</Box>

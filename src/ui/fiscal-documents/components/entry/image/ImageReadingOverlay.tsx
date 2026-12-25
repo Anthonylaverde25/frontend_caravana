@@ -26,8 +26,8 @@ export default function ImageReadingOverlay({ fileName, onCancel }: ImageReading
 			}}
 		>
 			<CircularProgress size={34} />
-			<Typography sx={{ fontWeight: 700, fontSize: '1rem' }}>Leyendo el comprobante…</Typography>
-			<Typography sx={{ fontSize: '0.82rem', color: 'text.secondary', textAlign: 'center', maxWidth: 420 }}>
+			<Typography sx={{ fontWeight: 600, fontSize: 'section' }}>Leyendo el comprobante…</Typography>
+			<Typography sx={{ fontSize: 'support', color: 'text.secondary', textAlign: 'center', maxWidth: 420 }}>
 				{fileName}: se busca el CUIT del emisor en el QR de ARCA y se lee el papel con IA.
 			</Typography>
 			<Button

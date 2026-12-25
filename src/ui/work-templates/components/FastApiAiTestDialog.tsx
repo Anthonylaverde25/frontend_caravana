@@ -32,7 +32,7 @@ export const FastApiAiTestDialog: React.FC<FastApiAiTestDialogProps> = ({
 }) => {
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1 }}>
+      <DialogTitle sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1 }}>
         <AutoAwesomeIcon color="primary" /> Test Microservicio Jhoangel AI (FastAPI)
       </DialogTitle>
       <DialogContent dividers>
@@ -54,24 +54,24 @@ export const FastApiAiTestDialog: React.FC<FastApiAiTestDialogProps> = ({
                 : aiResult.message || 'Código detectado pero no coincide con ninguna plantilla activa en la DB.'}
             </Alert>
 
-            <Paper variant="outlined" sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2 }}>
+            <Paper variant="outlined" sx={{ p: 2, bgcolor: 'background.default', borderRadius: 2 }}>
               <Stack spacing={1.5}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 700 }}>
+                  <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
                     Código Detectado:
                   </Typography>
                   <Chip
                     label={aiResult.detected_code || 'No detectado'}
                     color={aiResult.detected_code ? 'primary' : 'default'}
-                    sx={{ fontWeight: 900, fontSize: '0.9rem' }}
+                    sx={{ fontWeight: 600, fontSize: 'data' }}
                   />
                 </Box>
 
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 700 }}>
+                  <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
                     Confianza de Detección:
                   </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 800 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     {Math.round((aiResult.confidence || 0) * 100)}%
                   </Typography>
                 </Box>
@@ -80,21 +80,21 @@ export const FastApiAiTestDialog: React.FC<FastApiAiTestDialogProps> = ({
                   <>
                     <Divider sx={{ my: 1 }} />
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 700 }}>
+                      <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
                         Título en DB:
                       </Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 800 }}>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
                         {aiResult.template_match.title}
                       </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 700 }}>
+                      <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
                         Categoría:
                       </Typography>
                       <Chip label={aiResult.template_match.category} size="small" variant="outlined" />
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 700 }}>
+                      <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
                         Estado:
                       </Typography>
                       <Chip
@@ -116,16 +116,16 @@ export const FastApiAiTestDialog: React.FC<FastApiAiTestDialogProps> = ({
           variant="contained"
           disableElevation
           sx={{
-            bgcolor: '#0f172a',
-            color: '#ffffff',
-            fontWeight: 700,
-            fontSize: '0.8125rem',
+            bgcolor: 'primary.main',
+            color: 'primary.contrastText',
+            fontWeight: 600,
+            fontSize: 'support',
             textTransform: 'none',
             borderRadius: '6px',
             px: 3,
             py: 0.75,
             '&:hover': {
-              bgcolor: '#1e293b'
+              bgcolor: 'primary.dark'
             }
           }}
         >

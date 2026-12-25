@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Box, Button, CircularProgress, Paper, Stack, Typography, useTheme } from '@mui/material';
+import { Box, Button, CircularProgress, Paper, Stack, Typography } from '@mui/material';
 import { AutoAwesome as AutoAwesomeIcon, CloudUpload as CloudUploadIcon } from '@mui/icons-material';
 
 const ACCEPTED_FILE_TYPES = '.png,.jpg,.jpeg,.webp,.pdf';
@@ -24,7 +24,6 @@ export const ScanUploadStage: React.FC<ScanUploadStageProps> = ({
 	onQuickSimulate
 }) => {
 	const fileInputRef = useRef<HTMLInputElement>(null);
-	const isDark = useTheme().palette.mode === 'dark';
 
 	return (
 		<Paper
@@ -33,7 +32,7 @@ export const ScanUploadStage: React.FC<ScanUploadStageProps> = ({
 				p: { xs: 4, md: 8 },
 				borderRadius: '8px',
 				border: '2px dashed',
-				borderColor: isDark ? 'rgba(255,255,255,0.15)' : '#cbd5e1',
+				borderColor: 'divider',
 				bgcolor: 'background.paper',
 				textAlign: 'center',
 				cursor: 'pointer',
@@ -59,11 +58,11 @@ export const ScanUploadStage: React.FC<ScanUploadStageProps> = ({
 				<Box sx={{ py: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
 					<CircularProgress
 						size={56}
-						sx={{ color: '#6366f1' }}
+						sx={{ color: 'primary.main' }}
 					/>
 					<Typography
 						variant="h6"
-						sx={{ fontWeight: 800 }}
+						sx={{ fontWeight: 600 }}
 					>
 						Analizando Planilla con AI Agent...
 					</Typography>
@@ -94,7 +93,7 @@ export const ScanUploadStage: React.FC<ScanUploadStageProps> = ({
 					</Box>
 					<Typography
 						variant="h5"
-						sx={{ fontWeight: 800 }}
+						sx={{ fontWeight: 600 }}
 					>
 						Sube la Planilla de Campo Escaneada o Fotografía
 					</Typography>
@@ -114,7 +113,7 @@ export const ScanUploadStage: React.FC<ScanUploadStageProps> = ({
 					>
 						<Button
 							variant="contained"
-							sx={{ ...actionButtonSx, px: 4, fontWeight: 800 }}
+							sx={{ ...actionButtonSx, px: 4, fontWeight: 600 }}
 							onClick={(e) => {
 								e.stopPropagation();
 								fileInputRef.current?.click();
@@ -127,7 +126,7 @@ export const ScanUploadStage: React.FC<ScanUploadStageProps> = ({
 							variant="contained"
 							color="secondary"
 							startIcon={<AutoAwesomeIcon />}
-							sx={{ ...actionButtonSx, px: 3, fontWeight: 800 }}
+							sx={{ ...actionButtonSx, px: 3, fontWeight: 600 }}
 							onClick={(e) => {
 								e.stopPropagation();
 								onOpenSimulation();
@@ -139,7 +138,7 @@ export const ScanUploadStage: React.FC<ScanUploadStageProps> = ({
 						<Button
 							variant="outlined"
 							color="secondary"
-							sx={{ ...actionButtonSx, px: 2.5, fontWeight: 700 }}
+							sx={{ ...actionButtonSx, px: 2.5, fontWeight: 600 }}
 							onClick={(e) => {
 								e.stopPropagation();
 								onQuickSimulate();

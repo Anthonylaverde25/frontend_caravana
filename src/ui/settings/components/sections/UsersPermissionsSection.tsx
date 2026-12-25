@@ -38,7 +38,7 @@ export default function UsersPermissionsSection() {
 						bgcolor: 'primary.main',
 						borderRadius: '6px',
 						px: 3,
-						fontWeight: 700,
+						fontWeight: 600,
 						textTransform: 'none',
 						boxShadow: 'none',
 						'&:hover': { bgcolor: 'primary.dark' }
@@ -51,7 +51,7 @@ export default function UsersPermissionsSection() {
 			<Stack spacing={2}>
 				<Alert
 					severity="info"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					Nadie puede cambiar su propio acceso ni el de alguien con su mismo rol o uno mayor. Los veterinarios
 					se gestionan desde Sanidad.

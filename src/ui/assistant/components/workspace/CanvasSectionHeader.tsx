@@ -19,10 +19,8 @@ export function CanvasSectionHeader({ icon, title, action }: CanvasSectionHeader
 					display: 'flex',
 					alignItems: 'center',
 					gap: 1,
-					fontSize: '0.8rem',
-					fontWeight: 700,
-					letterSpacing: '0.04em',
-					textTransform: 'uppercase',
+					fontSize: 'support',
+					fontWeight: 600,
 					color: 'text.secondary'
 				}}
 			>

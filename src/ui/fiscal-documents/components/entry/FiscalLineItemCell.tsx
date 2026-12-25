@@ -88,7 +88,7 @@ export default function FiscalLineItemCell({ line, items, error, onPickItem, onC
 						sx={{
 							px: 1.5,
 							pb: 0.5,
-							fontSize: '0.66rem',
+							fontSize: 'min',
 							color: 'text.secondary'
 						}}
 					>

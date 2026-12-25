@@ -125,7 +125,7 @@ export function SuggestedQueriesDialog({
 					<Box>
 						<Typography
 							variant="h6"
-							sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}
+							sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}
 						>
 							Consultas Sugeridas de Negocio
 						</Typography>

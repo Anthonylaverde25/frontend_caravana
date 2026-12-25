@@ -29,9 +29,9 @@ export default function PartiesFacts({ cuit, location }: PartiesFactsProps) {
 						size="small"
 						label={`CUIT: ${formatCuit(cuit)}`}
 						sx={{
-							fontFamily: 'monospace',
+							fontVariantNumeric: 'tabular-nums',
 							fontWeight: 600,
-							fontSize: '0.72rem',
+							fontSize: 'min',
 							height: 22,
 							bgcolor: 'background.paper',
 							border: 1,
@@ -39,7 +39,7 @@ export default function PartiesFacts({ cuit, location }: PartiesFactsProps) {
 						}}
 					/>
 				) : (
-					<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 						CUIT no registrado
 					</Typography>
 				)}
@@ -48,7 +48,7 @@ export default function PartiesFacts({ cuit, location }: PartiesFactsProps) {
 						direction="row"
 						spacing={0.5}
 						alignItems="center"
-						sx={{ color: 'text.secondary', fontSize: '0.75rem' }}
+						sx={{ color: 'text.secondary', fontSize: 'min' }}
 					>
 						<FuseSvgIcon size={14}>heroicons-outline:map-pin</FuseSvgIcon>
 						<Typography sx={{ fontSize: 'inherit' }}>{location}</Typography>
@@ -57,7 +57,7 @@ export default function PartiesFacts({ cuit, location }: PartiesFactsProps) {
 			</Stack>
 
 			<Box sx={{ borderTop: 1, borderColor: 'divider', pt: 0.5 }}>
-				<Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 					Receptor:{' '}
 					<Box
 						component="strong"

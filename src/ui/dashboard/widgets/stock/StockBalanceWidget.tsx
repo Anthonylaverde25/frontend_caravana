@@ -42,15 +42,15 @@ export function StockBalanceWidget({ instance }: WidgetRenderProps) {
 						borderColor: 'divider'
 					}}
 				>
-					<Typography sx={{ fontSize: '0.875rem' }}>{`Existencia al ${d.from}`}</Typography>
-					<Typography sx={{ fontSize: '0.875rem', fontWeight: 700 }}>{formatNumber(d.opening)}</Typography>
+					<Typography sx={{ fontSize: 'data' }}>{`Existencia al ${d.from}`}</Typography>
+					<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>{formatNumber(d.opening)}</Typography>
 				</Box>
 				{rows.map((row) => (
 					<Box
 						key={row.label}
 						sx={{ display: 'grid', gridTemplateColumns: { xs: '120px minmax(0, 1fr) 52px', sm: '190px 1fr 64px' }, gap: 1.5, alignItems: 'center' }}
 					>
-						<Typography sx={{ fontSize: '0.875rem' }}>{row.label}</Typography>
+						<Typography sx={{ fontSize: 'data' }}>{row.label}</Typography>
 						<Box
 							role="img"
 							aria-label={`${row.label} ${row.sign}${row.value}`}
@@ -66,7 +66,7 @@ export function StockBalanceWidget({ instance }: WidgetRenderProps) {
 							/>
 						</Box>
 						<Typography
-							sx={{ fontSize: '0.875rem', fontWeight: 700, textAlign: 'right' }}
+							sx={{ fontSize: 'data', fontWeight: 600, textAlign: 'right' }}
 						>{`${row.sign}${row.value}`}</Typography>
 					</Box>
 				))}
@@ -79,8 +79,8 @@ export function StockBalanceWidget({ instance }: WidgetRenderProps) {
 						borderColor: 'divider'
 					}}
 				>
-					<Typography sx={{ fontSize: '0.9375rem', fontWeight: 700 }}>{`Existencia al ${d.to}`}</Typography>
-					<Typography sx={{ fontSize: '0.9375rem', fontWeight: 700 }}>{formatNumber(d.closing)}</Typography>
+					<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>{`Existencia al ${d.to}`}</Typography>
+					<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>{formatNumber(d.closing)}</Typography>
 				</Box>
 			</Box>
 		</WidgetCard>

@@ -58,18 +58,18 @@ export default function ItemStockTab({ item }: { item: ItemDetail }) {
 			)}
 			{data.openIncidents.length > 0 && (
 				<Paper variant="outlined" sx={{ p: 2, borderRadius: '8px' }}>
-					<Typography sx={{ fontWeight: 700, mb: 1 }}>Novedades abiertas</Typography>
+					<Typography sx={{ fontWeight: 600, mb: 1 }}>Novedades abiertas</Typography>
 					<Stack spacing={1}>
 						{data.openIncidents.map((incident) => (
-							<Alert key={incident.id} severity={incident.type === 'NEGATIVE_BALANCE' ? 'error' : 'warning'} sx={{ fontSize: '0.85rem', alignItems: 'center' }}
+							<Alert key={incident.id} severity={incident.type === 'NEGATIVE_BALANCE' ? 'error' : 'warning'} sx={{ fontSize: 'data', alignItems: 'center' }}
 								action={
 									incident.resolvesByIdentification ? (
 										<Button size="small" color="inherit" onClick={() => setIdentifying({ itemId: item.id, itemName: item.name, warehouseId: incident.warehouse.id, warehouseCode: incident.warehouse.name })}
-											sx={{ textTransform: 'none', fontWeight: 700 }}>
+											sx={{ textTransform: 'none', fontWeight: 600 }}>
 											Identificar
 										</Button>
 									) : incident.resolvesItself ? undefined : (
-										<Button size="small" color="inherit" onClick={() => { setResolveError(null); setResolving(incident); }} sx={{ textTransform: 'none', fontWeight: 700 }}>
+										<Button size="small" color="inherit" onClick={() => { setResolveError(null); setResolving(incident); }} sx={{ textTransform: 'none', fontWeight: 600 }}>
 											Resolver
 										</Button>
 									)

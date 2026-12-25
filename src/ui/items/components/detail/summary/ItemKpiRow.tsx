@@ -79,7 +79,7 @@ export default function ItemKpiRow({ item }: ItemKpiRowProps) {
 				>
 					{figures.map((figure) => (
 						<Box key={figure.label} sx={{ pl: 3, borderLeft: 1, borderColor: 'divider', minWidth: 0 }}>
-							<Typography component="dt" sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+							<Typography component="dt" sx={{ fontSize: 'min', color: 'text.secondary' }}>
 								{figure.label}
 							</Typography>
 							<Typography
@@ -87,7 +87,7 @@ export default function ItemKpiRow({ item }: ItemKpiRowProps) {
 								sx={{
 									m: 0,
 									mt: 0.25,
-									fontSize: '1.75rem',
+									fontSize: 'figure',
 									lineHeight: 1.2,
 									fontWeight: 600,
 									letterSpacing: '-0.02em',
@@ -101,7 +101,7 @@ export default function ItemKpiRow({ item }: ItemKpiRowProps) {
 							>
 								{figure.value}
 							</Typography>
-							<Typography component="dd" sx={{ m: 0, mt: 0.25, fontSize: '0.75rem', color: 'text.secondary' }} noWrap>
+							<Typography component="dd" sx={{ m: 0, mt: 0.25, fontSize: 'min', color: 'text.secondary' }} noWrap>
 								{figure.hint}
 							</Typography>
 						</Box>

@@ -68,7 +68,7 @@ export const ScanViewActions: React.FC<ScanViewActionsProps> = ({
 			value={templateCode}
 			onChange={(e) => onTemplateChange(e.target.value)}
 			size="small"
-			sx={{ fontWeight: 800, borderRadius: '6px', minWidth: 190, height: 36, bgcolor: 'background.paper' }}
+			sx={{ fontWeight: 600, borderRadius: '6px', minWidth: 190, height: 36, bgcolor: 'background.paper' }}
 		>
 			{TEMPLATE_OPTIONS.map((option) => (
 				<MenuItem
@@ -85,7 +85,7 @@ export const ScanViewActions: React.FC<ScanViewActionsProps> = ({
 			color="secondary"
 			startIcon={<AutoAwesomeIcon />}
 			onClick={onOpenSimulation}
-			sx={{ textTransform: 'none', fontWeight: 800, borderRadius: '6px', boxShadow: 'none' }}
+			sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', boxShadow: 'none' }}
 		>
 			⚡ Centro de Simulaciones
 		</Button>
@@ -107,7 +107,7 @@ export const ScanViewActions: React.FC<ScanViewActionsProps> = ({
 					size="small"
 					startIcon={<RefreshIcon />}
 					onClick={onReset}
-					sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px' }}
+					sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
 				>
 					Limpiar
 				</Button>
@@ -122,7 +122,7 @@ export const ScanViewActions: React.FC<ScanViewActionsProps> = ({
 								<Box>
 									<Typography
 										variant="caption"
-										sx={{ fontWeight: 800, display: 'block' }}
+										sx={{ fontWeight: 600, display: 'block' }}
 									>
 										Falta resolver antes de continuar:
 									</Typography>
@@ -160,7 +160,7 @@ export const ScanViewActions: React.FC<ScanViewActionsProps> = ({
 								onClick={onSave}
 								sx={{
 									textTransform: 'none',
-									fontWeight: 800,
+									fontWeight: 600,
 									px: 2.5,
 									borderRadius: '6px',
 									// The theme paints disabled buttons with the enabled colour; opacity is the

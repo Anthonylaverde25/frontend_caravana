@@ -60,15 +60,15 @@ export function SafeMarkdown({ markdown }: { markdown: string }) {
 	return (
 		<Box
 			sx={{
-				fontSize: '0.875rem',
+				fontSize: 'data',
 				lineHeight: 1.55,
 				color: 'text.primary',
 				'& p': { m: 0, mb: 1, '&:last-child': { mb: 0 } },
 				'& ul, & ol': { m: 0, mb: 1, pl: 2.5, '&:last-child': { mb: 0 } },
 				'& li': { mb: 0.25 },
 				'& code': {
-					fontFamily: 'monospace',
-					fontSize: '0.8rem',
+					fontVariantNumeric: 'tabular-nums',
+					fontSize: 'support',
 					px: 0.5,
 					borderRadius: '4px',
 					bgcolor: 'action.hover'

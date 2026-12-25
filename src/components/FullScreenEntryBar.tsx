@@ -47,7 +47,7 @@ export default function FullScreenEntryBar({
           <FuseSvgIcon size={22}>heroicons-outline:x-mark</FuseSvgIcon>
         </IconButton>
         <Box sx={{ flex: secondaryAction ? { xs: '1 1 calc(100% - 56px)', sm: 1 } : 1, minWidth: 0 }}>
-          <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.2, fontSize: { xs: '0.95rem', sm: '1.25rem' } }} noWrap>
+          <Typography variant="h6" sx={{ fontWeight: 600, lineHeight: 1.2, fontSize: { xs: 'section', sm: 'title' } }} noWrap>
             {title}
           </Typography>
           <Typography variant="caption" sx={{ opacity: 0.8, display: { xs: 'none', md: 'block' } }} noWrap>
@@ -68,11 +68,11 @@ export default function FullScreenEntryBar({
           sx={{
             flexShrink: 0,
             px: { xs: 1.25, sm: 2 },
-            fontSize: { xs: '0.8rem', sm: '0.875rem' },
+            fontSize: { xs: 'support', sm: 'data' },
             // On a phone the space goes to the title and the label.
             '& .MuiButton-startIcon': { display: { xs: busy ? 'inherit' : 'none', sm: 'inherit' } },
             textTransform: 'none',
-            fontWeight: 700,
+            fontWeight: 600,
             borderRadius: '6px',
             // The inverse of the bar, so it reads on a light contrast header as well as on the green one.
             bgcolor: barText,

@@ -119,7 +119,7 @@ export function HerdCompositionSankeyChart({ hierarchy, height = 276 }: HerdComp
 	if (hierarchy.totalHeads === 0) {
 		return (
 			<Box sx={{ py: 5, textAlign: 'center' }}>
-				<Typography sx={{ fontSize: '0.84rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 					No hay animales activos registrados para graficar el flujo.
 				</Typography>
 			</Box>

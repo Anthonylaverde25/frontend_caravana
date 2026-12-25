@@ -66,7 +66,7 @@ export const ScanIssuesDialog: React.FC<ScanIssuesDialogProps> = ({ open, onClos
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
       <Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
         <Box>
-          <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
             Guía de errores · {templateCode}
           </Typography>
           <Typography variant="caption" color="text.secondary">
@@ -79,8 +79,8 @@ export const ScanIssuesDialog: React.FC<ScanIssuesDialogProps> = ({ open, onClos
       </Box>
 
       <Tabs value={tab} onChange={(_, value) => setTab(value)} sx={{ px: 3, borderBottom: 1, borderColor: 'divider', minHeight: 40 }}>
-        <Tab value="error" label={`Errores (${errors.length})`} sx={{ textTransform: 'none', fontWeight: 700, minHeight: 40 }} />
-        <Tab value="warning" label={`Avisos (${warnings.length})`} sx={{ textTransform: 'none', fontWeight: 700, minHeight: 40 }} />
+        <Tab value="error" label={`Errores (${errors.length})`} sx={{ textTransform: 'none', fontWeight: 600, minHeight: 40 }} />
+        <Tab value="warning" label={`Avisos (${warnings.length})`} sx={{ textTransform: 'none', fontWeight: 600, minHeight: 40 }} />
       </Tabs>
 
       <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2.5 }}>
@@ -93,7 +93,7 @@ export const ScanIssuesDialog: React.FC<ScanIssuesDialogProps> = ({ open, onClos
             {categories.map(([category, groups]) => (
               <Box key={category}>
                 <Box sx={{ pl: 1.5, borderLeft: '3px solid', borderColor: 'primary.main', mb: 1.25 }}>
-                  <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}>
+                  <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: 1 }}>
                     {ISSUE_CATEGORY_LABEL[category]}
                   </Typography>
                 </Box>
@@ -119,7 +119,7 @@ export const ScanIssuesDialog: React.FC<ScanIssuesDialogProps> = ({ open, onClos
             bgcolor: 'primary.main',
             color: 'primary.contrastText',
             px: 3.5,
-            fontWeight: 700,
+            fontWeight: 600,
             borderRadius: '6px',
             textTransform: 'none',
             boxShadow: 'none',

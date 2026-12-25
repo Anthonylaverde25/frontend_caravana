@@ -88,11 +88,11 @@ export default function SettingsNav({ activeSection, onSelectSection, counts = {
 
         <Box component="nav" aria-label="Secciones de configuración" sx={{ mt: 0.5 }}>
           {groups.length === 0 && (
-            <Typography sx={{ px: 1.5, pt: 2, fontSize: '0.8rem', color: 'text.secondary' }}>Ningún ajuste coincide con "{query.trim()}".</Typography>
+            <Typography sx={{ px: 1.5, pt: 2, fontSize: 'support', color: 'text.secondary' }}>Ningún ajuste coincide con "{query.trim()}".</Typography>
           )}
           {groups.map((group) => (
             <Box key={group.groupId} sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-              <Typography sx={{ px: 1.5, pt: 2, pb: 0.75, fontSize: '0.75rem', fontWeight: 700, color: 'text.secondary' }}>{group.groupTitle}</Typography>
+              <Typography sx={{ px: 1.5, pt: 2, pb: 0.75, fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}>{group.groupTitle}</Typography>
               {group.items.map((item) => (
                 <SettingsNavItem
                   key={item.id}

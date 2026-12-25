@@ -81,7 +81,7 @@ export default function ConsumptionLineRow({
 
 	return (
 		<TableRow>
-			<TableCell sx={{ ...cellSx, px: 1, color: 'text.disabled', fontSize: '0.72rem', width: 40 }}>
+			<TableCell sx={{ ...cellSx, px: 1, color: 'text.disabled', fontSize: 'data', width: 40 }}>
 				{index + 1}
 			</TableCell>
 			<ItemPickerCell

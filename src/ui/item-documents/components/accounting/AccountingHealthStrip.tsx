@@ -35,7 +35,7 @@ interface ControlRow {
 const linkSx = {
 	p: 0,
 	minWidth: 0,
-	fontSize: '0.78rem',
+	fontSize: 'support',
 	fontWeight: 600,
 	textTransform: 'none',
 	'&:hover': { bgcolor: 'transparent', textDecoration: 'underline' }
@@ -59,7 +59,7 @@ export default function AccountingHealthStrip({ summary, onOpenAlerts, onOpenIte
 	const firstZero = health.zeroCostExits.items[0];
 
 	const warnAccent = theme.palette.warning.dark;
-	const warnBg = theme.palette.mode === 'dark' ? 'rgba(237, 108, 2, 0.16)' : 'rgba(237, 108, 2, 0.10)';
+	const warnBg = theme.palette.tone.attention.soft;
 
 	const rows: ControlRow[] = [
 		{
@@ -128,7 +128,7 @@ export default function AccountingHealthStrip({ summary, onOpenAlerts, onOpenIte
 			<Box sx={{ p: 2.25 }}>
 				<Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.25 }}>
 					<Box>
-						<Typography sx={{ fontSize: '0.86rem', fontWeight: 700, color: 'text.primary', lineHeight: 1.25 }}>
+						<Typography sx={{ fontSize: 'data', fontWeight: 600, color: 'text.primary', lineHeight: 1.25 }}>
 							Control de cierre
 						</Typography>
 						<Typography
@@ -136,7 +136,7 @@ export default function AccountingHealthStrip({ summary, onOpenAlerts, onOpenIte
 							sx={{
 								display: 'block',
 								mt: 0.15,
-								fontSize: '0.72rem',
+								fontSize: 'min',
 								fontWeight: 600,
 								color: isClean ? palette.inbound.accent : palette.outbound.accent
 							}}
@@ -167,7 +167,7 @@ export default function AccountingHealthStrip({ summary, onOpenAlerts, onOpenIte
 								<Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
 									<Typography
 										sx={{
-											fontSize: '0.79rem',
+											fontSize: 'support',
 											fontWeight: r.active ? 600 : 500,
 											color: r.active ? 'text.primary' : 'text.secondary',
 											lineHeight: 1.3
@@ -182,8 +182,8 @@ export default function AccountingHealthStrip({ summary, onOpenAlerts, onOpenIte
 												px: 0.8,
 												py: 0.15,
 												borderRadius: '4px',
-												fontSize: '0.73rem',
-												fontWeight: r.active ? 700 : 500,
+												fontSize: 'min',
+												fontWeight: r.active ? 600 : 500,
 												fontVariantNumeric: 'tabular-nums',
 												whiteSpace: 'nowrap',
 												bgcolor: r.active ? r.badgeBg : 'transparent',
@@ -199,7 +199,7 @@ export default function AccountingHealthStrip({ summary, onOpenAlerts, onOpenIte
 										)}
 									</Stack>
 								</Stack>
-								<Typography variant="caption" sx={{ display: 'block', mt: 0.3, color: 'text.secondary', fontSize: '0.7rem', lineHeight: 1.35 }}>
+								<Typography variant="caption" sx={{ display: 'block', mt: 0.3, color: 'text.secondary', fontSize: 'min', lineHeight: 1.35 }}>
 									{r.hint}
 								</Typography>
 							</Box>
@@ -212,7 +212,7 @@ export default function AccountingHealthStrip({ summary, onOpenAlerts, onOpenIte
 			{topItems.length > 0 && (
 				<Box sx={{ p: 2.25 }}>
 					<Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.25 }}>
-						<Typography sx={{ fontSize: '0.84rem', fontWeight: 700, color: 'text.primary' }}>
+						<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'text.primary' }}>
 							Mayor valor en stock
 						</Typography>
 						<Button variant="text" size="small" onClick={onOpenItems} sx={linkSx}>
@@ -238,14 +238,14 @@ export default function AccountingHealthStrip({ summary, onOpenAlerts, onOpenIte
 										}}
 									>
 										<Stack direction="row" justifyContent="space-between" alignItems="baseline" spacing={1}>
-											<Typography noWrap sx={{ fontSize: '0.78rem', fontWeight: 500, color: 'text.primary', minWidth: 0 }}>
+											<Typography noWrap sx={{ fontSize: 'support', fontWeight: 500, color: 'text.primary', minWidth: 0 }}>
 												{it.name}
 											</Typography>
-											<Typography sx={{ fontSize: '0.78rem', fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', flexShrink: 0 }}>
+											<Typography sx={{ fontSize: 'support', fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', flexShrink: 0 }}>
 												{formatMoney(it.closingValue)}
 											</Typography>
 										</Stack>
-										<Typography variant="caption" sx={{ display: 'block', mt: 0.2, color: 'text.secondary', fontSize: '0.69rem' }}>
+										<Typography variant="caption" sx={{ display: 'block', mt: 0.2, color: 'text.secondary', fontSize: 'min' }}>
 											{formatQuantity(it.closingQuantity, it.unitSymbol)}
 											{sharePct > 0 ? ` · ${sharePct}% del cierre` : ''}
 										</Typography>
@@ -259,7 +259,7 @@ export default function AccountingHealthStrip({ summary, onOpenAlerts, onOpenIte
 
 			{/* 3. Period audit counters */}
 			<Box sx={{ p: 2.25 }}>
-				<Typography sx={{ fontSize: '0.84rem', fontWeight: 700, color: 'text.primary', mb: 1.25 }}>
+				<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'text.primary', mb: 1.25 }}>
 					Auditoría del período
 				</Typography>
 				<Box sx={listBoxSx}>
@@ -276,10 +276,10 @@ export default function AccountingHealthStrip({ summary, onOpenAlerts, onOpenIte
 								'&:hover': annexes.transfers.length > 0 ? { bgcolor: 'action.hover' } : undefined
 							}}
 						>
-							<Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>
+							<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 								Transferencias internas {period.scope === 'COMPANY' ? '(neto $ 0)' : ''}
 							</Typography>
-							<Typography sx={{ fontSize: '0.79rem', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+							<Typography sx={{ fontSize: 'support', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
 								{annexes.transfers.length}
 							</Typography>
 						</Stack>
@@ -295,8 +295,8 @@ export default function AccountingHealthStrip({ summary, onOpenAlerts, onOpenIte
 								'&:hover': annexes.reversals.length > 0 ? { bgcolor: 'action.hover' } : undefined
 							}}
 						>
-							<Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>Anulaciones neteadas</Typography>
-							<Typography sx={{ fontSize: '0.79rem', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+							<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>Anulaciones neteadas</Typography>
+							<Typography sx={{ fontSize: 'support', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
 								{annexes.reversals.length}
 							</Typography>
 						</Stack>

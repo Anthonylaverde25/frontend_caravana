@@ -173,7 +173,7 @@ export function HerdCompositionBarChart({ hierarchy, height = 250 }: HerdComposi
 	if (items.length === 0) {
 		return (
 			<Box sx={{ py: 5, textAlign: 'center' }}>
-				<Typography sx={{ fontSize: '0.84rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 					No hay animales activos registrados para graficar existencias.
 				</Typography>
 			</Box>
@@ -185,7 +185,7 @@ export function HerdCompositionBarChart({ hierarchy, height = 250 }: HerdComposi
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5, flexWrap: 'wrap', px: 0.5 }}>
 				<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
 					<Box sx={{ width: 9, height: 9, borderRadius: '2px', bgcolor: DASHBOARD_COLORS.accent }} />
-					<Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
+					<Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
 						Hembras{' '}
 						<Box component="span" sx={{ fontWeight: 500, color: 'text.secondary' }}>
 							{formatNumber(hierarchy.females.heads)} ({formatPercent(hierarchy.females.pctOfTotal, 1)})
@@ -195,7 +195,7 @@ export function HerdCompositionBarChart({ hierarchy, height = 250 }: HerdComposi
 
 				<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
 					<Box sx={{ width: 9, height: 9, borderRadius: '2px', bgcolor: DASHBOARD_COLORS.info }} />
-					<Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
+					<Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
 						Machos{' '}
 						<Box component="span" sx={{ fontWeight: 500, color: 'text.secondary' }}>
 							{formatNumber(hierarchy.males.heads)} ({formatPercent(hierarchy.males.pctOfTotal, 1)})

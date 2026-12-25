@@ -95,7 +95,7 @@ export default function ItemProvidersDialog({ open, onClose, item }: ItemProvide
 			<CatalogDialogFrame open={open} title={`Proveedores de ${item.name}`} onClose={onClose} onSubmit={submit} submitLabel="Guardar" pending={isPending} error={domainError} maxWidth="md">
 				<Stack spacing={2}>
 					{options.length === 0 && (
-						<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+						<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 							Ningún proveedor de la empresa está marcado como vendedor de artículos o servicios. Creá uno abajo, o marcá el rol en uno existente desde{' '}
 							<Link component={RouterLink} to="/partners">Clientes y proveedores</Link>.
 						</Alert>

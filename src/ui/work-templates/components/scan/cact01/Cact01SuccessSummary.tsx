@@ -46,7 +46,7 @@ export const Cact01SuccessSummary: React.FC<Cact01SuccessSummaryProps> = ({ resu
       {order?.created_from_sheet && (
         <Alert severity="info" sx={{ borderRadius: '6px' }}>
           La planilla no traía orden: se creó la{' '}
-          <Box component="span" sx={{ fontFamily: 'monospace', fontWeight: 800, fontSize: '1.05rem' }}>
+          <Box component="span" sx={{ fontFamily: 'monospace', fontWeight: 600, fontSize: 'section' }}>
             {order.code}
           </Box>
           . Anotá este código en el casillero ORDEN DE TRANSFERENCIA del papel antes de archivarlo.
@@ -56,7 +56,7 @@ export const Cact01SuccessSummary: React.FC<Cact01SuccessSummaryProps> = ({ resu
       {order && (
         <Paper variant="outlined" sx={{ p: 2, borderRadius: '6px' }}>
           <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-            <Typography variant="overline" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+            <Typography variant="overline" sx={{ fontWeight: 600, color: 'text.secondary' }}>
               Orden {order.code}
             </Typography>
             <TransferOrderStatusChip status={order.status} />
@@ -66,12 +66,12 @@ export const Cact01SuccessSummary: React.FC<Cact01SuccessSummaryProps> = ({ resu
           </Stack>
           {order.pending_head_count > 0 ? (
             <Box sx={{ mt: 1 }}>
-              <Typography variant="body2" sx={{ fontWeight: 700 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 Faltan {order.pending_head_count} cabeza(s). La orden sigue abierta para otra tanda:
               </Typography>
               <Stack direction="row" spacing={0.5} sx={{ mt: 0.75 }} flexWrap="wrap" useFlexGap>
                 {order.pending_identifications.slice(0, PENDING_SHOWN).map((tag) => (
-                  <Chip key={tag} size="small" label={tag} sx={{ fontFamily: 'monospace', fontWeight: 700 }} />
+                  <Chip key={tag} size="small" label={tag} sx={{ fontFamily: 'monospace', fontWeight: 600 }} />
                 ))}
                 {order.pending_identifications.length > PENDING_SHOWN && (
                   <Chip size="small" variant="outlined" label={`+${order.pending_identifications.length - PENDING_SHOWN} más`} />
@@ -87,7 +87,7 @@ export const Cact01SuccessSummary: React.FC<Cact01SuccessSummaryProps> = ({ resu
       )}
 
       <Paper variant="outlined" sx={{ p: 2, borderRadius: '6px' }}>
-        <Typography variant="overline" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+        <Typography variant="overline" sx={{ fontWeight: 600, color: 'text.secondary' }}>
           Lote de origen
         </Typography>
         <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
@@ -95,19 +95,19 @@ export const Cact01SuccessSummary: React.FC<Cact01SuccessSummaryProps> = ({ resu
             size="small"
             variant="outlined"
             label={`Cabezas: ${result.source.before.count ?? '—'} → ${result.source.after.count ?? '—'}`}
-            sx={{ fontWeight: 700 }}
+            sx={{ fontWeight: 600 }}
           />
           <Chip
             size="small"
             variant="outlined"
             label={`Kilos: ${kg(result.source.before.total_weight)} → ${kg(result.source.after.total_weight)}`}
-            sx={{ fontWeight: 700 }}
+            sx={{ fontWeight: 600 }}
           />
           <Chip
             size="small"
             variant="outlined"
             label={`Promedio: ${average(result.source.before.average_weight)} → ${average(result.source.after.average_weight)}`}
-            sx={{ fontWeight: 700 }}
+            sx={{ fontWeight: 600 }}
           />
         </Stack>
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
@@ -117,7 +117,7 @@ export const Cact01SuccessSummary: React.FC<Cact01SuccessSummaryProps> = ({ resu
       </Paper>
 
       <Paper variant="outlined" sx={{ p: 2, borderRadius: '6px' }}>
-        <Typography variant="overline" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+        <Typography variant="overline" sx={{ fontWeight: 600, color: 'text.secondary' }}>
           Lotes de destino
         </Typography>
         <Stack spacing={1.2} sx={{ mt: 1 }}>
@@ -126,7 +126,7 @@ export const Cact01SuccessSummary: React.FC<Cact01SuccessSummaryProps> = ({ resu
               key={destination.batch_id}
               sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
             >
-              <Typography variant="body2" sx={{ fontWeight: 800 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {destination.batch_name}{' '}
                 <Typography component="span" variant="caption" color="text.secondary">
                   {destination.created ? '(nuevo)' : '(existente)'}

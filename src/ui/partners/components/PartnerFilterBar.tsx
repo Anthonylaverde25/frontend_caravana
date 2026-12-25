@@ -9,9 +9,7 @@ import {
 	MenuItem,
 	Chip,
 	Tooltip,
-	Button,
-	useTheme
-} from '@mui/material';
+	Button} from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import PartnerGroupToggle, { PartnerGroupFilter } from './PartnerGroupToggle';
 
@@ -54,8 +52,6 @@ export function PartnerFilterBar({
 	hasPartners,
 	onExport
 }: PartnerFilterBarProps) {
-	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
 
 	return (
 		<Paper
@@ -65,8 +61,8 @@ export function PartnerFilterBar({
 				mb: 2,
 				borderRadius: '8px',
 				border: '1px solid',
-				borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-				bgcolor: isDark ? '#1e293b' : '#ffffff',
+				borderColor: 'divider',
+				bgcolor: 'background.paper',
 				boxShadow: '0 1px 2px rgba(0,0,0,0.02)'
 			}}
 		>
@@ -88,7 +84,7 @@ export function PartnerFilterBar({
 						maxWidth: { md: 400 },
 						'& .MuiOutlinedInput-root': {
 							borderRadius: '6px',
-							fontSize: '0.85rem'
+							fontSize: 'data'
 						}
 					}}
 					InputProps={{
@@ -113,7 +109,7 @@ export function PartnerFilterBar({
 							onChange={(e) => onStatusChange(e.target.value as 'ALL' | 'ACTIVE' | 'INACTIVE')}
 							sx={{
 								borderRadius: '6px',
-								fontSize: '0.85rem',
+								fontSize: 'data',
 								'& .MuiInputBase-input': { py: 1.15 }
 							}}
 						>
@@ -133,7 +129,7 @@ export function PartnerFilterBar({
 							px: 0.5,
 							fontWeight: 600,
 							whiteSpace: 'nowrap',
-							fontSize: '0.75rem',
+							fontSize: 'min',
 							'& .MuiChip-label': { px: 1 }
 						}}
 					/>
@@ -162,7 +158,7 @@ export function PartnerFilterBar({
 								px: 2,
 								height: 30,
 								textTransform: 'none',
-								fontSize: '0.8rem',
+								fontSize: 'support',
 								borderRadius: '6px'
 							}}
 						>
@@ -188,7 +184,7 @@ export function PartnerFilterBar({
 							px: 2,
 							height: 30,
 							textTransform: 'none',
-							fontSize: '0.8rem',
+							fontSize: 'support',
 							borderRadius: '6px'
 						}}
 					>
@@ -200,7 +196,7 @@ export function PartnerFilterBar({
 						variant="outlined"
 						size="small"
 						color="inherit"
-						startIcon={<FuseSvgIcon size={16}>heroicons-outline:download</FuseSvgIcon>}
+						startIcon={<FuseSvgIcon size={16}>heroicons-outline:arrow-down-tray</FuseSvgIcon>}
 						onClick={onExport}
 						disabled={!hasPartners}
 						sx={{
@@ -208,7 +204,7 @@ export function PartnerFilterBar({
 							px: 1.5,
 							height: 30,
 							textTransform: 'none',
-							fontSize: '0.8rem',
+							fontSize: 'support',
 							borderRadius: '6px'
 						}}
 					>

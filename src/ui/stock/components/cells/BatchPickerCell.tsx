@@ -26,7 +26,7 @@ export default function BatchPickerCell({ batches, value, label, onPick, disable
 				fullWidth
 				disabled={disabled}
 				onClick={() => setOpen(true)}
-				sx={{ justifyContent: 'flex-start', textTransform: 'none', fontSize: '0.82rem', height: 40, px: 1.25, color: value ? 'text.primary' : 'text.secondary', fontWeight: value ? 600 : 400 }}
+				sx={{ justifyContent: 'flex-start', textTransform: 'none', fontSize: 'support', height: 40, px: 1.25, color: value ? 'text.primary' : 'text.secondary', fontWeight: value ? 600 : 400 }}
 			>
 				{disabled ? '' : (label ?? 'Elegir lote…')}
 			</Button>

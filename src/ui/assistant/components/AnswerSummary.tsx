@@ -53,13 +53,13 @@ export function AnswerSummary({ response, at, selected, onSelect }: AnswerSummar
 						}}
 					>
 						<FuseSvgIcon size={14}>heroicons-outline:chart-bar</FuseSvgIcon>
-						<Typography sx={{ fontSize: '0.72rem', fontWeight: 700 }}>{visuals}</Typography>
+						<Typography sx={{ fontSize: 'min', fontWeight: 600 }}>{visuals}</Typography>
 					</Box>
 				)}
 			</ButtonBase>
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5, px: 0.5 }}>
 				<SourceBadge grounded={response.grounded} />
-				<Typography sx={{ fontSize: '0.65rem', color: 'text.disabled' }}>{at}</Typography>
+				<Typography sx={{ fontSize: 'min', color: 'text.disabled' }}>{at}</Typography>
 			</Box>
 		</Box>
 	);

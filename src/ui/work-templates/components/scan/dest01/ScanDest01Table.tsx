@@ -143,19 +143,19 @@ export const ScanDest01Table: React.FC<ScanDest01TableProps> = ({
 					color="primary"
 					variant="outlined"
 					label={`Crías: ${totals.calves}`}
-					sx={{ fontWeight: 800, borderRadius: '4px' }}
+					sx={{ fontWeight: 600, borderRadius: '4px' }}
 				/>
 				<Chip
 					size="small"
 					variant="outlined"
 					label={`Pesadas: ${totals.weighed}`}
-					sx={{ fontWeight: 700, borderRadius: '4px' }}
+					sx={{ fontWeight: 600, borderRadius: '4px' }}
 				/>
 				<Chip
 					size="small"
 					variant="outlined"
 					label={`Peso promedio: ${totals.average !== null ? `${totals.average.toFixed(1)} kg` : '—'}`}
-					sx={{ fontWeight: 700, borderRadius: '4px' }}
+					sx={{ fontWeight: 600, borderRadius: '4px' }}
 				/>
 			</Stack>
 
@@ -175,26 +175,26 @@ export const ScanDest01Table: React.FC<ScanDest01TableProps> = ({
 				>
 					<TableHead>
 						<TableRow>
-							<TableCell sx={{ width: 56, fontWeight: 800 }}>Hoja</TableCell>
-							<TableCell sx={{ width: 56, fontWeight: 800 }}>Fila</TableCell>
-							<TableCell sx={{ width: 190, fontWeight: 800 }}>Caravana de la Cría</TableCell>
-							<TableCell sx={{ width: 190, fontWeight: 800 }}>Caravana de la Madre</TableCell>
-							<TableCell sx={{ width: 140, fontWeight: 800 }}>
+							<TableCell sx={{ width: 56, fontWeight: 600 }}>Hoja</TableCell>
+							<TableCell sx={{ width: 56, fontWeight: 600 }}>Fila</TableCell>
+							<TableCell sx={{ width: 190, fontWeight: 600 }}>Caravana de la Cría</TableCell>
+							<TableCell sx={{ width: 190, fontWeight: 600 }}>Caravana de la Madre</TableCell>
+							<TableCell sx={{ width: 140, fontWeight: 600 }}>
 								<Tooltip title="La del sistema, según la caravana de la cría. No se lee de la planilla.">
 									<span>C/S actual</span>
 								</Tooltip>
 							</TableCell>
-							{showCategory && <TableCell sx={{ width: 170, fontWeight: 800 }}>C/S nueva</TableCell>}
-							<TableCell sx={{ width: 110, fontWeight: 800 }}>Peso (kg)</TableCell>
+							{showCategory && <TableCell sx={{ width: 170, fontWeight: 600 }}>C/S nueva</TableCell>}
+							<TableCell sx={{ width: 110, fontWeight: 600 }}>Peso (kg)</TableCell>
 							<TableCell
 								align="center"
-								sx={{ width: 90, fontWeight: 800 }}
+								sx={{ width: 90, fontWeight: 600 }}
 							>
 								Se pesa después
 							</TableCell>
-							{perAnimal && <TableCell sx={{ width: 190, fontWeight: 800 }}>Lote destino</TableCell>}
-							{perAnimal && <TableCell sx={{ width: 60, fontWeight: 800 }}>M</TableCell>}
-							<TableCell sx={{ fontWeight: 800 }}>Observaciones</TableCell>
+							{perAnimal && <TableCell sx={{ width: 190, fontWeight: 600 }}>Lote destino</TableCell>}
+							{perAnimal && <TableCell sx={{ width: 60, fontWeight: 600 }}>M</TableCell>}
+							<TableCell sx={{ fontWeight: 600 }}>Observaciones</TableCell>
 							<TableCell sx={{ width: 56 }} />
 						</TableRow>
 					</TableHead>
@@ -233,12 +233,12 @@ export const ScanDest01Table: React.FC<ScanDest01TableProps> = ({
 										}}
 									>
 										<TableCell
-											sx={{ ...cellSx(hasErrors), fontWeight: 700, color: 'text.secondary' }}
+											sx={{ ...cellSx(hasErrors), fontWeight: 600, color: 'text.secondary' }}
 										>
 											{pageLabelByKey[row.pageKey] ?? '—'}
 										</TableCell>
 										<TableCell
-											sx={{ ...cellSx(hasErrors), fontWeight: 700, color: 'text.secondary' }}
+											sx={{ ...cellSx(hasErrors), fontWeight: 600, color: 'text.secondary' }}
 										>
 											{index + 1}
 										</TableCell>
@@ -249,7 +249,7 @@ export const ScanDest01Table: React.FC<ScanDest01TableProps> = ({
 												size="small"
 												fullWidth
 												error={hasServerErrors && !edited}
-												InputProps={{ sx: { fontFamily: 'monospace', fontWeight: 800 } }}
+												InputProps={{ sx: { fontFamily: 'monospace', fontWeight: 600 } }}
 											/>
 										</TableCell>
 										<TableCell sx={cellSx(hasErrors)}>
@@ -338,7 +338,7 @@ export const ScanDest01Table: React.FC<ScanDest01TableProps> = ({
 														onClick={() => setPickerRowId(row.id)}
 														sx={{
 															textTransform: 'none',
-															fontWeight: 700,
+															fontWeight: 600,
 															justifyContent: 'flex-start',
 															height: 40
 														}}
@@ -454,7 +454,7 @@ export const ScanDest01Table: React.FC<ScanDest01TableProps> = ({
 					startIcon={<AddIcon />}
 					onClick={onAddRow}
 					size="small"
-					sx={{ mt: 1.5, textTransform: 'none', fontWeight: 700 }}
+					sx={{ mt: 1.5, textTransform: 'none', fontWeight: 600 }}
 				>
 					Agregar cría
 				</Button>

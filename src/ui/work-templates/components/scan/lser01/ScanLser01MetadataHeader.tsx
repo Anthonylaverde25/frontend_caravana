@@ -135,7 +135,7 @@ export const ScanLser01MetadataHeader: React.FC<ScanLser01MetadataHeaderProps> =
         onChange={(_, value) => onChange('toros', value.map((tag) => String(tag).trim()).filter(Boolean))}
         renderTags={(value, getTagProps) =>
           value.map((tag, index) => (
-            <Chip {...getTagProps({ index })} key={tag} size="small" label={tag} sx={{ fontFamily: 'monospace', fontWeight: 800 }} />
+            <Chip {...getTagProps({ index })} key={tag} size="small" label={tag} sx={{ fontFamily: 'monospace', fontWeight: 600 }} />
           ))
         }
         renderInput={(params) => (
@@ -175,7 +175,7 @@ export const ScanLser01MetadataHeader: React.FC<ScanLser01MetadataHeaderProps> =
   }
 
   const chip = (label: string, ok: boolean) => (
-    <Chip size="small" variant="outlined" color={ok ? 'primary' : 'warning'} label={label} sx={{ fontWeight: 700, height: 24, borderRadius: '4px' }} />
+    <Chip size="small" variant="outlined" color={ok ? 'primary' : 'warning'} label={label} sx={{ fontWeight: 600, height: 24, borderRadius: '4px' }} />
   );
 
   return (
@@ -185,8 +185,8 @@ export const ScanLser01MetadataHeader: React.FC<ScanLser01MetadataHeaderProps> =
         onClick={onToggle}
       >
         <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
-          <Box sx={{ pl: 1.5, borderLeft: '3px solid #0a6ed1' }}>
-            <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}>
+          <Box sx={{ pl: 1.5, borderLeft: '3px solid', borderLeftColor: 'primary.main' }}>
+            <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: 1 }}>
               Inicio de Servicio (LSER-01)
             </Typography>
           </Box>

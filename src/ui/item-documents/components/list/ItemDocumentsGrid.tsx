@@ -127,7 +127,7 @@ export default function ItemDocumentsGrid({ documents, loading, emptyMessage, on
 										<Typography
 											component="span"
 											variant="caption"
-											sx={{ color: 'warning.dark', fontWeight: 700, fontSize: '0.66rem' }}
+											sx={{ color: 'warning.dark', fontWeight: 600, fontSize: 'min' }}
 										>
 											Anulado
 										</Typography>
@@ -142,13 +142,13 @@ export default function ItemDocumentsGrid({ documents, loading, emptyMessage, on
 							</TableCell>
 							<TableCell sx={{ ...textCellSx, fontWeight: 600 }}>{origin(d)}</TableCell>
 							<TableCell sx={{ ...textCellSx, color: 'text.secondary' }}>{d.lines.map((l) => l.item.name).join(', ')}</TableCell>
-							<TableCell sx={{ ...textCellSx, fontWeight: 700, whiteSpace: 'nowrap' }} align="right">
+							<TableCell sx={{ ...textCellSx, fontWeight: 600, whiteSpace: 'nowrap' }} align="right">
 								{formatMoney(d.totalCost)}
 								{d.hasUnvalued && (
 									<Typography
 										component="div"
 										variant="caption"
-										sx={{ color: 'warning.dark', fontWeight: 600, fontSize: '0.66rem', lineHeight: 1.2 }}
+										sx={{ color: 'warning.dark', fontWeight: 600, fontSize: 'min', lineHeight: 1.2 }}
 									>
 										Sin valorizar
 									</Typography>

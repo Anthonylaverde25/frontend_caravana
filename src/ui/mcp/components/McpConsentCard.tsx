@@ -29,13 +29,13 @@ export default function McpConsentCard(props: McpConsentCardProps) {
 	return (
 		<Stack spacing={2.5}>
 			<Box>
-				<Typography sx={{ fontSize: '1.1rem', fontWeight: 600 }}>{request.clientName} quiere conectarse</Typography>
+				<Typography sx={{ fontSize: 'section', fontWeight: 600 }}>{request.clientName} quiere conectarse</Typography>
 				<Typography variant="body2" sx={{ color: 'text.secondary' }}>
 					Al autorizar, volverás a {request.redirectHost}.
 				</Typography>
 			</Box>
 			{companies.length === 0 ? (
-				<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+				<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 					Tu rol no permite conectar clientes de IA en ninguna de tus empresas. Pedíselo al dueño o al administrador.
 				</Alert>
 			) : (
@@ -48,14 +48,14 @@ export default function McpConsentCard(props: McpConsentCardProps) {
 			)}
 			<PermissionList icon="heroicons-outline:check-circle" color="success.main" items={ALLOWED} />
 			<PermissionList icon="heroicons-outline:no-symbol" color="text.secondary" items={NEVER} />
-			{error && <Typography sx={{ color: 'error.main', fontSize: '0.85rem' }}>{error}</Typography>}
+			{error && <Typography sx={{ color: 'error.main', fontSize: 'data' }}>{error}</Typography>}
 			<Stack direction="row" justifyContent="space-between" sx={{ pt: 1, borderTop: 1, borderColor: 'divider' }}>
 				<Button variant="text" onClick={onDeny} disabled={pending} sx={{ fontWeight: 600, color: 'primary.main', textTransform: 'none' }}>
 					Cancelar
 				</Button>
 				{companies.length > 0 && (
 				<Button variant="contained" onClick={onApprove} disabled={pending}
-					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}>
+					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}>
 					Autorizar acceso
 				</Button>
 				)}

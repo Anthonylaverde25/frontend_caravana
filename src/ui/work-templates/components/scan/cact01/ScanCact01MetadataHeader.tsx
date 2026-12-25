@@ -323,13 +323,13 @@ export const ScanCact01MetadataHeader: React.FC<ScanCact01MetadataHeaderProps> =
         sx={{ cursor: onToggle ? 'pointer' : 'default' }}
         onClick={onToggle}
       >
-        <Box sx={{ pl: 1.5, borderLeft: '3px solid #0a6ed1' }}>
-          <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}>
+        <Box sx={{ pl: 1.5, borderLeft: '3px solid', borderLeftColor: 'primary.main' }}>
+          <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: 1 }}>
             Encabezado del movimiento
           </Typography>
         </Box>
         {!isOpen && selected && (
-          <Chip size="small" variant="outlined" label={`Origen: ${selected.name}`} sx={{ fontWeight: 700 }} />
+          <Chip size="small" variant="outlined" label={`Origen: ${selected.name}`} sx={{ fontWeight: 600 }} />
         )}
         <Box sx={{ flexGrow: 1 }} />
         {onToggle && (isOpen ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />)}

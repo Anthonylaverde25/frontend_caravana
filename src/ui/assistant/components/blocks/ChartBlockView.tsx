@@ -33,8 +33,8 @@ export function ChartBlockView({ block, size = 'compact' }: ChartBlockViewProps)
 		<Box>
 			<Typography
 				sx={{
-					fontSize: size === 'full' ? '0.95rem' : '0.8rem',
-					fontWeight: 700,
+					fontSize: size === 'full' ? 'section' : 'support',
+					fontWeight: 600,
 					color: 'text.primary',
 					mb: 0.5
 				}}
@@ -53,12 +53,12 @@ export function ChartBlockView({ block, size = 'compact' }: ChartBlockViewProps)
 			) : (
 				<Alert
 					severity="info"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					No hay valores para dibujar este gráfico.
 				</Alert>
 			)}
-			<Typography sx={{ fontSize: '0.68rem', color: 'text.secondary', mt: 0.5 }}>
+			<Typography sx={{ fontSize: 'min', color: 'text.secondary', mt: 0.5 }}>
 				{[block.n != null ? `n = ${formatCell(block.n)}` : null, block.unit ? `Unidad: ${block.unit}` : null]
 					.filter(Boolean)
 					.join(' · ')}

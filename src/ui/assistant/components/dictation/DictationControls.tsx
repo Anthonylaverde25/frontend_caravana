@@ -62,7 +62,7 @@ export function DictationControls({ dictation, disabled = false }: DictationCont
 						}}
 					/>
 					<Typography
-						sx={{ fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums', color: 'text.secondary' }}
+						sx={{ fontSize: 'min', fontVariantNumeric: 'tabular-nums', color: 'text.secondary' }}
 					>
 						{formatDictationTime(seconds)}
 					</Typography>
@@ -78,7 +78,7 @@ export function DictationControls({ dictation, disabled = false }: DictationCont
 				<Button
 					size="small"
 					onClick={retry}
-					sx={{ textTransform: 'none', fontSize: '0.75rem', fontWeight: 600, minWidth: 'auto', py: 0.25 }}
+					sx={{ textTransform: 'none', fontSize: 'min', fontWeight: 600, minWidth: 'auto', py: 0.25 }}
 				>
 					Reintentar
 				</Button>

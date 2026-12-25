@@ -150,7 +150,7 @@ export function ServiceOrdersWidget({ instance }: WidgetRenderProps) {
 								<Box
 									sx={{ width: 10, height: 10, borderRadius: '2px', bgcolor: ORDER_COLORS[o.status] }}
 								/>
-								<Typography sx={{ fontSize: '0.8125rem' }}>{o.label}</Typography>
+								<Typography sx={{ fontSize: 'support' }}>{o.label}</Typography>
 							</Box>
 							<strong>{o.value}</strong>
 						</Box>

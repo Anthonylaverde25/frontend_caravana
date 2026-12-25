@@ -57,7 +57,7 @@ export default function PartnerRolesDialog({ partner, onClose }: PartnerRolesDia
 	return (
 		<Dialog open={!!partner} onClose={onClose} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
 			<Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
-				<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+				<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
 					Roles de {partner?.name}
 				</Typography>
 				<IconButton onClick={onClose} size="small" sx={{ color: 'primary.main' }}>
@@ -66,7 +66,7 @@ export default function PartnerRolesDialog({ partner, onClose }: PartnerRolesDia
 			</Box>
 			<DialogContent sx={{ p: 3 }}>
 				<PartnerRoleCheckboxes value={roles} onChange={setRoles} />
-				{error && <Alert severity="error" sx={{ mt: 2, fontSize: '0.8rem', py: 0.5 }}>{error}</Alert>}
+				{error && <Alert severity="error" sx={{ mt: 2, fontSize: 'support', py: 0.5 }}>{error}</Alert>}
 			</DialogContent>
 			<DialogActions sx={{ p: 2, px: 3, bgcolor: 'background.default', borderTop: 1, borderColor: 'divider', display: 'flex', justifyContent: 'space-between' }}>
 				<Button onClick={onClose} variant="text" sx={{ fontWeight: 600, color: 'primary.main', textTransform: 'none' }}>
@@ -76,7 +76,7 @@ export default function PartnerRolesDialog({ partner, onClose }: PartnerRolesDia
 					onClick={submit}
 					disabled={isPending}
 					variant="contained"
-					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
+					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
 				>
 					{isPending ? 'Guardando...' : 'Guardar'}
 				</Button>

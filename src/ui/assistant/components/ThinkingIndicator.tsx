@@ -10,7 +10,7 @@ export function ThinkingIndicator() {
 				size={14}
 				thickness={5}
 			/>
-			<Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>
+			<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 				XIMON está consultando tus registros…
 			</Typography>
 		</Box>

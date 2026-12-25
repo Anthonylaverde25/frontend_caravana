@@ -91,7 +91,7 @@ export default function FiscalLineRow(props: FiscalLineRowProps) {
 					...indexSx,
 					color: 'text.secondary',
 					fontWeight: 600,
-					fontSize: '0.74rem'
+					fontSize: 'data'
 				}}
 			>
 				{index + 1}

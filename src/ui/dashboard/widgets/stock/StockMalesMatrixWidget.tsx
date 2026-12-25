@@ -37,7 +37,7 @@ export function StockMalesMatrixWidget({ instance }: WidgetRenderProps) {
 						'& .MuiToggleButton-root': {
 							py: 0.25,
 							px: 1,
-							fontSize: '0.72rem',
+							fontSize: 'min',
 							textTransform: 'none',
 							fontWeight: 600,
 							borderRadius: '4px'

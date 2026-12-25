@@ -79,7 +79,7 @@ export default function PartnerContactsSection({ partnerId, contacts }: PartnerC
 					variant="overline"
 					sx={{
 						color: 'text.secondary',
-						fontWeight: 700,
+						fontWeight: 600,
 						letterSpacing: '1px'
 					}}
 				>
@@ -111,7 +111,7 @@ export default function PartnerContactsSection({ partnerId, contacts }: PartnerC
 			{rowError && (
 				<Alert
 					severity="error"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					{rowError}
 				</Alert>

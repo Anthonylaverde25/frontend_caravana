@@ -23,7 +23,7 @@ export function ReproductiveFunnelWidget({ instance }: WidgetRenderProps) {
 			actions={
 				<Link
 					href="#reproductivo"
-					sx={{ fontSize: '0.8125rem', fontWeight: 600, whiteSpace: 'nowrap' }}
+					sx={{ fontSize: 'support', fontWeight: 600, whiteSpace: 'nowrap' }}
 				>
 					Ver detalle →
 				</Link>
@@ -41,7 +41,7 @@ export function PregnancyByCampaignWidget({ instance }: WidgetRenderProps) {
 			subtitle="% de vientres expuestos diagnosticados preñados. La campaña en curso es parcial."
 			footnote="El eje empieza en 75 % para distinguir campañas; los valores están rotulados."
 		>
-			<Box sx={{ display: 'flex', gap: 2.25, fontSize: '0.75rem', color: 'text.secondary' }}>
+			<Box sx={{ display: 'flex', gap: 2.25, fontSize: 'min', color: 'text.secondary' }}>
 				<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
 					<Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: DASHBOARD_COLORS.accent }} />
 					Cerrada
@@ -102,7 +102,7 @@ export function CalvingsByWeekWidget({ instance }: WidgetRenderProps) {
 				ariaLabel="Pariciones esperadas por semana y nacimientos registrados hasta hoy"
 			/>
 			<Box sx={{ pt: 1.5, borderTop: 1, borderColor: 'divider' }}>
-				<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
 					Esperadas a la fecha <strong>{expectedToDate}</strong> · registradas <strong>{registered}</strong> ·
 					faltan registrar o se perdieron <strong>{expectedToDate - registered}</strong>
 				</Typography>

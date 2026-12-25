@@ -17,7 +17,7 @@ export default function ConversionOriginCard({ draft }: ConversionOriginCardProp
 			>
 				Proveedor (de los remitos)
 			</Typography>
-			<Typography sx={{ fontWeight: 700 }}>{draft.provider.name}</Typography>
+			<Typography sx={{ fontWeight: 600 }}>{draft.provider.name}</Typography>
 			<Stack
 				direction="row"
 				justifyContent="space-between"
@@ -33,7 +33,7 @@ export default function ConversionOriginCard({ draft }: ConversionOriginCardProp
 				<Link
 					component={RouterLink}
 					to="/fiscal-documents/delivery-notes"
-					sx={{ fontSize: '0.78rem', fontWeight: 600 }}
+					sx={{ fontSize: 'support', fontWeight: 600 }}
 				>
 					Cambiar
 				</Link>
@@ -42,7 +42,7 @@ export default function ConversionOriginCard({ draft }: ConversionOriginCardProp
 				<Typography
 					key={note.id}
 					variant="body2"
-					sx={{ fontFamily: 'monospace', fontWeight: 600 }}
+					sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}
 				>
 					{note.label} · {formatDate(note.issuedAt)} · {note.isValued ? 'con precios' : 'sin precios'}
 				</Typography>

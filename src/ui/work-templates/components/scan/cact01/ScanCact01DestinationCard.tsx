@@ -76,10 +76,10 @@ export const ScanCact01DestinationCard: React.FC<ScanCact01DestinationCardProps>
   return (
     <Paper variant="outlined" sx={{ p: 2, borderRadius: '8px', borderColor: isDuplicated ? 'error.main' : 'divider' }}>
       <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.5 }} flexWrap="wrap" useFlexGap>
-        <Typography sx={{ fontWeight: 800, fontFamily: 'monospace', fontSize: '0.85rem' }}>
+        <Typography sx={{ fontWeight: 600, fontFamily: 'monospace', fontSize: 'data' }}>
           {destination.key === '' ? '(sin destino)' : destination.label}
         </Typography>
-        <Chip size="small" color={count > 0 ? 'primary' : 'default'} label={`${count} animales`} sx={{ fontWeight: 700 }} />
+        <Chip size="small" color={count > 0 ? 'primary' : 'default'} label={`${count} animales`} sx={{ fontWeight: 600 }} />
         <Box sx={{ flexGrow: 1 }} />
         <ToggleButtonGroup
           size="small"
@@ -96,13 +96,13 @@ export const ScanCact01DestinationCard: React.FC<ScanCact01DestinationCardProps>
             )
           }
         >
-          <ToggleButton value="existing" sx={{ textTransform: 'none', fontWeight: 700 }}>Lote existente</ToggleButton>
-          <ToggleButton value="new" sx={{ textTransform: 'none', fontWeight: 700 }}>Crear lote nuevo</ToggleButton>
+          <ToggleButton value="existing" sx={{ textTransform: 'none', fontWeight: 600 }}>Lote existente</ToggleButton>
+          <ToggleButton value="new" sx={{ textTransform: 'none', fontWeight: 600 }}>Crear lote nuevo</ToggleButton>
         </ToggleButtonGroup>
       </Stack>
 
       {isDuplicated && (
-        <Alert severity="error" sx={{ mb: 1.5, borderRadius: '6px', fontSize: '0.75rem' }}>
+        <Alert severity="error" sx={{ mb: 1.5, borderRadius: '6px', fontSize: 'min' }}>
           Este destino apunta al mismo lote que otro. Uní los dos grupos en uno solo.
         </Alert>
       )}
@@ -139,7 +139,7 @@ export const ScanCact01DestinationCard: React.FC<ScanCact01DestinationCardProps>
           />
 
           {selectedBatch && selectedBatch.isConfined == null && (
-            <Alert severity="info" sx={{ borderRadius: '6px', fontSize: '0.72rem' }}>
+            <Alert severity="info" sx={{ borderRadius: '6px', fontSize: 'min' }}>
               El lote "{selectedBatch.name}" no tiene declarado el sistema de manejo. La planilla no lo completa:
               se cambia desde el lote, en Actividades.
             </Alert>

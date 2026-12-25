@@ -84,7 +84,7 @@ export const PasteCaravansField: React.FC<PasteCaravansFieldProps> = ({
             <Alert
               severity={result.notFound.length > 0 ? 'warning' : 'success'}
               onClose={() => setResult(null)}
-              sx={{ fontSize: '0.78rem', py: 0.25 }}
+              sx={{ fontSize: 'support', py: 0.25 }}
             >
               {result.matchedIds.length} caravana(s) seleccionada(s).
               {result.notFound.length > 0 &&

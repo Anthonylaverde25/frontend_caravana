@@ -48,7 +48,7 @@ export default function PendingDeliveryNoteRow({
 			<TableCell
 				sx={{
 					...textCellSx,
-					fontWeight: note.ageDays > 15 ? 700 : undefined,
+					fontWeight: note.ageDays > 15 ? 600 : undefined,
 					color: note.ageDays > 15 ? 'warning.dark' : undefined
 				}}
 				align="right"

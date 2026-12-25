@@ -88,7 +88,7 @@ export default function AccountingEquationStrip({ reconciliation }: AccountingEq
 					{figures.map((f) => (
 						<Tooltip key={f.label} title={f.tooltip} placement="top-start">
 							<Box sx={{ pl: 2, pr: 1.5, borderLeft: 1, borderColor: 'divider', minWidth: 0 }}>
-								<Typography component="dt" sx={{ fontSize: '0.73rem', color: 'text.secondary' }}>
+								<Typography component="dt" sx={{ fontSize: 'min', color: 'text.secondary' }}>
 									{f.label}
 								</Typography>
 								<Typography
@@ -96,9 +96,9 @@ export default function AccountingEquationStrip({ reconciliation }: AccountingEq
 									sx={{
 										m: 0,
 										mt: 0.25,
-										fontSize: '1.02rem',
+										fontSize: 'section',
 										lineHeight: 1.25,
-										fontWeight: 700,
+										fontWeight: 600,
 										letterSpacing: '-0.02em',
 										fontVariantNumeric: 'tabular-nums',
 										whiteSpace: 'nowrap',
@@ -112,7 +112,7 @@ export default function AccountingEquationStrip({ reconciliation }: AccountingEq
 									sx={{
 										m: 0,
 										mt: 0.25,
-										fontSize: '0.71rem',
+										fontSize: 'min',
 										fontWeight: f.label === 'Saldo final' ? 600 : 400,
 										color: f.hintColor
 									}}

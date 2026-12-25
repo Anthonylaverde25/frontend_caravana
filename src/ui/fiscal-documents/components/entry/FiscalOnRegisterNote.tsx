@@ -52,14 +52,14 @@ export default function FiscalOnRegisterNote(props: FiscalOnRegisterNoteProps) {
 		<Stack spacing={1} sx={{ p: 1.5, px: 1.75, border: 1, borderColor: 'divider', borderRadius: '6px' }}>
 			<Typography sx={sheetLabelSx}>Al registrar</Typography>
 			{items.length === 0 ? (
-				<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>Cargá los renglones para ver qué pasa al registrar.</Typography>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>Cargá los renglones para ver qué pasa al registrar.</Typography>
 			) : (
 				items.map((item) => (
 					<Box key={item.text} sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
 						<FuseSvgIcon size={16} sx={{ color: 'primary.main', mt: '2px', flex: 'none' }}>
 							{item.icon}
 						</FuseSvgIcon>
-						<Typography sx={{ fontSize: '0.8rem' }}>{item.text}</Typography>
+						<Typography sx={{ fontSize: 'support' }}>{item.text}</Typography>
 					</Box>
 				))
 			)}

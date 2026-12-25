@@ -43,11 +43,11 @@ export default function WeighingTypesGrid({ types, isPending, onToggle, readOnly
             <TableCell sx={indexSx}>{index + 1}</TableCell>
             <SheetGridTagCell tag={type.code} />
             <TableCell sx={{ ...textCellSx, height: 'auto', py: 0.75, color: type.is_active ? 'text.primary' : 'text.secondary' }}>
-              <Typography component="span" sx={{ display: 'block', fontWeight: 600, fontSize: '0.85rem' }}>
+              <Typography component="span" sx={{ display: 'block', fontWeight: 600, fontSize: 'data' }}>
                 {type.name}
               </Typography>
               {type.description && (
-                <Typography component="span" sx={{ display: 'block', fontSize: '0.72rem', color: 'text.secondary' }}>
+                <Typography component="span" sx={{ display: 'block', fontSize: 'min', color: 'text.secondary' }}>
                   {type.description}
                 </Typography>
               )}
@@ -72,7 +72,7 @@ export default function WeighingTypesGrid({ types, isPending, onToggle, readOnly
                   onChange={(e) => onToggle(type, e.target.checked)}
                   inputProps={{ 'aria-label': `Habilitar ${type.name}` }}
                 />
-                <Box component="span" sx={{ fontSize: '0.8rem', color: type.is_active ? 'text.primary' : 'text.secondary' }}>
+                <Box component="span" sx={{ fontSize: 'support', color: type.is_active ? 'text.primary' : 'text.secondary' }}>
                   {type.is_active ? 'Habilitado' : 'Deshabilitado'}
                 </Box>
               </Box>

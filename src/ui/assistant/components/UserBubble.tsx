@@ -24,7 +24,7 @@ export function UserBubble({ text, at }: { text: string; at: string }) {
 					{text}
 				</Typography>
 			</Box>
-			<Typography sx={{ mt: 0.5, px: 0.5, color: 'text.disabled', fontSize: '0.65rem' }}>{at}</Typography>
+			<Typography sx={{ mt: 0.5, px: 0.5, color: 'text.disabled', fontSize: 'min' }}>{at}</Typography>
 		</Box>
 	);
 }

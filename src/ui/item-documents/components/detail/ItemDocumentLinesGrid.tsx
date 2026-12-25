@@ -65,7 +65,7 @@ export default function ItemDocumentLinesGrid({
 									<Typography
 										component="div"
 										variant="caption"
-										sx={{ color: 'text.secondary', fontSize: '0.66rem' }}
+										sx={{ color: 'text.secondary', fontSize: 'min' }}
 									>
 										Partida {line.semenLot.code}
 									</Typography>
@@ -92,7 +92,7 @@ export default function ItemDocumentLinesGrid({
 								{line.unitCost === null ? 'Pendiente' : formatUnitCost(line.unitCost)}
 							</TableCell>
 							<TableCell
-								sx={{ ...textCellSx, fontWeight: 700 }}
+								sx={{ ...textCellSx, fontWeight: 600 }}
 								align="right"
 							>
 								{formatMoney(line.totalCost)}
@@ -152,13 +152,13 @@ export default function ItemDocumentLinesGrid({
 					<TableRow sx={{ bgcolor: headerBg }}>
 						<TableCell
 							colSpan={5}
-							sx={{ ...textCellSx, fontWeight: 700, color: 'text.primary' }}
+							sx={{ ...textCellSx, fontWeight: 600, color: 'text.primary' }}
 							align="right"
 						>
 							Total ({lines.length} renglones)
 						</TableCell>
 						<TableCell
-							sx={{ ...textCellSx, fontWeight: 700, color: 'text.primary', whiteSpace: 'nowrap' }}
+							sx={{ ...textCellSx, fontWeight: 600, color: 'text.primary', whiteSpace: 'nowrap' }}
 							align="right"
 						>
 							{formatMoney(totalCost)}

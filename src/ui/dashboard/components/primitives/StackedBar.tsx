@@ -37,7 +37,7 @@ export function StackedBar({
 					height,
 					borderRadius: '2px',
 					overflow: 'hidden',
-					bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.045)')
+					bgcolor: 'action.hover'
 				}}
 			>
 				{segments
@@ -67,7 +67,7 @@ interface LegendProps {
 
 export function Legend({ items }: LegendProps) {
 	return (
-		<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.75, fontSize: '0.75rem', color: 'text.secondary' }}>
+		<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.75, fontSize: 'min', color: 'text.secondary' }}>
 			{items.map((item) => (
 				<Box
 					key={item.label}

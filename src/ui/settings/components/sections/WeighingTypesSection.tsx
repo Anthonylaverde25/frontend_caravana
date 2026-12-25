@@ -59,14 +59,14 @@ export default function WeighingTypesSection() {
           <CircularProgress size={28} />
         </Box>
       ) : isError ? (
-        <Alert severity="error" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+        <Alert severity="error" sx={{ fontSize: 'support', py: 0.5 }}>
           No se pudieron cargar los tipos de pesaje.
         </Alert>
       ) : (
         <>
           <WeighingTypesToolbar filter={filter} onFilterChange={setFilter} query={query} onQueryChange={setQuery} counts={counts} />
           <WeighingTypesGrid readOnly={readOnly} types={visible} isPending={isPending} onToggle={(type, isActive) => toggleActive({ id: type.id, isActive })} />
-          <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+          <Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
             Los tipos de pesaje son del sistema: se habilitan o deshabilitan, no se borran. Uno deshabilitado deja de ofrecerse al pesar.
           </Typography>
         </>

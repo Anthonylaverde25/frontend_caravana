@@ -49,7 +49,7 @@ export function PaddockEntityDrawer({ id, label, open, onClose, onNavigate }: En
 					/>
 					<Typography
 						component="h3"
-						sx={{ px: 2, fontSize: '0.8rem', fontWeight: 600 }}
+						sx={{ px: 2, fontSize: 'support', fontWeight: 600 }}
 					>
 						Movimientos
 					</Typography>

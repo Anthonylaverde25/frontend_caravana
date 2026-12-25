@@ -21,13 +21,13 @@ function Fact({ label, caption, action, children }: { label: string; caption?: s
         borderColor: 'divider',
       }}
     >
-      <Typography component="dt" sx={{ fontSize: '0.875rem', color: 'text.secondary', gridColumn: { xs: '1 / -1', sm: 'auto' } }}>
+      <Typography component="dt" sx={{ fontSize: 'data', color: 'text.secondary', gridColumn: { xs: '1 / -1', sm: 'auto' } }}>
         {label}
       </Typography>
       <Box component="dd" sx={{ m: 0, minWidth: 0 }}>
-        <Box sx={{ fontSize: '0.875rem', fontWeight: 500 }}>{children}</Box>
+        <Box sx={{ fontSize: 'data', fontWeight: 500 }}>{children}</Box>
         {caption && (
-          <Typography component="span" sx={{ display: 'block', mt: 0.25, fontSize: '0.75rem', color: 'text.secondary' }}>
+          <Typography component="span" sx={{ display: 'block', mt: 0.25, fontSize: 'min', color: 'text.secondary' }}>
             {caption}
           </Typography>
         )}
@@ -37,7 +37,7 @@ function Fact({ label, caption, action, children }: { label: string; caption?: s
   );
 }
 
-const subTitleSx = { fontSize: '1rem', fontWeight: 700 } as const;
+const subTitleSx = { fontSize: 'section', fontWeight: 600 } as const;
 
 /** The active company's identification, one fact per row (only the CUIT is changed from here), then the account's companies. */
 export default function CompanyGeneralSection() {
@@ -87,7 +87,7 @@ export default function CompanyGeneralSection() {
             <Typography component="h3" id="company-accounts" sx={subTitleSx}>
               Empresas de la cuenta ({companies.length})
             </Typography>
-            <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>La empresa activa se cambia desde la barra superior.</Typography>
+            <Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>La empresa activa se cambia desde la barra superior.</Typography>
           </Stack>
           <CompanyAccountsGrid companies={companies} activeCompanyId={activeCompanyId} />
         </Stack>

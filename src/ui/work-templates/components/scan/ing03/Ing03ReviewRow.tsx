@@ -123,7 +123,7 @@ export const Ing03ReviewRow: React.FC<Ing03ReviewRowProps> = ({
 					{index + 1}
 				</TableCell>
 				{showPageColumn && (
-					<TableCell align="center" sx={{ ...textCellSx, color: 'text.secondary', fontSize: '0.75rem', px: 0.75 }}>
+					<TableCell align="center" sx={{ ...textCellSx, color: 'text.secondary', fontSize: 'data', px: 0.75 }}>
 						{row.pageNumber ?? '—'}
 					</TableCell>
 				)}
@@ -174,7 +174,7 @@ export const Ing03ReviewRow: React.FC<Ing03ReviewRowProps> = ({
 						<Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
 							<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'error.main' }}>
 								<FuseSvgIcon size={14}>heroicons-outline:sparkles</FuseSvgIcon>
-								<Typography variant="caption" sx={{ fontWeight: 700, color: 'error.main' }}>
+								<Typography variant="caption" sx={{ fontWeight: 600, color: 'error.main' }}>
 									{result.note?.message ?? 'Sugerencias:'}
 								</Typography>
 							</Box>
@@ -186,7 +186,7 @@ export const Ing03ReviewRow: React.FC<Ing03ReviewRowProps> = ({
 									color="primary"
 									label={candidate}
 									onClick={() => pick(result.fix!.field, candidate)}
-									sx={{ fontWeight: 600, borderRadius: '6px', height: 22, fontSize: '0.74rem' }}
+									sx={{ fontWeight: 600, borderRadius: '6px', height: 22, fontSize: 'min' }}
 								/>
 							))}
 						</Stack>

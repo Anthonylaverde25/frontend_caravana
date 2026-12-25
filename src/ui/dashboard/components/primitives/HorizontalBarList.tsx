@@ -32,7 +32,7 @@ export function HorizontalBarList({ rows, labelWidth = 150, valueWidth = 48, bar
 						alignItems: 'center'
 					}}
 				>
-					<Typography sx={{ fontSize: '0.8125rem', color: 'text.primary' }}>{row.label}</Typography>
+					<Typography sx={{ fontSize: 'support', color: 'text.primary' }}>{row.label}</Typography>
 					<Box sx={{ height: barHeight }}>
 						<Box
 							sx={{
@@ -45,7 +45,7 @@ export function HorizontalBarList({ rows, labelWidth = 150, valueWidth = 48, bar
 					</Box>
 					<Typography
 						sx={{
-							fontSize: '0.8125rem',
+							fontSize: 'support',
 							fontWeight: 600,
 							textAlign: 'right',
 							fontVariantNumeric: 'tabular-nums'

@@ -41,7 +41,7 @@ export function SuggestedCategoryFilter({ selectedCategory, onSelectCategory, co
 						variant={isSelected ? 'filled' : 'outlined'}
 						sx={{
 							borderRadius: '6px',
-							fontSize: '0.75rem',
+							fontSize: 'min',
 							fontWeight: isSelected ? 600 : 500,
 							height: 28,
 							flexShrink: 0,

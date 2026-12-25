@@ -19,7 +19,7 @@ export function HerdCompositionDetailTable({ hierarchy }: HerdCompositionDetailT
 	if (rows.length === 0) {
 		return (
 			<Box sx={{ py: 4, textAlign: 'center' }}>
-				<Typography sx={{ fontSize: '0.84rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 					Sin animales registrados.
 				</Typography>
 			</Box>
@@ -33,7 +33,7 @@ export function HerdCompositionDetailTable({ hierarchy }: HerdCompositionDetailT
 					<TableRow
 						sx={{
 							'& th': {
-								fontSize: '0.71875rem',
+								fontSize: 'min',
 								fontWeight: 600,
 								color: 'text.secondary',
 								py: 1,
@@ -63,10 +63,9 @@ export function HerdCompositionDetailTable({ hierarchy }: HerdCompositionDetailT
 							hover
 							sx={{
 								'& td': {
-									fontSize: '0.8125rem',
+									fontSize: 'support',
 									py: 0.9,
-									borderColor: (t) =>
-										t.palette.mode === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)'
+									borderColor: 'primary.main'
 								},
 								'&:last-child td': { borderBottom: 0 }
 							}}
@@ -82,7 +81,7 @@ export function HerdCompositionDetailTable({ hierarchy }: HerdCompositionDetailT
 										px: 0.75,
 										py: 0.1875,
 										borderRadius: '3px',
-										fontSize: '0.7rem',
+										fontSize: 'min',
 										fontWeight: 600,
 										color: row.accent,
 										bgcolor: alpha(row.accent, 0.1)
@@ -91,7 +90,7 @@ export function HerdCompositionDetailTable({ hierarchy }: HerdCompositionDetailT
 									{row.sexLabel}
 								</Box>
 							</TableCell>
-							<TableCell align="right" sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+							<TableCell align="right" sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
 								{formatNumber(row.heads)}
 							</TableCell>
 							<TableCell align="right" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>

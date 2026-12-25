@@ -41,10 +41,10 @@ export const ScanLser01Row: React.FC<ScanLser01RowProps> = ({ index, rowId, row,
           variant="outlined"
           value={row.caravana}
           onChange={(e) => onChange('caravana', e.target.value)}
-          sx={{ ...inputSx, '& input': { fontFamily: 'monospace', fontWeight: 800, color: 'primary.main' } }}
+          sx={{ ...inputSx, '& input': { fontFamily: 'monospace', fontWeight: 600, color: 'primary.main' } }}
         />
         {edited && errors.length > 0 && (
-          <Typography variant="caption" sx={{ px: 1.25, display: 'block', color: 'info.main', fontSize: '0.64rem', mt: -0.5, pb: 0.5 }}>
+          <Typography variant="caption" sx={{ px: 1.25, display: 'block', color: 'info.main', fontSize: 'min', mt: -0.5, pb: 0.5 }}>
             Editada: se valida al reintentar
           </Typography>
         )}

@@ -18,7 +18,7 @@ export function SexCategoryBarList({ data, sharedMaxHeads, accentColor }: SexCat
 	if (data.categories.length === 0) {
 		return (
 			<Box sx={{ py: 3, textAlign: 'center' }}>
-				<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 					Sin animales registrados en esta categoría.
 				</Typography>
 			</Box>
@@ -41,23 +41,23 @@ export function SexCategoryBarList({ data, sharedMaxHeads, accentColor }: SexCat
 					borderColor: 'divider'
 				}}
 			>
-				<Typography noWrap sx={{ fontSize: '0.7rem', fontWeight: 600, color: 'text.secondary' }}>
+				<Typography noWrap sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}>
 					Categoría
 				</Typography>
-				<Typography noWrap sx={{ fontSize: '0.7rem', fontWeight: 600, color: 'text.secondary' }}>
+				<Typography noWrap sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}>
 					Volumen (escala común)
 				</Typography>
 				<Typography
 					align="right"
 					noWrap
-					sx={{ fontSize: '0.7rem', fontWeight: 600, color: 'text.secondary' }}
+					sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}
 				>
 					Cab.
 				</Typography>
 				<Typography
 					align="right"
 					noWrap
-					sx={{ fontSize: '0.7rem', fontWeight: 600, color: 'text.secondary' }}
+					sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}
 				>
 					Part.
 				</Typography>
@@ -81,8 +81,7 @@ export function SexCategoryBarList({ data, sharedMaxHeads, accentColor }: SexCat
 								gap: 1.25,
 								py: 0.875,
 								borderBottom: idx < data.categories.length - 1 ? 1 : 0,
-								borderColor: (theme) =>
-									theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(15,23,42,0.05)',
+								borderColor: 'primary.main',
 								transition: 'background-color 120ms ease',
 								'&:hover': {
 									bgcolor: (theme) => alpha(accentColor, theme.palette.mode === 'dark' ? 0.08 : 0.04)
@@ -91,7 +90,7 @@ export function SexCategoryBarList({ data, sharedMaxHeads, accentColor }: SexCat
 						>
 							<Typography
 								noWrap
-								sx={{ fontSize: '0.8125rem', fontWeight: 500, color: 'text.primary' }}
+								sx={{ fontSize: 'support', fontWeight: 500, color: 'text.primary' }}
 							>
 								{cat.label}
 							</Typography>
@@ -101,8 +100,7 @@ export function SexCategoryBarList({ data, sharedMaxHeads, accentColor }: SexCat
 									height: 8,
 									width: '100%',
 									borderRadius: '2px',
-									bgcolor: (theme) =>
-										theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(15,23,42,0.05)',
+									bgcolor: 'primary.soft',
 									overflow: 'hidden'
 								}}
 							>
@@ -122,8 +120,8 @@ export function SexCategoryBarList({ data, sharedMaxHeads, accentColor }: SexCat
 							<Typography
 								align="right"
 								sx={{
-									fontSize: '0.8125rem',
-									fontWeight: 700,
+									fontSize: 'support',
+									fontWeight: 600,
 									color: 'text.primary',
 									fontVariantNumeric: 'tabular-nums'
 								}}
@@ -134,7 +132,7 @@ export function SexCategoryBarList({ data, sharedMaxHeads, accentColor }: SexCat
 							<Typography
 								align="right"
 								sx={{
-									fontSize: '0.75rem',
+									fontSize: 'min',
 									fontWeight: 500,
 									color: 'text.secondary',
 									fontVariantNumeric: 'tabular-nums'

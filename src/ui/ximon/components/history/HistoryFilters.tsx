@@ -13,7 +13,7 @@ interface HistoryFiltersProps {
 	onFilterChange: (filter: HistoryFilter) => void;
 }
 
-const toggleSx = { textTransform: 'none', fontSize: '0.8rem', fontWeight: 600, px: 2, py: 0.5 } as const;
+const toggleSx = { textTransform: 'none', fontSize: 'support', fontWeight: 600, px: 2, py: 0.5 } as const;
 
 /** Search box and active / archived toggle above the history list. */
 export function HistoryFilters({ search, filter, onSearchChange, onFilterChange }: HistoryFiltersProps) {
@@ -30,7 +30,7 @@ export function HistoryFilters({ search, filter, onSearchChange, onFilterChange 
 				sx={{
 					flex: '1 1 280px',
 					maxWidth: 440,
-					'& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRadius: '6px', fontSize: '0.85rem' }
+					'& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRadius: '6px', fontSize: 'data' }
 				}}
 				slotProps={{
 					input: {

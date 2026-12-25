@@ -59,10 +59,10 @@ export default function FiscalDetailDrawer({ document, onHide }: { document: Fis
 				}}
 			>
 				<Box>
-					<Typography component="h2" sx={{ fontSize: '0.95rem', fontWeight: 700 }}>
+					<Typography component="h2" sx={{ fontSize: 'section', fontWeight: 600 }}>
 						Detalle
 					</Typography>
-					<Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', whiteSpace: 'nowrap' }}>
+					<Typography sx={{ fontSize: 'min', color: 'text.secondary', whiteSpace: 'nowrap' }}>
 						{document.label}
 					</Typography>
 				</Box>
@@ -103,8 +103,8 @@ export default function FiscalDetailDrawer({ document, onHide }: { document: Fis
 							borderColor: tab === t.value ? 'primary.main' : 'transparent',
 							bgcolor: 'transparent',
 							fontFamily: 'inherit',
-							fontSize: '0.82rem',
-							fontWeight: tab === t.value ? 700 : 500,
+							fontSize: 'support',
+							fontWeight: tab === t.value ? 600 : 500,
 							color: tab === t.value ? 'primary.main' : 'text.secondary',
 							cursor: 'pointer',
 							display: 'inline-flex',
@@ -122,8 +122,8 @@ export default function FiscalDetailDrawer({ document, onHide }: { document: Fis
 							<Box
 								component="span"
 								sx={{
-									fontSize: '0.68rem',
-									fontWeight: 700,
+									fontSize: 'min',
+									fontWeight: 600,
 									bgcolor: (theme) => (tab === t.value ? theme.palette.primary.light : theme.palette.action.hover),
 									color: (theme) => (tab === t.value ? theme.palette.primary.contrastText : theme.palette.text.secondary),
 									borderRadius: '10px',

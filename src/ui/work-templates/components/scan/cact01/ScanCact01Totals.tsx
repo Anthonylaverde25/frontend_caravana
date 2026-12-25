@@ -40,24 +40,24 @@ export const ScanCact01Totals: React.FC<ScanCact01TotalsProps> = ({ rows, metada
           color={headMismatch ? 'warning' : 'primary'}
           variant="outlined"
           label={`Animales: ${animals.length}${headMismatch ? ` (papel: ${metadata.total_cabezas})` : ''}`}
-          sx={{ fontWeight: 800, borderRadius: '4px' }}
+          sx={{ fontWeight: 600, borderRadius: '4px' }}
         />
       </Tooltip>
-      <Chip size="small" variant="outlined" label={`Pesados: ${weights.length}`} sx={{ fontWeight: 700, borderRadius: '4px' }} />
+      <Chip size="small" variant="outlined" label={`Pesados: ${weights.length}`} sx={{ fontWeight: 600, borderRadius: '4px' }} />
       <Tooltip title={kgMismatch ? `El recuadro del papel declara ${metadata.peso_total} kg` : ''}>
         <Chip
           size="small"
           color={kgMismatch ? 'warning' : 'default'}
           variant="outlined"
           label={`Kilos: ${Math.round(totalKg)}${kgMismatch ? ` (papel: ${Math.round(declaredKg)})` : ''}`}
-          sx={{ fontWeight: 700, borderRadius: '4px' }}
+          sx={{ fontWeight: 600, borderRadius: '4px' }}
         />
       </Tooltip>
       <Chip
         size="small"
         variant="outlined"
         label={`Promedio: ${average !== null ? `${average.toFixed(1)} kg` : '—'}`}
-        sx={{ fontWeight: 700, borderRadius: '4px' }}
+        sx={{ fontWeight: 600, borderRadius: '4px' }}
       />
     </Stack>
   );

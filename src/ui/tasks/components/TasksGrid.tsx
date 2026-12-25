@@ -137,7 +137,7 @@ export default function TasksGrid({
 									variant="outlined"
 									color={completed ? 'default' : urgency.color}
 									label={urgency.label}
-									sx={{ height: 20, fontSize: '0.7rem' }}
+									sx={{ height: 20, fontSize: 'min' }}
 								/>
 							</TableCell>
 							<TableCell sx={{ ...textCellSx, color: task.assignee ? 'text.primary' : 'text.secondary' }}>
@@ -148,7 +148,7 @@ export default function TasksGrid({
 											component="span"
 											variant="caption"
 											color="success.main"
-											sx={{ fontSize: '0.68rem', lineHeight: 1.1 }}
+											sx={{ fontSize: 'min', lineHeight: 1.1 }}
 										>
 											WhatsApp {formatDay(task.notified_at)}
 										</Typography>
@@ -173,7 +173,7 @@ export default function TasksGrid({
 											component="span"
 											variant="caption"
 											color="success.main"
-											sx={{ fontSize: '0.68rem', lineHeight: 1.1 }}
+											sx={{ fontSize: 'min', lineHeight: 1.1 }}
 										>
 											Terminada {formatDay(task.completed_at)}
 										</Typography>

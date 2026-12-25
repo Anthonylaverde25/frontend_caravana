@@ -22,7 +22,7 @@ export const ScanDest01PerAnimalTargets: React.FC<ScanDest01PerAnimalTargetsProp
   return (
     <Box sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>
       <Box sx={{ px: 2, pt: 1.5 }}>
-        <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}>
+        <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: 1 }}>
           Lotes de destete por cría ({state.perAnimalNames.length})
         </Typography>
       </Box>

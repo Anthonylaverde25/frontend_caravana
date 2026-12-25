@@ -40,14 +40,14 @@ export default function PaddocksSection() {
 						variant="contained"
 						onClick={() => setEditing(null)}
 						startIcon={<FuseSvgIcon size={20}>heroicons-outline:plus-circle</FuseSvgIcon>}
-						sx={{ bgcolor: 'primary.main', borderRadius: '6px', px: 3, fontWeight: 700, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
+						sx={{ bgcolor: 'primary.main', borderRadius: '6px', px: 3, fontWeight: 600, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
 					>
 						Nuevo potrero
 					</Button>
 				)
 			}
 		>
-			<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+			<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 				Dónde están los lotes se registra desde Hacienda («Cambiar de potrero»). Un potrero con lotes adentro no se archiva.
 			</Alert>
 			{!isLoading && (

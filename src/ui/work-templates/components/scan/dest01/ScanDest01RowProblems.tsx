@@ -37,7 +37,7 @@ export const ScanDest01RowProblems: React.FC<ScanDest01RowProblemsProps> = ({ er
       </Box>
     )}
     {edited && errors.length > 0 && (
-      <Typography variant="caption" sx={{ color: 'info.main', fontWeight: 700 }}>
+      <Typography variant="caption" sx={{ color: 'info.main', fontWeight: 600 }}>
         Fila editada: se vuelve a validar al reintentar la carga.
       </Typography>
     )}

@@ -137,7 +137,7 @@ export function MessageList({
 			{loadingMessages && turns.length === 0 && (
 				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.25, py: 4 }}>
 					<CircularProgress size={18} />
-					<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>Cargando conversación…</Typography>
+					<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>Cargando conversación…</Typography>
 				</Box>
 			)}
 
@@ -189,7 +189,7 @@ export function MessageList({
 					<Alert
 						key={turn.id}
 						severity="error"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						{turn.message}
 					</Alert>

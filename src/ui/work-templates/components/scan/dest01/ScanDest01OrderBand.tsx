@@ -43,7 +43,7 @@ export const ScanDest01OrderBand: React.FC<{ state: Dest01WeaningOrderState }> =
   return (
     <Box sx={{ mx: 2, mt: 1.5, p: 1.5, border: '1px solid', borderColor: 'divider', borderRadius: '6px' }}>
       <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
-        <Typography sx={{ fontFamily: 'monospace', fontWeight: 800 }}>{order.code}</Typography>
+        <Typography sx={{ fontFamily: 'monospace', fontWeight: 600 }}>{order.code}</Typography>
         <TransferOrderStatusChip status={order.status} />
         <Typography variant="body2" color="text.secondary">
           {order.pending_head_count} de {order.planned_head_count} crías por destetar ·{' '}

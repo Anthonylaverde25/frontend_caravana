@@ -204,7 +204,7 @@ export function EditableWidgetFrame({
 				'&:hover': {
 					outlineColor: 'primary.light',
 					'& .resize-indicator-corner': { opacity: 1, color: 'primary.main' },
-					'& .drag-strip-bar': { bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.08)' : '#E2E8F0' }
+					'& .drag-strip-bar': { bgcolor: 'primary.soft' }
 				}
 			}}
 		>
@@ -222,7 +222,7 @@ export function EditableWidgetFrame({
 					aria-label={`Tomar franja para mover ${name}`}
 					sx={{
 						height: 28,
-						bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : '#F1F5F9'),
+						bgcolor: 'action.hover',
 						borderBottom: '1px solid',
 						borderColor: 'divider',
 						display: 'flex',
@@ -235,12 +235,12 @@ export function EditableWidgetFrame({
 						userSelect: 'none',
 						zIndex: 10,
 						'&:hover': {
-							bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.1)' : '#E2E8F0'),
+							bgcolor: 'primary.soft',
 							'& .drag-grip-indicator': { bgcolor: 'primary.main' }
 						},
 						'&:active': {
 							cursor: 'grabbing',
-							bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.14)' : '#CBD5E1')
+							bgcolor: 'divider'
 						}
 					}}
 				>
@@ -254,10 +254,8 @@ export function EditableWidgetFrame({
 						</FuseSvgIcon>
 						<Typography
 							sx={{
-								fontSize: '0.6875rem',
-								fontWeight: 700,
-								letterSpacing: '0.05em',
-								textTransform: 'uppercase',
+								fontSize: 'min',
+								fontWeight: 600,
 								color: 'text.secondary'
 							}}
 						>
@@ -456,9 +454,9 @@ export function EditableWidgetFrame({
 							displayRow === 2 ? ' · Alto 2x' : ''
 						}`}
 						sx={{
-							fontWeight: 700,
+							fontWeight: 600,
 							boxShadow: 3,
-							fontSize: '0.72rem'
+							fontSize: 'min'
 						}}
 					/>
 				</Box>

@@ -11,7 +11,7 @@ export default function ItemBehaviorChip({ behavior }: { behavior: ItemBehavior 
 			label={info.label}
 			color={info.color}
 			variant="outlined"
-			sx={{ fontWeight: 600, fontSize: '0.72rem', height: 22 }}
+			sx={{ fontWeight: 600, fontSize: 'min', height: 22 }}
 		/>
 	);
 }

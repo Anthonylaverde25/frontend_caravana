@@ -21,7 +21,6 @@ import Cact01SuccessSummary from '../cact01/Cact01SuccessSummary';
 import Dest01SuccessSummary from '../dest01/Dest01SuccessSummary';
 import Lser01SuccessSummary from '../lser01/Lser01SuccessSummary';
 import Par01SuccessSummary from '../par01/Par01SuccessSummary';
-import ScanCact01Warnings from '../cact01/ScanCact01Warnings';
 
 interface ScanSuccessDialogProps {
   open: boolean;
@@ -59,10 +58,10 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
           display: 'flex',
           alignItems: 'center',
           gap: 1.5,
-          fontWeight: 900,
+          fontWeight: 600,
         }}
       >
-        <CheckCircleOutlineIcon sx={{ color: '#10b981', fontSize: 28 }} />
+        <CheckCircleOutlineIcon sx={{ color: 'tone.done.main', fontSize: 28 }} />
         {isPar01
           ? '¡Recorrida de Parición Registrada!'
           : isCact01
@@ -108,7 +107,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
                   <Typography variant="body2" color="text.secondary">
                     Fecha de Evaluación:
                   </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 800 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     {result.evaluation_date}
                   </Typography>
                 </Box>
@@ -117,7 +116,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
                   <Typography variant="body2" color="text.secondary">
                     Total Toros en Manga:
                   </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 800 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     {result.total_bulls_processed}
                   </Typography>
                 </Box>
@@ -126,29 +125,29 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
                   <Typography variant="body2" color="text.secondary">
                     Muestras Biológicas Creadas:
                   </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 800, color: '#0284c7' }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: 'primary.main' }}>
                     {result.total_samples_created} tubos
                   </Typography>
                 </Box>
 
                 {result.summary && (
                   <Box sx={{ pt: 1, borderTop: '1px dashed', borderColor: 'divider' }}>
-                    <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase' }}>
+                    <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', }}>
                       Resumen Zootécnico & Físico:
                     </Typography>
                     <Box sx={{ display: 'flex', gap: 1, mt: 1, flexWrap: 'wrap' }}>
-                      <Box sx={{ px: 1, py: 0.5, bgcolor: '#dcfce7', borderRadius: '4px' }}>
-                        <Typography variant="caption" sx={{ fontWeight: 800, color: '#15803d' }}>
+                      <Box sx={{ px: 1, py: 0.5, bgcolor: 'tone.done.soft', borderRadius: '4px' }}>
+                        <Typography variant="caption" sx={{ fontWeight: 600, color: 'tone.done.main' }}>
                           ✓ Aptos: {result.summary.apt}
                         </Typography>
                       </Box>
-                      <Box sx={{ px: 1, py: 0.5, bgcolor: '#fee2e2', borderRadius: '4px' }}>
-                        <Typography variant="caption" sx={{ fontWeight: 800, color: '#b91c1c' }}>
+                      <Box sx={{ px: 1, py: 0.5, bgcolor: 'tone.danger.soft', borderRadius: '4px' }}>
+                        <Typography variant="caption" sx={{ fontWeight: 600, color: 'tone.danger.main' }}>
                           ✕ Rechazo: {result.summary.unfit}
                         </Typography>
                       </Box>
-                      <Box sx={{ px: 1, py: 0.5, bgcolor: '#fef3c7', borderRadius: '4px' }}>
-                        <Typography variant="caption" sx={{ fontWeight: 800, color: '#b45309' }}>
+                      <Box sx={{ px: 1, py: 0.5, bgcolor: 'tone.attention.soft', borderRadius: '4px' }}>
+                        <Typography variant="caption" sx={{ fontWeight: 600, color: 'tone.attention.main' }}>
                           ⚠️ Tratamiento: {result.summary.under_treatment}
                         </Typography>
                       </Box>
@@ -180,7 +179,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
                   <Typography variant="body2" color="text.secondary">
                     Lote Asignado:
                   </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 800 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     {result.batch?.name}
                   </Typography>
                 </Box>
@@ -189,7 +188,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
                     <Typography variant="body2" color="text.secondary">
                       Actividad Asignada:
                     </Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 800, color: '#16a34a' }}>
+                    <Typography variant="body2" sx={{ fontWeight: 600, color: 'tone.done.main' }}>
                       {result.batch?.activity_name || result.batch?.activity_code}
                     </Typography>
                   </Box>
@@ -198,7 +197,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
                   <Typography variant="body2" color="text.secondary">
                     Establecimiento / Finca:
                   </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 800 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     {result.batch?.farm_name}
                   </Typography>
                 </Box>
@@ -206,7 +205,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
                   <Typography variant="body2" color="text.secondary">
                     Peso Promedio del Lote:
                   </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 800 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     {result.batch?.current_weight} kg
                   </Typography>
                 </Box>
@@ -223,7 +222,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
             onReset();
           }}
           variant="outlined"
-          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px' }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
         >
           Escanear Otra Planilla
         </Button>
@@ -234,7 +233,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
             variant="contained"
             color="primary"
             startIcon={<AgricultureIcon />}
-            sx={{ textTransform: 'none', fontWeight: 800, borderRadius: '6px' }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
           >
             Ver orden de parición
           </Button>
@@ -244,7 +243,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
             variant="contained"
             color="primary"
             startIcon={<AgricultureIcon />}
-            sx={{ textTransform: 'none', fontWeight: 800, borderRadius: '6px' }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
           >
             Ver Planilla de Actividades
           </Button>
@@ -256,7 +255,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
             variant="contained"
             color="primary"
             startIcon={<AgricultureIcon />}
-            sx={{ textTransform: 'none', fontWeight: 800, borderRadius: '6px' }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
           >
             Ver orden de destete
           </Button>
@@ -266,7 +265,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
             variant="contained"
             color="primary"
             startIcon={<PetsIcon />}
-            sx={{ textTransform: 'none', fontWeight: 800, borderRadius: '6px' }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
           >
             Ver servicio
           </Button>
@@ -278,10 +277,10 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
             startIcon={<PetsIcon />}
             sx={{
               textTransform: 'none',
-              fontWeight: 800,
+              fontWeight: 600,
               borderRadius: '6px',
-              bgcolor: '#0a6ed1',
-              '&:hover': { bgcolor: '#0854a0' },
+              bgcolor: 'primary.main',
+              '&:hover': { bgcolor: 'primary.dark' },
             }}
           >
             Ir a Pre-Servicio
@@ -294,7 +293,7 @@ export const ScanSuccessDialog: React.FC<ScanSuccessDialogProps> = ({
             startIcon={<AgricultureIcon />}
             sx={{
               textTransform: 'none',
-              fontWeight: 800,
+              fontWeight: 600,
               borderRadius: '6px',
             }}
           >

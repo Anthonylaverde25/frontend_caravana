@@ -33,14 +33,14 @@ export default function FiscalDocumentRow({ document: d, index, onOpen, onOpenOp
 			<TableCell sx={textCellSx}>{formatDate(d.issuedAt)}</TableCell>
 			<TableCell sx={{ ...textCellSx, py: 0.5 }}>
 				<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-					<Box aria-hidden sx={{ width: 22, height: 22, flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', border: letter ? '1.5px solid' : 0, borderColor: 'text.primary', borderRadius: '3px', fontSize: '0.75rem', fontWeight: 800 }}>
+					<Box aria-hidden sx={{ width: 22, height: 22, flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', border: letter ? '1.5px solid' : 0, borderColor: 'text.primary', borderRadius: '3px', fontSize: 'min', fontWeight: 600 }}>
 						{letter}
 					</Box>
 					<Box sx={{ minWidth: 0 }}>
-						<Typography sx={{ fontFamily: 'monospace', fontWeight: 700, color: 'primary.main', fontSize: '0.82rem', lineHeight: 1.3, textDecoration: d.status === 'VOIDED' ? 'line-through' : undefined }}>
+						<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: 'primary.main', fontSize: 'support', lineHeight: 1.3, textDecoration: d.status === 'VOIDED' ? 'line-through' : undefined }}>
 							{d.formattedNumber}
 						</Typography>
-						<Typography sx={{ fontSize: '0.66rem', color: 'text.secondary', lineHeight: 1.3 }}>{captionOf(d)}</Typography>
+						<Typography sx={{ fontSize: 'min', color: 'text.secondary', lineHeight: 1.3 }}>{captionOf(d)}</Typography>
 					</Box>
 				</Box>
 			</TableCell>
@@ -50,12 +50,12 @@ export default function FiscalDocumentRow({ document: d, index, onOpen, onOpenOp
 			<TableCell sx={{ ...amountSx, color: taxes === null ? 'text.disabled' : amountSx.color }} align="right">
 				{money(taxes)}
 			</TableCell>
-			<TableCell sx={{ ...amountSx, fontWeight: 700 }} align="right">{money(d.totalAmount)}</TableCell>
+			<TableCell sx={{ ...amountSx, fontWeight: 600 }} align="right">{money(d.totalAmount)}</TableCell>
 			<TableCell sx={textCellSx} onClick={(e) => e.stopPropagation()}>
 				{d.stockOperations.length ? (
 					<Box component="span" sx={{ display: 'inline-flex', gap: 0.75, flexWrap: 'wrap' }}>
 						{d.stockOperations.map((o) => (
-							<Link key={o.id} component="button" onClick={() => onOpenOperation(o.id)} sx={{ fontWeight: 600, fontSize: '0.82rem' }}>
+							<Link key={o.id} component="button" onClick={() => onOpenOperation(o.id)} sx={{ fontWeight: 600, fontSize: 'support' }}>
 								N.º {o.number}
 							</Link>
 						))}

@@ -38,7 +38,7 @@ export const ScanCact01Warnings: React.FC<ScanCact01WarningsProps> = ({ warnings
     <Stack spacing={1.5}>
       {Object.entries(byCode).map(([code, group]) => (
         <Alert key={code} severity="info" sx={{ borderRadius: '8px' }}>
-          <AlertTitle sx={{ fontWeight: 800, fontSize: '0.8rem' }}>{TITLES[code] ?? code}</AlertTitle>
+          <AlertTitle sx={{ fontWeight: 600, fontSize: 'support' }}>{TITLES[code] ?? code}</AlertTitle>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
             {group.slice(0, 8).map((warning) => (
               <Typography key={warning.message} variant="caption" sx={{ lineHeight: 1.4 }}>
@@ -46,7 +46,7 @@ export const ScanCact01Warnings: React.FC<ScanCact01WarningsProps> = ({ warnings
               </Typography>
             ))}
             {group.length > 8 && (
-              <Typography variant="caption" sx={{ fontWeight: 700 }}>
+              <Typography variant="caption" sx={{ fontWeight: 600 }}>
                 …y {group.length - 8} más.
               </Typography>
             )}

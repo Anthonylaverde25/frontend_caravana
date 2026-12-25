@@ -29,7 +29,7 @@ const Figure = ({ label, value, tone }: { label: string; value: string; tone?: s
 		>
 			{label}
 		</Typography>
-		<Typography sx={{ fontWeight: 800, fontSize: '1.05rem', color: tone, fontVariantNumeric: 'tabular-nums' }}>
+		<Typography sx={{ fontWeight: 600, fontSize: 'section', color: tone, fontVariantNumeric: 'tabular-nums' }}>
 			{value}
 		</Typography>
 	</Stack>

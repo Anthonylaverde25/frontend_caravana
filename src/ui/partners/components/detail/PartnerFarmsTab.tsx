@@ -46,11 +46,11 @@ export default function PartnerFarmsTab({ farms, onAddFarm }: PartnerFarmsTabPro
 							</TableCell>
 							<TableCell sx={textCellSx}>
 								{farm.renspa ? (
-									<Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.82rem', color: 'primary.main' }}>
+									<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'support', color: 'primary.main' }}>
 										{farm.renspa}
 									</Typography>
 								) : (
-									<Typography component="span" sx={{ color: 'text.disabled', fontSize: '0.85rem' }}>
+									<Typography component="span" sx={{ color: 'text.disabled', fontSize: 'data' }}>
 										{EMPTY_PARTNER_VALUE}
 									</Typography>
 								)}
@@ -61,7 +61,7 @@ export default function PartnerFarmsTab({ farms, onAddFarm }: PartnerFarmsTabPro
 									size="small"
 									color={farm.is_active !== false ? 'success' : 'default'}
 									variant="outlined"
-									sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
+									sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
 								/>
 							</TableCell>
 						</TableRow>

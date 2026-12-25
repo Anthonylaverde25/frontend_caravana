@@ -68,7 +68,7 @@ export default function InternalNotesDialog({
 					borderColor: 'divider'
 				}}
 			>
-				<Typography sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+				<Typography sx={{ fontSize: 'section', fontWeight: 600 }}>
 					Notas internas del comprobante
 				</Typography>
 				<IconButton
@@ -113,7 +113,7 @@ export default function InternalNotesDialog({
 					variant="contained"
 					color="primary"
 					onClick={handleSave}
-					sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', boxShadow: 'none' }}
+					sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', boxShadow: 'none' }}
 				>
 					Guardar nota
 				</Button>

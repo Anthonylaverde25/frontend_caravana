@@ -1,8 +1,7 @@
 import React from 'react';
-import { Box, Typography, Button, IconButton, Tooltip, useTheme } from '@mui/material';
+import { Box, Typography, Button, IconButton, Tooltip } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useNavigate } from 'react-router';
-import { DASHBOARD_SURFACE } from '../../theme/dashboardTokens';
 import { StatusPill } from '../../components/primitives/StatusPill';
 import { PendingLabMetrics } from './types';
 
@@ -17,8 +16,6 @@ export const PendingLabProtocolsHeader: React.FC<PendingLabProtocolsHeaderProps>
 	isExpanded,
 	onToggleExpand
 }) => {
-	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
 	const navigate = useNavigate();
 
 	const hasOverdue = metrics.overdueCount > 0;
@@ -28,7 +25,7 @@ export const PendingLabProtocolsHeader: React.FC<PendingLabProtocolsHeaderProps>
 			sx={{
 				px: 2.25,
 				py: 1.35,
-				bgcolor: isDark ? DASHBOARD_SURFACE.headerBgDark : DASHBOARD_SURFACE.headerBgLight,
+				bgcolor: 'background.default',
 				borderBottom: 1,
 				borderColor: 'divider',
 				display: 'flex',
@@ -43,9 +40,9 @@ export const PendingLabProtocolsHeader: React.FC<PendingLabProtocolsHeaderProps>
 					<Typography
 						component="h2"
 						sx={{
-							fontWeight: 700,
+							fontWeight: 600,
 							color: 'text.primary',
-							fontSize: '0.875rem',
+							fontSize: 'data',
 							letterSpacing: '-0.01em',
 							lineHeight: 1.25
 						}}
@@ -67,7 +64,7 @@ export const PendingLabProtocolsHeader: React.FC<PendingLabProtocolsHeaderProps>
 				<Typography
 					sx={{
 						color: 'text.secondary',
-						fontSize: '0.75rem',
+						fontSize: 'min',
 						fontVariantNumeric: 'tabular-nums',
 						lineHeight: 1.35
 					}}
@@ -84,7 +81,7 @@ export const PendingLabProtocolsHeader: React.FC<PendingLabProtocolsHeaderProps>
 					endIcon={<FuseSvgIcon size={13}>heroicons-outline:arrow-right</FuseSvgIcon>}
 					sx={{
 						textTransform: 'none',
-						fontSize: '0.75rem',
+						fontSize: 'min',
 						fontWeight: 600,
 						borderRadius: '4px',
 						px: 1,

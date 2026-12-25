@@ -99,7 +99,7 @@ export default function DocumentTaxesGrid({ rows, taxes, errors, onAdd, onChange
 											key={t.id}
 											value={t.id}
 											disabled={rows.some((r) => r.key !== row.key && r.taxId === t.id)}
-											sx={{ fontSize: '0.85rem' }}
+											sx={{ fontSize: 'data' }}
 										>
 											{t.name}
 										</MenuItem>

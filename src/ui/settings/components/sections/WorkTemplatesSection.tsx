@@ -21,13 +21,13 @@ export default function WorkTemplatesSection() {
 						to={XIMON_SHEET_ROUTE}
 						startIcon={<FuseSvgIcon size={18}>heroicons-outline:camera</FuseSvgIcon>}
 						sx={{
-							bgcolor: '#6366f1',
+							bgcolor: 'primary.main',
 							borderRadius: '8px',
 							px: 2.5,
-							fontWeight: 700,
+							fontWeight: 600,
 							textTransform: 'none',
 							boxShadow: 'none',
-							'&:hover': { bgcolor: '#4f46e5', boxShadow: 'none' }
+							'&:hover': { bgcolor: 'primary.main', boxShadow: 'none' }
 						}}
 					>
 						Escanear con AI

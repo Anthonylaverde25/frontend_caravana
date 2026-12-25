@@ -61,7 +61,7 @@ export default function ServiceReminderSection() {
 			) : isError ? (
 				<Alert
 					severity="error"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					No se pudo cargar el recordatorio de servicio.
 				</Alert>
@@ -79,7 +79,7 @@ export default function ServiceReminderSection() {
 						inputProps={{ min: 0, max: MAX_DAYS, step: 1 }}
 						sx={{ maxWidth: 260, '& .MuiFilledInput-root': { bgcolor: 'action.hover' } }}
 					/>
-					<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 						Cada tantos días desde el inicio del servicio (o desde el último recordatorio), el responsable de
 						la orden recibe por WhatsApp «¿Siguen juntos en el potrero los lotes y los toros?» con Sí y Hubo
 						cambios. Si responde que hubo cambios, el asistente le pregunta qué cambió y lo registra con su

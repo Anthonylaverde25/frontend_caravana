@@ -87,12 +87,12 @@ export default function ItemsToolbar(props: ItemsToolbarProps) {
 					<FormControlLabel
 						control={<Switch size="small" checked={includeInactive} onChange={(e) => onIncludeInactive(e.target.checked)} />}
 						label="Desactivados"
-						sx={{ '& .MuiFormControlLabel-label': { fontSize: '0.825rem', color: 'text.secondary' } }}
+						sx={{ '& .MuiFormControlLabel-label': { fontSize: 'support', color: 'text.secondary' } }}
 					/>
 					<FormControlLabel
 						control={<Switch size="small" color="warning" checked={onlyAlerts} onChange={(e) => onOnlyAlerts(e.target.checked)} />}
 						label={`Con alertas (${alertsCount})`}
-						sx={{ '& .MuiFormControlLabel-label': { fontSize: '0.825rem', color: alertsCount > 0 ? 'warning.main' : 'text.secondary' } }}
+						sx={{ '& .MuiFormControlLabel-label': { fontSize: 'support', color: alertsCount > 0 ? 'warning.main' : 'text.secondary' } }}
 					/>
 				</Stack>
 			</Stack>

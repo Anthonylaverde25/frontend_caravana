@@ -48,7 +48,7 @@ export function TasksDrawerHeader({
 					heroicons-outline:check-circle
 				</FuseSvgIcon>
 				<Box sx={{ minWidth: 0, flex: 1 }}>
-					<Typography sx={{ fontSize: '1.05rem', fontWeight: 600, lineHeight: 1.2, color: 'text.primary' }}>
+					<Typography sx={{ fontSize: 'section', fontWeight: 600, lineHeight: 1.2, color: 'text.primary' }}>
 						Tareas
 					</Typography>
 					<Typography

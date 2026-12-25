@@ -26,10 +26,9 @@ interface KpiCardProps {
 	title: string;
 	value: ReactNode;
 	caption: ReactNode;
-	color?: string;
 }
 
-function KpiCard({ title, value, caption, color = 'text.secondary' }: KpiCardProps) {
+function KpiCard({ title, value, caption }: KpiCardProps) {
 	return (
 		<Paper
 			elevation={0}
@@ -37,7 +36,7 @@ function KpiCard({ title, value, caption, color = 'text.secondary' }: KpiCardPro
 		>
 			<Typography
 				variant="caption"
-				sx={{ color, fontWeight: 600, fontSize: 'min', }}
+				sx={{ color: 'text.secondary', fontWeight: 600, fontSize: 'min' }}
 			>
 				{title}
 			</Typography>
@@ -112,7 +111,6 @@ export function ServiceOrdersKpiStrip({ orders, onOpenTray }: ServiceOrdersKpiSt
 			/>
 			<KpiCard
 				title="Abiertas"
-				color="info.main"
 				value={metrics.open}
 				caption={
 					metrics.open > 0 ? (
@@ -131,13 +129,11 @@ export function ServiceOrdersKpiStrip({ orders, onOpenTray }: ServiceOrdersKpiSt
 			/>
 			<KpiCard
 				title="Cerradas"
-				color="success.main"
 				value={metrics.closed}
 				caption="con su diagnóstico"
 			/>
 			<KpiCard
 				title="Preñez final"
-				color="success.main"
 				value={metrics.rate !== null ? `${metrics.rate.toFixed(1)}%` : '—'}
 				caption={metrics.diagnosed > 0 ? `${metrics.pregnant} de ${metrics.diagnosed} diagnosticadas` : 'sin órdenes cerradas'}
 			/>

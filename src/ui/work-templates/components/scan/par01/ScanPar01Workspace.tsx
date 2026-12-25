@@ -91,8 +91,8 @@ export const ScanPar01Workspace: React.FC<ScanPar01WorkspaceProps> = ({
     <Box>
       <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', flexDirection: 'column', gap: 1.5 }}>
         <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" useFlexGap>
-          <Box sx={{ pl: 1.5, borderLeft: '3px solid #0a6ed1', mr: 1 }}>
-            <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}>
+          <Box sx={{ pl: 1.5, borderLeft: '3px solid', borderLeftColor: 'primary.main', mr: 1 }}>
+            <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: 1 }}>
               Hojas de la recorrida ({state.pages.length})
             </Typography>
           </Box>
@@ -105,11 +105,11 @@ export const ScanPar01Workspace: React.FC<ScanPar01WorkspaceProps> = ({
               label={`Hoja ${page.hojaNumero ?? idx + 1} ✓ · ${page.rows.length} filas`}
               onClick={page.previewUrl ? () => onPreviewPage(page.previewUrl as string) : undefined}
               onDelete={isSaving || state.pages.length === 1 ? undefined : () => state.removePage(page.key)}
-              sx={{ fontWeight: 700, borderRadius: '4px' }}
+              sx={{ fontWeight: 600, borderRadius: '4px' }}
             />
           ))}
           {state.missingPages.map((n) => (
-            <Chip key={`missing-${n}`} size="small" color="warning" label={`Hoja ${n} falta`} sx={{ fontWeight: 700, borderRadius: '4px' }} />
+            <Chip key={`missing-${n}`} size="small" color="warning" label={`Hoja ${n} falta`} sx={{ fontWeight: 600, borderRadius: '4px' }} />
           ))}
           <Box sx={{ flexGrow: 1 }} />
           <input ref={inputRef} type="file" multiple accept={ACCEPTED_FILE_TYPES} style={{ display: 'none' }} onChange={(e) => handleFiles(e.target.files)} />
@@ -119,7 +119,7 @@ export const ScanPar01Workspace: React.FC<ScanPar01WorkspaceProps> = ({
             startIcon={state.isIdentifying ? <CircularProgress size={14} /> : <NoteAddIcon />}
             disabled={isSaving || state.isIdentifying}
             onClick={() => inputRef.current?.click()}
-            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px' }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
           >
             {state.isIdentifying ? 'Analizando hoja…' : 'Agregar hoja'}
           </Button>
@@ -186,7 +186,7 @@ export const ScanPar01Workspace: React.FC<ScanPar01WorkspaceProps> = ({
               color="info"
               variant="outlined"
               label={state.metadata.raza_modo === 'FIJA' ? 'Raza fija impresa' : 'Códigos de raza (A–D)'}
-              sx={{ fontWeight: 700 }}
+              sx={{ fontWeight: 600 }}
             />
             <TextField
               size="small"
@@ -228,11 +228,11 @@ export const ScanPar01Workspace: React.FC<ScanPar01WorkspaceProps> = ({
 
       <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1 }}>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          <Chip size="small" color="primary" variant="outlined" label={`${tally.news} nueva(s)`} sx={{ fontWeight: 700 }} />
-          <Chip size="small" variant="outlined" label={`${tally.already} ya registrada(s)`} sx={{ fontWeight: 700 }} />
-          <Chip size="small" color="warning" variant="outlined" label={`${tally.overdue} atrasada(s) (N)`} sx={{ fontWeight: 700 }} />
+          <Chip size="small" color="primary" variant="outlined" label={`${tally.news} nueva(s)`} sx={{ fontWeight: 600 }} />
+          <Chip size="small" variant="outlined" label={`${tally.already} ya registrada(s)`} sx={{ fontWeight: 600 }} />
+          <Chip size="small" color="warning" variant="outlined" label={`${tally.overdue} atrasada(s) (N)`} sx={{ fontWeight: 600 }} />
           {tally.differs > 0 && (
-            <Chip size="small" color="warning" label={`${tally.differs} distinta(s) a lo registrado: se conserva lo registrado`} sx={{ fontWeight: 700 }} />
+            <Chip size="small" color="warning" label={`${tally.differs} distinta(s) a lo registrado: se conserva lo registrado`} sx={{ fontWeight: 600 }} />
           )}
         </Stack>
         <Par01WeighLaterBar state={state} order={order} />
@@ -242,7 +242,7 @@ export const ScanPar01Workspace: React.FC<ScanPar01WorkspaceProps> = ({
             Sin marcar = el vientre sigue pendiente. NM = el ternero nació sin vida · M = nació vivo y murió al pie · N = atrasada (pasó su
             FPP sin parir). Lo ya registrado se saltea. La cría nace en el lote actual de su madre.
           </Typography>
-          <Button size="small" onClick={state.addRow} disabled={isSaving} sx={{ textTransform: 'none', fontWeight: 700 }}>
+          <Button size="small" onClick={state.addRow} disabled={isSaving} sx={{ textTransform: 'none', fontWeight: 600 }}>
             + Agregar fila
           </Button>
         </Stack>

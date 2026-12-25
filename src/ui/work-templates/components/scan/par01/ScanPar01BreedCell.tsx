@@ -54,7 +54,7 @@ export const ScanPar01BreedCell: React.FC<ScanPar01BreedCellProps> = ({
         {proposal.breed_name}
         <Box
           component="span"
-          sx={{ color: "success.main", fontSize: "0.72rem", ml: 0.75 }}
+          sx={{ color: "success.main", fontSize: 'min', ml: 0.75 }}
         >
           {proposal.by_threshold ? "propuesta · por umbral" : "propuesta"}
         </Box>

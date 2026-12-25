@@ -76,7 +76,7 @@ export default function PartnerContactsTable({
 										label="Predeterminado"
 										size="small"
 										color="primary"
-										sx={{ fontWeight: 600, fontSize: '0.7rem', height: 22 }}
+										sx={{ fontWeight: 600, fontSize: 'min', height: 22 }}
 									/>
 								) : (
 									<Chip
@@ -85,7 +85,7 @@ export default function PartnerContactsTable({
 										variant="outlined"
 										disabled={busy}
 										onClick={() => onMakeDefault(contact)}
-										sx={{ fontSize: '0.7rem', height: 22 }}
+										sx={{ fontSize: 'min', height: 22 }}
 									/>
 								)}
 							</TableCell>

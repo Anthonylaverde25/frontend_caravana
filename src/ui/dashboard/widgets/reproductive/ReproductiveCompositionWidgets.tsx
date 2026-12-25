@@ -31,9 +31,9 @@ function ThirdRow({ label, pregnant, head, body, tail, emphasis = false }: Third
 	return (
 		<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
 			<Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-				<Typography sx={{ fontSize: '0.8125rem', fontWeight: emphasis ? 700 : 600 }}>{label}</Typography>
+				<Typography sx={{ fontSize: 'support', fontWeight: emphasis ? 600 : 500 }}>{label}</Typography>
 				<Typography
-					sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}
+					sx={{ fontSize: 'support', color: 'text.secondary' }}
 				>{`${pregnant} preñadas`}</Typography>
 			</Box>
 			<Box
@@ -44,7 +44,7 @@ function ThirdRow({ label, pregnant, head, body, tail, emphasis = false }: Third
 					height: 26,
 					borderRadius: '4px',
 					overflow: 'hidden',
-					fontSize: '0.75rem',
+					fontSize: 'min',
 					fontWeight: 600
 				}}
 			>
@@ -141,7 +141,7 @@ export function PhysiologicalStateWidget({ instance }: WidgetRenderProps) {
 							py: 0.75,
 							borderBottom: 1,
 							borderColor: 'divider',
-							fontSize: '0.8125rem',
+							fontSize: 'support',
 							fontVariantNumeric: 'tabular-nums'
 						}}
 					>

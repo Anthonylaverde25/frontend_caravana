@@ -149,7 +149,7 @@ function CreditsReadHint({
 					>
 						{line.warn ? 'heroicons-outline:exclamation-triangle' : 'heroicons-outline:check-circle'}
 					</FuseSvgIcon>
-					<Typography sx={{ fontSize: '0.72rem', color: line.warn ? 'warning.dark' : 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'min', color: line.warn ? 'warning.dark' : 'text.secondary' }}>
 						{line.text}
 					</Typography>
 				</Box>
@@ -165,7 +165,7 @@ function CreditsReadHint({
 						border: 1,
 						borderColor: 'divider',
 						bgcolor: (theme) => alpha(theme.palette.primary.main, 0.06),
-						fontSize: '0.72rem',
+						fontSize: 'min',
 						fontWeight: 600,
 						color: 'primary.main'
 					}}

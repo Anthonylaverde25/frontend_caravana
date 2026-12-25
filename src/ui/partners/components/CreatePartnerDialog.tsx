@@ -154,7 +154,7 @@ function CreatePartnerDialog({ open, onClose, onSuccess, defaultRoles, initialVa
           bgcolor: 'background.paper'
         }}
       >
-        <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+        <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
           Nuevo cliente o proveedor
         </Typography>
         <IconButton onClick={handleClose} size="small" sx={{ color: 'primary.main' }}>
@@ -177,7 +177,7 @@ function CreatePartnerDialog({ open, onClose, onSuccess, defaultRoles, initialVa
             <PartnerGeneralFields register={register} errors={errors} />
             <PartnerRoleFields control={control} errors={errors} />
             <Stack spacing={2}>
-              <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: '1px' }}>
+              <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: '1px' }}>
                 Contacto (opcional)
               </Typography>
               <PartnerContactFields register={register} errors={errors.contact} prefix="contact" />
@@ -216,7 +216,7 @@ function CreatePartnerDialog({ open, onClose, onSuccess, defaultRoles, initialVa
               bgcolor: 'primary.main',
               color: 'primary.contrastText',
               px: 4,
-              fontWeight: 700,
+              fontWeight: 600,
               borderRadius: '6px',
               textTransform: 'none',
               boxShadow: 'none',

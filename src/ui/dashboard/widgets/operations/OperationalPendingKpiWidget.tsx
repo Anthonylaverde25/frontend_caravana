@@ -78,19 +78,19 @@ export function OperationalPendingKpiWidget({ instance }: WidgetRenderProps) {
 			context={
 				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
 					<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-						<Typography component="span" sx={{ fontSize: '0.73rem', color: 'text.secondary' }}>
+						<Typography component="span" sx={{ fontSize: 'min', color: 'text.secondary' }}>
 							Ing / Trasl.
 						</Typography>
-						<Typography component="span" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.primary' }}>
+						<Typography component="span" sx={{ fontSize: 'min', fontWeight: 600, color: 'text.primary' }}>
 							{entryPending + transferPending}
 						</Typography>
 					</Box>
 
 					<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-						<Typography component="span" sx={{ fontSize: '0.73rem', color: 'text.secondary' }}>
+						<Typography component="span" sx={{ fontSize: 'min', color: 'text.secondary' }}>
 							Dest / Part.
 						</Typography>
-						<Typography component="span" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.primary' }}>
+						<Typography component="span" sx={{ fontSize: 'min', fontWeight: 600, color: 'text.primary' }}>
 							{weaningPending + birthPending}
 						</Typography>
 					</Box>

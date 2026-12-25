@@ -59,7 +59,7 @@ export function AssistantDrawerHeader({
 					lucide:bot
 				</FuseSvgIcon>
 				<Box sx={{ minWidth: 0, flex: 1 }}>
-					<Typography sx={{ fontSize: '1.05rem', fontWeight: 600, lineHeight: 1.2, color: 'text.primary' }}>
+					<Typography sx={{ fontSize: 'section', fontWeight: 600, lineHeight: 1.2, color: 'text.primary' }}>
 						XIMON
 					</Typography>
 					{onSelectConversation ? (
@@ -143,7 +143,7 @@ export function AssistantDrawerHeader({
 						</ListItemIcon>
 						<ListItemText
 							primary="Nueva conversación"
-							primaryTypographyProps={{ fontSize: '0.82rem', fontWeight: 600 }}
+							primaryTypographyProps={{ fontSize: 'support', fontWeight: 600 }}
 						/>
 					</MenuItem>
 
@@ -167,7 +167,7 @@ export function AssistantDrawerHeader({
 										<CircularProgress
 											size={12}
 											thickness={5}
-											sx={{ color: '#16a34a' }}
+											sx={{ color: 'tone.done.main' }}
 										/>
 									) : conv.unread ? (
 										<Box
@@ -175,13 +175,13 @@ export function AssistantDrawerHeader({
 												width: 7,
 												height: 7,
 												borderRadius: '50%',
-												bgcolor: '#16a34a'
+												bgcolor: 'primary.main'
 											}}
 										/>
 									) : isActive ? (
 										<FuseSvgIcon
 											size={14}
-											sx={{ color: '#16a34a' }}
+											sx={{ color: 'tone.done.main' }}
 										>
 											heroicons-outline:check
 										</FuseSvgIcon>
@@ -198,8 +198,8 @@ export function AssistantDrawerHeader({
 									primary={conv.title}
 									primaryTypographyProps={{
 										noWrap: true,
-										fontSize: '0.82rem',
-										fontWeight: isActive ? 700 : 500
+										fontSize: 'support',
+										fontWeight: isActive ? 600 : 500
 									}}
 								/>
 							</MenuItem>

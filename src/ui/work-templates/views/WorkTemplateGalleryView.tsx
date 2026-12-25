@@ -159,12 +159,12 @@ export const WorkTemplateGalleryView: React.FC<WorkTemplateGalleryViewProps> = (
 						<Table size="small">
 							<TableHead sx={{ bgcolor: 'action.hover' }}>
 								<TableRow>
-									<TableCell sx={{ fontWeight: 800, width: 110 }}>Código</TableCell>
-									<TableCell sx={{ fontWeight: 800, width: 220 }}>Nombre del Proceso</TableCell>
-									<TableCell sx={{ fontWeight: 800, width: 180 }}>Fase Zootécnica</TableCell>
-									<TableCell sx={{ fontWeight: 800 }}>Fundamento Zootécnico</TableCell>
-									<TableCell sx={{ fontWeight: 800, width: 90, textAlign: 'center' }}>Estado</TableCell>
-									<TableCell sx={{ fontWeight: 800, width: 160, textAlign: 'right' }}>Acciones</TableCell>
+									<TableCell sx={{ fontWeight: 600, width: 110 }}>Código</TableCell>
+									<TableCell sx={{ fontWeight: 600, width: 220 }}>Nombre del Proceso</TableCell>
+									<TableCell sx={{ fontWeight: 600, width: 180 }}>Fase Zootécnica</TableCell>
+									<TableCell sx={{ fontWeight: 600 }}>Fundamento Zootécnico</TableCell>
+									<TableCell sx={{ fontWeight: 600, width: 90, textAlign: 'center' }}>Estado</TableCell>
+									<TableCell sx={{ fontWeight: 600, width: 160, textAlign: 'right' }}>Acciones</TableCell>
 								</TableRow>
 							</TableHead>
 							<TableBody>
@@ -191,8 +191,8 @@ export const WorkTemplateGalleryView: React.FC<WorkTemplateGalleryViewProps> = (
 														bgcolor: 'grey.900',
 														color: 'white',
 														fontFamily: 'monospace',
-														fontWeight: 800,
-														fontSize: '0.75rem',
+														fontWeight: 600,
+														fontSize: 'min',
 														display: 'inline-block'
 													}}
 												>
@@ -200,7 +200,7 @@ export const WorkTemplateGalleryView: React.FC<WorkTemplateGalleryViewProps> = (
 												</Box>
 											</TableCell>
 											<TableCell>
-												<Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'text.primary', fontSize: '0.82rem' }}>
+												<Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.primary', fontSize: 'support' }}>
 													{template.title}
 												</Typography>
 												<Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
@@ -214,8 +214,8 @@ export const WorkTemplateGalleryView: React.FC<WorkTemplateGalleryViewProps> = (
 														label={meta.stageName}
 														size="small"
 														sx={{
-															fontWeight: 700,
-															fontSize: '0.7rem',
+															fontWeight: 600,
+															fontSize: 'min',
 															height: 22,
 															bgcolor: meta.stageBadgeBg,
 															color: meta.stageColor
@@ -224,16 +224,16 @@ export const WorkTemplateGalleryView: React.FC<WorkTemplateGalleryViewProps> = (
 												)}
 											</TableCell>
 											<TableCell>
-												<Typography variant="body2" sx={{ fontSize: '0.78rem', color: 'text.primary', lineHeight: 1.4 }}>
+												<Typography variant="body2" sx={{ fontSize: 'support', color: 'text.primary', lineHeight: 1.4 }}>
 													{meta?.zootechnicalSummary || template.description}
 												</Typography>
 											</TableCell>
 											<TableCell sx={{ textAlign: 'center' }}>
 												<Chip
-													label={isArchived ? 'ARCHIVADA' : 'ACTIVA'}
+													label={isArchived ? 'Archivada' : 'Activa'}
 													size="small"
 													color={isArchived ? 'default' : 'success'}
-													sx={{ fontWeight: 800, fontSize: '0.65rem', height: 20 }}
+													sx={{ fontWeight: 600, fontSize: 'min', height: 20 }}
 												/>
 											</TableCell>
 											<TableCell sx={{ textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
@@ -262,7 +262,7 @@ export const WorkTemplateGalleryView: React.FC<WorkTemplateGalleryViewProps> = (
 																component={Link}
 																to={ximonSheetPath(template.code)}
 																disabled={isArchived}
-																sx={{ color: '#6366f1' }}
+																sx={{ color: 'primary.main' }}
 															>
 																<FuseSvgIcon size={18}>heroicons-outline:camera</FuseSvgIcon>
 															</IconButton>
@@ -304,13 +304,13 @@ export const WorkTemplateGalleryView: React.FC<WorkTemplateGalleryViewProps> = (
 							to={XIMON_SHEET_ROUTE}
 							startIcon={<FuseSvgIcon size={18}>heroicons-outline:camera</FuseSvgIcon>}
 							sx={{
-								bgcolor: '#6366f1',
+								bgcolor: 'primary.main',
 								borderRadius: '8px',
 								px: 2.5,
-								fontWeight: 700,
+								fontWeight: 600,
 								textTransform: 'none',
 								boxShadow: 'none',
-								'&:hover': { bgcolor: '#4f46e5', boxShadow: 'none' }
+								'&:hover': { bgcolor: 'primary.main', boxShadow: 'none' }
 							}}
 						>
 							Escanear con AI

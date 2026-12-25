@@ -36,7 +36,7 @@ export default function PartnerDocumentsTab({ partnerId }: PartnerDocumentsTabPr
 							setStatus(next);
 							setPage(1);
 						}}
-						sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontSize: '0.78rem', height: 28, px: 1.5 } }}
+						sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontSize: 'support', height: 28, px: 1.5 } }}
 					>
 						<ToggleButton value="REGISTERED">Registrados</ToggleButton>
 						<ToggleButton value="VOIDED">Anulados</ToggleButton>

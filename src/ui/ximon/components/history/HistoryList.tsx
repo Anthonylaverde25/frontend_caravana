@@ -52,7 +52,7 @@ export function HistoryList({
 			{error && (
 				<Alert
 					severity="error"
-					sx={{ m: 1.5, fontSize: '0.8rem', py: 0.5 }}
+					sx={{ m: 1.5, fontSize: 'support', py: 0.5 }}
 				>
 					{error}
 				</Alert>
@@ -64,7 +64,7 @@ export function HistoryList({
 				</Box>
 			) : items.length === 0 ? (
 				<Box sx={{ py: 6, px: 3, textAlign: 'center' }}>
-					<Typography sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>
 						{searching
 							? 'No encontramos conversaciones con ese filtro.'
 							: filter === 'archived'

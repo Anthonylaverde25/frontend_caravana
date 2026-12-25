@@ -52,7 +52,7 @@ export const ScanReviewAlerts: React.FC<ScanReviewAlertsProps> = ({
 				<Box>
 					<Typography
 						variant="body2"
-						sx={{ fontWeight: 800, mb: 0.5 }}
+						sx={{ fontWeight: 600, mb: 0.5 }}
 					>
 						El análisis de la imagen falló
 					</Typography>

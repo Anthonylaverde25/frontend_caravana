@@ -29,11 +29,10 @@ interface FiscalTotalsBoxProps {
 
 const subtleBtnSx = {
 	textTransform: 'none',
-	fontSize: '0.74rem',
+	fontSize: 'min',
 	fontWeight: 600,
 	color: 'text.secondary',
-	bgcolor: (theme: any) =>
-		theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+	bgcolor: 'action.hover',
 	border: 1,
 	borderColor: 'divider',
 	borderRadius: '6px',
@@ -47,22 +46,21 @@ const subtleBtnSx = {
 	whiteSpace: 'nowrap',
 	'&:hover': {
 		color: 'text.primary',
-		bgcolor: (theme: any) =>
-			theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.14)' : 'rgba(0, 0, 0, 0.09)',
+		bgcolor: 'action.hover',
 		borderColor: 'text.secondary'
 	}
 };
 
 const Line = ({ label, value }: { label: string; value: string }) => (
 	<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', py: 0.25 }}>
-		<Typography component="dt" sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>
+		<Typography component="dt" sx={{ fontSize: 'support', color: 'text.secondary' }}>
 			{label}
 		</Typography>
 		<Typography
 			component="dd"
 			sx={{
 				m: 0,
-				fontSize: '0.85rem',
+				fontSize: 'data',
 				fontWeight: 600,
 				textAlign: 'right',
 				whiteSpace: 'nowrap',
@@ -126,13 +124,13 @@ export default function FiscalTotalsBox({
 				alignItems="baseline"
 				sx={{ borderTop: 1, borderColor: 'divider', pt: 1.25 }}
 			>
-				<Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: 'text.primary' }}>
+				<Typography sx={{ fontWeight: 600, fontSize: 'section', color: 'text.primary' }}>
 					Total
 				</Typography>
 				<Typography
 					sx={{
-						fontWeight: 800,
-						fontSize: '1.25rem',
+						fontWeight: 600,
+						fontSize: 'title',
 						whiteSpace: 'nowrap',
 						fontVariantNumeric: 'tabular-nums',
 						color: 'text.primary'
@@ -227,11 +225,9 @@ export default function FiscalTotalsBox({
 									<FuseSvgIcon size={14}>heroicons-outline:scale</FuseSvgIcon>
 									<Typography
 										sx={{
-											fontSize: '0.68rem',
-											fontWeight: 800,
+											fontSize: 'min',
+											fontWeight: 600,
 											color: 'text.secondary',
-											textTransform: 'uppercase',
-											letterSpacing: '0.04em'
 										}}
 									>
 										Control con total del papel
@@ -247,8 +243,7 @@ export default function FiscalTotalsBox({
 										}}
 										sx={{
 											color: 'text.secondary',
-											bgcolor: (theme) =>
-												theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+											bgcolor: 'action.hover',
 											border: 1,
 											borderColor: 'divider',
 											borderRadius: '6px',
@@ -277,7 +272,7 @@ export default function FiscalTotalsBox({
 									alignItems: 'center'
 								}}
 							>
-								<Typography sx={{ fontSize: '0.74rem', color: 'text.secondary', lineHeight: 1.3 }}>
+								<Typography sx={{ fontSize: 'min', color: 'text.secondary', lineHeight: 1.3 }}>
 									{declaredFromQr
 										? 'Total del QR de ARCA: se controla contra lo cargado.'
 										: 'Copiá el total del papel para verificar la carga.'}
@@ -309,7 +304,7 @@ export default function FiscalTotalsBox({
 										</FuseSvgIcon>
 									}
 									sx={{
-										fontSize: '0.76rem',
+										fontSize: 'support',
 										py: 0.25,
 										px: 1,
 										borderRadius: '6px',
@@ -343,11 +338,9 @@ export default function FiscalTotalsBox({
 									<FuseSvgIcon size={14}>heroicons-outline:document-text</FuseSvgIcon>
 									<Typography
 										sx={{
-											fontSize: '0.68rem',
-											fontWeight: 800,
+											fontSize: 'min',
+											fontWeight: 600,
 											color: 'text.secondary',
-											textTransform: 'uppercase',
-											letterSpacing: '0.04em'
 										}}
 									>
 										Nota interna
@@ -374,7 +367,7 @@ export default function FiscalTotalsBox({
 									)}
 								</Stack>
 							</Box>
-							<Typography sx={{ fontSize: '0.78rem', color: 'text.primary', whiteSpace: 'pre-wrap' }}>
+							<Typography sx={{ fontSize: 'support', color: 'text.primary', whiteSpace: 'pre-wrap' }}>
 								{notes}
 							</Typography>
 						</Box>

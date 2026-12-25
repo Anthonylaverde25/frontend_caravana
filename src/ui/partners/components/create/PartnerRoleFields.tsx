@@ -19,7 +19,7 @@ export default function PartnerRoleFields({ control, errors }: PartnerRoleFields
 		<Stack spacing={1}>
 			<Typography
 				variant="overline"
-				sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: '1px' }}
+				sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: '1px' }}
 			>
 				Roles
 			</Typography>

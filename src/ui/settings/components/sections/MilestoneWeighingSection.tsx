@@ -87,7 +87,7 @@ export default function MilestoneWeighingSection() {
 			) : isError ? (
 				<Alert
 					severity="error"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					No se pudieron cargar los plazos de pesada.
 				</Alert>
@@ -133,12 +133,12 @@ export default function MilestoneWeighingSection() {
 								<Alert
 									key={milestone}
 									severity="error"
-									sx={{ fontSize: '0.8rem', py: 0.5 }}
+									sx={{ fontSize: 'support', py: 0.5 }}
 								>
 									{milestone === 'BIRTH' ? 'Peso al nacer' : 'Peso de destete'}: {p}
 								</Alert>
 							))}
-					<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 						Los días se cuentan desde el nacimiento o el destete. Una cría que se pesa después queda en
 						«Pesadas pendientes» con su etapa; pasado el último aviso, el peso ya no es de nacimiento o
 						destete: se toma como pesada de control y se abre una novedad. Cambiar los plazos no cambia los

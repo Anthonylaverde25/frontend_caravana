@@ -23,8 +23,7 @@ export const ScanIng01Toolbar: React.FC<ScanIng01ToolbarProps> = ({
 	totalRows,
 	onAddRow
 }) => {
-	const isDark = useTheme().palette.mode === 'dark';
-	const activeColor = isDark ? '#60a5fa' : '#0a6ed1';
+	const activeColor = useTheme().palette.primary.main;
 	const filters: { id: Ing01RowFilter; label: string }[] = [
 		{ id: 'ALL', label: `Todos (${totalRows})` },
 		{ id: 'VALID', label: 'Validados' },
@@ -47,7 +46,7 @@ export const ScanIng01Toolbar: React.FC<ScanIng01ToolbarProps> = ({
 				sx={{
 					flexGrow: 1,
 					maxWidth: { md: 380 },
-					'& .MuiOutlinedInput-root': { borderRadius: '6px', fontSize: '0.85rem' }
+					'& .MuiOutlinedInput-root': { borderRadius: '6px', fontSize: 'data' }
 				}}
 				InputProps={{
 					startAdornment: (
@@ -83,8 +82,8 @@ export const ScanIng01Toolbar: React.FC<ScanIng01ToolbarProps> = ({
 						p: 0.25,
 						borderRadius: '8px',
 						border: '1px solid',
-						borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-						bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc'
+						borderColor: 'divider',
+						bgcolor: 'background.default'
 					}}
 				>
 					{filters.map((item) => {
@@ -99,17 +98,15 @@ export const ScanIng01Toolbar: React.FC<ScanIng01ToolbarProps> = ({
 									px: 1.25,
 									height: 26,
 									borderRadius: '6px',
-									fontSize: '0.72rem',
+									fontSize: 'min',
 									fontWeight: isSelected ? 600 : 500,
 									textTransform: 'none',
-									color: isSelected ? activeColor : isDark ? '#94a3b8' : '#64748b',
+									color: isSelected ? activeColor : 'text.secondary',
 									bgcolor: isSelected ? alpha(activeColor, 0.12) : 'transparent',
 									'&:hover': {
 										bgcolor: isSelected
 											? alpha(activeColor, 0.16)
-											: isDark
-												? 'rgba(255, 255, 255, 0.07)'
-												: '#edf1f5'
+											: 'action.hover'
 									}
 								}}
 							>
@@ -124,7 +121,7 @@ export const ScanIng01Toolbar: React.FC<ScanIng01ToolbarProps> = ({
 					size="small"
 					startIcon={<AddIcon />}
 					onClick={onAddRow}
-					sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px' }}
+					sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
 				>
 					Agregar Fila
 				</Button>

@@ -25,7 +25,7 @@ export default function RevokeMcpConnectionDialog({ connection, onClose }: { con
 
 	return (
 		<CatalogDialogFrame open={!!connection} title="Revocar conexión" onClose={onClose} onSubmit={submit} submitLabel="Revocar" pending={isPending} error={error}>
-			<Typography sx={{ fontSize: '0.9rem' }}>
+			<Typography sx={{ fontSize: 'data' }}>
 				<strong>{connection?.name}</strong> dejará de poder consultar los datos del establecimiento desde su próxima pregunta.
 				Para volver a conectarlo hay que autorizarlo de nuevo.
 			</Typography>

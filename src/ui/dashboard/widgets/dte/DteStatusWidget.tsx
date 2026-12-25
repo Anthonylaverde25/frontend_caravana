@@ -47,7 +47,7 @@ export function DteStatusWidget({ instance }: WidgetRenderProps) {
 				'& .MuiToggleButton-root': {
 					py: 0.25,
 					px: 1,
-					fontSize: '0.72rem',
+					fontSize: 'min',
 					textTransform: 'none',
 					fontWeight: 600,
 					borderRadius: '4px'
@@ -176,10 +176,7 @@ export function DteStatusWidget({ instance }: WidgetRenderProps) {
 									xs: idx >= 2 ? 1 : 0,
 									sm: 0
 								},
-								borderColor: (t) =>
-									t.palette.mode === 'dark'
-										? 'rgba(255,255,255,0.07)'
-										: 'rgba(15,23,42,0.07)',
+								borderColor: 'primary.main',
 								bgcolor: (theme) =>
 									isZero
 										? theme.palette.mode === 'dark'
@@ -202,14 +199,14 @@ export function DteStatusWidget({ instance }: WidgetRenderProps) {
 									/>
 									<Typography
 										noWrap
-										sx={{ fontSize: '0.75rem', fontWeight: 600, color: isZero ? 'text.disabled' : 'text.secondary' }}
+										sx={{ fontSize: 'min', fontWeight: 600, color: isZero ? 'text.disabled' : 'text.secondary' }}
 									>
 										{stage.label}
 									</Typography>
 								</Box>
 								<Typography
 									sx={{
-										fontSize: '0.72rem',
+										fontSize: 'min',
 										fontWeight: 600,
 										color: isZero ? 'text.disabled' : 'text.secondary',
 										fontVariantNumeric: 'tabular-nums'
@@ -222,8 +219,8 @@ export function DteStatusWidget({ instance }: WidgetRenderProps) {
 							<Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5 }}>
 								<Typography
 									sx={{
-										fontSize: '1.25rem',
-										fontWeight: 700,
+										fontSize: 'title',
+										fontWeight: 600,
 										lineHeight: 1.1,
 										letterSpacing: '-0.02em',
 										color: isZero ? 'text.disabled' : 'text.primary',
@@ -232,7 +229,7 @@ export function DteStatusWidget({ instance }: WidgetRenderProps) {
 								>
 									{formatNumber(primaryVal)}
 								</Typography>
-								<Typography sx={{ fontSize: '0.73rem', color: isZero ? 'text.disabled' : 'text.secondary' }}>
+								<Typography sx={{ fontSize: 'min', color: isZero ? 'text.disabled' : 'text.secondary' }}>
 									{mode === 'heads' ? 'cab.' : 'DTe'}
 								</Typography>
 							</Box>
@@ -241,7 +238,7 @@ export function DteStatusWidget({ instance }: WidgetRenderProps) {
 								sx={{
 									display: 'block',
 									mt: 0.375,
-									fontSize: '0.7rem',
+									fontSize: 'min',
 									color: isZero ? 'text.disabled' : 'text.secondary',
 									fontVariantNumeric: 'tabular-nums'
 								}}

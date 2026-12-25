@@ -89,7 +89,7 @@ export default function CountStockDialog({ item, stock, onClose }: CountStockDia
 	return (
 		<Dialog open onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
 			<Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
-				<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+				<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
 					Contar {item.name}
 				</Typography>
 				<IconButton onClick={onClose} sx={{ color: 'primary.main' }}>
@@ -112,7 +112,7 @@ export default function CountStockDialog({ item, stock, onClose }: CountStockDia
 						</Typography>
 					)}
 					{stale && (
-						<Alert severity="warning" sx={{ fontSize: '0.85rem' }}>
+						<Alert severity="warning" sx={{ fontSize: 'data' }}>
 							El saldo cambió mientras contabas (se registró otro movimiento). Revisá lo contado y confirmá de nuevo.
 						</Alert>
 					)}
@@ -129,7 +129,7 @@ export default function CountStockDialog({ item, stock, onClose }: CountStockDia
 						</TextField>
 					</Stack>
 					{difference !== null && (
-						<Typography variant="body2" color={isZero(difference) ? 'success.main' : 'warning.main'} sx={{ fontWeight: 700 }}>
+						<Typography variant="body2" color={isZero(difference) ? 'success.main' : 'warning.main'} sx={{ fontWeight: 600 }}>
 							{isZero(difference) ? 'Sin diferencia: coincide con el sistema.' : `Diferencia ${formatQuantity(difference, symbol)} (${formatMoney(value)} al promedio)`}
 						</Typography>
 					)}
@@ -145,7 +145,7 @@ export default function CountStockDialog({ item, stock, onClose }: CountStockDia
 					Cancelar
 				</Button>
 				<Button variant="contained" onClick={submit} disabled={isPending} startIcon={isPending ? <CircularProgress size={14} color="inherit" /> : undefined}
-					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}>
+					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}>
 					Registrar conteo
 				</Button>
 			</DialogActions>

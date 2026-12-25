@@ -10,12 +10,10 @@ export function KpiBlockView({ block }: { block: KpisBlock }) {
 			{block.title && (
 				<Typography
 					sx={{
-						fontSize: '0.75rem',
-						fontWeight: 700,
+						fontSize: 'min',
+						fontWeight: 600,
 						color: 'text.secondary',
 						mb: 1,
-						textTransform: 'uppercase',
-						letterSpacing: '0.04em'
 					}}
 				>
 					{block.title}
@@ -34,26 +32,26 @@ export function KpiBlockView({ block }: { block: KpisBlock }) {
 						}}
 					>
 						<Typography
-							sx={{ fontSize: '0.72rem', color: 'text.secondary', fontWeight: 600 }}
+							sx={{ fontSize: 'min', color: 'text.secondary', fontWeight: 600 }}
 							noWrap
 						>
 							{item.label}
 						</Typography>
 						<Typography
-							sx={{ fontSize: '1.25rem', fontWeight: 700, color: 'primary.main', lineHeight: 1.3 }}
+							sx={{ fontSize: 'title', fontWeight: 600, color: 'primary.main', lineHeight: 1.3 }}
 						>
 							{formatCell(item.value)}
 							{item.unit && item.value !== null && (
 								<Box
 									component="span"
-									sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary', ml: 0.5 }}
+									sx={{ fontSize: 'support', fontWeight: 600, color: 'text.secondary', ml: 0.5 }}
 								>
 									{item.unit}
 								</Box>
 							)}
 						</Typography>
 						{item.n != null && (
-							<Typography sx={{ fontSize: '0.66rem', color: 'text.disabled' }}>
+							<Typography sx={{ fontSize: 'min', color: 'text.disabled' }}>
 								n = {formatCell(item.n)}
 							</Typography>
 						)}

@@ -42,13 +42,13 @@ export default function AiConnectionsSection() {
 					variant="contained"
 					onClick={() => setIssuing(true)}
 					startIcon={<FuseSvgIcon size={20}>heroicons-outline:key</FuseSvgIcon>}
-					sx={{ bgcolor: 'primary.main', borderRadius: '6px', px: 3, fontWeight: 700, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
+					sx={{ bgcolor: 'primary.main', borderRadius: '6px', px: 3, fontWeight: 600, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
 				>
 					Crear token
 				</Button>
 			}
 		>
-			<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+			<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 				Las conexiones consultan datos de esta empresa con tus permisos y sólo registran tareas, pesajes, consumos de lotes, tactos, partos, abortos, caravaneo de crías, destetes, cambios de categoría, muertes e ingresos de hacienda (DTE y recepción). Cada usuario ve y
 				revoca las suyas.
 			</Alert>
@@ -67,11 +67,11 @@ export default function AiConnectionsSection() {
 					<Typography
 						component="h3"
 						id="mcp-connections"
-						sx={{ fontWeight: 700, fontSize: '1rem' }}
+						sx={{ fontWeight: 600, fontSize: 'section' }}
 					>
 						Tus conexiones{isLoading ? '' : ` (${connections.length})`}
 					</Typography>
-					{summary && <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{summary}</Typography>}
+					{summary && <Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{summary}</Typography>}
 				</Stack>
 				{!isLoading && (
 					<McpConnectionsGrid

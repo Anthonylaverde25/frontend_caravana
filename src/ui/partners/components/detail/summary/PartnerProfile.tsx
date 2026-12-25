@@ -12,7 +12,7 @@ interface PartnerProfileProps {
 	onShowContacts: () => void;
 }
 
-const linkSx = { p: 0, minWidth: 0, fontSize: '0.8125rem', fontWeight: 500, textTransform: 'none' } as const;
+const linkSx = { p: 0, minWidth: 0, fontSize: 'support', fontWeight: 500, textTransform: 'none' } as const;
 
 /**
  * The side sheet of the partner (mirrors HerdBatchProfile): fiscal identity, roles and default contact.
@@ -45,7 +45,7 @@ export default function PartnerProfile({ partner, onEdit, onEditRoles, onShowCon
 						color={partner.is_active ? 'success' : 'default'}
 						size="small"
 						variant="outlined"
-						sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
+						sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
 					/>
 				</Fact>
 				<Fact label="CUIT" mono>
@@ -73,7 +73,7 @@ export default function PartnerProfile({ partner, onEdit, onEditRoles, onShowCon
 
 			<Box sx={{ px: 3, pt: 2.5, borderTop: 1, borderColor: 'divider' }}>
 				<Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.25 }}>
-					<Typography component="h3" sx={{ fontSize: '0.82rem', fontWeight: 700 }}>
+					<Typography component="h3" sx={{ fontSize: 'support', fontWeight: 600 }}>
 						Contacto predeterminado
 					</Typography>
 					<Button variant="text" size="small" onClick={onShowContacts} sx={linkSx}>
@@ -107,7 +107,7 @@ export default function PartnerProfile({ partner, onEdit, onEditRoles, onShowCon
 
 function Label({ children }: { children: React.ReactNode }) {
 	return (
-		<Typography component="dt" sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+		<Typography component="dt" sx={{ fontSize: 'min', color: 'text.secondary' }}>
 			{children}
 		</Typography>
 	);
@@ -119,7 +119,7 @@ function Fact({ label, children, mono = false }: { label: string; children: Reac
 			<Label>{label}</Label>
 			<Typography
 				component="dd"
-				sx={{ m: 0, mt: 0.25, fontSize: '0.8125rem', fontWeight: 500, overflowWrap: 'anywhere', fontFamily: mono ? 'monospace' : undefined }}
+				sx={{ m: 0, mt: 0.25, fontSize: 'support', fontWeight: 500, overflowWrap: 'anywhere', fontFamily: mono ? 'monospace' : undefined }}
 			>
 				{children}
 			</Typography>

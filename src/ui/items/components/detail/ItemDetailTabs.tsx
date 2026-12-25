@@ -59,7 +59,7 @@ export default function ItemDetailTabs({
 						aria-current={active ? 'page' : undefined}
 						sx={{
 							py: 1.25,
-							fontSize: '0.82rem',
+							fontSize: 'support',
 							fontWeight: active ? 600 : 400,
 							color: active ? 'text.primary' : 'text.secondary',
 							borderBottom: 2,

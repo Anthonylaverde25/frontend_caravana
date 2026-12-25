@@ -58,15 +58,15 @@ export function EmptyBoardState({ batchTypeCode, onOpenLibrary, onQuickAdd }: Em
 			>
 				<FuseSvgIcon size={28}>heroicons-outline:rectangle-group</FuseSvgIcon>
 			</Box>
-			<Typography sx={{ fontSize: '1.25rem', fontWeight: 600 }}>El tablero está vacío</Typography>
-			<Typography sx={{ fontSize: '0.875rem', color: 'text.secondary', maxWidth: 460 }}>
+			<Typography sx={{ fontSize: 'title', fontWeight: 600 }}>El tablero está vacío</Typography>
+			<Typography sx={{ fontSize: 'data', color: 'text.secondary', maxWidth: 460 }}>
 				Agregá widgets desde la biblioteca. Después podés moverlos, cambiarles el tamaño o quitarlos.
 			</Typography>
 			<Button
 				variant="contained"
 				onClick={onOpenLibrary}
 				startIcon={<FuseSvgIcon size={16}>heroicons-outline:plus</FuseSvgIcon>}
-				sx={{ px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
+				sx={{ px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
 			>
 				Agregar widget
 			</Button>
@@ -86,10 +86,8 @@ export function EmptyBoardState({ batchTypeCode, onOpenLibrary, onQuickAdd }: Em
 				>
 					<Typography
 						sx={{
-							fontSize: '0.75rem',
+							fontSize: 'min',
 							fontWeight: 600,
-							letterSpacing: '0.06em',
-							textTransform: 'uppercase',
 							color: 'text.secondary'
 						}}
 					>

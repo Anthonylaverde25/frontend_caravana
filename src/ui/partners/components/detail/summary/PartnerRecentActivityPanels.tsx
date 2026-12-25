@@ -93,14 +93,14 @@ export default function PartnerRecentActivityPanels({
 									}}
 								>
 									<Box sx={{ minWidth: 0 }}>
-										<Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.82rem', color: 'primary.main' }}>
+										<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'support', color: 'primary.main' }}>
 											{doc.formattedNumber}
 										</Typography>
 										<Typography variant="caption" color="text.secondary">
 											{formatDate(doc.issuedAt)} · {doc.linesCount} renglones
 										</Typography>
 									</Box>
-									<Typography sx={{ fontWeight: 700, fontSize: '0.82rem', ml: 1.5 }}>
+									<Typography sx={{ fontWeight: 600, fontSize: 'support', ml: 1.5 }}>
 										{doc.type.sign < 0 ? '−' : ''}{formatMoney(doc.totalAmount)}
 									</Typography>
 								</Box>
@@ -135,14 +135,14 @@ export default function PartnerRecentActivityPanels({
 									}}
 								>
 									<Box sx={{ minWidth: 0 }}>
-										<Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.82rem', color: 'primary.main' }}>
+										<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'support', color: 'primary.main' }}>
 											{order.code}
 										</Typography>
 										<Typography variant="caption" color="text.secondary">
 											{order.kind} · {formatDate(order.date)} · {order.heads} cab.
 										</Typography>
 									</Box>
-									<Chip label={order.status} size="small" variant="outlined" sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }} />
+									<Chip label={order.status} size="small" variant="outlined" sx={{ height: 20, fontSize: 'min', fontWeight: 600 }} />
 								</Box>
 							))}
 						</Stack>

@@ -1,9 +1,8 @@
 import { Box, Button, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { DASHBOARD_COLORS } from '../../theme/dashboardTokens';
 
 /** color="inherit" keeps these buttons out of ContrastThemeContext's global primary-button overrides. */
-const BAR_TEXT = '#FFFFFF';
+const BAR_TEXT = 'primary.contrastText';
 
 interface BoardEditBarProps {
 	boardName: string;
@@ -25,14 +24,14 @@ export function BoardEditBar({ boardName, onDiscard, onSave }: BoardEditBarProps
 				gap: 2,
 				px: { xs: 2, sm: 3 },
 				py: 1.25,
-				bgcolor: DASHBOARD_COLORS.accent,
+				bgcolor: 'primary.main',
 				color: BAR_TEXT
 			}}
 		>
 			<FuseSvgIcon size={18}>heroicons-outline:pencil-square</FuseSvgIcon>
 			<Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-				<Typography sx={{ fontSize: '0.875rem', fontWeight: 700 }}>{`Editando “${boardName}”`}</Typography>
-				<Typography sx={{ fontSize: '0.75rem', opacity: 0.85 }}>
+				<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>{`Editando “${boardName}”`}</Typography>
+				<Typography sx={{ fontSize: 'min', opacity: 0.85 }}>
 					Los cambios se aplican al guardar. Arrastrá un widget o usá las flechas para moverlo.
 				</Typography>
 			</Box>
@@ -56,13 +55,13 @@ export function BoardEditBar({ boardName, onDiscard, onSave }: BoardEditBarProps
 				onClick={onSave}
 				sx={{
 					bgcolor: BAR_TEXT,
-					color: DASHBOARD_COLORS.accent,
+					color: 'primary.main',
 					px: 3.5,
-					fontWeight: 700,
+					fontWeight: 600,
 					borderRadius: '6px',
 					textTransform: 'none',
 					boxShadow: 'none',
-					'&:hover': { bgcolor: '#E3EEE7', boxShadow: 'none' }
+					'&:hover': { bgcolor: 'action.hover', boxShadow: 'none' }
 				}}
 			>
 				Guardar tablero

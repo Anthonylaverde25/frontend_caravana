@@ -105,25 +105,25 @@ export const ScanCact01Table: React.FC<ScanCact01TableProps> = ({
         <Table size="small" sx={{ minWidth: 1280, '& .MuiTableCell-root': { borderColor: 'divider' } }}>
           <TableHead>
             <TableRow>
-              <TableCell sx={{ width: 56, fontWeight: 800 }}>Hoja</TableCell>
-              <TableCell sx={{ width: 56, fontWeight: 800 }}>Fila</TableCell>
-              <TableCell sx={{ width: 170, fontWeight: 800 }}>Caravana</TableCell>
-              <TableCell sx={{ width: 110, fontWeight: 800 }}>Peso (kg)</TableCell>
-              <TableCell sx={{ width: 80, fontWeight: 800 }}>Sexo</TableCell>
-              <TableCell sx={{ width: 140, fontWeight: 800 }}>Categoría</TableCell>
-              <TableCell sx={{ width: 110, fontWeight: 800 }}>Dentición</TableCell>
-              <TableCell sx={{ width: 190, fontWeight: 800 }}>Lote destino</TableCell>
-              <TableCell sx={{ width: 96, fontWeight: 800 }}>
+              <TableCell sx={{ width: 56, fontWeight: 600 }}>Hoja</TableCell>
+              <TableCell sx={{ width: 56, fontWeight: 600 }}>Fila</TableCell>
+              <TableCell sx={{ width: 170, fontWeight: 600 }}>Caravana</TableCell>
+              <TableCell sx={{ width: 110, fontWeight: 600 }}>Peso (kg)</TableCell>
+              <TableCell sx={{ width: 80, fontWeight: 600 }}>Sexo</TableCell>
+              <TableCell sx={{ width: 140, fontWeight: 600 }}>Categoría</TableCell>
+              <TableCell sx={{ width: 110, fontWeight: 600 }}>Dentición</TableCell>
+              <TableCell sx={{ width: 190, fontWeight: 600 }}>Lote destino</TableCell>
+              <TableCell sx={{ width: 96, fontWeight: 600 }}>
                 <Tooltip title="Sistema de manejo del lote destino: C corral, P pastura">
                   <span>M</span>
                 </Tooltip>
               </TableCell>
-              <TableCell sx={{ width: 200, fontWeight: 800 }}>
+              <TableCell sx={{ width: 200, fontWeight: 600 }}>
                 <Tooltip title="Categoría o subcategoría nueva, como se escribió en la manga. Vacía = no cambia.">
                   <span>C/S nueva</span>
                 </Tooltip>
               </TableCell>
-              <TableCell sx={{ fontWeight: 800 }}>Observaciones</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>Observaciones</TableCell>
               <TableCell sx={{ width: 56 }} />
             </TableRow>
           </TableHead>
@@ -145,10 +145,10 @@ export const ScanCact01Table: React.FC<ScanCact01TableProps> = ({
               return (
                 <React.Fragment key={row.id}>
                   <TableRow data-scan-row-id={row.id} sx={{ bgcolor: hasErrors && !edited ? (t) => alpha(t.palette.error.main, 0.06) : undefined }}>
-                    <TableCell sx={{ ...cellSx(hasErrors), fontWeight: 700, color: 'text.secondary' }}>
+                    <TableCell sx={{ ...cellSx(hasErrors), fontWeight: 600, color: 'text.secondary' }}>
                       {pageLabelByKey[row.pageKey] ?? '—'}
                     </TableCell>
-                    <TableCell sx={{ ...cellSx(hasErrors), fontWeight: 700, color: 'text.secondary' }}>{index + 1}</TableCell>
+                    <TableCell sx={{ ...cellSx(hasErrors), fontWeight: 600, color: 'text.secondary' }}>{index + 1}</TableCell>
                     <TableCell sx={cellSx(hasErrors)}>
                       <TextField
                         value={row.caravana}
@@ -156,7 +156,7 @@ export const ScanCact01Table: React.FC<ScanCact01TableProps> = ({
                         size="small"
                         fullWidth
                         error={hasErrors && !edited}
-                        InputProps={{ sx: { fontFamily: 'monospace', fontWeight: 800 } }}
+                        InputProps={{ sx: { fontFamily: 'monospace', fontWeight: 600 } }}
                       />
                     </TableCell>
                     <TableCell sx={cellSx(hasErrors)}>
@@ -243,7 +243,7 @@ export const ScanCact01Table: React.FC<ScanCact01TableProps> = ({
                             >
                               <Typography
                                 variant="body2"
-                                sx={{ fontWeight: 800, color: 'text.secondary', whiteSpace: 'nowrap', px: 0.5 }}
+                                sx={{ fontWeight: 600, color: 'text.secondary', whiteSpace: 'nowrap', px: 0.5 }}
                               >
                                 {known.letter}
                                 <Typography component="span" variant="caption" sx={{ ml: 0.5 }}>
@@ -310,7 +310,7 @@ export const ScanCact01Table: React.FC<ScanCact01TableProps> = ({
                           </Box>
                         ))}
                         {edited && (
-                          <Typography variant="caption" sx={{ color: 'info.main', fontWeight: 700 }}>
+                          <Typography variant="caption" sx={{ color: 'info.main', fontWeight: 600 }}>
                             Fila editada: se vuelve a validar al reintentar la carga.
                           </Typography>
                         )}
@@ -325,7 +325,7 @@ export const ScanCact01Table: React.FC<ScanCact01TableProps> = ({
       </Box>
 
       {onAddRow && (
-        <Button startIcon={<AddIcon />} onClick={onAddRow} size="small" sx={{ mt: 1.5, textTransform: 'none', fontWeight: 700 }}>
+        <Button startIcon={<AddIcon />} onClick={onAddRow} size="small" sx={{ mt: 1.5, textTransform: 'none', fontWeight: 600 }}>
           Agregar animal
         </Button>
       )}

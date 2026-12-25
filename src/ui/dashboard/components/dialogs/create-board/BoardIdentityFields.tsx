@@ -25,7 +25,7 @@ export function BoardIdentityFields({ name, icon, onNameChange, onIconChange }: 
 			<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
 				<Typography
 					id="board-icon-label"
-					sx={{ fontSize: '0.8125rem', fontWeight: 600 }}
+					sx={{ fontSize: 'support', fontWeight: 600 }}
 				>
 					Ícono
 				</Typography>

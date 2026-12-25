@@ -100,13 +100,13 @@ export function AddWidgetDialog({
 				<Typography
 					id="add-widget-title"
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					Agregar widget
 				</Typography>
 				<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
 					<Typography
-						sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}
+						sx={{ fontSize: 'support', color: 'text.secondary' }}
 					>{`${boardWidgets.length} widgets en el tablero`}</Typography>
 					<IconButton
 						onClick={onClose}
@@ -168,7 +168,7 @@ export function AddWidgetDialog({
 					gap: 2
 				}}
 			>
-				<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 					Se agrega al final del tablero. Después podés moverlo.
 				</Typography>
 				<Box sx={{ display: 'flex', gap: 1 }}>
@@ -187,7 +187,7 @@ export function AddWidgetDialog({
 							bgcolor: 'primary.main',
 							color: 'primary.contrastText',
 							px: 3.5,
-							fontWeight: 700,
+							fontWeight: 600,
 							borderRadius: '6px',
 							textTransform: 'none',
 							boxShadow: 'none',

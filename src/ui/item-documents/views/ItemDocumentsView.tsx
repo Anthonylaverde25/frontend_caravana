@@ -86,7 +86,7 @@ export default function ItemDocumentsView() {
 						Transferir
 					</Button>
 					<Button variant="contained" onClick={() => setConsuming(true)} startIcon={<FuseSvgIcon size={20}>heroicons-outline:beaker</FuseSvgIcon>}
-						sx={{ bgcolor: 'primary.main', borderRadius: '6px', px: 3, fontWeight: 700, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}>
+						sx={{ bgcolor: 'primary.main', borderRadius: '6px', px: 3, fontWeight: 600, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}>
 						Registrar consumo
 					</Button>
 				</Stack>

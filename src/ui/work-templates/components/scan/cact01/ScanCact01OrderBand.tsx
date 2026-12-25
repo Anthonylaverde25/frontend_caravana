@@ -72,11 +72,11 @@ export const ScanCact01OrderBand: React.FC<ScanCact01OrderBandProps> = ({ state,
           <FuseSvgIcon size={18} sx={{ color: `${tone}.main` }}>
             heroicons-outline:clipboard-document-check
           </FuseSvgIcon>
-          <Typography sx={{ fontWeight: 800, fontFamily: 'monospace', letterSpacing: '0.5px' }}>
-            ORDEN {order.code}
+          <Typography sx={{ fontWeight: 600, fontFamily: 'monospace', letterSpacing: '0.5px' }}>
+            Orden {order.code}
           </Typography>
           <TransferOrderStatusChip status={order.status} />
-          <Typography variant="body2" sx={{ fontWeight: 700 }}>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
             Lote {order.source_batch.name} · {order.planned_head_count} cabezas ordenadas
           </Typography>
           {order.moved_head_count > 0 && (

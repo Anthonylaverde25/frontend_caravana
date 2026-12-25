@@ -44,7 +44,7 @@ export const ScanLser01Table: React.FC<ScanLser01TableProps> = ({
       <SheetGrid minWidth={760} maxHeight="calc(var(--page-height, 100vh) - 360px)">
         <TableHead>
           <TableRow>
-            <TableCell sx={{ ...indexSx, fontWeight: 700 }}>#</TableCell>
+            <TableCell sx={{ ...indexSx, fontWeight: 600 }}>#</TableCell>
             <TableCell sx={{ ...headSx, minWidth: 200 }}>Caravana</TableCell>
             <TableCell sx={{ ...headSx, minWidth: 220 }}>Lote</TableCell>
             <TableCell sx={{ ...headSx, minWidth: 240 }}>Observaciones</TableCell>
@@ -72,7 +72,7 @@ export const ScanLser01Table: React.FC<ScanLser01TableProps> = ({
       </SheetGrid>
 
       {onAddRow && (
-        <Button startIcon={<AddIcon />} onClick={onAddRow} size="small" sx={{ mt: 1.5, textTransform: 'none', fontWeight: 700 }}>
+        <Button startIcon={<AddIcon />} onClick={onAddRow} size="small" sx={{ mt: 1.5, textTransform: 'none', fontWeight: 600 }}>
           Agregar vientre
         </Button>
       )}

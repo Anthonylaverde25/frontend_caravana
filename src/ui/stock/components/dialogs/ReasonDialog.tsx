@@ -46,7 +46,7 @@ export default function ReasonDialog(props: ReasonDialogProps) {
 	return (
 		<Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
 			<Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
-				<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+				<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
 					{title}
 				</Typography>
 				<IconButton onClick={onClose} sx={{ color: 'primary.main' }}>
@@ -64,10 +64,10 @@ export default function ReasonDialog(props: ReasonDialogProps) {
 					</Stack>
 					<TextField label={reasonLabel} variant="filled" fullWidth multiline minRows={2} value={reason} InputProps={filled} autoFocus
 						onChange={(e) => setReason(e.target.value)} error={missing} helperText={missing ? `Completá: ${reasonLabel.toLowerCase()}.` : ' '} />
-					<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+					<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 						{note}
 					</Alert>
-					{error && <Alert severity="error" sx={{ fontSize: '0.85rem' }}>{error}</Alert>}
+					{error && <Alert severity="error" sx={{ fontSize: 'data' }}>{error}</Alert>}
 				</Stack>
 			</DialogContent>
 			<DialogActions sx={{ p: 2, px: 3, bgcolor: 'background.default', borderTop: 1, borderColor: 'divider', justifyContent: 'space-between' }}>
@@ -75,7 +75,7 @@ export default function ReasonDialog(props: ReasonDialogProps) {
 					Cancelar
 				</Button>
 				<Button variant="contained" color={confirmColor} onClick={confirm} disabled={busy} startIcon={busy ? <CircularProgress size={14} color="inherit" /> : undefined}
-					sx={{ px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}>
+					sx={{ px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}>
 					{confirmLabel}
 				</Button>
 			</DialogActions>

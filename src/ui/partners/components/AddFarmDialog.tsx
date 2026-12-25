@@ -80,7 +80,7 @@ function AddFarmDialog({ open, onClose, onAdd }: AddFarmDialogProps) {
           bgcolor: 'background.paper'
         }}
       >
-        <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+        <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
           Nuevo Establecimiento
         </Typography>
         <IconButton onClick={handleClose} size="small" sx={{ color: 'primary.main' }}>
@@ -177,7 +177,7 @@ function AddFarmDialog({ open, onClose, onAdd }: AddFarmDialogProps) {
               color: 'primary.contrastText',
               borderRadius: '6px',
               textTransform: 'none',
-              fontWeight: 700,
+              fontWeight: 600,
               boxShadow: 'none',
               '&:hover': { bgcolor: 'primary.dark' }
             }}

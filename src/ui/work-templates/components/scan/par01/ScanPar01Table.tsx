@@ -82,10 +82,10 @@ export const ScanPar01Table: React.FC<ScanPar01TableProps> = ({
   const head = {
     ...cellSx,
     bgcolor: headerBg,
-    fontWeight: 700,
+    fontWeight: 600,
     px: 1.25,
     py: 1,
-    fontSize: "0.74rem",
+    fontSize: "support",
   };
 
   return (

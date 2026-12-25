@@ -35,7 +35,7 @@ export function EntityListGrid<T>({ title, columns, rows, rowKey, empty, footer 
 
 	return (
 		<>
-			<Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 1 }}>{title}</Typography>
+			<Typography sx={{ fontWeight: 600, fontSize: 'data', mb: 1 }}>{title}</Typography>
 			<SheetGrid
 				minWidth={columns.reduce((sum, c) => sum + (c.width ?? 100), 0)}
 				maxHeight={480}
@@ -74,7 +74,7 @@ export function EntityListGrid<T>({ title, columns, rows, rowKey, empty, footer 
 												...textCellSx,
 												whiteSpace: 'nowrap',
 												fontVariantNumeric: 'tabular-nums',
-												...(column.tag && { fontFamily: 'monospace', fontWeight: 700 })
+												...(column.tag && { fontVariantNumeric: 'tabular-nums', fontWeight: 600 })
 											}}
 										>
 											{ref && drawer ? (

@@ -55,8 +55,8 @@ export const ScanCact01DestinationsPanel: React.FC<ScanCact01DestinationsPanelPr
   return (
     <Box sx={{ px: 2, py: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
       <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.5 }}>
-        <Box sx={{ pl: 1.5, borderLeft: '3px solid #0a6ed1' }}>
-          <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}>
+        <Box sx={{ pl: 1.5, borderLeft: '3px solid', borderLeftColor: 'primary.main' }}>
+          <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: 1 }}>
             {perAnimal ? 'Destinos por animal' : 'Destinos leídos'} ({cards.length})
             {destinationActivityName ? ` · ${destinationActivityName}` : ''}
           </Typography>

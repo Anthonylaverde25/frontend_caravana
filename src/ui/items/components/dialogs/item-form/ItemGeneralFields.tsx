@@ -38,7 +38,7 @@ export default function ItemGeneralFields({ register, errors, serverErrors, code
 				fullWidth
 				error={!!errors.code || !!serverErrors.code}
 				helperText={errors.code?.message ?? serverErrors.code ?? codeHint}
-				inputProps={{ style: { textTransform: 'uppercase', fontFamily: 'monospace' } }}
+				inputProps={{ style: { textTransform: 'uppercase', fontVariantNumeric: 'tabular-nums' } }}
 				sx={inputSx}
 			/>
 			<TextField

@@ -63,7 +63,7 @@ export default function FiscalEntryActions({
 					)
 				}
 				sx={{
-					fontWeight: 700,
+					fontWeight: 600,
 					textTransform: 'none',
 					borderRadius: '6px',
 					boxShadow: 'none'

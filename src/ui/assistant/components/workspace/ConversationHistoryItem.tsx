@@ -82,8 +82,8 @@ export function ConversationHistoryItem({
 
 	if (confirmDelete) {
 		return (
-			<Box sx={{ ...rowSx, bgcolor: 'rgba(239, 68, 68, 0.06)' }}>
-				<Typography sx={{ fontSize: '0.78rem', fontWeight: 600, color: 'error.main' }}>
+			<Box sx={{ ...rowSx, bgcolor: 'tone.danger.soft' }}>
+				<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'error.main' }}>
 					¿Eliminar esta conversación?
 				</Typography>
 				<Box sx={{ display: 'flex', gap: 0.5 }}>
@@ -92,7 +92,7 @@ export function ConversationHistoryItem({
 						variant="text"
 						disabled={busy}
 						onClick={() => setConfirmDelete(false)}
-						sx={{ textTransform: 'none', fontSize: '0.74rem', minWidth: 'auto', px: 1 }}
+						sx={{ textTransform: 'none', fontSize: 'min', minWidth: 'auto', px: 1 }}
 					>
 						Cancelar
 					</Button>
@@ -102,7 +102,7 @@ export function ConversationHistoryItem({
 						color="error"
 						disabled={busy}
 						onClick={() => void onDelete(item.id)}
-						sx={{ textTransform: 'none', fontSize: '0.74rem', boxShadow: 'none', px: 1.25 }}
+						sx={{ textTransform: 'none', fontSize: 'min', boxShadow: 'none', px: 1.25 }}
 					>
 						Eliminar
 					</Button>
@@ -124,7 +124,7 @@ export function ConversationHistoryItem({
 					onChange={(event) => setTitleDraft(event.target.value.slice(0, 120))}
 					onKeyDown={handleRenameKeyDown}
 					sx={{
-						'& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRadius: '6px', fontSize: '0.82rem' }
+						'& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRadius: '6px', fontSize: 'support' }
 					}}
 				/>
 				<IconButton
@@ -160,7 +160,7 @@ export function ConversationHistoryItem({
 				<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
 					<Typography
 						noWrap
-						sx={{ fontSize: '0.84rem', fontWeight: 600, color: 'text.primary' }}
+						sx={{ fontSize: 'support', fontWeight: 600, color: 'text.primary' }}
 					>
 						{item.title}
 					</Typography>
@@ -170,15 +170,15 @@ export function ConversationHistoryItem({
 							label={isPending ? 'En curso' : 'Abierta'}
 							sx={{
 								height: 18,
-								fontSize: '0.64rem',
-								fontWeight: 700,
-								bgcolor: isPending ? 'rgba(22, 163, 74, 0.14)' : 'action.selected',
-								color: isPending ? '#16a34a' : 'text.secondary'
+								fontSize: 'min',
+								fontWeight: 600,
+								bgcolor: isPending ? 'tone.done.soft' : 'action.selected',
+								color: isPending ? 'tone.done.main' : 'text.secondary'
 							}}
 						/>
 					)}
 				</Box>
-				<Typography sx={{ fontSize: '0.7rem', color: 'text.secondary', mt: 0.25 }}>
+				<Typography sx={{ fontSize: 'min', color: 'text.secondary', mt: 0.25 }}>
 					{formatDate(item.last_message_at ?? item.created_at)}
 				</Typography>
 			</Box>

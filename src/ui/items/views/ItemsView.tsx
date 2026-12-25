@@ -107,7 +107,7 @@ export default function ItemsView() {
 					variant="contained"
 					startIcon={<FuseSvgIcon size={20}>heroicons-outline:plus-circle</FuseSvgIcon>}
 					onClick={() => (isSemen ? setReceivingSemen(true) : setCreating(true))}
-					sx={{ bgcolor: 'primary.main', borderRadius: '6px', px: 3, fontWeight: 700, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
+					sx={{ bgcolor: 'primary.main', borderRadius: '6px', px: 3, fontWeight: 600, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
 				>
 					{isSemen ? 'Ingresar semen' : 'Nuevo ítem'}
 				</Button>

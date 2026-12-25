@@ -1,6 +1,5 @@
 import { ReactNode } from 'react';
 import { Box, Paper, Typography } from '@mui/material';
-import { DASHBOARD_SURFACE } from '../../theme/dashboardTokens';
 import { AskXimonAction } from '../board/AskXimonContext';
 import { askXimonRevealSx } from '../board/askXimonRevealSx';
 
@@ -34,18 +33,15 @@ export function KpiCard({ label, status, value, unit, visual, context, footnote 
 				display: 'flex',
 				flexDirection: 'column',
 				border: 1,
-				borderColor: (theme) =>
-					theme.palette.mode === 'dark' ? DASHBOARD_SURFACE.cardBorderDark : DASHBOARD_SURFACE.cardBorderLight,
+				borderColor: 'divider',
 				borderRadius: '6px',
 				bgcolor: 'background.paper',
-				boxShadow: (theme) =>
-					theme.palette.mode === 'dark' ? DASHBOARD_SURFACE.cardShadowDark : DASHBOARD_SURFACE.cardShadowLight,
+				boxShadow: 'none',
 				overflow: 'hidden',
 				transition: 'border-color 140ms ease, box-shadow 140ms ease',
 				...askXimonRevealSx,
 				'&:hover': {
-					borderColor: (theme) =>
-						theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.22)' : '#B8C4D0',
+					borderColor: 'divider',
 					boxShadow: (theme) =>
 						theme.palette.mode === 'dark'
 							? '0 2px 6px rgba(0,0,0,0.45)'
@@ -63,14 +59,13 @@ export function KpiCard({ label, status, value, unit, visual, context, footnote 
 					gap: 0.75,
 					borderBottom: 1,
 					borderColor: 'divider',
-					bgcolor: (theme) =>
-						theme.palette.mode === 'dark' ? DASHBOARD_SURFACE.headerBgDark : DASHBOARD_SURFACE.headerBgLight
+					bgcolor: 'background.default'
 				}}
 			>
 				<Typography
 					sx={{
-						fontSize: '0.78125rem',
-						fontWeight: 700,
+						fontSize: 'support',
+						fontWeight: 600,
 						letterSpacing: '-0.01em',
 						color: 'text.primary',
 						lineHeight: 1.25
@@ -106,8 +101,8 @@ export function KpiCard({ label, status, value, unit, visual, context, footnote 
 						<Box sx={{ display: 'inline-flex', alignItems: 'baseline', gap: 0.5, minWidth: 0 }}>
 							<Typography
 								sx={{
-									fontSize: { xs: '1.5rem', sm: '1.7rem' },
-									fontWeight: 700,
+									fontSize: 'figure',
+									fontWeight: 600,
 									letterSpacing: '-0.03em',
 									lineHeight: 1.05,
 									fontVariantNumeric: 'tabular-nums',
@@ -117,7 +112,7 @@ export function KpiCard({ label, status, value, unit, visual, context, footnote 
 								{value}
 							</Typography>
 							{unit && (
-								<Typography sx={{ fontSize: '0.75rem', fontWeight: 500, color: 'text.secondary' }}>
+								<Typography sx={{ fontSize: 'min', fontWeight: 500, color: 'text.secondary' }}>
 									{unit}
 								</Typography>
 							)}
@@ -133,7 +128,7 @@ export function KpiCard({ label, status, value, unit, visual, context, footnote 
 				<Box
 					sx={{
 						mt: 'auto',
-						fontSize: '0.75rem',
+						fontSize: 'min',
 						color: 'text.secondary',
 						lineHeight: 1.35,
 						fontVariantNumeric: 'tabular-nums',
@@ -151,9 +146,8 @@ export function KpiCard({ label, status, value, unit, visual, context, footnote 
 						py: 0.875,
 						borderTop: 1,
 						borderColor: 'divider',
-						bgcolor: (theme) =>
-							theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.015)' : 'rgba(15,23,42,0.012)',
-						fontSize: '0.6875rem',
+						bgcolor: 'primary.soft',
+						fontSize: 'min',
 						color: 'text.secondary',
 						display: 'flex',
 						alignItems: 'center',

@@ -18,10 +18,10 @@ function Fact({ label, value }: { label: string; value: string }) {
 			spacing={2}
 			sx={{ py: 0.75 }}
 		>
-			<Typography sx={{ width: 190, flexShrink: 0, fontSize: '0.8rem', color: 'text.secondary' }}>
+			<Typography sx={{ width: 190, flexShrink: 0, fontSize: 'support', color: 'text.secondary' }}>
 				{label}
 			</Typography>
-			<Typography sx={{ fontSize: '0.85rem', fontWeight: 500, wordBreak: 'break-word' }}>{value}</Typography>
+			<Typography sx={{ fontSize: 'data', fontWeight: 500, wordBreak: 'break-word' }}>{value}</Typography>
 		</Stack>
 	);
 }
@@ -53,7 +53,7 @@ export default function AiActivityDetailDialog({ row, siblings, onClose, onOpenS
 					>
 						<Typography
 							variant="h6"
-							sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+							sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 						>
 							{row.action.label} · {row.subject.label}
 						</Typography>
@@ -107,13 +107,13 @@ export default function AiActivityDetailDialog({ row, siblings, onClose, onOpenS
 						{siblings.length > 0 && (
 							<>
 								<Divider sx={{ my: 1.5 }} />
-								<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', mb: 0.5 }}>
+								<Typography sx={{ fontSize: 'support', color: 'text.secondary', mb: 0.5 }}>
 									En el mismo pedido también se registró:
 								</Typography>
 								{siblings.map((s) => (
 									<Typography
 										key={s.id}
-										sx={{ fontSize: '0.85rem', py: 0.25 }}
+										sx={{ fontSize: 'data', py: 0.25 }}
 									>
 										<strong>{s.subject.label}</strong> · {s.summary}
 									</Typography>
@@ -147,7 +147,7 @@ export default function AiActivityDetailDialog({ row, siblings, onClose, onOpenS
 								bgcolor: 'primary.main',
 								color: 'primary.contrastText',
 								px: 3.5,
-								fontWeight: 700,
+								fontWeight: 600,
 								borderRadius: '6px',
 								textTransform: 'none',
 								boxShadow: 'none',

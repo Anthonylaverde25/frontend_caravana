@@ -3,7 +3,7 @@ import { useTheme } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useNavigate } from 'react-router';
 import { useCriticalAlerts } from '../../hooks/useCriticalAlerts';
-import { DASHBOARD_COLORS, DASHBOARD_SURFACE, toneColors } from '../../theme/dashboardTokens';
+import { DASHBOARD_COLORS, toneColors } from '../../theme/dashboardTokens';
 import { BoardWidgetInstance, WidgetRenderProps, getEffectiveDimensions } from '../../types/dashboard.types';
 import { AskXimonAction } from '../board/AskXimonContext';
 import { askXimonRevealSx } from '../board/askXimonRevealSx';
@@ -54,12 +54,10 @@ export function CriticalAlertsAside({ className, instance }: CriticalAlertsAside
 				display: 'flex',
 				flexDirection: 'column',
 				border: 1,
-				borderColor: (t) =>
-					t.palette.mode === 'dark' ? DASHBOARD_SURFACE.cardBorderDark : DASHBOARD_SURFACE.cardBorderLight,
+				borderColor: 'divider',
 				borderRadius: '6px',
 				bgcolor: 'background.paper',
-				boxShadow: (t) =>
-					t.palette.mode === 'dark' ? DASHBOARD_SURFACE.cardShadowDark : DASHBOARD_SURFACE.cardShadowLight,
+				boxShadow: 'none',
 				overflow: 'hidden',
 				...askXimonRevealSx
 			}}
@@ -74,16 +72,15 @@ export function CriticalAlertsAside({ className, instance }: CriticalAlertsAside
 					gap: 1,
 					borderBottom: hasAlerts ? 1 : 0,
 					borderColor: 'divider',
-					bgcolor: (t) =>
-						t.palette.mode === 'dark' ? DASHBOARD_SURFACE.headerBgDark : DASHBOARD_SURFACE.headerBgLight
+					bgcolor: 'background.default'
 				}}
 			>
 				<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.875, minWidth: 0 }}>
 					<Typography
 						component="h2"
 						sx={{
-							fontSize: '0.78125rem',
-							fontWeight: 700,
+							fontSize: 'support',
+							fontWeight: 600,
 							letterSpacing: '-0.01em',
 							color: 'text.primary',
 							lineHeight: 1.25
@@ -100,7 +97,7 @@ export function CriticalAlertsAside({ className, instance }: CriticalAlertsAside
 							px: 0.65,
 							py: 0.125,
 							borderRadius: '3px',
-							fontSize: '0.6875rem',
+							fontSize: 'min',
 							fontWeight: 600,
 							bgcolor: badgeColors.bg,
 							color: badgeColors.fg,
@@ -119,7 +116,7 @@ export function CriticalAlertsAside({ className, instance }: CriticalAlertsAside
 							noWrap
 							sx={{
 								display: { xs: 'none', sm: 'inline' },
-								fontSize: '0.73rem',
+								fontSize: 'min',
 								color: 'text.secondary',
 								ml: 0.5
 							}}
@@ -190,10 +187,7 @@ export function CriticalAlertsAside({ className, instance }: CriticalAlertsAside
 											sm: smHasLeft ? 1 : 0,
 											md: mdHasLeft ? 1 : 0
 										},
-										borderColor: (t) =>
-											t.palette.mode === 'dark'
-												? 'rgba(255,255,255,0.07)'
-												: 'rgba(15,23,42,0.07)',
+										borderColor: 'primary.main',
 										transition: 'background-color 120ms ease',
 										'&:hover': {
 											bgcolor: 'action.hover',
@@ -218,7 +212,7 @@ export function CriticalAlertsAside({ className, instance }: CriticalAlertsAside
 											<Typography
 												noWrap
 												sx={{
-													fontSize: '0.74rem',
+													fontSize: 'min',
 													fontWeight: 600,
 													color: 'text.secondary',
 													lineHeight: 1.25
@@ -244,8 +238,8 @@ export function CriticalAlertsAside({ className, instance }: CriticalAlertsAside
 										<Typography
 											noWrap
 											sx={{
-												fontSize: '0.875rem',
-												fontWeight: 700,
+												fontSize: 'data',
+												fontWeight: 600,
 												color: 'text.primary',
 												fontVariantNumeric: 'tabular-nums',
 												lineHeight: 1.2
@@ -256,7 +250,7 @@ export function CriticalAlertsAside({ className, instance }: CriticalAlertsAside
 										<Typography
 											noWrap
 											sx={{
-												fontSize: '0.7rem',
+												fontSize: 'min',
 												fontWeight: 500,
 												color: 'text.secondary',
 												lineHeight: 1.2

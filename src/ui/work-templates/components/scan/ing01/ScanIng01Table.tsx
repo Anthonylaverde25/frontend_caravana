@@ -7,9 +7,7 @@ import {
 	TableHead,
 	TablePagination,
 	TableRow,
-	Typography,
-	useTheme
-} from '@mui/material';
+	Typography} from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { WorkTemplateScanRow } from '../types';
 import { ScanIng01Toolbar, type Ing01RowFilter } from './ScanIng01Toolbar';
@@ -17,13 +15,13 @@ import { ScanIng01Row } from './ScanIng01Row';
 
 const COLUMNS: { label: string; width?: number; align?: 'center' | 'right' }[] = [
 	{ label: '#', width: 45, align: 'center' },
-	{ label: 'CARAVANA / TAG *', width: 170 },
-	{ label: 'CATEGORÍA', width: 200 },
-	{ label: 'SEXO', width: 90, align: 'center' },
-	{ label: 'RAZA', width: 150 },
-	{ label: 'DIENTES', width: 85, align: 'center' },
-	{ label: 'PESO (KG)', width: 110, align: 'right' },
-	{ label: 'OBSERVACIONES' }
+	{ label: 'Caravana / TAG *', width: 170 },
+	{ label: 'Categoría', width: 200 },
+	{ label: 'Sexo', width: 90, align: 'center' },
+	{ label: 'Raza', width: 150 },
+	{ label: 'Dientes', width: 85, align: 'center' },
+	{ label: 'Peso (kg)', width: 110, align: 'right' },
+	{ label: 'Observaciones' }
 ];
 
 interface ScanIng01TableProps {
@@ -35,7 +33,6 @@ interface ScanIng01TableProps {
 
 /** Animals read from an ING-01 sheet: search, quick filters, editable rows and pagination. */
 export const ScanIng01Table: React.FC<ScanIng01TableProps> = ({ rows, onRowChange, onAddRow, onDeleteRow }) => {
-	const isDark = useTheme().palette.mode === 'dark';
 	const [searchTerm, setSearchTerm] = useState('');
 	const [tableFilter, setTableFilter] = useState<Ing01RowFilter>('ALL');
 	const [page, setPage] = useState(0);
@@ -71,16 +68,14 @@ export const ScanIng01Table: React.FC<ScanIng01TableProps> = ({ rows, onRowChang
 	const headerCellSx = {
 		py: 1.5,
 		px: 1.5,
-		fontSize: '0.7rem',
-		fontWeight: 700,
-		textTransform: 'uppercase' as const,
-		color: isDark ? '#94a3b8' : '#475569',
+		fontSize: 'min',
+		fontWeight: 600,
+		color: 'text.secondary',
 		borderBottom: '1px solid',
 		borderRight: '1px solid',
-		borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+		borderColor: 'divider',
 		whiteSpace: 'nowrap' as const,
-		letterSpacing: '0.04em',
-		bgcolor: isDark ? '#1e293b' : '#f8fafc'
+		bgcolor: 'background.default'
 	};
 
 	return (
@@ -88,7 +83,7 @@ export const ScanIng01Table: React.FC<ScanIng01TableProps> = ({ rows, onRowChang
 			<Box sx={{ mb: 2, pl: 1.5, borderLeft: (theme) => `3px solid ${theme.palette.primary.main}` }}>
 				<Typography
 					variant="overline"
-					sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}
+					sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: 1 }}
 				>
 					Animales Detectados en la Planilla ({rows.length})
 				</Typography>
@@ -112,7 +107,7 @@ export const ScanIng01Table: React.FC<ScanIng01TableProps> = ({ rows, onRowChang
 			<Box
 				sx={{
 					border: '1px solid',
-					borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+					borderColor: 'divider',
 					borderRadius: '6px',
 					overflow: 'hidden'
 				}}
@@ -164,7 +159,7 @@ export const ScanIng01Table: React.FC<ScanIng01TableProps> = ({ rows, onRowChang
 									</Box>
 									<Typography
 										variant="subtitle2"
-										sx={{ fontWeight: 700 }}
+										sx={{ fontWeight: 600 }}
 									>
 										No se encontraron animales con los filtros seleccionados
 									</Typography>
@@ -196,7 +191,7 @@ export const ScanIng01Table: React.FC<ScanIng01TableProps> = ({ rows, onRowChang
 				labelDisplayedRows={({ from, to, count }) =>
 					`${from}–${to} de ${count !== -1 ? count : `más de ${to}`}`
 				}
-				sx={{ borderTop: 1, borderColor: 'divider', bgcolor: isDark ? 'rgba(255, 255, 255, 0.01)' : '#fafafa' }}
+				sx={{ borderTop: 1, borderColor: 'divider', bgcolor: 'background.default' }}
 			/>
 		</Box>
 	);

@@ -114,7 +114,7 @@ export default function PartnerSummaryTab({
 										{farmLocationLabel(farm)}
 									</TableCell>
 									<TableCell sx={textCellSx}>
-										<Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.82rem', color: farm.renspa ? 'primary.main' : 'text.disabled' }}>
+										<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'support', color: farm.renspa ? 'primary.main' : 'text.disabled' }}>
 											{farm.renspa || EMPTY_PARTNER_VALUE}
 										</Typography>
 									</TableCell>
@@ -124,7 +124,7 @@ export default function PartnerSummaryTab({
 											size="small"
 											color={farm.is_active !== false ? 'success' : 'default'}
 											variant="outlined"
-											sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
+											sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
 										/>
 									</TableCell>
 								</TableRow>

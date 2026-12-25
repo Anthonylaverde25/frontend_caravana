@@ -139,9 +139,9 @@ export function PartnerFlatTable({
 								<TableCell sx={textCellSx}>
 									<Typography
 										sx={{
-											fontFamily: 'monospace',
-											fontWeight: 700,
-											fontSize: '0.82rem',
+											fontVariantNumeric: 'tabular-nums',
+											fontWeight: 600,
+											fontSize: 'support',
 											color: 'primary.main',
 											whiteSpace: 'nowrap'
 										}}
@@ -169,7 +169,7 @@ export function PartnerFlatTable({
 										size="small"
 										variant="outlined"
 										color={farms.length > 0 ? 'primary' : 'default'}
-										sx={{ fontWeight: 700, fontSize: '0.7rem', height: 20 }}
+										sx={{ fontWeight: 600, fontSize: 'min', height: 20 }}
 									/>
 								</TableCell>
 
@@ -179,7 +179,7 @@ export function PartnerFlatTable({
 										color={partner.is_active ? 'success' : 'default'}
 										size="small"
 										variant="outlined"
-										sx={{ fontWeight: 700, fontSize: '0.7rem', height: 20 }}
+										sx={{ fontWeight: 600, fontSize: 'min', height: 20 }}
 									/>
 								</TableCell>
 

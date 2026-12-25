@@ -69,7 +69,7 @@ export default function LinkItemDialog({ open, read, items, currentItemId, onClo
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					Vincular con un ítem existente
 				</Typography>
@@ -82,12 +82,12 @@ export default function LinkItemDialog({ open, read, items, currentItemId, onClo
 			</Box>
 			<DialogContent sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
 				<Box>
-					<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', mb: 0.5 }}>
+					<Typography sx={{ fontSize: 'min', color: 'text.secondary', mb: 0.5 }}>
 						El papel dice
 					</Typography>
-					<Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }}>«{read.description}»</Typography>
+					<Typography sx={{ fontWeight: 600, fontSize: 'section' }}>«{read.description}»</Typography>
 					{(read.code || read.quantity) && (
-						<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', mt: 0.25 }}>
+						<Typography sx={{ fontSize: 'min', color: 'text.secondary', mt: 0.25 }}>
 							{[read.code && `cód. ${read.code}`, read.quantity && `cantidad ${read.quantity}`]
 								.filter(Boolean)
 								.join(' · ')}
@@ -116,23 +116,23 @@ export default function LinkItemDialog({ open, read, items, currentItemId, onClo
 							key={item.id}
 						>
 							<Box>
-								<Typography sx={{ fontSize: '0.85rem', fontWeight: 600 }}>
+								<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>
 									{item.name}
 									{item.id === suggested && (
 										<Typography
 											component="span"
 											sx={{
 												ml: 1,
-												fontSize: '0.7rem',
+												fontSize: 'min',
 												color: 'warning.main',
-												fontWeight: 700
+												fontWeight: 600
 											}}
 										>
 											Sugerido por IA
 										</Typography>
 									)}
 								</Typography>
-								<Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>
+								<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 									{item.code} · {behaviorInfo(item.behavior).caption} · {item.unit?.symbol}
 								</Typography>
 							</Box>
@@ -177,7 +177,7 @@ export default function LinkItemDialog({ open, read, items, currentItemId, onClo
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

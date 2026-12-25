@@ -69,7 +69,7 @@ export const ScanDocumentPreviewModal: React.FC<ScanDocumentPreviewModalProps> =
       >
         <Stack direction="row" spacing={1.5} alignItems="center">
           <VisibilityIcon color="primary" />
-          <Typography variant="h6" sx={{ fontWeight: 800, fontSize: '1.05rem' }}>
+          <Typography variant="h6" sx={{ fontWeight: 600, fontSize: 'section' }}>
             Vista Previa de Alta Resolución — Documento Original de Campo
           </Typography>
         </Stack>
@@ -145,7 +145,7 @@ export const ScanDocumentPreviewModal: React.FC<ScanDocumentPreviewModalProps> =
         <Typography variant="caption" color="text.secondary">
           💡 Controles: Usa el zoom y rotación para cotejar los registros de la grilla interactiva contra los datos manuscritos originales.
         </Typography>
-        <Button variant="contained" onClick={onClose} sx={{ borderRadius: '6px', fontWeight: 700, px: 3, textTransform: 'none' }}>
+        <Button variant="contained" onClick={onClose} sx={{ borderRadius: '6px', fontWeight: 600, px: 3, textTransform: 'none' }}>
           Cerrar Previsualización
         </Button>
       </DialogActions>

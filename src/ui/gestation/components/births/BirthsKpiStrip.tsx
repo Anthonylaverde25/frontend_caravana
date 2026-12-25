@@ -19,11 +19,10 @@ interface KpiCardProps {
 	title: string;
 	value: ReactNode;
 	caption: ReactNode;
-	color?: string;
 }
 
 /** One figure of a KPI strip: what it counts, the value and what qualifies it. */
-export function KpiCard({ title, value, caption, color = 'text.secondary' }: KpiCardProps) {
+export function KpiCard({ title, value, caption }: KpiCardProps) {
 	return (
 		<Paper
 			elevation={0}
@@ -31,7 +30,7 @@ export function KpiCard({ title, value, caption, color = 'text.secondary' }: Kpi
 		>
 			<Typography
 				variant="caption"
-				sx={{ color, fontWeight: 600, fontSize: 'min', }}
+				sx={{ color: 'text.secondary', fontWeight: 600, fontSize: 'min' }}
 			>
 				{title}
 			</Typography>
@@ -103,19 +102,16 @@ export const BirthsKpiStrip: React.FC<BirthsKpiStripProps> = ({ records }) => {
 			/>
 			<KpiCard
 				title="Volumen a destetar"
-				color="info.main"
 				value={`♂ ${metrics.males} · ♀ ${metrics.females}`}
 				caption={`${share(metrics.males, metrics.total)} machos`}
 			/>
 			<KpiCard
 				title="En orden de destete"
-				color="info.main"
 				value={metrics.inWeaning}
 				caption={`en ${metrics.weaningOrders} ${metrics.weaningOrders === 1 ? 'orden abierta' : 'órdenes abiertas'} · ${metrics.free} sin orden`}
 			/>
 			<KpiCard
 				title="Peso promedio"
-				color="success.main"
 				value={`♂ ${metrics.maleWeight} · ♀ ${metrics.femaleWeight}`}
 				caption={`pesadas ${metrics.weighed} de ${metrics.total}`}
 			/>

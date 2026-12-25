@@ -11,7 +11,7 @@ const FULL_COVERAGE = 90;
 
 function CoverageCell({ row }: { row: ActiveBatchRow }) {
 	if (row.weighed === 0) {
-		return <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>Sin pesajes</Typography>;
+		return <Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>Sin pesajes</Typography>;
 	}
 
 	const pct = Math.round((row.weighed / row.heads) * 100);

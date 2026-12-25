@@ -81,8 +81,8 @@ export default function ItemPickerCell({
 						>
 							<Typography
 								sx={{
-									fontSize: '0.85rem',
-									fontWeight: 700,
+									fontSize: 'data',
+									fontWeight: 600,
 									color: 'primary.main'
 								}}
 							>
@@ -96,8 +96,8 @@ export default function ItemPickerCell({
 							key={option.id}
 						>
 							<Box>
-								<Typography sx={{ fontSize: '0.85rem', fontWeight: 600 }}>{option.name}</Typography>
-								<Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>
+								<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>{option.name}</Typography>
+								<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 									{option.code} · {behaviorInfo(option.behavior).caption} · {option.unit?.symbol}
 								</Typography>
 							</Box>

@@ -46,7 +46,7 @@ export default function CatalogDialogFrame({
 			PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}
 		>
 			<Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
-				<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+				<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
 					{title}
 				</Typography>
 				{dismissible && (
@@ -67,7 +67,7 @@ export default function CatalogDialogFrame({
 				<DialogContent sx={{ p: 3 }}>
 					{children}
 					{error && (
-						<Alert severity="error" sx={{ mt: 2, fontSize: '0.8rem', py: 0.5 }}>
+						<Alert severity="error" sx={{ mt: 2, fontSize: 'support', py: 0.5 }}>
 							{error}
 						</Alert>
 					)}
@@ -93,7 +93,7 @@ export default function CatalogDialogFrame({
 								bgcolor: 'primary.main',
 								color: 'primary.contrastText',
 								px: 3.5,
-								fontWeight: 700,
+								fontWeight: 600,
 								borderRadius: '6px',
 								textTransform: 'none',
 								boxShadow: 'none',

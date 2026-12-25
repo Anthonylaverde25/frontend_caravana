@@ -82,7 +82,7 @@ export const TemplateGalleryHeader: React.FC<TemplateGalleryHeaderProps> = ({
 							<FuseSvgIcon size={22}>heroicons-outline:book-open</FuseSvgIcon>
 						</Box>
 						<Box>
-							<Typography variant="h6" sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1.2 }}>
+							<Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}>
 								Galería de Planillas Imprimibles A4
 							</Typography>
 							<Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
@@ -104,7 +104,7 @@ export const TemplateGalleryHeader: React.FC<TemplateGalleryHeaderProps> = ({
 							/>
 						}
 						label={
-							<Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>
+							<Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary' }}>
 								Mostrar Archivadas
 							</Typography>
 						}
@@ -125,7 +125,7 @@ export const TemplateGalleryHeader: React.FC<TemplateGalleryHeaderProps> = ({
 								px: 1.5,
 								py: 0.5,
 								borderRadius: '6px',
-								fontWeight: 700,
+								fontWeight: 600,
 								textTransform: 'none',
 								'&.Mui-selected': {
 									bgcolor: 'background.paper',
@@ -155,13 +155,13 @@ export const TemplateGalleryHeader: React.FC<TemplateGalleryHeaderProps> = ({
 						to={XIMON_SHEET_ROUTE}
 						startIcon={<FuseSvgIcon size={18}>heroicons-outline:camera</FuseSvgIcon>}
 						sx={{
-							borderColor: '#6366f1',
-							color: '#6366f1',
+							borderColor: 'primary.main',
+							color: 'primary.main',
 							borderRadius: '8px',
-							fontWeight: 700,
+							fontWeight: 600,
 							textTransform: 'none',
 							px: 2,
-							'&:hover': { bgcolor: '#f5f3ff', borderColor: '#4f46e5' }
+							'&:hover': { bgcolor: 'background.default', borderColor: 'primary.main' }
 						}}
 					>
 						Escanear Planilla
@@ -240,8 +240,8 @@ export const TemplateGalleryHeader: React.FC<TemplateGalleryHeaderProps> = ({
 							clickable
 							onClick={() => onStageChange(stage.key)}
 							sx={{
-								fontWeight: isSelected ? 800 : 600,
-								fontSize: '0.78rem',
+								fontWeight: isSelected ? 600 : 500,
+								fontSize: 'support',
 								height: 32,
 								px: 0.5,
 								borderRadius: '8px',

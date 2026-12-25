@@ -176,7 +176,7 @@ export const Dest01BatchPickerDialog: React.FC<Dest01BatchPickerDialogProps> = (
         >
           <ListItemText
             primary={option.name}
-            primaryTypographyProps={{ variant: 'body2', fontWeight: 700 }}
+            primaryTypographyProps={{ variant: 'body2', fontWeight: 600 }}
             secondary={option.detail || undefined}
             secondaryTypographyProps={{ variant: 'caption' }}
           />
@@ -187,8 +187,8 @@ export const Dest01BatchPickerDialog: React.FC<Dest01BatchPickerDialogProps> = (
               sx={{
                 mr: 1,
                 height: 20,
-                fontSize: '0.65rem',
-                fontWeight: 700,
+                fontSize: 'min',
+                fontWeight: 600,
                 borderRadius: '4px',
                 bgcolor: palette.actionSoft,
                 color: palette.action,
@@ -213,9 +213,7 @@ export const Dest01BatchPickerDialog: React.FC<Dest01BatchPickerDialogProps> = (
         display: 'block',
         px: 2,
         py: 0.75,
-        fontWeight: 700,
-        letterSpacing: 0.5,
-        textTransform: 'uppercase',
+        fontWeight: 600,
         color: 'text.secondary',
         bgcolor: palette.softBg,
         borderBottom: '1px solid',
@@ -273,12 +271,12 @@ export const Dest01BatchPickerDialog: React.FC<Dest01BatchPickerDialogProps> = (
             <FuseSvgIcon size={20}>heroicons-outline:rectangle-stack</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontSize: '1.05rem', fontWeight: 600, lineHeight: 1.25 }}>
+            <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, lineHeight: 1.25 }}>
               Lote de destete
             </Typography>
             <Typography variant="caption" color="text.secondary">
               Cría{' '}
-              <Box component="span" sx={{ fontFamily: 'monospace', fontWeight: 700, color: 'text.primary' }}>
+              <Box component="span" sx={{ fontFamily: 'monospace', fontWeight: 600, color: 'text.primary' }}>
                 {caravana.trim() || 'sin caravana'}
               </Box>{' '}
               · elegí un lote o creá uno nuevo
@@ -300,10 +298,10 @@ export const Dest01BatchPickerDialog: React.FC<Dest01BatchPickerDialogProps> = (
             value={mode}
             onChange={(_, value) => value && setMode(value)}
           >
-            <ToggleButton value="existing" sx={{ textTransform: 'none', fontWeight: 700 }}>
+            <ToggleButton value="existing" sx={{ textTransform: 'none', fontWeight: 600 }}>
               Lote existente
             </ToggleButton>
-            <ToggleButton value="new" sx={{ textTransform: 'none', fontWeight: 700 }}>
+            <ToggleButton value="new" sx={{ textTransform: 'none', fontWeight: 600 }}>
               Crear lote nuevo
             </ToggleButton>
           </ToggleButtonGroup>
@@ -381,8 +379,8 @@ export const Dest01BatchPickerDialog: React.FC<Dest01BatchPickerDialogProps> = (
                         label="Tipo: Destete"
                         sx={{
                           height: 20,
-                          fontSize: '0.65rem',
-                          fontWeight: 700,
+                          fontSize: 'min',
+                          fontWeight: 600,
                           borderRadius: '4px',
                           bgcolor: palette.actionSoft,
                           color: palette.action,
@@ -406,7 +404,7 @@ export const Dest01BatchPickerDialog: React.FC<Dest01BatchPickerDialogProps> = (
                     <Button
                       color="inherit"
                       size="small"
-                      sx={{ textTransform: 'none', fontWeight: 700 }}
+                      sx={{ textTransform: 'none', fontWeight: 600 }}
                       onClick={() => pick(existingWithNewName.name, letterOf(existingWithNewName.is_confined))}
                     >
                       Usar ese lote
@@ -440,7 +438,7 @@ export const Dest01BatchPickerDialog: React.FC<Dest01BatchPickerDialogProps> = (
           disabled={!canSubmit}
           sx={{
             textTransform: 'none',
-            fontWeight: 700,
+            fontWeight: 600,
             borderRadius: '6px',
             px: 3,
             // The app theme forces the colour of contained buttons, so disabled must show by itself.

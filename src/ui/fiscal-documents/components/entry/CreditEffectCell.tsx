@@ -62,7 +62,7 @@ export default function CreditEffectCell({ value, applies, hint, error, onChange
 					<MenuItem
 						key={effect}
 						value={effect}
-						sx={{ fontSize: '0.85rem' }}
+						sx={{ fontSize: 'data' }}
 					>
 						{LABEL[effect]}
 					</MenuItem>
@@ -74,7 +74,7 @@ export default function CreditEffectCell({ value, applies, hint, error, onChange
 					sx={{
 						px: 1.5,
 						pb: 0.5,
-						fontSize: '0.66rem',
+						fontSize: 'min',
 						lineHeight: 1.3,
 						color: caption.warn ? 'warning.dark' : 'text.secondary'
 					}}

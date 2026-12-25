@@ -43,19 +43,19 @@ export default function AccountingCategoriesGrid({ rows }: AccountingCategoriesG
 	const totalAll = rows.reduce((s, r) => s + (dec(r.totalCost) ?? 0n), 0n);
 	const totalMoves = rows.reduce((s, r) => s + r.documentsCount, 0);
 
-	const rowCellSx = { py: 0.9, px: 0.75, fontSize: '0.78rem', borderBottom: 1, borderColor: 'divider' } as const;
-	const numSx = { ...rowCellSx, fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', textAlign: 'right' as const } as const;
-	const headSx = { ...rowCellSx, py: 0.85, fontWeight: 600, fontSize: '0.71rem', color: 'text.secondary', whiteSpace: 'nowrap' } as const;
+	const rowCellSx = { py: 0.9, px: 0.75, fontSize: 'support', borderBottom: 1, borderColor: 'divider' } as const;
+	const numSx = { ...rowCellSx, fontSize: 'min', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', textAlign: 'right' as const } as const;
+	const headSx = { ...rowCellSx, py: 0.85, fontWeight: 600, fontSize: 'min', color: 'text.secondary', whiteSpace: 'nowrap' } as const;
 	const doubleBorder = `2px solid ${theme.palette.divider}`;
 
 	return (
 		<Box component="section" sx={{ px: { xs: 2, xl: 2.5 }, py: 2.25, display: 'flex', flexDirection: 'column', gap: 1.5, minWidth: 0 }}>
 			<Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1}>
 				<Box sx={{ minWidth: 0 }}>
-					<Typography component="h2" sx={{ fontWeight: 700, fontSize: '0.92rem', color: 'text.primary', lineHeight: 1.3 }}>
+					<Typography component="h2" sx={{ fontWeight: 600, fontSize: 'data', color: 'text.primary', lineHeight: 1.3 }}>
 						Consumos por rubro de insumo
 					</Typography>
-					<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.73rem', display: 'block', mt: 0.25 }}>
+					<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block', mt: 0.25 }}>
 						Costo directo ganadero (lotes / IA) vs. uso general.
 					</Typography>
 				</Box>
@@ -90,10 +90,10 @@ export default function AccountingCategoriesGrid({ rows }: AccountingCategoriesG
 								return (
 									<TableRow key={String(c.categoryId ?? c.categoryName)} hover>
 										<TableCell sx={{ ...rowCellSx, pl: 1.5 }}>
-											<Typography component="span" sx={{ fontSize: '0.79rem', fontWeight: 500, color: 'text.primary', lineHeight: 1.3 }}>
+											<Typography component="span" sx={{ fontSize: 'support', fontWeight: 500, color: 'text.primary', lineHeight: 1.3 }}>
 												{c.categoryName}
 											</Typography>
-											<Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontSize: '0.69rem', lineHeight: 1.3, mt: 0.15 }}>
+											<Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontSize: 'min', lineHeight: 1.3, mt: 0.15 }}>
 												{c.documentsCount} {c.documentsCount === 1 ? 'mov.' : 'movs.'}
 											</Typography>
 										</TableCell>
@@ -103,7 +103,7 @@ export default function AccountingCategoriesGrid({ rows }: AccountingCategoriesG
 										<TableCell sx={{ ...numSx, color: gen.muted ? 'text.disabled' : 'text.primary', verticalAlign: 'top', pt: 1.05 }}>
 											{gen.text}
 										</TableCell>
-										<TableCell sx={{ ...numSx, pr: 1.5, fontSize: '0.77rem', fontWeight: 600, color: 'text.primary', verticalAlign: 'top', pt: 1.05 }}>
+										<TableCell sx={{ ...numSx, pr: 1.5, fontSize: 'data', fontWeight: 600, color: 'text.primary', verticalAlign: 'top', pt: 1.05 }}>
 											{formatMoney(c.totalCost)}
 										</TableCell>
 									</TableRow>
@@ -114,9 +114,9 @@ export default function AccountingCategoriesGrid({ rows }: AccountingCategoriesG
 					{rows.length > 0 && (
 						<TableFooter>
 							<TableRow sx={{ bgcolor: palette.closing.surface }}>
-								<TableCell sx={{ ...rowCellSx, pl: 1.5, py: 1.1, borderTop: doubleBorder, borderBottom: 0, fontWeight: 700, fontSize: '0.8rem', color: 'text.primary' }}>
+								<TableCell sx={{ ...rowCellSx, pl: 1.5, py: 1.1, borderTop: doubleBorder, borderBottom: 0, fontWeight: 600, fontSize: 'data', color: 'text.primary' }}>
 									Total
-									<Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontWeight: 400, fontSize: '0.69rem' }}>
+									<Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontWeight: 400, fontSize: 'min' }}>
 										{totalMoves} {totalMoves === 1 ? 'mov.' : 'movs.'}
 									</Typography>
 								</TableCell>
@@ -126,7 +126,7 @@ export default function AccountingCategoriesGrid({ rows }: AccountingCategoriesG
 								<TableCell sx={{ ...numSx, py: 1.1, borderTop: doubleBorder, borderBottom: 0, fontWeight: 600, color: 'text.primary' }}>
 									{formatMoney(totalGen)}
 								</TableCell>
-								<TableCell sx={{ ...numSx, pr: 1.5, py: 1.1, borderTop: doubleBorder, borderBottom: 0, fontWeight: 800, fontSize: '0.81rem', color: 'text.primary' }}>
+								<TableCell sx={{ ...numSx, pr: 1.5, py: 1.1, borderTop: doubleBorder, borderBottom: 0, fontWeight: 600, fontSize: 'data', color: 'text.primary' }}>
 									{formatMoney(totalAll)}
 								</TableCell>
 							</TableRow>

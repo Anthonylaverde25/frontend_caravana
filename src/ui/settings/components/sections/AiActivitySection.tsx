@@ -12,7 +12,7 @@ export default function AiActivitySection() {
 		<SettingsSection id="ai-activity">
 			<Alert
 				severity="info"
-				sx={{ fontSize: '0.8rem', py: 0.5 }}
+				sx={{ fontSize: 'support', py: 0.5 }}
 			>
 				El canal lo determina el sistema según la conexión usada, no lo declara la IA. Lo que se carga desde las
 				pantallas no aparece acá.

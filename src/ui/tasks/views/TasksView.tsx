@@ -203,7 +203,7 @@ export default function TasksView() {
 						<Box>
 							<Typography
 								variant="h6"
-								sx={{ fontWeight: 700, lineHeight: 1.2, fontSize: '1.05rem' }}
+								sx={{ fontWeight: 600, lineHeight: 1.2, fontSize: 'section' }}
 							>
 								Tareas
 							</Typography>
@@ -233,7 +233,7 @@ export default function TasksView() {
 								'& .MuiOutlinedInput-root': {
 									height: 32,
 									borderRadius: '8px',
-									fontSize: '0.78rem'
+									fontSize: 'support'
 								}
 							}}
 						>

@@ -88,8 +88,8 @@ export function EntityDrawerShell({
 					>
 						<Typography
 							sx={{
-								fontSize: '1.1rem',
-								fontWeight: 700,
+								fontSize: 'section',
+								fontWeight: 600,
 								fontFamily: codeTitle ? 'monospace' : undefined
 							}}
 						>

@@ -27,13 +27,13 @@ export default function McpConnectorCard({ serverUrl }: { serverUrl: string }) {
 				<Typography
 					component="h3"
 					id="mcp-connector"
-					sx={{ fontWeight: 700, fontSize: '1rem' }}
+					sx={{ fontWeight: 600, fontSize: 'section' }}
 				>
 					Agregar como conector
 				</Typography>
 				<Box
 					component="span"
-					sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'success.dark', bgcolor: 'rgba(30, 107, 58, 0.1)', borderRadius: '12px', px: 1, py: 0.25 }}
+					sx={{ fontSize: 'min', fontWeight: 600, color: 'success.dark', bgcolor: 'tone.done.soft', borderRadius: '12px', px: 1, py: 0.25 }}
 				>
 					Recomendado
 				</Box>
@@ -47,7 +47,7 @@ export default function McpConnectorCard({ serverUrl }: { serverUrl: string }) {
 					<Box
 						component="li"
 						key={step}
-						sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', fontSize: '0.875rem' }}
+						sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', fontSize: 'data' }}
 					>
 						<Box
 							component="span"
@@ -59,8 +59,8 @@ export default function McpConnectorCard({ serverUrl }: { serverUrl: string }) {
 								display: 'inline-flex',
 								alignItems: 'center',
 								justifyContent: 'center',
-								fontSize: '0.75rem',
-								fontWeight: 700,
+								fontSize: 'min',
+								fontWeight: 600,
 								color: 'primary.main',
 								bgcolor: `${theme.palette.primary.main}1A`
 							})}
@@ -76,7 +76,7 @@ export default function McpConnectorCard({ serverUrl }: { serverUrl: string }) {
 				spacing={0.75}
 				sx={{ maxWidth: 560 }}
 			>
-				<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>Dirección del servidor</Typography>
+				<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>Dirección del servidor</Typography>
 				<CopyableValue value={serverUrl} />
 			</Stack>
 		</Stack>

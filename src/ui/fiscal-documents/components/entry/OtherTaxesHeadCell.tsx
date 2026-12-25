@@ -32,7 +32,7 @@ export default function OtherTaxesHeadCell({ onHide }: { onHide?: () => void }) 
 			>
 				<Typography
 					component="span"
-					sx={{ fontSize: '0.74rem', fontWeight: 700, color: 'inherit', whiteSpace: 'nowrap', lineHeight: 1 }}
+					sx={{ fontSize: 'min', fontWeight: 600, color: 'inherit', whiteSpace: 'nowrap', lineHeight: 1 }}
 				>
 					Otros imp.
 				</Typography>

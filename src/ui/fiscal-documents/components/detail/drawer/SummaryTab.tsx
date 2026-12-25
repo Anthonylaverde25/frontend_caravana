@@ -21,7 +21,7 @@ export default function SummaryTab({ document: d }: { document: FiscalDocumentDe
 
 	return (
 		<>
-			<DrawerTotal label={totalLabel} value={d.totalAmount === null ? 'Sin precios' : `${sign}${formatMoney(d.totalAmount)}`} tone={credit ? '#B42318' : undefined}>
+			<DrawerTotal label={totalLabel} value={d.totalAmount === null ? 'Sin precios' : `${sign}${formatMoney(d.totalAmount)}`} tone={credit ? 'tone.danger.main' : undefined}>
 				{d.linesAmount !== null && (
 					<Facts rows={[{ term: 'Neto', value: `${sign}${formatMoney(d.linesAmount)}` }, ...d.taxSummary.map((t) => ({ term: t.label, value: `${sign}${formatMoney(t.amount)}` }))]} />
 				)}
@@ -30,7 +30,7 @@ export default function SummaryTab({ document: d }: { document: FiscalDocumentDe
 				<Facts
 					rows={[
 						{ term: 'Proveedor', value: <Link component={RouterLink} to={`/partners`}>{d.provider.name}</Link> },
-						{ term: 'CUIT', value: <span style={{ fontFamily: 'monospace', fontWeight: 600 }}>{d.provider.cuit ? formatCuit(d.provider.cuit) : '—'}</span> },
+						{ term: 'CUIT', value: <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{d.provider.cuit ? formatCuit(d.provider.cuit) : '—'}</span> },
 						{ term: 'Tipo', value: d.type.name },
 						...(d.type.afipCode ? [{ term: 'Código', value: d.type.afipCode }] : []),
 						{ term: 'Emisión', value: formatDate(d.issuedAt) },
@@ -42,7 +42,7 @@ export default function SummaryTab({ document: d }: { document: FiscalDocumentDe
 			{d.creditedInvoices.length > 0 && (
 				<DrawerBlock title="Acredita">
 					{d.creditedInvoices.map((c) => (
-						<LinkCard key={c.id} to={`/fiscal-documents/${c.id}`} title={<>{kindOf(c.label)} <span style={{ fontFamily: 'monospace' }}>{number(c.label)}</span></>} />
+						<LinkCard key={c.id} to={`/fiscal-documents/${c.id}`} title={<>{kindOf(c.label)} <span style={{ fontVariantNumeric: 'tabular-nums' }}>{number(c.label)}</span></>} />
 					))}
 				</DrawerBlock>
 			)}

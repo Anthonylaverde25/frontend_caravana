@@ -52,7 +52,7 @@ export default function WarehousesGrid({ warehouses, onEdit, onMakeDefault, onTr
 							<SheetGridTagCell tag={w.code} caption={w.isActive ? undefined : 'inactivo'} />
 							<TableCell sx={{ ...textCellSx, fontWeight: 600, ...muted }}>
 								{w.name}
-								{w.isDefault && <Chip size="small" label="Predeterminado" color="primary" variant="outlined" sx={{ ml: 1, height: 20, fontSize: '0.7rem', fontWeight: 700 }} />}
+								{w.isDefault && <Chip size="small" label="Predeterminado" color="primary" variant="outlined" sx={{ ml: 1, height: 20, fontSize: 'min', fontWeight: 600 }} />}
 							</TableCell>
 							<TableCell sx={{ ...textCellSx, ...muted }}>{WAREHOUSE_KIND_LABEL[w.kind]}</TableCell>
 							<TableCell sx={{ ...textCellSx, ...muted }} align="right">{s?.itemsWithBalance ?? 0}</TableCell>

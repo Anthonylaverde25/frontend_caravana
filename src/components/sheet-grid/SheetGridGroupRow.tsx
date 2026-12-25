@@ -41,7 +41,7 @@ export const SheetGridGroupRow: React.FC<SheetGridGroupRowProps> = ({ colSpan, n
               <FuseSvgIcon size={16}>{fold.open ? 'heroicons-outline:chevron-down' : 'heroicons-outline:chevron-right'}</FuseSvgIcon>
             </IconButton>
           )}
-          <Typography sx={{ fontWeight: 800, fontSize: '0.85rem' }}>{name}</Typography>
+          <Typography sx={{ fontWeight: 600, fontSize: 'data' }}>{name}</Typography>
           <Typography component="div" variant="caption" color="text.secondary" sx={{ flexGrow: 1, whiteSpace: { xs: 'nowrap', sm: 'normal' } }}>
             {caption}
           </Typography>

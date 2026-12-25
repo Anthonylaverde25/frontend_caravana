@@ -40,11 +40,9 @@ export default function SelectedProviderCard({ provider, canClear, onClear }: Se
 				>
 					<Typography
 						sx={{
-							fontSize: '0.65rem',
-							fontWeight: 800,
+							fontSize: 'min',
+							fontWeight: 600,
 							color: 'text.secondary',
-							textTransform: 'uppercase',
-							letterSpacing: '0.04em',
 							lineHeight: 1.2
 						}}
 					>
@@ -59,8 +57,8 @@ export default function SelectedProviderCard({ provider, canClear, onClear }: Se
 						<Tooltip title={provider.name}>
 							<Typography
 								sx={{
-									fontSize: '0.90rem',
-									fontWeight: 700,
+									fontSize: 'data',
+									fontWeight: 600,
 									color: 'text.primary',
 									whiteSpace: 'nowrap',
 									overflow: 'hidden',
@@ -76,9 +74,9 @@ export default function SelectedProviderCard({ provider, canClear, onClear }: Se
 								size="small"
 								label={`CUIT: ${formatCuit(provider.cuit)}`}
 								sx={{
-									fontFamily: 'monospace',
+									fontVariantNumeric: 'tabular-nums',
 									fontWeight: 600,
-									fontSize: '0.68rem',
+									fontSize: 'min',
 									height: 20,
 									bgcolor: 'background.paper',
 									border: 1,
@@ -97,8 +95,7 @@ export default function SelectedProviderCard({ provider, canClear, onClear }: Se
 							onClick={onClear}
 							sx={{
 								color: 'text.secondary',
-								bgcolor: (theme) =>
-									theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+								bgcolor: 'action.hover',
 								border: 1,
 								borderColor: 'divider',
 								width: 28,
@@ -143,7 +140,7 @@ export default function SelectedProviderCard({ provider, canClear, onClear }: Se
 						</FuseSvgIcon>
 						<Typography
 							sx={{
-								fontSize: '0.72rem',
+								fontSize: 'min',
 								color: 'text.secondary',
 								whiteSpace: 'nowrap',
 								overflow: 'hidden',

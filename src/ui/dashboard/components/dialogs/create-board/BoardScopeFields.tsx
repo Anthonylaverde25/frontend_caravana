@@ -16,7 +16,7 @@ export function BoardScopeFields({ scope, onChange }: BoardScopeFieldsProps) {
 
 	return (
 		<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
-			<Typography sx={{ fontSize: '0.8125rem', fontWeight: 600 }}>Alcance por defecto</Typography>
+			<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>Alcance por defecto</Typography>
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' }, gap: 2 }}>
 				<TextField
 					select
@@ -64,7 +64,7 @@ export function BoardScopeFields({ scope, onChange }: BoardScopeFieldsProps) {
 			</Box>
 			<Alert
 				severity="info"
-				sx={{ fontSize: '0.8rem', py: 0.5 }}
+				sx={{ fontSize: 'support', py: 0.5 }}
 			>
 				Todos los widgets del tablero heredan este alcance. Al agregar un widget sólo se pide lo que el tablero
 				no define.

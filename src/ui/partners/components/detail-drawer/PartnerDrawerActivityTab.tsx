@@ -48,7 +48,7 @@ export default function PartnerDrawerActivityTab({
 		<Stack spacing={2.5}>
 			{fiscalDocuments.length > 0 && (
 				<Box>
-					<Typography sx={{ fontSize: '0.82rem', fontWeight: 600, mb: 1 }}>
+					<Typography sx={{ fontSize: 'support', fontWeight: 600, mb: 1 }}>
 						Últimos comprobantes
 					</Typography>
 					<Stack divider={<Box sx={{ borderBottom: 1, borderColor: 'divider' }} />}>
@@ -66,14 +66,14 @@ export default function PartnerDrawerActivityTab({
 								}}
 							>
 								<Box sx={{ minWidth: 0 }}>
-									<Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.82rem', color: 'primary.main' }}>
+									<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'support', color: 'primary.main' }}>
 										{doc.formattedNumber}
 									</Typography>
 									<Typography variant="caption" color="text.secondary">
 										{formatDate(doc.issuedAt)} · {doc.linesCount} renglones
 									</Typography>
 								</Box>
-								<Typography sx={{ fontWeight: 700, fontSize: '0.82rem', ml: 1.5 }}>
+								<Typography sx={{ fontWeight: 600, fontSize: 'support', ml: 1.5 }}>
 									{doc.type.sign < 0 ? '−' : ''}{formatMoney(doc.totalAmount)}
 								</Typography>
 							</Box>
@@ -84,7 +84,7 @@ export default function PartnerDrawerActivityTab({
 
 			{entryOrders.length > 0 && (
 				<Box>
-					<Typography sx={{ fontSize: '0.82rem', fontWeight: 600, mb: 1 }}>
+					<Typography sx={{ fontSize: 'support', fontWeight: 600, mb: 1 }}>
 						Órdenes de ingreso
 					</Typography>
 					<Stack divider={<Box sx={{ borderBottom: 1, borderColor: 'divider' }} />}>
@@ -102,14 +102,14 @@ export default function PartnerDrawerActivityTab({
 								}}
 							>
 								<Box sx={{ minWidth: 0 }}>
-									<Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.82rem', color: 'primary.main' }}>
+									<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'support', color: 'primary.main' }}>
 										{order.code}
 									</Typography>
 									<Typography variant="caption" color="text.secondary">
 										{formatDate(order.purchase_date)} · {order.head_count ?? 0} cab.
 									</Typography>
 								</Box>
-								<Chip label={order.status_label} size="small" variant="outlined" sx={{ height: 20, fontSize: '0.7rem', fontWeight: 600 }} />
+								<Chip label={order.status_label} size="small" variant="outlined" sx={{ height: 20, fontSize: 'min', fontWeight: 600 }} />
 							</Box>
 						))}
 					</Stack>
@@ -118,7 +118,7 @@ export default function PartnerDrawerActivityTab({
 
 			{exitOrders.length > 0 && (
 				<Box>
-					<Typography sx={{ fontSize: '0.82rem', fontWeight: 600, mb: 1 }}>
+					<Typography sx={{ fontSize: 'support', fontWeight: 600, mb: 1 }}>
 						Órdenes de egreso
 					</Typography>
 					<Stack divider={<Box sx={{ borderBottom: 1, borderColor: 'divider' }} />}>
@@ -136,14 +136,14 @@ export default function PartnerDrawerActivityTab({
 								}}
 							>
 								<Box sx={{ minWidth: 0 }}>
-									<Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.82rem', color: 'primary.main' }}>
+									<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'support', color: 'primary.main' }}>
 										{order.code}
 									</Typography>
 									<Typography variant="caption" color="text.secondary">
 										{formatDate(order.exit_date)} · {order.exited_count || order.planned_head_count} cab.
 									</Typography>
 								</Box>
-								<Chip label={order.status_label} size="small" variant="outlined" sx={{ height: 20, fontSize: '0.7rem', fontWeight: 600 }} />
+								<Chip label={order.status_label} size="small" variant="outlined" sx={{ height: 20, fontSize: 'min', fontWeight: 600 }} />
 							</Box>
 						))}
 					</Stack>

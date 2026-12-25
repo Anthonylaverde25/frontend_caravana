@@ -7,8 +7,6 @@ import {
   Collapse,
   TextField,
   MenuItem,
-  useTheme,
-  alpha,
 } from '@mui/material';
 import {
   ExpandMore as ExpandMoreIcon,
@@ -29,16 +27,14 @@ export const ScanTor01MetadataHeader: React.FC<ScanTor01MetadataHeaderProps> = (
   isOpen,
   onToggle,
 }) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   return (
     <Box
       sx={{
         p: 2,
         borderBottom: '1px solid',
-        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-        bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#fcfcfd',
+        borderColor: 'divider',
+        bgcolor: 'background.default',
       }}
     >
       {/* Clickable Header Bar with Summary Chips */}
@@ -56,14 +52,14 @@ export const ScanTor01MetadataHeader: React.FC<ScanTor01MetadataHeaderProps> = (
           <Box
             sx={{
               pl: 1.5,
-              borderLeft: '3px solid #0a6ed1',
+              borderLeft: '3px solid', borderLeftColor: 'primary.main',
             }}
           >
             <Typography
               variant="overline"
               sx={{
                 color: 'text.secondary',
-                fontWeight: 700,
+                fontWeight: 600,
                 letterSpacing: 1,
               }}
             >
@@ -81,9 +77,9 @@ export const ScanTor01MetadataHeader: React.FC<ScanTor01MetadataHeaderProps> = (
             color={metadata.farm_name ? 'primary' : 'default'}
             variant="outlined"
             sx={{
-              fontWeight: 700,
+              fontWeight: 600,
               height: 24,
-              fontSize: '0.75rem',
+              fontSize: 'min',
               borderRadius: '4px',
             }}
           />
@@ -95,9 +91,9 @@ export const ScanTor01MetadataHeader: React.FC<ScanTor01MetadataHeaderProps> = (
               color="info"
               variant="outlined"
               sx={{
-                fontWeight: 700,
+                fontWeight: 600,
                 height: 24,
-                fontSize: '0.75rem',
+                fontSize: 'min',
                 borderRadius: '4px',
               }}
             />
@@ -109,9 +105,9 @@ export const ScanTor01MetadataHeader: React.FC<ScanTor01MetadataHeaderProps> = (
             color="warning"
             variant="outlined"
             sx={{
-              fontWeight: 700,
+              fontWeight: 600,
               height: 24,
-              fontSize: '0.75rem',
+              fontSize: 'min',
               borderRadius: '4px',
             }}
           />
@@ -124,7 +120,7 @@ export const ScanTor01MetadataHeader: React.FC<ScanTor01MetadataHeaderProps> = (
               sx={{
                 fontWeight: 600,
                 height: 24,
-                fontSize: '0.75rem',
+                fontSize: 'min',
                 borderRadius: '4px',
               }}
             />
@@ -158,7 +154,7 @@ export const ScanTor01MetadataHeader: React.FC<ScanTor01MetadataHeaderProps> = (
             pt: 2.5,
             mt: 1.5,
             borderTop: '1px dashed',
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+            borderColor: 'divider',
           }}
         >
           {/* 1. Establecimiento */}
@@ -237,16 +233,16 @@ export const ScanTor01MetadataHeader: React.FC<ScanTor01MetadataHeaderProps> = (
             mt: 2,
             p: 1.25,
             borderRadius: '6px',
-            bgcolor: isDark ? alpha('#0284c7', 0.1) : '#f0f9ff',
+            bgcolor: 'primary.soft',
             border: '1px solid',
-            borderColor: isDark ? alpha('#0284c7', 0.3) : '#bae6fd',
+            borderColor: 'primary.main',
             display: 'flex',
             alignItems: 'center',
             gap: 1.5,
             flexWrap: 'wrap',
           }}
         >
-          <Typography variant="caption" sx={{ fontWeight: 800, color: '#0369a1' }}>
+          <Typography variant="caption" sx={{ fontWeight: 600, color: 'primary.main' }}>
             Criterio Carrillo (1988):
           </Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>

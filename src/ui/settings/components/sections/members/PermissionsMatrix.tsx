@@ -95,7 +95,7 @@ export default function PermissionsMatrix({ catalog, fromRole, grants, grantable
 												sx={{
 													...textCellSx,
 													cursor: pickable ? 'pointer' : 'default',
-													fontWeight: byRole || grant ? 700 : 400,
+													fontWeight: byRole || grant ? 600 : 400,
 													color: byRole
 														? 'success.main'
 														: grant

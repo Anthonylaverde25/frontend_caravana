@@ -34,7 +34,7 @@ export function LeaveSheetDialog({ open, onStay, onLeave }: LeaveSheetDialogProp
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					¿Salir de la planilla?
 				</Typography>
@@ -46,7 +46,7 @@ export function LeaveSheetDialog({ open, onStay, onLeave }: LeaveSheetDialogProp
 					<FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
 				</IconButton>
 			</Box>
-			<Typography sx={{ p: 3, fontSize: '0.875rem', color: 'text.secondary' }}>
+			<Typography sx={{ p: 3, fontSize: 'data', color: 'text.secondary' }}>
 				Lo que XIMON leyó todavía no se guardó. Si salís, la lectura se descarta y tenés que volver a cargar el
 				documento.
 			</Typography>
@@ -76,7 +76,7 @@ export function LeaveSheetDialog({ open, onStay, onLeave }: LeaveSheetDialogProp
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

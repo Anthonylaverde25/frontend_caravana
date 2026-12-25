@@ -25,8 +25,8 @@ export default function SettingsNavItem({ item, active, count, onSelect }: Setti
         borderRadius: '8px',
         bgcolor: active ? alpha(theme.palette.primary.main, 0.1) : 'transparent',
         color: active ? 'primary.main' : 'text.primary',
-        fontSize: '0.875rem',
-        fontWeight: active ? 700 : 500,
+        fontSize: 'data',
+        fontWeight: active ? 600 : 500,
         '&:hover': { bgcolor: active ? alpha(theme.palette.primary.main, 0.1) : 'action.hover' },
         '&.Mui-focusVisible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: -2 },
       })}
@@ -38,7 +38,7 @@ export default function SettingsNavItem({ item, active, count, onSelect }: Setti
         {item.title}
       </Box>
       {count != null && (
-        <Box component="span" sx={{ fontSize: '0.75rem', fontWeight: 500, color: active ? 'primary.main' : 'text.secondary' }}>
+        <Box component="span" sx={{ fontSize: 'min', fontWeight: 500, color: active ? 'primary.main' : 'text.secondary' }}>
           {count}
         </Box>
       )}

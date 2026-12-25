@@ -45,10 +45,8 @@ export function WidgetCategoryNav({
 				sx={{
 					px: 1.5,
 					pb: 1,
-					fontSize: '0.75rem',
+					fontSize: 'min',
 					fontWeight: 600,
-					letterSpacing: '0.06em',
-					textTransform: 'uppercase',
 					color: 'text.secondary'
 				}}
 			>
@@ -68,12 +66,12 @@ export function WidgetCategoryNav({
 						<ListItemText
 							primary={item.label}
 							primaryTypographyProps={{
-								fontSize: '0.875rem',
+								fontSize: 'data',
 								fontWeight: value === item.key ? 600 : 500
 							}}
 						/>
 						<Typography
-							sx={{ fontSize: '0.75rem', color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}
+							sx={{ fontSize: 'min', color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}
 						>
 							{counts[item.key]}
 						</Typography>
@@ -86,7 +84,7 @@ export function WidgetCategoryNav({
 					mx: 0,
 					px: 1,
 					alignItems: 'flex-start',
-					'& .MuiFormControlLabel-label': { fontSize: '0.8125rem', pt: 1 }
+					'& .MuiFormControlLabel-label': { fontSize: 'support', pt: 1 }
 				}}
 				control={
 					<Checkbox

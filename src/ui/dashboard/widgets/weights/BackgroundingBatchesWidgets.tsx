@@ -108,9 +108,9 @@ export function AdpvByBatchWidget({ instance }: WidgetRenderProps) {
 						sx={{ display: 'grid', gridTemplateColumns: { xs: '110px minmax(0, 1fr)', sm: '180px 1fr' }, gap: 1.5, alignItems: 'center' }}
 					>
 						<Box>
-							<Typography sx={{ fontSize: '0.8125rem', fontWeight: 600 }}>{r.name}</Typography>
+							<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>{r.name}</Typography>
 							<Typography
-								sx={{ fontSize: '0.75rem', color: isStale(r) ? 'warning.dark' : 'text.secondary' }}
+								sx={{ fontSize: 'min', color: isStale(r) ? 'warning.dark' : 'text.secondary' }}
 							>
 								{`${managementSystemLabel(r, 'Manejo sin declarar')}${isStale(r) ? ` · pesos de hace ${r.daysSinceWeighing} d` : ''}`}
 							</Typography>

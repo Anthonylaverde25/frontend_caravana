@@ -187,7 +187,7 @@ export default function AccountingCategoriesChart({ rows }: AccountingCategories
 	if (items.length === 0) {
 		return (
 			<Box sx={{ border: 1, borderColor: 'divider', borderRadius: '4px', bgcolor: 'background.paper', py: 5, textAlign: 'center' }}>
-				<Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 					Sin consumos registrados en este período.
 				</Typography>
 			</Box>
@@ -201,7 +201,7 @@ export default function AccountingCategoriesChart({ rows }: AccountingCategories
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 1 }}>
 				<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6 }}>
 					<Box sx={{ width: 8, height: 8, borderRadius: '2px', bgcolor: palette.inbound.accent }} />
-					<Typography sx={{ fontSize: '0.72rem', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
+					<Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
 						Lotes / IA{' '}
 						<Box component="span" sx={{ fontWeight: 500, color: 'text.secondary' }}>
 							({prodPct}%)
@@ -210,7 +210,7 @@ export default function AccountingCategoriesChart({ rows }: AccountingCategories
 				</Box>
 				<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6 }}>
 					<Box sx={{ width: 8, height: 8, borderRadius: '2px', bgcolor: palette.adjustment.accent }} />
-					<Typography sx={{ fontSize: '0.72rem', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
+					<Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
 						Uso general{' '}
 						<Box component="span" sx={{ fontWeight: 500, color: 'text.secondary' }}>
 							({genPct}%)

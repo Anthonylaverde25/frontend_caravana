@@ -40,7 +40,7 @@ export function FunnelBars({ stages, labelWidth = 170 }: FunnelBarsProps) {
 								minHeight: 36
 							}}
 						>
-							<Typography sx={{ fontSize: '0.875rem', fontWeight: isLast ? 600 : 500 }}>
+							<Typography sx={{ fontSize: 'data', fontWeight: isLast ? 600 : 500 }}>
 								{stage.label}
 							</Typography>
 							<Box
@@ -62,7 +62,7 @@ export function FunnelBars({ stages, labelWidth = 170 }: FunnelBarsProps) {
 								/>
 							</Box>
 							<Typography
-								sx={{ fontSize: '0.875rem', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}
+								sx={{ fontSize: 'data', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}
 							>
 								<strong>{formatNumber(stage.value)}</strong>
 								{` · ${formatPercent(pct)}`}
@@ -73,7 +73,7 @@ export function FunnelBars({ stages, labelWidth = 170 }: FunnelBarsProps) {
 								<span />
 								<Typography
 									sx={{
-										fontSize: '0.75rem',
+										fontSize: 'min',
 										color: toneColors('warn', isDark).fg,
 										fontVariantNumeric: 'tabular-nums'
 									}}

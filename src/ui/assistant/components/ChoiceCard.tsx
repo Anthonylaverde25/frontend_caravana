@@ -35,7 +35,7 @@ export function ChoiceCard({ block, active, onPick }: ChoiceCardProps) {
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: 'text.secondary' }}>
 				<FuseSvgIcon size={16}>heroicons-outline:question-mark-circle</FuseSvgIcon>
 				<Typography
-					sx={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4 }}
+					sx={{ fontSize: 'min', fontWeight: 600, }}
 				>
 					Elegí una opción
 				</Typography>
@@ -53,7 +53,7 @@ export function ChoiceCard({ block, active, onPick }: ChoiceCardProps) {
 						onClick={() => onPick(option.reply)}
 						sx={{
 							px: 2,
-							fontWeight: 700,
+							fontWeight: 600,
 							borderRadius: '6px',
 							textTransform: 'none',
 							boxShadow: 'none',

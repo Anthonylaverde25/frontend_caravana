@@ -35,7 +35,7 @@ export default function LineVatCell({ vat, value, discriminates, disabled, error
 					<MenuItem
 						key={r.id}
 						value={r.id}
-						sx={{ fontSize: '0.85rem' }}
+						sx={{ fontSize: 'data' }}
 					>
 						{r.name}
 					</MenuItem>

@@ -23,7 +23,7 @@ export function ChatToggleTab({ onExpand }: ChatToggleTabProps) {
 				flexShrink: 0,
 				borderRadius: '6px',
 				textTransform: 'none',
-				fontSize: '0.78rem',
+				fontSize: 'support',
 				fontWeight: 600,
 				color: 'primary.main',
 				'& .MuiButton-startIcon': { mr: 0.5 },

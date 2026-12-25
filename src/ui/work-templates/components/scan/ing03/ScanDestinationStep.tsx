@@ -58,7 +58,7 @@ export const ScanDestinationStep: React.FC<ScanDestinationStepProps> = ({ order,
 
   return (
     <Paper elevation={0} sx={{ p: 1.5, border: 1, borderColor: 'divider', borderRadius: '6px' }}>
-      <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem', mb: 1.25 }}>
+      <Typography variant="body2" color="text.secondary" sx={{ fontSize: 'support', mb: 1.25 }}>
         La orden no tiene destino y la hoja se imprimió con tránsito. Elegí adónde va la tropa, o dejala en tránsito (sin lote). Lo que elijas
         queda como destino de la orden.
       </Typography>

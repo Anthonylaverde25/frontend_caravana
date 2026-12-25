@@ -60,7 +60,7 @@ export default function PartnerOrdersTab({
 								>
 									<TableCell sx={indexSx}>{index + 1}</TableCell>
 									<TableCell sx={textCellSx}>
-										<Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.82rem', color: 'primary.main' }}>
+										<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'support', color: 'primary.main' }}>
 											{order.code}
 										</Typography>
 									</TableCell>
@@ -73,7 +73,7 @@ export default function PartnerOrdersTab({
 									</TableCell>
 									<TableCell sx={textCellSx} align="right">{order.head_count ?? 0}</TableCell>
 									<TableCell sx={textCellSx}>
-										<Chip label={order.status_label} size="small" variant="outlined" sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }} />
+										<Chip label={order.status_label} size="small" variant="outlined" sx={{ height: 20, fontSize: 'min', fontWeight: 600 }} />
 									</TableCell>
 									<SheetGridStatusCell>
 										<FuseSvgIcon size={16} color="action">heroicons-outline:chevron-right</FuseSvgIcon>
@@ -115,7 +115,7 @@ export default function PartnerOrdersTab({
 								>
 									<TableCell sx={indexSx}>{index + 1}</TableCell>
 									<TableCell sx={textCellSx}>
-										<Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.82rem', color: 'primary.main' }}>
+										<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'support', color: 'primary.main' }}>
 											{order.code}
 										</Typography>
 									</TableCell>
@@ -126,11 +126,11 @@ export default function PartnerOrdersTab({
 									<TableCell sx={{ ...textCellSx, color: order.total_weight_kg != null ? undefined : 'text.disabled' }} align="right">
 										{order.total_weight_kg != null ? `${order.total_weight_kg.toLocaleString('es-AR')} kg` : EMPTY_PARTNER_VALUE}
 									</TableCell>
-									<TableCell sx={{ ...textCellSx, fontWeight: 700, color: order.total_amount != null ? undefined : 'text.disabled' }} align="right">
+									<TableCell sx={{ ...textCellSx, fontWeight: 600, color: order.total_amount != null ? undefined : 'text.disabled' }} align="right">
 										{order.total_amount != null ? formatMoney(String(order.total_amount)) : EMPTY_PARTNER_VALUE}
 									</TableCell>
 									<TableCell sx={textCellSx}>
-										<Chip label={order.status_label} size="small" variant="outlined" sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }} />
+										<Chip label={order.status_label} size="small" variant="outlined" sx={{ height: 20, fontSize: 'min', fontWeight: 600 }} />
 									</TableCell>
 									<SheetGridStatusCell>
 										<FuseSvgIcon size={16} color="action">heroicons-outline:chevron-right</FuseSvgIcon>

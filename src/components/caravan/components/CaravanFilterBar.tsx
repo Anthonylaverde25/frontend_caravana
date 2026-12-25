@@ -262,7 +262,7 @@ export function CaravanFilterBar({
 						variant="outlined"
 						size="small"
 						color="inherit"
-						startIcon={<FuseSvgIcon size={16}>heroicons-outline:download</FuseSvgIcon>}
+						startIcon={<FuseSvgIcon size={16}>heroicons-outline:arrow-down-tray</FuseSvgIcon>}
 						onClick={onExportTxt}
 						disabled={!hasItems}
 						sx={{

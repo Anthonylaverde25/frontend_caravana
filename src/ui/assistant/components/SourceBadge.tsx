@@ -26,10 +26,10 @@ export function SourceBadge({ grounded }: { grounded: boolean }) {
 					px: 0.75,
 					py: 0.25,
 					borderRadius: '4px',
-					fontSize: '0.66rem',
-					fontWeight: 700,
+					fontSize: 'min',
+					fontWeight: 600,
 					color: grounded ? 'primary.main' : 'text.secondary',
-					bgcolor: grounded ? 'rgba(14, 61, 38, 0.08)' : 'action.hover'
+					bgcolor: grounded ? 'tone.done.soft' : 'action.hover'
 				}}
 			>
 				<FuseSvgIcon size={12}>

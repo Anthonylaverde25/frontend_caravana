@@ -45,7 +45,7 @@ export function ConfirmationCard({ block, active, onConfirm, onCancel }: Confirm
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: 'text.secondary' }}>
 				<FuseSvgIcon size={16}>heroicons-outline:shield-check</FuseSvgIcon>
 				<Typography
-					sx={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4 }}
+					sx={{ fontSize: 'min', fontWeight: 600, }}
 				>
 					Para registrar
 				</Typography>
@@ -71,7 +71,7 @@ export function ConfirmationCard({ block, active, onConfirm, onCancel }: Confirm
 							bgcolor: 'primary.main',
 							color: 'primary.contrastText',
 							px: 2.5,
-							fontWeight: 700,
+							fontWeight: 600,
 							borderRadius: '6px',
 							textTransform: 'none',
 							boxShadow: 'none',
@@ -84,7 +84,7 @@ export function ConfirmationCard({ block, active, onConfirm, onCancel }: Confirm
 			) : (
 				<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: OUTCOMES[outcome].color }}>
 					<FuseSvgIcon size={16}>{OUTCOMES[outcome].icon}</FuseSvgIcon>
-					<Typography sx={{ fontSize: '0.78rem', fontWeight: 600 }}>{OUTCOMES[outcome].label}</Typography>
+					<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>{OUTCOMES[outcome].label}</Typography>
 				</Box>
 			)}
 		</Box>

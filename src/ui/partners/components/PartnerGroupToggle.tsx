@@ -25,7 +25,7 @@ export default function PartnerGroupToggle({ value, onChange, counts }: PartnerG
 			sx={{
 				'& .MuiToggleButton-root': {
 					textTransform: 'none',
-					fontSize: '0.8rem',
+					fontSize: 'support',
 					px: 1.5,
 					height: 30
 				}

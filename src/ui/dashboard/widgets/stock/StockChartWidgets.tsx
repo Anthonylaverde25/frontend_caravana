@@ -106,7 +106,7 @@ export function DentitionWidget({ instance }: WidgetRenderProps) {
 					gap: 1
 				}}
 			>
-				<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 					<strong>{formatPercent(share, 0)}</strong> de los vientres tiene boca llena
 				</Typography>
 				<StatusPill

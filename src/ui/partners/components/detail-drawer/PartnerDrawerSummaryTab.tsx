@@ -19,7 +19,7 @@ function Kpi({ label, value, detail }: { label: string; value: string; detail: s
 			<Typography variant="caption" sx={{ color: 'text.secondary' }}>
 				{label}
 			</Typography>
-			<Typography sx={{ fontSize: '1.25rem', fontWeight: 700 }}>{value}</Typography>
+			<Typography sx={{ fontSize: 'title', fontWeight: 600 }}>{value}</Typography>
 			<Typography variant="caption" sx={{ color: 'text.secondary' }} noWrap>
 				{detail}
 			</Typography>
@@ -45,7 +45,7 @@ function Field({
 			</Typography>
 			<Typography
 				component="dd"
-				sx={{ m: 0, fontSize: '0.82rem', fontWeight: 600, fontFamily: mono ? 'monospace' : undefined }}
+				sx={{ m: 0, fontSize: 'support', fontWeight: 600, fontFamily: mono ? 'monospace' : undefined }}
 			>
 				{children}
 			</Typography>
@@ -55,14 +55,14 @@ function Field({
 
 const SectionTitle = ({ children, action }: { children: ReactNode; action?: ReactNode }) => (
 	<Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.25 }}>
-		<Typography component="h3" sx={{ fontSize: '0.82rem', fontWeight: 600 }}>
+		<Typography component="h3" sx={{ fontSize: 'support', fontWeight: 600 }}>
 			{children}
 		</Typography>
 		{action}
 	</Stack>
 );
 
-const inlineLinkSx = { p: 0, minWidth: 0, fontSize: '0.75rem', fontWeight: 600, textTransform: 'none' } as const;
+const inlineLinkSx = { p: 0, minWidth: 0, fontSize: 'min', fontWeight: 600, textTransform: 'none' } as const;
 
 /** KPI strip, general fiscal identity and default contact in the partner drawer. */
 export default function PartnerDrawerSummaryTab({
@@ -162,14 +162,14 @@ export default function PartnerDrawerSummaryTab({
 								sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 0.5, borderBottom: 1, borderColor: 'divider' }}
 							>
 								<Box sx={{ minWidth: 0 }}>
-									<Typography sx={{ fontSize: '0.82rem', fontWeight: 600 }} noWrap>
+									<Typography sx={{ fontSize: 'support', fontWeight: 600 }} noWrap>
 										{farm.name}
 									</Typography>
 									<Typography variant="caption" color="text.secondary" noWrap>
 										{farm.location || EMPTY_PARTNER_VALUE}
 									</Typography>
 								</Box>
-								<Typography sx={{ fontFamily: 'monospace', fontSize: '0.78rem', fontWeight: 700, color: farm.renspa ? 'primary.main' : 'text.disabled', ml: 1.5 }}>
+								<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontSize: 'support', fontWeight: 600, color: farm.renspa ? 'primary.main' : 'text.disabled', ml: 1.5 }}>
 									{farm.renspa || EMPTY_PARTNER_VALUE}
 								</Typography>
 							</Box>

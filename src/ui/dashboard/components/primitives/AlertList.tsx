@@ -68,11 +68,11 @@ export function AlertList({ items }: { items: AlertItem[] }) {
 							<Link
 								href={item.href ?? '#'}
 								underline="hover"
-								sx={{ fontSize: '0.875rem', fontWeight: 600, color: 'text.primary' }}
+								sx={{ fontSize: 'data', fontWeight: 600, color: 'text.primary' }}
 							>
 								{item.title}
 							</Link>
-							<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
+							<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 								{item.detail}
 							</Typography>
 						</Box>

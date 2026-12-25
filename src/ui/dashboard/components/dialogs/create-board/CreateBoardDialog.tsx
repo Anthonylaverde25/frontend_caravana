@@ -51,7 +51,7 @@ export function CreateBoardDialog({ open, onClose, onCreate }: CreateBoardDialog
 				<Typography
 					id="create-board-title"
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					Nuevo tablero
 				</Typography>
@@ -106,7 +106,7 @@ export function CreateBoardDialog({ open, onClose, onCreate }: CreateBoardDialog
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

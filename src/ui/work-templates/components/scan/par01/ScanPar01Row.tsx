@@ -74,14 +74,14 @@ export const ScanPar01Row: React.FC<ScanPar01RowProps> = ({ index, row, animal, 
         ...(readOnly ? { bgcolor: `${alpha(theme.palette.text.primary, 0.04)} !important`, '& .MuiInputBase-root': { opacity: 0.75 } } : {})
       }}
     >
-      <TableCell align="center" sx={{ ...cellSx, bgcolor: headerBg, color: 'text.disabled', fontSize: '0.72rem' }}>
+      <TableCell align="center" sx={{ ...cellSx, bgcolor: headerBg, color: 'text.disabled', fontSize: 'data' }}>
         {index + 1}
       </TableCell>
       <TableCell sx={cellSx}>
         {cell('caravana_madre')}
         <Typography
           variant="caption"
-          sx={{ px: 1.25, display: 'block', color: animal || !caption ? CAPTION_COLOR[status.kind] : 'warning.main', fontSize: '0.64rem', mt: -0.5, pb: 0.5, fontWeight: readOnly ? 700 : 400 }}
+          sx={{ px: 1.25, display: 'block', color: animal || !caption ? CAPTION_COLOR[status.kind] : 'warning.main', fontSize: 'min', mt: -0.5, pb: 0.5, fontWeight: readOnly ? 600 : 400 }}
         >
           {caption}
         </Typography>

@@ -117,7 +117,7 @@ export default function MemberPermissionsDialog({ member, catalog, onClose }: Me
 						grantable={grantable}
 						onPick={(code) => setDraft((d) => ({ ...d, permission: code }))}
 					/>
-					<Typography sx={{ fontWeight: 600, fontSize: '0.9rem' }}>Dar un permiso suelto</Typography>
+					<Typography sx={{ fontWeight: 600, fontSize: 'data' }}>Dar un permiso suelto</Typography>
 					<GrantPermissionForm
 						catalog={catalog}
 						options={options}
@@ -127,7 +127,7 @@ export default function MemberPermissionsDialog({ member, catalog, onClose }: Me
 						onChange={setDraft}
 						onGrant={doGrant}
 					/>
-					<Typography sx={{ fontWeight: 600, fontSize: '0.9rem' }}>Permisos sueltos vigentes</Typography>
+					<Typography sx={{ fontWeight: 600, fontSize: 'data' }}>Permisos sueltos vigentes</Typography>
 					<GrantsList
 						grants={current.grants}
 						pending={revoke.isPending}

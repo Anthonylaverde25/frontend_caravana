@@ -86,19 +86,19 @@ export default function AccountingReconciliationGrid({ reconciliation }: Account
 	const diffDec = dec(reconciliation.materializedDiff);
 	const hasMaterializedDiff = diffDec !== null && !isZero(round(diffDec, 2));
 
-	const rowCellSx = { py: 0.85, px: 1, fontSize: '0.79rem', borderBottom: 1, borderColor: 'divider' } as const;
-	const numSx = { ...rowCellSx, fontSize: '0.77rem', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', textAlign: 'right' as const } as const;
-	const headSx = { ...rowCellSx, py: 0.85, fontWeight: 600, fontSize: '0.71rem', color: 'text.secondary', whiteSpace: 'nowrap' } as const;
+	const rowCellSx = { py: 0.85, px: 1, fontSize: 'support', borderBottom: 1, borderColor: 'divider' } as const;
+	const numSx = { ...rowCellSx, fontSize: 'support', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', textAlign: 'right' as const } as const;
+	const headSx = { ...rowCellSx, py: 0.85, fontWeight: 600, fontSize: 'min', color: 'text.secondary', whiteSpace: 'nowrap' } as const;
 	const doubleBorder = `2px solid ${theme.palette.divider}`;
 
 	return (
 		<Box component="section" sx={{ px: { xs: 2, xl: 2.5 }, py: 2.25, display: 'flex', flexDirection: 'column', gap: 1.5, minWidth: 0 }}>
 			<Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1}>
 				<Box sx={{ minWidth: 0 }}>
-					<Typography component="h2" sx={{ fontWeight: 700, fontSize: '0.92rem', color: 'text.primary', lineHeight: 1.3 }}>
+					<Typography component="h2" sx={{ fontWeight: 600, fontSize: 'data', color: 'text.primary', lineHeight: 1.3 }}>
 						Cómo varió tu stock en el período
 					</Typography>
-					<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.73rem', display: 'block', mt: 0.25 }}>
+					<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block', mt: 0.25 }}>
 						Entradas, salidas y ajustes entre apertura y cierre.
 					</Typography>
 				</Box>
@@ -140,8 +140,8 @@ export default function AccountingReconciliationGrid({ reconciliation }: Account
 												py: 0.85,
 												pl: 1.5,
 												borderLeft: `3px solid ${tone.accent}`,
-												fontWeight: 700,
-												fontSize: '0.81rem',
+												fontWeight: 600,
+												fontSize: 'data',
 												color: 'text.primary'
 											}}
 										>
@@ -150,7 +150,7 @@ export default function AccountingReconciliationGrid({ reconciliation }: Account
 										<TableCell sx={{ ...numSx, py: 0.85, fontWeight: 600, color: 'text.secondary' }}>
 											{groupMoves}
 										</TableCell>
-										<TableCell sx={{ ...numSx, py: 0.85, pr: 1.75, fontWeight: 700, color: tone.accent }}>
+										<TableCell sx={{ ...numSx, py: 0.85, pr: 1.75, fontWeight: 600, color: tone.accent }}>
 											{signedMoney(group.total, group.prefix)}
 										</TableCell>
 									</TableRow>,
@@ -161,7 +161,7 @@ export default function AccountingReconciliationGrid({ reconciliation }: Account
 												<TableCell sx={{ ...rowCellSx, pl: 2.75 }}>
 													<Stack direction="row" spacing={0.6} alignItems="center">
 														<Tooltip title={`Imputación contable sugerida: ${b.account}`} placement="top-start">
-															<Typography component="span" sx={{ fontSize: '0.8rem', color: 'text.primary', lineHeight: 1.3 }}>
+															<Typography component="span" sx={{ fontSize: 'support', color: 'text.primary', lineHeight: 1.3 }}>
 																{b.label}
 															</Typography>
 														</Tooltip>
@@ -173,7 +173,7 @@ export default function AccountingReconciliationGrid({ reconciliation }: Account
 															</Tooltip>
 														)}
 													</Stack>
-													<Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontSize: '0.7rem', lineHeight: 1.3, mt: 0.15 }}>
+													<Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontSize: 'min', lineHeight: 1.3, mt: 0.15 }}>
 														{b.documentarySupport}
 													</Typography>
 												</TableCell>
@@ -201,7 +201,7 @@ export default function AccountingReconciliationGrid({ reconciliation }: Account
 									...numSx,
 									pr: 1.75,
 									borderTop: doubleBorder,
-									fontWeight: 700,
+									fontWeight: 600,
 									color: netVariation >= 0n ? palette.inbound.accent : palette.outbound.accent
 								}}
 							>
@@ -209,13 +209,13 @@ export default function AccountingReconciliationGrid({ reconciliation }: Account
 							</TableCell>
 						</TableRow>
 						<TableRow sx={{ bgcolor: palette.closing.surface }}>
-							<TableCell colSpan={2} sx={{ ...rowCellSx, pl: 1.75, py: 1.1, borderBottom: 0, fontWeight: 700, fontSize: '0.83rem', color: 'text.primary' }}>
+							<TableCell colSpan={2} sx={{ ...rowCellSx, pl: 1.75, py: 1.1, borderBottom: 0, fontWeight: 600, fontSize: 'data', color: 'text.primary' }}>
 								Saldo final del período
-								<Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontWeight: 400, fontSize: '0.7rem' }}>
+								<Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontWeight: 400, fontSize: 'min' }}>
 									Inicial {formatMoney(reconciliation.openingValue)} + variación neta
 								</Typography>
 							</TableCell>
-							<TableCell sx={{ ...numSx, pr: 1.75, py: 1.1, borderBottom: 0, fontWeight: 800, fontSize: '0.88rem', color: 'text.primary' }}>
+							<TableCell sx={{ ...numSx, pr: 1.75, py: 1.1, borderBottom: 0, fontWeight: 600, fontSize: 'data', color: 'text.primary' }}>
 								{formatMoney(reconciliation.closingValue)}
 							</TableCell>
 						</TableRow>
@@ -228,7 +228,7 @@ export default function AccountingReconciliationGrid({ reconciliation }: Account
 					<FormControlLabel
 						control={<Switch size="small" checked={showEmpty} onChange={(_, checked) => setShowEmpty(checked)} />}
 						label={
-							<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500, fontSize: '0.72rem' }}>
+							<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500, fontSize: 'min' }}>
 								Mostrar conceptos sin movimiento ({hiddenCount})
 							</Typography>
 						}
@@ -240,7 +240,7 @@ export default function AccountingReconciliationGrid({ reconciliation }: Account
 			)}
 
 			{hasMaterializedDiff && (
-				<Alert severity="info" sx={{ fontSize: '0.76rem', py: 0.4 }}>
+				<Alert severity="info" sx={{ fontSize: 'support', py: 0.4 }}>
 					Diferencia vs. depósitos ({formatMoney(reconciliation.materializedValue)}):{' '}
 					<strong>{formatMoney(reconciliation.materializedDiff)}</strong>.
 				</Alert>

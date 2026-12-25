@@ -88,11 +88,11 @@ function XimonHistoryView() {
 						<Box>
 							<Typography
 								component="h1"
-								sx={{ fontSize: '1.375rem', fontWeight: 700, color: 'text.primary' }}
+								sx={{ fontSize: 'figure', fontWeight: 600, color: 'text.primary' }}
 							>
 								Historial de conversaciones
 							</Typography>
-							<Typography sx={{ fontSize: '0.875rem', color: 'text.secondary', mt: 0.5 }}>
+							<Typography sx={{ fontSize: 'data', color: 'text.secondary', mt: 0.5 }}>
 								Abrí una para retomarla en su pestaña. Cerrar una pestaña no la borra: queda acá.
 							</Typography>
 						</Box>
@@ -104,7 +104,7 @@ function XimonHistoryView() {
 								bgcolor: 'primary.main',
 								color: 'primary.contrastText',
 								px: 2.5,
-								fontWeight: 700,
+								fontWeight: 600,
 								borderRadius: '6px',
 								textTransform: 'none',
 								boxShadow: 'none',

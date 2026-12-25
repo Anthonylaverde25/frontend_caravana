@@ -47,13 +47,13 @@ export function AnswerCanvas({ question, response, at, conversationId = null }: 
 				>
 					<Box>
 						{question && (
-							<Typography sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+							<Typography sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
 								{question}
 							</Typography>
 						)}
 						<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
 							<SourceBadge grounded={response.grounded} />
-							<Typography sx={{ fontSize: '0.7rem', color: 'text.disabled' }}>{at}</Typography>
+							<Typography sx={{ fontSize: 'min', color: 'text.disabled' }}>{at}</Typography>
 						</Box>
 					</Box>
 
@@ -73,7 +73,7 @@ export function AnswerCanvas({ question, response, at, conversationId = null }: 
 									onClick={() => exportDatasetToCsv(tableBlock)}
 									startIcon={<FuseSvgIcon size={15}>heroicons-outline:table-cells</FuseSvgIcon>}
 									sx={{
-										fontSize: '0.75rem',
+										fontSize: 'min',
 										textTransform: 'none',
 										py: 0.5,
 										px: 1.25,
@@ -93,7 +93,7 @@ export function AnswerCanvas({ question, response, at, conversationId = null }: 
 									onClick={() => exportDatasetToPdf(tableBlock)}
 									startIcon={<FuseSvgIcon size={15}>heroicons-outline:document-text</FuseSvgIcon>}
 									sx={{
-										fontSize: '0.75rem',
+										fontSize: 'min',
 										textTransform: 'none',
 										py: 0.5,
 										px: 1.25,

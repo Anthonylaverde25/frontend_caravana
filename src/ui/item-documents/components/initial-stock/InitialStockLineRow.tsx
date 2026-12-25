@@ -30,7 +30,7 @@ export default function InitialStockLineRow({ index, line, items, errors, onChan
 
 	return (
 		<TableRow>
-			<TableCell sx={{ ...cellSx, px: 1, color: 'text.disabled', fontSize: '0.72rem', width: 40 }}>{index + 1}</TableCell>
+			<TableCell sx={{ ...cellSx, px: 1, color: 'text.disabled', fontSize: 'data', width: 40 }}>{index + 1}</TableCell>
 			<ItemPickerCell items={items} value={line.itemId} error={errors.item_id}
 				onChange={(item) => onChange({ itemId: item?.id ?? null, inputSource: item?.unit ? `u:${item.unit.id}` : '' })} />
 			<TableCell sx={{ ...cellSx, width: 100, ...(errors.input_quantity ? errorRing : {}) }}>

@@ -76,26 +76,26 @@ export function StockTotalWidget({ instance }: WidgetRenderProps) {
 					<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', rowGap: 0.375, columnGap: 1 }}>
 						<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, whiteSpace: 'nowrap' }}>
 							<Box sx={{ width: 6, height: 6, borderRadius: '1px', bgcolor: DASHBOARD_COLORS.accent, flexShrink: 0 }} />
-							<Typography component="span" sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+							<Typography component="span" sx={{ fontSize: 'min', color: 'text.secondary' }}>
 								H
 							</Typography>
-							<Typography component="span" sx={{ fontSize: '0.74rem', fontWeight: 600, color: 'text.primary' }}>
+							<Typography component="span" sx={{ fontSize: 'min', fontWeight: 600, color: 'text.primary' }}>
 								{formatNumber(females)}
 							</Typography>
-							<Typography component="span" sx={{ fontSize: '0.69rem', color: 'text.secondary' }}>
+							<Typography component="span" sx={{ fontSize: 'min', color: 'text.secondary' }}>
 								({femalePct}%)
 							</Typography>
 						</Box>
 
 						<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, whiteSpace: 'nowrap' }}>
 							<Box sx={{ width: 6, height: 6, borderRadius: '1px', bgcolor: DASHBOARD_COLORS.info, flexShrink: 0 }} />
-							<Typography component="span" sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+							<Typography component="span" sx={{ fontSize: 'min', color: 'text.secondary' }}>
 								M
 							</Typography>
-							<Typography component="span" sx={{ fontSize: '0.74rem', fontWeight: 600, color: 'text.primary' }}>
+							<Typography component="span" sx={{ fontSize: 'min', fontWeight: 600, color: 'text.primary' }}>
 								{formatNumber(males)}
 							</Typography>
-							<Typography component="span" sx={{ fontSize: '0.69rem', color: 'text.secondary' }}>
+							<Typography component="span" sx={{ fontSize: 'min', color: 'text.secondary' }}>
 								({malePct}%)
 							</Typography>
 						</Box>
@@ -183,26 +183,26 @@ export function StockFemalesKpiWidget({ instance }: WidgetRenderProps) {
 					<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', rowGap: 0.375, columnGap: 1 }}>
 						<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, whiteSpace: 'nowrap' }}>
 							<Box sx={{ width: 6, height: 6, borderRadius: '1px', bgcolor: DASHBOARD_COLORS.accent, flexShrink: 0 }} />
-							<Typography component="span" sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+							<Typography component="span" sx={{ fontSize: 'min', color: 'text.secondary' }}>
 								Vacas
 							</Typography>
-							<Typography component="span" sx={{ fontSize: '0.74rem', fontWeight: 600, color: 'text.primary' }}>
+							<Typography component="span" sx={{ fontSize: 'min', fontWeight: 600, color: 'text.primary' }}>
 								{formatNumber(adultCows)}
 							</Typography>
-							<Typography component="span" sx={{ fontSize: '0.69rem', color: 'text.secondary' }}>
+							<Typography component="span" sx={{ fontSize: 'min', color: 'text.secondary' }}>
 								({cowPct}%)
 							</Typography>
 						</Box>
 
 						<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, whiteSpace: 'nowrap' }}>
 							<Box sx={{ width: 6, height: 6, borderRadius: '1px', bgcolor: DASHBOARD_COLORS.accentMid, flexShrink: 0 }} />
-							<Typography component="span" sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+							<Typography component="span" sx={{ fontSize: 'min', color: 'text.secondary' }}>
 								Repos.
 							</Typography>
-							<Typography component="span" sx={{ fontSize: '0.74rem', fontWeight: 600, color: 'text.primary' }}>
+							<Typography component="span" sx={{ fontSize: 'min', fontWeight: 600, color: 'text.primary' }}>
 								{formatNumber(replacements)}
 							</Typography>
-							<Typography component="span" sx={{ fontSize: '0.69rem', color: 'text.secondary' }}>
+							<Typography component="span" sx={{ fontSize: 'min', color: 'text.secondary' }}>
 								({repPct}%)
 							</Typography>
 						</Box>
@@ -281,26 +281,26 @@ export function StockMalesKpiWidget({ instance }: WidgetRenderProps) {
 					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.875, pt: 0.25 }}>
 						<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
 							<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-								<Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#2563EB', flexShrink: 0 }} />
-								<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', fontWeight: 500 }}>
+								<Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'primary.main', flexShrink: 0 }} />
+								<Typography sx={{ fontSize: 'min', color: 'text.secondary', fontWeight: 500 }}>
 									Recría / Invernada
 								</Typography>
-								<Typography sx={{ fontSize: '0.8125rem', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
+								<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
 									{formatNumber(steersAndGrowing)}{' '}
-									<Box component="span" sx={{ fontSize: '0.6875rem', fontWeight: 400, color: 'text.secondary' }}>
+									<Box component="span" sx={{ fontSize: 'min', fontWeight: 400, color: 'text.secondary' }}>
 										({steerPct}%)
 									</Box>
 								</Typography>
 							</Box>
 
 							<Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
-								<Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#60A5FA', flexShrink: 0 }} />
-								<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', fontWeight: 500 }}>
+								<Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'primary.main', flexShrink: 0 }} />
+								<Typography sx={{ fontSize: 'min', color: 'text.secondary', fontWeight: 500 }}>
 									Toros
 								</Typography>
-								<Typography sx={{ fontSize: '0.8125rem', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
+								<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'text.primary', fontVariantNumeric: 'tabular-nums' }}>
 									{formatNumber(sires)}{' '}
-									<Box component="span" sx={{ fontSize: '0.6875rem', fontWeight: 400, color: 'text.secondary' }}>
+									<Box component="span" sx={{ fontSize: 'min', fontWeight: 400, color: 'text.secondary' }}>
 										({sirePct}%)
 									</Box>
 								</Typography>
@@ -314,14 +314,13 @@ export function StockMalesKpiWidget({ instance }: WidgetRenderProps) {
 								justifyContent: 'space-between',
 								pt: 0.75,
 								borderTop: '1px solid',
-								borderColor: (theme) =>
-									theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)'
+								borderColor: 'divider'
 							}}
 						>
-							<Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary' }}>
+							<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 								Impacto en rodeo general
 							</Typography>
-							<Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: '#2563EB', fontVariantNumeric: 'tabular-nums' }}>
+							<Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'primary.main', fontVariantNumeric: 'tabular-nums' }}>
 								{pctOfHerd}% del total
 							</Typography>
 						</Box>
@@ -383,8 +382,8 @@ export function StockByBreedWidget({ instance }: WidgetRenderProps) {
 						<Box sx={{ minWidth: 0, flex: 1 }}>
 							<Typography
 								sx={{
-									fontSize: { xs: '1.25rem', sm: '1.4rem' },
-									fontWeight: 700,
+									fontSize: { xs: 'title', sm: 'figure' },
+									fontWeight: 600,
 									letterSpacing: '-0.02em',
 									color: 'text.primary',
 									overflow: 'hidden',
@@ -395,14 +394,14 @@ export function StockByBreedWidget({ instance }: WidgetRenderProps) {
 							>
 								{dominant.label}
 							</Typography>
-							<Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary', fontWeight: 500 }}>
+							<Typography sx={{ fontSize: 'min', color: 'text.secondary', fontWeight: 500 }}>
 								Raza predominante
 							</Typography>
 						</Box>
 						<Typography
 							sx={{
-								fontSize: { xs: '1.75rem', sm: '2rem' },
-								fontWeight: 700,
+								fontSize: 'figure',
+								fontWeight: 600,
 								letterSpacing: '-0.03em',
 								lineHeight: 1,
 								fontVariantNumeric: 'tabular-nums',
@@ -425,7 +424,7 @@ export function StockByBreedWidget({ instance }: WidgetRenderProps) {
 								<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.375 }}>
 									<Typography
 										sx={{
-											fontSize: '0.75rem',
+											fontSize: 'min',
 											color: 'text.primary',
 											fontWeight: index === 0 ? 600 : 500,
 											overflow: 'hidden',
@@ -438,14 +437,14 @@ export function StockByBreedWidget({ instance }: WidgetRenderProps) {
 									</Typography>
 									<Typography
 										sx={{
-											fontSize: '0.75rem',
+											fontSize: 'min',
 											fontWeight: 600,
 											color: 'text.primary',
 											fontVariantNumeric: 'tabular-nums'
 										}}
 									>
 										{formatNumber(b.value)}{' '}
-										<Box component="span" sx={{ fontSize: '0.6875rem', fontWeight: 400, color: 'text.secondary' }}>
+										<Box component="span" sx={{ fontSize: 'min', fontWeight: 400, color: 'text.secondary' }}>
 											({b.pct}%)
 										</Box>
 									</Typography>
@@ -454,8 +453,7 @@ export function StockByBreedWidget({ instance }: WidgetRenderProps) {
 									sx={{
 										width: '100%',
 										height: 3,
-										bgcolor: (theme) =>
-											theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+										bgcolor: 'action.hover',
 										borderRadius: 999,
 										overflow: 'hidden'
 									}}

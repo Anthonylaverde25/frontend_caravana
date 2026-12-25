@@ -48,7 +48,7 @@ export default function ItemKardexTab({ item }: { item: ItemDetail }) {
 								setPage(1);
 							}
 						}}
-						sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600, fontSize: '0.78rem', height: 28, px: 1.5 } }}
+						sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600, fontSize: 'support', height: 28, px: 1.5 } }}
 					>
 						<ToggleButton value="ALL">Todos los almacenes</ToggleButton>
 						{warehouses.map((w) => (
@@ -125,7 +125,7 @@ export default function ItemKardexTab({ item }: { item: ItemDetail }) {
 										: ''}
 							</TableCell>
 							<TableCell
-								sx={{ ...textCellSx, fontWeight: 700 }}
+								sx={{ ...textCellSx, fontWeight: 600 }}
 								align="right"
 							>
 								{formatQuantity(row.balanceAfter, symbol)}

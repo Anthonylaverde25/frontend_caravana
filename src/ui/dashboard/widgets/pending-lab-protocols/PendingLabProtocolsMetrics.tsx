@@ -28,7 +28,6 @@ export const PendingLabProtocolsMetrics: React.FC<PendingLabProtocolsMetricsProp
 	activeFilter = 'ALL'
 }) => {
 	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
 
 	const cards: MetricCardItem[] = [
 		{
@@ -38,7 +37,7 @@ export const PendingLabProtocolsMetrics: React.FC<PendingLabProtocolsMetricsProp
 			subtitle: `${metrics.totalPendingSamples} muestras en análisis`,
 			icon: 'heroicons-outline:document-text',
 			color: theme.palette.primary.main,
-			bgColor: isDark ? alpha(theme.palette.primary.main, 0.12) : alpha(theme.palette.primary.main, 0.08)
+			bgColor: theme.palette.primary.soft
 		},
 		{
 			id: 'IN_SITU',
@@ -46,8 +45,8 @@ export const PendingLabProtocolsMetrics: React.FC<PendingLabProtocolsMetricsProp
 			value: metrics.inSituCount,
 			subtitle: 'Laboratorio de campo / propio',
 			icon: 'heroicons-outline:home-modern',
-			color: isDark ? '#38bdf8' : '#0284c7',
-			bgColor: isDark ? alpha('#38bdf8', 0.12) : alpha('#0284c7', 0.08)
+			color: theme.palette.primary.main,
+			bgColor: theme.palette.primary.soft
 		},
 		{
 			id: 'DERIVED',
@@ -55,8 +54,8 @@ export const PendingLabProtocolsMetrics: React.FC<PendingLabProtocolsMetricsProp
 			value: metrics.derivedCount,
 			subtitle: 'Enviados a centro externo',
 			icon: 'heroicons-outline:truck',
-			color: isDark ? '#a78bfa' : '#7c3aed',
-			bgColor: isDark ? alpha('#a78bfa', 0.12) : alpha('#7c3aed', 0.08)
+			color: theme.palette.primary.main,
+			bgColor: theme.palette.primary.soft
 		},
 		{
 			id: 'OVERDUE',
@@ -64,15 +63,9 @@ export const PendingLabProtocolsMetrics: React.FC<PendingLabProtocolsMetricsProp
 			value: metrics.overdueCount,
 			subtitle: metrics.overdueCount > 0 ? 'Requiere reclamo urgente' : 'Dentro de ventana normal',
 			icon: 'heroicons-outline:clock',
-			color: metrics.overdueCount > 0 ? (isDark ? '#f87171' : '#dc2626') : isDark ? '#34d399' : '#15803d',
+			color: metrics.overdueCount > 0 ? (theme.palette.tone.danger.main) : theme.palette.tone.done.main,
 			bgColor:
-				metrics.overdueCount > 0
-					? isDark
-						? alpha('#f87171', 0.12)
-						: alpha('#dc2626', 0.08)
-					: isDark
-						? alpha('#34d399', 0.12)
-						: alpha('#15803d', 0.08),
+				metrics.overdueCount > 0 ? theme.palette.tone.danger.soft : theme.palette.tone.done.soft,
 			highlight: metrics.overdueCount > 0
 		}
 	];
@@ -107,12 +100,12 @@ export const PendingLabProtocolsMetrics: React.FC<PendingLabProtocolsMetricsProp
 								: card.highlight
 									? alpha(card.color, 0.4)
 									: theme.palette.divider,
-							bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#ffffff',
+							bgcolor: 'background.paper',
 							cursor: onSelectFilter ? 'pointer' : 'default',
 							transition: 'all 0.15s ease-in-out',
 							boxShadow: isSelected ? `0 0 0 1px ${card.color}` : 'none',
 							'&:hover': {
-								bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc',
+								bgcolor: 'action.hover',
 								borderColor: card.color
 							}
 						}}
@@ -143,10 +136,8 @@ export const PendingLabProtocolsMetrics: React.FC<PendingLabProtocolsMetricsProp
 									variant="caption"
 									noWrap
 									sx={{
-										fontSize: '0.68rem',
-										fontWeight: 700,
-										textTransform: 'uppercase',
-										letterSpacing: '0.03em',
+										fontSize: 'min',
+										fontWeight: 600,
 										color: 'text.secondary',
 										display: 'block'
 									}}
@@ -156,8 +147,8 @@ export const PendingLabProtocolsMetrics: React.FC<PendingLabProtocolsMetricsProp
 								<Typography
 									variant="h6"
 									sx={{
-										fontWeight: 800,
-										fontSize: '1.25rem',
+										fontWeight: 600,
+										fontSize: 'title',
 										color: card.highlight ? card.color : 'text.primary',
 										lineHeight: 1.1,
 										my: 0.25
@@ -169,7 +160,7 @@ export const PendingLabProtocolsMetrics: React.FC<PendingLabProtocolsMetricsProp
 									variant="caption"
 									noWrap
 									sx={{
-										fontSize: '0.68rem',
+										fontSize: 'min',
 										color: card.highlight ? card.color : 'text.secondary',
 										fontWeight: card.highlight ? 600 : 500,
 										display: 'block'

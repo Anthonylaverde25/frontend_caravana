@@ -46,8 +46,7 @@ const EMPTY_FILTERS = {};
 export function TasksQuickDrawer({ open, onClose }: TasksQuickDrawerProps) {
 	const navigate = useNavigate();
 	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
-	const accent = isDark ? '#60a5fa' : '#0a6ed1';
+	const accent = theme.palette.primary.main;
 	const { enqueueSnackbar } = useSnackbar();
 	const { activeCompanyId, activeEmployeeId, companies } = useCompany();
 
@@ -197,7 +196,7 @@ export function TasksQuickDrawer({ open, onClose }: TasksQuickDrawerProps) {
 								color: 'primary.contrastText',
 								borderRadius: '6px',
 								py: 0.9,
-								fontWeight: 700,
+								fontWeight: 600,
 								textTransform: 'none',
 								boxShadow: 'none',
 								'&:hover': { bgcolor: 'primary.dark', boxShadow: 'none' }
@@ -217,7 +216,7 @@ export function TasksQuickDrawer({ open, onClose }: TasksQuickDrawerProps) {
 								borderRadius: '8px',
 								border: '1px solid',
 								borderColor: 'divider',
-								bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc'
+								bgcolor: 'background.default'
 							}}
 						>
 							{(
@@ -236,8 +235,8 @@ export function TasksQuickDrawer({ open, onClose }: TasksQuickDrawerProps) {
 											minWidth: 0,
 											height: 28,
 											borderRadius: '6px',
-											fontSize: '0.74rem',
-											fontWeight: selected ? 700 : 500,
+											fontSize: 'min',
+											fontWeight: selected ? 600 : 500,
 											textTransform: 'none',
 											color: selected ? accent : 'text.secondary',
 											bgcolor: selected ? alpha(accent, 0.12) : 'transparent',
@@ -267,8 +266,8 @@ export function TasksQuickDrawer({ open, onClose }: TasksQuickDrawerProps) {
 									variant={active ? 'filled' : 'outlined'}
 									onClick={() => setScope(option.id)}
 									sx={{
-										fontSize: '0.73rem',
-										fontWeight: active ? 700 : 500,
+										fontSize: 'min',
+										fontWeight: active ? 600 : 500,
 										borderRadius: '6px'
 									}}
 								/>

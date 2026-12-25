@@ -35,13 +35,13 @@ export const ScanPar01OrderBand: React.FC<ScanPar01OrderBandProps> = ({ order, o
             disabled={isSaving || isObtaining}
             startIcon={isObtaining ? <CircularProgress size={14} color="inherit" /> : <FuseSvgIcon size={16}>heroicons-outline:clipboard-document-check</FuseSvgIcon>}
             onClick={onObtainOrder}
-            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', whiteSpace: 'nowrap' }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', whiteSpace: 'nowrap' }}
           >
             {isObtaining ? 'Generando orden…' : 'Obtener orden de parición'}
           </Button>
         }
       >
-        <AlertTitle sx={{ fontWeight: 700 }}>La planilla no trae número de orden de parición</AlertTitle>
+        <AlertTitle sx={{ fontWeight: 600 }}>La planilla no trae número de orden de parición</AlertTitle>
         No hace falta escribirlo: al confirmar, los partos se cargan en la orden de parición del servicio de estas vacas (si es el primer
         parto, se abre con todas sus preñadas). Con «Obtener orden de parición» ves su código en el encabezado antes de confirmar.
       </Alert>
@@ -86,7 +86,7 @@ export const ScanPar01OrderBand: React.FC<ScanPar01OrderBandProps> = ({ order, o
           <FuseSvgIcon size={18} sx={{ color: `${tone}.main` }}>
             heroicons-outline:clipboard-document-check
           </FuseSvgIcon>
-          <Typography sx={{ fontWeight: 800, fontFamily: 'monospace', letterSpacing: '0.5px' }}>ORDEN {found.code}</Typography>
+          <Typography sx={{ fontWeight: 600, fontFamily: 'monospace', letterSpacing: '0.5px' }}>Orden {found.code}</Typography>
           <TransferOrderStatusChip status={found.status} />
           <Typography variant="body2" sx={{ fontWeight: 600 }}>
             {found.pending_head_count} de {found.head_count} vientres pendientes
@@ -100,7 +100,7 @@ export const ScanPar01OrderBand: React.FC<ScanPar01OrderBandProps> = ({ order, o
             target="_blank"
             rel="noopener"
             startIcon={<FuseSvgIcon size={16}>heroicons-outline:printer</FuseSvgIcon>}
-            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px' }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
           >
             Imprimir planilla
           </Button>

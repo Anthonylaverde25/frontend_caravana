@@ -17,13 +17,13 @@ export default function ExistingPartnerNotice({ match, adopting, onAdopt }: Exis
 	return (
 		<Alert
 			severity="info"
-			sx={{ fontSize: '0.8rem', py: 0.5, alignItems: 'center' }}
+			sx={{ fontSize: 'support', py: 0.5, alignItems: 'center' }}
 			action={
 				<Button
 					size="small"
 					onClick={onAdopt}
 					disabled={adopting}
-					sx={{ textTransform: 'none', fontWeight: 700, whiteSpace: 'nowrap' }}
+					sx={{ textTransform: 'none', fontWeight: 600, whiteSpace: 'nowrap' }}
 				>
 					{missingRoles.length > 0 ? 'Agregar el rol y usarlo' : 'Usarlo'}
 				</Button>

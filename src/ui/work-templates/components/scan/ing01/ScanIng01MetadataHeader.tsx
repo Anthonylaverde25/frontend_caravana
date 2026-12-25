@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Autocomplete, Box, Chip, Collapse, IconButton, Stack, TextField, Typography, useTheme } from '@mui/material';
+import { Autocomplete, Box, Chip, Collapse, IconButton, Stack, TextField, Typography } from '@mui/material';
 import { ExpandLess as ExpandLessIcon, ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
 
 /** Header of an ING-01 sheet: the troop's destination batch and where it comes from. */
@@ -21,7 +21,7 @@ interface ScanIng01MetadataHeaderProps {
 	inheritedRenspa?: string | null;
 }
 
-const chipSx = { height: 24, fontSize: '0.75rem', borderRadius: '4px' } as const;
+const chipSx = { height: 24, fontSize: 'min', borderRadius: '4px' } as const;
 
 /** Collapsible ING-01 header: chips with the essentials, and the editable fields below. */
 export const ScanIng01MetadataHeader: React.FC<ScanIng01MetadataHeaderProps> = ({
@@ -31,7 +31,6 @@ export const ScanIng01MetadataHeader: React.FC<ScanIng01MetadataHeaderProps> = (
 	inheritedRenspa
 }) => {
 	const [isOpen, setIsOpen] = useState(true);
-	const isDark = useTheme().palette.mode === 'dark';
 	const { batchName, activityName, entryDate, providerCuit, providerRenspa, guiaDte } = metadata;
 
 	return (
@@ -39,8 +38,8 @@ export const ScanIng01MetadataHeader: React.FC<ScanIng01MetadataHeaderProps> = (
 			sx={{
 				p: 2,
 				borderBottom: '1px solid',
-				borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-				bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#fcfcfd'
+				borderColor: 'divider',
+				bgcolor: 'background.default'
 			}}
 		>
 			<Box
@@ -62,7 +61,7 @@ export const ScanIng01MetadataHeader: React.FC<ScanIng01MetadataHeaderProps> = (
 					<Box sx={{ pl: 1.5, borderLeft: (theme) => `3px solid ${theme.palette.primary.main}` }}>
 						<Typography
 							variant="overline"
-							sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}
+							sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: 1 }}
 						>
 							Encabezado de Lote y Parámetros
 						</Typography>
@@ -73,7 +72,7 @@ export const ScanIng01MetadataHeader: React.FC<ScanIng01MetadataHeaderProps> = (
 						label={batchName ? `Lote: ${batchName}` : 'Sin Nombre de Lote'}
 						color={batchName ? 'primary' : 'default'}
 						variant="outlined"
-						sx={{ ...chipSx, fontWeight: 700 }}
+						sx={{ ...chipSx, fontWeight: 600 }}
 					/>
 					{activityName && (
 						<Chip
@@ -81,7 +80,7 @@ export const ScanIng01MetadataHeader: React.FC<ScanIng01MetadataHeaderProps> = (
 							label={`Actividad: ${activityName}`}
 							color="info"
 							variant="outlined"
-							sx={{ ...chipSx, fontWeight: 700 }}
+							sx={{ ...chipSx, fontWeight: 600 }}
 						/>
 					)}
 					{entryDate && (
@@ -121,7 +120,7 @@ export const ScanIng01MetadataHeader: React.FC<ScanIng01MetadataHeaderProps> = (
 						mt: 2,
 						pt: 1.5,
 						borderTop: '1px dashed',
-						borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9'
+						borderColor: 'divider'
 					}}
 				>
 					<TextField
@@ -132,7 +131,7 @@ export const ScanIng01MetadataHeader: React.FC<ScanIng01MetadataHeaderProps> = (
 						size="small"
 						required
 						fullWidth
-						InputProps={{ sx: { fontWeight: 700, borderRadius: '6px' } }}
+						InputProps={{ sx: { fontWeight: 600, borderRadius: '6px' } }}
 					/>
 					<Autocomplete
 						freeSolo

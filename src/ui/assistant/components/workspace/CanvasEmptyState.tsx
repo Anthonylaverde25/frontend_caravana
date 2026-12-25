@@ -26,10 +26,10 @@ export function CanvasEmptyState({ disabled, onPick, onOpenAll }: CanvasEmptySta
 		>
 			<Box sx={{ width: '100%', maxWidth: 680, display: 'flex', flexDirection: 'column', gap: 5 }}>
 				<Box sx={cascadeSx({ block: 0 })}>
-					<Typography sx={{ fontSize: '1.5rem', fontWeight: 700, lineHeight: 1.3 }}>
+					<Typography sx={{ fontSize: 'figure', fontWeight: 600, lineHeight: 1.3 }}>
 						¿Qué querés hacer?
 					</Typography>
-					<Typography sx={{ fontSize: '0.875rem', color: 'text.secondary', mt: 0.5 }}>
+					<Typography sx={{ fontSize: 'data', color: 'text.secondary', mt: 0.5 }}>
 						Escribí en el panel o empezá por uno de estos caminos.
 					</Typography>
 				</Box>
@@ -51,7 +51,7 @@ export function CanvasEmptyState({ disabled, onPick, onOpenAll }: CanvasEmptySta
 						pt: 2,
 						borderTop: 1,
 						borderColor: 'divider',
-						fontSize: '0.75rem',
+						fontSize: 'min',
 						color: 'text.secondary',
 						...cascadeSx({ block: 3 })
 					}}

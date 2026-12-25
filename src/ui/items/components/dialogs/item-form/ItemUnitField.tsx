@@ -44,7 +44,7 @@ export default function ItemUnitField({ value, onChange, units, behavior, error,
 					))
 				])}
 			</TextField>
-			<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+			<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 				{locked
 					? 'Tiene movimientos: la unidad ya no se puede cambiar.'
 					: `La unidad no se podrá cambiar cuando el ítem tenga movimientos. ${behaviorInfo(behavior).unitHint}`}

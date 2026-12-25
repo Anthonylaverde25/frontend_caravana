@@ -138,11 +138,11 @@ export default function ItemSummaryTab({
 								<TableRow key={p.providerId} hover sx={{ bgcolor: index % 2 === 1 ? zebraBg : undefined }}>
 									<TableCell sx={indexSx}>{index + 1}</TableCell>
 									<TableCell sx={{ ...textCellSx, fontWeight: 600 }}>{p.name}</TableCell>
-									<TableCell sx={{ ...textCellSx, fontFamily: 'monospace' }}>{formatCuit(p.cuit)}</TableCell>
+									<TableCell sx={{ ...textCellSx, fontVariantNumeric: 'tabular-nums' }}>{formatCuit(p.cuit)}</TableCell>
 									<TableCell sx={{ ...textCellSx, color: 'warning.main' }} align="center">
 										{p.isPreferred ? <FuseSvgIcon size={18}>heroicons-solid:star</FuseSvgIcon> : ''}
 									</TableCell>
-									<TableCell sx={{ ...textCellSx, fontSize: '0.8rem', borderRight: 0 }}>
+									<TableCell sx={{ ...textCellSx, fontSize: 'data', borderRight: 0 }}>
 										{p.lastPurchase ? (
 											<>
 												{formatDate(p.lastPurchase.issuedAt)} · {formatMoney(p.lastPurchase.unitPrice)} por{' '}

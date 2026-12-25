@@ -109,12 +109,12 @@ export default function AccountingItemsGrid({ items }: AccountingItemsGridProps)
 							<TableCell sx={{ ...textCellSx, fontWeight: 600 }}>
 								{it.name}
 								{it.isNegative && (
-									<Typography component="div" variant="caption" sx={{ color: 'error.main', fontWeight: 600, fontSize: '0.66rem', lineHeight: 1.2 }}>
+									<Typography component="div" variant="caption" sx={{ color: 'error.main', fontWeight: 600, fontSize: 'min', lineHeight: 1.2 }}>
 										Saldo negativo
 									</Typography>
 								)}
 								{isPositiveText(it.unvaluedQuantity) && (
-									<Typography component="div" variant="caption" sx={{ color: 'warning.dark', fontWeight: 600, fontSize: '0.66rem', lineHeight: 1.2 }}>
+									<Typography component="div" variant="caption" sx={{ color: 'warning.dark', fontWeight: 600, fontSize: 'min', lineHeight: 1.2 }}>
 										{formatQuantity(it.unvaluedQuantity, it.unitSymbol)} sin valorizar
 									</Typography>
 								)}
@@ -129,16 +129,16 @@ export default function AccountingItemsGrid({ items }: AccountingItemsGridProps)
 							<TableCell sx={{ ...textCellSx, color: 'error.main', whiteSpace: 'nowrap' }} align="right">
 								{isPositiveText(it.exitsQuantity) ? `−${formatQuantity(it.exitsQuantity, it.unitSymbol)}` : '—'}
 							</TableCell>
-							<TableCell sx={{ ...textCellSx, fontWeight: 700, whiteSpace: 'nowrap', color: it.isNegative ? 'error.main' : 'text.primary' }} align="right">
+							<TableCell sx={{ ...textCellSx, fontWeight: 600, whiteSpace: 'nowrap', color: it.isNegative ? 'error.main' : 'text.primary' }} align="right">
 								{formatQuantity(it.closingQuantity, it.unitSymbol)}
 							</TableCell>
-							<TableCell sx={{ ...textCellSx, fontWeight: 700, whiteSpace: 'nowrap' }} align="right">
+							<TableCell sx={{ ...textCellSx, fontWeight: 600, whiteSpace: 'nowrap' }} align="right">
 								{formatMoney(it.closingValue)}
 							</TableCell>
 							<TableCell sx={{ ...textCellSx, whiteSpace: 'nowrap' }} align="right">
 								{it.lastPurchaseUnitCost !== null ? (
 									<>
-										<Typography component="div" sx={{ fontSize: '0.82rem', fontWeight: 600, lineHeight: 1.25 }}>
+										<Typography component="div" sx={{ fontSize: 'support', fontWeight: 600, lineHeight: 1.25 }}>
 											{formatUnitCost(it.lastPurchaseUnitCost)}
 										</Typography>
 										<Typography
@@ -146,7 +146,7 @@ export default function AccountingItemsGrid({ items }: AccountingItemsGridProps)
 											variant="caption"
 											sx={{
 												color: it.lastPurchaseInBimestre ? 'success.main' : 'text.secondary',
-												fontSize: '0.66rem',
+												fontSize: 'min',
 												lineHeight: 1.2
 											}}
 										>
@@ -155,7 +155,7 @@ export default function AccountingItemsGrid({ items }: AccountingItemsGridProps)
 										</Typography>
 									</>
 								) : (
-									<Typography component="span" sx={{ color: 'text.disabled', fontSize: '0.8rem' }}>—</Typography>
+									<Typography component="span" sx={{ color: 'text.disabled', fontSize: 'support' }}>—</Typography>
 								)}
 							</TableCell>
 						</TableRow>

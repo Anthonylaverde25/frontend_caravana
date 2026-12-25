@@ -31,7 +31,7 @@ export function CanvasQueriesSection({ disabled, onPick, onOpenAll }: CanvasQuer
 							underline="none"
 							onClick={onOpenAll}
 							disabled={disabled}
-							sx={{ fontSize: '0.8rem', fontWeight: 600 }}
+							sx={{ fontSize: 'support', fontWeight: 600 }}
 						>
 							Ver las {SUGGESTED_QUERIES.length} consultas
 						</Link>
@@ -55,7 +55,7 @@ export function CanvasQueriesSection({ disabled, onPick, onOpenAll }: CanvasQuer
 							borderBottom: 1,
 							borderColor: 'divider',
 							textAlign: 'left',
-							fontSize: '0.875rem',
+							fontSize: 'data',
 							fontWeight: 500,
 							color: 'text.primary',
 							'& .go': { color: 'text.disabled' },

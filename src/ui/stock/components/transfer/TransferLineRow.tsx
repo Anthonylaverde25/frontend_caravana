@@ -42,7 +42,7 @@ export default function TransferLineRow({ index, line, items, fromWarehouseId, s
 
 	return (
 		<TableRow>
-			<TableCell sx={{ ...cellSx, px: 1, color: 'text.disabled', fontSize: '0.72rem', width: 40 }}>{index + 1}</TableCell>
+			<TableCell sx={{ ...cellSx, px: 1, color: 'text.disabled', fontSize: 'data', width: 40 }}>{index + 1}</TableCell>
 			<ItemPickerCell items={items} value={line.itemId} error={errors.item_id} placeholder="Buscar artículo…"
 				onChange={(i) => onChange({ itemId: i?.id ?? null, inputSource: i?.unit ? `u:${i.unit.id}` : '', semenLotId: null })} />
 			{showLot && (

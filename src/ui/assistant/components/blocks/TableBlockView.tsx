@@ -170,15 +170,15 @@ export function TableBlockView({ block, size = 'compact' }: { block: TableBlock;
 					{block.title && (
 						<Typography
 							sx={{
-								fontSize: isFull ? '0.9rem' : '0.8rem',
-								fontWeight: 700,
+								fontSize: isFull ? 'data' : 'support',
+								fontWeight: 600,
 								color: 'text.primary'
 							}}
 						>
 							{block.title}
 						</Typography>
 					)}
-					<Typography sx={{ fontSize: '0.68rem', color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 						{filterText
 							? `${shownCount} de ${block.total_rows} filas`
 							: `${block.total_rows} ${block.total_rows === 1 ? 'fila' : 'filas'}`}
@@ -205,7 +205,7 @@ export function TableBlockView({ block, size = 'compact' }: { block: TableBlock;
 									</InputAdornment>
 								),
 								sx: {
-									fontSize: '0.75rem',
+									fontSize: 'min',
 									height: 28,
 									minWidth: { xs: '100%', sm: 140 },
 									bgcolor: 'background.paper',
@@ -224,7 +224,7 @@ export function TableBlockView({ block, size = 'compact' }: { block: TableBlock;
 								onClick={() => exportDatasetToCsv(exportableBlock)}
 								startIcon={<FuseSvgIcon size={14}>heroicons-outline:table-cells</FuseSvgIcon>}
 								sx={{
-									fontSize: '0.72rem',
+									fontSize: 'min',
 									textTransform: 'none',
 									py: 0.4,
 									px: 1,
@@ -267,7 +267,7 @@ export function TableBlockView({ block, size = 'compact' }: { block: TableBlock;
 								onClick={() => exportDatasetToPdf(exportableBlock)}
 								startIcon={<FuseSvgIcon size={14}>heroicons-outline:document-text</FuseSvgIcon>}
 								sx={{
-									fontSize: '0.72rem',
+									fontSize: 'min',
 									textTransform: 'none',
 									py: 0.4,
 									px: 1,
@@ -333,10 +333,10 @@ export function TableBlockView({ block, size = 'compact' }: { block: TableBlock;
 											sx={{
 												...cellSx,
 												bgcolor: headerBg,
-												fontWeight: 700,
+												fontWeight: 600,
 												px: 1.5,
 												py: 1,
-												fontSize: '0.75rem',
+												fontSize: 'support',
 												whiteSpace: 'nowrap',
 												cursor: 'pointer',
 												userSelect: 'none',
@@ -368,7 +368,7 @@ export function TableBlockView({ block, size = 'compact' }: { block: TableBlock;
 								<TableRow>
 									<TableCell
 										colSpan={block.columns.length}
-										sx={{ textAlign: 'center', py: 3, color: 'text.disabled', fontSize: '0.8rem' }}
+										sx={{ textAlign: 'center', py: 3, color: 'text.disabled', fontSize: 'data' }}
 									>
 										No se encontraron registros coincidentes
 									</TableCell>
@@ -394,11 +394,11 @@ export function TableBlockView({ block, size = 'compact' }: { block: TableBlock;
 														...cellSx,
 														px: 1.5,
 														py: 0.75,
-														fontSize: '0.8rem',
+														fontSize: 'data',
 														whiteSpace: 'nowrap',
 														...(isTag && {
-															fontFamily: 'monospace',
-															fontWeight: 700,
+															fontVariantNumeric: 'tabular-nums',
+															fontWeight: 600,
 															color: 'primary.main'
 														})
 													}}
@@ -441,8 +441,8 @@ export function TableBlockView({ block, size = 'compact' }: { block: TableBlock;
 													...cellSx,
 													px: 1.5,
 													py: 1,
-													fontSize: '0.78rem',
-													fontWeight: 700,
+													fontSize: 'data',
+													fontWeight: 600,
 													color: 'text.primary',
 													whiteSpace: 'nowrap'
 												}}

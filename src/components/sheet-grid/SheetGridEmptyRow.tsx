@@ -13,7 +13,7 @@ export const SheetGridEmptyRow: React.FC<SheetGridEmptyRowProps> = ({ colSpan, c
 
   return (
     <TableRow>
-      <TableCell colSpan={colSpan} align="center" sx={{ ...cellSx, borderRight: 0, py: 6, color: 'text.disabled', fontStyle: 'italic', fontSize: '0.85rem' }}>
+      <TableCell colSpan={colSpan} align="center" sx={{ ...cellSx, borderRight: 0, py: 6, color: 'text.disabled', fontStyle: 'italic', fontSize: 'data' }}>
         {children}
       </TableCell>
     </TableRow>

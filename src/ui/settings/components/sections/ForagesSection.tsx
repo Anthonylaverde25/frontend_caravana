@@ -73,7 +73,7 @@ export default function ForagesSection() {
 							bgcolor: 'primary.main',
 							borderRadius: '6px',
 							px: 3,
-							fontWeight: 700,
+							fontWeight: 600,
 							textTransform: 'none',
 							boxShadow: 'none',
 							'&:hover': { bgcolor: 'primary.dark' }
@@ -86,7 +86,7 @@ export default function ForagesSection() {
 		>
 			<Alert
 				severity="info"
-				sx={{ fontSize: '0.8rem', py: 0.5 }}
+				sx={{ fontSize: 'support', py: 0.5 }}
 			>
 				Al cargar el uso de un potrero se eligen los activos. Desactivar uno no lo quita de los potreros que ya
 				lo tienen.

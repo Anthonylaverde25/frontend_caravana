@@ -99,7 +99,7 @@ export default function AddMemberDialog({ open, catalog, onClose }: AddMemberDia
 				<Stack spacing={2}>
 					<Alert
 						severity={result.mail_sent ? 'success' : 'warning'}
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						{result.mail_sent
 							? `Le enviamos la invitación a ${result.invitation.email}.`
@@ -139,7 +139,7 @@ export default function AddMemberDialog({ open, catalog, onClose }: AddMemberDia
 					</ToggleButtonGroup>
 					<Alert
 						severity="info"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						{mode === 'invite'
 							? 'Le llega un enlace para elegir su clave. Si ya tiene cuenta, se le suma esta empresa.'

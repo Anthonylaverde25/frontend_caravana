@@ -22,9 +22,7 @@ export function QuickPrompts({ disabled, onPick, onOpenAll }: QuickPromptsProps)
 					mb: 1,
 					fontWeight: 600,
 					color: 'text.secondary',
-					textTransform: 'uppercase',
-					letterSpacing: '0.05em',
-					fontSize: '0.7rem'
+					fontSize: 'min'
 				}}
 			>
 				Consultas sugeridas
@@ -39,7 +37,7 @@ export function QuickPrompts({ disabled, onPick, onOpenAll }: QuickPromptsProps)
 						disabled={disabled}
 						onClick={() => onPick(prompt)}
 						icon={<FuseSvgIcon size={14}>lucide:sparkles</FuseSvgIcon>}
-						sx={{ fontSize: '0.75rem', bgcolor: 'action.hover', '&:hover': { bgcolor: 'action.selected' } }}
+						sx={{ fontSize: 'min', bgcolor: 'action.hover', '&:hover': { bgcolor: 'action.selected' } }}
 					/>
 				))}
 
@@ -52,11 +50,12 @@ export function QuickPrompts({ disabled, onPick, onOpenAll }: QuickPromptsProps)
 						onClick={onOpenAll}
 						icon={<FuseSvgIcon size={14}>heroicons-outline:squares-2x2</FuseSvgIcon>}
 						sx={{
-							fontSize: '0.75rem',
+							fontSize: 'min',
 							fontWeight: 600,
-							bgcolor: 'primary.light',
-							color: 'primary.contrastText',
-							'&:hover': { bgcolor: 'primary.main' }
+							bgcolor: 'primary.soft',
+							color: 'primary.main',
+							'& .MuiChip-icon': { color: 'inherit' },
+							'&:hover': { bgcolor: 'action.selected' }
 						}}
 					/>
 				)}

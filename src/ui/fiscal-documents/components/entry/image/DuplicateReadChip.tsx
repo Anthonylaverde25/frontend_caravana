@@ -30,8 +30,8 @@ export default function DuplicateReadChip({ duplicate }: { duplicate: NonNullabl
 				label="Ya registrado"
 				sx={{
 					height: 20,
-					fontSize: '0.68rem',
-					fontWeight: 700,
+					fontSize: 'min',
+					fontWeight: 600,
 					bgcolor: (theme) => alpha(theme.palette.warning.main, 0.14),
 					color: 'warning.dark',
 					border: (theme) => `1px solid ${alpha(theme.palette.warning.main, 0.3)}`

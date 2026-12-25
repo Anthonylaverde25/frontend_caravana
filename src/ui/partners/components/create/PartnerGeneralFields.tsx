@@ -21,7 +21,7 @@ export default function PartnerGeneralFields({ register, errors, cuitLocked = fa
       <Stack spacing={2}>
         <Typography
           variant="overline"
-          sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: '1px' }}
+          sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: '1px' }}
         >
           Datos Generales y Fiscales
         </Typography>
@@ -69,7 +69,7 @@ export default function PartnerGeneralFields({ register, errors, cuitLocked = fa
       <Stack spacing={2}>
         <Typography
           variant="overline"
-          sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: '1px' }}
+          sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: '1px' }}
         >
           Ubicación
         </Typography>

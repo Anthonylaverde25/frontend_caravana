@@ -6,7 +6,6 @@ import {
   Stack,
   IconButton,
   Tooltip,
-  useTheme,
 } from '@mui/material';
 import {
   ZoomIn as ZoomInIcon,
@@ -37,8 +36,6 @@ export const ScanPreviewSidePanel: React.FC<ScanPreviewSidePanelProps> = ({
   onOpenModal,
   onHide,
 }) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   return (
     <Paper
@@ -47,7 +44,7 @@ export const ScanPreviewSidePanel: React.FC<ScanPreviewSidePanelProps> = ({
         flex: { xs: '1 1 100%', lg: '0 0 420px' },
         width: { xs: '100%', lg: '420px' },
         border: '1px solid',
-        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+        borderColor: 'divider',
         borderRadius: '8px',
         p: 2,
         bgcolor: 'background.paper',
@@ -67,7 +64,7 @@ export const ScanPreviewSidePanel: React.FC<ScanPreviewSidePanelProps> = ({
           mb: 1.5,
         }}
       >
-        <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
           Documento Original Escaneado
         </Typography>
         <Stack direction="row" spacing={0.5}>
@@ -106,7 +103,7 @@ export const ScanPreviewSidePanel: React.FC<ScanPreviewSidePanelProps> = ({
           flex: 1,
           overflow: 'hidden',
           border: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+          borderColor: 'divider',
           borderRadius: '6px',
           bgcolor: 'action.hover',
           display: 'flex',
@@ -148,7 +145,7 @@ export const ScanPreviewSidePanel: React.FC<ScanPreviewSidePanelProps> = ({
           }}
         >
           <FullscreenIcon sx={{ fontSize: 36 }} />
-          <Typography variant="body2" sx={{ fontWeight: 800 }}>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
             Clic para ampliar en Modal Preview
           </Typography>
         </Box>

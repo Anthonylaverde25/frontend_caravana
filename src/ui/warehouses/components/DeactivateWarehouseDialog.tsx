@@ -49,17 +49,17 @@ export default function DeactivateWarehouseDialog({ warehouse, onClose }: { ware
 			submitLabel="Desactivar" pending={isPending} error={domain}>
 			<Stack spacing={2}>
 				<WarehouseStatusSummary summary={warehouse?.summary ?? EMPTY_SUMMARY} />
-				<Typography sx={{ fontSize: '0.85rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>
 					No va a aparecer para cargar ni como destino. Su saldo sigue a la vista y podés transferirlo a otro almacén o reactivarlo cuando quieras.
 				</Typography>
 				{warehouse?.isDefault && isTank && candidates.length === 0 && (
-					<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+					<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 						Es el único termo activo: los termos quedan sin predeterminado hasta que actives o crees otro.
 					</Alert>
 				)}
 				{warehouse?.isDefault && (!isTank || candidates.length > 0) && (
 					<>
-						<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+						<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 							{isTank
 								? 'Es el termo predeterminado. Elegí cuál pasa a serlo.'
 								: 'Es el almacén predeterminado: las facturas y remitos entran a él. Elegí cuál pasa a serlo.'}

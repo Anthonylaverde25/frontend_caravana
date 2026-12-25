@@ -163,7 +163,7 @@ export default function FiscalSheetHeader({
 						onChange={onChange}
 					/>
 					{type && (
-						<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', px: 0.5 }}>
+						<Typography sx={{ fontSize: 'min', color: 'text.secondary', px: 0.5 }}>
 							{typeHint(type)}
 						</Typography>
 					)}

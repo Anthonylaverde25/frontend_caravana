@@ -16,7 +16,7 @@ export default function Lser01SuccessSummary({ result }: { result: Lser01Success
   const row = (label: string, value: ReactNode, mono = false) => (
     <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
       <Typography variant="body2" color="text.secondary">{label}</Typography>
-      <Typography variant="body2" sx={{ fontWeight: 800, fontFamily: mono ? 'monospace' : undefined, textAlign: 'right' }}>{value}</Typography>
+      <Typography variant="body2" sx={{ fontWeight: 600, fontFamily: mono ? 'monospace' : undefined, textAlign: 'right' }}>{value}</Typography>
     </Box>
   );
 

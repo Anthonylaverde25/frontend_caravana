@@ -88,7 +88,7 @@ export function Composer({
 			{archived && (
 				<Alert
 					severity="info"
-					sx={{ mb: 1.25, py: 0.25, px: 1.25, fontSize: '0.75rem', alignItems: 'center' }}
+					sx={{ mb: 1.25, py: 0.25, px: 1.25, fontSize: 'min', alignItems: 'center' }}
 				>
 					Conversación archivada. Restaurala desde Historial para seguir escribiendo.
 				</Alert>
@@ -96,7 +96,7 @@ export function Composer({
 			{!archived && concurrencyLimitReached && !pending && (
 				<Alert
 					severity="warning"
-					sx={{ mb: 1.25, py: 0.25, px: 1.25, fontSize: '0.75rem', alignItems: 'center' }}
+					sx={{ mb: 1.25, py: 0.25, px: 1.25, fontSize: 'min', alignItems: 'center' }}
 				>
 					Ya hay {maxConcurrent} consultas en ejecución en paralelo. Esperá a que termine una o detenela para
 					enviar otra.
@@ -120,7 +120,7 @@ export function Composer({
 				onChange={(event) => change(event.target.value)}
 				onKeyDown={handleKeyDown}
 				sx={{
-					'& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRadius: '8px', fontSize: '0.875rem' },
+					'& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRadius: '8px', fontSize: 'data' },
 					// Not final yet: the last words may still be corrected.
 					'& textarea': { color: dictation.active ? 'text.secondary' : undefined }
 				}}
@@ -145,7 +145,7 @@ export function Composer({
 										startIcon={<FuseSvgIcon size={14}>heroicons-outline:stop</FuseSvgIcon>}
 										sx={{
 											textTransform: 'none',
-											fontSize: '0.75rem',
+											fontSize: 'min',
 											fontWeight: 600,
 											borderRadius: '6px',
 											py: 0.25,
@@ -172,7 +172,7 @@ export function Composer({
 				}}
 			/>
 			<Typography
-				sx={{ display: 'block', textAlign: 'center', color: 'text.secondary', fontSize: '0.65rem', mt: 1 }}
+				sx={{ display: 'block', textAlign: 'center', color: 'text.secondary', fontSize: 'min', mt: 1 }}
 			>
 				XIMON responde con los registros del establecimiento; consulta datos y registra sólo lo que le pedís,
 				con tu confirmación.

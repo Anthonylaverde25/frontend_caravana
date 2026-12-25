@@ -29,7 +29,7 @@ export default function ImputationTab({ document: d }: { document: FiscalDocumen
 
 	return (
 		<>
-			<DrawerTotal label="Costo imputado" value={money(add(sumOf((s) => s), sumOf((s) => !s)))} tone={d.type.sign < 0 ? '#B42318' : undefined}>
+			<DrawerTotal label="Costo imputado" value={money(add(sumOf((s) => s), sumOf((s) => !s)))} tone={d.type.sign < 0 ? 'tone.danger.main' : undefined}>
 				<Facts
 					rows={[
 						{ term: 'Al almacén', value: money(toWarehouse) },
@@ -42,8 +42,8 @@ export default function ImputationTab({ document: d }: { document: FiscalDocumen
 			{d.lines.map((line) => (
 				<DrawerBlock key={line.id} title={`Renglón ${line.position}`}>
 					<Stack spacing={0.25}>
-						<Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>{line.item.name}</Typography>
-						<Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+						<Typography sx={{ fontWeight: 600, fontSize: 'data' }}>{line.item.name}</Typography>
+						<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 							{[line.item.code, line.item.trackStock ? 'con stock' : 'sin stock'].filter(Boolean).join(' · ')}
 							{line.deliveryNoteLabel ? ` · del ${line.deliveryNoteLabel}` : ''}
 						</Typography>

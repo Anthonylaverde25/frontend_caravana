@@ -247,7 +247,7 @@ export default function AccountingReconciliationChart({ reconciliation }: Accoun
 				{legendItems.map((item) => (
 					<Box key={item.label} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6 }}>
 						<Box sx={{ width: 8, height: 8, borderRadius: '2px', bgcolor: item.color }} />
-						<Typography sx={{ fontSize: '0.72rem', fontWeight: 500, color: 'text.secondary' }}>{item.label}</Typography>
+						<Typography sx={{ fontSize: 'min', fontWeight: 500, color: 'text.secondary' }}>{item.label}</Typography>
 					</Box>
 				))}
 			</Box>

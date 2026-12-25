@@ -56,12 +56,12 @@ export default function ActivitiesGrid({ items, changedIds, onToggle, onSetIniti
               <TableCell sx={{ ...textCellSx, fontWeight: 600, color: item.isEnabled ? 'text.primary' : 'text.secondary' }}>
                 {item.name}
                 {changed ? (
-                  <Box component="span" sx={{ ml: 1, fontSize: '0.75rem', fontWeight: 600, color: 'warning.dark' }}>
+                  <Box component="span" sx={{ ml: 1, fontSize: 'min', fontWeight: 600, color: 'warning.dark' }}>
                     Modificada
                   </Box>
                 ) : (
                   !item.isEnabled && (
-                    <Box component="span" sx={{ ml: 1, fontSize: '0.75rem', fontWeight: 500 }}>
+                    <Box component="span" sx={{ ml: 1, fontSize: 'min', fontWeight: 500 }}>
                       No se usa
                     </Box>
                   )

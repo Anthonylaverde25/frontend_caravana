@@ -13,7 +13,7 @@ const AVERAGE = PREGNANCY.rate;
 function RateCell({ row }: { row: ServiceBatchRow }) {
 	if (row.rate === null) {
 		return (
-			<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
+			<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 				Sin tacto: no entra en el total
 			</Typography>
 		);
@@ -49,7 +49,7 @@ function RateCell({ row }: { row: ServiceBatchRow }) {
 				<strong style={{ width: 64 }}>{`${formatNumber(row.rate, 1)} %`}</strong>
 			</Box>
 			<Typography
-				sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}
+				sx={{ fontSize: 'support', color: 'text.secondary' }}
 			>{`${row.pregnant} preñadas`}</Typography>
 		</Box>
 	);
@@ -104,7 +104,7 @@ const COLUMNS: SimpleColumn<ServiceBatchRow>[] = [
 		render: (r) =>
 			r.checkDate ?? (
 				<Typography
-					sx={{ fontSize: '0.8125rem', fontWeight: 600, color: 'info.main' }}
+					sx={{ fontSize: 'support', fontWeight: 600, color: 'info.main' }}
 				>{`Programado ${r.scheduledCheck}`}</Typography>
 			)
 	},

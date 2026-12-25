@@ -52,7 +52,7 @@ export function PinToDashboardButton({ block, question, conversationId }: PinToD
 				<Button
 					size="small"
 					onClick={() => navigate(`${DASHBOARD_ROUTE}?board=${target.id}`)}
-					sx={{ color: 'inherit', fontWeight: 700, textTransform: 'none' }}
+					sx={{ color: 'inherit', fontWeight: 600, textTransform: 'none' }}
 				>
 					Ver tablero
 				</Button>
@@ -69,7 +69,7 @@ export function PinToDashboardButton({ block, question, conversationId }: PinToD
 				onClick={(event) => openMenu(event.currentTarget)}
 				startIcon={<FuseSvgIcon size={15}>lucide:pin</FuseSvgIcon>}
 				sx={{
-					fontSize: '0.75rem',
+					fontSize: 'min',
 					fontWeight: 600,
 					textTransform: 'none',
 					py: 0.25,
@@ -89,7 +89,7 @@ export function PinToDashboardButton({ block, question, conversationId }: PinToD
 				slotProps={{ paper: { sx: { mt: 0.5, minWidth: 220, borderRadius: '8px', boxShadow: 3 } } }}
 			>
 				<Typography
-					sx={{ px: 2, pt: 1, pb: 0.5, fontSize: '0.72rem', fontWeight: 600, color: 'text.secondary' }}
+					sx={{ px: 2, pt: 1, pb: 0.5, fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}
 				>
 					¿En qué tablero?
 				</Typography>
@@ -97,7 +97,7 @@ export function PinToDashboardButton({ block, question, conversationId }: PinToD
 					<MenuItem
 						key={target.id}
 						onClick={() => pin(target)}
-						sx={{ fontSize: '0.85rem' }}
+						sx={{ fontSize: 'data' }}
 					>
 						<ListItemIcon sx={{ minWidth: 30 }}>
 							<FuseSvgIcon size={16}>{target.icon || 'heroicons-outline:squares-2x2'}</FuseSvgIcon>

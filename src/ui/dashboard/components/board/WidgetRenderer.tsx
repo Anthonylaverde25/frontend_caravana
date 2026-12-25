@@ -24,10 +24,10 @@ export function WidgetRenderer({ instance, scope }: WidgetRendererProps) {
 					borderRadius: '10px'
 				}}
 			>
-				<Typography sx={{ fontSize: '0.875rem', fontWeight: 600 }}>
+				<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>
 					{definition?.name ?? 'Widget no disponible'}
 				</Typography>
-				<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 					{definition?.missingData ?? 'Este widget ya no existe en la biblioteca.'}
 				</Typography>
 			</Paper>
@@ -64,7 +64,7 @@ export function WidgetRenderer({ instance, scope }: WidgetRendererProps) {
 						borderColor: 'warning.main',
 						bgcolor: 'background.paper',
 						color: 'warning.dark',
-						fontSize: '0.6875rem',
+						fontSize: 'min',
 						fontWeight: 600
 					}}
 				>

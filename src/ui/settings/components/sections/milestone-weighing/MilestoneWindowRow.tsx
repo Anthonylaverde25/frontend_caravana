@@ -26,7 +26,7 @@ export const MilestoneWindowRow: React.FC<MilestoneWindowRowProps> = ({ window, 
 						component="span"
 						sx={{
 							display: 'block',
-							fontSize: '0.66rem',
+							fontSize: 'min',
 							color: 'text.secondary'
 						}}
 					>

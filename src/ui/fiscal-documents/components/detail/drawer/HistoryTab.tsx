@@ -37,9 +37,9 @@ export default function HistoryTab({ document }: { document: FiscalDocumentDetai
 						{i < all.length - 1 && <Box sx={{ flex: 1, width: '1px', bgcolor: 'divider' }} />}
 					</Box>
 					<Box sx={{ pb: 2 }}>
-						<Typography sx={{ fontSize: '0.82rem', fontWeight: 700 }}>{e.title}</Typography>
-						{e.detail && <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{e.detail}</Typography>}
-						{e.at && <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled' }}>{formatDate(e.at)}</Typography>}
+						<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>{e.title}</Typography>
+						{e.detail && <Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>{e.detail}</Typography>}
+						{e.at && <Typography sx={{ fontSize: 'min', color: 'text.disabled' }}>{formatDate(e.at)}</Typography>}
 					</Box>
 				</Box>
 			))}

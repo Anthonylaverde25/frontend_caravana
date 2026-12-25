@@ -1,4 +1,4 @@
-import { useTheme } from '@mui/material/styles';
+import { alpha, useTheme } from '@mui/material/styles';
 
 /**
  * The spreadsheet look shared by every data grid of the full-screen entries, taken from the
@@ -24,17 +24,17 @@ export function useGridCellStyles() {
       backgroundColor: 'transparent',
       height: '40px',
       color: theme.palette.text.primary,
-      '&:hover': { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.02)' },
+      '&:hover': { backgroundColor: 'action.hover' },
       '&.Mui-focused': { backgroundColor: theme.palette.background.paper, boxShadow: `inset 0 0 0 2px ${theme.palette.primary.main}`, zIndex: 1 },
       '&.Mui-error': { boxShadow: `inset 0 0 0 2px ${theme.palette.error.main}` },
-      '&.Mui-disabled': { backgroundColor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#f6f7f8' }
+      '&.Mui-disabled': { backgroundColor: 'background.default' }
     },
     '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
     '& input': { padding: '8px 10px' }
   } as const;
 
   const headerBg = theme.palette.background.default;
-  const zebraBg = isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.015)';
+  const zebraBg = alpha(theme.palette.text.primary, 0.02);
   const groupBg = theme.palette.action.hover;
   const selectedBg = theme.palette.primary.soft;
 

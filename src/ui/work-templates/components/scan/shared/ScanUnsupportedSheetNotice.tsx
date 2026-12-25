@@ -18,7 +18,7 @@ export function ScanUnsupportedSheetNotice({ templateCode }: Props) {
 	return (
 		<Alert
 			severity="info"
-			sx={{ mb: 3, borderRadius: '6px', fontSize: '0.8rem', py: 0.5, alignItems: 'center' }}
+			sx={{ mb: 3, borderRadius: '6px', fontSize: 'support', py: 0.5, alignItems: 'center' }}
 			action={
 				elsewhere ? (
 					<Button

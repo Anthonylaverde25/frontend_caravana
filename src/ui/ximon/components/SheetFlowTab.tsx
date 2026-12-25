@@ -23,7 +23,7 @@ export function SheetFlowTab({ code, inReview }: SheetFlowTabProps) {
 				minHeight: 44,
 				flexShrink: 0,
 				borderBottom: '2.5px solid',
-				borderBottomColor: '#16a34a',
+				borderBottomColor: 'primary.main',
 				color: 'text.primary',
 				bgcolor: 'transparent'
 			}}
@@ -31,7 +31,7 @@ export function SheetFlowTab({ code, inReview }: SheetFlowTabProps) {
 			<FuseSvgIcon size={15}>heroicons-outline:document-text</FuseSvgIcon>
 			<Typography
 				noWrap
-				sx={{ fontSize: '0.8rem', fontWeight: 600 }}
+				sx={{ fontSize: 'support', fontWeight: 600 }}
 			>
 				{code ? `Planilla ${code}` : 'Planilla de campo'}
 			</Typography>
@@ -41,10 +41,10 @@ export function SheetFlowTab({ code, inReview }: SheetFlowTabProps) {
 					sx={{
 						px: 0.75,
 						borderRadius: '10px',
-						fontSize: '0.68rem',
-						fontWeight: 700,
-						color: '#92400e',
-						bgcolor: '#fef3c7'
+						fontSize: 'min',
+						fontWeight: 600,
+						color: 'tone.attention.main',
+						bgcolor: 'tone.attention.soft'
 					}}
 				>
 					Por revisar

@@ -12,7 +12,7 @@ export default function PartnerDrawerFarmsTab({ farms, onAddFarm }: PartnerDrawe
 	return (
 		<Stack spacing={2}>
 			<Stack direction="row" justifyContent="space-between" alignItems="center">
-				<Typography sx={{ fontSize: '0.82rem', fontWeight: 600 }}>
+				<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>
 					{farms.length} {farms.length === 1 ? 'establecimiento' : 'establecimientos'}
 				</Typography>
 				{onAddFarm && (
@@ -37,13 +37,13 @@ export default function PartnerDrawerFarmsTab({ farms, onAddFarm }: PartnerDrawe
 					{farms.map((farm: any, index: number) => (
 						<Box key={farm.id ?? index} sx={{ py: 1.5 }}>
 							<Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
-								<Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>{farm.name}</Typography>
+								<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>{farm.name}</Typography>
 								<Chip
 									label={farm.is_active !== false ? 'Activa' : 'Inactiva'}
 									size="small"
 									color={farm.is_active !== false ? 'success' : 'default'}
 									variant="outlined"
-									sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
+									sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
 								/>
 							</Stack>
 							<Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1} sx={{ mt: 0.5 }}>
@@ -52,9 +52,9 @@ export default function PartnerDrawerFarmsTab({ farms, onAddFarm }: PartnerDrawe
 								</Typography>
 								<Typography
 									sx={{
-										fontFamily: 'monospace',
-										fontSize: '0.78rem',
-										fontWeight: 700,
+										fontVariantNumeric: 'tabular-nums',
+										fontSize: 'support',
+										fontWeight: 600,
 										color: farm.renspa ? 'primary.main' : 'text.disabled'
 									}}
 								>

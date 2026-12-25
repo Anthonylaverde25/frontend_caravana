@@ -81,7 +81,7 @@ export default function MembersGrid({
 														? `${grant.name} · hasta ${formatDay(grant.expires_at)}`
 														: grant.name
 												}
-												sx={{ mr: 0.5, mb: 0.25, height: 20, fontSize: '0.68rem' }}
+												sx={{ mr: 0.5, mb: 0.25, height: 20, fontSize: 'min' }}
 											/>
 										</Tooltip>
 									))}

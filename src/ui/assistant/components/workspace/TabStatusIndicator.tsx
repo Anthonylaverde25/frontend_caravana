@@ -4,7 +4,7 @@ import Tooltip from '@mui/material/Tooltip';
 import type { ThreadState } from '@/features/assistant/conversationStore';
 import { tabStatusOf, type TabStatus } from './tabStatus';
 
-const TAB_ACCENT = '#16a34a';
+const TAB_ACCENT = 'primary.main';
 
 const LABELS: Record<Exclude<TabStatus, null>, string> = {
 	running: 'Consulta en curso',
@@ -16,7 +16,7 @@ interface TabStatusIndicatorProps {
 	tab: Pick<ThreadState, 'pending' | 'unread' | 'error'>;
 }
 
-/** A tab's state at a glance: spinner while answering, green dot for an unseen answer, red dot on error. */
+/** A tab's state at a glance: spinner while answering, dot for an unseen answer, red dot on error. */
 export function TabStatusIndicator({ tab }: TabStatusIndicatorProps) {
 	const status = tabStatusOf(tab);
 

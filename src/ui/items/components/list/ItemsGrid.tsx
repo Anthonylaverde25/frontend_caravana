@@ -30,7 +30,7 @@ function StockCell({ item }: { item: Item }) {
 		<TableCell sx={{ ...textCellSx, fontWeight: item.stock ? 600 : 400, color: negative ? 'error.main' : 'text.primary' }} align="right">
 			{item.stock ? formatQuantity(item.stock.quantity, item.unit?.symbol) : '—'}
 			{item.stock?.hasCritical && (
-				<Chip label="Crítico" size="small" color="warning" variant="outlined" sx={{ ml: 0.75, height: 18, fontSize: '0.66rem', fontWeight: 700 }} />
+				<Chip label="Crítico" size="small" color="warning" variant="outlined" sx={{ ml: 0.75, height: 18, fontSize: 'min', fontWeight: 600 }} />
 			)}
 		</TableCell>
 	);
@@ -63,9 +63,9 @@ export default function ItemsGrid({ items, loading, emptyMessage, onOpen }: Item
 					const critical = Boolean(item.stock?.hasCritical);
 					const negative = Boolean(item.stock?.hasNegative);
 					const indexAlertSx = negative
-						? { color: 'error.main', fontWeight: 700, bgcolor: (t: Theme) => alpha(t.palette.error.main, 0.1) }
+						? { color: 'error.main', fontWeight: 600, bgcolor: (t: Theme) => alpha(t.palette.error.main, 0.1) }
 						: critical
-							? { color: 'warning.dark', fontWeight: 700, bgcolor: (t: Theme) => alpha(t.palette.warning.main, 0.14) }
+							? { color: 'warning.dark', fontWeight: 600, bgcolor: (t: Theme) => alpha(t.palette.warning.main, 0.14) }
 							: {};
 
 					return (

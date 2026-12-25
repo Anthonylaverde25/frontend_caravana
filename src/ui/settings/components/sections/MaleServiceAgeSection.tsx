@@ -73,7 +73,7 @@ export default function MaleServiceAgeSection() {
 			) : isError ? (
 				<Alert
 					severity="error"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					No se pudo cargar la edad de servicio.
 				</Alert>
@@ -103,7 +103,7 @@ export default function MaleServiceAgeSection() {
 							);
 						})}
 					</Stack>
-					<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 						{!invalid &&
 							`${consequence(Number(valueOf('service_age_months')), Number(valueOf('warning_months')))} `}
 						El aviso aparece en el potrero y en el lote cuando un macho sin castrar está junto a hembras que

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Paper, useTheme } from '@mui/material';
+import { Box, Paper } from '@mui/material';
 import ViewLayout from 'src/components/ViewLayout';
 import type { ScanSession } from '../../../hooks/useScanSession';
 import type { ScanPreviewControls } from '../../../hooks/useScanPreviewControls';
@@ -45,7 +45,6 @@ export const ScanReviewShell: React.FC<ScanReviewShellProps> = ({
 	onQuickSimulate,
 	onReset
 }) => {
-	const isDark = useTheme().palette.mode === 'dark';
 	const { isProcessed } = session;
 
 	return (
@@ -111,7 +110,7 @@ export const ScanReviewShell: React.FC<ScanReviewShellProps> = ({
 								elevation={0}
 								sx={{
 									border: '1px solid',
-									borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+									borderColor: 'divider',
 									borderRadius: '8px',
 									overflow: 'hidden',
 									bgcolor: 'background.paper',

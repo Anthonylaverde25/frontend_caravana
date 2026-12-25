@@ -59,7 +59,7 @@ export function TasksAssigneeFilterBar({
 						'& .MuiOutlinedInput-root': {
 							height: 32,
 							borderRadius: '8px',
-							fontSize: '0.78rem'
+							fontSize: 'support'
 						}
 					}}
 				>

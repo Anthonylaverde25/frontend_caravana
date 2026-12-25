@@ -15,7 +15,7 @@ const roleOf = (step: ActivityDraft): string => {
 /** The resulting flow as numbered steps joined by arrows: the activities in use, in their order. */
 export default function ActivitiesFlowSteps({ pipeline }: { pipeline: ActivityDraft[] }) {
   if (pipeline.length === 0) {
-    return <Typography sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>Ninguna actividad en uso.</Typography>;
+    return <Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>Ninguna actividad en uso.</Typography>;
   }
 
   return (
@@ -39,8 +39,8 @@ export default function ActivitiesFlowSteps({ pipeline }: { pipeline: ActivityDr
                 borderRadius: '12px',
                 bgcolor: 'primary.main',
                 color: 'primary.contrastText',
-                fontSize: '0.75rem',
-                fontWeight: 700,
+                fontSize: 'min',
+                fontWeight: 600,
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -50,10 +50,10 @@ export default function ActivitiesFlowSteps({ pipeline }: { pipeline: ActivityDr
               {index + 1}
             </Box>
             <Box component="span">
-              <Box component="span" sx={{ display: 'block', fontWeight: 600, fontSize: '0.875rem' }}>
+              <Box component="span" sx={{ display: 'block', fontWeight: 600, fontSize: 'data' }}>
                 {step.name}
               </Box>
-              <Box component="span" sx={{ display: 'block', fontSize: '0.75rem', color: 'text.secondary' }}>
+              <Box component="span" sx={{ display: 'block', fontSize: 'min', color: 'text.secondary' }}>
                 {roleOf(step)}
               </Box>
             </Box>

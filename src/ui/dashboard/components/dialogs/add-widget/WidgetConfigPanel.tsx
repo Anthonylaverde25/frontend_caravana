@@ -18,7 +18,7 @@ const SIZES: WidgetSize[] = ['S', 'M', 'L'];
 const PREVIEW_WIDTH: Record<WidgetSize, number> = { S: 320, M: 660, L: 1100, CUSTOM: 660 };
 
 function SectionLabel({ children }: { children: string }) {
-	return <Typography sx={{ fontSize: '0.8125rem', fontWeight: 600 }}>{children}</Typography>;
+	return <Typography sx={{ fontSize: 'support', fontWeight: 600 }}>{children}</Typography>;
 }
 
 export function WidgetConfigPanel({
@@ -34,7 +34,7 @@ export function WidgetConfigPanel({
 	if (!definition) {
 		return (
 			<Box sx={{ p: 3, display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-				<Typography sx={{ fontSize: '0.875rem', color: 'text.secondary', textAlign: 'center' }}>
+				<Typography sx={{ fontSize: 'data', color: 'text.secondary', textAlign: 'center' }}>
 					Elegí un widget de la biblioteca para configurarlo y ver su vista previa.
 				</Typography>
 			</Box>
@@ -60,17 +60,15 @@ export function WidgetConfigPanel({
 			<Box>
 				<Typography
 					sx={{
-						fontSize: '0.75rem',
+						fontSize: 'min',
 						fontWeight: 600,
-						letterSpacing: '0.06em',
-						textTransform: 'uppercase',
 						color: 'text.secondary'
 					}}
 				>
 					Configurar
 				</Typography>
-				<Typography sx={{ fontSize: '1rem', fontWeight: 600 }}>{definition.name}</Typography>
-				<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', fontFamily: 'monospace' }}>
+				<Typography sx={{ fontSize: 'section', fontWeight: 600 }}>{definition.name}</Typography>
+				<Typography sx={{ fontSize: 'min', color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
 					{definition.source}
 				</Typography>
 			</Box>
@@ -84,7 +82,7 @@ export function WidgetConfigPanel({
 					overflow: 'hidden'
 				}}
 			>
-				<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', mb: 1 }}>
+				<Typography sx={{ fontSize: 'min', color: 'text.secondary', mb: 1 }}>
 					{missingRequired
 						? 'Completá los campos requeridos para ver la vista previa'
 						: 'Vista previa con los datos del alcance'}
@@ -125,8 +123,8 @@ export function WidgetConfigPanel({
 						bgcolor: 'background.paper'
 					}}
 				>
-					<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>Heredado del tablero</Typography>
-					<Typography sx={{ fontSize: '0.8125rem' }}>{`Campaña ${scope.campaign} · ${scopeType}`}</Typography>
+					<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>Heredado del tablero</Typography>
+					<Typography sx={{ fontSize: 'support' }}>{`Campaña ${scope.campaign} · ${scopeType}`}</Typography>
 				</Box>
 			</Box>
 			{(definition.configFields ?? []).map((field) => (
@@ -168,14 +166,14 @@ export function WidgetConfigPanel({
 							key={s}
 							value={s}
 							disabled={!definition.sizes.includes(s)}
-							sx={{ fontWeight: 700 }}
+							sx={{ fontWeight: 600 }}
 						>
 							{s}
 						</ToggleButton>
 					))}
 				</ToggleButtonGroup>
 				{definition.sizeHint && (
-					<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{definition.sizeHint}</Typography>
+					<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>{definition.sizeHint}</Typography>
 				)}
 			</Box>
 		</Box>

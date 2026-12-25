@@ -28,8 +28,7 @@ export function OperationalOrdersTabs({ activeTab, onSelectTab, counts }: Operat
 				borderBottom: 1,
 				borderColor: 'divider',
 				px: 1.5,
-				bgcolor: (theme) =>
-					theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.015)' : 'rgba(15,23,42,0.015)'
+				bgcolor: 'primary.soft'
 			}}
 		>
 			<Tabs
@@ -49,7 +48,7 @@ export function OperationalOrdersTabs({ activeTab, onSelectTab, counts }: Operat
 						height: '2px !important',
 						minHeight: '2px !important',
 						maxHeight: '2px !important',
-						backgroundColor: '#16a34a !important',
+						backgroundColor: 'primary.main',
 						borderRadius: '2px 2px 0 0 !important',
 						boxShadow: 'none !important',
 						border: 'none !important'
@@ -63,7 +62,7 @@ export function OperationalOrdersTabs({ activeTab, onSelectTab, counts }: Operat
 						backgroundColor: 'transparent !important',
 						border: 'none !important',
 						boxShadow: 'none !important',
-						fontSize: '0.78125rem',
+						fontSize: 'support',
 						fontWeight: '500 !important',
 						textTransform: 'none',
 						color: 'text.secondary',
@@ -72,8 +71,7 @@ export function OperationalOrdersTabs({ activeTab, onSelectTab, counts }: Operat
 							backgroundColor: 'transparent !important'
 						},
 						'&.Mui-selected': {
-							color: (theme) =>
-								theme.palette.mode === 'dark' ? '#ffffff !important' : '#0f172a !important',
+							color: 'primary.main',
 							fontWeight: '700 !important',
 							backgroundColor: 'transparent !important'
 						}
@@ -91,7 +89,7 @@ export function OperationalOrdersTabs({ activeTab, onSelectTab, counts }: Operat
 								<Box
 									component="span"
 									sx={{
-										fontSize: '0.6875rem',
+										fontSize: 'min',
 										fontWeight: 600,
 										color: 'text.secondary',
 										fontVariantNumeric: 'tabular-nums'

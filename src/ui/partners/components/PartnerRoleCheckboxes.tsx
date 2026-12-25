@@ -40,8 +40,8 @@ export default function PartnerRoleCheckboxes({ value, onChange }: PartnerRoleCh
 				<Stack key={group.title}>
 					<Typography
 						sx={{
-							fontSize: '0.8rem',
-							fontWeight: 700,
+							fontSize: 'support',
+							fontWeight: 600,
 							color: 'text.secondary'
 						}}
 					>

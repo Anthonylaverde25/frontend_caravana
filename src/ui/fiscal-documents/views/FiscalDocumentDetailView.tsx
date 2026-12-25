@@ -180,7 +180,7 @@ export default function FiscalDocumentDetailView() {
 						height: { xs: 'auto', lg: '100%' },
 						overflowY: { xs: 'visible', lg: 'auto' },
 						p: { xs: 2, sm: 3, md: 4 },
-						bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'background.default' : '#F1F3F5'),
+						bgcolor: 'background.default',
 						display: 'flex',
 						flexDirection: 'column',
 						alignItems: 'center'

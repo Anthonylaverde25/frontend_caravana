@@ -25,7 +25,7 @@ export default function DeliveryNoteStatusBar({ document }: { document: FiscalDo
 						size="small"
 						color={TONE[status.code]}
 						label={status.label}
-						sx={{ fontWeight: 700 }}
+						sx={{ fontWeight: 600 }}
 					/>
 					<Typography
 						variant="body2"
@@ -39,7 +39,7 @@ export default function DeliveryNoteStatusBar({ document }: { document: FiscalDo
 						<Link
 							component={RouterLink}
 							to={`/fiscal-documents/${document.invoicedBy.id}`}
-							sx={{ fontWeight: 600, fontSize: '0.875rem' }}
+							sx={{ fontWeight: 600, fontSize: 'data' }}
 						>
 							En la {document.invoicedBy.label}
 						</Link>
@@ -48,7 +48,7 @@ export default function DeliveryNoteStatusBar({ document }: { document: FiscalDo
 				{!document.isValued && status.code === 'PENDING_INVOICE' && (
 					<Alert
 						severity="info"
-						sx={{ fontSize: '0.8rem', py: 0.5, borderRadius: '6px' }}
+						sx={{ fontSize: 'support', py: 0.5, borderRadius: '6px' }}
 					>
 						Lo que se consuma de este remito queda con costo pendiente hasta que llegue la factura.
 					</Alert>

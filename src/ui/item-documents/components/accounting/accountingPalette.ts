@@ -18,34 +18,34 @@ export function getAccountingPalette(theme: Theme): Record<AccountingTone, ToneT
 
 	return {
 		inbound: {
-			accent: dark ? '#6BBF8E' : '#1E5631',
+			accent: theme.palette.tone.done.main,
 			surface: dark ? 'rgba(107, 191, 142, 0.08)' : '#F3F7F4',
-			badgeBg: dark ? 'rgba(107, 191, 142, 0.16)' : 'rgba(30, 86, 49, 0.10)',
-			border: dark ? 'rgba(107, 191, 142, 0.28)' : 'rgba(30, 86, 49, 0.24)'
+			badgeBg: theme.palette.tone.done.soft,
+			border: theme.palette.tone.done.main
 		},
 		outbound: {
-			accent: dark ? '#E08E8E' : '#8B2E2E',
+			accent: theme.palette.tone.danger.main,
 			surface: dark ? 'rgba(224, 142, 142, 0.08)' : '#FAF4F4',
-			badgeBg: dark ? 'rgba(224, 142, 142, 0.16)' : 'rgba(139, 46, 46, 0.10)',
-			border: dark ? 'rgba(224, 142, 142, 0.28)' : 'rgba(139, 46, 46, 0.24)'
+			badgeBg: theme.palette.tone.danger.soft,
+			border: theme.palette.tone.danger.main
 		},
 		adjustment: {
-			accent: dark ? '#8EB4DC' : '#2C4A6E',
+			accent: theme.palette.primary.main,
 			surface: dark ? 'rgba(142, 180, 220, 0.08)' : '#F3F6FA',
-			badgeBg: dark ? 'rgba(142, 180, 220, 0.16)' : 'rgba(44, 74, 110, 0.10)',
-			border: dark ? 'rgba(142, 180, 220, 0.28)' : 'rgba(44, 74, 110, 0.24)'
+			badgeBg: theme.palette.primary.soft,
+			border: theme.palette.primary.main
 		},
 		neutral: {
-			accent: dark ? '#B0B7C3' : '#475467',
+			accent: theme.palette.text.secondary,
 			surface: dark ? 'rgba(255, 255, 255, 0.03)' : '#F8F9FA',
-			badgeBg: dark ? 'rgba(176, 183, 195, 0.14)' : 'rgba(71, 84, 103, 0.09)',
+			badgeBg: theme.palette.action.hover,
 			border: theme.palette.divider
 		},
 		closing: {
-			accent: dark ? '#D0D7DE' : '#1D2939',
+			accent: theme.palette.primary.main,
 			surface: dark ? 'rgba(255, 255, 255, 0.05)' : '#F4F6F8',
-			badgeBg: dark ? 'rgba(208, 215, 222, 0.16)' : 'rgba(29, 41, 57, 0.10)',
-			border: dark ? 'rgba(208, 215, 222, 0.30)' : '#CBD4DF'
+			badgeBg: theme.palette.primary.soft,
+			border: theme.palette.divider
 		}
 	};
 }

@@ -44,7 +44,7 @@ export default function InputUnitSelectCell({
 					<MenuItem
 						key={o.value}
 						value={o.value}
-						sx={{ fontSize: '0.85rem' }}
+						sx={{ fontSize: 'data' }}
 					>
 						{o.label}
 					</MenuItem>

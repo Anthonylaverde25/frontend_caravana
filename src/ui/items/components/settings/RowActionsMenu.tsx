@@ -33,7 +33,7 @@ export default function RowActionsMenu({ actions }: { actions: RowAction[] }) {
 							setAnchor(null);
 							a.onClick();
 						}}
-						sx={{ fontSize: '0.85rem' }}
+						sx={{ fontSize: 'data' }}
 					>
 						{a.label}
 					</MenuItem>

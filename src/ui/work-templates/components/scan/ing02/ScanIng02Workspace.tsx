@@ -102,7 +102,7 @@ export const ScanIng02Workspace: React.FC<{ reading: Ing02ScanReading; onIssuesC
       )}
 
       <Stack direction="row" spacing={1}>
-        <Chip color={errors.length ? 'error' : 'success'} label={`${errors.length} a corregir`} sx={{ fontWeight: 700 }} />
+        <Chip color={errors.length ? 'error' : 'success'} label={`${errors.length} a corregir`} sx={{ fontWeight: 600 }} />
         <Chip color={warnings.length ? 'warning' : 'default'} variant="outlined" label={`${warnings.length} a revisar`} />
       </Stack>
 
@@ -117,12 +117,12 @@ export const ScanIng02Workspace: React.FC<{ reading: Ing02ScanReading; onIssuesC
           <TableBody>
             {READ_FIELDS.map((field) => (
               <TableRow key={field.key}>
-                <TableCell sx={{ width: 180, fontWeight: 700, color: 'text.secondary' }}>{field.label}</TableCell>
+                <TableCell sx={{ width: 180, fontWeight: 600, color: 'text.secondary' }}>{field.label}</TableCell>
                 <TableCell sx={{ fontFamily: 'monospace' }}>{text(reading.context[field.key])}</TableCell>
               </TableRow>
             ))}
             <TableRow>
-              <TableCell sx={{ fontWeight: 700, color: 'text.secondary', verticalAlign: 'top' }}>Categorías</TableCell>
+              <TableCell sx={{ fontWeight: 600, color: 'text.secondary', verticalAlign: 'top' }}>Categorías</TableCell>
               <TableCell sx={{ fontFamily: 'monospace' }}>
                 {Array.from({ length: ING02_CATEGORY_LINES }, (_, i) => i + 1)
                   .filter((n) => text(reading.context[`categoria_${n}`]) !== '—' || text(reading.context[`cabezas_${n}`]) !== '—')
@@ -138,7 +138,7 @@ export const ScanIng02Workspace: React.FC<{ reading: Ing02ScanReading; onIssuesC
               </TableCell>
             </TableRow>
             <TableRow>
-              <TableCell sx={{ fontWeight: 700, color: 'text.secondary', verticalAlign: 'top' }}>Razas</TableCell>
+              <TableCell sx={{ fontWeight: 600, color: 'text.secondary', verticalAlign: 'top' }}>Razas</TableCell>
               <TableCell sx={{ fontFamily: 'monospace' }}>
                 {reading.rows.length === 0
                   ? '—'
@@ -161,7 +161,7 @@ export const ScanIng02Workspace: React.FC<{ reading: Ing02ScanReading; onIssuesC
           disabled={Boolean(existing) || Boolean(created)}
           onClick={() => setReviewValues(values)}
           startIcon={<FuseSvgIcon size={16}>heroicons-outline:pencil-square</FuseSvgIcon>}
-          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px' }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
         >
           Revisar y crear la orden
         </Button>

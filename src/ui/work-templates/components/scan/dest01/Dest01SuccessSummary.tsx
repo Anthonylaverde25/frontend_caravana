@@ -9,7 +9,7 @@ const Line: React.FC<{ label: string; children: React.ReactNode }> = ({ label, c
     <Typography variant="body2" color="text.secondary">
       {label}
     </Typography>
-    <Typography variant="body2" component="div" sx={{ fontWeight: 800, textAlign: 'right' }}>
+    <Typography variant="body2" component="div" sx={{ fontWeight: 600, textAlign: 'right' }}>
       {children}
     </Typography>
   </Box>
@@ -41,7 +41,7 @@ export const Dest01SuccessSummary: React.FC<{ result: WeaningResult }> = ({ resu
       {order && (
         <Paper variant="outlined" sx={{ p: 2, borderRadius: '6px' }}>
           <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
-            <Typography sx={{ fontFamily: 'monospace', fontWeight: 800 }}>{order.code}</Typography>
+            <Typography sx={{ fontFamily: 'monospace', fontWeight: 600 }}>{order.code}</Typography>
             <TransferOrderStatusChip status={order.status} />
             <Typography variant="body2" color="text.secondary">
               {order.weaned_head_count} de {order.planned_head_count} crías destetadas
@@ -49,7 +49,7 @@ export const Dest01SuccessSummary: React.FC<{ result: WeaningResult }> = ({ resu
             </Typography>
           </Stack>
           {order.created_from_sheet && (
-            <Typography variant="caption" color="primary" sx={{ display: 'block', mt: 1, fontWeight: 700 }}>
+            <Typography variant="caption" color="primary" sx={{ display: 'block', mt: 1, fontWeight: 600 }}>
               La planilla no traía orden: se creó la {order.code}. Anotá el código en el papel.
             </Typography>
           )}

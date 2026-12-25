@@ -54,7 +54,7 @@ export default function ConsumptionHeaderFields({ header, onChange, batches, fix
 					inputProps={{ max: today() }} onChange={(e) => onChange({ occurredAt: e.target.value })} error={!!errors.occurred_at} helperText={errors.occurred_at} />
 			</Stack>
 			{header.batchId && batchHeads !== null && declared > 0 && declared !== batchHeads && (
-				<Alert severity="warning" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+				<Alert severity="warning" sx={{ fontSize: 'support', py: 0.5 }}>
 					{declared} de {batchHeads} cabezas del lote. Se registra igual: las cabezas son las que recibieron el consumo.
 				</Alert>
 			)}

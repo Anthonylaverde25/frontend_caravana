@@ -18,8 +18,8 @@ function FarmsView() {
 					sx={{
 						p: 4,
 						borderRadius: '8px',
-						border: '1px solid #d8dde6',
-						bgcolor: '#ffffff',
+						border: '1px solid', borderColor: 'divider',
+						bgcolor: 'background.paper',
 						display: 'flex',
 						justifyContent: 'center',
 						alignItems: 'center',

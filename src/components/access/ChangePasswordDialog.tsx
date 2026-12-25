@@ -69,7 +69,7 @@ export default function ChangePasswordDialog({
 				{required && (
 					<Alert
 						severity="info"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						Tu usuario se creó con una clave inicial. Reemplazala por una que sólo vos conozcas para seguir.
 					</Alert>

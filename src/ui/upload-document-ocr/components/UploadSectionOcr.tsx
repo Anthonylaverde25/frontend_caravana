@@ -33,8 +33,6 @@ import {
 import { styled, alpha } from '@mui/material/styles';
 import axiosInstance from '@/utils/axios';
 import { useGoogleDrive } from 'src/app/(control-panel)/livestock/hooks/useGoogleDrive';
-import { MOCK_AZURE_RESPONSE } from './upload-section-ocr/MockAzureData';
-import { REALISTIC_CARAVAN_MOCK, UPDATE_CARAVANS_MOCK } from './upload-section-ocr/RealisticMockData';
 
 // Atomized Components & Types
 import { UploadResponse, UploadStatus } from './upload-section-ocr/types';
@@ -57,8 +55,8 @@ const DropZone = styled(Paper, {
   justifyContent: 'center',
   textAlign: 'center',
   position: 'relative',
-  border: status === 'success' ? '1px solid #dadce0' : '2px dashed',
-  borderColor: isDragOver ? theme.palette.primary.main : status === 'error' ? theme.palette.error.light : status === 'success' ? '#dadce0' : theme.palette.divider,
+  border: status === 'success' ? '1px solid' : '2px dashed',
+  borderColor: isDragOver ? theme.palette.primary.main : status === 'error' ? theme.palette.error.light : status === 'success' ? theme.palette.divider : theme.palette.divider,
   backgroundColor: isDragOver ? alpha(theme.palette.primary.main, 0.02) : theme.palette.background.paper,
   transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
   cursor: status === 'idle' || status === 'error' ? 'pointer' : 'default',
@@ -488,14 +486,14 @@ const UploadSection = () => {
               {/* Provider Selector */}
               {(status === 'idle' || status === 'error') && (
                 <Box sx={{ position: 'absolute', top: 16, right: 16, display: 'flex', gap: 1, zIndex: 2 }} onClick={(e) => e.stopPropagation()}>
-                  <Chip label="Azure" size="small" onClick={() => setOcrProvider('azure')} color={ocrProvider === 'azure' ? 'primary' : 'default'} sx={{ fontSize: '0.65rem' }} />
+                  <Chip label="Azure" size="small" onClick={() => setOcrProvider('azure')} color={ocrProvider === 'azure' ? 'primary' : 'default'} sx={{ fontSize: 'min' }} />
                 </Box>
               )}
 
               {/* Content based on status */}
               {(status === 'idle' || status === 'error') && !isDragOver && (
                 <>
-                  <Avatar sx={{ bgcolor: alpha('#1a73e8', 0.08), color: 'primary.main', width: 80, height: 80, mb: 3 }}><InsertDriveFileIcon sx={{ fontSize: 40 }} /></Avatar>
+                  <Avatar sx={{ bgcolor: 'primary.soft', color: 'primary.main', width: 80, height: 80, mb: 3 }}><InsertDriveFileIcon sx={{ fontSize: 40 }} /></Avatar>
                   <Typography variant="h5" sx={{ mb: 1, fontWeight: 500 }}>Select a spreadsheet</Typography>
                   <Button variant="contained" disableElevation onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }} sx={{ py: 1.5, px: 5 }}>Browse Files</Button>
 
@@ -535,7 +533,7 @@ const UploadSection = () => {
 
               {status === 'error' && (
                 <>
-                  <Avatar sx={{ bgcolor: alpha('#d32f2f', 0.1), color: 'error.main', width: 80, height: 80, mb: 3 }}><ErrorIcon sx={{ fontSize: 48 }} /></Avatar>
+                  <Avatar sx={{ bgcolor: 'tone.danger.soft', color: 'error.main', width: 80, height: 80, mb: 3 }}><ErrorIcon sx={{ fontSize: 48 }} /></Avatar>
                   <Typography variant="body1" color="error" sx={{ mb: 4 }}>{errorMessage || driveError}</Typography>
                   <Button variant="contained" color="error" onClick={() => resetState()}>Try Again</Button>
                 </>
@@ -578,16 +576,16 @@ const UploadSection = () => {
         <DialogTitle sx={{ pb: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             {result?.identified_template ? (
-              <Avatar sx={{ bgcolor: '#e6f4ea', color: '#137333', width: 44, height: 44 }}>
+              <Avatar sx={{ bgcolor: 'tone.done.soft', color: 'tone.done.main', width: 44, height: 44 }}>
                 <CheckCircleIcon sx={{ fontSize: 26 }} />
               </Avatar>
             ) : (
-              <Avatar sx={{ bgcolor: '#fce8e6', color: '#c5221f', width: 44, height: 44 }}>
+              <Avatar sx={{ bgcolor: 'tone.danger.soft', color: 'tone.danger.main', width: 44, height: 44 }}>
                 <CancelIcon sx={{ fontSize: 26 }} />
               </Avatar>
             )}
             <Box>
-              <Typography variant="h6" sx={{ fontWeight: 800 }}>
+              <Typography variant="h6" sx={{ fontWeight: 600 }}>
                 {result?.identified_template 
                   ? 'Planilla Identificada con Éxito' 
                   : 'Plantilla No Reconocida'}
@@ -603,20 +601,20 @@ const UploadSection = () => {
           {result?.identified_template ? (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               {/* Template basic info */}
-              <Paper variant="outlined" sx={{ p: 2.5, bgcolor: '#f8f9fa', borderRadius: '12px', border: '1px solid #dadce0' }}>
+              <Paper variant="outlined" sx={{ p: 2.5, bgcolor: 'background.default', borderRadius: '12px', border: '1px solid', borderColor: 'divider' }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
                   <Box>
-                    <Typography variant="h6" sx={{ fontWeight: 800, color: '#000' }}>
+                    <Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary' }}>
                       {result.identified_template.title}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: '#666', fontWeight: 600 }}>
+                    <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
                       Categoría: {result.identified_template.category}
                     </Typography>
                   </Box>
                   <Chip 
                     label={result.identified_template.code} 
                     color="primary" 
-                    sx={{ fontWeight: 900, fontFamily: 'monospace', letterSpacing: '0.5px' }} 
+                    sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums', letterSpacing: '0.5px' }} 
                   />
                 </Box>
                 <Typography variant="body2" color="text.secondary">
@@ -626,18 +624,18 @@ const UploadSection = () => {
 
               {/* Schema display */}
               <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1.5, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1.5, }}>
                   Esquema de Datos de la Plantilla
                 </Typography>
-                <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: '12px', border: '1px solid #dadce0' }}>
+                <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider' }}>
                   <Table size="small">
-                    <TableHead sx={{ bgcolor: '#f1f3f4' }}>
+                    <TableHead sx={{ bgcolor: 'background.default' }}>
                       <TableRow>
-                        <TableCell sx={{ fontWeight: 700, py: 1.2 }}>Campo</TableCell>
-                        <TableCell sx={{ fontWeight: 700, py: 1.2 }}>Identificador</TableCell>
-                        <TableCell sx={{ fontWeight: 700, py: 1.2 }}>Tipo</TableCell>
-                        <TableCell sx={{ fontWeight: 700, py: 1.2 }}>Requerido</TableCell>
-                        <TableCell sx={{ fontWeight: 700, py: 1.2 }}>Opciones / Detalles</TableCell>
+                        <TableCell sx={{ fontWeight: 600, py: 1.2 }}>Campo</TableCell>
+                        <TableCell sx={{ fontWeight: 600, py: 1.2 }}>Identificador</TableCell>
+                        <TableCell sx={{ fontWeight: 600, py: 1.2 }}>Tipo</TableCell>
+                        <TableCell sx={{ fontWeight: 600, py: 1.2 }}>Requerido</TableCell>
+                        <TableCell sx={{ fontWeight: 600, py: 1.2 }}>Opciones / Detalles</TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody>
@@ -665,8 +663,8 @@ const UploadSection = () => {
 
                         return fields.map((field: any) => (
                           <TableRow key={field.name} sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
-                            <TableCell sx={{ fontWeight: 700, py: 1 }}>{field.label || field.name}</TableCell>
-                            <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.75rem', py: 1 }}>{field.name}</TableCell>
+                            <TableCell sx={{ fontWeight: 600, py: 1 }}>{field.label || field.name}</TableCell>
+                            <TableCell sx={{ fontVariantNumeric: 'tabular-nums', fontSize: 'data', py: 1 }}>{field.name}</TableCell>
                             <TableCell sx={{ textTransform: 'capitalize', py: 1 }}>{field.type}</TableCell>
                             <TableCell sx={{ py: 1 }}>
                               <Chip 
@@ -674,7 +672,7 @@ const UploadSection = () => {
                                 size="small" 
                                 color={field.required ? 'error' : 'default'} 
                                 variant={field.required ? 'filled' : 'outlined'}
-                                sx={{ fontSize: '0.65rem', height: 16 }}
+                                sx={{ fontSize: 'min', height: 16 }}
                               />
                             </TableCell>
                             <TableCell sx={{ py: 1 }}>
@@ -685,7 +683,7 @@ const UploadSection = () => {
                                       key={opt.value} 
                                       label={opt.label || opt.value} 
                                       size="small" 
-                                      sx={{ fontSize: '0.6rem', height: 18, bgcolor: '#e8f0fe', color: '#1a73e8' }} 
+                                      sx={{ fontSize: 'min', height: 18, bgcolor: 'primary.soft', color: 'primary.main' }} 
                                     />
                                   ))}
                                 </Box>
@@ -703,40 +701,40 @@ const UploadSection = () => {
 
               {/* Context Metadata */}
               <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1.5, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1.5, }}>
                   Metadatos y Contexto Detectados
                 </Typography>
                 <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' }, gap: 2 }}>
                   <Paper variant="outlined" sx={{ p: 1.5, borderRadius: '8px' }}>
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>ESTABLECIMIENTO</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>Establecimiento</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
                       {result.context?.renspa ? `RENSPA: ${result.context.renspa}` : 'No detectado'}
                     </Typography>
                     {result.context?.farm_id && (
-                      <Chip label={`Establecimiento ID: ${result.context.farm_id}`} size="small" color="success" variant="outlined" sx={{ mt: 0.5, height: 18, fontSize: '0.65rem' }} />
+                      <Chip label={`Establecimiento ID: ${result.context.farm_id}`} size="small" color="success" variant="outlined" sx={{ mt: 0.5, height: 18, fontSize: 'min' }} />
                     )}
                   </Paper>
                   <Paper variant="outlined" sx={{ p: 1.5, borderRadius: '8px' }}>
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>PROVEEDOR / CUIT</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>Proveedor / CUIT</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
                       {result.context?.cuit ? `CUIT: ${result.context.cuit}` : 'No detectado'}
                     </Typography>
                     {result.context?.provider_id && (
-                      <Chip label={`Proveedor ID: ${result.context.provider_id}`} size="small" color="success" variant="outlined" sx={{ mt: 0.5, height: 18, fontSize: '0.65rem' }} />
+                      <Chip label={`Proveedor ID: ${result.context.provider_id}`} size="small" color="success" variant="outlined" sx={{ mt: 0.5, height: 18, fontSize: 'min' }} />
                     )}
                   </Paper>
                   <Paper variant="outlined" sx={{ p: 1.5, borderRadius: '8px' }}>
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>LOTE</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>Lote</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
                       {result.context?.lote ? `Lote: ${result.context.lote}` : 'No detectado'}
                     </Typography>
                     {result.context?.batch_id && (
-                      <Chip label={`Lote ID: ${result.context.batch_id}`} size="small" color="success" variant="outlined" sx={{ mt: 0.5, height: 18, fontSize: '0.65rem' }} />
+                      <Chip label={`Lote ID: ${result.context.batch_id}`} size="small" color="success" variant="outlined" sx={{ mt: 0.5, height: 18, fontSize: 'min' }} />
                     )}
                   </Paper>
                   <Paper variant="outlined" sx={{ p: 1.5, borderRadius: '8px' }}>
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>CÓDIGO DE JORNADA SUGERIDO</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 700, fontFamily: 'monospace' }}>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>Código de jornada sugerido</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                       {result.suggested_workday_code || '—'}
                     </Typography>
                   </Paper>
@@ -746,18 +744,18 @@ const UploadSection = () => {
           ) : (
             <Box sx={{ py: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, textAlign: 'center' }}>
               <HelpIcon sx={{ fontSize: 60, color: 'warning.main' }} />
-              <Typography variant="h6" sx={{ fontWeight: 800 }}>
+              <Typography variant="h6" sx={{ fontWeight: 600 }}>
                 No se pudo identificar el código de plantilla
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 500 }}>
-                Asegúrate de que la planilla cargada sea un documento oficial de Jhoangel AI que contenga el cuadro de <b>TEMPLATE CODE</b> con un código válido (por ejemplo, <b>REP-01</b>) en la parte superior derecha de la cabecera.
+                Asegúrate de que la planilla cargada sea un documento oficial de Jhoangel AI que contenga el cuadro de <b>Template code</b> con un código válido (por ejemplo, <b>REP-01</b>) en la parte superior derecha de la cabecera.
               </Typography>
 
               {/* Show context if detected anyway */}
               {result?.context && (Object.values(result.context).some(v => v !== null)) && (
                 <Box sx={{ mt: 2, width: '100%', textAlign: 'left' }}>
                   <Divider sx={{ mb: 2 }} />
-                  <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1, }}>
                     Metadatos de Contexto Detectados
                   </Typography>
                   <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5 }}>
@@ -776,7 +774,7 @@ const UploadSection = () => {
             onClick={resetState} 
             variant="contained" 
             color={result?.identified_template ? 'success' : 'primary'}
-            sx={{ px: 4, py: 1, fontWeight: 800, borderRadius: '8px' }}
+            sx={{ px: 4, py: 1, fontWeight: 600, borderRadius: '8px' }}
           >
             Aceptar
           </Button>

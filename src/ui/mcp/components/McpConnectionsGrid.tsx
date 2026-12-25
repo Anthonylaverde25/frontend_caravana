@@ -47,7 +47,7 @@ export default function McpConnectionsGrid({ connections, onRevoke }: McpConnect
 							<TableCell sx={{ ...textCellSx, ...muted }}>{connection.lastUsedAt ? formatDate(connection.lastUsedAt) : 'Nunca'}</TableCell>
 							<TableCell sx={{ ...textCellSx, ...muted }}>{formatDate(connection.expiresAt)}</TableCell>
 							<TableCell sx={textCellSx}>
-								<Chip size="small" label={MCP_STATUS_LABEL[status]} color={STATUS_COLOR[status]} variant="outlined" sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }} />
+								<Chip size="small" label={MCP_STATUS_LABEL[status]} color={STATUS_COLOR[status]} variant="outlined" sx={{ height: 20, fontSize: 'min', fontWeight: 600 }} />
 							</TableCell>
 							<SheetGridStatusCell>
 								{status === 'active' && <RowActionsMenu actions={[{ label: 'Revocar', onClick: () => onRevoke(connection) }]} />}

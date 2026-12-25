@@ -100,7 +100,7 @@ export default function StockAccountingSummaryView({ embedded = false }: StockAc
 						aria-current={active ? 'page' : undefined}
 						sx={{
 							py: 1.25,
-							fontSize: '0.82rem',
+							fontSize: 'support',
 							fontWeight: active ? 600 : 400,
 							color: active ? 'text.primary' : 'text.secondary',
 							borderBottom: 2,
@@ -110,7 +110,7 @@ export default function StockAccountingSummaryView({ embedded = false }: StockAc
 					>
 						{t.label}
 						{t.count !== undefined && (
-							<Box component="span" sx={{ ml: 0.75, fontWeight: 700, color: t.highlightWarn ? 'warning.dark' : 'text.primary' }}>
+							<Box component="span" sx={{ ml: 0.75, fontWeight: 600, color: t.highlightWarn ? 'warning.dark' : 'text.primary' }}>
 								{t.count}
 							</Box>
 						)}
@@ -131,8 +131,8 @@ export default function StockAccountingSummaryView({ embedded = false }: StockAc
 				bgcolor: 'primary.main',
 				borderRadius: '6px',
 				px: embedded ? 1.75 : 2.5,
-				fontWeight: 700,
-				fontSize: embedded ? '0.78rem' : undefined,
+				fontWeight: 600,
+				fontSize: embedded ? 'support' : undefined,
 				textTransform: 'none',
 				boxShadow: 'none',
 				'&:hover': { bgcolor: 'primary.dark' }
@@ -160,7 +160,7 @@ export default function StockAccountingSummaryView({ embedded = false }: StockAc
 							variant="text"
 							onClick={() => navigate('/item-documents')}
 							endIcon={<FuseSvgIcon size={14}>heroicons-outline:arrow-top-right-on-square</FuseSvgIcon>}
-							sx={{ fontSize: '0.76rem', fontWeight: 600, textTransform: 'none', color: 'text.secondary' }}
+							sx={{ fontSize: 'support', fontWeight: 600, textTransform: 'none', color: 'text.secondary' }}
 						>
 							Movimientos
 						</Button>

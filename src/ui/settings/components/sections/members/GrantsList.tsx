@@ -40,7 +40,7 @@ export default function GrantsList({ grants, pending, onRevoke }: GrantsListProp
 					sx={{ px: 1.5, py: 1 }}
 				>
 					<Box sx={{ flex: 1, minWidth: 0 }}>
-						<Typography sx={{ fontWeight: 600, fontSize: '0.85rem' }}>{grant.name}</Typography>
+						<Typography sx={{ fontWeight: 600, fontSize: 'data' }}>{grant.name}</Typography>
 						<Typography
 							variant="caption"
 							color="text.secondary"

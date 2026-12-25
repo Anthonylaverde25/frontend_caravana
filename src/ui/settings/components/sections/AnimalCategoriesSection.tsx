@@ -25,7 +25,7 @@ export default function AnimalCategoriesSection() {
           <CircularProgress size={28} />
         </Box>
       ) : isError ? (
-        <Alert severity="error" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+        <Alert severity="error" sx={{ fontSize: 'support', py: 0.5 }}>
           No se pudieron cargar las categorías.
         </Alert>
       ) : (
@@ -56,7 +56,7 @@ export default function AnimalCategoriesSection() {
                 <TableCell sx={textCellSx}>{category.is_reproductive ? 'Sí' : 'No'}</TableCell>
                 <TableCell sx={{ ...textCellSx, height: 'auto', py: 0.75 }}>
                   {category.subcategories?.length ? (
-                    <Typography component="span" sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+                    <Typography component="span" sx={{ fontSize: 'support', color: 'text.secondary' }}>
                       {category.subcategories.map((sub) => sub.name).join(' · ')}
                     </Typography>
                   ) : (

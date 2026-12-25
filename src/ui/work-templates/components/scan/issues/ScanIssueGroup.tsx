@@ -29,15 +29,15 @@ export const ScanIssueGroup: React.FC<ScanIssueGroupProps> = ({ guide, issues, o
     >
       <Box sx={{ px: 2, py: 1.25, bgcolor: (t) => alpha(t.palette[tone].main, 0.06) }}>
         <Stack direction="row" spacing={1} alignItems="center">
-          <Typography sx={{ fontWeight: 700, fontSize: '0.92rem', flexGrow: 1 }}>{guide.title}</Typography>
-          <Chip size="small" color={tone} variant="outlined" label={issues.length} sx={{ fontWeight: 800, minWidth: 32 }} />
+          <Typography sx={{ fontWeight: 600, fontSize: 'data', flexGrow: 1 }}>{guide.title}</Typography>
+          <Chip size="small" color={tone} variant="outlined" label={issues.length} sx={{ fontWeight: 600, minWidth: 32 }} />
         </Stack>
         <Stack direction="row" spacing={0.75} alignItems="flex-start" sx={{ mt: 0.75 }}>
           <FuseSvgIcon size={16} sx={{ color: 'text.secondary', mt: '2px' }}>
             heroicons-outline:light-bulb
           </FuseSvgIcon>
           <Typography variant="body2" color="text.secondary">
-            <Box component="span" sx={{ fontWeight: 700, color: 'text.primary' }}>
+            <Box component="span" sx={{ fontWeight: 600, color: 'text.primary' }}>
               Qué hacer:{' '}
             </Box>
             {guide.solution}
@@ -50,7 +50,7 @@ export const ScanIssueGroup: React.FC<ScanIssueGroupProps> = ({ guide, issues, o
           <Stack key={`${issue.rowId ?? issue.field ?? 'sheet'}-${index}`} direction="row" spacing={1.5} alignItems="center" sx={{ px: 2, py: 1 }}>
             <Box sx={{ flexGrow: 1, minWidth: 0 }}>
               {issue.rowLabel && (
-                <Typography variant="caption" sx={{ fontWeight: 800, fontFamily: 'monospace', display: 'block' }}>
+                <Typography variant="caption" sx={{ fontWeight: 600, fontFamily: 'monospace', display: 'block' }}>
                   {issue.rowLabel}
                 </Typography>
               )}
@@ -61,7 +61,7 @@ export const ScanIssueGroup: React.FC<ScanIssueGroupProps> = ({ guide, issues, o
                 size="small"
                 onClick={() => onGoToRow(issue.rowId as string)}
                 endIcon={<FuseSvgIcon size={14}>heroicons-outline:arrow-right</FuseSvgIcon>}
-                sx={{ textTransform: 'none', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}
+                sx={{ textTransform: 'none', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}
               >
                 Ir a la fila
               </Button>

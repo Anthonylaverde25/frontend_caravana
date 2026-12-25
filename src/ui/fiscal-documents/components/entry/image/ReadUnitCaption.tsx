@@ -14,7 +14,7 @@ export default function ReadUnitCaption({ caption, onUse }: ReadUnitCaptionProps
 			sx={{
 				px: 1.5,
 				pb: 0.5,
-				fontSize: '0.66rem',
+				fontSize: 'min',
 				lineHeight: 1.3,
 				color: caption.kind === 'warning' ? 'warning.dark' : 'text.secondary'
 			}}

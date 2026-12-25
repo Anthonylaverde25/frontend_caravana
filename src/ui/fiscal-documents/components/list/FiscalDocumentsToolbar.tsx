@@ -29,7 +29,7 @@ const KINDS: { value: KindFilter; label: string }[] = [
 const TOGGLES_SX = { flexWrap: 'wrap', '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600, px: 1.5, gap: 0.75 } } as const;
 
 const Count = ({ n }: { n: number | undefined }) => (
-	<Chip label={n ?? 0} size="small" sx={{ height: 18, fontSize: '0.68rem', fontWeight: 700, '& .MuiChip-label': { px: 0.75 } }} />
+	<Chip label={n ?? 0} size="small" sx={{ height: 18, fontSize: 'min', fontWeight: 600, '& .MuiChip-label': { px: 0.75 } }} />
 );
 
 /** Search by provider, CUIT or number, the kind of paper and whether it is voided, each with its count, and a date range. */

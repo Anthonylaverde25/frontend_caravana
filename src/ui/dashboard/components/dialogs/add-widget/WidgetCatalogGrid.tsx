@@ -21,8 +21,8 @@ function SizeTag({ size }: { size: string }) {
 				borderRadius: '4px',
 				bgcolor: 'text.primary',
 				color: 'background.paper',
-				fontSize: '0.6875rem',
-				fontWeight: 700
+				fontSize: 'min',
+				fontWeight: 600
 			}}
 		>
 			{size}
@@ -66,7 +66,7 @@ function CatalogTile({
 			<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
 				<Typography
 					sx={{
-						fontSize: '0.875rem',
+						fontSize: 'data',
 						fontWeight: 600,
 						color: unavailable ? 'text.secondary' : 'text.primary'
 					}}
@@ -82,7 +82,7 @@ function CatalogTile({
 					))}
 				</Box>
 			</Box>
-			<Typography sx={{ fontSize: '0.75rem', color: unavailable ? 'warning.dark' : 'text.secondary' }}>
+			<Typography sx={{ fontSize: 'min', color: unavailable ? 'warning.dark' : 'text.secondary' }}>
 				{unavailable ? `Falta: ${definition.missingData}` : definition.description}
 			</Typography>
 			<Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
@@ -138,7 +138,7 @@ export function WidgetCatalogGrid({
 				sx={{ '& .MuiFilledInput-root': { bgcolor: 'action.hover' } }}
 			/>
 			{widgets.length === 0 ? (
-				<Typography sx={{ py: 4, textAlign: 'center', fontSize: '0.875rem', color: 'text.secondary' }}>
+				<Typography sx={{ py: 4, textAlign: 'center', fontSize: 'data', color: 'text.secondary' }}>
 					Ningún widget coincide con la búsqueda.
 				</Typography>
 			) : (

@@ -72,8 +72,8 @@ export function SexVolumeMatrixTable({
 						/>
 						<Typography
 							sx={{
-								fontSize: '0.9375rem',
-								fontWeight: 700,
+								fontSize: 'data',
+								fontWeight: 600,
 								color: 'text.primary',
 								letterSpacing: '0.01em'
 							}}
@@ -84,8 +84,8 @@ export function SexVolumeMatrixTable({
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
 						<Typography
 							sx={{
-								fontSize: '1rem',
-								fontWeight: 800,
+								fontSize: 'section',
+								fontWeight: 600,
 								color: accentColor,
 								fontVariantNumeric: 'tabular-nums'
 							}}
@@ -98,8 +98,8 @@ export function SexVolumeMatrixTable({
 							sx={{
 								bgcolor: 'background.paper',
 								color: 'text.primary',
-								fontWeight: 700,
-								fontSize: '0.75rem',
+								fontWeight: 600,
+								fontSize: 'min',
 								border: 1,
 								borderColor: 'divider'
 							}}
@@ -113,17 +113,17 @@ export function SexVolumeMatrixTable({
 				<Table size="small" sx={{ '& td, & th': { fontVariantNumeric: 'tabular-nums' } }}>
 					<TableHead>
 						<TableRow sx={{ bgcolor: 'action.hover' }}>
-							<TableCell sx={{ fontWeight: 700, fontSize: '0.75rem', py: 1.25, color: 'text.secondary' }}>
-								CATEGORÍA
+							<TableCell sx={{ fontWeight: 600, fontSize: 'support', py: 1.25, color: 'text.secondary' }}>
+								Categoría
 							</TableCell>
-							<TableCell align="right" sx={{ fontWeight: 700, fontSize: '0.75rem', py: 1.25, color: 'text.secondary', width: 85 }}>
-								CABEZAS
+							<TableCell align="right" sx={{ fontWeight: 600, fontSize: 'support', py: 1.25, color: 'text.secondary', width: 85 }}>
+								Cabezas
 							</TableCell>
-							<TableCell sx={{ fontWeight: 700, fontSize: '0.75rem', py: 1.25, color: 'text.secondary', minWidth: 120 }}>
-								VOLUMEN EN SEXO
+							<TableCell sx={{ fontWeight: 600, fontSize: 'support', py: 1.25, color: 'text.secondary', minWidth: 120 }}>
+								Volumen en sexo
 							</TableCell>
-							<TableCell align="right" sx={{ fontWeight: 700, fontSize: '0.75rem', py: 1.25, color: 'text.secondary', width: 75 }}>
-								% RODEO
+							<TableCell align="right" sx={{ fontWeight: 600, fontSize: 'support', py: 1.25, color: 'text.secondary', width: 75 }}>
+								% Rodeo
 							</TableCell>
 						</TableRow>
 					</TableHead>
@@ -139,11 +139,11 @@ export function SexVolumeMatrixTable({
 							>
 								{/* Categoría */}
 								<TableCell sx={{ py: 1.25 }}>
-									<Typography sx={{ fontSize: '0.875rem', fontWeight: 600, color: 'text.primary' }}>
+									<Typography sx={{ fontSize: 'data', fontWeight: 600, color: 'text.primary' }}>
 										{cat.label}
 									</Typography>
 									{cat.description && (
-										<Typography sx={{ fontSize: '0.71875rem', color: 'text.secondary', mt: 0.25 }}>
+										<Typography sx={{ fontSize: 'min', color: 'text.secondary', mt: 0.25 }}>
 											{cat.description}
 										</Typography>
 									)}
@@ -151,7 +151,7 @@ export function SexVolumeMatrixTable({
 
 								{/* Cabezas */}
 								<TableCell align="right" sx={{ py: 1.25 }}>
-									<Typography sx={{ fontSize: '0.9375rem', fontWeight: 700, color: 'text.primary' }}>
+									<Typography sx={{ fontSize: 'data', fontWeight: 600, color: 'text.primary' }}>
 										{formatNumber(cat.heads)}
 									</Typography>
 								</TableCell>
@@ -166,7 +166,7 @@ export function SexVolumeMatrixTable({
 												flexGrow: 1,
 												height: 8,
 												borderRadius: 4,
-												bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.08)' : '#E5E7EB',
+												bgcolor: 'action.hover',
 												'& .MuiLinearProgress-bar': {
 													bgcolor: cat.color,
 													borderRadius: 4
@@ -175,8 +175,8 @@ export function SexVolumeMatrixTable({
 										/>
 										<Typography
 											sx={{
-												fontSize: '0.8125rem',
-												fontWeight: 700,
+												fontSize: 'support',
+												fontWeight: 600,
 												color: 'text.primary',
 												minWidth: 42,
 												textAlign: 'right'
@@ -189,7 +189,7 @@ export function SexVolumeMatrixTable({
 
 								{/* % del Rodeo */}
 								<TableCell align="right" sx={{ py: 1.25 }}>
-									<Typography sx={{ fontSize: '0.8125rem', fontWeight: 600, color: 'text.secondary' }}>
+									<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'text.secondary' }}>
 										{formatPercent(cat.pctOfTotal, 1)}
 									</Typography>
 								</TableCell>
@@ -198,16 +198,16 @@ export function SexVolumeMatrixTable({
 					</TableBody>
 					<TableFooter>
 						<TableRow sx={{ bgcolor: 'action.hover' }}>
-							<TableCell sx={{ py: 1.25, fontWeight: 700, fontSize: '0.8125rem', color: 'text.primary' }}>
-								TOTAL {data.sex === 'H' ? 'HEMBRAS' : 'MACHOS'}
+							<TableCell sx={{ py: 1.25, fontWeight: 600, fontSize: 'data', color: 'text.primary' }}>
+								Total {data.sex === 'H' ? 'Hembras' : 'Machos'}
 							</TableCell>
-							<TableCell align="right" sx={{ py: 1.25, fontWeight: 800, fontSize: '0.9375rem', color: accentColor }}>
+							<TableCell align="right" sx={{ py: 1.25, fontWeight: 600, fontSize: 'data', color: accentColor }}>
 								{formatNumber(data.heads)}
 							</TableCell>
-							<TableCell sx={{ py: 1.25, fontWeight: 700, fontSize: '0.8125rem', color: 'text.secondary' }}>
+							<TableCell sx={{ py: 1.25, fontWeight: 600, fontSize: 'data', color: 'text.secondary' }}>
 								100% de {data.sex === 'H' ? 'hembras' : 'machos'}
 							</TableCell>
-							<TableCell align="right" sx={{ py: 1.25, fontWeight: 700, fontSize: '0.8125rem', color: accentColor }}>
+							<TableCell align="right" sx={{ py: 1.25, fontWeight: 600, fontSize: 'data', color: accentColor }}>
 								{formatPercent(data.pctOfTotal, 1)}
 							</TableCell>
 						</TableRow>

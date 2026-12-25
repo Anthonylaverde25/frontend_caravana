@@ -171,8 +171,8 @@ export function ConversationTabsBar({
 								sx={{
 									height: 22,
 									mr: trailing ? 0.5 : 0,
-									fontSize: '0.7rem',
-									fontWeight: 700,
+									fontSize: 'min',
+									fontWeight: 600,
 									bgcolor: inFlightCount >= maxConcurrent ? 'warning.light' : 'action.hover',
 									color: inFlightCount >= maxConcurrent ? 'warning.contrastText' : 'text.secondary'
 								}}

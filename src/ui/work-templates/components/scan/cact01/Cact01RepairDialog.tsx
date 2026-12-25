@@ -101,13 +101,13 @@ export const Cact01RepairDialog: React.FC<Cact01RepairDialogProps> = ({
 
   return (
     <Dialog open={open} fullScreen onClose={onBack}>
-      <AppBar position="sticky" elevation={0} sx={{ bgcolor: '#7f1d1d' }}>
+      <AppBar position="sticky" elevation={0} sx={{ bgcolor: 'tone.danger.main' }}>
         <Toolbar sx={{ gap: 2, flexWrap: 'wrap' }}>
-          <Button color="inherit" startIcon={<ArrowBackIcon />} onClick={onBack} sx={{ textTransform: 'none', fontWeight: 700 }}>
+          <Button color="inherit" startIcon={<ArrowBackIcon />} onClick={onBack} sx={{ textTransform: 'none', fontWeight: 600 }}>
             Volver a la revisión
           </Button>
           <Box sx={{ flexGrow: 1 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 900, lineHeight: 1.2 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
               Reparar planilla CACT-01
             </Typography>
             <Typography variant="caption" sx={{ opacity: 0.85 }}>
@@ -121,7 +121,7 @@ export const Cact01RepairDialog: React.FC<Cact01RepairDialogProps> = ({
             disabled={isSaving}
             startIcon={isSaving ? <CircularProgress size={16} /> : <ReplayIcon />}
             onClick={onRetry}
-            sx={{ textTransform: 'none', fontWeight: 800, color: '#7f1d1d', bgcolor: '#fff', '&:hover': { bgcolor: '#fee2e2' } }}
+            sx={{ textTransform: 'none', fontWeight: 600, color: 'tone.danger.main', bgcolor: 'background.paper', '&:hover': { bgcolor: 'tone.danger.soft' } }}
           >
             {isSaving ? 'Validando…' : 'Reintentar carga'}
           </Button>
@@ -130,7 +130,7 @@ export const Cact01RepairDialog: React.FC<Cact01RepairDialogProps> = ({
 
       <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1280, width: '100%', mx: 'auto', display: 'flex', flexDirection: 'column', gap: 2.5 }}>
         <Alert severity="error" sx={{ borderRadius: '8px' }}>
-          <AlertTitle sx={{ fontWeight: 800 }}>{repair.message}</AlertTitle>
+          <AlertTitle sx={{ fontWeight: 600 }}>{repair.message}</AlertTitle>
           {repair.headerErrors.length > 0 && `${repair.headerErrors.length} problema(s) en el encabezado o los destinos. `}
           {rowProblems > 0 && `${rowProblems} fila(s) con problemas${pendingRows < rowProblems ? `, ${rowProblems - pendingRows} ya editada(s)` : ''}. `}
           Corregí o quitá lo marcado y reintentá: el sistema vuelve a validar todas las hojas.
@@ -167,12 +167,12 @@ export const Cact01RepairDialog: React.FC<Cact01RepairDialogProps> = ({
 
         <Paper variant="outlined" sx={{ p: 2, borderRadius: '8px' }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }} flexWrap="wrap">
-            <Typography variant="overline" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+            <Typography variant="overline" sx={{ fontWeight: 600, color: 'text.secondary' }}>
               {showAllRows ? `Todos los animales (${state.rows.length})` : `Filas con problemas (${rowProblems})`}
             </Typography>
             <FormControlLabel
               control={<Switch size="small" checked={showAllRows} onChange={(e) => setShowAllRows(e.target.checked)} />}
-              label={<Typography variant="caption" sx={{ fontWeight: 700 }}>Mostrar todas las filas</Typography>}
+              label={<Typography variant="caption" sx={{ fontWeight: 600 }}>Mostrar todas las filas</Typography>}
             />
           </Stack>
           <ScanCact01Table

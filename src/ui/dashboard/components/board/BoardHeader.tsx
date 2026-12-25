@@ -1,7 +1,6 @@
 import { Box, Typography } from '@mui/material';
 import { DashboardBoard } from '../../types/dashboard.types';
 import { BATCH_TYPE_SCOPE_OPTIONS } from '../../registry/boardTemplates';
-import { DASHBOARD_COLORS } from '../../theme/dashboardTokens';
 
 interface BoardHeaderProps {
 	board: DashboardBoard;
@@ -30,7 +29,7 @@ export function BoardHeader({ board, isCustomized }: BoardHeaderProps) {
 					alignItems: 'center',
 					flexWrap: 'wrap',
 					gap: 1,
-					fontSize: '0.78125rem',
+					fontSize: 'support',
 					color: 'text.secondary'
 				}}
 			>
@@ -75,11 +74,10 @@ export function BoardHeader({ board, isCustomized }: BoardHeaderProps) {
 								px: 0.75,
 								py: 0.125,
 								borderRadius: '3px',
-								fontSize: '0.7rem',
+								fontSize: 'min',
 								fontWeight: 600,
-								color: DASHBOARD_COLORS.accent,
-								bgcolor: (theme) =>
-									theme.palette.mode === 'dark' ? 'rgba(111,160,136,0.16)' : '#E3F1E8'
+								color: 'primary.main',
+								bgcolor: 'primary.soft'
 							}}
 						>
 							Diseño personalizado
@@ -93,7 +91,7 @@ export function BoardHeader({ board, isCustomized }: BoardHeaderProps) {
 					display: 'inline-flex',
 					alignItems: 'center',
 					gap: 0.75,
-					fontSize: '0.72rem',
+					fontSize: 'min',
 					color: 'text.secondary'
 				}}
 			>
@@ -103,7 +101,7 @@ export function BoardHeader({ board, isCustomized }: BoardHeaderProps) {
 						width: 6,
 						height: 6,
 						borderRadius: '50%',
-						bgcolor: '#16a34a',
+						bgcolor: 'primary.main',
 						flexShrink: 0
 					}}
 				/>

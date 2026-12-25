@@ -46,7 +46,7 @@ export default function SetActiveDialog({ open, onClose, subject, activate, cons
 			error={error}
 			maxWidth="xs"
 		>
-			<Typography sx={{ fontSize: '0.9rem' }}>{consequence}</Typography>
+			<Typography sx={{ fontSize: 'data' }}>{consequence}</Typography>
 		</CatalogDialogFrame>
 	);
 }

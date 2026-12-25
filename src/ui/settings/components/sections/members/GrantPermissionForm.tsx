@@ -96,7 +96,7 @@ export default function GrantPermissionForm({
 					flexShrink: 0,
 					bgcolor: 'primary.main',
 					px: 3,
-					fontWeight: 700,
+					fontWeight: 600,
 					borderRadius: '6px',
 					textTransform: 'none',
 					boxShadow: 'none',

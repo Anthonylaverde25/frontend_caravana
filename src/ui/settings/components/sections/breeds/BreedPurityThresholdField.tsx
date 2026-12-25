@@ -30,7 +30,7 @@ export default function BreedPurityThresholdField() {
 		return (
 			<Alert
 				severity="error"
-				sx={{ fontSize: '0.8rem', py: 0.5 }}
+				sx={{ fontSize: 'support', py: 0.5 }}
 			>
 				No se pudo cargar el umbral de pureza.
 			</Alert>
@@ -57,7 +57,7 @@ export default function BreedPurityThresholdField() {
 					</MenuItem>
 				))}
 			</TextField>
-			<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', maxWidth: 620 }}>
+			<Typography sx={{ fontSize: 'support', color: 'text.secondary', maxWidth: 620 }}>
 				Una cría nacida en el campo lleva la mitad de la composición de su padre y la mitad de la de su madre. Si
 				una raza llega a este porcentaje, la cría es de esa raza; si no, es Cruza con sus porcentajes. Vale para
 				los partos que se registren desde ahora: los animales ya registrados conservan su raza.

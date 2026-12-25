@@ -43,10 +43,8 @@ export function SimpleTable<T>({ columns, rows, getRowKey, isRowMuted, footer }:
 									...pad(i),
 									py: 1.25,
 									width: col.width,
-									fontSize: '0.75rem',
+									fontSize: 'support',
 									fontWeight: 600,
-									letterSpacing: '0.05em',
-									textTransform: 'uppercase',
 									color: 'text.secondary',
 									whiteSpace: 'nowrap'
 								}}
@@ -66,7 +64,7 @@ export function SimpleTable<T>({ columns, rows, getRowKey, isRowMuted, footer }:
 								<TableCell
 									key={col.key}
 									align={col.align ?? 'left'}
-									sx={{ ...pad(i), py: 1.75, fontSize: '0.875rem', verticalAlign: 'middle' }}
+									sx={{ ...pad(i), py: 1.75, fontSize: 'data', verticalAlign: 'middle' }}
 								>
 									{col.render(row)}
 								</TableCell>
@@ -84,8 +82,8 @@ export function SimpleTable<T>({ columns, rows, getRowKey, isRowMuted, footer }:
 									sx={{
 										...pad(i),
 										py: 1.5,
-										fontSize: '0.875rem',
-										fontWeight: 700,
+										fontSize: 'data',
+										fontWeight: 600,
 										color: 'text.primary'
 									}}
 								>
@@ -105,7 +103,7 @@ export function StackedCell({ primary, secondary }: { primary: ReactNode; second
 	return (
 		<Box>
 			<Box sx={{ fontWeight: 600, color: 'text.primary' }}>{primary}</Box>
-			{secondary && <Box sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>{secondary}</Box>}
+			{secondary && <Box sx={{ fontSize: 'support', color: 'text.secondary' }}>{secondary}</Box>}
 		</Box>
 	);
 }

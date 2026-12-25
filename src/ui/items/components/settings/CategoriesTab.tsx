@@ -53,11 +53,11 @@ export default function CategoriesTab() {
 				<TextField size="small" placeholder="Buscar" value={search} onChange={(e) => setSearch(e.target.value)} sx={{ minWidth: 220 }}
 					InputProps={{ startAdornment: <InputAdornment position="start"><FuseSvgIcon size={18}>heroicons-outline:magnifying-glass</FuseSvgIcon></InputAdornment> }} />
 				<FormControlLabel control={<Switch size="small" checked={includeInactive} onChange={(e) => setIncludeInactive(e.target.checked)} />}
-					label="Desactivadas" sx={{ '& .MuiFormControlLabel-label': { fontSize: '0.85rem' } }} />
+					label="Desactivadas" sx={{ '& .MuiFormControlLabel-label': { fontSize: 'data' } }} />
 				<Stack sx={{ flexGrow: 1 }} />
 				{canWrite && (
 					<Button variant="contained" startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus-circle</FuseSvgIcon>} onClick={() => setEditing({ parentId: null })}
-						sx={{ borderRadius: '6px', fontWeight: 700, textTransform: 'none', boxShadow: 'none' }}>
+						sx={{ borderRadius: '6px', fontWeight: 600, textTransform: 'none', boxShadow: 'none' }}>
 						Nueva categoría
 					</Button>
 				)}

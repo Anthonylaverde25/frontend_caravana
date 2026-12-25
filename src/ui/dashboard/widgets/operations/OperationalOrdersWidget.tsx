@@ -63,7 +63,7 @@ export function OperationalOrdersWidget({ instance }: WidgetRenderProps) {
 			>
 				<Box sx={{ py: 5, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.25 }}>
 					<CircularProgress size={22} />
-					<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 						Cargando órdenes operativas...
 					</Typography>
 				</Box>

@@ -38,12 +38,12 @@ export default function ItemProvidersTab({ item }: { item: ItemDetail }) {
 						<TableRow key={p.providerId} hover sx={{ bgcolor: index % 2 === 1 ? zebraBg : undefined }}>
 							<TableCell sx={indexSx}>{index + 1}</TableCell>
 							<TableCell sx={{ ...textCellSx, fontWeight: 600 }}>{p.name}</TableCell>
-							<TableCell sx={{ ...textCellSx, fontFamily: 'monospace' }}>{formatCuit(p.cuit)}</TableCell>
+							<TableCell sx={{ ...textCellSx, fontVariantNumeric: 'tabular-nums' }}>{formatCuit(p.cuit)}</TableCell>
 							<TableCell sx={textCellSx} align="right">{p.leadTimeDays ?? '—'}</TableCell>
 							<TableCell sx={{ ...textCellSx, color: 'warning.main' }} align="center">
 								{p.isPreferred ? <FuseSvgIcon size={18}>heroicons-solid:star</FuseSvgIcon> : ''}
 							</TableCell>
-							<TableCell sx={{ ...textCellSx, fontSize: '0.8rem', borderRight: 0 }}>
+							<TableCell sx={{ ...textCellSx, fontSize: 'data', borderRight: 0 }}>
 								{p.lastPurchase ? (
 									<>
 										{formatDate(p.lastPurchase.issuedAt)} · {formatMoney(p.lastPurchase.unitPrice)} por {p.lastPurchase.inputLabel} ·{' '}
@@ -59,7 +59,7 @@ export default function ItemProvidersTab({ item }: { item: ItemDetail }) {
 					))}
 				</TableBody>
 			</SheetGrid>
-			<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+			<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 				La última compra sale del último comprobante registrado de cada proveedor; uno anulado no cuenta.
 			</Alert>
 

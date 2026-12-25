@@ -47,8 +47,8 @@ const Option = ({
 			border: 1,
 			borderColor: active ? 'warning.main' : 'divider',
 			bgcolor: active ? (theme) => alpha(theme.palette.warning.main, 0.16) : 'background.paper',
-			fontSize: '0.72rem',
-			fontWeight: active ? 700 : 500,
+			fontSize: 'min',
+			fontWeight: active ? 600 : 500,
 			color: 'text.primary',
 			whiteSpace: 'nowrap'
 		}}
@@ -56,7 +56,7 @@ const Option = ({
 		{caption}:{' '}
 		<Box
 			component="span"
-			sx={{ fontFamily: 'monospace', ml: 0.5 }}
+			sx={{ fontVariantNumeric: 'tabular-nums', ml: 0.5 }}
 		>
 			{option.label}
 		</Box>
@@ -93,7 +93,7 @@ export default function ReadFieldHint({ origin, different, qr, printed, current,
 				</FuseSvgIcon>
 				<Typography
 					sx={{
-						fontSize: '0.72rem',
+						fontSize: 'min',
 						fontWeight: 600,
 						color: 'warning.dark',
 						mr: 0.25
@@ -123,15 +123,15 @@ export default function ReadFieldHint({ origin, different, qr, printed, current,
 
 	if (current !== read.value) {
 		return (
-			<Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', px: 0.5 }}>
+			<Typography sx={{ fontSize: 'min', color: 'text.secondary', px: 0.5 }}>
 				En el papel:{' '}
 				<ButtonBase
 					onClick={() => onPick(read.value)}
 					sx={{
 						fontSize: 'inherit',
-						fontWeight: 700,
+						fontWeight: 600,
 						color: 'primary.main',
-						fontFamily: 'monospace'
+						fontVariantNumeric: 'tabular-nums'
 					}}
 				>
 					{read.label}
@@ -154,7 +154,7 @@ export default function ReadFieldHint({ origin, different, qr, printed, current,
 			</FuseSvgIcon>
 			<Typography
 				sx={{
-					fontSize: '0.7rem',
+					fontSize: 'min',
 					color: origin === 'match' ? 'success.dark' : 'text.secondary',
 					fontWeight: 600
 				}}

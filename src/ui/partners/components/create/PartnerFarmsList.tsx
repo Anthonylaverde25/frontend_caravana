@@ -25,7 +25,7 @@ export default function PartnerFarmsList({
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Typography
           variant="overline"
-          sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: '1px' }}
+          sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: '1px' }}
         >
           Establecimientos Asociados ({farms.length})
         </Typography>

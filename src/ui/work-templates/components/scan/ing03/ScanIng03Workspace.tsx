@@ -154,7 +154,7 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
           </Stack>
         ) : order ? (
           <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
-            <Typography sx={{ fontFamily: 'monospace', fontWeight: 800 }}>{order.code}</Typography>
+            <Typography sx={{ fontFamily: 'monospace', fontWeight: 600 }}>{order.code}</Typography>
             <EntryOrderStatusChip status={order.status} progress={order} />
             <Typography variant="body2" color="text.secondary">
               {order.provider.name} · {order.farm.name} · destino {destinationLabel}
@@ -168,7 +168,7 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
                   : `Hoja ${metadata.hoja_recepcion || '¿?'}`
               }
               color={sheet ? (sheet.is_active ? 'info' : 'default') : 'error'}
-              sx={{ fontWeight: 700, borderRadius: '6px' }}
+              sx={{ fontWeight: 600, borderRadius: '6px' }}
             />
           </Stack>
         ) : (
@@ -180,7 +180,7 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
 
       {/* Pages of the sheet: scanned together, confirmed together. */}
       <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" useFlexGap>
-        <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}>
+        <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: 1 }}>
           Hojas ({pages.length}
           {sheet ? ` de ${sheet.page_count}` : ''})
         </Typography>
@@ -193,11 +193,11 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
             label={`Hoja ${page.hojaNumero ?? idx + 1} ✓ · ${page.rows.length} renglones`}
             onClick={page.previewUrl ? () => onPreviewPage(page.previewUrl as string) : undefined}
             onDelete={done || pages.length === 1 ? undefined : () => state.removePage(page.key)}
-            sx={{ fontWeight: 700, borderRadius: '4px' }}
+            sx={{ fontWeight: 600, borderRadius: '4px' }}
           />
         ))}
         {missingPages.map((n) => (
-          <Chip key={`missing-${n}`} size="small" color="warning" label={`Hoja ${n} falta`} sx={{ fontWeight: 700, borderRadius: '4px' }} />
+          <Chip key={`missing-${n}`} size="small" color="warning" label={`Hoja ${n} falta`} sx={{ fontWeight: 600, borderRadius: '4px' }} />
         ))}
         <Box sx={{ flexGrow: 1 }} />
         <input ref={inputRef} type="file" multiple accept={ACCEPTED_FILE_TYPES} style={{ display: 'none' }} onChange={(e) => handleFiles(e.target.files)} />
@@ -207,7 +207,7 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
           disabled={isIdentifying || done !== null}
           onClick={() => inputRef.current?.click()}
           startIcon={isIdentifying ? <CircularProgress size={14} /> : <FuseSvgIcon size={16}>heroicons-outline:document-plus</FuseSvgIcon>}
-          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px' }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
         >
           {isIdentifying ? 'Analizando hoja…' : 'Agregar hoja'}
         </Button>
@@ -280,7 +280,7 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
             size="small"
             variant="outlined"
             label={`${resolution.dte.dte_number ? `DTE ${resolution.dte.dte_number}` : 'Sin DTE'}: ${resolution.dte.head_count} cabezas · ${resolution.dte.pending_count} en tránsito`}
-            sx={{ fontWeight: 700 }}
+            sx={{ fontWeight: 600 }}
           />
         )}
         {(['received', 'error'] as Ing03Outcome[]).map((outcome) => (
@@ -290,7 +290,7 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
             color={resolution.counts[outcome] > 0 ? OUTCOME_CHIP[outcome].color : 'default'}
             variant={resolution.counts[outcome] > 0 ? 'filled' : 'outlined'}
             label={`${OUTCOME_CHIP[outcome].label}: ${resolution.counts[outcome]}`}
-            sx={{ fontWeight: 700 }}
+            sx={{ fontWeight: 600 }}
           />
         ))}
       </Stack>
@@ -341,7 +341,7 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
           severity="success"
           sx={{ borderRadius: '6px' }}
           action={
-            <Button color="inherit" size="small" onClick={() => navigate(`/entry-orders?orderId=${done.order.id}`)} sx={{ textTransform: 'none', fontWeight: 700 }}>
+            <Button color="inherit" size="small" onClick={() => navigate(`/entry-orders?orderId=${done.order.id}`)} sx={{ textTransform: 'none', fontWeight: 600 }}>
               Abrir la orden
             </Button>
           }
@@ -367,7 +367,7 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
               }
               submit();
             }}
-            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', px: 3 }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', px: 3 }}
           >
             {receive.isPending ? 'Registrando…' : 'Registrar recepción'}
           </Button>

@@ -59,7 +59,7 @@ export default function LineTaxesDialog({ open, itemName, taxes, value, onClose,
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600 }}
+					sx={{ fontSize: 'section', fontWeight: 600 }}
 				>
 					Otros impuestos · {itemName}
 				</Typography>
@@ -147,7 +147,7 @@ export default function LineTaxesDialog({ open, itemName, taxes, value, onClose,
 					)}
 					<Alert
 						severity="info"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						El IVA va en su columna. Las percepciones van en "4. Impuestos del comprobante".
 					</Alert>
@@ -176,7 +176,7 @@ export default function LineTaxesDialog({ open, itemName, taxes, value, onClose,
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

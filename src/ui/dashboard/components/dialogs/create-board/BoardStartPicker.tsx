@@ -16,7 +16,7 @@ export function BoardStartPicker({ value, onChange }: BoardStartPickerProps) {
 		>
 			<Typography
 				component="legend"
-				sx={{ fontSize: '0.8125rem', fontWeight: 600, mb: 1 }}
+				sx={{ fontSize: 'support', fontWeight: 600, mb: 1 }}
 			>
 				Punto de partida
 			</Typography>
@@ -51,12 +51,12 @@ export function BoardStartPicker({ value, onChange }: BoardStartPickerProps) {
 							}}
 							label={
 								<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-									<Typography sx={{ fontSize: '0.875rem', fontWeight: 600 }}>
+									<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>
 										{option.label}
 									</Typography>
 									<Typography
 										sx={{
-											fontSize: '0.75rem',
+											fontSize: 'min',
 											color: disabled ? 'warning.dark' : 'text.secondary'
 										}}
 									>

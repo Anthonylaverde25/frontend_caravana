@@ -26,7 +26,7 @@ export default function ViewModeToggle({ value, onChange, label }: ViewModeToggl
 					px: 1,
 					py: 0.35,
 					gap: 0.5,
-					fontSize: '0.71rem',
+					fontSize: 'min',
 					fontWeight: 600,
 					textTransform: 'none',
 					color: 'text.secondary',

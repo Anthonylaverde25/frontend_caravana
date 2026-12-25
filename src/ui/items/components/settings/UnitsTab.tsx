@@ -41,11 +41,11 @@ export default function UnitsTab() {
 					))}
 				</ToggleButtonGroup>
 				<FormControlLabel control={<Switch size="small" checked={includeInactive} onChange={(e) => setIncludeInactive(e.target.checked)} />}
-					label="Desactivadas" sx={{ '& .MuiFormControlLabel-label': { fontSize: '0.85rem' } }} />
+					label="Desactivadas" sx={{ '& .MuiFormControlLabel-label': { fontSize: 'data' } }} />
 				<Stack sx={{ flexGrow: 1 }} />
 				{canWrite && (
 					<Button variant="contained" startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus-circle</FuseSvgIcon>} onClick={() => setEditing(null)}
-						sx={{ borderRadius: '6px', fontWeight: 700, textTransform: 'none', boxShadow: 'none' }}>
+						sx={{ borderRadius: '6px', fontWeight: 600, textTransform: 'none', boxShadow: 'none' }}>
 						Nueva unidad
 					</Button>
 				)}

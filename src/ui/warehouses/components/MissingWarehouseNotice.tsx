@@ -24,10 +24,10 @@ export default function MissingWarehouseNotice({ message, kind }: MissingWarehou
 	return (
 		<Alert
 			severity="info"
-			sx={{ fontSize: '0.8rem', py: 0.5 }}
+			sx={{ fontSize: 'support', py: 0.5 }}
 			action={
 				canCreate && (
-					<Button size="small" href={url} target="_blank" rel="noopener" sx={{ textTransform: 'none', fontWeight: 700 }}>
+					<Button size="small" href={url} target="_blank" rel="noopener" sx={{ textTransform: 'none', fontWeight: 600 }}>
 						Crear en Configuración
 					</Button>
 				)

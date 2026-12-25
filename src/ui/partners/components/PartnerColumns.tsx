@@ -27,8 +27,8 @@ export const getPartnerColumns = (): MRT_ColumnDef<Partner>[] => [
             sx={{
               bgcolor: 'primary.main',
               color: 'primary.contrastText',
-              fontSize: '0.75rem',
-              fontWeight: 700,
+              fontSize: 'min',
+              fontWeight: 600,
               width: 32,
               height: 32
             }}
@@ -36,10 +36,10 @@ export const getPartnerColumns = (): MRT_ColumnDef<Partner>[] => [
             {getInitials(val)}
           </Avatar>
           <Box>
-            <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary', lineHeight: 1.2 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}>
               {val}
             </Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontFamily: 'monospace', fontWeight: 500 }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums', fontWeight: 500 }}>
               CUIT: {formatCuit(row.original.cuit)}
             </Typography>
           </Box>
@@ -58,7 +58,7 @@ export const getPartnerColumns = (): MRT_ColumnDef<Partner>[] => [
     header: 'CUIT',
     size: 150,
     Cell: ({ cell }) => (
-      <Typography variant="body2" sx={{ fontFamily: 'monospace', fontWeight: 600 }}>
+      <Typography variant="body2" sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
         {formatCuit(cell.getValue<string>())}
       </Typography>
     ),

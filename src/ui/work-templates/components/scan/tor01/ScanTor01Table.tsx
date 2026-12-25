@@ -17,7 +17,6 @@ import {
   Stack,
   useTheme,
   alpha,
-  Chip,
 } from '@mui/material';
 import {
   Delete as DeleteIcon,
@@ -46,24 +45,21 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
   onBulkSerology,
 }) => {
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(15);
 
   const paginatedRows = rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
 
-  const headerBg = isDark ? '#1e293b' : '#f8fafc';
-  const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fcfcfd';
+  const headerBg = theme.palette.background.default;
+  const zebraBg = alpha(theme.palette.text.primary, 0.02);
 
   const headerCellStyle = {
-    fontWeight: 800,
-    fontSize: '0.72rem',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    fontWeight: 600,
+    fontSize: 'support',
     borderBottom: '2px solid',
     borderRight: '1px solid',
-    borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#cbd5e1',
+    borderColor: 'divider',
     color: 'text.secondary',
     py: 1.2,
     px: 1,
@@ -76,17 +72,17 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
         sx={{
           p: 1.5,
           borderBottom: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+          borderColor: 'divider',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: 1.5,
-          bgcolor: isDark ? 'rgba(255, 255, 255, 0.01)' : '#ffffff',
+          bgcolor: 'background.paper',
         }}
       >
         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-          <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', mr: 0.5 }}>
+          <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', mr: 0.5 }}>
             Acciones Rápidas:
           </Typography>
           <Button
@@ -96,13 +92,13 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
             onClick={onBulkScrape}
             sx={{
               textTransform: 'none',
-              fontWeight: 700,
-              fontSize: '0.75rem',
+              fontWeight: 600,
+              fontSize: 'min',
               borderRadius: '6px',
-              color: '#92400e',
-              borderColor: '#f59e0b',
-              bgcolor: isDark ? 'rgba(245, 158, 11, 0.1)' : '#fef3c7',
-              '&:hover': { bgcolor: isDark ? 'rgba(245, 158, 11, 0.2)' : '#fde68a' },
+              color: 'tone.attention.main',
+              borderColor: 'tone.attention.main',
+              bgcolor: 'tone.attention.soft',
+              '&:hover': { bgcolor: 'tone.attention.soft' },
             }}
           >
             ✓ Raspaje ETS a Todos
@@ -115,13 +111,13 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
             onClick={onBulkSerology}
             sx={{
               textTransform: 'none',
-              fontWeight: 700,
-              fontSize: '0.75rem',
+              fontWeight: 600,
+              fontSize: 'min',
               borderRadius: '6px',
-              color: '#1e40af',
-              borderColor: '#3b82f6',
-              bgcolor: isDark ? 'rgba(59, 130, 246, 0.1)' : '#eff6ff',
-              '&:hover': { bgcolor: isDark ? 'rgba(59, 130, 246, 0.2)' : '#dbeafe' },
+              color: 'primary.main',
+              borderColor: 'primary.main',
+              bgcolor: 'primary.soft',
+              '&:hover': { bgcolor: 'primary.soft' },
             }}
           >
             ✓ Serología Sangre a Todos
@@ -136,11 +132,11 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
           onClick={onAddRow}
           sx={{
             textTransform: 'none',
-            fontWeight: 800,
-            fontSize: '0.75rem',
+            fontWeight: 600,
+            fontSize: 'min',
             borderRadius: '6px',
-            bgcolor: '#0a6ed1',
-            '&:hover': { bgcolor: '#0854a0' },
+            bgcolor: 'primary.main',
+            '&:hover': { bgcolor: 'primary.dark' },
           }}
         >
           Agregar Toro (+)
@@ -153,33 +149,33 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
           <TableHead>
             <TableRow sx={{ bgcolor: headerBg }}>
               <TableCell sx={{ ...headerCellStyle, width: 45, textAlign: 'center' }}>#</TableCell>
-              <TableCell sx={{ ...headerCellStyle, width: 140 }}>CARAVANA *</TableCell>
+              <TableCell sx={{ ...headerCellStyle, width: 140 }}>Caravana *</TableCell>
               <TableCell sx={{ ...headerCellStyle, width: 115, textAlign: 'center' }}>CE (CM)</TableCell>
               <TableCell sx={{ ...headerCellStyle, width: 95, textAlign: 'center' }}>CC (1-5)</TableCell>
-              <TableCell sx={{ ...headerCellStyle, width: 120 }}>LÍBIDO</TableCell>
-              <TableCell sx={{ ...headerCellStyle, width: 160 }}>APLOMOS</TableCell>
+              <TableCell sx={{ ...headerCellStyle, width: 120 }}>Líbido</TableCell>
+              <TableCell sx={{ ...headerCellStyle, width: 160 }}>Aplomos</TableCell>
               <TableCell
                 sx={{
                   ...headerCellStyle,
                   width: 170,
-                  bgcolor: isDark ? 'rgba(245, 158, 11, 0.15)' : '#fffbeb',
-                  color: '#92400e',
+                  bgcolor: 'tone.attention.soft',
+                  color: 'tone.attention.main',
                 }}
               >
-                RASPAJE ETS (TUBO)
+                Raspaje ETS (tubo)
               </TableCell>
               <TableCell
                 sx={{
                   ...headerCellStyle,
                   width: 170,
-                  bgcolor: isDark ? 'rgba(59, 130, 246, 0.15)' : '#eff6ff',
-                  color: '#1e40af',
+                  bgcolor: 'primary.soft',
+                  color: 'primary.main',
                 }}
               >
-                SEROLOGÍA (TUBO)
+                Serología (tubo)
               </TableCell>
-              <TableCell sx={{ ...headerCellStyle, width: 130, textAlign: 'center' }}>DICTAMEN</TableCell>
-              <TableCell sx={{ ...headerCellStyle }}>OBSERVACIONES</TableCell>
+              <TableCell sx={{ ...headerCellStyle, width: 130, textAlign: 'center' }}>Dictamen</TableCell>
+              <TableCell sx={{ ...headerCellStyle }}>Observaciones</TableCell>
               <TableCell sx={{ ...headerCellStyle, width: 45, borderRight: 0 }}></TableCell>
             </TableRow>
           </TableHead>
@@ -198,19 +194,19 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
                   sx={{
                     bgcolor: isZebra ? zebraBg : 'background.paper',
                     '&:hover': {
-                      bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f1f5f9',
+                      bgcolor: 'action.hover',
                     },
                     '& td': {
                       borderBottom: '1px solid',
                       borderRight: '1px solid',
-                      borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#e2e8f0',
+                      borderColor: 'divider',
                       py: 0.6,
                       px: 0.8,
                     },
                   }}
                 >
                   {/* 1. Index */}
-                  <TableCell sx={{ textAlign: 'center', fontWeight: 700, fontSize: '0.75rem', color: 'text.secondary' }}>
+                  <TableCell sx={{ textAlign: 'center', fontWeight: 600, fontSize: 'data', color: 'text.secondary' }}>
                     {globalIndex + 1}
                   </TableCell>
 
@@ -225,9 +221,9 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
                       placeholder="TR-001"
                       InputProps={{
                         sx: {
-                          fontWeight: 800,
+                          fontWeight: 600,
                           fontFamily: 'monospace',
-                          fontSize: '0.82rem',
+                          fontSize: 'support',
                           height: 34,
                           borderRadius: '4px',
                         },
@@ -249,12 +245,12 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
                         inputProps={{ step: '0.5', min: '15', max: '60' }}
                         InputProps={{
                           sx: {
-                            fontWeight: 800,
-                            fontSize: '0.82rem',
+                            fontWeight: 600,
+                            fontSize: 'support',
                             height: 34,
                             borderRadius: '4px',
-                            color: isCeLow ? '#dc2626' : 'inherit',
-                            bgcolor: isCeLow ? alpha('#dc2626', 0.08) : 'transparent',
+                            color: isCeLow ? 'tone.danger.main' : 'inherit',
+                            bgcolor: isCeLow ? 'tone.danger.soft' : 'transparent',
                           },
                         }}
                       />
@@ -262,7 +258,7 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
                         <Tooltip title="Alerta: CE < 28 cm (Rechazo zootécnico según Carrillo)" arrow>
                           <WarningIcon
                             sx={{
-                              color: '#dc2626',
+                              color: 'tone.danger.main',
                               fontSize: 16,
                               position: 'absolute',
                               right: 6,
@@ -287,8 +283,8 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
                       inputProps={{ step: '0.5', min: '1', max: '5' }}
                       InputProps={{
                         sx: {
-                          fontWeight: 700,
-                          fontSize: '0.82rem',
+                          fontWeight: 600,
+                          fontSize: 'support',
                           height: 34,
                           borderRadius: '4px',
                         },
@@ -308,7 +304,7 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
                       InputProps={{
                         sx: {
                           fontWeight: 600,
-                          fontSize: '0.8rem',
+                          fontSize: 'support',
                           height: 34,
                           borderRadius: '4px',
                         },
@@ -332,7 +328,7 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
                       placeholder="Correctos"
                       InputProps={{
                         sx: {
-                          fontSize: '0.8rem',
+                          fontSize: 'support',
                           height: 34,
                           borderRadius: '4px',
                         },
@@ -341,7 +337,7 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
                   </TableCell>
 
                   {/* 7. Raspaje ETS */}
-                  <TableCell sx={{ bgcolor: isDark ? 'rgba(245, 158, 11, 0.04)' : '#fffdf5' }}>
+                  <TableCell sx={{ bgcolor: 'background.default' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                       <Checkbox
                         size="small"
@@ -353,7 +349,7 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
                             onRowChange(globalIndex, 'scrape_tube', `R-${String(globalIndex + 1).padStart(2, '0')}`);
                           }
                         }}
-                        sx={{ p: 0.5, color: '#d97706', '&.Mui-checked': { color: '#b45309' } }}
+                        sx={{ p: 0.5, color: 'tone.attention.main', '&.Mui-checked': { color: 'tone.attention.main' } }}
                       />
                       <TextField
                         value={row.scrape_tube ?? ''}
@@ -365,8 +361,8 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
                           flex: 1,
                           '& .MuiInputBase-root': {
                             height: 32,
-                            fontSize: '0.78rem',
-                            fontWeight: 700,
+                            fontSize: 'support',
+                            fontWeight: 600,
                             fontFamily: 'monospace',
                           },
                         }}
@@ -375,7 +371,7 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
                   </TableCell>
 
                   {/* 8. Serología Sangre */}
-                  <TableCell sx={{ bgcolor: isDark ? 'rgba(59, 130, 246, 0.04)' : '#f8faff' }}>
+                  <TableCell sx={{ bgcolor: 'background.default' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                       <Checkbox
                         size="small"
@@ -387,7 +383,7 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
                             onRowChange(globalIndex, 'serology_tube', `S-${String(globalIndex + 1).padStart(2, '0')}`);
                           }
                         }}
-                        sx={{ p: 0.5, color: '#2563eb', '&.Mui-checked': { color: '#1d4ed8' } }}
+                        sx={{ p: 0.5, color: 'primary.main', '&.Mui-checked': { color: 'primary.main' } }}
                       />
                       <TextField
                         value={row.serology_tube ?? ''}
@@ -399,8 +395,8 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
                           flex: 1,
                           '& .MuiInputBase-root': {
                             height: 32,
-                            fontSize: '0.78rem',
-                            fontWeight: 700,
+                            fontSize: 'support',
+                            fontWeight: 600,
                             fontFamily: 'monospace',
                           },
                         }}
@@ -419,16 +415,16 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
                       fullWidth
                       InputProps={{
                         sx: {
-                          fontWeight: 800,
-                          fontSize: '0.78rem',
+                          fontWeight: 600,
+                          fontSize: 'support',
                           height: 34,
                           borderRadius: '4px',
                           color:
                             row.physical_verdict === 'R'
-                              ? '#dc2626'
+                              ? 'tone.danger.main'
                               : row.physical_verdict === 'T'
-                              ? '#d97706'
-                              : '#16a34a',
+                              ? 'tone.attention.main'
+                              : 'tone.done.main',
                         },
                       }}
                     >
@@ -449,7 +445,7 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
                       placeholder="Notas clínicas..."
                       InputProps={{
                         sx: {
-                          fontSize: '0.8rem',
+                          fontSize: 'support',
                           height: 34,
                           borderRadius: '4px',
                         },
@@ -501,7 +497,7 @@ export const ScanTor01Table: React.FC<ScanTor01TableProps> = ({
         labelDisplayedRows={({ from, to, count }) => `${from}-${to} de ${count}`}
         sx={{
           borderTop: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+          borderColor: 'divider',
         }}
       />
     </Box>

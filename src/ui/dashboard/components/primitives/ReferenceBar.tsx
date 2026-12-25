@@ -102,7 +102,7 @@ export function ReferenceBar({
 				)}
 			</Box>
 			<Box sx={{ position: 'relative', height: 16, mt: 0.25 }}>
-				<Typography sx={{ position: 'absolute', left: 0, fontSize: '0.6875rem', color: 'text.secondary' }}>
+				<Typography sx={{ position: 'absolute', left: 0, fontSize: 'min', color: 'text.secondary' }}>
 					{minLabel}
 				</Typography>
 				{centerLabel && centerPct !== null && (
@@ -111,7 +111,7 @@ export function ReferenceBar({
 							position: 'absolute',
 							left: `${centerPct}%`,
 							transform: 'translateX(-50%)',
-							fontSize: '0.6875rem',
+							fontSize: 'min',
 							color: 'text.secondary',
 							whiteSpace: 'nowrap'
 						}}
@@ -119,7 +119,7 @@ export function ReferenceBar({
 						{centerLabel}
 					</Typography>
 				)}
-				<Typography sx={{ position: 'absolute', right: 0, fontSize: '0.6875rem', color: 'text.secondary' }}>
+				<Typography sx={{ position: 'absolute', right: 0, fontSize: 'min', color: 'text.secondary' }}>
 					{maxLabel}
 				</Typography>
 			</Box>

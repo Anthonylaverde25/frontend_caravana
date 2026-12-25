@@ -23,7 +23,7 @@ export default function PartnerRoleChips({ roles, justifyContent = 'center' }: P
 					size="small"
 					variant={role.startsWith('SUPPLIER') ? 'outlined' : 'filled'}
 					color={role.endsWith('ITEMS') ? 'info' : 'default'}
-					sx={{ fontWeight: 600, fontSize: '0.7rem', height: 22 }}
+					sx={{ fontWeight: 600, fontSize: 'min', height: 22 }}
 				/>
 			))}
 		</Stack>

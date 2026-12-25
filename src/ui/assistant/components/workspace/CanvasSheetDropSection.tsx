@@ -38,7 +38,7 @@ export function CanvasSheetDropSection() {
 						component={RouterLink}
 						to={settingsSectionPath('work-templates')}
 						underline="none"
-						sx={{ fontSize: '0.8rem', fontWeight: 600 }}
+						sx={{ fontSize: 'support', fontWeight: 600 }}
 					>
 						Imprimir una en blanco
 					</Link>
@@ -73,7 +73,7 @@ export function CanvasSheetDropSection() {
 					heroicons-outline:arrow-up-tray
 				</FuseSvgIcon>
 				<Box>
-					<Typography sx={{ fontSize: '0.875rem', fontWeight: 600 }}>
+					<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>
 						Arrastrá la foto o el PDF, o{' '}
 						<Box
 							component="span"
@@ -82,13 +82,13 @@ export function CanvasSheetDropSection() {
 							elegí un archivo
 						</Box>
 					</Typography>
-					<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 						PNG, JPG, WEBP o PDF · XIMON detecta la planilla por el código impreso
 					</Typography>
 				</Box>
 			</ButtonBase>
 			{input}
-			<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+			<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 				Ves lo que leyó al lado de la hoja, corregís lo que haga falta y recién ahí se guarda.
 			</Typography>
 		</Box>

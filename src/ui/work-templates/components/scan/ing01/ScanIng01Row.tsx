@@ -38,17 +38,17 @@ export const ScanIng01Row: React.FC<ScanIng01RowProps> = ({ row, index, onChange
 			hover
 			sx={{
 				bgcolor: isZebra ? zebraBg : 'background.paper',
-				'&:hover': { bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f1f5f9' },
+				'&:hover': { bgcolor: 'action.hover' },
 				'& td': {
 					borderBottom: '1px solid',
 					borderRight: '1px solid',
-					borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#e2e8f0',
+					borderColor: 'divider',
 					py: 0.75,
 					px: 1
 				}
 			}}
 		>
-			<TableCell sx={{ textAlign: 'center', fontWeight: 700, fontSize: '0.75rem', color: 'text.secondary' }}>
+			<TableCell sx={{ textAlign: 'center', fontWeight: 600, fontSize: 'data', color: 'text.secondary' }}>
 				{index + 1}
 			</TableCell>
 
@@ -60,7 +60,7 @@ export const ScanIng01Row: React.FC<ScanIng01RowProps> = ({ row, index, onChange
 					size="small"
 					fullWidth
 					placeholder="TAG-0001"
-					InputProps={{ sx: { ...inputSx, fontWeight: 800, fontFamily: 'monospace', fontSize: '0.85rem' } }}
+					InputProps={{ sx: { ...inputSx, fontWeight: 600, fontFamily: 'monospace', fontSize: 'data' } }}
 				/>
 			</TableCell>
 
@@ -78,7 +78,7 @@ export const ScanIng01Row: React.FC<ScanIng01RowProps> = ({ row, index, onChange
 							placeholder="Categoría"
 							InputProps={{
 								...params.InputProps,
-								sx: { ...inputSx, fontSize: '0.8rem', fontWeight: 600 }
+								sx: { ...inputSx, fontSize: 'support', fontWeight: 600 }
 							}}
 						/>
 					)}
@@ -92,7 +92,7 @@ export const ScanIng01Row: React.FC<ScanIng01RowProps> = ({ row, index, onChange
 					variant="outlined"
 					size="small"
 					fullWidth
-					sx={{ ...inputSx, fontSize: '0.8rem', fontWeight: 800, textAlign: 'center' }}
+					sx={{ ...inputSx, fontSize: 'support', fontWeight: 600, textAlign: 'center' }}
 				>
 					<MenuItem value="M">M (Macho)</MenuItem>
 					<MenuItem value="H">H (Hembra)</MenuItem>
@@ -111,7 +111,7 @@ export const ScanIng01Row: React.FC<ScanIng01RowProps> = ({ row, index, onChange
 							variant="outlined"
 							size="small"
 							placeholder="Raza"
-							InputProps={{ ...params.InputProps, sx: { ...inputSx, fontSize: '0.8rem' } }}
+							InputProps={{ ...params.InputProps, sx: { ...inputSx, fontSize: 'support' } }}
 						/>
 					)}
 				/>
@@ -125,7 +125,7 @@ export const ScanIng01Row: React.FC<ScanIng01RowProps> = ({ row, index, onChange
 					variant="outlined"
 					size="small"
 					placeholder="0"
-					InputProps={{ sx: { ...inputSx, textAlign: 'center', fontSize: '0.8rem' } }}
+					InputProps={{ sx: { ...inputSx, textAlign: 'center', fontSize: 'support' } }}
 				/>
 			</TableCell>
 
@@ -137,7 +137,7 @@ export const ScanIng01Row: React.FC<ScanIng01RowProps> = ({ row, index, onChange
 					variant="outlined"
 					size="small"
 					placeholder="0.0"
-					InputProps={{ sx: { ...inputSx, textAlign: 'right', fontWeight: 700, fontSize: '0.8rem' } }}
+					InputProps={{ sx: { ...inputSx, textAlign: 'right', fontWeight: 600, fontSize: 'support' } }}
 				/>
 			</TableCell>
 
@@ -149,7 +149,7 @@ export const ScanIng01Row: React.FC<ScanIng01RowProps> = ({ row, index, onChange
 					size="small"
 					fullWidth
 					placeholder="Notas u observaciones"
-					InputProps={{ sx: { ...inputSx, fontSize: '0.75rem' } }}
+					InputProps={{ sx: { ...inputSx, fontSize: 'min' } }}
 				/>
 			</TableCell>
 

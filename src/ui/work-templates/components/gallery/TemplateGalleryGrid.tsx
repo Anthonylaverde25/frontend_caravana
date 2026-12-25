@@ -91,7 +91,7 @@ export const TemplateGalleryGrid: React.FC<TemplateGalleryGridProps> = ({
 				>
 					<FuseSvgIcon size={28}>heroicons-outline:magnifying-glass</FuseSvgIcon>
 				</Box>
-				<Typography variant="h6" sx={{ fontWeight: 800, color: 'text.primary', mb: 0.5 }}>
+				<Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary', mb: 0.5 }}>
 					No se encontraron plantillas
 				</Typography>
 				<Typography variant="body2" sx={{ color: 'text.secondary', maxWidth: 440, mx: 'auto', mb: 2.5 }}>
@@ -102,7 +102,7 @@ export const TemplateGalleryGrid: React.FC<TemplateGalleryGridProps> = ({
 					size="small"
 					onClick={onResetFilters}
 					startIcon={<FuseSvgIcon size={16}>heroicons-outline:arrow-path</FuseSvgIcon>}
-					sx={{ borderRadius: '6px', fontWeight: 700, textTransform: 'none' }}
+					sx={{ borderRadius: '6px', fontWeight: 600, textTransform: 'none' }}
 				>
 					Restablecer Filtros
 				</Button>

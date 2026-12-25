@@ -31,8 +31,8 @@ export const ScanDest01PagesBar: React.FC<ScanDest01PagesBarProps> = ({ state, o
   return (
     <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" useFlexGap>
-        <Box sx={{ pl: 1.5, borderLeft: '3px solid #0a6ed1', mr: 1 }}>
-          <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}>
+        <Box sx={{ pl: 1.5, borderLeft: '3px solid', borderLeftColor: 'primary.main', mr: 1 }}>
+          <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: 1 }}>
             Hojas del destete ({pages.length})
           </Typography>
         </Box>
@@ -45,11 +45,11 @@ export const ScanDest01PagesBar: React.FC<ScanDest01PagesBarProps> = ({ state, o
             label={`Hoja ${page.hojaNumero ?? idx + 1} ✓ · ${page.rows.length} crías`}
             onClick={page.previewUrl ? () => onPreviewPage(page.previewUrl as string) : undefined}
             onDelete={disabled || pages.length === 1 ? undefined : () => state.removePage(page.key)}
-            sx={{ fontWeight: 700, borderRadius: '4px' }}
+            sx={{ fontWeight: 600, borderRadius: '4px' }}
           />
         ))}
         {missingPages.map((n) => (
-          <Chip key={`missing-${n}`} size="small" color="warning" label={`Hoja ${n} falta`} sx={{ fontWeight: 700, borderRadius: '4px' }} />
+          <Chip key={`missing-${n}`} size="small" color="warning" label={`Hoja ${n} falta`} sx={{ fontWeight: 600, borderRadius: '4px' }} />
         ))}
         <Box sx={{ flexGrow: 1 }} />
         <input
@@ -66,7 +66,7 @@ export const ScanDest01PagesBar: React.FC<ScanDest01PagesBarProps> = ({ state, o
           startIcon={isIdentifying ? <CircularProgress size={14} /> : <NoteAddIcon />}
           disabled={disabled || isIdentifying || pendingPage !== null}
           onClick={() => inputRef.current?.click()}
-          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px' }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
         >
           {isIdentifying ? 'Analizando hoja…' : 'Agregar hoja'}
         </Button>

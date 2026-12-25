@@ -1,6 +1,5 @@
 import { ReactNode } from 'react';
 import { Box, Paper, Typography } from '@mui/material';
-import { DASHBOARD_SURFACE } from '../../theme/dashboardTokens';
 import { AskXimonAction } from '../board/AskXimonContext';
 import { askXimonRevealSx } from '../board/askXimonRevealSx';
 
@@ -27,12 +26,10 @@ export function WidgetCard({ title, subtitle, actions, footnote, flush = false, 
 				display: 'flex',
 				flexDirection: 'column',
 				border: 1,
-				borderColor: (theme) =>
-					theme.palette.mode === 'dark' ? DASHBOARD_SURFACE.cardBorderDark : DASHBOARD_SURFACE.cardBorderLight,
+				borderColor: 'divider',
 				borderRadius: '6px',
 				bgcolor: 'background.paper',
-				boxShadow: (theme) =>
-					theme.palette.mode === 'dark' ? DASHBOARD_SURFACE.cardShadowDark : DASHBOARD_SURFACE.cardShadowLight,
+				boxShadow: 'none',
 				overflow: 'hidden',
 				...askXimonRevealSx
 			}}
@@ -49,8 +46,7 @@ export function WidgetCard({ title, subtitle, actions, footnote, flush = false, 
 						gap: 1.5,
 						borderBottom: 1,
 						borderColor: 'divider',
-						bgcolor: (theme) =>
-							theme.palette.mode === 'dark' ? DASHBOARD_SURFACE.headerBgDark : DASHBOARD_SURFACE.headerBgLight
+						bgcolor: 'background.default'
 					}}
 				>
 					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25, minWidth: 0, flex: { xs: '1 1 auto', sm: '0 1 auto' }, maxWidth: '100%' }}>
@@ -58,8 +54,8 @@ export function WidgetCard({ title, subtitle, actions, footnote, flush = false, 
 							<Typography
 								component="h2"
 								sx={{
-									fontSize: '0.875rem',
-									fontWeight: 700,
+									fontSize: 'data',
+									fontWeight: 600,
 									letterSpacing: '-0.01em',
 									color: 'text.primary',
 									lineHeight: 1.25
@@ -69,7 +65,7 @@ export function WidgetCard({ title, subtitle, actions, footnote, flush = false, 
 							</Typography>
 						)}
 						{subtitle && (
-							<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', lineHeight: 1.35 }}>
+							<Typography sx={{ fontSize: 'min', color: 'text.secondary', lineHeight: 1.35 }}>
 								{subtitle}
 							</Typography>
 						)}
@@ -109,11 +105,10 @@ export function WidgetCard({ title, subtitle, actions, footnote, flush = false, 
 						py: 1,
 						borderTop: 1,
 						borderColor: 'divider',
-						bgcolor: (theme) =>
-							theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.015)' : 'rgba(0,0,0,0.012)'
+						bgcolor: 'action.hover'
 					}}
 				>
-					<Typography sx={{ fontSize: '0.71875rem', color: 'text.secondary', lineHeight: 1.3 }}>
+					<Typography sx={{ fontSize: 'min', color: 'text.secondary', lineHeight: 1.3 }}>
 						{footnote}
 					</Typography>
 				</Box>

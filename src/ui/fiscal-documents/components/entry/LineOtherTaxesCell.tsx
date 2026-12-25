@@ -51,7 +51,7 @@ export default function LineOtherTaxesCell({
 					height: 40,
 					justifyContent: 'flex-end',
 					textTransform: 'none',
-					fontSize: '0.82rem',
+					fontSize: 'support',
 					color: 'text.secondary'
 				}}
 			>

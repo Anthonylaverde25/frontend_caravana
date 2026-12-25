@@ -15,7 +15,7 @@ export default function StaffSection() {
 			<Stack spacing={2}>
 				<Alert
 					severity="info"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					Al sumar un usuario en "Usuarios y permisos" se lo carga también como empleado. Los veterinarios no
 					son personal de la empresa: se gestionan desde Sanidad.

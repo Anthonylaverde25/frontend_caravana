@@ -6,7 +6,7 @@ const primarySx = {
 	bgcolor: 'primary.main',
 	color: 'primary.contrastText',
 	px: 3.5,
-	fontWeight: 700,
+	fontWeight: 600,
 	borderRadius: '6px',
 	textTransform: 'none',
 	boxShadow: 'none',
@@ -40,7 +40,7 @@ export default function ReplaceLinesDialog({ open, typed, incoming, onChoose }: 
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					La hoja ya tiene renglones
 				</Typography>
@@ -52,7 +52,7 @@ export default function ReplaceLinesDialog({ open, typed, incoming, onChoose }: 
 				</IconButton>
 			</Box>
 			<DialogContent sx={{ p: 3 }}>
-				<Typography sx={{ fontSize: '0.9rem' }}>
+				<Typography sx={{ fontSize: 'data' }}>
 					Cargaste {rows(typed)} y de la imagen se leyeron {rows(incoming)}. ¿Qué hacemos con los que ya
 					están?
 				</Typography>

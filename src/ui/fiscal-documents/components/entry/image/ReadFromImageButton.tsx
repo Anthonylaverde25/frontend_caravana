@@ -19,7 +19,7 @@ export default function ReadFromImageButton({ onPick, disabled }: ReadFromImageB
 				onClick={() => input.current?.click()}
 				disabled={disabled}
 				startIcon={<FuseSvgIcon size={18}>heroicons-outline:document-magnifying-glass</FuseSvgIcon>}
-				sx={{ fontWeight: 700, textTransform: 'none', borderRadius: '6px' }}
+				sx={{ fontWeight: 600, textTransform: 'none', borderRadius: '6px' }}
 			>
 				Leer desde imagen
 			</Button>

@@ -64,7 +64,7 @@ export default function ItemPresentationsTab({ item }: { item: ItemDetail }) {
 					})}
 				</TableBody>
 			</SheetGrid>
-			<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+			<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 				Al cargar una compra vas a poder poner, por ejemplo, "10 {item.presentations[0]?.name ?? `Frascos × 500 ${symbol}`}" y el sistema la registra en {symbol || 'la unidad del ítem'}.
 			</Alert>
 

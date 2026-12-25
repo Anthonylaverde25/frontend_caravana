@@ -101,7 +101,7 @@ export function CaravanSelectionBanner({
 					variant="outlined"
 					size="small"
 					onClick={onExportSelected}
-					startIcon={<FuseSvgIcon size={16}>heroicons-outline:download</FuseSvgIcon>}
+					startIcon={<FuseSvgIcon size={16}>heroicons-outline:arrow-down-tray</FuseSvgIcon>}
 					sx={{
 						fontWeight: 600,
 						textTransform: 'none',

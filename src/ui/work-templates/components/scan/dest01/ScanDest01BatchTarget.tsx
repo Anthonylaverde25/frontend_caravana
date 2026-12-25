@@ -95,10 +95,10 @@ export const ScanDest01BatchTarget: React.FC<ScanDest01BatchTargetProps> = ({
   const error = headerErrors.filter((e) => e.field === 'lote_destete').map((e) => e.message).join(' ');
 
   return (
-    <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider', bgcolor: error ? 'rgba(220, 38, 38, 0.04)' : undefined }}>
+    <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider', bgcolor: error ? 'tone.danger.soft' : undefined }}>
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ md: 'center' }}>
         <Box sx={{ minWidth: 220 }}>
-          <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1, display: 'block', lineHeight: 1.6 }}>
+          <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: 1, display: 'block', lineHeight: 1.6 }}>
             Lote de destete
           </Typography>
           <Typography variant="caption" color="text.secondary">

@@ -52,7 +52,7 @@ export default function ProviderSelectField({ providers, onPick, error }: Provid
 				<Divider />
 				<MenuItem
 					value={NEW_PROVIDER}
-					sx={{ fontWeight: 700, color: 'primary.main' }}
+					sx={{ fontWeight: 600, color: 'primary.main' }}
 				>
 					+ Nuevo proveedor…
 				</MenuItem>

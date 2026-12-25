@@ -13,7 +13,7 @@ interface ItemBehaviorPickerProps {
 export default function ItemBehaviorPicker({ value, onChange, locked = false }: ItemBehaviorPickerProps) {
 	return (
 		<Stack spacing={1}>
-			<Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: '1px' }}>
+			<Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: '1px' }}>
 				Qué es{locked ? ' · tiene movimientos: no se puede cambiar' : ''}
 			</Typography>
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(3, 1fr)' }, gap: 1 }}>
@@ -36,7 +36,7 @@ export default function ItemBehaviorPicker({ value, onChange, locked = false }: 
 								opacity: locked && !selected ? 0.45 : 1
 							})}
 						>
-							<Typography sx={{ fontWeight: 700, fontSize: '0.85rem', color: selected ? 'primary.main' : 'text.primary' }}>{b.label}</Typography>
+							<Typography sx={{ fontWeight: 600, fontSize: 'data', color: selected ? 'primary.main' : 'text.primary' }}>{b.label}</Typography>
 							<Typography variant="caption" color="text.secondary">
 								{b.description}
 							</Typography>

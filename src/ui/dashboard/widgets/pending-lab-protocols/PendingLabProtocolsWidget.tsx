@@ -21,7 +21,6 @@ interface PendingLabProtocolsWidgetProps {
 
 export const PendingLabProtocolsWidget: React.FC<PendingLabProtocolsWidgetProps> = ({ hideIfEmpty = false }) => {
 	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
 
 	const { data: protocols = [], isLoading } = useDiagnosticProtocols();
 	const canSee = useCan()(Permission.HEALTH_PROTOCOLS_VIEW);
@@ -164,7 +163,7 @@ export const PendingLabProtocolsWidget: React.FC<PendingLabProtocolsWidgetProps>
 					borderRadius: '8px',
 					border: '1px solid',
 					borderColor: theme.palette.divider,
-					bgcolor: isDark ? 'rgba(52, 211, 153, 0.05)' : '#f0fdf4',
+					bgcolor: 'tone.done.soft',
 					display: 'flex',
 					alignItems: 'center',
 					justifyContent: 'space-between'
@@ -180,8 +179,8 @@ export const PendingLabProtocolsWidget: React.FC<PendingLabProtocolsWidgetProps>
 							width: 36,
 							height: 36,
 							borderRadius: '8px',
-							bgcolor: isDark ? 'rgba(52, 211, 153, 0.15)' : '#dcfce7',
-							color: isDark ? '#34d399' : '#15803d',
+							bgcolor: 'tone.done.soft',
+							color: 'tone.done.main',
 							display: 'flex',
 							alignItems: 'center',
 							justifyContent: 'center'
@@ -192,7 +191,7 @@ export const PendingLabProtocolsWidget: React.FC<PendingLabProtocolsWidgetProps>
 					<Box>
 						<Typography
 							variant="subtitle2"
-							sx={{ fontWeight: 700, color: 'text.primary' }}
+							sx={{ fontWeight: 600, color: 'text.primary' }}
 						>
 							Sanidad al día: Sin protocolos de laboratorio pendientes
 						</Typography>
@@ -273,12 +272,12 @@ export const PendingLabProtocolsWidget: React.FC<PendingLabProtocolsWidgetProps>
 						py: 1.5,
 						borderTop: '1px solid',
 						borderColor: theme.palette.divider,
-						bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa'
+						bgcolor: 'background.default'
 					}}
 				>
 					<Typography
 						variant="caption"
-						sx={{ color: 'text.disabled', fontSize: '0.68rem', display: 'block' }}
+						sx={{ color: 'text.disabled', fontSize: 'min', display: 'block' }}
 					>
 						💡 <strong>Criterio Técnico Veterinario:</strong> Los cultivos de raspado prepucial para
 						Tricomoniasis y Campylobacteriosis requieren entre 5 y 7 días hábiles de incubación. Toda

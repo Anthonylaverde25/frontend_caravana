@@ -16,10 +16,10 @@ function UrgencyChip({ urgency, days }: { urgency: LabUrgencyLevel; days: number
 				icon={<FuseSvgIcon size={12}>heroicons-outline:exclamation-triangle</FuseSvgIcon>}
 				label={`${days}d — DEMORADO`}
 				sx={{
-					bgcolor: '#fee2e2',
-					color: '#b91c1c',
-					fontWeight: 700,
-					fontSize: '0.66rem',
+					bgcolor: 'tone.danger.soft',
+					color: 'tone.danger.main',
+					fontWeight: 600,
+					fontSize: 'min',
 					height: 22,
 					borderRadius: '4px'
 				}}
@@ -34,10 +34,10 @@ function UrgencyChip({ urgency, days }: { urgency: LabUrgencyLevel; days: number
 				icon={<FuseSvgIcon size={12}>heroicons-outline:clock</FuseSvgIcon>}
 				label={`${days}d — EN PLAZO`}
 				sx={{
-					bgcolor: '#ffedd5',
-					color: '#c2410c',
-					fontWeight: 700,
-					fontSize: '0.66rem',
+					bgcolor: 'tone.attention.soft',
+					color: 'tone.attention.main',
+					fontWeight: 600,
+					fontSize: 'min',
 					height: 22,
 					borderRadius: '4px'
 				}}
@@ -51,10 +51,10 @@ function UrgencyChip({ urgency, days }: { urgency: LabUrgencyLevel; days: number
 			icon={<FuseSvgIcon size={12}>heroicons-outline:check-circle</FuseSvgIcon>}
 			label={`${days}d — RECIENTE`}
 			sx={{
-				bgcolor: '#f0fdf4',
-				color: '#15803d',
-				fontWeight: 700,
-				fontSize: '0.66rem',
+				bgcolor: 'tone.done.soft',
+				color: 'tone.done.main',
+				fontWeight: 600,
+				fontSize: 'min',
 				height: 22,
 				borderRadius: '4px'
 			}}
@@ -64,7 +64,6 @@ function UrgencyChip({ urgency, days }: { urgency: LabUrgencyLevel; days: number
 
 export const PendingLabProtocolRow: React.FC<PendingLabProtocolRowProps> = ({ item }) => {
 	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
 	const navigate = useNavigate();
 
 	const { protocol, daysWaiting, urgency, pendingSamples, isDerived, destinationLabel, veterinarianDisplay } = item;
@@ -90,10 +89,10 @@ export const PendingLabProtocolRow: React.FC<PendingLabProtocolRowProps> = ({ it
 				borderRadius: '6px',
 				border: '1px solid',
 				borderColor: urgency === 'OVERDUE' ? alpha(theme.palette.error.main, 0.25) : theme.palette.divider,
-				bgcolor: isDark ? 'rgba(255, 255, 255, 0.015)' : '#fafafa',
+				bgcolor: 'background.default',
 				transition: 'all 0.15s ease',
 				'&:hover': {
-					bgcolor: isDark ? 'rgba(255, 255, 255, 0.035)' : '#f3f4f6',
+					bgcolor: 'action.hover',
 					borderColor: urgency === 'OVERDUE' ? theme.palette.error.main : theme.palette.primary.main
 				}
 			}}
@@ -110,10 +109,10 @@ export const PendingLabProtocolRow: React.FC<PendingLabProtocolRowProps> = ({ it
 				>
 					<Typography
 						sx={{
-							fontFamily: 'monospace',
-							fontWeight: 700,
+							fontVariantNumeric: 'tabular-nums',
+							fontWeight: 600,
 							color: 'text.primary',
-							fontSize: '0.85rem',
+							fontSize: 'data',
 							letterSpacing: '0.02em'
 						}}
 					>
@@ -125,8 +124,8 @@ export const PendingLabProtocolRow: React.FC<PendingLabProtocolRowProps> = ({ it
 						label={isExtractionAct ? 'Acta Manga' : 'Protocolo'}
 						sx={{
 							height: 18,
-							fontSize: '0.62rem',
-							fontWeight: 700,
+							fontSize: 'min',
+							fontWeight: 600,
 							bgcolor: isExtractionAct
 								? alpha(theme.palette.primary.main, 0.1)
 								: alpha(theme.palette.info.main, 0.1),
@@ -143,7 +142,7 @@ export const PendingLabProtocolRow: React.FC<PendingLabProtocolRowProps> = ({ it
 				>
 					<Typography
 						variant="caption"
-						sx={{ color: 'text.secondary', fontSize: '0.72rem' }}
+						sx={{ color: 'text.secondary', fontSize: 'min' }}
 					>
 						Muestreo: {protocol.sample_date}
 					</Typography>
@@ -161,7 +160,7 @@ export const PendingLabProtocolRow: React.FC<PendingLabProtocolRowProps> = ({ it
 					noWrap
 					sx={{
 						fontWeight: 600,
-						fontSize: '0.78rem',
+						fontSize: 'support',
 						color: 'text.primary'
 					}}
 				>
@@ -179,16 +178,12 @@ export const PendingLabProtocolRow: React.FC<PendingLabProtocolRowProps> = ({ it
 						label={destinationLabel}
 						sx={{
 							height: 20,
-							fontSize: '0.65rem',
+							fontSize: 'min',
 							fontWeight: 600,
 							bgcolor: isDerived
-								? isDark
-									? 'rgba(167, 139, 250, 0.15)'
-									: 'rgba(124, 58, 237, 0.08)'
-								: isDark
-									? 'rgba(56, 189, 248, 0.15)'
-									: 'rgba(2, 132, 199, 0.08)',
-							color: isDerived ? (isDark ? '#c4b5fd' : '#7c3aed') : isDark ? '#7dd3fc' : '#0284c7',
+								? 'primary.soft'
+								: 'primary.soft',
+							color: isDerived ? ('primary.main') : 'primary.main',
 							borderRadius: '4px',
 							maxWidth: 220,
 							justifyContent: 'flex-start',
@@ -206,8 +201,8 @@ export const PendingLabProtocolRow: React.FC<PendingLabProtocolRowProps> = ({ it
 				<Typography
 					variant="body2"
 					sx={{
-						fontWeight: 800,
-						fontSize: '0.85rem',
+						fontWeight: 600,
+						fontSize: 'data',
 						color: pendingSamples > 0 ? 'warning.dark' : 'text.primary'
 					}}
 				>
@@ -217,9 +212,7 @@ export const PendingLabProtocolRow: React.FC<PendingLabProtocolRowProps> = ({ it
 					variant="caption"
 					sx={{
 						color: 'text.secondary',
-						fontSize: '0.66rem',
-						textTransform: 'uppercase',
-						letterSpacing: 0.3
+						fontSize: 'min',
 					}}
 				>
 					En análisis de lab
@@ -235,8 +228,8 @@ export const PendingLabProtocolRow: React.FC<PendingLabProtocolRowProps> = ({ it
 					startIcon={<FuseSvgIcon size={14}>heroicons-outline:arrow-top-right-on-square</FuseSvgIcon>}
 					sx={{
 						textTransform: 'none',
-						fontSize: '0.74rem',
-						fontWeight: 700,
+						fontSize: 'min',
+						fontWeight: 600,
 						borderRadius: '6px',
 						px: 1.5,
 						py: 0.4,

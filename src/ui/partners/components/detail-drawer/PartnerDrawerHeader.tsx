@@ -48,7 +48,7 @@ const toneSx = (tone: PartnerChipTone) => (theme: Theme) => {
 				? theme.palette.info.dark
 				: theme.palette.text.secondary;
 
-	return { height: 24, fontSize: '0.75rem', fontWeight: 600, color: text, bgcolor: alpha(color, 0.1) };
+	return { height: 24, fontSize: 'min', fontWeight: 600, color: text, bgcolor: alpha(color, 0.1) };
 };
 
 const iconButtonSx = {
@@ -69,7 +69,7 @@ const buttonBaseSx = {
 } as const;
 
 const separator = (
-	<Typography component="span" aria-hidden="true" sx={{ color: 'divider', fontWeight: 700, fontSize: '0.75rem' }}>
+	<Typography component="span" aria-hidden="true" sx={{ color: 'divider', fontWeight: 600, fontSize: 'min' }}>
 		|
 	</Typography>
 );
@@ -96,12 +96,12 @@ export default function PartnerDrawerHeader({
 					<Typography variant="caption" sx={{ color: 'text.secondary' }}>
 						{partner ? partnerKindLabel(partner) : 'Cliente / Proveedor'}
 					</Typography>
-					<Typography component="h2" sx={{ fontSize: '1.45rem', fontWeight: 600, lineHeight: 1.2 }}>
+					<Typography component="h2" sx={{ fontSize: 'figure', fontWeight: 600, lineHeight: 1.2 }}>
 						{partner?.name ?? fallbackName ?? '—'}
 					</Typography>
 					{partner && (
-						<Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mt: 0.5, fontSize: '0.75rem' }}>
-							<Typography component="span" sx={{ fontFamily: 'monospace', fontSize: 'inherit', fontWeight: 700, color: 'primary.main' }}>
+						<Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mt: 0.5, fontSize: 'min' }}>
+							<Typography component="span" sx={{ fontVariantNumeric: 'tabular-nums', fontSize: 'inherit', fontWeight: 600, color: 'primary.main' }}>
 								{formatCuit(partner.cuit)}
 							</Typography>
 							{partner.commercial_name && (
@@ -143,7 +143,7 @@ export default function PartnerDrawerHeader({
 						variant="contained"
 						onClick={onOpenDetail}
 						startIcon={<FuseSvgIcon size={18}>heroicons-outline:eye</FuseSvgIcon>}
-						sx={{ ...buttonBaseSx, px: 2.25, fontWeight: 700, bgcolor: 'primary.main', color: 'primary.contrastText', '&:hover': { bgcolor: 'primary.dark', boxShadow: 'none' } }}
+						sx={{ ...buttonBaseSx, px: 2.25, fontWeight: 600, bgcolor: 'primary.main', color: 'primary.contrastText', '&:hover': { bgcolor: 'primary.dark', boxShadow: 'none' } }}
 					>
 						Ver ficha completa
 					</Button>

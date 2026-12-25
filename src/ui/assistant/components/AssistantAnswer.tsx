@@ -32,8 +32,7 @@ export function AssistantAnswer({ response, at, onNavigate, onExpand }: Assistan
 					borderBottomLeftRadius: '2px',
 					border: 1,
 					borderColor: 'divider',
-					bgcolor: (theme) =>
-						theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.02)',
+					bgcolor: 'action.hover',
 					display: 'flex',
 					flexDirection: 'column',
 					gap: 1.5
@@ -50,13 +49,13 @@ export function AssistantAnswer({ response, at, onNavigate, onExpand }: Assistan
 			</Box>
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5, px: 0.5, width: '100%' }}>
 				<SourceBadge grounded={response.grounded} />
-				<Typography sx={{ fontSize: '0.65rem', color: 'text.disabled' }}>{at}</Typography>
+				<Typography sx={{ fontSize: 'min', color: 'text.disabled' }}>{at}</Typography>
 				{onExpand && hasVisualBlocks(response) && (
 					<Button
 						size="small"
 						onClick={onExpand}
 						startIcon={<FuseSvgIcon size={14}>heroicons-outline:arrows-pointing-out</FuseSvgIcon>}
-						sx={{ ml: 'auto', textTransform: 'none', fontSize: '0.72rem', fontWeight: 600, py: 0 }}
+						sx={{ ml: 'auto', textTransform: 'none', fontSize: 'min', fontWeight: 600, py: 0 }}
 					>
 						Ver en grande
 					</Button>

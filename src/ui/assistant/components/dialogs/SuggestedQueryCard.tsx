@@ -91,7 +91,7 @@ export function SuggestedQueryCard({ query, onPick, onSimulate, disabled = false
 							variant="outlined"
 							sx={{
 								height: 22,
-								fontSize: '0.675rem',
+								fontSize: 'min',
 								fontWeight: 600,
 								borderRadius: '4px'
 							}}
@@ -102,7 +102,7 @@ export function SuggestedQueryCard({ query, onPick, onSimulate, disabled = false
 							size="small"
 							sx={{
 								height: 22,
-								fontSize: '0.675rem',
+								fontSize: 'min',
 								bgcolor: 'action.hover',
 								color: 'text.secondary',
 								borderRadius: '4px'
@@ -119,7 +119,7 @@ export function SuggestedQueryCard({ query, onPick, onSimulate, disabled = false
 								color="secondary"
 								sx={{
 									height: 20,
-									fontSize: '0.625rem',
+									fontSize: 'min',
 									fontWeight: 600,
 									borderRadius: '4px'
 								}}
@@ -130,7 +130,7 @@ export function SuggestedQueryCard({ query, onPick, onSimulate, disabled = false
 
 				<Typography
 					sx={{
-						fontSize: '0.925rem',
+						fontSize: 'data',
 						fontWeight: 600,
 						color: 'text.primary',
 						lineHeight: 1.35
@@ -141,7 +141,7 @@ export function SuggestedQueryCard({ query, onPick, onSimulate, disabled = false
 
 				<Typography
 					sx={{
-						fontSize: '0.8rem',
+						fontSize: 'support',
 						color: 'text.secondary',
 						lineHeight: 1.45
 					}}
@@ -175,7 +175,7 @@ export function SuggestedQueryCard({ query, onPick, onSimulate, disabled = false
 						startIcon={<FuseSvgIcon size={14}>heroicons-outline:beaker</FuseSvgIcon>}
 						sx={{
 							borderRadius: '6px',
-							fontSize: '0.75rem',
+							fontSize: 'min',
 							textTransform: 'none',
 							py: 0.25,
 							px: 1
@@ -197,7 +197,7 @@ export function SuggestedQueryCard({ query, onPick, onSimulate, disabled = false
 					startIcon={<FuseSvgIcon size={14}>lucide:sparkles</FuseSvgIcon>}
 					sx={{
 						borderRadius: '6px',
-						fontSize: '0.75rem',
+						fontSize: 'min',
 						textTransform: 'none',
 						py: 0.25,
 						px: 1.25

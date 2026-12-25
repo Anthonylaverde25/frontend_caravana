@@ -84,7 +84,7 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 						sx={{
 							position: 'absolute',
 							inset: 0,
-							bgcolor: 'rgba(15, 23, 42, 0.65)',
+							bgcolor: 'primary.main',
 							backdropFilter: 'blur(2px)',
 							display: 'flex',
 							flexDirection: 'column',
@@ -97,7 +97,7 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 						}}
 						onClick={() => onOpenDetail(template)}
 					>
-						<Typography variant="caption" sx={{ color: 'white', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', fontSize: '0.7rem' }}>
+						<Typography variant="caption" sx={{ color: 'white', fontWeight: 600, fontSize: 'min' }}>
 							Documento Imprimible A4
 						</Typography>
 
@@ -113,8 +113,8 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 								sx={{
 									bgcolor: 'white',
 									color: 'grey.900',
-									fontWeight: 800,
-									fontSize: '0.72rem',
+									fontWeight: 600,
+									fontSize: 'min',
 									textTransform: 'none',
 									borderRadius: '6px',
 									'&:hover': { bgcolor: 'grey.100' }
@@ -133,8 +133,8 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 								sx={{
 									bgcolor: 'primary.main',
 									color: 'primary.contrastText',
-									fontWeight: 800,
-									fontSize: '0.72rem',
+									fontWeight: 600,
+									fontSize: 'min',
 									textTransform: 'none',
 									borderRadius: '6px',
 									'&:hover': { bgcolor: 'primary.dark' }
@@ -160,8 +160,8 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 								bgcolor: 'grey.900',
 								color: 'white',
 								fontFamily: 'monospace',
-								fontWeight: 900,
-								fontSize: '0.8rem',
+								fontWeight: 600,
+								fontSize: 'support',
 								letterSpacing: '0.04em'
 							}}
 						>
@@ -177,8 +177,8 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 							label={meta.stageName}
 							size="small"
 							sx={{
-								fontWeight: 700,
-								fontSize: '0.7rem',
+								fontWeight: 600,
+								fontSize: 'min',
 								height: 22,
 								bgcolor: meta.stageBadgeBg,
 								color: meta.stageColor,
@@ -188,12 +188,12 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 					</Stack>
 
 					<Chip
-						label={isArchived ? 'ARCHIVADA' : 'ACTIVA'}
+						label={isArchived ? 'Archivada' : 'Activa'}
 						size="small"
 						color={isArchived ? 'default' : 'success'}
 						sx={{
-							fontWeight: 800,
-							fontSize: '0.62rem',
+							fontWeight: 600,
+							fontSize: 'min',
 							height: 20
 						}}
 					/>
@@ -203,11 +203,11 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 				<Typography
 					variant="subtitle2"
 					sx={{
-						fontWeight: 800,
+						fontWeight: 600,
 						color: 'text.primary',
 						lineHeight: 1.25,
 						mb: 0.5,
-						fontSize: '0.92rem',
+						fontSize: 'data',
 						minHeight: 38
 					}}
 				>
@@ -223,7 +223,7 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 						alignItems: 'center',
 						gap: 0.5,
 						mb: 1.5,
-						fontSize: '0.72rem'
+						fontSize: 'min'
 					}}
 				>
 					<FuseSvgIcon size={13}>heroicons-outline:calendar</FuseSvgIcon>
@@ -248,11 +248,9 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 						<Typography
 							variant="caption"
 							sx={{
-								fontWeight: 800,
-								textTransform: 'uppercase',
+								fontWeight: 600,
 								color: 'text.secondary',
-								fontSize: '0.68rem',
-								letterSpacing: '0.04em'
+								fontSize: 'min',
 							}}
 						>
 							Fundamento Zootécnico
@@ -261,7 +259,7 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 					<Typography
 						variant="body2"
 						sx={{
-							fontSize: '0.77rem',
+							fontSize: 'support',
 							lineHeight: 1.45,
 							color: 'text.primary',
 							fontWeight: 500
@@ -282,7 +280,7 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 										size="small"
 										variant="outlined"
 										sx={{
-											fontSize: '0.66rem',
+											fontSize: 'min',
 											height: 20,
 											borderColor: 'divider',
 											bgcolor: 'background.paper',
@@ -297,10 +295,10 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 									label={`+${meta.fieldMetrics.length - 3}`}
 									size="small"
 									sx={{
-										fontSize: '0.66rem',
+										fontSize: 'min',
 										height: 20,
 										bgcolor: 'action.hover',
-										fontWeight: 700
+										fontWeight: 600
 									}}
 								/>
 							)}
@@ -319,8 +317,8 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 					onClick={() => onOpenDetail(template)}
 					startIcon={<FuseSvgIcon size={15}>heroicons-outline:document-magnifying-glass</FuseSvgIcon>}
 					sx={{
-						fontSize: '0.73rem',
-						fontWeight: 700,
+						fontSize: 'min',
+						fontWeight: 600,
 						textTransform: 'none',
 						color: 'text.secondary',
 						'&:hover': { color: 'primary.main', bgcolor: 'action.hover' }
@@ -339,8 +337,8 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 							startIcon={<FuseSvgIcon size={14}>heroicons-outline:printer</FuseSvgIcon>}
 							disabled={isArchived}
 							sx={{
-								fontSize: '0.73rem',
-								fontWeight: 700,
+								fontSize: 'min',
+								fontWeight: 600,
 								textTransform: 'none',
 								borderRadius: '6px',
 								py: 0.4,
@@ -364,16 +362,16 @@ export const TemplateGalleryCard: React.FC<TemplateGalleryCardProps> = ({
 								startIcon={<FuseSvgIcon size={14}>heroicons-outline:camera</FuseSvgIcon>}
 								disabled={isArchived}
 								sx={{
-									fontSize: '0.73rem',
-									fontWeight: 700,
+									fontSize: 'min',
+									fontWeight: 600,
 									textTransform: 'none',
 									borderRadius: '6px',
 									py: 0.4,
 									px: 1.25,
-									bgcolor: '#6366f1',
+									bgcolor: 'primary.main',
 									color: 'white',
 									boxShadow: 'none',
-									'&:hover': { bgcolor: '#4f46e5', boxShadow: 'none' }
+									'&:hover': { bgcolor: 'primary.main', boxShadow: 'none' }
 								}}
 							>
 								Escanear

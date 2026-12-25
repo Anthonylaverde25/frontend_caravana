@@ -36,10 +36,10 @@ export default function SettingsHeaderFacts({ company }: { company?: Company }) 
             borderColor: 'divider',
           }}
         >
-          <Typography component="dt" sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+          <Typography component="dt" sx={{ fontSize: 'min', color: 'text.secondary' }}>
             {fact.label}
           </Typography>
-          <Typography component="dd" sx={{ m: 0, fontSize: '0.875rem', fontWeight: 600, color: fact.missing ? 'warning.dark' : 'text.primary' }}>
+          <Typography component="dd" sx={{ m: 0, fontSize: 'data', fontWeight: 600, color: fact.missing ? 'warning.dark' : 'text.primary' }}>
             {fact.value}
           </Typography>
         </Box>

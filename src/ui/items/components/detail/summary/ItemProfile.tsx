@@ -12,7 +12,7 @@ interface ItemProfileProps {
 	onShowProviders: () => void;
 }
 
-const linkSx = { p: 0, minWidth: 0, fontSize: '0.8125rem', fontWeight: 500, textTransform: 'none' } as const;
+const linkSx = { p: 0, minWidth: 0, fontSize: 'support', fontWeight: 500, textTransform: 'none' } as const;
 
 /**
  * Side sheet of the item (mirrors PartnerProfile): catalog identity, unit, category and preferred provider.
@@ -43,7 +43,7 @@ export default function ItemProfile({ item, onEditProviders, onShowProviders }: 
 				sx={{ m: 0, p: 3, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '14px 16px' }}
 			>
 				<Fact label="Código" mono>
-					<Typography component="span" sx={{ fontFamily: 'monospace', fontWeight: 700, color: 'primary.main', fontSize: '0.85rem' }}>
+					<Typography component="span" sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: 'primary.main', fontSize: 'data' }}>
 						{item.code}
 					</Typography>
 				</Fact>
@@ -53,7 +53,7 @@ export default function ItemProfile({ item, onEditProviders, onShowProviders }: 
 						color={item.isActive ? 'success' : 'default'}
 						size="small"
 						variant="outlined"
-						sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
+						sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
 					/>
 				</Fact>
 				<Fact label="Qué es">
@@ -92,7 +92,7 @@ export default function ItemProfile({ item, onEditProviders, onShowProviders }: 
 
 			<Box sx={{ px: 3, pt: 2.5, borderTop: 1, borderColor: 'divider' }}>
 				<Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.25 }}>
-					<Typography component="h3" sx={{ fontSize: '0.82rem', fontWeight: 700 }}>
+					<Typography component="h3" sx={{ fontSize: 'support', fontWeight: 600 }}>
 						{featuredProvider?.isPreferred ? 'Proveedor preferido' : 'Proveedor principal'}
 					</Typography>
 					<Button variant="text" size="small" onClick={onShowProviders} sx={linkSx}>
@@ -132,7 +132,7 @@ export default function ItemProfile({ item, onEditProviders, onShowProviders }: 
 
 function Label({ children }: { children: React.ReactNode }) {
 	return (
-		<Typography component="dt" sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+		<Typography component="dt" sx={{ fontSize: 'min', color: 'text.secondary' }}>
 			{children}
 		</Typography>
 	);
@@ -147,7 +147,7 @@ function Fact({ label, children, mono = false }: { label: string; children: Reac
 				sx={{
 					m: 0,
 					mt: 0.25,
-					fontSize: '0.8125rem',
+					fontSize: 'support',
 					fontWeight: 500,
 					fontFamily: mono ? 'monospace' : undefined,
 					overflowWrap: 'anywhere'

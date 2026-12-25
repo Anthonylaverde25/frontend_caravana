@@ -6,10 +6,10 @@ import { formatDate, sheetUrl } from '@/ui/birth-orders/components/birthOrderFor
 
 const Figure: React.FC<{ label: string; value: React.ReactNode; tone?: string }> = ({ label, value, tone }) => (
   <Paper variant="outlined" sx={{ p: 1.25, borderRadius: '8px', flex: 1, minWidth: 90 }}>
-    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: '0.64rem' }}>
+    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, fontSize: 'min' }}>
       {label}
     </Typography>
-    <Typography variant="body2" sx={{ fontWeight: 800, color: tone }}>
+    <Typography variant="body2" sx={{ fontWeight: 600, color: tone }}>
       {value}
     </Typography>
   </Paper>
@@ -50,7 +50,7 @@ export const Par01SuccessSummary: React.FC<{ result: BirthResult }> = ({ result 
           target="_blank"
           rel="noopener"
           startIcon={<FuseSvgIcon size={16}>heroicons-outline:printer</FuseSvgIcon>}
-          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px' }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
         >
           Imprimir planilla de la orden {order.code}
         </Button>

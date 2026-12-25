@@ -16,7 +16,7 @@ interface ConversationTabItemProps {
 	onRename: (id: string, title: string) => Promise<void>;
 }
 
-/** Single conversation tab matching BoardTabs.tsx (#16a34a active underline indicator) with its status. */
+/** Single conversation tab matching BoardTabs.tsx with its status. */
 export function ConversationTabItem({ tab, isActive, onSelect, onClose, onRename }: ConversationTabItemProps) {
 	const [editing, setEditing] = useState(false);
 	const [editingTitle, setEditingTitle] = useState(tab.title);
@@ -63,7 +63,7 @@ export function ConversationTabItem({ tab, isActive, onSelect, onClose, onRename
 				flexShrink: 0,
 				cursor: 'pointer',
 				borderBottom: '2.5px solid',
-				borderBottomColor: isActive ? '#16a34a' : 'transparent',
+				borderBottomColor: isActive ? 'primary.main' : 'transparent',
 				color: isActive ? 'text.primary' : 'text.secondary',
 				bgcolor: 'transparent',
 				transition: 'background-color 0.15s ease, color 0.15s ease',
@@ -81,7 +81,7 @@ export function ConversationTabItem({ tab, isActive, onSelect, onClose, onRename
 					onKeyDown={handleKeyDown}
 					onClick={(event) => event.stopPropagation()}
 					sx={{
-						fontSize: '0.82rem',
+						fontSize: 'support',
 						fontWeight: 600,
 						width: 140,
 						px: 0.5,
@@ -99,8 +99,8 @@ export function ConversationTabItem({ tab, isActive, onSelect, onClose, onRename
 					<Typography
 						noWrap
 						sx={{
-							fontSize: '0.82rem',
-							fontWeight: isActive ? 700 : 500,
+							fontSize: 'support',
+							fontWeight: isActive ? 600 : 500,
 							maxWidth: 150,
 							userSelect: 'none'
 						}}

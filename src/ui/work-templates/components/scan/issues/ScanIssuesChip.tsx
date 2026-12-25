@@ -25,7 +25,7 @@ export const ScanIssuesChip: React.FC<ScanIssuesChipProps> = ({ templateCode, is
   const warnings = issues.length - errors;
 
   if (issues.length === 0) {
-    return validLabel ? <Chip label={`🟢 ${validLabel}`} color="success" variant="outlined" sx={{ fontWeight: 800, borderRadius: '6px' }} /> : null;
+    return validLabel ? <Chip label={`🟢 ${validLabel}`} color="success" variant="outlined" sx={{ fontWeight: 600, borderRadius: '6px' }} /> : null;
   }
 
   const label =
@@ -44,13 +44,13 @@ export const ScanIssuesChip: React.FC<ScanIssuesChipProps> = ({ templateCode, is
           onDelete={() => setOpen(true)}
           deleteIcon={<FuseSvgIcon size={16}>heroicons-outline:chevron-right</FuseSvgIcon>}
           sx={{
-            fontWeight: 800,
+            fontWeight: 600,
             borderRadius: '6px',
             cursor: 'pointer',
             ...(onDark && {
               bgcolor: 'rgba(255, 255, 255, 0.14)',
               color: '#fff',
-              border: '1px solid rgba(255, 255, 255, 0.6)',
+              border: '1px solid', borderColor: 'divider',
               '& .MuiChip-deleteIcon': { color: '#fff' },
               '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.24)' }
             })

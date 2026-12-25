@@ -6,10 +6,8 @@ import { Theme } from '@mui/material/styles';
  */
 export const sheetLabelSx = {
 	m: 0,
-	fontSize: '0.75rem',
-	fontWeight: 800,
-	letterSpacing: '0.04em',
-	textTransform: 'uppercase',
+	fontSize: 'min',
+	fontWeight: 600,
 	color: 'text.secondary'
 } as const;
 

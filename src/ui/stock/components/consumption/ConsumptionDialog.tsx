@@ -79,7 +79,7 @@ export default function ConsumptionDialog({ open, onClose, batch }: ConsumptionD
 	return (
 		<Dialog open={open} onClose={onClose} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
 			<Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
-				<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+				<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
 					Registrar consumo{batch ? ` · ${batch.name}` : ''}
 				</Typography>
 				<IconButton onClick={onClose} sx={{ color: 'primary.main' }}>
@@ -109,7 +109,7 @@ export default function ConsumptionDialog({ open, onClose, batch }: ConsumptionD
 						))}
 					</TableBody>
 				</SheetGrid>
-				<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+				<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 					El costo es el promedio del almacén al registrar. Los servicios y artículos sin stock se cargan con su comprobante.
 				</Alert>
 				{errors.domain && <Alert severity="error">{errors.domain}</Alert>}
@@ -119,7 +119,7 @@ export default function ConsumptionDialog({ open, onClose, batch }: ConsumptionD
 					Cancelar
 				</Button>
 				<Button variant="contained" onClick={submit} disabled={isPending} startIcon={isPending ? <CircularProgress size={14} color="inherit" /> : undefined}
-					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}>
+					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}>
 					Registrar consumo{filled ? ` (${filled})` : ''}
 				</Button>
 			</DialogActions>

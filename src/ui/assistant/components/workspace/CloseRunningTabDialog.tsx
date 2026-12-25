@@ -44,7 +44,7 @@ export function CloseRunningTabDialog({
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					La consulta sigue en curso
 				</Typography>
@@ -57,7 +57,7 @@ export function CloseRunningTabDialog({
 				</IconButton>
 			</Box>
 			<DialogContent sx={{ px: 3, py: 2.5 }}>
-				<Typography sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>
 					{canKeepRunning
 						? `XIMON todavía está respondiendo en «${title}». Podés cerrar la pestaña y dejar que termine: la respuesta queda en el historial.`
 						: `XIMON todavía está respondiendo en «${title}». Si cerrás la pestaña ahora, la consulta se cancela.`}
@@ -90,7 +90,7 @@ export function CloseRunningTabDialog({
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

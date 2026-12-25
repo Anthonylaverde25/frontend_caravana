@@ -108,7 +108,7 @@ export default function UnitOfMeasureDialog({ open, onClose, unit, onSaved }: Un
 				<Stack direction="row" spacing={2}>
 					<TextField label="Código *" variant="filled" fullWidth value={draft.code} disabled={!!unit}
 						onChange={(e) => set('code', e.target.value.toUpperCase())} error={!!errors.code} helperText={errors.code ?? (unit ? 'No se cambia.' : 'Ej.: QQ')}
-						inputProps={{ style: { fontFamily: 'monospace' } }} sx={inputSx} />
+						inputProps={{ style: { fontVariantNumeric: 'tabular-nums' } }} sx={inputSx} />
 					<TextField label="Símbolo *" variant="filled" fullWidth value={draft.symbol}
 						onChange={(e) => set('symbol', e.target.value)} error={!!errors.symbol} helperText={errors.symbol ?? 'Ej.: qq'} sx={inputSx} />
 				</Stack>
@@ -119,7 +119,7 @@ export default function UnitOfMeasureDialog({ open, onClose, unit, onSaved }: Un
 					{UNIT_DIMENSIONS.map((d) => <MenuItem key={d.value} value={d.value}>{d.label}</MenuItem>)}
 				</TextField>
 				<Stack spacing={1}>
-					<Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: '1px' }}>Cómo se convierte</Typography>
+					<Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: '1px' }}>Cómo se convierte</Typography>
 					<RadioGroup value={draft.convertible ? 'yes' : 'no'} onChange={(e) => set('convertible', e.target.value === 'yes')}>
 						<Stack direction="row" alignItems="center" spacing={1}>
 							<FormControlLabel value="yes" control={<Radio size="small" disabled={locked} />} label={`1 ${draft.symbol || 'unidad'} equivale a`} />
@@ -130,12 +130,12 @@ export default function UnitOfMeasureDialog({ open, onClose, unit, onSaved }: Un
 						<FormControlLabel value="no" control={<Radio size="small" disabled={locked} />} label="No convertible" />
 					</RadioGroup>
 					{!draft.convertible && (
-						<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+						<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 							Una dosis, una cabeza o una jornada no tienen equivalencia fija: el paso a otra unidad lo da la presentación del ítem.
 						</Alert>
 					)}
 					{locked && (
-						<Alert severity="warning" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+						<Alert severity="warning" sx={{ fontSize: 'support', py: 0.5 }}>
 							{unit?.isBase
 								? 'Es la base de su dimensión: su dimensión y su factor no cambian.'
 								: `Es la unidad de ${unit?.itemsCount} ítem(s): su dimensión y su factor no se pueden cambiar. Si está mal, desactivala y creá otra.`}

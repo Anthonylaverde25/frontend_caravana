@@ -140,7 +140,7 @@ export const ScanDest01MetadataHeader: React.FC<ScanDest01MetadataHeaderProps> =
         error={Boolean(errorFor(headerErrors, 'orden_destete'))}
         helperText={errorFor(headerErrors, 'orden_destete')}
         InputLabelProps={{ shrink: true }}
-        InputProps={{ sx: { fontFamily: 'monospace', fontWeight: 700 } }}
+        InputProps={{ sx: { fontFamily: 'monospace', fontWeight: 600 } }}
       />
       <TextField
         select
@@ -193,14 +193,14 @@ export const ScanDest01MetadataHeader: React.FC<ScanDest01MetadataHeaderProps> =
         onClick={onToggle}
       >
         <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
-          <Box sx={{ pl: 1.5, borderLeft: '3px solid #0a6ed1' }}>
-            <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 700, letterSpacing: 1 }}>
+          <Box sx={{ pl: 1.5, borderLeft: '3px solid', borderLeftColor: 'primary.main' }}>
+            <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 600, letterSpacing: 1 }}>
               Destete de Crías (DEST-01)
             </Typography>
           </Box>
-          <Chip size="small" variant="outlined" label={`Fecha: ${metadata.fecha_destete || '—'}`} sx={{ fontWeight: 700, height: 24, borderRadius: '4px' }} />
+          <Chip size="small" variant="outlined" label={`Fecha: ${metadata.fecha_destete || '—'}`} sx={{ fontWeight: 600, height: 24, borderRadius: '4px' }} />
           {metadata.tipo_destete && (
-            <Chip size="small" variant="outlined" label={metadata.tipo_destete} sx={{ fontWeight: 700, height: 24, borderRadius: '4px' }} />
+            <Chip size="small" variant="outlined" label={metadata.tipo_destete} sx={{ fontWeight: 600, height: 24, borderRadius: '4px' }} />
           )}
         </Stack>
         <Stack direction="row" spacing={1} alignItems="center">

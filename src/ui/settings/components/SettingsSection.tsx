@@ -22,10 +22,10 @@ export default function SettingsSection({ id, actions, children }: SettingsSecti
         sx={{ pb: 2, borderBottom: 1, borderColor: 'divider' }}
       >
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography component="h2" sx={{ fontSize: '1.25rem', fontWeight: 700, lineHeight: 1.3 }}>
+          <Typography component="h2" sx={{ fontSize: 'title', fontWeight: 600, lineHeight: 1.3 }}>
             {section.title}
           </Typography>
-          <Typography variant="body2" sx={{ mt: 0.5, color: 'text.secondary', fontSize: '0.875rem' }}>
+          <Typography variant="body2" sx={{ mt: 0.5, color: 'text.secondary', fontSize: 'data' }}>
             {section.description}
           </Typography>
         </Box>

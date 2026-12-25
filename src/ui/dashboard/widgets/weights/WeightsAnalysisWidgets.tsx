@@ -33,7 +33,7 @@ export function WeightCurveWidget({ instance }: WidgetRenderProps) {
 			title={instance.title ?? `${d.batchName} · peso promedio del lote`}
 			subtitle="Cada punto es un pesaje. Un cambio de animales en el lote se dibuja aparte, porque mueve el promedio sin que ningún animal haya ganado o perdido peso."
 		>
-			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2.5, fontSize: '0.75rem', color: 'text.secondary' }}>
+			<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2.5, fontSize: 'min', color: 'text.secondary' }}>
 				<LegendLine
 					label="Crecimiento medido"
 					color={DASHBOARD_COLORS.accent}
@@ -73,20 +73,18 @@ export function WeightChangeBreakdownWidget({ instance }: WidgetRenderProps) {
 			<Box sx={{ p: 1.75, borderRadius: '8px', bgcolor: 'action.hover' }}>
 				<Typography
 					sx={{
-						fontSize: '0.75rem',
+						fontSize: 'min',
 						fontWeight: 600,
-						letterSpacing: '0.06em',
-						textTransform: 'uppercase',
 						color: 'text.secondary'
 					}}
 				>
 					Variación neta del promedio
 				</Typography>
-				<Typography sx={{ fontSize: '2rem', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+				<Typography sx={{ fontSize: 'figure', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
 					{`${formatSigned(d.net, 0)} `}
 					<Box
 						component="span"
-						sx={{ fontSize: '1rem', fontWeight: 500, color: 'text.secondary' }}
+						sx={{ fontSize: 'section', fontWeight: 500, color: 'text.secondary' }}
 					>
 						kg por cabeza
 					</Box>
@@ -111,7 +109,7 @@ export function WeightChangeBreakdownWidget({ instance }: WidgetRenderProps) {
 					}
 				]}
 			/>
-			<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
+			<Typography sx={{ fontSize: 'support', color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
 				Kilos totales del lote:{' '}
 				<strong>{`${formatNumber(d.totalKgFrom)} → ${formatNumber(d.totalKgTo)} kg`}</strong>
 			</Typography>
@@ -164,7 +162,7 @@ export function WeightVsTargetWidget({ instance }: WidgetRenderProps) {
 					gap: 1
 				}}
 			>
-				<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
 					Alcanzan el objetivo <strong>{`${d.reached} de ${d.total} (${share} %)`}</strong>
 					{` · faltan ${d.total - d.reached}`}
 				</Typography>

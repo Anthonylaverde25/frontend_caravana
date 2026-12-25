@@ -45,7 +45,7 @@ export default function BreedsCatalogSection() {
           <CircularProgress size={28} />
         </Box>
       ) : isError ? (
-        <Alert severity="error" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+        <Alert severity="error" sx={{ fontSize: 'support', py: 0.5 }}>
           No se pudieron cargar las razas.
         </Alert>
       ) : (

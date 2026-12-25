@@ -219,7 +219,7 @@ export function BoardGrid({
 						border: '1.5px dashed',
 						borderColor: 'primary.main',
 						color: 'primary.main',
-						fontSize: '0.9375rem',
+						fontSize: 'data',
 						fontWeight: 600,
 						bgcolor: 'background.paper',
 						transition: 'background-color 150ms ease, border-color 150ms ease',

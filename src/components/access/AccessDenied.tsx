@@ -33,7 +33,7 @@ export const AccessDenied: React.FC = () => {
 			>
 				heroicons-outline:lock-closed
 			</FuseSvgIcon>
-			<Typography sx={{ fontSize: '1.1rem', fontWeight: 600, mt: 1 }}>No tenés acceso a esta sección</Typography>
+			<Typography sx={{ fontSize: 'section', fontWeight: 600, mt: 1 }}>No tenés acceso a esta sección</Typography>
 			<Typography
 				variant="body2"
 				color="text.secondary"

@@ -59,7 +59,7 @@ export function TasksScopeTabs({ scope, counts, onChange }: TasksScopeTabsProps)
 						height: '2.5px !important',
 						minHeight: '2.5px !important',
 						maxHeight: '2.5px !important',
-						backgroundColor: '#16a34a !important',
+						backgroundColor: 'primary.main',
 						borderRadius: '2px 2px 0 0 !important',
 						boxShadow: 'none !important',
 						border: 'none !important',
@@ -75,12 +75,12 @@ export function TasksScopeTabs({ scope, counts, onChange }: TasksScopeTabsProps)
 						border: 'none !important',
 						boxShadow: 'none !important',
 						textTransform: 'none',
-						fontSize: '0.84rem',
+						fontSize: 'support',
 						fontWeight: 500,
 						color: 'text.secondary',
 						'&.Mui-selected': {
 							color: 'text.primary',
-							fontWeight: 700
+							fontWeight: 600
 						}
 					}
 				}}
@@ -95,7 +95,7 @@ export function TasksScopeTabs({ scope, counts, onChange }: TasksScopeTabsProps)
 								<Box
 									component="span"
 									sx={{
-										fontSize: '0.7rem',
+										fontSize: 'min',
 										fontWeight: 600,
 										color: scope === tab.id ? 'primary.main' : 'text.disabled'
 									}}

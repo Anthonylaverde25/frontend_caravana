@@ -138,14 +138,14 @@ export default function ImageReadPanel({ image }: { image: ImageRecognition }) {
 					>
 						{r.status === 'MATCHED' ? (
 							<>
-								<Typography sx={{ fontSize: '0.80rem', fontWeight: 600, color: 'text.secondary' }}>
+								<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'text.secondary' }}>
 									Reconocido:
 								</Typography>
 								<Tooltip title={issuerName}>
 									<Typography
 										sx={{
-											fontSize: '0.82rem',
-											fontWeight: 700,
+											fontSize: 'support',
+											fontWeight: 600,
 											color: 'text.primary',
 											maxWidth: { xs: 160, sm: 220, md: 280 },
 											whiteSpace: 'nowrap',
@@ -159,24 +159,24 @@ export default function ImageReadPanel({ image }: { image: ImageRecognition }) {
 							</>
 						) : r.status === 'NEW' ? (
 							<>
-								<Typography sx={{ fontSize: '0.80rem', fontWeight: 700, color: 'info.main' }}>
+								<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'info.main' }}>
 									Nuevo proveedor:
 								</Typography>
-								<Typography sx={{ fontSize: '0.82rem', fontWeight: 600, color: 'text.primary' }}>
+								<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'text.primary' }}>
 									{issuerName} {issuerCuit ? `(${issuerCuit})` : ''}
 								</Typography>
 							</>
 						) : r.status === 'ROLE_MISSING' ? (
 							<>
-								<Typography sx={{ fontSize: '0.80rem', fontWeight: 700, color: 'warning.main' }}>
+								<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'warning.main' }}>
 									Insumos no habilitados:
 								</Typography>
-								<Typography sx={{ fontSize: '0.82rem', fontWeight: 600, color: 'text.primary' }}>
+								<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'text.primary' }}>
 									{issuerName}
 								</Typography>
 							</>
 						) : (
-							<Typography sx={{ fontSize: '0.82rem', fontWeight: 600, color: 'error.main' }}>
+							<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'error.main' }}>
 								{headline(r)}
 							</Typography>
 						)}
@@ -188,7 +188,7 @@ export default function ImageReadPanel({ image }: { image: ImageRecognition }) {
 								variant="outlined"
 								sx={{
 									height: 20,
-									fontSize: '0.65rem',
+									fontSize: 'min',
 									fontWeight: 600,
 									bgcolor: 'background.paper',
 									borderColor: 'divider',
@@ -217,7 +217,7 @@ export default function ImageReadPanel({ image }: { image: ImageRecognition }) {
 							alignItems="center"
 							sx={{ flexShrink: 0 }}
 						>
-							<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', fontWeight: 500 }}>
+							<Typography sx={{ fontSize: 'min', color: 'text.secondary', fontWeight: 500 }}>
 								{breakdown.total} {breakdown.total === 1 ? 'renglón' : 'renglones'}:
 							</Typography>
 							{breakdown.exact > 0 && (
@@ -227,8 +227,8 @@ export default function ImageReadPanel({ image }: { image: ImageRecognition }) {
 										label={`${breakdown.exact} exactos`}
 										sx={{
 											height: 20,
-											fontSize: '0.68rem',
-											fontWeight: 700,
+											fontSize: 'min',
+											fontWeight: 600,
 											bgcolor: (theme) => alpha(theme.palette.success.main, 0.12),
 											color: 'success.dark',
 											border: (theme) => `1px solid ${alpha(theme.palette.success.main, 0.25)}`
@@ -243,8 +243,8 @@ export default function ImageReadPanel({ image }: { image: ImageRecognition }) {
 										label={`${breakdown.ai} sugeridos`}
 										sx={{
 											height: 20,
-											fontSize: '0.68rem',
-											fontWeight: 700,
+											fontSize: 'min',
+											fontWeight: 600,
 											bgcolor: (theme) => alpha(theme.palette.info.main, 0.12),
 											color: 'info.dark',
 											border: (theme) => `1px solid ${alpha(theme.palette.info.main, 0.25)}`
@@ -259,8 +259,8 @@ export default function ImageReadPanel({ image }: { image: ImageRecognition }) {
 										label={`${breakdown.none} a revisar`}
 										sx={{
 											height: 20,
-											fontSize: '0.68rem',
-											fontWeight: 700,
+											fontSize: 'min',
+											fontWeight: 600,
 											bgcolor: (theme) => alpha(theme.palette.warning.main, 0.12),
 											color: 'warning.dark',
 											border: (theme) => `1px solid ${alpha(theme.palette.warning.main, 0.25)}`
@@ -291,8 +291,8 @@ export default function ImageReadPanel({ image }: { image: ImageRecognition }) {
 								label="Receptor no coincide"
 								sx={{
 									height: 20,
-									fontSize: '0.68rem',
-									fontWeight: 700,
+									fontSize: 'min',
+									fontWeight: 600,
 									bgcolor: (theme) => alpha(theme.palette.warning.main, 0.14),
 									color: 'warning.dark',
 									border: (theme) => `1px solid ${alpha(theme.palette.warning.main, 0.3)}`
@@ -370,7 +370,7 @@ export default function ImageReadPanel({ image }: { image: ImageRecognition }) {
 			>
 				<Stack spacing={1.5}>
 					<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-						<Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>
+						<Typography sx={{ fontWeight: 600, fontSize: 'data' }}>
 							Detalles del procesamiento OCR
 						</Typography>
 						<IconButton
@@ -386,29 +386,29 @@ export default function ImageReadPanel({ image }: { image: ImageRecognition }) {
 
 					{/* File Info */}
 					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-						<Typography sx={{ fontSize: '0.70rem', color: 'text.secondary', fontWeight: 600 }}>
-							ARCHIVO LEÍDO
+						<Typography sx={{ fontSize: 'min', color: 'text.secondary', fontWeight: 600 }}>
+							Archivo leído
 						</Typography>
-						<Typography sx={{ fontSize: '0.78rem', fontWeight: 600 }}>{image.file.name}</Typography>
+						<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>{image.file.name}</Typography>
 					</Box>
 
 					{/* Issuer info */}
 					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-						<Typography sx={{ fontSize: '0.70rem', color: 'text.secondary', fontWeight: 600 }}>
-							EMISOR DETECTADO
+						<Typography sx={{ fontSize: 'min', color: 'text.secondary', fontWeight: 600 }}>
+							Emisor detectado
 						</Typography>
 						{issuerCuit && (
-							<Typography sx={{ fontSize: '0.78rem', fontFamily: 'monospace', fontWeight: 600 }}>
+							<Typography sx={{ fontSize: 'support', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
 								CUIT: {issuerCuit} {source ? `(${source})` : ''}
 							</Typography>
 						)}
 						{r.issuer.legalName && (
-							<Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>
+							<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 								Razón Social: {r.issuer.legalName}
 							</Typography>
 						)}
 						{r.issuer.address && (
-							<Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+							<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 								Dirección: {r.issuer.address}
 							</Typography>
 						)}
@@ -417,10 +417,10 @@ export default function ImageReadPanel({ image }: { image: ImageRecognition }) {
 					{/* Receiver info */}
 					{r.receiver && (
 						<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-							<Typography sx={{ fontSize: '0.70rem', color: 'text.secondary', fontWeight: 600 }}>
-								RECEPTOR DETECTADO
+							<Typography sx={{ fontSize: 'min', color: 'text.secondary', fontWeight: 600 }}>
+								Receptor detectado
 							</Typography>
-							<Typography sx={{ fontSize: '0.78rem', fontFamily: 'monospace' }}>
+							<Typography sx={{ fontSize: 'support', fontVariantNumeric: 'tabular-nums' }}>
 								CUIT: {formatCuit(r.receiver.cuit)}
 								{r.companyCuit === r.receiver.cuit ? ' (Tu empresa)' : ''}
 							</Typography>
@@ -430,14 +430,14 @@ export default function ImageReadPanel({ image }: { image: ImageRecognition }) {
 					{/* Diagnostic notes */}
 					{allNotes.length > 0 && (
 						<Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, pt: 0.5 }}>
-							<Typography sx={{ fontSize: '0.70rem', color: 'text.secondary', fontWeight: 600 }}>
-								OBSERVACIONES
+							<Typography sx={{ fontSize: 'min', color: 'text.secondary', fontWeight: 600 }}>
+								Observaciones
 							</Typography>
 							{allNotes.map((note) => (
 								<Typography
 									key={note.text}
 									sx={{
-										fontSize: '0.75rem',
+										fontSize: 'min',
 										color: note.tone === 'warn' ? 'warning.dark' : 'text.secondary',
 										fontWeight: note.tone === 'warn' ? 600 : 400
 									}}
@@ -446,7 +446,7 @@ export default function ImageReadPanel({ image }: { image: ImageRecognition }) {
 									{note.link && (
 										<>
 											{' '}
-											<Link component={RouterLink} to={note.link.to} sx={{ fontWeight: 700 }}>
+											<Link component={RouterLink} to={note.link.to} sx={{ fontWeight: 600 }}>
 												{note.link.label}
 											</Link>
 										</>
@@ -463,8 +463,8 @@ export default function ImageReadPanel({ image }: { image: ImageRecognition }) {
 
 const btnSx = {
 	textTransform: 'none',
-	fontWeight: 700,
-	fontSize: '0.75rem',
+	fontWeight: 600,
+	fontSize: 'min',
 	borderRadius: '6px',
 	height: 28,
 	px: 1.5,

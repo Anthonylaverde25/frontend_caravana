@@ -39,7 +39,7 @@ export function StatusPill({ tone, label, trend, hideIcon = false }: StatusPillP
 				borderRadius: '3px',
 				bgcolor: colors.bg,
 				color: colors.fg,
-				fontSize: '0.71875rem',
+				fontSize: 'min',
 				fontWeight: 600,
 				lineHeight: 1.25,
 				whiteSpace: 'nowrap'

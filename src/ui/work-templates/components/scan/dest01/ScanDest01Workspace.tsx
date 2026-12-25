@@ -47,7 +47,7 @@ export const ScanDest01Workspace: React.FC<ScanDest01WorkspaceProps> = ({
       <ScanDest01OrderBand state={order} />
 
       <Stack direction="row" spacing={1.5} alignItems="center" sx={{ px: 2, pt: 1.5 }}>
-        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>
+        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
           Destino de las crías
         </Typography>
         <ToggleButtonGroup

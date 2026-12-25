@@ -159,7 +159,7 @@ export const WorkTemplateSheetThumbnail: React.FC<WorkTemplateSheetThumbnailProp
 				width: '100%',
 				height: 250,
 				position: 'relative',
-				bgcolor: '#f8fafc',
+				bgcolor: 'background.default',
 				p: 1.5,
 				display: 'flex',
 				justifyContent: 'center',
@@ -176,10 +176,10 @@ export const WorkTemplateSheetThumbnail: React.FC<WorkTemplateSheetThumbnailProp
 				sx={{
 					width: '92%',
 					height: '94%',
-					bgcolor: '#ffffff',
+					bgcolor: 'background.paper',
 					borderRadius: '3px',
 					boxShadow: '0 4px 14px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0,0,0,0.06)',
-					border: '1px solid #d1d5db',
+					border: '1px solid', borderColor: 'divider',
 					p: 1.25,
 					display: 'flex',
 					flexDirection: 'column',
@@ -198,7 +198,7 @@ export const WorkTemplateSheetThumbnail: React.FC<WorkTemplateSheetThumbnailProp
 						left: '50%',
 						transform: 'translate(-50%, -50%) rotate(-12deg)',
 						color: 'rgba(0, 0, 0, 0.035)',
-						fontWeight: 900,
+						fontWeight: 600,
 						fontSize: '2.8rem',
 						fontFamily: 'monospace',
 						letterSpacing: '0.15em',
@@ -215,11 +215,9 @@ export const WorkTemplateSheetThumbnail: React.FC<WorkTemplateSheetThumbnailProp
 						<Box sx={{ maxWidth: '75%' }}>
 							<Typography
 								sx={{
-									fontSize: '0.45rem',
-									fontWeight: 800,
+									fontSize: 'min',
+									fontWeight: 600,
 									color: 'text.secondary',
-									letterSpacing: '0.08em',
-									textTransform: 'uppercase',
 									lineHeight: 1
 								}}
 							>
@@ -227,9 +225,9 @@ export const WorkTemplateSheetThumbnail: React.FC<WorkTemplateSheetThumbnailProp
 							</Typography>
 							<Typography
 								sx={{
-									fontSize: '0.62rem',
-									fontWeight: 900,
-									color: '#0f172a',
+									fontSize: 'min',
+									fontWeight: 600,
+									color: 'text.primary',
 									lineHeight: 1.15,
 									mt: 0.25,
 									letterSpacing: '-0.01em',
@@ -255,8 +253,8 @@ export const WorkTemplateSheetThumbnail: React.FC<WorkTemplateSheetThumbnailProp
 						>
 							<Typography
 								sx={{
-									fontSize: '0.52rem',
-									fontWeight: 900,
+									fontSize: 'min',
+									fontWeight: 600,
 									fontFamily: 'monospace',
 									color: accentColor,
 									letterSpacing: '0.05em',
@@ -277,20 +275,20 @@ export const WorkTemplateSheetThumbnail: React.FC<WorkTemplateSheetThumbnailProp
 								key={i}
 								sx={{
 									flex: 1,
-									border: '1px solid #cbd5e1',
+									border: '1px solid', borderColor: 'divider',
 									borderRadius: '2px',
 									p: 0.35,
-									bgcolor: '#f8fafc'
+									bgcolor: 'background.default'
 								}}
 							>
-								<Typography sx={{ fontSize: '0.38rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', lineHeight: 1 }}>
+								<Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary', lineHeight: 1 }}>
 									{box.label}
 								</Typography>
 								<Typography
 									sx={{
-										fontSize: '0.46rem',
-										fontWeight: 700,
-										color: '#1e293b',
+										fontSize: 'min',
+										fontWeight: 600,
+										color: 'text.primary',
 										lineHeight: 1.2,
 										mt: 0.2,
 										overflow: 'hidden',
@@ -313,7 +311,7 @@ export const WorkTemplateSheetThumbnail: React.FC<WorkTemplateSheetThumbnailProp
 						overflow: 'hidden',
 						flexGrow: 1,
 						my: 0.25,
-						bgcolor: '#ffffff',
+						bgcolor: 'background.paper',
 						display: 'flex',
 						flexDirection: 'column',
 						zIndex: 1
@@ -342,7 +340,7 @@ export const WorkTemplateSheetThumbnail: React.FC<WorkTemplateSheetThumbnailProp
 									whiteSpace: 'nowrap'
 								}}
 							>
-								<Typography sx={{ fontSize: '0.4rem', fontWeight: 900, letterSpacing: '0.02em' }}>
+								<Typography sx={{ fontSize: 'min', fontWeight: 600, letterSpacing: '0.02em' }}>
 									{col}
 								</Typography>
 							</Box>
@@ -365,9 +363,9 @@ export const WorkTemplateSheetThumbnail: React.FC<WorkTemplateSheetThumbnailProp
 								<Typography
 									sx={{
 										flex: '0 0 16px',
-										fontSize: '0.38rem',
-										fontWeight: 700,
-										color: '#94a3b8',
+										fontSize: 'min',
+										fontWeight: 600,
+										color: 'text.secondary',
 										textAlign: 'center'
 									}}
 								>
@@ -390,12 +388,12 @@ export const WorkTemplateSheetThumbnail: React.FC<WorkTemplateSheetThumbnailProp
 				</Box>
 
 				{/* 4. Sheet Footer: Signatures & Rules */}
-				<Box sx={{ borderTop: '1px solid #cbd5e1', pt: 0.4, zIndex: 1 }}>
+				<Box sx={{ borderTop: '1px solid', borderTopColor: 'divider', pt: 0.4, zIndex: 1 }}>
 					<Stack direction="row" justifyContent="space-between" alignItems="center">
-						<Typography sx={{ fontSize: '0.36rem', fontWeight: 600, color: '#64748b', fontStyle: 'italic' }}>
+						<Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary', fontStyle: 'italic' }}>
 							{doc.footerNotes || 'Planilla oficial de registro zootécnico en manga.'}
 						</Typography>
-						<Typography sx={{ fontSize: '0.36rem', fontWeight: 700, color: '#0f172a' }}>
+						<Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.primary' }}>
 							Firma y Sello Responsable: ____________________
 						</Typography>
 					</Stack>

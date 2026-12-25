@@ -66,7 +66,7 @@ export function BreedsTable() {
             <IconButton
               size="small"
               title="Editar"
-              sx={{ color: '#0a6ed1' }}
+              sx={{ color: 'primary.main' }}
               onClick={() => console.log('Editar raza', row.original.id)}
             >
               <FuseSvgIcon size={18}>heroicons-outline:pencil</FuseSvgIcon>

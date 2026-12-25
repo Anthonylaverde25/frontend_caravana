@@ -20,7 +20,7 @@ export const ScanPreviewColumn: React.FC<ScanPreviewColumnProps> = ({ previewUrl
 				size="small"
 				startIcon={<VisibilityIcon />}
 				onClick={controls.show}
-				sx={{ textTransform: 'none', fontWeight: 700, mb: 2, borderRadius: '6px' }}
+				sx={{ textTransform: 'none', fontWeight: 600, mb: 2, borderRadius: '6px' }}
 			>
 				Ver Documento Escaneado
 			</Button>

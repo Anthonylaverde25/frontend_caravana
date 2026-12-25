@@ -35,7 +35,7 @@ export default function SettingsDraftBar({ message, isPending, onDiscard, onSave
         boxShadow: '0 4px 16px rgba(17, 24, 39, 0.10)',
       }}
     >
-      <Typography sx={{ mr: 'auto', fontSize: '0.8rem', color: 'text.secondary' }}>{message}</Typography>
+      <Typography sx={{ mr: 'auto', fontSize: 'support', color: 'text.secondary' }}>{message}</Typography>
       <Button variant="text" onClick={onDiscard} disabled={isPending} sx={{ fontWeight: 600, color: 'primary.main', textTransform: 'none' }}>
         Descartar
       </Button>
@@ -44,7 +44,7 @@ export default function SettingsDraftBar({ message, isPending, onDiscard, onSave
         onClick={onSave}
         disabled={isPending}
         startIcon={isPending ? <CircularProgress size={14} color="inherit" /> : undefined}
-        sx={{ px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark', boxShadow: 'none' } }}
+        sx={{ px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark', boxShadow: 'none' } }}
       >
         Guardar
       </Button>

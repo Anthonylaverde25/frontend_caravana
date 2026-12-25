@@ -38,7 +38,7 @@ export function HistoryLinkButton({ savedCount }: HistoryLinkButtonProps) {
 						border: 1,
 						borderColor: 'divider',
 						bgcolor: 'background.paper',
-						fontSize: '0.72rem',
+						fontSize: 'min',
 						fontWeight: 600,
 						color: 'text.secondary',
 						fontVariantNumeric: 'tabular-nums'

@@ -101,7 +101,7 @@ export function PendingProtocolsWidget({ instance }: WidgetRenderProps) {
 			actions={
 				<Link
 					href="/gestation/diagnostic-protocols"
-					sx={{ fontSize: '0.8125rem', fontWeight: 600 }}
+					sx={{ fontSize: 'support', fontWeight: 600 }}
 				>
 					{`Ver los ${PENDING_PROTOCOLS_REST.protocols} restantes (${PENDING_PROTOCOLS_REST.samples} muestras) →`}
 				</Link>
@@ -141,8 +141,8 @@ export function BullsRequiringActionWidget({ instance }: WidgetRenderProps) {
 							borderColor: 'divider'
 						}}
 					>
-						<Typography sx={{ fontSize: '0.875rem', fontWeight: 600 }}>{b.tag}</Typography>
-						<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>{b.reason}</Typography>
+						<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>{b.tag}</Typography>
+						<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{b.reason}</Typography>
 						<StatusPill {...APTITUDE_STATUS[b.status]} />
 					</Box>
 				))}
@@ -171,7 +171,7 @@ const PATHOGEN_COLUMNS: SimpleColumn<PathogenRow>[] = [
 		key: 'pos',
 		header: 'Positivo',
 		align: 'right',
-		render: (r) => (r.confirmed ? <Box sx={{ color: 'error.main', fontWeight: 700 }}>{r.confirmed}</Box> : '—')
+		render: (r) => (r.confirmed ? <Box sx={{ color: 'error.main', fontWeight: 600 }}>{r.confirmed}</Box> : '—')
 	},
 	{ key: 'treat', header: 'Tratam.', align: 'right', render: (r) => r.inTreatment || '—' },
 	{ key: 'susp', header: 'Sospecha', align: 'right', render: (r) => r.suspected || '—' }

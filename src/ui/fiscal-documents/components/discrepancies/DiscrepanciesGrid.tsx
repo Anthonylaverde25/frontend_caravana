@@ -84,7 +84,7 @@ export default function DiscrepanciesGrid({ rows, loading, onResolve }: Discrepa
 								<Button
 									size="small"
 									onClick={() => onResolve(row)}
-									sx={{ textTransform: 'none', fontWeight: 700 }}
+									sx={{ textTransform: 'none', fontWeight: 600 }}
 								>
 									Resolver
 								</Button>

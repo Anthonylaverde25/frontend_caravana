@@ -26,7 +26,7 @@ export function ItemSection({ title, actions, children, dense = false }: ItemSec
 			}}
 		>
 			<Stack direction="row" alignItems="center" flexWrap="wrap" columnGap={2.25} rowGap={1}>
-				<Typography component="h2" sx={{ flex: '1 1 auto', fontSize: '0.95rem', fontWeight: 700, color: 'text.primary' }}>
+				<Typography component="h2" sx={{ flex: '1 1 auto', fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
 					{title}
 				</Typography>
 				{actions}

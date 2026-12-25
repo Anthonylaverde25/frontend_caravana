@@ -26,8 +26,8 @@ export function TimelineBlockView({ block, size = 'compact' }: TimelineBlockView
 		<Box>
 			<Typography
 				sx={{
-					fontSize: size === 'full' ? '0.95rem' : '0.8rem',
-					fontWeight: 700,
+					fontSize: size === 'full' ? 'section' : 'support',
+					fontWeight: 600,
 					color: 'text.primary',
 					mb: 0.5
 				}}
@@ -49,7 +49,7 @@ export function TimelineBlockView({ block, size = 'compact' }: TimelineBlockView
 							key={`${event.date}-${index}`}
 							sx={{ minHeight: 52 }}
 						>
-							<TimelineOppositeContent sx={{ fontSize: '0.72rem', color: 'text.secondary', pt: '7px' }}>
+							<TimelineOppositeContent sx={{ fontSize: 'min', color: 'text.secondary', pt: '7px' }}>
 								{formatDay(event.date)}
 							</TimelineOppositeContent>
 							<TimelineSeparator>
@@ -65,9 +65,9 @@ export function TimelineBlockView({ block, size = 'compact' }: TimelineBlockView
 								{index < block.events.length - 1 && <TimelineConnector sx={{ bgcolor: 'divider' }} />}
 							</TimelineSeparator>
 							<TimelineContent sx={{ pt: '5px' }}>
-								<Typography sx={{ fontSize: '0.8rem', fontWeight: 600 }}>{event.label}</Typography>
+								<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>{event.label}</Typography>
 								{event.detail && (
-									<Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>
+									<Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
 										{event.detail}
 									</Typography>
 								)}
@@ -76,7 +76,7 @@ export function TimelineBlockView({ block, size = 'compact' }: TimelineBlockView
 					))}
 				</Timeline>
 			</Box>
-			<Typography sx={{ fontSize: '0.68rem', color: 'text.secondary', mt: 0.5 }}>
+			<Typography sx={{ fontSize: 'min', color: 'text.secondary', mt: 0.5 }}>
 				{block.events.length} eventos
 			</Typography>
 		</Box>

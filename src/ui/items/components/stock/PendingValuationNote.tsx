@@ -15,12 +15,12 @@ export default function PendingValuationNote({ lots, unitSymbol }: PendingValuat
 	return (
 		<Alert
 			severity="warning"
-			sx={{ fontSize: '0.82rem', py: 0.5, borderRadius: '6px' }}
+			sx={{ fontSize: 'support', py: 0.5, borderRadius: '6px' }}
 		>
 			<Stack spacing={0.25}>
 				<Typography
 					variant="body2"
-					sx={{ fontWeight: 700 }}
+					sx={{ fontWeight: 600 }}
 				>
 					Pendiente de valorizar: entró sin precio y espera su factura.
 				</Typography>

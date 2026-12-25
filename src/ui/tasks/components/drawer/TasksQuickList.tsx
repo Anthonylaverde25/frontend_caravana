@@ -139,7 +139,7 @@ export function TasksQuickList({
 								variant="outlined"
 								color={completed ? 'default' : urgency.color}
 								label={urgency.label}
-								sx={{ height: 20, fontSize: '0.68rem', fontWeight: 600 }}
+								sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
 							/>
 
 							<Box
@@ -153,7 +153,7 @@ export function TasksQuickList({
 								<FuseSvgIcon size={13}>heroicons-outline:user</FuseSvgIcon>
 								<Typography
 									variant="caption"
-									sx={{ fontSize: '0.72rem' }}
+									sx={{ fontSize: 'min' }}
 								>
 									{task.assignee?.name ?? 'Sin asignar'}
 								</Typography>
@@ -179,7 +179,7 @@ export function TasksQuickList({
 								<Typography
 									variant="caption"
 									sx={{
-										fontSize: '0.72rem',
+										fontSize: 'min',
 										fontWeight: overdue || dueToday ? 600 : 400
 									}}
 								>
@@ -198,7 +198,7 @@ export function TasksQuickList({
 									<FuseSvgIcon size={12}>heroicons-outline:chat-bubble-left-ellipsis</FuseSvgIcon>
 									<Typography
 										variant="caption"
-										sx={{ fontSize: '0.7rem' }}
+										sx={{ fontSize: 'min' }}
 									>
 										Avisado
 									</Typography>

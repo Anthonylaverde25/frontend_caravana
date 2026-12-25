@@ -51,7 +51,7 @@ export default function CategoryTreeGrid({ rows, folded, onToggleFold, onAddChil
 									) : (
 										<Box sx={{ width: 34 }} />
 									)}
-									<Box component="span" sx={{ fontSize: '0.85rem', fontWeight: c.depth === 0 ? 700 : 500, ...muted }}>
+									<Box component="span" sx={{ fontSize: 'data', fontWeight: c.depth === 0 ? 600 : 500, ...muted }}>
 										{c.name}
 									</Box>
 									{c.isSystem && (

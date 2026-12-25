@@ -40,7 +40,7 @@ export default function PartnerDrawerTabs({
 						aria-current={active ? 'page' : undefined}
 						sx={{
 							py: 1.25,
-							fontSize: '0.82rem',
+							fontSize: 'support',
 							fontWeight: active ? 600 : 400,
 							color: active ? 'text.primary' : 'text.secondary',
 							borderBottom: 2,
@@ -51,7 +51,7 @@ export default function PartnerDrawerTabs({
 					>
 						{item.label}
 						{item.count != null && !disabled && (
-							<Box component="span" sx={{ ml: 0.65, fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary' }}>
+							<Box component="span" sx={{ ml: 0.65, fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}>
 								{item.count}
 							</Box>
 						)}

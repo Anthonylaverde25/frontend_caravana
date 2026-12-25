@@ -31,9 +31,9 @@ export function RangeRows({ rows, domainMin, domainMax, unit }: RangeRowsProps) 
 					sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}
 				>
 					<Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
-						<Typography sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{row.label}</Typography>
+						<Typography sx={{ fontSize: 'min', fontWeight: 600 }}>{row.label}</Typography>
 						<Typography
-							sx={{ fontSize: '0.75rem', color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}
+							sx={{ fontSize: 'min', color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}
 						>
 							{`${formatNumber(row.min)}–${formatNumber(row.max)} ${unit} · prom. ${formatNumber(row.avg)}`}
 						</Typography>
@@ -73,10 +73,10 @@ export function RangeRows({ rows, domainMin, domainMax, unit }: RangeRowsProps) 
 			))}
 			<Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
 				<Typography
-					sx={{ fontSize: '0.6875rem', color: 'text.secondary' }}
+					sx={{ fontSize: 'min', color: 'text.secondary' }}
 				>{`${formatNumber(domainMin)} ${unit}`}</Typography>
 				<Typography
-					sx={{ fontSize: '0.6875rem', color: 'text.secondary' }}
+					sx={{ fontSize: 'min', color: 'text.secondary' }}
 				>{`${formatNumber(domainMax)} ${unit}`}</Typography>
 			</Box>
 		</Box>
@@ -104,10 +104,10 @@ export function DivergingRows({ items, halfScale }: { items: DivergingItem[]; ha
 						key={item.label}
 						sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}
 					>
-						<Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem' }}>
-							<Typography sx={{ fontSize: '0.875rem', fontWeight: 600 }}>{item.label}</Typography>
+						<Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: 'data' }}>
+							<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>{item.label}</Typography>
 							<Typography
-								sx={{ fontSize: '0.875rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}
+								sx={{ fontSize: 'data', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
 							>
 								{item.display}
 							</Typography>
@@ -135,7 +135,7 @@ export function DivergingRows({ items, halfScale }: { items: DivergingItem[]; ha
 								)}
 							</Box>
 						</Box>
-						<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>{item.caption}</Typography>
+						<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{item.caption}</Typography>
 					</Box>
 				);
 			})}

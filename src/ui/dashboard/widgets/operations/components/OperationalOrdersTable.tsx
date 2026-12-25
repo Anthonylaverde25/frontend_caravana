@@ -72,10 +72,10 @@ export function OperationalOrdersTable({ items, totalCount }: OperationalOrdersT
 				>
 					heroicons-outline:check-circle
 				</FuseSvgIcon>
-				<Typography sx={{ fontSize: '0.84rem', fontWeight: 600, color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'support', fontWeight: 600, color: 'text.secondary' }}>
 					No hay órdenes pendientes en esta categoría
 				</Typography>
-				<Typography sx={{ fontSize: '0.73rem', color: 'text.disabled', mt: 0.25 }}>
+				<Typography sx={{ fontSize: 'min', color: 'text.disabled', mt: 0.25 }}>
 					Todas las tareas programadas se encuentran ejecutadas o cerradas.
 				</Typography>
 			</Box>
@@ -96,7 +96,7 @@ export function OperationalOrdersTable({ items, totalCount }: OperationalOrdersT
 						<TableRow
 							sx={{
 								'& th': {
-									fontSize: '0.71875rem',
+									fontSize: 'min',
 									fontWeight: 600,
 									color: 'text.secondary',
 									bgcolor: 'background.paper',
@@ -143,12 +143,9 @@ export function OperationalOrdersTable({ items, totalCount }: OperationalOrdersT
 									sx={{
 										cursor: 'pointer',
 										'& td': {
-											fontSize: '0.8125rem',
+											fontSize: 'support',
 											py: 1.05,
-											borderColor: (theme) =>
-												theme.palette.mode === 'dark'
-													? 'rgba(255,255,255,0.06)'
-													: 'rgba(15,23,42,0.06)'
+											borderColor: 'primary.main'
 										},
 										'&:last-child td': { borderBottom: 0 },
 										'&:hover .row-chevron': { color: 'primary.main', transform: 'translateX(2px)' }
@@ -159,9 +156,9 @@ export function OperationalOrdersTable({ items, totalCount }: OperationalOrdersT
 										sx={{
 											pl: 2.25,
 											pr: 1.5,
-											fontFamily: 'monospace',
-											fontWeight: 700,
-											fontSize: '0.76rem !important',
+											fontVariantNumeric: 'tabular-nums',
+											fontWeight: 600,
+											fontSize: '0.875rem !important',
 											color: 'text.primary',
 											whiteSpace: 'nowrap',
 											overflow: 'hidden',
@@ -179,8 +176,8 @@ export function OperationalOrdersTable({ items, totalCount }: OperationalOrdersT
 												px: 0.75,
 												py: 0.1875,
 												borderRadius: '3px',
-												fontSize: '0.6875rem',
-												fontWeight: 700,
+												fontSize: 'min',
+												fontWeight: 600,
 												color: toneColor,
 												bgcolor: alpha(toneColor, 0.1),
 												border: `1px solid ${alpha(toneColor, 0.25)}`,
@@ -215,7 +212,7 @@ export function OperationalOrdersTable({ items, totalCount }: OperationalOrdersT
 									<TableCell
 										sx={{
 											color: 'text.secondary',
-											fontSize: '0.75rem !important',
+											fontSize: '0.875rem !important',
 											fontVariantNumeric: 'tabular-nums',
 											whiteSpace: 'nowrap'
 										}}
@@ -233,7 +230,7 @@ export function OperationalOrdersTable({ items, totalCount }: OperationalOrdersT
 												borderRadius: '3px',
 												border: 1,
 												borderColor: 'divider',
-												fontSize: '0.7rem',
+												fontSize: 'min',
 												fontWeight: 500,
 												color: 'text.secondary',
 												whiteSpace: 'nowrap',
@@ -276,11 +273,10 @@ export function OperationalOrdersTable({ items, totalCount }: OperationalOrdersT
 						display: 'flex',
 						alignItems: 'center',
 						justifyContent: 'space-between',
-						bgcolor: (theme) =>
-							theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.015)' : 'rgba(15,23,42,0.012)'
+						bgcolor: 'primary.soft'
 					}}
 				>
-					<Typography sx={{ fontSize: '0.73rem', color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
+					<Typography sx={{ fontSize: 'min', color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
 						{totalCount !== undefined && totalCount > items.length
 							? `Mostrando ${visibleItems.length} recientes de ${totalCount} pendientes`
 							: expanded
@@ -294,7 +290,7 @@ export function OperationalOrdersTable({ items, totalCount }: OperationalOrdersT
 							onClick={() => setExpanded((prev) => !prev)}
 							sx={{
 								textTransform: 'none',
-								fontSize: '0.75rem',
+								fontSize: 'min',
 								fontWeight: 600,
 								minWidth: 0,
 								px: 1,

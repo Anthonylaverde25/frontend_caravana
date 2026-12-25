@@ -110,7 +110,7 @@ export default function EditPartnerDialog({ partner, onClose }: EditPartnerDialo
           borderColor: 'divider'
         }}
       >
-        <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+        <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
           Editar {partner?.name}
         </Typography>
         <IconButton onClick={onClose} size="small" sx={{ color: 'primary.main' }}>
@@ -152,7 +152,7 @@ export default function EditPartnerDialog({ partner, onClose }: EditPartnerDialo
               bgcolor: 'primary.main',
               color: 'primary.contrastText',
               px: 3.5,
-              fontWeight: 700,
+              fontWeight: 600,
               borderRadius: '6px',
               textTransform: 'none',
               boxShadow: 'none',

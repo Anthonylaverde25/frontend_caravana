@@ -23,11 +23,11 @@ export const SheetGridTagCell: React.FC<SheetGridTagCellProps> = ({ tag, caption
         {leading}
         <Box sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
           <Stack direction="row" spacing={0.5} alignItems="center">
-            <Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.85rem', color: 'primary.main', lineHeight: 1.3 }}>{tag}</Typography>
+            <Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'data', color: 'primary.main', lineHeight: 1.3 }}>{tag}</Typography>
             {adornment}
           </Stack>
           {caption && (
-            <Typography component="div" variant="caption" noWrap sx={{ color: 'text.secondary', fontSize: '0.66rem', lineHeight: 1.3 }}>
+            <Typography component="div" variant="caption" noWrap sx={{ color: 'text.secondary', fontSize: 'min', lineHeight: 1.3 }}>
               {caption}
             </Typography>
           )}

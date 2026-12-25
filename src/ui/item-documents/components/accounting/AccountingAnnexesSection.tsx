@@ -24,12 +24,12 @@ export default function AccountingAnnexesSection({ summary }: AccountingAnnexesS
 		<Stack spacing={2.5}>
 			{/* Actionable Pending Items */}
 			<Stack spacing={1.5}>
-				<Typography variant="subtitle1" sx={{ fontWeight: 700, fontSize: '0.92rem' }}>
+				<Typography variant="subtitle1" sx={{ fontWeight: 600, fontSize: 'data' }}>
 					Pendientes y alertas para revisar
 				</Typography>
 
 				{!hasAnyAlert && (
-					<Alert severity="success" sx={{ fontSize: '0.82rem' }}>
+					<Alert severity="success" sx={{ fontSize: 'support' }}>
 						No hay pendientes de cierre en este período: sin remitos sin factura, saldos negativos, salidas en $ 0 ni
 						ajustes sobre mercadería ya consumida.
 					</Alert>
@@ -38,7 +38,7 @@ export default function AccountingAnnexesSection({ summary }: AccountingAnnexesS
 				{health.unvaluedLots.items.length > 0 && (
 					<Box sx={{ p: 2, border: 1, borderColor: 'divider', borderRadius: '6px', bgcolor: 'background.paper' }}>
 						<Stack spacing={0.75}>
-							<Typography sx={{ fontWeight: 700, fontSize: '0.88rem', color: 'warning.dark' }}>
+							<Typography sx={{ fontWeight: 600, fontSize: 'data', color: 'warning.dark' }}>
 								Remitos sin factura ({health.unvaluedLots.documentsCount})
 							</Typography>
 							<Typography variant="caption" color="text.secondary">
@@ -65,7 +65,7 @@ export default function AccountingAnnexesSection({ summary }: AccountingAnnexesS
 				{health.negativeBalances.items.length > 0 && (
 					<Box sx={{ p: 2, border: 1, borderColor: 'divider', borderRadius: '6px', bgcolor: 'background.paper' }}>
 						<Stack spacing={0.75}>
-							<Typography sx={{ fontWeight: 700, fontSize: '0.88rem', color: 'error.main' }}>
+							<Typography sx={{ fontWeight: 600, fontSize: 'data', color: 'error.main' }}>
 								Saldos negativos al corte ({health.negativeBalances.count})
 							</Typography>
 							<Typography variant="caption" color="text.secondary">
@@ -79,7 +79,7 @@ export default function AccountingAnnexesSection({ summary }: AccountingAnnexesS
 										</Link>
 										{' · '}{x.warehouseCode} ({x.warehouseName})
 									</Typography>
-									<Typography variant="body2" sx={{ fontWeight: 700, color: 'error.main', whiteSpace: 'nowrap' }}>
+									<Typography variant="body2" sx={{ fontWeight: 600, color: 'error.main', whiteSpace: 'nowrap' }}>
 										{formatQuantity(x.quantity, x.unitSymbol)}
 									</Typography>
 								</Stack>
@@ -91,7 +91,7 @@ export default function AccountingAnnexesSection({ summary }: AccountingAnnexesS
 				{health.zeroCostExits.items.length > 0 && (
 					<Box sx={{ p: 2, border: 1, borderColor: 'divider', borderRadius: '6px', bgcolor: 'background.paper' }}>
 						<Stack spacing={0.75}>
-							<Typography sx={{ fontWeight: 700, fontSize: '0.88rem', color: 'warning.dark' }}>
+							<Typography sx={{ fontWeight: 600, fontSize: 'data', color: 'warning.dark' }}>
 								Salidas valuadas en $ 0 ({health.zeroCostExits.count})
 							</Typography>
 							<Typography variant="caption" color="text.secondary">
@@ -117,7 +117,7 @@ export default function AccountingAnnexesSection({ summary }: AccountingAnnexesS
 				{hasUnabsorbed && (
 					<Box sx={{ p: 2, border: 1, borderColor: 'divider', borderRadius: '6px', bgcolor: 'background.paper' }}>
 						<Stack spacing={0.75}>
-							<Typography sx={{ fontWeight: 700, fontSize: '0.88rem', color: 'info.main' }}>
+							<Typography sx={{ fontWeight: 600, fontSize: 'data', color: 'info.main' }}>
 								Ajustes sobre mercadería ya consumida ({formatMoney(health.unabsorbedCosts.netAmount)})
 							</Typography>
 							<Typography variant="caption" color="text.secondary">
@@ -143,13 +143,13 @@ export default function AccountingAnnexesSection({ summary }: AccountingAnnexesS
 
 			{/* Audit Annexes */}
 			<Stack spacing={1.5}>
-				<Typography variant="subtitle1" sx={{ fontWeight: 700, fontSize: '0.92rem' }}>
+				<Typography variant="subtitle1" sx={{ fontWeight: 600, fontSize: 'data' }}>
 					Anexos de auditoría
 				</Typography>
 				<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '1fr 1fr' }, gap: 2 }}>
 					<Box sx={{ p: 2, border: 1, borderColor: 'divider', borderRadius: '6px', bgcolor: 'background.paper' }}>
 						<Stack spacing={0.75}>
-							<Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>
+							<Typography sx={{ fontWeight: 600, fontSize: 'data' }}>
 								Transferencias internas ({annexes.transfers.length})
 							</Typography>
 							<Typography variant="caption" color="text.secondary">
@@ -177,7 +177,7 @@ export default function AccountingAnnexesSection({ summary }: AccountingAnnexesS
 
 					<Box sx={{ p: 2, border: 1, borderColor: 'divider', borderRadius: '6px', bgcolor: 'background.paper' }}>
 						<Stack spacing={0.75}>
-							<Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>
+							<Typography sx={{ fontWeight: 600, fontSize: 'data' }}>
 								Anulaciones neteadas ({annexes.reversals.length})
 							</Typography>
 							<Typography variant="caption" color="text.secondary">

@@ -28,7 +28,7 @@ export function XimonPinnedWidget({ instance }: WidgetRenderProps) {
 	if (!pinned) {
 		return (
 			<WidgetCard title={instance.title ?? 'Fijado desde XIMON'}>
-				<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 					No se pudo leer el contenido fijado. Quitalo y volvé a fijarlo desde XIMON.
 				</Typography>
 			</WidgetCard>

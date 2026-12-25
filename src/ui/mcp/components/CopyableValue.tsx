@@ -27,7 +27,7 @@ export default function CopyableValue({ value, multiline = false }: CopyableValu
 					flex: 1,
 					minWidth: 0,
 					fontFamily: 'monospace',
-					fontSize: '0.78rem',
+					fontSize: 'support',
 					whiteSpace: multiline ? 'pre-wrap' : 'nowrap',
 					overflowX: 'auto',
 					wordBreak: multiline ? 'break-all' : 'normal'

@@ -8,7 +8,7 @@ import SettingsDraftBar from '../SettingsDraftBar';
 import ActivitiesFlowSteps from './activities/ActivitiesFlowSteps';
 import ActivitiesGrid from './activities/ActivitiesGrid';
 
-const subTitleSx = { fontSize: '1rem', fontWeight: 700 } as const;
+const subTitleSx = { fontSize: 'section', fontWeight: 600 } as const;
 
 /**
  * The company's activity flow: the resulting steps, then the grid with use, order, start and end
@@ -57,13 +57,13 @@ export default function ActivitiesWorkflowSection() {
               <Typography component="h3" id="activities-grid" sx={subTitleSx}>
                 Actividades ({items.length})
               </Typography>
-              <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{pipeline.length} en uso{readOnly ? '' : ' · las flechas cambian el orden'}</Typography>
+              <Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{pipeline.length} en uso{readOnly ? '' : ' · las flechas cambian el orden'}</Typography>
             </Stack>
             <ActivitiesGrid readOnly={readOnly} items={items} changedIds={changedIds} onToggle={toggle} onSetInitial={setInitial} onSetFinal={setFinal} onMove={move} />
           </Stack>
 
           {missing && (
-            <Alert severity="warning" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+            <Alert severity="warning" sx={{ fontSize: 'support', py: 0.5 }}>
               La empresa tiene que usar al menos una actividad.
             </Alert>
           )}

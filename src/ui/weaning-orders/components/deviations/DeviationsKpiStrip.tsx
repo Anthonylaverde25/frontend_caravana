@@ -36,13 +36,11 @@ export const DeviationsKpiStrip: React.FC<DeviationsKpiStripProps> = ({ groups, 
       <KpiCard title="Desvíos" value={metrics.total} caption={periodLabel} />
       <KpiCard
         title="Sin revisar"
-        color="warning.dark"
         value={metrics.pending}
         caption={metrics.oldest !== null ? `el más antiguo, hace ${metrics.oldest} d` : 'todo revisado'}
       />
       <KpiCard
         title="Más frecuente"
-        color="info.main"
         value={metrics.frequent.length > 0 ? metrics.frequent.join(' · ') : '—'}
         caption={metrics.top > 0 ? (metrics.frequent.length > 1 ? `${metrics.top} cada uno` : `${metrics.top}`) : 'sin desvíos'}
       />

@@ -18,9 +18,9 @@ function BreedsView() {
 					elevation={0}
 					sx={{
 						borderRadius: '8px',
-						border: '1px solid #d8dde6',
+						border: '1px solid', borderColor: 'divider',
 						overflow: 'hidden',
-						bgcolor: '#ffffff',
+						bgcolor: 'background.paper',
 					}}
 				>
 					<BreedsTable />

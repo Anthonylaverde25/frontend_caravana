@@ -30,7 +30,7 @@ const COLUMNS = 10;
 export default function FiscalDocumentsGrid(props: FiscalDocumentsGridProps) {
 	const { documents, loading, emptyMessage, summary, listsDeliveryNotes, onOpen, onOpenOperation } = props;
 	const { headSx, indexSx } = useGridCellStyles();
-	const footSx = { ...headSx, position: 'sticky', bottom: 0, fontWeight: 800, borderTop: 1, borderColor: 'divider' } as const;
+	const footSx = { ...headSx, position: 'sticky', bottom: 0, fontWeight: 600, borderTop: 1, borderColor: 'divider' } as const;
 	let row = 0;
 
 	return (

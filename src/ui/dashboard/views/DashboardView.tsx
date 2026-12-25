@@ -17,7 +17,6 @@ import GestationDashboardView from 'src/ui/gestation/views/GestationDashboardVie
 import StockAccountingSummaryView from 'src/ui/item-documents/views/StockAccountingSummaryView';
 import { cascadeSx } from 'src/components/motion/entranceMotion';
 import HomeViewHeader from 'src/ui/home/components/HomeViewHeader';
-import { DASHBOARD_SURFACE } from '../theme/dashboardTokens';
 
 /**
  * Multi-board dashboard, one click away from XIMON (shared HomeViewHeader). Boards are tabs with a
@@ -110,8 +109,7 @@ export function DashboardView() {
 					flex: 1,
 					minHeight: 0,
 					width: '100%',
-					bgcolor: (theme) =>
-						theme.palette.mode === 'dark' ? DASHBOARD_SURFACE.canvasDark : DASHBOARD_SURFACE.canvasLight
+					bgcolor: 'background.paper'
 				}}
 			>
 				<Stack sx={{ px: { xs: 2, sm: 3 }, pt: 1.75, pb: 4, gap: 1.75, width: '100%', maxWidth: 1900, mx: 'auto' }}>

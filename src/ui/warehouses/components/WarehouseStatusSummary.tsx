@@ -17,10 +17,10 @@ export default function WarehouseStatusSummary({ summary }: { summary: Warehouse
 	return (
 		<Stack spacing={0.5} sx={{ p: 1.5, borderRadius: '6px', bgcolor: 'action.hover' }}>
 			{lines.length === 0 ? (
-				<Typography sx={{ fontSize: '0.85rem' }}>No tiene saldo ni novedades.</Typography>
+				<Typography sx={{ fontSize: 'data' }}>No tiene saldo ni novedades.</Typography>
 			) : (
 				lines.map((line) => (
-					<Typography key={line} sx={{ fontSize: '0.85rem' }}>
+					<Typography key={line} sx={{ fontSize: 'data' }}>
 						{line}
 					</Typography>
 				))

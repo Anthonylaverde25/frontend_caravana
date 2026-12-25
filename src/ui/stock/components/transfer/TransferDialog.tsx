@@ -70,7 +70,7 @@ export default function TransferDialog({ onClose, fromWarehouseId, item }: Trans
 	return (
 		<Dialog open onClose={onClose} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
 			<Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
-				<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>Transferir entre almacenes</Typography>
+				<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>Transferir entre almacenes</Typography>
 				<IconButton onClick={onClose} sx={{ color: 'primary.main' }}>
 					<FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
 				</IconButton>
@@ -103,7 +103,7 @@ export default function TransferDialog({ onClose, fromWarehouseId, item }: Trans
 								))}
 							</TableBody>
 						</SheetGrid>
-						<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+						<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 							Sale al costo promedio del origen y entra al destino a ese mismo costo. Lo pendiente de valorizar queda en el origen hasta que llegue su factura.
 						</Alert>
 						{errors.domain && <Alert severity="error">{errors.domain}</Alert>}
@@ -114,7 +114,7 @@ export default function TransferDialog({ onClose, fromWarehouseId, item }: Trans
 				<Button onClick={onClose} sx={{ fontWeight: 600, color: 'primary.main', textTransform: 'none' }}>Cancelar</Button>
 				{enough && (
 					<Button variant="contained" onClick={submit} disabled={isPending} startIcon={isPending ? <CircularProgress size={14} color="inherit" /> : undefined}
-						sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}>
+						sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}>
 						Transferir{filled ? ` (${filled})` : ''}
 					</Button>
 				)}

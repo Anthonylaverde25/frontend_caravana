@@ -105,7 +105,7 @@ export function SamplesByTypeWidget({ instance }: WidgetRenderProps) {
 								alignItems: 'center'
 							}}
 						>
-							<Typography sx={{ fontSize: '0.8125rem', fontWeight: 600 }}>{row.label}</Typography>
+							<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>{row.label}</Typography>
 							<StackedBar
 								height={18}
 								showLegend={false}
@@ -116,7 +116,7 @@ export function SamplesByTypeWidget({ instance }: WidgetRenderProps) {
 									{ label: 'Pendiente', value: row.pending, color: RESULT_COLORS.pending }
 								]}
 							/>
-							<Typography sx={{ fontSize: '0.8125rem', fontWeight: 700, textAlign: 'right' }}>
+							<Typography sx={{ fontSize: 'support', fontWeight: 600, textAlign: 'right' }}>
 								{rowTotal}
 							</Typography>
 						</Box>
@@ -135,7 +135,7 @@ export function SamplesByTypeWidget({ instance }: WidgetRenderProps) {
 						alignItems: 'center'
 					}}
 				>
-					<Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
+					<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>
 						{positives.map((p) => `${p.positive} positivas en ${p.label.toLowerCase()}`).join(' · ')}
 					</Typography>
 					<StatusPill

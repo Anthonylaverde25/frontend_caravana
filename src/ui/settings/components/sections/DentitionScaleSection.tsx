@@ -33,7 +33,7 @@ export default function DentitionScaleSection() {
               <TableCell sx={textCellSx}>{item.category}</TableCell>
               <TableCell sx={wrapSx}>
                 {item.criterion}
-                <Typography component="span" sx={{ display: 'block', fontSize: '0.72rem', color: 'text.secondary' }}>
+                <Typography component="span" sx={{ display: 'block', fontSize: 'min', color: 'text.secondary' }}>
                   {item.note}
                 </Typography>
               </TableCell>

@@ -34,7 +34,7 @@ export function TabsOverflowMenu({ hiddenTabs, onSelect }: TabsOverflowMenuProps
 					minWidth: 0,
 					borderRadius: '6px',
 					textTransform: 'none',
-					fontSize: '0.78rem',
+					fontSize: 'support',
 					fontWeight: 600,
 					whiteSpace: 'nowrap',
 					color: 'text.secondary',
@@ -45,7 +45,7 @@ export function TabsOverflowMenu({ hiddenTabs, onSelect }: TabsOverflowMenuProps
 				{needsAttention && (
 					<Box
 						component="span"
-						sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#16a34a', mr: 0.75 }}
+						sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'primary.main', mr: 0.75 }}
 					/>
 				)}
 				{hiddenTabs.length} más
@@ -65,14 +65,14 @@ export function TabsOverflowMenu({ hiddenTabs, onSelect }: TabsOverflowMenuProps
 							setAnchorEl(null);
 							onSelect(tab.id);
 						}}
-						sx={{ gap: 1, py: 1, fontSize: '0.82rem' }}
+						sx={{ gap: 1, py: 1, fontSize: 'support' }}
 					>
 						<Box sx={{ width: 12, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
 							<TabStatusIndicator tab={tab} />
 						</Box>
 						<Typography
 							noWrap
-							sx={{ fontSize: '0.82rem' }}
+							sx={{ fontSize: 'support' }}
 						>
 							{tab.title}
 						</Typography>

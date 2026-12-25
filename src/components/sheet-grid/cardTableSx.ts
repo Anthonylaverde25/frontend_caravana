@@ -80,7 +80,7 @@ export function cardTableSx({ columns, hasControls }: TableColumns): SystemStyle
 			content: '"Ordenar por"',
 			flexShrink: 0,
 			px: 1.5,
-			fontSize: '0.74rem',
+			fontSize: 'min',
 			color: 'text.secondary'
 		},
 		[ROW]: {

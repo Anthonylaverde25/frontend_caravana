@@ -26,7 +26,7 @@ interface AiActivityGridProps {
 }
 
 const COLUMNS = 8;
-const caption = { color: 'text.secondary', fontSize: '0.66rem', lineHeight: 1.3 } as const;
+const caption = { color: 'text.secondary', fontSize: 'min', lineHeight: 1.3 } as const;
 
 /** How many rows of the page belong to the same request, and the place of each one in it. */
 function operationPositions(rows: AiClientWrite[]): Map<number, { index: number; size: number }> {
@@ -82,7 +82,7 @@ export default function AiActivityGrid({ rows, offset, onOpenSubject, onOpenDeta
 						>
 							<TableCell sx={indexSx}>{offset + index + 1}</TableCell>
 							<TableCell sx={textCellSx}>
-								<Typography sx={{ fontSize: '0.8rem', fontWeight: 600, lineHeight: 1.3 }}>
+								<Typography sx={{ fontSize: 'support', fontWeight: 600, lineHeight: 1.3 }}>
 									{when.day}
 								</Typography>
 								<Typography sx={caption}>{when.time} h</Typography>
@@ -100,7 +100,7 @@ export default function AiActivityGrid({ rows, offset, onOpenSubject, onOpenDeta
 										{channelIcon(row.channel.code)}
 									</FuseSvgIcon>
 									<Box sx={{ minWidth: 0 }}>
-										<Typography sx={{ fontSize: '0.8rem', fontWeight: 600, lineHeight: 1.3 }}>
+										<Typography sx={{ fontSize: 'support', fontWeight: 600, lineHeight: 1.3 }}>
 											{row.channel.label}
 										</Typography>
 										{/* WhatsApp has one connection per conversation: its name adds nothing. */}
@@ -116,7 +116,7 @@ export default function AiActivityGrid({ rows, offset, onOpenSubject, onOpenDeta
 								</Stack>
 							</TableCell>
 							<TableCell sx={textCellSx}>
-								<Typography sx={{ fontSize: '0.8rem', fontWeight: 600, lineHeight: 1.3 }}>
+								<Typography sx={{ fontSize: 'support', fontWeight: 600, lineHeight: 1.3 }}>
 									{row.action.label}
 								</Typography>
 								{position && position.size > 1 && (
@@ -134,8 +134,8 @@ export default function AiActivityGrid({ rows, offset, onOpenSubject, onOpenDeta
 										onClick={() => onOpenSubject(row)}
 										sx={{
 											fontFamily: row.subject.type === 'caravan' ? 'monospace' : undefined,
-											fontWeight: 700,
-											fontSize: '0.85rem',
+											fontWeight: 600,
+											fontSize: 'data',
 											textAlign: 'left',
 											color: 'primary.main'
 										}}
@@ -145,8 +145,8 @@ export default function AiActivityGrid({ rows, offset, onOpenSubject, onOpenDeta
 									<Typography sx={caption}>{SUBJECT_TYPE_LABELS[row.subject.type]}</Typography>
 								</Box>
 							</TableCell>
-							<TableCell sx={{ ...textCellSx, fontSize: '0.8rem' }}>{row.summary}</TableCell>
-							<TableCell sx={{ ...textCellSx, fontSize: '0.8rem' }}>
+							<TableCell sx={{ ...textCellSx, fontSize: 'data' }}>{row.summary}</TableCell>
+							<TableCell sx={{ ...textCellSx, fontSize: 'data' }}>
 								{row.user?.name ?? 'Usuario eliminado'}
 							</TableCell>
 							<TableCell sx={{ ...cellSx, textAlign: 'center' }}>

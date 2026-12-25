@@ -21,11 +21,11 @@ export default function PendingDeliveryNotesNotice({ providerId, providerName }:
 	return (
 		<Alert
 			severity="info"
-			sx={{ fontSize: '0.8rem', py: 0.5, borderRadius: '6px' }}
+			sx={{ fontSize: 'support', py: 0.5, borderRadius: '6px' }}
 			action={
 				<Button
 					size="small"
-					sx={{ textTransform: 'none', fontWeight: 700 }}
+					sx={{ textTransform: 'none', fontWeight: 600 }}
 					onClick={() =>
 						navigate(`/fiscal-documents/new?deliveryNotes=${pending.map((n) => n.id).join(',')}`)
 					}

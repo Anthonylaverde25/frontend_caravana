@@ -79,7 +79,7 @@ export default function ImageThumbnail({ url, fileName, size = 'default' }: Imag
 						borderColor: 'divider'
 					}}
 				>
-					<Typography sx={{ fontWeight: 600, fontSize: '0.95rem' }}>{fileName}</Typography>
+					<Typography sx={{ fontWeight: 600, fontSize: 'section' }}>{fileName}</Typography>
 					<IconButton
 						size="small"
 						onClick={() => setOpen(false)}

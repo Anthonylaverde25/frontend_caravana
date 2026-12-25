@@ -17,11 +17,11 @@ export default function WarehouseStockCardHeader({ warehouse, onTransfer, onCoun
 	return (
 		<Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
 			<Stack direction="row" spacing={1} alignItems="center">
-				<Typography sx={{ fontWeight: 700 }}>
+				<Typography sx={{ fontWeight: 600 }}>
 					{warehouse.code ? `${warehouse.code} · ` : ''}
 					{warehouse.name}
 				</Typography>
-				{!warehouse.isActive && <Chip size="small" label="Inactivo" sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }} />}
+				{!warehouse.isActive && <Chip size="small" label="Inactivo" sx={{ height: 20, fontSize: 'min', fontWeight: 600 }} />}
 			</Stack>
 			<Stack direction="row" spacing={1}>
 				<Button size="small" onClick={onTransfer} sx={ACTION_SX}>

@@ -54,7 +54,7 @@ export default function DocumentNumberField({
 					onChange={(e) => onChange({ pointOfSale: digitsOnly(e.target.value, 5) })}
 					onBlur={() => onChange({ pointOfSale: padDigits(pointOfSale, 4) })}
 					InputProps={filledInputProps}
-					inputProps={{ inputMode: 'numeric', style: { fontFamily: 'monospace' } }}
+					inputProps={{ inputMode: 'numeric', style: { fontVariantNumeric: 'tabular-nums' } }}
 					error={!!errors.point_of_sale}
 					sx={{ width: 105 }}
 				/>
@@ -67,7 +67,7 @@ export default function DocumentNumberField({
 					onChange={(e) => onChange({ number: digitsOnly(e.target.value, 8) })}
 					onBlur={() => onChange({ number: padDigits(number, 8) })}
 					InputProps={filledInputProps}
-					inputProps={{ inputMode: 'numeric', style: { fontFamily: 'monospace' } }}
+					inputProps={{ inputMode: 'numeric', style: { fontVariantNumeric: 'tabular-nums' } }}
 					error={!!errors.number}
 				/>
 			</Stack>

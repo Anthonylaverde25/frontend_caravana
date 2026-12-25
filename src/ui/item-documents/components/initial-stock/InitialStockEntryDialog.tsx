@@ -69,8 +69,8 @@ export default function InitialStockEntryDialog({ onClose, onDone }: { onClose: 
 						<TextField label="Fecha" type="date" variant="filled" fullWidth value={occurredAt} InputProps={filledInputProps} InputLabelProps={{ shrink: true }}
 							inputProps={{ max: today() }} onChange={(e) => setOccurredAt(e.target.value)} error={!!errors.header.occurred_at} helperText={errors.header.occurred_at} />
 						<TextField label="Notas" variant="filled" fullWidth multiline value={notes} InputProps={filledInputProps} onChange={(e) => setNotes(e.target.value)} />
-						<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>Sólo artículos con stock. Las compras se cargan con su comprobante.</Alert>
-						<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+						<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>Sólo artículos con stock. Las compras se cargan con su comprobante.</Alert>
+						<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 							El semen no va acá: se carga en Artículos y servicios › Semen › Ingresar semen, con su partida.
 						</Alert>
 					</Stack>

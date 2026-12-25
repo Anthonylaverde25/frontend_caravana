@@ -58,7 +58,7 @@ export const BirthOrdersToolbar: React.FC<BirthOrdersToolbarProps> = ({
         <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap alignItems="center">
           <Chip
             clickable
-            color="warning"
+            color={withOverdue > 0 ? 'warning' : 'default'}
             variant={overdueOnly ? 'filled' : 'outlined'}
             onClick={onToggleOverdue}
             icon={<FuseSvgIcon size={16}>heroicons-outline:exclamation-triangle</FuseSvgIcon>}

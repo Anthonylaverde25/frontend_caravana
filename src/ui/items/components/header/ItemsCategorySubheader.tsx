@@ -69,8 +69,8 @@ export default function ItemsCategorySubheader({ resolved, activeTabKey, activeO
 						<ListItemText
 							primary={cat.name}
 							primaryTypographyProps={{
-								fontSize: '0.875rem',
-								fontWeight: activeRootCat?.id === cat.id ? 700 : 500
+								fontSize: 'data',
+								fontWeight: activeRootCat?.id === cat.id ? 600 : 500
 							}}
 						/>
 					</MenuItem>

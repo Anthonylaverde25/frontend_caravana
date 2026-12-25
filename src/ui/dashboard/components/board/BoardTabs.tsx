@@ -72,7 +72,7 @@ export function BoardTabs({
 						height: '2.5px !important',
 						minHeight: '2.5px !important',
 						maxHeight: '2.5px !important',
-						backgroundColor: '#16a34a !important', // Vibrant green canonical tab indicator
+						backgroundColor: 'primary.main',
 						borderRadius: '2px 2px 0 0 !important',
 						boxShadow: 'none !important',
 						border: 'none !important',
@@ -89,9 +89,9 @@ export function BoardTabs({
 						border: 'none !important',
 						boxShadow: 'none !important',
 						textTransform: 'none',
-						fontSize: embedded ? '0.84rem' : '0.9rem',
+						fontSize: embedded ? 'support' : 'data',
 						fontWeight: '500 !important',
-						color: (theme) => (theme.palette.mode === 'dark' ? '#94a3b8 !important' : '#64748b !important'),
+						color: 'text.secondary',
 						letterSpacing: '0.01em',
 						transition: 'color 0.15s ease-in-out',
 						display: 'inline-flex',
@@ -99,11 +99,11 @@ export function BoardTabs({
 						alignItems: 'center',
 						gap: 1,
 						'&:hover': {
-							color: (theme) => (theme.palette.mode === 'dark' ? '#f8fafc !important' : '#0f172a !important'),
+							color: 'primary.main',
 							backgroundColor: 'transparent !important'
 						},
 						'&.Mui-selected': {
-							color: (theme) => (theme.palette.mode === 'dark' ? '#ffffff !important' : '#0f172a !important'),
+							color: 'primary.main',
 							fontWeight: '700 !important',
 							backgroundColor: 'transparent !important'
 						},

@@ -29,7 +29,7 @@ export function PaddockMapBlockView({ block, size = 'compact' }: PaddockMapBlock
 
 	return (
 		<Box sx={{ width: '100%' }}>
-			<Typography sx={{ fontSize: size === 'full' ? '0.95rem' : '0.8rem', fontWeight: 700, mb: 0.5 }}>
+			<Typography sx={{ fontSize: size === 'full' ? 'section' : 'support', fontWeight: 600, mb: 0.5 }}>
 				{block.title}
 			</Typography>
 			<Box
@@ -48,7 +48,7 @@ export function PaddockMapBlockView({ block, size = 'compact' }: PaddockMapBlock
 					placeholder
 				)}
 			</Box>
-			<Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', mt: 0.5 }}>
+			<Typography sx={{ fontSize: 'min', color: 'text.secondary', mt: 0.5 }}>
 				{[
 					`Estado al ${formatDate(block.as_of)}`,
 					block.undrawn.length > 0 ? `Sin dibujar: ${block.undrawn.join(', ')}` : null,

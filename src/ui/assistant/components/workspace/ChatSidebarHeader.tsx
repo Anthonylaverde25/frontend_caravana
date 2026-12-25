@@ -57,8 +57,8 @@ export function ChatSidebarHeader({
 				</FuseSvgIcon>
 				<Typography
 					sx={{
-						fontSize: '0.925rem',
-						fontWeight: 700,
+						fontSize: 'data',
+						fontWeight: 600,
 						color: 'text.primary',
 						letterSpacing: '-0.01em',
 						lineHeight: 1.2
@@ -71,7 +71,7 @@ export function ChatSidebarHeader({
 					size="small"
 					sx={{
 						height: 20,
-						fontSize: '0.675rem',
+						fontSize: 'min',
 						fontWeight: 600,
 						bgcolor: 'action.hover',
 						color: 'text.secondary'
