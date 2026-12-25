@@ -37,7 +37,7 @@ export function HerdBatchCompositionTable({ categories, range }: HerdBatchCompos
 	const foot = {
 		...textCellSx,
 		height: 32,
-		fontSize: '0.78rem',
+		fontSize: 'support',
 		color: 'text.primary',
 		bgcolor: headerBg
 	} as const;

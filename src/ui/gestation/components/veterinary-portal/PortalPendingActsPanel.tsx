@@ -105,12 +105,12 @@ export const PortalPendingActsPanel: React.FC<Props> = ({
                 borderRadius: "6px",
                 textTransform: "none",
                 boxShadow: "none",
-                bgcolor: 'tone.done.main',
-                color: 'success.contrastText',
+                bgcolor: 'primary.main',
+                color: 'primary.contrastText',
                 height: 32,
                 px: 2,
                 "&:hover": {
-                  bgcolor: 'tone.done.main',
+                  bgcolor: 'primary.dark',
                 },
               }}
             >
@@ -134,7 +134,7 @@ export const PortalPendingActsPanel: React.FC<Props> = ({
             size="small"
             variant="outlined"
             label="Firmada"
-            color="success"
+            color="primary"
             sx={{
               fontWeight: 600,
               borderRadius: "6px",

@@ -110,9 +110,9 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
                 p: 1,
                 borderRadius: "6px",
                 border: 1,
-                borderColor: 'tone.done.main',
-                bgcolor: 'tone.done.soft',
-                color: "success.dark",
+                borderColor: 'primary.main',
+                bgcolor: 'primary.soft',
+                color: "primary.main",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -196,11 +196,11 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
               style={{
                 width: "100%",
                 borderRadius: "4px",
-                border: 1, borderColor: "divider",
+                border: `1px solid ${theme.palette.divider}`,
                 backgroundColor: theme.palette.background.paper,
                 color: theme.palette.text.primary,
                 padding: "4px 6px",
-                fontSize: "0.78rem",
+                fontSize: "0.8125rem",
                 fontWeight: 600,
                 outline: "none",
               }}
@@ -230,11 +230,11 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
               style={{
                 width: "75px",
                 borderRadius: "4px",
-                border: 1, borderColor: "divider",
+                border: `1px solid ${theme.palette.divider}`,
                 backgroundColor: theme.palette.background.paper,
                 color: theme.palette.text.primary,
                 padding: "4px 4px",
-                fontSize: "0.76rem",
+                fontSize: "0.8125rem",
                 fontWeight: 600,
                 outline: "none",
               }}
@@ -250,11 +250,11 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
               style={{
                 flex: 1,
                 borderRadius: "4px",
-                border: 1, borderColor: "divider",
+                border: `1px solid ${theme.palette.divider}`,
                 backgroundColor: theme.palette.background.paper,
                 color: theme.palette.text.primary,
                 padding: "4px 4px",
-                fontSize: "0.76rem",
+                fontSize: "0.8125rem",
                 fontWeight: 600,
                 outline: "none",
               }}
@@ -290,11 +290,11 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
               style={{
                 width: "100%",
                 borderRadius: "4px",
-                border: 1, borderColor: "divider",
+                border: `1px solid ${theme.palette.divider}`,
                 backgroundColor: theme.palette.background.paper,
                 color: theme.palette.text.primary,
                 padding: "3px 6px",
-                fontSize: "0.78rem",
+                fontSize: "0.8125rem",
                 fontWeight: 600,
                 outline: "none",
               }}
@@ -318,11 +318,11 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
               style={{
                 width: "100%",
                 borderRadius: "4px",
-                border: 1, borderColor: "divider",
+                border: `1px solid ${theme.palette.divider}`,
                 backgroundColor: theme.palette.background.paper,
                 color: theme.palette.text.primary,
                 padding: "3px 6px",
-                fontSize: "0.78rem",
+                fontSize: "0.8125rem",
                 fontWeight: 600,
                 outline: "none",
               }}

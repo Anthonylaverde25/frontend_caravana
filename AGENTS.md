@@ -49,20 +49,35 @@ src/
 
 ## 4. UI & Design System Tokens (Canonical `CreateBatchDialog.tsx` Standard)
 
+### Colour, type and status (every screen)
+A screen never writes a colour or a font size: it names a function and the theme (`src/configs/theme/`) resolves it, in light, dark and high contrast. ESLint warns about fixed values (`no-restricted-syntax`).
+
+- **Action, link, selection:** `primary.main`; a selected row or card sits on `primary.soft`. One filled button per screen, the main one. The active tab underlines with `primary.main`.
+- **Status:** `tone.<name>.main` over `tone.<name>.soft` — `neutral` (not started, cancelled), `progress` (under way), `attention` (something is missing), `done` (ready), `danger` (overdue, rejected). Colour never goes alone: it goes with the name of the status. A counter that warns turns neutral at zero. MUI's `success`, `info`, `warning` and `error` are those same tones.
+- **Everything else** is neutral: `text.*`, `background.*`, `divider`, `action.hover`. Titles of figures and column headers are never coloured.
+- **Data keeps its own colour:** charts, the map, activities, sexes, the inbreeding scale. A category, a sex or an activity is not a status.
+- **Type scale** (`typeScale.ts`), by name in `sx.fontSize`: `min` 12 (detail under a datum), `support` 13 (headers, helper text), `data` 14 (the datum), `section` 16, `title` 20, `figure` 24. Nothing below 12px. Weights: 400, 500 and 600.
+- Sentence case everywhere, no capitals or letter spacing. Numbers that line up use `fontVariantNumeric: 'tabular-nums'`, not a monospace font.
+- **Shared pieces:** `status-tag/StatusTag` (`StatusDot` beside plain text), `segmented-filter/SegmentedFilter` (filters with counts), `section-tabs/SectionTabs`, `sheet-grid/`. Each module declares only its status → tone table, in a file without colours (e.g. `entryOrderStatusTone.ts`).
+- Theme names work in `sx` only. An inline `style`, an SVG attribute, `styled()` or `alpha()` needs `theme.palette.*` from `useTheme()`.
+- **Printed sheets are exempt** (`work-templates/templates/`, print dialogs, the fiscal paper): they keep their own ink.
+
+### Dialogs, forms and tables
+
 All dialogs, forms, and control panels follow these visual token rules:
 
 1. **Dialogs & Modals:**
    - Container: `PaperProps: { sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }`.
    - Header: `p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider'`.
-   - Title: `Typography variant="h6"` (`fontSize: '1.1rem', fontWeight: 600, color: 'text.primary'`).
+   - Title: `Typography variant="h6"` (`fontSize: 'section', fontWeight: 600, color: 'text.primary'`).
    - Close Button: `IconButton` with `FuseSvgIcon size={20}>heroicons-outline:x-mark` (`color: 'primary.main'`).
 2. **Form Inputs:**
    - Mandatory: `variant="filled"`, `fullWidth`, with background `sx={{ bgcolor: 'action.hover' }}`.
-   - Informative Alerts: Compact `Alert severity="info"` (`fontSize: '0.8rem'`, `py: 0.5`).
+   - Informative Alerts: Compact `Alert severity="info"` (`fontSize: 'support'`, `py: 0.5`).
 3. **Dialog Actions (Footer):**
    - Container: `p: 2, px: 3, bgcolor: 'background.default', borderTop: 1, borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center'`.
    - Secondary Button (Left): `variant="text"`, `sx={{ fontWeight: 600, color: 'primary.main', textTransform: 'none' }}` (`Cancelar` / `Atrás`).
-   - Primary Button (Right): `variant="contained"`, `sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}` (`Siguiente` / `Crear` / `Confirmar`).
+   - Primary Button (Right): `variant="contained"`, `sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}` (`Siguiente` / `Crear` / `Confirmar`).
 4. **Notifications:**
    - Use `useSnackbar` from `notistack` (`enqueueSnackbar(msg, { variant: 'success' | 'warning' | 'error' })`).
 5. **Data Tables (Spreadsheet Grid — canonical "Recibir y registrar caravanas", `FullReceptionGrid.tsx`):**
@@ -73,8 +88,8 @@ All dialogs, forms, and control panels follow these visual token rules:
      - Heights that follow the window use `calc(var(--page-height, 100vh) - …)`, never a bare `100vh`: inside the sheet the variable discounts the module menu; in a full-screen dialog it is the whole window.
    - Header: a single row, sentence case (`Caravana`, `Peso (kg)`; never uppercase, never a two-level band). First column `#` (or the select-all checkbox), one column per field with its width, an empty last column (48px) for the row status.
    - One value per cell; never stack several inputs in one cell. Cells that do not apply to the row (or that the order fixes) stay visible, disabled, in grey.
-   - Identification cell (`SheetGridTagCell`): ear tag in `monospace`, bold, `primary.main`; at most one `0.66rem` caption line below. Extra context goes in a small icon with tooltip, not in more lines.
-   - Grouping (e.g. by batch): `SheetGridGroupRow` — background `#eef2ef` (dark: `rgba(255, 255, 255, 0.06)`), its own checkbox, optional fold chevron, bold name and count.
+   - Identification cell (`SheetGridTagCell`): ear tag with tabular figures, 600, `primary.main`; at most one `min` caption line below. Extra context goes in a small icon with tooltip, not in more lines.
+   - Grouping (e.g. by batch): `SheetGridGroupRow` — background `action.hover`, its own checkbox, optional fold chevron, bold name and count.
    - Row status (`SheetGridStatusCell`, last column): error (from the backend, on click, never live) → `exclamation-circle` red; warning → `exclamation-triangle` amber; info → `information-circle` grey; the message in the tooltip. With nothing to tell, it holds the row action (e.g. "Quitar fila"). The offending cell also gets the inset error ring.
    - Above the grid: search field, `ToggleButtonGroup` filters showing their counts, and a selection bar (count chips + "Marcar visibles").
 6. **Phones and Tablets (every screen works from 360px):**

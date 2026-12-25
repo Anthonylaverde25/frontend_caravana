@@ -166,4 +166,46 @@ export default tseslint.config({
         "import/no-extraneous-dependencies": "off",
         "camelcase": "off",
     },
+}, {
+    // The look of a screen comes from the theme: see AGENTS.md §4. Printed sheets, charts and maps are exempt.
+    files: ['src/ui/**/*.ts', 'src/ui/**/*.tsx', 'src/components/**/*.ts', 'src/components/**/*.tsx'],
+    ignores: [
+        'src/components/theme-layouts/**',
+        'src/components/field-map/**',
+        'src/components/contrast/**',
+        'src/components/print-sheet/**',
+        'src/ui/work-templates/templates/**',
+        'src/ui/work-templates/components/gallery/**',
+        'src/ui/work-templates/data/**',
+        'src/ui/livestock/template/**',
+        'src/ui/gestation/components/pedigree/**',
+        'src/ui/dashboard/theme/**',
+        'src/ui/assistant/utils/export*',
+        '**/simulation/**',
+        '**/mocks/**',
+        '**/paper/**',
+        '**/map/**',
+        '**/*{Print,Sheet,Chart,Curve,Plot,Pdf}*',
+        '**/*{print,chart,Color,Palette}*'
+    ],
+    rules: {
+        "no-restricted-syntax": ["warn",
+            {
+                "selector": "Property[key.name=/^(color|bgcolor|background|backgroundColor|border.*Color|outlineColor)$/] Literal[value=/^(#[0-9a-fA-F]{3,8}|rgba?[(].*)$/]",
+                "message": "Use a theme colour: primary, tone.<status>, text, background or divider (AGENTS.md §4)."
+            },
+            {
+                "selector": "Property[key.name='fontSize'] > Literal[value=/^[0-9.]+(rem|px|em)$/]",
+                "message": "Use a level of the type scale: min, support, data, section, title or figure (AGENTS.md §4)."
+            },
+            {
+                "selector": "Property[key.name='fontSize'] > Literal[raw=/^(9|10|11|13|15)$|^[0-9]+[.][0-9]+$/]",
+                "message": "Use a level of the type scale: min, support, data, section, title or figure (AGENTS.md §4)."
+            },
+            {
+                "selector": "Property[key.name='textTransform'] > Literal[value='uppercase']",
+                "message": "Labels are written in sentence case, not in capitals (AGENTS.md §4)."
+            }
+        ]
+    }
 });

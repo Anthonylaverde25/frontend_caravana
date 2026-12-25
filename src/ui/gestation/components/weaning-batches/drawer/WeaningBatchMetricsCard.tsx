@@ -54,7 +54,7 @@ export const WeaningBatchMetricsCard: React.FC<WeaningBatchMetricsCardProps> = (
             Total Terneros
           </Typography>
           <Typography variant="h6" sx={{ fontWeight: 600, mt: 0.25 }}>
-            {calvesCount} <span style={{ fontSize: '0.75rem', fontWeight: 500 }}>cab</span>
+            {calvesCount} <Box component="span" sx={{ fontSize: 'min', fontWeight: 500 }}>cab</Box>
           </Typography>
         </Box>
 

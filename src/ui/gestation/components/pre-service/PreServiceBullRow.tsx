@@ -37,7 +37,6 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
 }) => {
   const navigate = useNavigate();
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
   const isEven = index % 2 === 1;
 
   const zebraBg = alpha(theme.palette.text.primary, 0.02);
@@ -169,8 +168,6 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
                 borderColor:
                   bull.scrotal_circumference_cm && bull.scrotal_circumference_cm < 28
                     ? 'tone.danger.main'
-                    : isDark
-                    ? 'rgba(255, 255, 255, 0.12)'
                     : 'divider',
                 color:
                   bull.scrotal_circumference_cm && bull.scrotal_circumference_cm < 28 ? 'tone.danger.main' : 'text.primary',
@@ -189,8 +186,6 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
                 borderColor:
                   bull.body_condition_score && bull.body_condition_score < 2
                     ? 'tone.danger.main'
-                    : isDark
-                    ? 'rgba(255, 255, 255, 0.12)'
                     : 'divider',
               }}
             />

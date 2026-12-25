@@ -1188,10 +1188,10 @@ export const PortalLabReportDialog: React.FC<Props> = ({
                 fontWeight: 600,
                 borderRadius: "6px",
                 textTransform: "none",
-                bgcolor: 'tone.done.main',
+                bgcolor: 'primary.main',
                 color: 'success.contrastText',
                 boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
-                "&:hover": { bgcolor: 'tone.done.main' },
+                "&:hover": { bgcolor: 'primary.dark' },
               }}
             >
               {isSaving ? "Registrando..." : "Firmar informe"}

@@ -90,7 +90,7 @@ export function SexVolumeMatrixTable({
 								fontVariantNumeric: 'tabular-nums'
 							}}
 						>
-							{formatNumber(data.heads)} <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>cab.</span>
+							{formatNumber(data.heads)} <Box component="span" sx={{ fontSize: 'min', fontWeight: 600 }}>cab.</Box>
 						</Typography>
 						<Chip
 							size="small"

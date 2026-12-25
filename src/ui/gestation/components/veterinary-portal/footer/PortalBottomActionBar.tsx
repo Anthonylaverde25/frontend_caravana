@@ -122,7 +122,7 @@ export const PortalBottomActionBar: React.FC<PortalBottomActionBarProps> = ({
           <Button
             size="small"
             variant="contained"
-            color="success"
+            color="primary"
             disabled={isSigning}
             onClick={onSign}
             startIcon={
@@ -141,8 +141,8 @@ export const PortalBottomActionBar: React.FC<PortalBottomActionBarProps> = ({
               height: 32,
               px: 2.5,
               borderRadius: "6px",
-              bgcolor: 'tone.done.main',
-              "&:hover": { bgcolor: 'tone.done.main' },
+              bgcolor: 'primary.main',
+              "&:hover": { bgcolor: 'primary.dark' },
             }}
           >
             Firmar dictamen con M.P. {cleanLicense}

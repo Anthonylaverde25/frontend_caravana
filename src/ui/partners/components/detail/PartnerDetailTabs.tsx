@@ -67,7 +67,7 @@ export default function PartnerDetailTabs({
 							fontWeight: active ? 600 : 400,
 							color: active ? 'text.primary' : 'text.secondary',
 							borderBottom: 2,
-							borderColor: active ? 'text.primary' : 'transparent',
+							borderColor: active ? 'primary.main' : 'transparent',
 							'&:hover': { color: 'text.primary' }
 						}}
 					>

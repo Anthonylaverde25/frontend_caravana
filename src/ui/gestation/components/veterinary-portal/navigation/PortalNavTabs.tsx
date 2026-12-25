@@ -165,26 +165,26 @@ export const PortalNavTabs: React.FC<PortalNavTabsProps> = ({
                     borderRadius: "6px",
                     color: isSelected
                       ? isDark
-                        ? "success.light"
-                        : "success.dark"
+                        ? "primary.main"
+                        : "primary.main"
                       : "text.secondary",
                     bgcolor: isSelected
-                      ? 'tone.done.soft'
+                      ? 'primary.soft'
                       : "transparent",
                     border: "1px solid",
                     borderColor: isSelected
-                      ? 'tone.done.main'
+                      ? 'primary.main'
                       : "transparent",
                     borderBottom: "1px solid",
                     borderBottomColor: isSelected
-                      ? 'tone.done.main'
+                      ? 'primary.main'
                       : "transparent",
                     textDecoration: "none !important",
                     transition: "all 0.15s ease-in-out",
                     "&:hover": {
                       textDecoration: "none !important",
                       bgcolor: isSelected
-                        ? 'tone.done.soft'
+                        ? 'primary.soft'
                         : 'action.hover',
                     },
                     "& .MuiButton-startIcon": {
@@ -203,10 +203,10 @@ export const PortalNavTabs: React.FC<PortalNavTabsProps> = ({
                         fontSize: 'min',
                         fontWeight: 600,
                         bgcolor: isSelected
-                          ? "success.light"
+                          ? "primary.main"
                           : "action.selected",
                         color: isSelected
-                          ? "success.contrastText"
+                          ? 'primary.contrastText'
                           : "text.secondary",
                       }}
                     />

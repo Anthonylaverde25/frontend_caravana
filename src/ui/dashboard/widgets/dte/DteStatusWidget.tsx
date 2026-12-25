@@ -177,12 +177,7 @@ export function DteStatusWidget({ instance }: WidgetRenderProps) {
 									sm: 0
 								},
 								borderColor: 'primary.main',
-								bgcolor: (theme) =>
-									isZero
-										? theme.palette.mode === 'dark'
-											? 'rgba(255,255,255,0.01)'
-											: 'rgba(15,23,42,0.012)'
-										: 'transparent'
+								bgcolor: isZero ? 'background.default' : 'transparent'
 							}}
 						>
 							<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 0.75 }}>

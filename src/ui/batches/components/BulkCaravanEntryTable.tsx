@@ -14,7 +14,8 @@ import {
   Stack,
   Paper,
   Container,
-  useTheme
+  useTheme,
+  alpha
 } from '@mui/material';
 import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
@@ -174,7 +175,7 @@ function BulkCaravanEntryTable({ batch }: { batch: Batch }) {
       height: '40px',
       color: theme.palette.text.primary,
       '&:hover': {
-        backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.02)'
+        backgroundColor: alpha(theme.palette.text.primary, 0.03)
       },
       '&.Mui-focused': {
         backgroundColor: theme.palette.background.paper,

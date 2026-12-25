@@ -83,13 +83,13 @@ export const PortalGridToolbar: React.FC<PortalGridToolbarProps> = ({
               textTransform: "none",
               height: 28,
               bgcolor: "background.paper",
-              color: "success.dark",
-              borderColor: 'tone.done.main',
+              color: "primary.main",
+              borderColor: 'primary.main',
               borderRadius: "4px",
               boxShadow: "0 1px 2px rgba(0,0,0,0.02)",
               "&:hover": {
-                bgcolor: 'tone.done.soft',
-                borderColor: "success.main",
+                bgcolor: 'primary.soft',
+                borderColor: "primary.main",
               },
             }}
           >
@@ -176,7 +176,7 @@ export const PortalGridToolbar: React.FC<PortalGridToolbarProps> = ({
           <Button
             size="small"
             variant="outlined"
-            color="success"
+            color="primary"
             onClick={onAddRow}
             startIcon={
               <FuseSvgIcon size={14}>heroicons-outline:plus</FuseSvgIcon>

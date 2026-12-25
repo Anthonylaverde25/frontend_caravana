@@ -504,8 +504,8 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
                 textTransform: 'none',
                 borderRadius: '6px',
                 px: 2.5,
-                bgcolor: successColor,
-                '&:hover': { bgcolor: 'tone.done.main' },
+                bgcolor: 'primary.main',
+                '&:hover': { bgcolor: 'primary.dark' },
               }}
             >
               {isSingleBull ? 'Guardar Revisación' : 'Guardar y Finalizar'}

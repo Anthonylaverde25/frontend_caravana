@@ -224,7 +224,7 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
             step: 0.5,
             style: {
               textAlign: "center",
-              fontSize: "0.78rem",
+              fontSize: "0.8125rem",
               padding: "4px 6px",
               height: 20,
             },
@@ -255,7 +255,7 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
             step: 0.5,
             style: {
               textAlign: "center",
-              fontSize: "0.78rem",
+              fontSize: "0.8125rem",
               padding: "4px 6px",
               height: 20,
             },
@@ -376,7 +376,7 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
           }
           inputProps={{
             style: {
-              fontSize: "0.78rem",
+              fontSize: "0.8125rem",
               padding: "4px 8px",
               height: 20,
             },

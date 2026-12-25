@@ -1,4 +1,4 @@
-import { Chip, TableBody, TableCell, TableHead, TableRow, Tooltip } from '@mui/material';
+import { Chip, TableBody, TableCell, TableHead, TableRow, Tooltip, Box } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { SheetGrid } from 'src/components/sheet-grid/SheetGrid';
 import { SheetGridStatusCell } from 'src/components/sheet-grid/SheetGridStatusCell';
@@ -62,7 +62,7 @@ export default function MembersGrid({
 							<strong>{member.user.name}</strong>
 							{member.is_self && ' (vos)'}
 							<br />
-							<span style={{ fontSize: '0.72rem', opacity: 0.7 }}>{member.user.email}</span>
+							<Box component="span" sx={{ fontSize: 'min', color: 'text.secondary' }}>{member.user.email}</Box>
 						</TableCell>
 						<TableCell sx={{ ...textCellSx, fontWeight: 600 }}>{member.role.name}</TableCell>
 						<TableCell sx={textCellSx}>

@@ -132,9 +132,9 @@ export const PortalHomeView: React.FC = () => {
         elevation={0}
         sx={{
           border: 1,
-          borderColor: 'tone.done.main',
+          borderColor: 'primary.main',
           borderRadius: "8px",
-          bgcolor: 'tone.done.soft',
+          bgcolor: 'primary.soft',
         }}
       >
         <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
@@ -167,7 +167,7 @@ export const PortalHomeView: React.FC = () => {
 
             <Button
               variant="contained"
-              color="success"
+              color="primary"
               size="large"
               onClick={() => navigate(`${basePath}/evaluacion`)}
               endIcon={<FuseSvgIcon size={18}>heroicons-outline:arrow-right</FuseSvgIcon>}
@@ -319,8 +319,8 @@ export const PortalHomeView: React.FC = () => {
                   sx={{
                     p: 1,
                     borderRadius: "8px",
-                    bgcolor: 'tone.done.soft',
-                    color: "success.main",
+                    bgcolor: 'primary.soft',
+                    color: "primary.main",
                     display: "flex",
                   }}
                 >

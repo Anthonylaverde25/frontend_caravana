@@ -287,7 +287,7 @@ export default function FiscalTotalsBox({
 									placeholder="0,00"
 									inputProps={{
 										inputMode: 'decimal',
-										style: { textAlign: 'right', fontWeight: 700, fontSize: '0.85rem' }
+										style: { textAlign: 'right', fontWeight: 600, fontSize: '0.875rem' }
 									}}
 									onChange={(e) => onDeclaredTotal(e.target.value)}
 									error={!!error}

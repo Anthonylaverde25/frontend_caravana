@@ -98,7 +98,7 @@ export function BulkWeightEntryTable({ batchName, caravans, onSave, onCancel }: 
       backgroundColor: 'transparent',
       height: '40px',
       '&:hover': {
-        backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.02)'
+        backgroundColor: alpha(theme.palette.text.primary, 0.03)
       },
       '&.Mui-focused': {
         backgroundColor: theme.palette.background.paper,

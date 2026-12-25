@@ -11,7 +11,9 @@ import {
   MenuItem,
   IconButton,
   Tooltip,
-  useTheme
+  useTheme,
+  type Theme,
+  alpha
 } from '@mui/material';
 import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import {
@@ -49,7 +51,7 @@ const cellStyle = (theme: any) => ({
   '&:last-child': { borderRight: 0 }
 });
 
-const inputSx = (theme: any, isDark: boolean) => ({
+const inputSx = (theme: Theme) => ({
   '& .MuiInputBase-root': {
     borderRadius: 0,
     fontSize: 'data',
@@ -57,7 +59,7 @@ const inputSx = (theme: any, isDark: boolean) => ({
     height: '40px',
     color: theme.palette.text.primary,
     '&:hover': {
-      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.02)'
+      backgroundColor: alpha(theme.palette.text.primary, 0.03)
     },
     '&.Mui-focused': {
       backgroundColor: theme.palette.background.paper,
@@ -81,7 +83,6 @@ function Rep01Row({
   index,
   onCellEdit,
   onRemoveRow,
-  isDark,
   theme,
   zebraBg,
   headerBg,
@@ -172,7 +173,7 @@ function Rep01Row({
             fullWidth
             variant="outlined"
             sx={{
-              ...inputSx(theme, isDark),
+              ...inputSx(theme),
               '& input': {
                 padding: '8px 12px',
                 paddingRight: getFieldMeta('identification').confidence < 0.95 ? '32px' : '12px',
@@ -205,7 +206,7 @@ function Rep01Row({
             fullWidth
             variant="outlined"
             sx={{
-              ...inputSx(theme, isDark),
+              ...inputSx(theme),
               '& input': {
                 padding: '8px 12px',
                 paddingRight: getFieldMeta('category').confidence < 0.95 ? '32px' : '12px'
@@ -231,7 +232,7 @@ function Rep01Row({
             fullWidth
             variant="outlined"
             sx={{
-              ...inputSx(theme, isDark),
+              ...inputSx(theme),
               '& .MuiSelect-select': {
                 paddingRight: getFieldMeta('diagnosis').confidence < 0.95 ? '48px !important' : '24px !important',
                 display: 'flex',
@@ -271,7 +272,7 @@ function Rep01Row({
             variant="outlined"
             disabled={!isPregnant}
             sx={{
-              ...inputSx(theme, isDark),
+              ...inputSx(theme),
               '& .MuiSelect-select': {
                 paddingRight: getFieldMeta('gestational_stage').confidence < 0.95 ? '48px !important' : '24px !important',
                 display: 'flex',
@@ -303,7 +304,7 @@ function Rep01Row({
             fullWidth
             variant="outlined"
             sx={{
-              ...inputSx(theme, isDark),
+              ...inputSx(theme),
               '& input': {
                 padding: '8px 12px',
                 paddingRight: getFieldMeta('observations').confidence < 0.95 ? '32px' : '12px'

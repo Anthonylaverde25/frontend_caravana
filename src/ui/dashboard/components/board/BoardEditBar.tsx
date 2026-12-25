@@ -44,7 +44,7 @@ export function BoardEditBar({ boardName, onDiscard, onSave }: BoardEditBarProps
 					color: BAR_TEXT,
 					fontWeight: 600,
 					textTransform: 'none',
-					'&:hover': { bgcolor: 'rgba(255,255,255,0.12)' }
+					'&:hover': { bgcolor: 'primary.dark' }
 				}}
 			>
 				Descartar
