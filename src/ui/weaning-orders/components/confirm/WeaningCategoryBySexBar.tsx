@@ -64,13 +64,13 @@ export const WeaningCategoryBySexBar: React.FC<WeaningCategoryBySexBarProps> = (
         C/S nueva por sexo:
       </Typography>
       <Box>
-        <Typography variant="caption" sx={{ fontWeight: 700 }}>
+        <Typography variant="caption" sx={{ fontWeight: 600 }}>
           Machos
         </Typography>
         <CategoryChangeCell current={null} value={males} onChange={setMales} sex="M" ariaLabel="C/S nueva de los machos" allowedCategoryCodes={weaningCategoryCodes('M', null)} />
       </Box>
       <Box>
-        <Typography variant="caption" sx={{ fontWeight: 700 }}>
+        <Typography variant="caption" sx={{ fontWeight: 600 }}>
           Hembras
         </Typography>
         <CategoryChangeCell current={null} value={females} onChange={setFemales} sex="H" ariaLabel="C/S nueva de las hembras" allowedCategoryCodes={weaningCategoryCodes('H', null)} />

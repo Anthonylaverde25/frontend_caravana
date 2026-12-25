@@ -96,13 +96,13 @@ export const AttachmentDropzone: React.FC<AttachmentDropzoneProps> = ({
       )}
 
       {oversized.length > 0 && (
-        <Alert severity="error" sx={{ mt: 1.5, fontSize: '0.8rem', py: 0.5 }}>
+        <Alert severity="error" sx={{ mt: 1.5, fontSize: 'support', py: 0.5 }}>
           {oversized.length} archivo(s) superan los {maxSizeMb} MB y serán rechazados por el servidor.
         </Alert>
       )}
 
       {heic.length > 0 && (
-        <Alert severity="info" sx={{ mt: 1.5, fontSize: '0.8rem', py: 0.5 }}>
+        <Alert severity="info" sx={{ mt: 1.5, fontSize: 'support', py: 0.5 }}>
           Las fotos HEIC de iPhone se archivan correctamente, pero el navegador no puede
           previsualizarlas. Quedan marcadas para conversión.
         </Alert>

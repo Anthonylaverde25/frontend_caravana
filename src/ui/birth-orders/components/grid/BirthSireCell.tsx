@@ -17,7 +17,7 @@ interface BirthSireCellProps {
   sx: object;
 }
 
-const hintSx = { ml: 1, fontSize: '0.72rem', fontWeight: 600, color: 'warning.main' } as const;
+const hintSx = { ml: 1, fontSize: 'min', fontWeight: 600, color: 'warning.main' } as const;
 
 /**
  * The sire of a live calf: optional. Empty means "what the gestation says" — its confirmed sire —

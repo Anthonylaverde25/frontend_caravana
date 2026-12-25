@@ -79,7 +79,7 @@ export const PortalBullEvaluationRow: React.FC<
         label={bull.aptitude_status}
         size="small"
         variant="outlined"
-        sx={{ height: 18, fontSize: "0.65rem", mt: 0.25 }}
+        sx={{ height: 18, fontSize: 'min', mt: 0.25 }}
       />
     </TableCell>
 
@@ -99,7 +99,7 @@ export const PortalBullEvaluationRow: React.FC<
         }
         sx={{
           bgcolor: "action.hover",
-          "& .MuiFilledInput-input": { py: 0.75, fontSize: "0.8rem" },
+          "& .MuiFilledInput-input": { py: 0.75, fontSize: 'support' },
         }}
       />
     </TableCell>
@@ -120,7 +120,7 @@ export const PortalBullEvaluationRow: React.FC<
         }
         sx={{
           bgcolor: "action.hover",
-          "& .MuiFilledInput-input": { py: 0.75, fontSize: "0.8rem" },
+          "& .MuiFilledInput-input": { py: 0.75, fontSize: 'support' },
         }}
       />
     </TableCell>
@@ -138,7 +138,7 @@ export const PortalBullEvaluationRow: React.FC<
         }
         sx={{
           bgcolor: "action.hover",
-          "& .MuiFilledInput-input": { py: 0.75, fontSize: "0.8rem" },
+          "& .MuiFilledInput-input": { py: 0.75, fontSize: 'support' },
         }}
       >
         {LIBIDO_OPTIONS.map((option) => (
@@ -167,7 +167,7 @@ export const PortalBullEvaluationRow: React.FC<
           }
           sx={{
             bgcolor: "action.hover",
-            "& .MuiFilledInput-input": { py: 0.75, fontSize: "0.8rem" },
+            "& .MuiFilledInput-input": { py: 0.75, fontSize: 'support' },
           }}
         >
           {RESULT_OPTIONS.map((option) => (
@@ -192,7 +192,7 @@ export const PortalBullEvaluationRow: React.FC<
         }
         sx={{
           bgcolor: "action.hover",
-          "& .MuiFilledInput-input": { py: 0.75, fontSize: "0.8rem" },
+          "& .MuiFilledInput-input": { py: 0.75, fontSize: 'support' },
         }}
       />
     </TableCell>

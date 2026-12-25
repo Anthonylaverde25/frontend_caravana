@@ -45,7 +45,7 @@ export const PortalSupervisionBar: React.FC<Props> = ({
               fontWeight: 600,
               textTransform: "none",
               borderRadius: "6px",
-              fontSize: "0.78rem",
+              fontSize: 'support',
               px: 1.5,
             }}
           >
@@ -53,7 +53,7 @@ export const PortalSupervisionBar: React.FC<Props> = ({
           </Button>
         )}
         <Box>
-          <Typography variant="subtitle2" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
             Supervisión del portal profesional
           </Typography>
           <Typography variant="caption" color="text.secondary">

@@ -14,7 +14,7 @@ interface TactoRoundCardProps {
   onRoundDate: (date: string) => void;
 }
 
-const buttonSx = { textTransform: 'none', fontWeight: 700, justifyContent: 'flex-start' } as const;
+const buttonSx = { textTransform: 'none', fontWeight: 600, justifyContent: 'flex-start' } as const;
 
 /**
  * "2. Ronda": its day (the closing day too, in close mode) and the paper alternative: the REP-01

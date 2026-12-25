@@ -249,10 +249,10 @@ function FlowContent({ focusedCaravanId, onChangeFocusedCaravanId, onOpenMatingA
 
 	return (
 		<Box sx={{ width: '100%' }}>
-			<Paper elevation={0} variant="outlined" sx={{ p: 2, mb: 2, borderRadius: '8px', bgcolor: isDark ? 'rgba(255,255,255,0.02)' : '#f8fafc' }}>
+			<Paper elevation={0} variant="outlined" sx={{ p: 2, mb: 2, borderRadius: '8px', bgcolor: 'background.default' }}>
 				<Stack direction={{ xs: 'column', md: 'row' }} spacing={2} justifyContent="space-between" alignItems={{ xs: 'stretch', md: 'center' }}>
 					<Box sx={{ flex: 1, minWidth: { xs: '100%', md: 340 } }}>
-						<Typography variant="caption" sx={{ fontWeight: 700, mb: 0.5, color: 'text.secondary', display: 'block', textTransform: 'uppercase', fontSize: '0.7rem' }}>
+						<Typography variant="caption" sx={{ fontWeight: 600, mb: 0.5, color: 'text.secondary', display: 'block', fontSize: 'min' }}>
 							Enfocar Animal en el Grafo (4G Ascendencia + 2G Descendencia)
 						</Typography>
 						<Autocomplete
@@ -281,7 +281,7 @@ function FlowContent({ focusedCaravanId, onChangeFocusedCaravanId, onOpenMatingA
 							size="small"
 							startIcon={<FuseSvgIcon size={18}>heroicons-outline:arrows-up-down</FuseSvgIcon>}
 							onClick={() => setDirection((prev) => (prev === 'TB' ? 'LR' : 'TB'))}
-							sx={{ textTransform: 'none', fontWeight: 700 }}
+							sx={{ textTransform: 'none', fontWeight: 600 }}
 						>
 							{direction === 'TB' ? 'Vertical' : 'Horizontal'}
 						</Button>
@@ -290,7 +290,7 @@ function FlowContent({ focusedCaravanId, onChangeFocusedCaravanId, onOpenMatingA
 							size="small"
 							startIcon={<FuseSvgIcon size={18}>heroicons-outline:arrows-pointing-out</FuseSvgIcon>}
 							onClick={() => fitView({ padding: 0.2, duration: 500 })}
-							sx={{ textTransform: 'none', fontWeight: 700 }}
+							sx={{ textTransform: 'none', fontWeight: 600 }}
 						>
 							Ajustar (Fit)
 						</Button>
@@ -300,7 +300,7 @@ function FlowContent({ focusedCaravanId, onChangeFocusedCaravanId, onOpenMatingA
 							size="small"
 							startIcon={<FuseSvgIcon size={18}>heroicons-outline:sparkles</FuseSvgIcon>}
 							onClick={() => onOpenMatingAdvisor(pedigree?.animal.id, pedigree?.animal.sex)}
-							sx={{ textTransform: 'none', fontWeight: 800 }}
+							sx={{ textTransform: 'none', fontWeight: 600 }}
 						>
 							Simular Cruza
 						</Button>
@@ -308,7 +308,7 @@ function FlowContent({ focusedCaravanId, onChangeFocusedCaravanId, onOpenMatingA
 				</Stack>
 			</Paper>
 
-			<Paper elevation={0} variant="outlined" sx={{ height: 640, borderRadius: '8px', overflow: 'hidden', bgcolor: isDark ? '#090d16' : '#f8fafc', position: 'relative' }}>
+			<Paper elevation={0} variant="outlined" sx={{ height: 640, borderRadius: '8px', overflow: 'hidden', bgcolor: 'background.default', position: 'relative' }}>
 				{isLoadingPedigree ? (
 					<Box sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5 }}>
 						<CircularProgress size={28} />
@@ -322,7 +322,7 @@ function FlowContent({ focusedCaravanId, onChangeFocusedCaravanId, onOpenMatingA
 							nodeStrokeColor={(n) => ((n.data as unknown as CattleNodeData)?.sex === 'M' ? '#0284c7' : '#db2777')}
 							nodeColor={(n) => ((n.data as unknown as CattleNodeData)?.sex === 'M' ? '#e0f2fe' : '#fce7f3')}
 							nodeBorderRadius={4}
-							style={{ background: isDark ? '#1e293b' : '#ffffff', border: `1px solid ${theme.palette.divider}`, borderRadius: 8 }}
+							style={{ background: theme.palette.background.paper, border: `1px solid ${theme.palette.divider}`, borderRadius: 8 }}
 						/>
 					</ReactFlow>
 				)}
@@ -339,7 +339,7 @@ function FlowContent({ focusedCaravanId, onChangeFocusedCaravanId, onOpenMatingA
 					<>
 						<DialogTitle sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
 							<Box>
-								<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, fontFamily: 'monospace' }}>
+								<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
 									{formatNodeTag(clickedNode.identification, clickedNode.label)}
 								</Typography>
 								<Typography variant="caption" color="text.secondary">
@@ -364,7 +364,7 @@ function FlowContent({ focusedCaravanId, onChangeFocusedCaravanId, onOpenMatingA
 										<Chip
 											size="small"
 											label={formatInbreedingBadge(clickedNode.fx, clickedNode.fxRisk, clickedNode.fMin, clickedNode.fMax)}
-											sx={{ fontWeight: 700, bgcolor: clickedPalette.bg, color: clickedPalette.text, border: '1px solid', borderColor: clickedPalette.border }}
+											sx={{ fontWeight: 600, bgcolor: clickedPalette.bg, color: clickedPalette.text, border: '1px solid', borderColor: clickedPalette.border }}
 										/>
 									</Box>
 								)}
@@ -409,14 +409,14 @@ function FlowContent({ focusedCaravanId, onChangeFocusedCaravanId, onOpenMatingA
 												setClickedNode(null);
 												onOpenMatingAdvisor(id, sex);
 											}}
-											sx={{ textTransform: 'none', fontWeight: 700, boxShadow: 'none' }}
+											sx={{ textTransform: 'none', fontWeight: 600, boxShadow: 'none' }}
 										>
 											Simular Cruza
 										</Button>
 									</Stack>
 								</>
 							) : (
-								<Button variant="contained" onClick={() => setClickedNode(null)} sx={{ ml: 'auto', textTransform: 'none', fontWeight: 700 }}>
+								<Button variant="contained" onClick={() => setClickedNode(null)} sx={{ ml: 'auto', textTransform: 'none', fontWeight: 600 }}>
 									Cerrar
 								</Button>
 							)}

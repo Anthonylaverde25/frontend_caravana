@@ -17,7 +17,7 @@ export default function PedigreeAncestorChip({
 }: PedigreeAncestorChipProps) {
 	if (!ancestor) {
 		return (
-			<Typography variant="caption" sx={{ color: 'text.disabled', fontStyle: 'italic', fontSize: '0.72rem' }}>
+			<Typography variant="caption" sx={{ color: 'text.disabled', fontStyle: 'italic', fontSize: 'min' }}>
 				{fallbackLabel}
 			</Typography>
 		);
@@ -31,22 +31,22 @@ export default function PedigreeAncestorChip({
 			size="small"
 			label={isSemen ? `${tag} (Semen)` : tag}
 			sx={{
-				fontWeight: 700,
-				fontSize: '0.72rem',
+				fontWeight: 600,
+				fontSize: 'min',
 				height: 22,
 				bgcolor: isSemen
-					? isDark ? 'rgba(99, 102, 241, 0.16)' : '#eef2ff'
+					? 'primary.soft'
 					: isMale
 					? isDark ? 'rgba(56, 189, 248, 0.12)' : '#e0f2fe'
 					: isDark ? 'rgba(244, 114, 182, 0.12)' : '#fce7f3',
 				color: isSemen
-					? isDark ? '#a5b4fc' : '#4338ca'
+					? 'primary.main'
 					: isMale
 					? isDark ? '#38bdf8' : '#0369a1'
 					: isDark ? '#f472b6' : '#be185d',
 				border: '1px solid',
 				borderColor: isSemen
-					? isDark ? 'rgba(99, 102, 241, 0.35)' : '#c7d2fe'
+					? 'divider'
 					: isMale
 					? isDark ? 'rgba(56, 189, 248, 0.3)' : '#bae6fd'
 					: isDark ? 'rgba(244, 114, 182, 0.3)' : '#fbcfe8',

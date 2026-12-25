@@ -24,7 +24,7 @@ export default function FemalesVerdictDialog({ open, onClose, order, batchName, 
     >
       <Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
         <Box>
-          <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
             Vientres ({order.female_caravan_ids.length})
           </Typography>
           <Typography variant="caption" color="text.secondary">

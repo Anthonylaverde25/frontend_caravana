@@ -74,7 +74,7 @@ export const ServiceOrderInbreedingNotice: React.FC<ServiceOrderInbreedingNotice
 
 	if (isLoading) {
 		return (
-			<Alert severity="info" icon={<CircularProgress size={16} />} sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.5 }}>
+			<Alert severity="info" icon={<CircularProgress size={16} />} sx={{ borderRadius: '6px', fontSize: 'support', py: 0.5 }}>
 				Evaluando riesgo de consanguinidad en el motor genético...
 			</Alert>
 		);
@@ -83,8 +83,8 @@ export const ServiceOrderInbreedingNotice: React.FC<ServiceOrderInbreedingNotice
 	if (risky.length === 0) return null;
 
 	return (
-		<Alert severity="warning" sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.5 }}>
-			<Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 700 }}>
+		<Alert severity="warning" sx={{ borderRadius: '6px', fontSize: 'support', py: 0.5 }}>
+			<Typography variant="body2" sx={{ fontSize: 'support', fontWeight: 600 }}>
 				{risky.length === 1
 					? '1 vientre con riesgo de consanguinidad'
 					: `${risky.length} vientres con riesgo de consanguinidad`}

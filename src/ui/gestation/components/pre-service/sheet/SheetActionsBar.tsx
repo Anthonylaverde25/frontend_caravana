@@ -45,7 +45,7 @@ export const SheetActionsBar: React.FC<Props> = ({
       onClick={onClose}
       disabled={!canClose || isSaving}
       startIcon={<FuseSvgIcon size={18}>heroicons-outline:document-check</FuseSvgIcon>}
-      sx={{ fontWeight: 700, textTransform: 'none', borderRadius: '6px', px: 2.5, boxShadow: 'none' }}
+      sx={{ fontWeight: 600, textTransform: 'none', borderRadius: '6px', px: 2.5, boxShadow: 'none' }}
     >
       Cerrar planilla ({rowsCount})
     </Button>

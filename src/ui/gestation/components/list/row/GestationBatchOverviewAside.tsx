@@ -16,13 +16,13 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 		<>
 			<Typography
 				component="dt"
-				sx={{ fontSize: '0.8rem', color: 'text.secondary' }}
+				sx={{ fontSize: 'support', color: 'text.secondary' }}
 			>
 				{label}
 			</Typography>
 			<Typography
 				component="dd"
-				sx={{ m: 0, fontSize: '0.8rem', fontWeight: 600, textAlign: 'right' }}
+				sx={{ m: 0, fontSize: 'support', fontWeight: 600, textAlign: 'right' }}
 			>
 				{children}
 			</Typography>
@@ -75,7 +75,7 @@ export function GestationBatchOverviewAside({ stats }: GestationBatchOverviewAsi
 					flexWrap="wrap"
 					useFlexGap
 					spacing={1}
-					sx={{ fontSize: '0.76rem' }}
+					sx={{ fontSize: 'support' }}
 				>
 					<Stack
 						direction="row"
@@ -135,7 +135,7 @@ export function GestationBatchOverviewAside({ stats }: GestationBatchOverviewAsi
 					{stats.overdueCount > 0 ? (
 						<Typography
 							component="span"
-							sx={{ fontSize: '0.8rem', fontWeight: 700, color: 'warning.dark' }}
+							sx={{ fontSize: 'support', fontWeight: 600, color: 'warning.dark' }}
 						>
 							{`${stats.overdueCount} cab.`}
 						</Typography>

@@ -28,7 +28,7 @@ export default function SemenInventoryToolbar({ search, onSearch, tanks, warehou
 				))}
 			</TextField>
 			<FormControlLabel control={<Switch size="small" checked={withBalance} onChange={(e) => onWithBalance(e.target.checked)} />}
-				label="Sólo con saldo" sx={{ '& .MuiFormControlLabel-label': { fontSize: '0.85rem' } }} />
+				label="Sólo con saldo" sx={{ '& .MuiFormControlLabel-label': { fontSize: 'data' } }} />
 		</Stack>
 	);
 }

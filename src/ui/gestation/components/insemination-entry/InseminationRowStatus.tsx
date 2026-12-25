@@ -33,13 +33,13 @@ export default function InseminationRowStatus({ error, unidentified, live, canAd
             {canAddAnother && (
               <MenuItem onClick={() => { setAnchor(null); onAddAnother(); }}>
                 <ListItemIcon><FuseSvgIcon size={16}>heroicons-outline:plus</FuseSvgIcon></ListItemIcon>
-                <ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>Agregar otra inseminación</ListItemText>
+                <ListItemText primaryTypographyProps={{ fontSize: 'support' }}>Agregar otra inseminación</ListItemText>
               </MenuItem>
             )}
             {voidable.map((insemination) => (
               <MenuItem key={insemination.id} onClick={() => { setAnchor(null); onVoid?.(insemination.id); }}>
                 <ListItemIcon><FuseSvgIcon size={16} color="error">heroicons-outline:x-circle</FuseSvgIcon></ListItemIcon>
-                <ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>Anular la del {formatDay(insemination.inseminated_on)}</ListItemText>
+                <ListItemText primaryTypographyProps={{ fontSize: 'support' }}>Anular la del {formatDay(insemination.inseminated_on)}</ListItemText>
               </MenuItem>
             ))}
           </Menu>

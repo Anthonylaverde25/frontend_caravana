@@ -5,7 +5,6 @@ import {
   Stack,
   Paper,
   Radio,
-  useTheme,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 
@@ -23,49 +22,49 @@ export const REPLACEMENT_REASONS: ReplacementReasonOption[] = [
     label: 'Manquera / Afección Podal',
     description: 'Claudicación, pezuñas, gabarro o artritis que impide el desplazamiento y la monta.',
     icon: 'heroicons-outline:exclamation-circle',
-    color: '#d97706',
+    color: 'tone.attention.main',
   },
   {
     value: 'PENIS_INJURY',
     label: 'Lesión Peneana / Prepucial',
     description: 'Acrobustitis, hematoma o traumatismo en cópula que imposibilita la cópula efectiva.',
     icon: 'heroicons-outline:shield-exclamation',
-    color: '#dc2626',
+    color: 'tone.danger.main',
   },
   {
     value: 'LOW_LIBIDO_RINCONERO',
     label: 'Toro Rinconero / Baja Libido',
     description: 'Apatía sexual: ejemplar aislado en rincones/aguadas sin buscar ni seguir hembras en celo.',
     icon: 'heroicons-outline:eye-slash',
-    color: '#475569',
+    color: 'text.secondary',
   },
   {
     value: 'AGGRESSION',
     label: 'Agresividad Extrema / Peleas',
     description: 'Dominancia violenta con peleas continuas, riesgo de lesiones a otros toros o rotura de alambrados.',
     icon: 'heroicons-outline:bolt',
-    color: '#e11d48',
+    color: 'tone.danger.main',
   },
   {
     value: 'DEATH',
     label: 'Muerte en Potrero',
     description: 'Baja física del reproductor en el campo durante la temporada activa.',
     icon: 'heroicons-outline:no-symbol',
-    color: '#0f172a',
+    color: 'text.primary',
   },
   {
     value: 'SANITARY_REJECTION',
     label: 'Rechazo Sanitario',
     description: 'Positivo a enfermedad contagiosa (Tricomonas, Campylobacter, Brucelosis): sale del rodeo de inmediato.',
     icon: 'heroicons-outline:shield-exclamation',
-    color: '#b91c1c',
+    color: 'tone.danger.main',
   },
   {
     value: 'OTHER',
     label: 'Otra Causa Veterinaria',
     description: 'Criterio clínico particular especificado en las notas de campo.',
     icon: 'heroicons-outline:clipboard-document-list',
-    color: '#2563eb',
+    color: 'primary.main',
   },
 ];
 
@@ -78,12 +77,10 @@ export const ReplacementReasonSelector: React.FC<ReplacementReasonSelectorProps>
   selectedReason,
   onSelectReason,
 }) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   return (
     <Stack spacing={1.5}>
-      <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>
+      <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.primary' }}>
         Motivo Clínico / Diagnóstico de la Sustitución *
       </Typography>
 
@@ -106,14 +103,10 @@ export const ReplacementReasonSelector: React.FC<ReplacementReasonSelectorProps>
                 p: 1.5,
                 borderRadius: '8px',
                 border: 2,
-                borderColor: isSelected ? 'primary.main' : isDark ? 'divider' : '#e2e8f0',
+                borderColor: isSelected ? 'primary.main' : 'divider',
                 bgcolor: isSelected
-                  ? isDark
-                    ? 'rgba(10, 110, 209, 0.12)'
-                    : '#f0f7ff'
-                  : isDark
-                  ? 'background.paper'
-                  : '#ffffff',
+                  ? 'primary.soft'
+                  : 'background.paper',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease-in-out',
                 display: 'flex',
@@ -121,7 +114,7 @@ export const ReplacementReasonSelector: React.FC<ReplacementReasonSelectorProps>
                 gap: 1.25,
                 '&:hover': {
                   borderColor: isSelected ? 'primary.main' : 'primary.light',
-                  bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#f8fafc',
+                  bgcolor: 'action.hover',
                 },
               }}
             >
@@ -151,8 +144,8 @@ export const ReplacementReasonSelector: React.FC<ReplacementReasonSelectorProps>
                   <Typography
                     variant="body2"
                     sx={{
-                      fontWeight: 700,
-                      fontSize: '0.82rem',
+                      fontWeight: 600,
+                      fontSize: 'support',
                       color: isSelected ? 'primary.main' : 'text.primary',
                     }}
                   >

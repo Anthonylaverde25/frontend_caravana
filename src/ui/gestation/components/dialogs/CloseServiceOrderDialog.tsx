@@ -145,11 +145,11 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1 } }}>
       <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1.5, borderBottom: (t) => `1px solid ${t.palette.divider}` }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: '8px', bgcolor: (t) => (t.palette.mode === 'dark' ? 'rgba(239, 68, 68, 0.2)' : '#fee2e2'), color: '#dc2626' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 38, height: 38, borderRadius: '8px', bgcolor: 'tone.danger.soft', color: 'tone.danger.main' }}>
             <FuseSvgIcon size={22}>lucide:flag</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700, fontSize: '1.05rem', lineHeight: 1.2 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, fontSize: 'section', lineHeight: 1.2 }}>
               Retirar torada
             </Typography>
             <Typography variant="caption" color="text.secondary">
@@ -167,7 +167,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
           <WithdrawalOrderBanner order={order} batch={batch} />
 
           <Box>
-            <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: 'text.secondary', mb: 0.8, display: 'block' }}>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', mb: 0.8, display: 'block' }}>
               1. Fecha Efectiva de Retiro de Toros
             </Typography>
             <TextField
@@ -208,7 +208,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
           />
 
           <Box>
-            <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: 'text.secondary', mb: 0.8, display: 'block' }}>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', mb: 0.8, display: 'block' }}>
               {hasBulls ? 3 : 2}. Observaciones Zootécnicas de Cierre
             </Typography>
             <TextField
@@ -242,7 +242,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
           onClick={handleSubmit}
           disabled={isPending}
           startIcon={isPending ? <CircularProgress size={16} color="inherit" /> : <FuseSvgIcon size={18}>lucide:check-circle</FuseSvgIcon>}
-          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', bgcolor: '#dc2626', '&:hover': { bgcolor: '#b91c1c' } }}
+          sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', bgcolor: 'tone.danger.main', '&:hover': { bgcolor: 'tone.danger.main' } }}
         >
           {isPending ? 'Retirando…' : 'Confirmar retiro de torada'}
         </Button>

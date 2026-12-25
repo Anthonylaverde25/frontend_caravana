@@ -59,7 +59,6 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
   evaluatedCount,
 }) => {
   const theme = useTheme();
-  const isDark = theme.palette.mode === "dark";
 
   const percentage = useMemo(() => {
     if (totalBulls === 0) return 0;
@@ -72,15 +71,13 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
     p: 1.75,
     borderRight: "1px solid",
     borderBottom: "1px solid",
-    borderColor: isDark ? "rgba(255, 255, 255, 0.08)" : "#e2e8f0",
+    borderColor: theme.palette.divider,
   };
 
   const facetLabelStyle = {
-    fontSize: "0.68rem",
-    fontWeight: 700,
-    textTransform: "uppercase" as const,
+    fontSize: 'min',
+    fontWeight: 600,
     color: "text.secondary",
-    letterSpacing: "0.04em",
     display: "block",
   };
 
@@ -97,10 +94,8 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
         sx={{
           p: { xs: 2, sm: 2.5 },
           borderBottom: 1,
-          borderColor: isDark ? "rgba(255, 255, 255, 0.06)" : "#f1f5f9",
-          bgcolor: isDark
-            ? "rgba(255, 255, 255, 0.01)"
-            : "rgba(248, 250, 252, 0.5)",
+          borderColor: 'divider',
+          bgcolor: 'background.default',
         }}
       >
         <Stack
@@ -115,8 +110,8 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
                 p: 1,
                 borderRadius: "6px",
                 border: 1,
-                borderColor: isDark ? "rgba(16, 185, 129, 0.3)" : "#bbf7d0",
-                bgcolor: isDark ? "rgba(16, 185, 129, 0.15)" : "#f0fdf4",
+                borderColor: 'tone.done.main',
+                bgcolor: 'tone.done.soft',
                 color: "success.dark",
                 display: "flex",
                 alignItems: "center",
@@ -137,8 +132,8 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
               >
                 <Typography
                   sx={{
-                    fontSize: "0.95rem",
-                    fontWeight: 700,
+                    fontSize: 'section',
+                    fontWeight: 600,
                     color: "text.primary",
                     lineHeight: 1.2,
                   }}
@@ -152,8 +147,8 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
                   variant="outlined"
                   sx={{
                     height: 20,
-                    fontSize: "0.66rem",
-                    fontWeight: 700,
+                    fontSize: 'min',
+                    fontWeight: 600,
                     borderRadius: "4px",
                   }}
                 />
@@ -162,7 +157,7 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
                 variant="caption"
                 sx={{
                   color: "text.secondary",
-                  fontSize: "0.74rem",
+                  fontSize: 'min',
                   mt: 0.25,
                   display: "block",
                 }}
@@ -201,9 +196,9 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
               style={{
                 width: "100%",
                 borderRadius: "4px",
-                border: "1px solid #cbd5e1",
-                backgroundColor: isDark ? "#1e293b" : "#ffffff",
-                color: isDark ? "#f8fafc" : "#1e293b",
+                border: 1, borderColor: "divider",
+                backgroundColor: theme.palette.background.paper,
+                color: theme.palette.text.primary,
                 padding: "4px 6px",
                 fontSize: "0.78rem",
                 fontWeight: 600,
@@ -218,7 +213,7 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
             </select>
           </Box>
           <Typography
-            sx={{ fontSize: "0.68rem", color: "text.secondary", mt: 0.5 }}
+            sx={{ fontSize: 'min', color: "text.secondary", mt: 0.5 }}
           >
             {batches.length} {batches.length === 1 ? "Lote" : "Lotes"} / Rodeo
             Cría
@@ -235,9 +230,9 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
               style={{
                 width: "75px",
                 borderRadius: "4px",
-                border: "1px solid #cbd5e1",
-                backgroundColor: isDark ? "#1e293b" : "#ffffff",
-                color: isDark ? "#f8fafc" : "#1e293b",
+                border: 1, borderColor: "divider",
+                backgroundColor: theme.palette.background.paper,
+                color: theme.palette.text.primary,
                 padding: "4px 4px",
                 fontSize: "0.76rem",
                 fontWeight: 600,
@@ -255,9 +250,9 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
               style={{
                 flex: 1,
                 borderRadius: "4px",
-                border: "1px solid #cbd5e1",
-                backgroundColor: isDark ? "#1e293b" : "#ffffff",
-                color: isDark ? "#f8fafc" : "#1e293b",
+                border: 1, borderColor: "divider",
+                backgroundColor: theme.palette.background.paper,
+                color: theme.palette.text.primary,
                 padding: "4px 4px",
                 fontSize: "0.76rem",
                 fontWeight: 600,
@@ -271,7 +266,7 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
             </select>
           </Box>
           <Typography
-            sx={{ fontSize: "0.68rem", color: "text.secondary", mt: 0.5 }}
+            sx={{ fontSize: 'min', color: "text.secondary", mt: 0.5 }}
           >
             {sampleType === "PREPUCE_SCRAPE"
               ? "Muestreo venéreo oficial"
@@ -283,7 +278,7 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
         <Box
           sx={{
             ...facetStyle,
-            bgcolor: isDark ? "rgba(255, 255, 255, 0.01)" : "#f8fafc",
+            bgcolor: 'background.default',
           }}
         >
           <Typography sx={facetLabelStyle}>Fecha Muestreo</Typography>
@@ -295,9 +290,9 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
               style={{
                 width: "100%",
                 borderRadius: "4px",
-                border: "1px solid #cbd5e1",
-                backgroundColor: isDark ? "#1e293b" : "#ffffff",
-                color: isDark ? "#f8fafc" : "#1e293b",
+                border: 1, borderColor: "divider",
+                backgroundColor: theme.palette.background.paper,
+                color: theme.palette.text.primary,
                 padding: "3px 6px",
                 fontSize: "0.78rem",
                 fontWeight: 600,
@@ -311,7 +306,7 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
         <Box
           sx={{
             ...facetStyle,
-            bgcolor: isDark ? "rgba(255, 255, 255, 0.01)" : "#f8fafc",
+            bgcolor: 'background.default',
           }}
         >
           <Typography sx={facetLabelStyle}>Fecha Resultado</Typography>
@@ -323,9 +318,9 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
               style={{
                 width: "100%",
                 borderRadius: "4px",
-                border: "1px solid #cbd5e1",
-                backgroundColor: isDark ? "#1e293b" : "#ffffff",
-                color: isDark ? "#f8fafc" : "#1e293b",
+                border: 1, borderColor: "divider",
+                backgroundColor: theme.palette.background.paper,
+                color: theme.palette.text.primary,
                 padding: "3px 6px",
                 fontSize: "0.78rem",
                 fontWeight: 600,
@@ -348,21 +343,21 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
           >
             <Typography
               sx={{
-                fontSize: "1.05rem",
-                fontWeight: 800,
+                fontSize: 'section',
+                fontWeight: 600,
                 color: "text.primary",
-                fontFamily: "monospace",
+                fontVariantNumeric: 'tabular-nums',
               }}
             >
               {totalBulls}
             </Typography>
-            <Typography sx={{ fontSize: "0.74rem", color: "text.secondary" }}>
+            <Typography sx={{ fontSize: 'min', color: "text.secondary" }}>
               Toros asignados
             </Typography>
           </Box>
           <Typography
             sx={{
-              fontSize: "0.68rem",
+              fontSize: 'min',
               fontWeight: 600,
               color: "success.main",
               mt: 0.25,
@@ -385,18 +380,18 @@ export const PortalObjectHeader: React.FC<PortalObjectHeaderProps> = ({
           >
             <Typography
               sx={{
-                fontSize: "0.95rem",
-                fontWeight: 800,
+                fontSize: 'section',
+                fontWeight: 600,
                 color: "text.primary",
-                fontFamily: "monospace",
+                fontVariantNumeric: 'tabular-nums',
               }}
             >
               {evaluatedCount} / {totalBulls}
             </Typography>
             <Typography
               sx={{
-                fontSize: "0.74rem",
-                fontWeight: 700,
+                fontSize: 'min',
+                fontWeight: 600,
                 color: "text.secondary",
               }}
             >

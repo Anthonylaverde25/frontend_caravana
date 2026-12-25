@@ -41,11 +41,11 @@ export default function BreedingStepSection({ question, answers, children }: Bre
 				py: 1.5
 			}}
 		>
-			<Typography sx={{ fontSize: '0.9rem', fontWeight: 700 }}>
+			<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>
 				{question.batch_name} · Recría
 				{question.paddock_name ? ` · ${question.paddock_name}` : ''}
 			</Typography>
-			<Typography sx={{ fontSize: '0.875rem', fontWeight: 600, mt: 1 }}>
+			<Typography sx={{ fontSize: 'data', fontWeight: 600, mt: 1 }}>
 				{who} · {total === 1 ? '¿Cómo pasa a Cría?' : '¿Cómo pasan a Cría?'}
 			</Typography>
 

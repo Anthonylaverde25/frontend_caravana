@@ -22,7 +22,7 @@ interface BirthsFilterBarProps {
 	onSexChange: (value: SexFilter) => void;
 }
 
-const toggleSx = { px: 1.5, textTransform: 'none', fontWeight: 600, fontSize: '0.8rem', whiteSpace: 'nowrap' } as const;
+const toggleSx = { px: 1.5, textTransform: 'none', fontWeight: 600, fontSize: 'support', whiteSpace: 'nowrap' } as const;
 
 /** Search, batch, commitment (free or in a weaning order) and sex: what the batches below show. */
 export const BirthsFilterBar: React.FC<BirthsFilterBarProps> = ({
@@ -60,13 +60,13 @@ export const BirthsFilterBar: React.FC<BirthsFilterBarProps> = ({
 				value={batchKey}
 				onChange={(e) => onBatchChange(e.target.value as string)}
 				inputProps={{ 'aria-label': 'Lote' }}
-				sx={{ borderRadius: '6px', fontSize: '0.84rem' }}
+				sx={{ borderRadius: '6px', fontSize: 'support' }}
 			>
-				<MenuItem value="all" sx={{ fontSize: '0.84rem' }}>
+				<MenuItem value="all" sx={{ fontSize: 'support' }}>
 					Todos los lotes ({batchOptions.length})
 				</MenuItem>
 				{batchOptions.map((opt) => (
-					<MenuItem key={opt.key} value={opt.key} sx={{ fontSize: '0.84rem' }}>
+					<MenuItem key={opt.key} value={opt.key} sx={{ fontSize: 'support' }}>
 						{opt.name} ({opt.count})
 					</MenuItem>
 				))}

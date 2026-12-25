@@ -24,12 +24,12 @@ const COLUMNS: { label: string; minWidth: number }[] = [
 
 /** The females of one order that come from one batch: the batch band and their roll. */
 export const BirthOrderBatchSection: React.FC<BirthOrderBatchSectionProps> = ({ name, animals, onOpen }) => {
-  const { isDark, active, headerCell } = useGroupedOrderStyles();
+  const { active, headerCell } = useGroupedOrderStyles();
   const born = animals.filter((animal) => animal.status === 'BORN').length;
   const open = animals.filter((animal) => animal.status === 'PENDING' || animal.status === 'OVERDUE').length;
 
   return (
-    <Box sx={{ '& + &': { borderTop: '2px solid', borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#e5e7eb' } }}>
+    <Box sx={{ '& + &': { borderTop: '2px solid', borderColor: 'divider' } }}>
       <Stack
         direction={{ xs: 'column', md: 'row' }}
         alignItems={{ xs: 'flex-start', md: 'center' }}
@@ -40,7 +40,7 @@ export const BirthOrderBatchSection: React.FC<BirthOrderBatchSectionProps> = ({ 
           py: 1.25,
           borderLeft: '4px solid',
           borderLeftColor: open > 0 ? 'primary.main' : alpha(active, 0.35),
-          bgcolor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#eef2f7'
+          bgcolor: 'action.hover'
         }}
       >
         <Stack direction="row" spacing={1.5} alignItems="center">
@@ -60,7 +60,7 @@ export const BirthOrderBatchSection: React.FC<BirthOrderBatchSectionProps> = ({ 
             <FuseSvgIcon size={15}>heroicons-outline:rectangle-stack</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="body2" sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1.2 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}>
               {name}
             </Typography>
             <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>
@@ -72,7 +72,7 @@ export const BirthOrderBatchSection: React.FC<BirthOrderBatchSectionProps> = ({ 
           size="small"
           variant="outlined"
           label={`${animals.length} vientres`}
-          sx={{ fontSize: '0.72rem', height: 22, fontWeight: 600, bgcolor: 'background.paper' }}
+          sx={{ fontSize: 'min', height: 22, fontWeight: 600, bgcolor: 'background.paper' }}
         />
       </Stack>
 

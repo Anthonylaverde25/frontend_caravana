@@ -16,7 +16,7 @@ import {
   Chip,
   MenuItem,
   Select,
-  useTheme,
+  alpha, useTheme,
 } from '@mui/material';
 import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
@@ -63,9 +63,9 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
 
-  const headerBg = isDark ? '#1e293b' : '#f8fafc';
-  const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa';
-  const activeColor = isDark ? '#60a5fa' : '#0a6ed1';
+  const headerBg = theme.palette.background.default;
+  const zebraBg = alpha(theme.palette.text.primary, 0.02);
+  const activeColor = theme.palette.primary.main;
 
   const resolvedCount = useMemo(
     () => Object.values(results).filter((v) => v !== 'PENDING_RESULTS').length,
@@ -115,25 +115,23 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
   const headerCellStyle = {
     py: 1.25,
     px: 1.5,
-    fontSize: '0.7rem',
-    fontWeight: 700,
-    textTransform: 'uppercase' as const,
-    color: isDark ? '#94a3b8' : '#475569',
+    fontSize: 'support',
+    fontWeight: 600,
+    color: 'text.secondary',
     borderBottom: '1px solid',
     borderRight: '1px solid',
-    borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+    borderColor: 'divider',
     whiteSpace: 'nowrap' as const,
-    letterSpacing: '0.04em',
     bgcolor: headerBg,
   };
 
   const bodyCellStyle = {
     py: 0.75,
     px: 1.5,
-    fontSize: '0.8rem',
+    fontSize: 'data',
     borderBottom: '1px solid',
     borderRight: '1px solid',
-    borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9',
+    borderColor: 'divider',
   };
 
   return (
@@ -145,8 +143,8 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
           p: 1.5,
           borderRadius: '8px',
           border: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-          bgcolor: isDark ? '#1e293b' : '#ffffff',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
           boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
         }}
       >
@@ -170,7 +168,7 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
               maxWidth: { md: 360 },
               '& .MuiOutlinedInput-root': {
                 borderRadius: '6px',
-                fontSize: '0.85rem',
+                fontSize: 'data',
               },
             }}
             InputProps={{
@@ -200,8 +198,8 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
                 p: 0.25,
                 borderRadius: '8px',
                 border: '1px solid',
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-                bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc',
+                borderColor: 'divider',
+                bgcolor: 'background.default',
               }}
             >
               {FILTER_ITEMS.map((item) => {
@@ -217,29 +215,21 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
                     sx={{
                       px: 1.5,
                       py: 0.5,
-                      fontSize: '0.75rem',
-                      fontWeight: isSelected ? 700 : 500,
+                      fontSize: 'min',
+                      fontWeight: isSelected ? 600 : 500,
                       textTransform: 'none',
                       borderRadius: '6px',
                       color: isSelected
                         ? activeColor
-                        : isDark
-                        ? 'rgba(255, 255, 255, 0.7)'
-                        : '#64748b',
+                        : 'text.secondary',
                       bgcolor: isSelected
-                        ? isDark
-                          ? 'rgba(96, 165, 250, 0.15)'
-                          : '#ffffff'
+                        ? 'background.paper'
                         : 'transparent',
                       boxShadow: isSelected && !isDark ? '0 1px 2px rgba(0,0,0,0.05)' : 'none',
                       '&:hover': {
                         bgcolor: isSelected
-                          ? isDark
-                            ? 'rgba(96, 165, 250, 0.2)'
-                            : '#ffffff'
-                          : isDark
-                          ? 'rgba(255, 255, 255, 0.08)'
-                          : '#f1f5f9',
+                          ? 'background.paper'
+                          : 'action.hover',
                       },
                     }}
                   >
@@ -259,8 +249,8 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
               startIcon={<FuseSvgIcon size={16}>heroicons-outline:check</FuseSvgIcon>}
               sx={{
                 textTransform: 'none',
-                fontWeight: 700,
-                fontSize: '0.78rem',
+                fontWeight: 600,
+                fontSize: 'support',
                 borderRadius: '6px',
                 px: 1.5,
               }}
@@ -278,7 +268,7 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
               sx={{
                 textTransform: 'none',
                 fontWeight: 600,
-                fontSize: '0.78rem',
+                fontSize: 'support',
                 borderRadius: '6px',
                 color: 'text.secondary',
                 px: 1.5,
@@ -301,8 +291,8 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
                 }
                 variant="outlined"
                 sx={{
-                  fontWeight: 700,
-                  fontSize: '0.72rem',
+                  fontWeight: 600,
+                  fontSize: 'min',
                   height: 28,
                 }}
               />
@@ -316,7 +306,7 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
         elevation={0}
         sx={{
           border: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+          borderColor: 'divider',
           borderRadius: '6px',
           overflow: 'hidden',
           bgcolor: 'background.paper',
@@ -351,7 +341,7 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
                     sx={{
                       bgcolor: isEven ? zebraBg : 'transparent',
                       '&:hover': {
-                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(10, 110, 209, 0.04)',
+                        bgcolor: 'primary.soft',
                       },
                     }}
                   >
@@ -365,16 +355,16 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
                       <Box
                         component="span"
                         sx={{
-                          fontFamily: 'monospace',
-                          fontWeight: 700,
-                          fontSize: '0.85rem',
+                          fontVariantNumeric: 'tabular-nums',
+                          fontWeight: 600,
+                          fontSize: 'data',
                           color: 'text.primary',
                           px: 1,
                           py: 0.35,
                           bgcolor: 'action.hover',
                           borderRadius: '4px',
                           border: '1px solid',
-                          borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#cbd5e1',
+                          borderColor: 'divider',
                           display: 'inline-block',
                         }}
                       >
@@ -384,13 +374,13 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
 
                     {/* Pathogen */}
                     <TableCell sx={bodyCellStyle}>
-                      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.82rem' }}>
+                      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support' }}>
                         {sample.pathogen_name ?? sample.pathogen_code ?? '—'}
                       </Typography>
                       {sample.pathogen_code && sample.pathogen_name && (
                         <Typography
                           variant="caption"
-                          sx={{ color: 'text.secondary', fontSize: '0.7rem', display: 'block' }}
+                          sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}
                         >
                           {sample.pathogen_code}
                         </Typography>
@@ -402,9 +392,9 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
                       <Box
                         component="span"
                         sx={{
-                          fontWeight: 700,
-                          fontSize: '0.82rem',
-                          fontFamily: 'monospace',
+                          fontWeight: 600,
+                          fontSize: 'support',
+                          fontVariantNumeric: 'tabular-nums',
                           color: sample.tube_number ? 'primary.main' : 'text.disabled',
                         }}
                       >
@@ -425,20 +415,14 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
                         fullWidth
                         sx={{
                           height: 34,
-                          fontSize: '0.8rem',
+                          fontSize: 'support',
                           fontWeight: 600,
                           bgcolor:
                             currentResult === 'NEGATIVE_CLEARED'
-                              ? isDark
-                                ? 'rgba(34, 197, 94, 0.16)'
-                                : 'rgba(34, 197, 94, 0.1)'
+                              ? 'tone.done.soft'
                               : currentResult === 'POSITIVE_DETECTED'
-                              ? isDark
-                                ? 'rgba(239, 68, 68, 0.16)'
-                                : 'rgba(239, 68, 68, 0.1)'
-                              : isDark
-                              ? 'rgba(255, 255, 255, 0.05)'
-                              : '#ffffff',
+                              ? 'tone.danger.soft'
+                              : 'background.paper',
                           color:
                             currentResult === 'NEGATIVE_CLEARED'
                               ? 'success.main'
@@ -451,9 +435,7 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
                                 ? 'success.light'
                                 : currentResult === 'POSITIVE_DETECTED'
                                 ? 'error.light'
-                                : isDark
-                                ? 'rgba(255, 255, 255, 0.12)'
-                                : '#cbd5e1',
+                                : 'divider',
                           },
                           '&:hover .MuiOutlinedInput-notchedOutline': {
                             borderColor:
@@ -465,7 +447,7 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
                           },
                         }}
                       >
-                        <MenuItem value="PENDING_RESULTS" sx={{ fontSize: '0.82rem' }}>
+                        <MenuItem value="PENDING_RESULTS" sx={{ fontSize: 'support' }}>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                             <Box
                               sx={{
@@ -481,9 +463,9 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
                         <MenuItem
                           value="NEGATIVE_CLEARED"
                           sx={{
-                            fontSize: '0.82rem',
+                            fontSize: 'support',
                             color: 'success.main',
-                            fontWeight: 700,
+                            fontWeight: 600,
                           }}
                         >
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -501,9 +483,9 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
                         <MenuItem
                           value="POSITIVE_DETECTED"
                           sx={{
-                            fontSize: '0.82rem',
+                            fontSize: 'support',
                             color: 'error.main',
-                            fontWeight: 700,
+                            fontWeight: 600,
                           }}
                         >
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -533,7 +515,7 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
                         heroicons-outline:magnifying-glass
                       </FuseSvgIcon>
                     </Box>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                       No se encontraron muestras en este protocolo
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
@@ -562,7 +544,7 @@ export const PortalLabReportDataTable: React.FC<PortalLabReportDataTableProps> =
           sx={{
             borderTop: 1,
             borderColor: theme.palette.divider,
-            bgcolor: isDark ? 'rgba(255, 255, 255, 0.01)' : '#fafafa',
+            bgcolor: 'background.default',
           }}
         />
       </Paper>

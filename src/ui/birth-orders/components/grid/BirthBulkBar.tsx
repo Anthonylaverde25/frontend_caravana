@@ -34,7 +34,7 @@ const lineSx = { display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wra
 // The theme paints a disabled primary button like an active one.
 const buttonSx = {
   textTransform: 'none',
-  fontWeight: 700,
+  fontWeight: 600,
   '&.Mui-disabled': { color: 'text.disabled', borderColor: 'divider', opacity: 0.6 }
 } as const;
 
@@ -76,7 +76,7 @@ export const BirthBulkBar: React.FC<BirthBulkBarProps> = ({ females, state, allo
   return (
     <Paper variant="outlined" sx={{ px: 1.5, py: 1, borderRadius: '8px', display: 'grid', gap: 0.75 }}>
       <Box sx={lineSx}>
-        <Typography variant="body2" sx={{ fontWeight: 700 }}>
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>
           {blank.length > 0 ? `Marcar ${rows(blank.length)} sin resultado:` : 'Todos los vientres visibles tienen resultado'}
         </Typography>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
@@ -118,7 +118,7 @@ export const BirthBulkBar: React.FC<BirthBulkBarProps> = ({ females, state, allo
       </Box>
 
       <Box sx={lineSx}>
-        <Typography variant="body2" sx={{ fontWeight: 700, color: unsexed.length > 0 ? 'text.primary' : 'text.disabled' }}>
+        <Typography variant="body2" sx={{ fontWeight: 600, color: unsexed.length > 0 ? 'text.primary' : 'text.disabled' }}>
           {unsexed.length > 0 ? `Sexo de ${calves(unsexed.length)} sin cargar:` : 'Sin crías vivas a las que les falte el sexo'}
         </Typography>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>

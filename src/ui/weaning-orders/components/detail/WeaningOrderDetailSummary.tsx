@@ -6,16 +6,16 @@ import { formatDate, formatDateTime, managementLabel } from '../weaningOrderForm
 
 const Kpi: React.FC<{ label: string; value: number; tone?: string }> = ({ label, value, tone }) => (
   <Paper variant="outlined" sx={{ p: 1.25, borderRadius: '8px', flex: 1, minWidth: 96 }}>
-    <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.64rem' }}>
+    <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', fontSize: 'min' }}>
       {label}
     </Typography>
-    <Typography sx={{ fontWeight: 800, fontSize: '1.35rem', color: tone ?? 'text.primary', lineHeight: 1.2 }}>{value}</Typography>
+    <Typography sx={{ fontWeight: 600, fontSize: 'title', color: tone ?? 'text.primary', lineHeight: 1.2 }}>{value}</Typography>
   </Paper>
 );
 
 const Fact: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <Box>
-    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, display: 'block' }}>
+    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, display: 'block' }}>
       {label}
     </Typography>
     <Typography variant="body2" component="div" sx={{ fontWeight: 600 }}>
@@ -56,14 +56,14 @@ const DeviationAlert: React.FC<{ order: WeaningOrder }> = ({ order }) => {
   return (
     <Alert
       severity="warning"
-      sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.5, '& .MuiAlert-action': { alignItems: 'center', pt: 0 } }}
+      sx={{ borderRadius: '6px', fontSize: 'support', py: 0.5, '& .MuiAlert-action': { alignItems: 'center', pt: 0 } }}
       action={
         withDeviations ? (
           <Button
             color="inherit"
             size="small"
             onClick={() => navigate(`/gestation/births?tab=deviations&orderCode=${encodeURIComponent(order.code)}`)}
-            sx={{ textTransform: 'none', fontWeight: 700, whiteSpace: 'nowrap' }}
+            sx={{ textTransform: 'none', fontWeight: 600, whiteSpace: 'nowrap' }}
           >
             Ver desvíos de esta orden →
           </Button>
@@ -132,7 +132,7 @@ export const WeaningOrderDetailSummary: React.FC<{ order: WeaningOrder }> = ({ o
     </Box>
 
     <Box>
-      <Typography variant="overline" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+      <Typography variant="overline" sx={{ fontWeight: 600, color: 'text.secondary' }}>
         Lotes de destete ({order.destinations.length})
       </Typography>
       <Stack spacing={1} sx={{ mt: 0.5 }}>
@@ -144,14 +144,14 @@ export const WeaningOrderDetailSummary: React.FC<{ order: WeaningOrder }> = ({ o
         {order.destinations.map((destination) => (
           <Paper key={destination.id} variant="outlined" sx={{ p: 1.25, borderRadius: '8px' }}>
             <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-              <Typography variant="body2" sx={{ fontWeight: 800 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {destination.label}
               </Typography>
               <Chip
                 size="small"
                 variant="outlined"
                 label={destinationKind(destination)}
-                sx={{ fontWeight: 700, height: 20 }}
+                sx={{ fontWeight: 600, height: 20 }}
               />
               {!destination.stays_in_place && (
                 <Typography variant="caption" color="text.secondary">
@@ -159,7 +159,7 @@ export const WeaningOrderDetailSummary: React.FC<{ order: WeaningOrder }> = ({ o
                 </Typography>
               )}
               <Box sx={{ flexGrow: 1 }} />
-              <Typography variant="body2" sx={{ fontWeight: 700 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {destination.weaned_head_count} / {destination.planned_head_count} crías
               </Typography>
             </Stack>

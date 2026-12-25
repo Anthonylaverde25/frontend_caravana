@@ -63,7 +63,7 @@ export const ResultsGridRow: React.FC<ResultsGridRowProps> = ({
           label={bull.status}
           size="small"
           variant="outlined"
-          sx={{ height: 18, fontSize: '0.65rem', mt: 0.25 }}
+          sx={{ height: 18, fontSize: 'min', mt: 0.25 }}
         />
       )}
     </TableCell>
@@ -86,7 +86,7 @@ export const ResultsGridRow: React.FC<ResultsGridRowProps> = ({
             }
             sx={{
               bgcolor: 'action.hover',
-              '& .MuiFilledInput-input': { py: 0.75, fontSize: '0.8rem' },
+              '& .MuiFilledInput-input': { py: 0.75, fontSize: 'support' },
             }}
             slotProps={{ select: { renderValue: (raw: unknown) => {
               const status = raw as LabSampleStatus;
@@ -96,7 +96,7 @@ export const ResultsGridRow: React.FC<ResultsGridRowProps> = ({
                   label={option?.label ?? status}
                   size="small"
                   color={statusColor(status)}
-                  sx={{ height: 20, fontSize: '0.7rem', fontWeight: 600 }}
+                  sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
                 />
               );
             } } }}
@@ -120,7 +120,7 @@ export const ResultsGridRow: React.FC<ResultsGridRowProps> = ({
         placeholder="N° tubo"
         value={tubeNumber}
         onChange={(event) => onTubeNumberChange(bull.id, event.target.value)}
-        sx={{ bgcolor: 'action.hover', '& .MuiFilledInput-input': { py: 0.75, fontSize: '0.8rem' } }}
+        sx={{ bgcolor: 'action.hover', '& .MuiFilledInput-input': { py: 0.75, fontSize: 'support' } }}
       />
     </TableCell>
   </TableRow>

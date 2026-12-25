@@ -58,15 +58,14 @@ export const PreServiceFilterBar: React.FC<PreServiceFilterBarProps> = ({
   clearedLabCount,
 }) => {
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
-  const activeColor = isDark ? '#60a5fa' : '#0a6ed1';
-  const successColor = isDark ? '#34d399' : '#107e3e';
-  const warningColor = isDark ? '#fb923c' : '#e6600d';
-  const errorColor = isDark ? '#f87171' : '#dc2626';
+  const activeColor = theme.palette.primary.main;
+  const successColor = theme.palette.tone.done.main;
+  const warningColor = theme.palette.tone.attention.main;
+  const errorColor = theme.palette.tone.danger.main;
 
-  const scrapeColor = isDark ? '#fbbf24' : '#b45309';
-  const serologyColor = isDark ? '#60a5fa' : '#1d4ed8';
+  const scrapeColor = theme.palette.tone.attention.main;
+  const serologyColor = theme.palette.primary.main;
 
   const statusItems: { id: PreServiceFilterStatus; label: string; count: number; color?: string }[] = [
     { id: 'ALL', label: 'Todos', count: totalCount },
@@ -91,8 +90,8 @@ export const PreServiceFilterBar: React.FC<PreServiceFilterBarProps> = ({
         p: 2,
         borderRadius: '8px',
         border: '1px solid',
-        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-        bgcolor: isDark ? '#1e293b' : '#ffffff',
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
         boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
       }}
     >
@@ -115,8 +114,8 @@ export const PreServiceFilterBar: React.FC<PreServiceFilterBarProps> = ({
               maxWidth: { lg: 380 },
               '& .MuiOutlinedInput-root': {
                 borderRadius: '6px',
-                fontSize: '0.85rem',
-                bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc',
+                fontSize: 'data',
+                bgcolor: 'background.default',
               },
             }}
             InputProps={{
@@ -143,8 +142,8 @@ export const PreServiceFilterBar: React.FC<PreServiceFilterBarProps> = ({
               p: 0.25,
               borderRadius: '8px',
               border: '1px solid',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-              bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc',
+              borderColor: 'divider',
+              bgcolor: 'background.default',
               overflowX: 'auto',
             }}
           >
@@ -162,22 +161,18 @@ export const PreServiceFilterBar: React.FC<PreServiceFilterBarProps> = ({
                     px: 1.25,
                     height: 26,
                     borderRadius: '6px',
-                    fontSize: '0.72rem',
-                    fontWeight: isSelected ? 700 : 500,
+                    fontSize: 'min',
+                    fontWeight: isSelected ? 600 : 500,
                     textTransform: 'none',
                     lineHeight: 1.2,
                     color: isSelected
                       ? buttonColor
-                      : isDark
-                      ? '#94a3b8'
-                      : '#64748b',
+                      : 'text.secondary',
                     bgcolor: isSelected ? alpha(buttonColor, 0.12) : 'transparent',
                     '&:hover': {
                       bgcolor: isSelected
                         ? alpha(buttonColor, 0.16)
-                        : isDark
-                        ? 'rgba(255, 255, 255, 0.07)'
-                        : '#edf1f5',
+                        : 'action.hover',
                     },
                     transition: 'background-color 160ms ease, color 160ms ease',
                   }}
@@ -189,7 +184,7 @@ export const PreServiceFilterBar: React.FC<PreServiceFilterBarProps> = ({
           </Box>
         </Stack>
 
-        <Divider sx={{ borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9' }} />
+        <Divider sx={{ borderColor: 'divider' }} />
 
         {/* Bottom Row: Laboratory & Biological Sampling Dedicated Filters */}
         <Stack
@@ -206,10 +201,8 @@ export const PreServiceFilterBar: React.FC<PreServiceFilterBarProps> = ({
             <Typography
               variant="caption"
               sx={{
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                fontSize: '0.68rem',
-                letterSpacing: 0.5,
+                fontWeight: 600,
+                fontSize: 'min',
                 color: 'text.secondary',
               }}
             >
@@ -230,8 +223,8 @@ export const PreServiceFilterBar: React.FC<PreServiceFilterBarProps> = ({
               p: 0.25,
               borderRadius: '8px',
               border: '1px solid',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-              bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#f8fafc',
+              borderColor: 'divider',
+              bgcolor: 'background.default',
               flexWrap: 'wrap',
             }}
           >
@@ -249,23 +242,19 @@ export const PreServiceFilterBar: React.FC<PreServiceFilterBarProps> = ({
                     px: 1.25,
                     height: 24,
                     borderRadius: '5px',
-                    fontSize: '0.7rem',
-                    fontWeight: isSelected ? 700 : 500,
+                    fontSize: 'min',
+                    fontWeight: isSelected ? 600 : 500,
                     textTransform: 'none',
                     lineHeight: 1.1,
                     color: isSelected
                       ? pillColor
-                      : isDark
-                      ? '#94a3b8'
-                      : '#64748b',
+                      : 'text.secondary',
                     bgcolor: isSelected ? alpha(pillColor, 0.14) : 'transparent',
                     border: isSelected ? `1px solid ${alpha(pillColor, 0.35)}` : '1px solid transparent',
                     '&:hover': {
                       bgcolor: isSelected
                         ? alpha(pillColor, 0.2)
-                        : isDark
-                        ? 'rgba(255, 255, 255, 0.06)'
-                        : '#edf1f5',
+                        : 'action.hover',
                     },
                     transition: 'all 160ms ease',
                   }}

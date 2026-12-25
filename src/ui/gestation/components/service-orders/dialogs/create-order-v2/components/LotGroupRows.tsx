@@ -117,7 +117,7 @@ export const LotGroupRows: React.FC<LotGroupRowsProps> = ({
 									'& .MuiToggleButton-root': {
 										textTransform: 'none',
 										fontWeight: 600,
-										fontSize: '0.75rem',
+										fontSize: 'min',
 										px: 1.25,
 										py: 0
 									}

@@ -21,7 +21,7 @@ export const ReproductiveAlertsCell: React.FC<{ caravan: Caravan }> = ({ caravan
 
   if (!reportedAt && caravan.stillborn_count === 0) {
     return (
-      <Typography variant="body2" sx={{ fontSize: '0.75rem', color: 'text.disabled' }}>
+      <Typography variant="body2" sx={{ fontSize: 'min', color: 'text.disabled' }}>
         —
       </Typography>
     );
@@ -36,7 +36,7 @@ export const ReproductiveAlertsCell: React.FC<{ caravan: Caravan }> = ({ caravan
             color="warning"
             icon={<FuseSvgIcon size={13}>heroicons-outline:exclamation-triangle</FuseSvgIcon>}
             label={`Parto vencido · avisado el ${formatDate(reportedAt)}${days != null ? ` (hace ${days} d)` : ''}`}
-            sx={{ fontWeight: 700, height: 20, fontSize: '0.65rem' }}
+            sx={{ fontWeight: 600, height: 20, fontSize: 'min' }}
           />
         </Tooltip>
       )}
@@ -47,7 +47,7 @@ export const ReproductiveAlertsCell: React.FC<{ caravan: Caravan }> = ({ caravan
             variant="outlined"
             color="error"
             label={`${caravan.stillborn_count} nacido(s) muerto(s)${caravan.last_stillborn_date ? ` · ${formatDate(caravan.last_stillborn_date)}` : ''}`}
-            sx={{ fontWeight: 700, height: 20, fontSize: '0.65rem' }}
+            sx={{ fontWeight: 600, height: 20, fontSize: 'min' }}
           />
         </Tooltip>
       )}

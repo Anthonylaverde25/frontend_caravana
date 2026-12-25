@@ -22,7 +22,7 @@ interface TactoSheetToolbarProps {
   onApply: (result: EntryResult, reason?: DeclarableReason) => void;
 }
 
-const toggleSx = { px: 1.25, py: 0.5, textTransform: 'none', fontWeight: 600, fontSize: '0.8rem' } as const;
+const toggleSx = { px: 1.25, py: 0.5, textTransform: 'none', fontWeight: 600, fontSize: 'support' } as const;
 
 /**
  * Above the tacto sheet: search, filters (with how many each one shows), what the round already
@@ -69,7 +69,7 @@ export default function TactoSheetToolbar(props: TactoSheetToolbarProps) {
         sx={{ px: 1.5, py: 1, borderRadius: '6px', bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}
       >
         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-          <Chip size="small" color="primary" label={`${statedCount} con resultado`} sx={{ fontWeight: 700 }} />
+          <Chip size="small" color="primary" label={`${statedCount} con resultado`} sx={{ fontWeight: 600 }} />
           <Typography variant="caption" color="text.secondary">
             {shownCount} visibles · {selectedCount} marcados
           </Typography>

@@ -33,7 +33,6 @@ export const WeaningBatchFilterBar: React.FC<WeaningBatchFilterBarProps> = ({
   activeCount,
   inactiveCount,
   knowsToEatCount,
-  isDark,
 }) => {
   const pills: { id: WeaningBatchFilterStatus; label: string; count: number }[] = [
     { id: 'ALL', label: 'Todos', count: totalCount },
@@ -52,8 +51,8 @@ export const WeaningBatchFilterBar: React.FC<WeaningBatchFilterBarProps> = ({
         p: 2,
         borderRadius: '8px',
         border: '1px solid',
-        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-        bgcolor: isDark ? '#1e293b' : '#ffffff',
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
       }}
     >
       {/* Search Input */}
@@ -82,7 +81,7 @@ export const WeaningBatchFilterBar: React.FC<WeaningBatchFilterBarProps> = ({
           minWidth: { xs: '100%', sm: 300, md: 360 },
           '& .MuiOutlinedInput-root': {
             borderRadius: '6px',
-            bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc',
+            bgcolor: 'background.default',
           },
         }}
       />
@@ -100,17 +99,15 @@ export const WeaningBatchFilterBar: React.FC<WeaningBatchFilterBarProps> = ({
                   <Typography
                     component="span"
                     sx={{
-                      fontSize: '0.7rem',
-                      fontWeight: 700,
+                      fontSize: 'min',
+                      fontWeight: 600,
                       px: 0.75,
                       py: 0.1,
                       borderRadius: '10px',
                       bgcolor: isSelected
                         ? 'rgba(255, 255, 255, 0.25)'
-                        : isDark
-                        ? 'rgba(255, 255, 255, 0.08)'
-                        : '#e2e8f0',
-                      color: isSelected ? '#ffffff' : 'text.secondary',
+                        : 'primary.soft',
+                      color: isSelected ? 'primary.contrastText' : 'text.secondary',
                     }}
                   >
                     {pill.count}
@@ -121,23 +118,19 @@ export const WeaningBatchFilterBar: React.FC<WeaningBatchFilterBarProps> = ({
               onClick={() => onFilterChange(pill.id)}
               sx={{
                 fontWeight: 600,
-                fontSize: '0.78rem',
+                fontSize: 'support',
                 height: 32,
                 borderRadius: '6px',
                 bgcolor: isSelected
-                  ? '#8b5cf6'
-                  : isDark
-                  ? 'rgba(255, 255, 255, 0.04)'
-                  : '#f1f5f9',
-                color: isSelected ? '#ffffff' : 'text.primary',
+                  ? 'primary.main'
+                  : 'action.hover',
+                color: isSelected ? 'primary.contrastText' : 'text.primary',
                 border: '1px solid',
                 borderColor: isSelected
-                  ? '#8b5cf6'
-                  : isDark
-                  ? 'rgba(255, 255, 255, 0.08)'
-                  : '#e2e8f0',
+                  ? 'primary.main'
+                  : 'divider',
                 '&:hover': {
-                  bgcolor: isSelected ? '#7c3aed' : 'action.hover',
+                  bgcolor: isSelected ? 'primary.dark' : 'action.hover',
                 },
               }}
             />

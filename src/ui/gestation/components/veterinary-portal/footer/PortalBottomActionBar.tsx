@@ -7,7 +7,6 @@ import {
   Button,
   Chip,
   CircularProgress,
-  useTheme,
 } from "@mui/material";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 
@@ -31,7 +30,6 @@ export const PortalBottomActionBar: React.FC<PortalBottomActionBarProps> = ({
   onSign,
   isSigning = false,
 }) => {
-  const theme = useTheme();
   const cleanLicense = licenseNumber.replace(/^MP\s*/i, "").trim();
 
   return (
@@ -71,7 +69,7 @@ export const PortalBottomActionBar: React.FC<PortalBottomActionBarProps> = ({
             variant="caption"
             sx={{
               color: "text.secondary",
-              fontSize: "0.74rem",
+              fontSize: 'min',
               lineHeight: 1.2,
             }}
           >
@@ -99,7 +97,7 @@ export const PortalBottomActionBar: React.FC<PortalBottomActionBarProps> = ({
             variant="outlined"
             sx={{
               height: 28,
-              fontSize: "0.74rem",
+              fontSize: 'min',
               fontWeight: 600,
               bgcolor: "action.hover",
             }}
@@ -111,7 +109,7 @@ export const PortalBottomActionBar: React.FC<PortalBottomActionBarProps> = ({
             onClick={onSaveDraft}
             sx={{
               textTransform: "none",
-              fontSize: "0.76rem",
+              fontSize: 'support',
               fontWeight: 600,
               height: 32,
               px: 2,
@@ -138,13 +136,13 @@ export const PortalBottomActionBar: React.FC<PortalBottomActionBarProps> = ({
             }
             sx={{
               textTransform: "none",
-              fontSize: "0.78rem",
-              fontWeight: 700,
+              fontSize: 'support',
+              fontWeight: 600,
               height: 32,
               px: 2.5,
               borderRadius: "6px",
-              bgcolor: "#0a3622",
-              "&:hover": { bgcolor: "#072919" },
+              bgcolor: 'tone.done.main',
+              "&:hover": { bgcolor: 'tone.done.main' },
             }}
           >
             Firmar dictamen con M.P. {cleanLicense}

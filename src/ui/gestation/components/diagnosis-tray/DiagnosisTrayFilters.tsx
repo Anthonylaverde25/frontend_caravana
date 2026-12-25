@@ -25,7 +25,7 @@ interface FilterOption {
 }
 
 const dotSx = (color: string | null) => ({ width: 8, height: 8, borderRadius: '50%', bgcolor: color ?? 'transparent', flexShrink: 0 });
-const countSx = { fontFamily: 'monospace', fontSize: '0.75rem', color: 'text.secondary' } as const;
+const countSx = { fontVariantNumeric: 'tabular-nums', fontSize: 'min', color: 'text.secondary' } as const;
 const controlSx = { bgcolor: 'background.paper', borderRadius: '6px' } as const;
 
 interface TrayFilterSelectProps {
@@ -47,10 +47,10 @@ function TrayFilterSelect({ label, value, options, onChange }: TrayFilterSelectP
         const option = options.find((o) => o.value === selected) ?? options[0];
         return (
           <Stack direction="row" spacing={1.25} alignItems="center">
-            <Typography sx={{ fontSize: '0.75rem', fontWeight: 500, color: 'text.secondary' }}>{label}</Typography>
+            <Typography sx={{ fontSize: 'min', fontWeight: 500, color: 'text.secondary' }}>{label}</Typography>
             <Box sx={{ width: '1px', height: 18, bgcolor: 'divider' }} />
             {option.color && <Box sx={dotSx(option.color)} />}
-            <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, flexGrow: 1 }}>{option.value === 'ALL' ? 'Todos' : option.label}</Typography>
+            <Typography sx={{ fontSize: 'data', fontWeight: 600, flexGrow: 1 }}>{option.value === 'ALL' ? 'Todos' : option.label}</Typography>
             <Box component="span" sx={{ ...countSx, bgcolor: 'action.hover', borderRadius: '4px', px: 0.75, py: 0.25 }}>
               {option.count}
             </Box>
@@ -60,7 +60,7 @@ function TrayFilterSelect({ label, value, options, onChange }: TrayFilterSelectP
       sx={{ ...controlSx, minWidth: 220 }}
     >
       {options.map((option, index) => (
-        <MenuItem key={option.value} value={option.value} divider={index === 0} sx={{ gap: 1.25, fontSize: '0.85rem', opacity: option.count === 0 && option.value !== value ? 0.6 : 1 }}>
+        <MenuItem key={option.value} value={option.value} divider={index === 0} sx={{ gap: 1.25, fontSize: 'data', opacity: option.count === 0 && option.value !== value ? 0.6 : 1 }}>
           <Box sx={dotSx(option.color)} />
           <Box component="span" sx={{ flexGrow: 1 }}>
             {option.label}

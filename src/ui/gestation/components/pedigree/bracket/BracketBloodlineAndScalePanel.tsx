@@ -42,7 +42,7 @@ export default function BracketBloodlineAndScalePanel({
 		{
 			active: risk === 'NONE' || risk === 'VERY_LOW',
 			color: '#22c55e',
-			bg: isDark ? 'rgba(34, 197, 94, 0.08)' : '#f0fdf4',
+			bg: theme.palette.tone.done.soft,
 			chipBg: '#dcfce7',
 			chipColor: '#166534',
 			range: '0% – 3.125%',
@@ -62,7 +62,7 @@ export default function BracketBloodlineAndScalePanel({
 		{
 			active: risk === 'HIGH',
 			color: '#ea580c',
-			bg: isDark ? 'rgba(234, 88, 12, 0.10)' : '#fff7ed',
+			bg: theme.palette.tone.attention.soft,
 			chipBg: '#ffedd5',
 			chipColor: '#c2410c',
 			range: '6.25% – 12.5%',
@@ -72,7 +72,7 @@ export default function BracketBloodlineAndScalePanel({
 		{
 			active: risk === 'CRITICAL',
 			color: '#ef4444',
-			bg: isDark ? 'rgba(239, 68, 68, 0.12)' : '#fef2f2',
+			bg: theme.palette.tone.danger.soft,
 			chipBg: '#fee2e2',
 			chipColor: '#991b1b',
 			range: '> 12.5% (Crítico)',
@@ -83,7 +83,7 @@ export default function BracketBloodlineAndScalePanel({
 
 	return (
 		<Paper elevation={0} variant="outlined" sx={{ p: 3, mb: 2.5, borderRadius: '6px', bgcolor: 'background.paper' }}>
-			<Typography variant="subtitle2" sx={{ fontWeight: 900, mb: 2, textTransform: 'uppercase', fontSize: '0.76rem', color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 1 }}>
+			<Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 2, fontSize: 'support', color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 1 }}>
 				<FuseSvgIcon size={18}>heroicons-outline:book-open</FuseSvgIcon>
 				Linaje Sanguíneo y Escala de Consanguinidad
 			</Typography>
@@ -91,12 +91,12 @@ export default function BracketBloodlineAndScalePanel({
 			{/* Bloodline & Breed Composition Summary */}
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '1fr 1fr' }, gap: 2, mb: 2.5 }}>
 				<Paper variant="outlined" sx={{ p: 2, borderRadius: '6px' }}>
-					<Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase' }}>
+					<Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', }}>
 						Composición Racial Observada ({bloodline.known_blood_pct}% sangre conocida)
 					</Typography>
 					<Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
 						{bloodline.breed_composition.breakdown.map((b) => (
-							<Chip key={b.breed} size="small" label={`${b.breed}: ${b.pct}%`} color="primary" variant="outlined" sx={{ fontWeight: 700 }} />
+							<Chip key={b.breed} size="small" label={`${b.breed}: ${b.pct}%`} color="primary" variant="outlined" sx={{ fontWeight: 600 }} />
 						))}
 						{bloodline.breed_composition.unknown_pct > 0 && (
 							<Chip size="small" label={`Sin dato / desconocido: ${bloodline.breed_composition.unknown_pct}%`} sx={{ fontWeight: 600 }} />
@@ -108,7 +108,7 @@ export default function BracketBloodlineAndScalePanel({
 				</Paper>
 
 				<Paper variant="outlined" sx={{ p: 2, borderRadius: '6px' }}>
-					<Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase' }}>
+					<Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', }}>
 						Ancestros Fundadores ({bloodline.founders.length})
 					</Typography>
 					{bloodline.founders.length === 0 ? (
@@ -125,7 +125,7 @@ export default function BracketBloodlineAndScalePanel({
 									onClick={() => f.node_type === 'CARAVAN' && f.id && onSelectCaravan(f.id)}
 									label={`${f.identification ? `#${f.identification}` : f.label} (${f.blood_share_pct}%)`}
 									variant="outlined"
-									sx={{ fontWeight: 700, fontSize: '0.7rem' }}
+									sx={{ fontWeight: 600, fontSize: 'min' }}
 								/>
 							))}
 						</Stack>
@@ -148,8 +148,8 @@ export default function BracketBloodlineAndScalePanel({
 							bgcolor: card.active ? card.bg : 'background.paper',
 						}}
 					>
-						<Chip size="small" label={card.range} sx={{ fontWeight: 900, bgcolor: card.chipBg, color: card.chipColor, height: 20, mb: 1 }} />
-						<Typography variant="subtitle2" sx={{ fontWeight: 800, color: card.chipColor }}>{card.title}</Typography>
+						<Chip size="small" label={card.range} sx={{ fontWeight: 600, bgcolor: card.chipBg, color: card.chipColor, height: 20, mb: 1 }} />
+						<Typography variant="subtitle2" sx={{ fontWeight: 600, color: card.chipColor }}>{card.title}</Typography>
 						<Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.5, lineHeight: 1.3 }}>
 							{card.desc}
 						</Typography>
@@ -160,18 +160,18 @@ export default function BracketBloodlineAndScalePanel({
 			{/* Common Ancestors Breakdown */}
 			{inbreeding.common_ancestors.length > 0 && (
 				<Box>
-					<Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 1, fontSize: '0.78rem', textTransform: 'uppercase', color: 'text.secondary' }}>
+					<Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1, fontSize: 'support', color: 'text.secondary' }}>
 						Desglose de Ancestros Comunes (Total Fx: {inbreeding.f ?? 0}%)
 					</Typography>
 					<TableContainer component={Paper} variant="outlined" sx={{ borderRadius: '4px' }}>
 						<Table size="small">
-							<TableHead sx={{ bgcolor: isDark ? 'rgba(255,255,255,0.02)' : '#f8f9fa' }}>
+							<TableHead sx={{ bgcolor: 'background.default' }}>
 								<TableRow>
-									<TableCell sx={{ fontWeight: 800, fontSize: '0.7rem', textTransform: 'uppercase' }}>Ancestro Repetido</TableCell>
-									<TableCell sx={{ fontWeight: 800, fontSize: '0.7rem', textTransform: 'uppercase' }}>Línea Paterna</TableCell>
-									<TableCell sx={{ fontWeight: 800, fontSize: '0.7rem', textTransform: 'uppercase' }}>Línea Materna</TableCell>
-									<TableCell sx={{ fontWeight: 800, fontSize: '0.7rem', textTransform: 'uppercase', minWidth: 140 }}>Aporte</TableCell>
-									<TableCell sx={{ fontWeight: 800, fontSize: '0.7rem', textTransform: 'uppercase', textAlign: 'center' }}>Ruta</TableCell>
+									<TableCell sx={{ fontWeight: 600, fontSize: 'support', }}>Ancestro Repetido</TableCell>
+									<TableCell sx={{ fontWeight: 600, fontSize: 'support', }}>Línea Paterna</TableCell>
+									<TableCell sx={{ fontWeight: 600, fontSize: 'support', }}>Línea Materna</TableCell>
+									<TableCell sx={{ fontWeight: 600, fontSize: 'support', minWidth: 140 }}>Aporte</TableCell>
+									<TableCell sx={{ fontWeight: 600, fontSize: 'support', textAlign: 'center' }}>Ruta</TableCell>
 								</TableRow>
 							</TableHead>
 							<TableBody>
@@ -179,15 +179,15 @@ export default function BracketBloodlineAndScalePanel({
 									const target = traceTargetFromCommonAncestor(ca);
 									return (
 										<TableRow key={`${ca.node_type}-${ca.id ?? ca.semen_sire_id ?? idx}`} hover>
-											<TableCell sx={{ fontFamily: 'monospace', fontWeight: 900, fontSize: '0.82rem' }}>
+											<TableCell sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'data' }}>
 												{ca.identification ? `#${ca.identification}` : ca.label}
 												{ca.node_type === 'SEMEN_SIRE' && ' (Semen)'}
 											</TableCell>
 											<TableCell>
-												<Chip size="small" label={formatGenList(ca.paternal_generations)} sx={{ fontWeight: 700, fontSize: '0.68rem', bgcolor: alpha('#0284c7', 0.1), color: '#0284c7' }} />
+												<Chip size="small" label={formatGenList(ca.paternal_generations)} sx={{ fontWeight: 600, fontSize: 'min', bgcolor: alpha('#0284c7', 0.1), color: '#0284c7' }} />
 											</TableCell>
 											<TableCell>
-												<Chip size="small" label={formatGenList(ca.maternal_generations)} sx={{ fontWeight: 700, fontSize: '0.68rem', bgcolor: alpha('#db2777', 0.1), color: '#db2777' }} />
+												<Chip size="small" label={formatGenList(ca.maternal_generations)} sx={{ fontWeight: 600, fontSize: 'min', bgcolor: alpha('#db2777', 0.1), color: '#db2777' }} />
 											</TableCell>
 											<TableCell>
 												<Stack direction="row" spacing={1} alignItems="center">
@@ -198,7 +198,7 @@ export default function BracketBloodlineAndScalePanel({
 															sx={{ height: 6, borderRadius: '3px', bgcolor: 'divider', '& .MuiLinearProgress-bar': { bgcolor: '#ea580c' } }}
 														/>
 													</Box>
-													<Typography sx={{ fontFamily: 'monospace', fontWeight: 900, fontSize: '0.78rem', color: '#c2410c', minWidth: 48 }}>
+													<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'support', color: 'tone.attention.main', minWidth: 48 }}>
 														+{ca.contribution}%
 													</Typography>
 												</Stack>
@@ -211,7 +211,7 @@ export default function BracketBloodlineAndScalePanel({
 														color="warning"
 														startIcon={<FuseSvgIcon size={14}>heroicons-outline:map</FuseSvgIcon>}
 														onClick={() => onTraceAncestor(target)}
-														sx={{ textTransform: 'none', fontWeight: 800, fontSize: '0.68rem', py: 0.2, px: 1 }}
+														sx={{ textTransform: 'none', fontWeight: 600, fontSize: 'min', py: 0.2, px: 1 }}
 													>
 														Ver Ruta
 													</Button>

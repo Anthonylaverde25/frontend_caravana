@@ -16,12 +16,11 @@ export default function PlannedOrderRowActions({ order }: { order: ServiceOrder 
 				onClick={planned.openStart}
 				sx={{
 					height: 24,
-					fontSize: '0.7rem',
-					fontWeight: 700,
+					fontSize: 'min',
+					fontWeight: 600,
 					textTransform: 'none',
 					px: 1,
-					borderRadius: '4px',
-					color: '#fff'
+					borderRadius: '4px'
 				}}
 			>
 				Iniciar

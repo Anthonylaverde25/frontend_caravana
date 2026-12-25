@@ -4,7 +4,6 @@ import {
   Box,
   Stack,
   Typography,
-  useTheme,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { ClinicalMetrics } from '@/core/pre-service/domain/BullClinicalHistory';
@@ -14,8 +13,6 @@ interface BullCeEvolutionCardProps {
 }
 
 export const BullCeEvolutionCard: React.FC<BullCeEvolutionCardProps> = ({ metrics }) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   const isCompliant = metrics.is_ce_compliant;
   const delta = metrics.ce_delta_cm;
@@ -36,28 +33,28 @@ export const BullCeEvolutionCard: React.FC<BullCeEvolutionCardProps> = ({ metric
           p: 2.25,
           borderRadius: '8px',
           border: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-          bgcolor: isDark ? '#1e293b' : '#ffffff',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
           boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
         }}
       >
         <Stack spacing={1}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', }}>
               Circunferencia Escrotal (CE)
             </Typography>
-            <Box sx={{ color: isCompliant ? '#16a34a' : '#dc2626' }}>
+            <Box sx={{ color: isCompliant ? 'tone.done.main' : 'tone.danger.main' }}>
               <FuseSvgIcon size={20}>
                 {isCompliant ? 'heroicons-outline:check-circle' : 'heroicons-outline:exclamation-circle'}
               </FuseSvgIcon>
             </Box>
           </Box>
 
-          <Typography variant="h4" sx={{ fontWeight: 900, color: isDark ? '#ffffff' : '#0f172a' }}>
+          <Typography variant="h4" sx={{ fontWeight: 600, color: 'text.primary' }}>
             {metrics.latest_ce_cm !== null ? `${metrics.latest_ce_cm.toFixed(1)} cm` : 'Sin medir'}
           </Typography>
 
-          <Typography variant="caption" sx={{ color: isCompliant ? '#15803d' : '#b91c1c', fontWeight: 600 }}>
+          <Typography variant="caption" sx={{ color: isCompliant ? 'tone.done.main' : 'tone.danger.main', fontWeight: 600 }}>
             {isCompliant ? '✓ Cumple umbral Carrillo (≥ 28.0 cm)' : '⚠️ Bajo umbral mínimo zootécnico'}
           </Typography>
         </Stack>
@@ -70,24 +67,24 @@ export const BullCeEvolutionCard: React.FC<BullCeEvolutionCardProps> = ({ metric
           p: 2.25,
           borderRadius: '8px',
           border: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-          bgcolor: isDark ? '#1e293b' : '#ffffff',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
           boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
         }}
       >
         <Stack spacing={1}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', }}>
               Evolución Testicular
             </Typography>
-            <Box sx={{ color: isPositiveDelta ? '#0284c7' : '#ea580c' }}>
+            <Box sx={{ color: isPositiveDelta ? 'primary.main' : 'tone.attention.main' }}>
               <FuseSvgIcon size={20}>
                 {isPositiveDelta ? 'heroicons-outline:arrow-trending-up' : 'heroicons-outline:arrow-trending-down'}
               </FuseSvgIcon>
             </Box>
           </Box>
 
-          <Typography variant="h4" sx={{ fontWeight: 900, color: isPositiveDelta ? '#0369a1' : '#c2410c' }}>
+          <Typography variant="h4" sx={{ fontWeight: 600, color: isPositiveDelta ? 'primary.main' : 'tone.attention.main' }}>
             {isPositiveDelta ? `+${delta.toFixed(1)} cm` : `${delta.toFixed(1)} cm`}
           </Typography>
 
@@ -104,22 +101,22 @@ export const BullCeEvolutionCard: React.FC<BullCeEvolutionCardProps> = ({ metric
           p: 2.25,
           borderRadius: '8px',
           border: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-          bgcolor: isDark ? '#1e293b' : '#ffffff',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
           boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
         }}
       >
         <Stack spacing={1}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', }}>
               Pasadas por Manga
             </Typography>
-            <Box sx={{ color: '#0f766e' }}>
+            <Box sx={{ color: 'tone.done.main' }}>
               <FuseSvgIcon size={20}>heroicons-outline:queue-list</FuseSvgIcon>
             </Box>
           </Box>
 
-          <Typography variant="h4" sx={{ fontWeight: 900, color: isDark ? '#ffffff' : '#0f172a' }}>
+          <Typography variant="h4" sx={{ fontWeight: 600, color: 'text.primary' }}>
             {metrics.evaluations_count}
           </Typography>
 
@@ -136,26 +133,26 @@ export const BullCeEvolutionCard: React.FC<BullCeEvolutionCardProps> = ({ metric
           p: 2.25,
           borderRadius: '8px',
           border: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-          bgcolor: isDark ? '#1e293b' : '#ffffff',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
           boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
         }}
       >
         <Stack spacing={1}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', }}>
               Muestreos &amp; Sanidad
             </Typography>
-            <Box sx={{ color: metrics.active_diagnoses_count > 0 ? '#dc2626' : '#16a34a' }}>
+            <Box sx={{ color: metrics.active_diagnoses_count > 0 ? 'tone.danger.main' : 'tone.done.main' }}>
               <FuseSvgIcon size={20}>heroicons-outline:beaker</FuseSvgIcon>
             </Box>
           </Box>
 
-          <Typography variant="h4" sx={{ fontWeight: 900, color: isDark ? '#ffffff' : '#0f172a' }}>
+          <Typography variant="h4" sx={{ fontWeight: 600, color: 'text.primary' }}>
             {metrics.lab_samples_count}
           </Typography>
 
-          <Typography variant="caption" sx={{ color: metrics.active_diagnoses_count > 0 ? '#b91c1c' : '#15803d', fontWeight: 600 }}>
+          <Typography variant="caption" sx={{ color: metrics.active_diagnoses_count > 0 ? 'tone.danger.main' : 'tone.done.main', fontWeight: 600 }}>
             {metrics.active_diagnoses_count > 0
               ? `${metrics.active_diagnoses_count} afección activa`
               : '✓ Sin afecciones activas'}

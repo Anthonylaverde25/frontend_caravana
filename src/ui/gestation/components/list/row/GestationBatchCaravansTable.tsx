@@ -11,7 +11,7 @@ import {
 	TablePagination,
 	TableRow,
 	Typography,
-	useTheme
+	alpha, useTheme
 } from '@mui/material';
 import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
@@ -50,11 +50,10 @@ export function GestationBatchCaravansTable({
 	const navigate = useNavigate();
 	const origin = useOriginState();
 	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
-	const headerBg = isDark ? '#1e293b' : '#f8fafc';
-	const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa';
-	const headerBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0';
-	const bodyBorder = isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9';
+	const headerBg = theme.palette.background.default;
+	const zebraBg = alpha(theme.palette.text.primary, 0.02);
+	const headerBorder = theme.palette.divider;
+	const bodyBorder = theme.palette.divider;
 
 	const [page, setPage] = useState(0);
 	const [rowsPerPage, setPerPage] = useState(10);
@@ -107,15 +106,13 @@ export function GestationBatchCaravansTable({
 	const headerCellStyle = {
 		py: 1.2,
 		px: 1.5,
-		fontSize: '0.7rem',
-		fontWeight: 700,
-		textTransform: 'uppercase' as const,
-		color: isDark ? '#94a3b8' : '#475569',
+		fontSize: 'support',
+		fontWeight: 600,
+		color: 'text.secondary',
 		borderBottom: '1px solid',
 		borderRight: '1px solid',
 		borderColor: headerBorder,
 		whiteSpace: 'nowrap' as const,
-		letterSpacing: '0.04em',
 		bgcolor: headerBg
 	};
 
@@ -172,9 +169,7 @@ export function GestationBatchCaravansTable({
 						{paginatedCaravans.map((caravan, index) => {
 							const highlighted = caravan.id === highlightId;
 							const rowBg = highlighted
-								? isDark
-									? 'rgba(99, 102, 241, 0.22)'
-									: '#e0e7ff'
+								? 'primary.soft'
 								: index % 2 === 1
 									? zebraBg
 									: 'inherit';
@@ -208,7 +203,7 @@ export function GestationBatchCaravansTable({
 					py: 0.75,
 					borderTop: 1,
 					borderColor: bodyBorder,
-					bgcolor: isDark ? 'rgba(255, 255, 255, 0.01)' : '#fcfcfc'
+					bgcolor: 'background.default'
 				}}
 			>
 				<Stack
@@ -240,7 +235,7 @@ export function GestationBatchCaravansTable({
 								borderTop: 0,
 								'.MuiTablePagination-toolbar': { minHeight: 34, px: 0 },
 								'.MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows': {
-									fontSize: '0.75rem',
+									fontSize: 'min',
 									m: 0
 								},
 								'.MuiTablePagination-actions': { ml: 1 }
@@ -274,7 +269,7 @@ export function GestationBatchCaravansTable({
 							startIcon={<FuseSvgIcon size={15}>heroicons-outline:plus-circle</FuseSvgIcon>}
 							onClick={() => navigate(registerBirthsPath(numericBatchId))}
 							sx={{
-								fontWeight: 700,
+								fontWeight: 600,
 								textTransform: 'none',
 								borderRadius: '6px',
 								py: 0.25,
@@ -288,7 +283,7 @@ export function GestationBatchCaravansTable({
 						size="small"
 						onClick={() => navigate(herdBatchPath(batchId), { state: origin })}
 						endIcon={<FuseSvgIcon size={16}>heroicons-outline:arrow-right</FuseSvgIcon>}
-						sx={{ fontWeight: 700, textTransform: 'none' }}
+						sx={{ fontWeight: 600, textTransform: 'none' }}
 					>
 						Abrir lote
 					</Button>

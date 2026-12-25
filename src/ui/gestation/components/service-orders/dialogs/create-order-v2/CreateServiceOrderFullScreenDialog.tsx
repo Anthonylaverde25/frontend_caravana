@@ -126,7 +126,7 @@ export const CreateServiceOrderFullScreenDialog: React.FC<CreateServiceOrderFull
 					{flow.errorLines.length > 0 && (
 						<Alert
 							severity="error"
-							sx={{ borderRadius: '6px', fontSize: '0.8rem' }}
+							sx={{ borderRadius: '6px', fontSize: 'support' }}
 						>
 							{flow.errorLines.map((line) => (
 								<div key={line}>{line}</div>

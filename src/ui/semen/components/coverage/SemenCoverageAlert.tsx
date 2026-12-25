@@ -30,7 +30,7 @@ export default function SemenCoverageAlert({ straws, byId, includeCommitted = tr
   return (
     <Stack spacing={0.75}>
       {short.map((c) => (
-        <Alert key={c.item_id} severity="warning" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+        <Alert key={c.item_id} severity="warning" sx={{ fontSize: 'support', py: 0.5 }}>
           <strong>{byId.get(c.item_id)?.label ?? `Semen ${c.item_id}`}</strong>: faltan {c.shortage} pajuelas (hay {c.balance} en termos
           {c.committed > 0 ? `; ${c.committed} comprometidas en otras órdenes` : ''}; {c.extra} acá). No se bloquea: se descuenta al inseminar.
         </Alert>

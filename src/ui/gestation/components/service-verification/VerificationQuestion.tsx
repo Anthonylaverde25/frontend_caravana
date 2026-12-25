@@ -67,9 +67,9 @@ export default function VerificationQuestion({
 
 	return (
 		<Box sx={{ border: 1, borderColor: error ? 'error.main' : 'divider', borderRadius: '6px', px: 2, py: 1.5 }}>
-			<Typography sx={{ fontSize: '0.9rem', fontWeight: 700 }}>{group.message}</Typography>
+			<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>{group.message}</Typography>
 			{asksPlanning(group) && (
-				<Typography sx={{ fontSize: '0.85rem', mt: 0.5 }}>¿Lo planificaste?</Typography>
+				<Typography sx={{ fontSize: 'data', mt: 0.5 }}>¿Lo planificaste?</Typography>
 			)}
 			{tags.length > 0 && (
 				<Stack
@@ -83,7 +83,7 @@ export default function VerificationQuestion({
 							key={c.id}
 							size="small"
 							label={`${c.tag} · ${c.reason}`}
-							sx={{ fontFamily: 'monospace', fontWeight: 600, fontSize: '0.72rem' }}
+							sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'min' }}
 						/>
 					))}
 					{extra > 0 && (
@@ -111,7 +111,7 @@ export default function VerificationQuestion({
 									sx={{ py: 0.5 }}
 								/>
 							}
-							label={<Typography sx={{ fontSize: '0.875rem' }}>
+							label={<Typography sx={{ fontSize: 'data' }}>
 								{answerLabel(option, group.kind, asksPlanning(group))}
 								{option === group.default ? ' (sugerido)' : ''}
 							</Typography>}
@@ -154,7 +154,7 @@ export default function VerificationQuestion({
 				))}
 			</RadioGroup>
 			{group.note && (
-				<Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', mt: 0.5 }}>
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary', mt: 0.5 }}>
 					{group.kind === 'HEIFERS' ? group.note : `No puede entrar al servicio: ${group.note}`}
 				</Typography>
 			)}

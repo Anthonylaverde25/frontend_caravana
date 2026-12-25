@@ -140,7 +140,7 @@ export const SheetCloseDialog: React.FC<Props> = ({
           borderColor: 'divider',
         }}
       >
-        <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+        <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
           Cerrar planilla y emitir acta
         </Typography>
         <IconButton onClick={onClose} size="small" disabled={isSaving} sx={{ color: 'primary.main' }}>
@@ -265,7 +265,7 @@ export const SheetCloseDialog: React.FC<Props> = ({
           />
 
           <Box>
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
               ¿Cómo le llega el acta al profesional para que la firme?
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
@@ -392,7 +392,7 @@ export const SheetCloseDialog: React.FC<Props> = ({
           disabled={isSaving}
           sx={{
             px: 4,
-            fontWeight: 700,
+            fontWeight: 600,
             borderRadius: '6px',
             textTransform: 'none',
             boxShadow: 'none',

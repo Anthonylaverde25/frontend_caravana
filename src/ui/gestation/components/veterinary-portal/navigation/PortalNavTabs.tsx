@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router";
-import { Box, Button, Chip, Stack, useTheme, alpha } from "@mui/material";
+import { Box, Button, Chip, Stack, useTheme } from "@mui/material";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 
 export type PortalTabKey =
@@ -126,9 +126,7 @@ export const PortalNavTabs: React.FC<PortalNavTabsProps> = ({
         width: "100%",
         borderBottom: 1,
         borderColor: "divider",
-        bgcolor: isDark
-          ? alpha(theme.palette.background.paper, 0.98)
-          : "background.paper",
+        bgcolor: 'background.paper',
         m: 0,
         p: 0,
         borderRadius: 0,
@@ -161,8 +159,8 @@ export const PortalNavTabs: React.FC<PortalNavTabsProps> = ({
                     minWidth: 0,
                     px: 1.75,
                     py: 0.75,
-                    fontSize: "0.82rem",
-                    fontWeight: isSelected ? 700 : 500,
+                    fontSize: 'support',
+                    fontWeight: isSelected ? 600 : 500,
                     textTransform: "none",
                     borderRadius: "6px",
                     color: isSelected
@@ -171,33 +169,23 @@ export const PortalNavTabs: React.FC<PortalNavTabsProps> = ({
                         : "success.dark"
                       : "text.secondary",
                     bgcolor: isSelected
-                      ? isDark
-                        ? alpha(theme.palette.success.main, 0.16)
-                        : "#ecfdf5"
+                      ? 'tone.done.soft'
                       : "transparent",
                     border: "1px solid",
                     borderColor: isSelected
-                      ? isDark
-                        ? alpha(theme.palette.success.main, 0.3)
-                        : "#a7f3d0"
+                      ? 'tone.done.main'
                       : "transparent",
                     borderBottom: "1px solid",
                     borderBottomColor: isSelected
-                      ? isDark
-                        ? alpha(theme.palette.success.main, 0.3)
-                        : "#a7f3d0"
+                      ? 'tone.done.main'
                       : "transparent",
                     textDecoration: "none !important",
                     transition: "all 0.15s ease-in-out",
                     "&:hover": {
                       textDecoration: "none !important",
                       bgcolor: isSelected
-                        ? isDark
-                          ? alpha(theme.palette.success.main, 0.22)
-                          : "#e8f5e9"
-                        : isDark
-                          ? alpha(theme.palette.action.hover, 0.08)
-                          : "rgba(0, 0, 0, 0.04)",
+                        ? 'tone.done.soft'
+                        : 'action.hover',
                     },
                     "& .MuiButton-startIcon": {
                       mr: 1,
@@ -212,8 +200,8 @@ export const PortalNavTabs: React.FC<PortalNavTabsProps> = ({
                       sx={{
                         ml: 1,
                         height: 18,
-                        fontSize: "0.68rem",
-                        fontWeight: 700,
+                        fontSize: 'min',
+                        fontWeight: 600,
                         bgcolor: isSelected
                           ? "success.light"
                           : "action.selected",

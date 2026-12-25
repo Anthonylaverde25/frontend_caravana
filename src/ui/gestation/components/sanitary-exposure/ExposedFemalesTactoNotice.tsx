@@ -38,16 +38,16 @@ function ExposedFemalesTactoNotice({ femaleIds }: ExposedFemalesTactoNoticeProps
 		<>
 			<Alert
 				severity={pendingCount > 0 ? 'error' : 'info'}
-				sx={{ fontSize: '0.82rem', alignItems: 'center', mb: 2 }}
+				sx={{ fontSize: 'support', alignItems: 'center', mb: 2 }}
 				action={
 					<Stack direction="row" spacing={1}>
 						{firstAlertId !== null && (
-							<Button size="small" color="inherit" onClick={() => setOpenAlertId(firstAlertId)} sx={{ textTransform: 'none', fontWeight: 700 }}>
+							<Button size="small" color="inherit" onClick={() => setOpenAlertId(firstAlertId)} sx={{ textTransform: 'none', fontWeight: 600 }}>
 								Ver novedad
 							</Button>
 						)}
 						{pendingCount > 0 && (
-							<Button size="small" color="inherit" variant="outlined" onClick={handleReviewAll} disabled={review.isPending} sx={{ textTransform: 'none', fontWeight: 700 }}>
+							<Button size="small" color="inherit" variant="outlined" onClick={handleReviewAll} disabled={review.isPending} sx={{ textTransform: 'none', fontWeight: 600 }}>
 								Marcar {pendingCount} como revisadas
 							</Button>
 						)}

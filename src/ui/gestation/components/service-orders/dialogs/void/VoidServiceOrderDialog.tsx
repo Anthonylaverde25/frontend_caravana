@@ -74,7 +74,7 @@ export default function VoidServiceOrderDialog({ order, batchName, open, onClose
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					Anular orden · {order.code}
 				</Typography>
@@ -90,7 +90,7 @@ export default function VoidServiceOrderDialog({ order, batchName, open, onClose
 			<Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
 				<Alert
 					severity="warning"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					La orden de {batchName} se deshace como si no hubiera pasado: los toros vuelven al lote del que
 					vinieron y se borran sus movimientos de esta orden. La orden queda anulada en el historial, con su
@@ -99,7 +99,7 @@ export default function VoidServiceOrderDialog({ order, batchName, open, onClose
 				{replacementBatches.length > 0 && (
 					<Alert
 						severity="info"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						Las vaquillonas de {replacementBatches.join(' y ')} que pasaron a Reposición siguen en
 						Reposición. Si ya no van a ser madres, cambiales la categoría desde el lote.
@@ -108,7 +108,7 @@ export default function VoidServiceOrderDialog({ order, batchName, open, onClose
 				<Typography
 					variant="body2"
 					color="text.secondary"
-					sx={{ fontSize: '0.8rem' }}
+					sx={{ fontSize: 'support' }}
 				>
 					No se puede anular si ya tiene tacto cargado o si algún toro se movió después.
 				</Typography>
@@ -131,7 +131,7 @@ export default function VoidServiceOrderDialog({ order, batchName, open, onClose
 				{serverError && (
 					<Alert
 						severity="error"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						{serverError}
 					</Alert>
@@ -163,7 +163,7 @@ export default function VoidServiceOrderDialog({ order, batchName, open, onClose
 					color="error"
 					onClick={handleSubmit}
 					disabled={voidOrder.isPending}
-					sx={{ px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
+					sx={{ px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
 				>
 					{voidOrder.isPending ? 'Anulando…' : 'Anular orden'}
 				</Button>

@@ -84,7 +84,7 @@ export default function DiagnosisEntryRow({
       <TableCell sx={{ ...cellSx, px: 1, ...(problem ? errorRing : {}) }}>
         <DiagnosisResultToggle value={value.result} onChange={onResult} allowNotDiagnosed={allowNotDiagnosed} />
         {problem && (
-          <Typography variant="caption" sx={{ display: 'block', color: 'error.main', fontWeight: 700, mt: 0.25 }}>
+          <Typography variant="caption" sx={{ display: 'block', color: 'error.main', fontWeight: 600, mt: 0.25 }}>
             {problem}
           </Typography>
         )}

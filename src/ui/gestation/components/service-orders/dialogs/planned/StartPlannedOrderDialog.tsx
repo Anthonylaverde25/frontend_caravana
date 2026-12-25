@@ -72,7 +72,7 @@ export default function StartPlannedOrderDialog({ order, open, onClose }: StartP
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					Iniciar {order.code}
 				</Typography>
@@ -90,7 +90,7 @@ export default function StartPlannedOrderDialog({ order, open, onClose }: StartP
 			>
 				<Alert
 					severity="info"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					{isAi
 						? 'Se vuelven a controlar los vientres y queda lista para cargar inseminaciones.'
@@ -151,7 +151,7 @@ export default function StartPlannedOrderDialog({ order, open, onClose }: StartP
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

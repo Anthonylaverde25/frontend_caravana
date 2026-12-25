@@ -93,7 +93,7 @@ export const PregnantFemalesByBatchSelector: React.FC<PregnantFemalesByBatchSele
       return next;
     });
 
-  const toggleSx = { px: 1.25, py: 0.5, textTransform: 'none', fontWeight: 600, fontSize: '0.8rem' } as const;
+  const toggleSx = { px: 1.25, py: 0.5, textTransform: 'none', fontWeight: 600, fontSize: 'support' } as const;
 
   return (
     <Stack spacing={1.5}>
@@ -150,7 +150,7 @@ export const PregnantFemalesByBatchSelector: React.FC<PregnantFemalesByBatchSele
         sx={{ px: 1.5, py: 1, borderRadius: '6px', bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}
       >
         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-          <Chip size="small" color="primary" label={`${selected.length} vientre(s)`} sx={{ fontWeight: 700 }} />
+          <Chip size="small" color="primary" label={`${selected.length} vientre(s)`} sx={{ fontWeight: 600 }} />
           <Chip size="small" variant="outlined" label={`${chosenBatches} lote(s)`} sx={{ fontWeight: 600 }} />
           <Typography variant="caption" color="text.secondary">
             {shownChosen} de {shownIds.length} visibles

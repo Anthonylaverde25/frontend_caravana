@@ -25,7 +25,7 @@ interface WeaningOrderIssueDialogProps {
 
 const Fact: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <Box>
-    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, display: 'block' }}>
+    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, display: 'block' }}>
       {label}
     </Typography>
     <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -58,9 +58,9 @@ export const WeaningOrderIssueDialog: React.FC<WeaningOrderIssueDialogProps> = (
       PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1 } }}
     >
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 1.5 }}>
-        <Typography sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+        <Typography sx={{ fontSize: 'section', fontWeight: 600 }}>
           Emitir orden de destete ·{' '}
-          <Box component="span" sx={{ fontFamily: 'monospace' }}>
+          <Box component="span" sx={{ fontVariantNumeric: 'tabular-nums' }}>
             {order?.code}
           </Box>
         </Typography>
@@ -86,14 +86,14 @@ export const WeaningOrderIssueDialog: React.FC<WeaningOrderIssueDialogProps> = (
             <Fact label="Categoría">{order.category_mode_label}</Fact>
           </Box>
 
-          <Alert severity="info" sx={{ borderRadius: '6px', fontSize: '0.82rem' }}>
+          <Alert severity="info" sx={{ borderRadius: '6px', fontSize: 'support' }}>
             Al emitirla, la orden compromete estas crías: ninguna otra orden —de destete o de transferencia— podrá
             tomarlas, la planilla DEST-01 se puede imprimir y la orden se puede ejecutar. Ya no se edita; para
             cambiarla habrá que anularla.
           </Alert>
 
           {error && (
-            <Alert severity="error" sx={{ borderRadius: '6px', fontSize: '0.82rem' }}>
+            <Alert severity="error" sx={{ borderRadius: '6px', fontSize: 'support' }}>
               {error}
             </Alert>
           )}

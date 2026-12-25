@@ -10,7 +10,6 @@ interface WeaningBatchWeightCellProps {
 
 export const WeaningBatchWeightCell: React.FC<WeaningBatchWeightCellProps> = ({
   batch,
-  isDark,
   bodyCellStyle,
 }) => {
   const currentWeight = batch.current_weight ?? batch.weight;
@@ -26,24 +25,24 @@ export const WeaningBatchWeightCell: React.FC<WeaningBatchWeightCellProps> = ({
     if (w >= 170) {
       return {
         label: 'Óptimo',
-        color: isDark ? '#34d399' : '#107e3e',
-        bg: isDark ? 'rgba(16, 126, 62, 0.16)' : '#e7f6ec',
-        border: isDark ? 'rgba(16, 126, 62, 0.3)' : '#b0e4c1',
+        color: 'tone.done.main',
+        bg: 'tone.done.soft',
+        border: 'tone.done.main',
       };
     }
     if (w >= 150) {
       return {
         label: 'Adecuado',
-        color: isDark ? '#60a5fa' : '#0a6ed1',
-        bg: isDark ? 'rgba(10, 110, 209, 0.12)' : '#ebf4fc',
-        border: isDark ? 'rgba(10, 110, 209, 0.25)' : '#c2def7',
+        color: 'tone.progress.main',
+        bg: 'tone.progress.soft',
+        border: 'tone.progress.main',
       };
     }
     return {
       label: 'Bajo',
-      color: isDark ? '#fb923c' : '#e6600d',
-      bg: isDark ? 'rgba(230, 96, 13, 0.12)' : '#fff4ec',
-      border: isDark ? 'rgba(230, 96, 13, 0.25)' : '#fed7aa',
+      color: 'tone.attention.main',
+      bg: 'tone.attention.soft',
+      border: 'tone.attention.main',
     };
   };
 
@@ -54,11 +53,11 @@ export const WeaningBatchWeightCell: React.FC<WeaningBatchWeightCellProps> = ({
       {hasWeight ? (
         <Stack direction="row" spacing={1} alignItems="center">
           <Box>
-            <Typography sx={{ fontWeight: 800, fontSize: '0.86rem', color: 'text.primary' }}>
-              {currentWeight!.toFixed(1)} <span style={{ fontSize: '0.72rem', fontWeight: 500, color: '#64748b' }}>kg</span>
+            <Typography sx={{ fontWeight: 600, fontSize: 'data', color: 'text.primary' }}>
+              {currentWeight!.toFixed(1)} <Box component="span" sx={{ fontSize: 'min', fontWeight: 500, color: 'text.secondary' }}>kg</Box>
             </Typography>
             {(minW != null || maxW != null) && (
-              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', display: 'block' }}>
+              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}>
                 Rango: {minW ?? '-'} a {maxW ?? '-'} kg
               </Typography>
             )}
@@ -68,8 +67,8 @@ export const WeaningBatchWeightCell: React.FC<WeaningBatchWeightCellProps> = ({
               label={badge.label}
               size="small"
               sx={{
-                fontWeight: 700,
-                fontSize: '0.65rem',
+                fontWeight: 600,
+                fontSize: 'min',
                 height: 19,
                 borderRadius: '4px',
                 bgcolor: badge.bg,

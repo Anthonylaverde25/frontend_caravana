@@ -1,4 +1,4 @@
-import { Box, Button, Paper, Stack, Tooltip, Typography, alpha } from '@mui/material';
+import { Box, Button, Paper, Stack, Tooltip, Typography, alpha, useTheme } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { InbreedingListItem } from '@/core/genetics';
 
@@ -21,10 +21,12 @@ export default function PedigreeSelectionBanner({
 	onClearSelection,
 	isDark,
 }: PedigreeSelectionBannerProps) {
+	const theme = useTheme();
+
 	if (selectedCaravanIds.length === 0) return null;
 
-	const active = isDark ? '#60a5fa' : '#0a6ed1';
-	const success = isDark ? '#4ade80' : '#15803d';
+	const active = theme.palette.primary.main;
+	const success = theme.palette.tone.done.main;
 
 	return (
 		<Paper
@@ -51,7 +53,7 @@ export default function PedigreeSelectionBanner({
 						borderRadius: '6px',
 						bgcolor: alpha(active, 0.14),
 						color: active,
-						fontSize: '0.75rem',
+						fontSize: 'min',
 						fontWeight: 600,
 						whiteSpace: 'nowrap',
 					}}

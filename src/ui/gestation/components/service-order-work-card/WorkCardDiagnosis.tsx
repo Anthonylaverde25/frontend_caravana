@@ -10,7 +10,7 @@ interface WorkCardDiagnosisProps {
   insemination?: InseminationSummary | null;
 }
 
-const monoSx = { fontFamily: 'monospace' } as const;
+const monoSx = { fontVariantNumeric: 'tabular-nums' } as const;
 
 /**
  * Compact diagnosis of a tray card: scanned over total, the bar, the verdict breakdown and the
@@ -22,13 +22,13 @@ export default function WorkCardDiagnosis({ summary, totalFemales, insemination 
     return (
       <Stack spacing={1}>
         <Stack direction="row" justifyContent="space-between" alignItems="baseline">
-          <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary' }}>Inseminadas</Typography>
-          <Typography sx={{ ...monoSx, fontSize: '0.8rem', color: 'text.secondary' }}>
+          <Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}>Inseminadas</Typography>
+          <Typography sx={{ ...monoSx, fontSize: 'support', color: 'text.secondary' }}>
             <Box component="b" sx={{ color: 'text.primary', fontWeight: 600 }}>{done}</Box> / {insemination.females}
           </Typography>
         </Stack>
         <LinearProgress variant="determinate" value={insemination.females > 0 ? Math.round((done / insemination.females) * 100) : 0} sx={{ height: 6, borderRadius: 3 }} />
-        <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+        <Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
           {insemination.not_inseminated > 0 ? `${insemination.not_inseminated} por inseminar` : 'Todas inseminadas · sin tactar'}
         </Typography>
       </Stack>
@@ -59,8 +59,8 @@ export default function WorkCardDiagnosis({ summary, totalFemales, insemination 
   return (
     <Stack spacing={1}>
       <Stack direction="row" justifyContent="space-between" alignItems="baseline">
-        <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary' }}>Tactados</Typography>
-        <Typography sx={{ ...monoSx, fontSize: '0.8rem', color: 'text.secondary' }}>
+        <Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}>Tactados</Typography>
+        <Typography sx={{ ...monoSx, fontSize: 'support', color: 'text.secondary' }}>
           <Box component="b" sx={{ color: 'text.primary', fontWeight: 600 }}>
             {scanned}
           </Box>{' '}
@@ -69,17 +69,17 @@ export default function WorkCardDiagnosis({ summary, totalFemales, insemination 
       </Stack>
       <LinearProgress variant="determinate" value={progress} color={complete ? 'success' : 'primary'} sx={{ height: 6, borderRadius: 3 }} />
       <Stack direction="row" justifyContent="space-between" alignItems="baseline" spacing={1}>
-        <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{breakdown}</Typography>
+        <Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>{breakdown}</Typography>
         <Tooltip title={excluded.length > 0 ? `Fuera de la tasa: ${excluded.join(', ')}` : ''}>
-          <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', whiteSpace: 'nowrap' }}>
+          <Typography sx={{ fontSize: 'min', color: 'text.secondary', whiteSpace: 'nowrap' }}>
             preñez{' '}
-            <Box component="b" sx={{ ...monoSx, fontSize: '0.875rem', fontWeight: 600, color: 'text.primary' }}>
+            <Box component="b" sx={{ ...monoSx, fontSize: 'data', fontWeight: 600, color: 'text.primary' }}>
               {rate !== null && rate !== undefined ? `${rate.toFixed(1)}%` : '—'}
             </Box>
           </Typography>
         </Tooltip>
       </Stack>
-      {unplanned && <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{unplanned}</Typography>}
+      {unplanned && <Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>{unplanned}</Typography>}
     </Stack>
   );
 }

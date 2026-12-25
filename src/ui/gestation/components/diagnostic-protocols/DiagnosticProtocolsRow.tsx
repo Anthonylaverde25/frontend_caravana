@@ -9,7 +9,7 @@ import {
   IconButton,
   Button,
   Tooltip,
-  useTheme,
+  alpha, useTheme,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { DiagnosticProtocol } from '@/core/veterinary/domain/VeterinaryTypes';
@@ -26,17 +26,16 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
   onViewDetail,
 }) => {
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
   const isEven = index % 2 === 1;
 
-  const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa';
+  const zebraBg = alpha(theme.palette.text.primary, 0.02);
 
   const bodyCellStyle = {
     px: 1.5,
     py: 1.25,
     borderRight: '1px solid',
     borderBottom: '1px solid',
-    borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9',
+    borderColor: 'divider',
   };
 
   const hasAttachments = (protocol.attachments?.length ?? 0) > 0;
@@ -48,7 +47,7 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
         bgcolor: isEven ? zebraBg : 'transparent',
         transition: 'background-color 0.15s ease',
         '&:hover': {
-          bgcolor: isDark ? 'rgba(255, 255, 255, 0.04) !important' : '#f1f5f9 !important',
+          bgcolor: 'action.hover',
         },
       }}
     >
@@ -58,10 +57,10 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
           <Typography
             variant="body2"
             sx={{
-              fontWeight: 700,
-              fontSize: '0.84rem',
+              fontWeight: 600,
+              fontSize: 'support',
               color: 'text.primary',
-              fontFamily: 'monospace',
+              fontVariantNumeric: 'tabular-nums',
               letterSpacing: '0.02em',
             }}
           >
@@ -75,10 +74,10 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
               label="Portal M.V."
               sx={{
                 height: 20,
-                fontSize: '0.68rem',
-                fontWeight: 700,
-                bgcolor: isDark ? 'rgba(96, 165, 250, 0.15)' : 'rgba(10, 110, 209, 0.1)',
-                color: isDark ? '#60a5fa' : '#0a6ed1',
+                fontSize: 'min',
+                fontWeight: 600,
+                bgcolor: 'primary.soft',
+                color: 'primary.main',
                 borderRadius: '4px',
               }}
             />
@@ -89,10 +88,10 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
               label="Digitalizado"
               sx={{
                 height: 20,
-                fontSize: '0.68rem',
-                fontWeight: 700,
-                bgcolor: isDark ? 'rgba(148, 163, 184, 0.15)' : 'rgba(100, 116, 139, 0.1)',
-                color: isDark ? '#94a3b8' : '#64748b',
+                fontSize: 'min',
+                fontWeight: 600,
+                bgcolor: 'action.hover',
+                color: 'text.secondary',
                 borderRadius: '4px',
               }}
             />
@@ -107,7 +106,7 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
             variant="body2"
             sx={{
               fontWeight: 600,
-              fontSize: '0.82rem',
+              fontSize: 'support',
               color: 'text.primary',
             }}
           >
@@ -117,7 +116,7 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
             variant="caption"
             sx={{
               color: 'text.secondary',
-              fontSize: '0.72rem',
+              fontSize: 'min',
               display: 'flex',
               alignItems: 'center',
               gap: 0.5,
@@ -137,7 +136,7 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
             variant="body2"
             sx={{
               fontWeight: 600,
-              fontSize: '0.82rem',
+              fontSize: 'support',
               color: 'text.primary',
             }}
           >
@@ -150,7 +149,7 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
             variant="caption"
             sx={{
               color: protocol.is_derived ? 'warning.dark' : 'text.secondary',
-              fontSize: '0.7rem',
+              fontSize: 'min',
             }}
           >
             {protocol.is_derived
@@ -167,7 +166,7 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
             variant="body2"
             sx={{
               fontWeight: 600,
-              fontSize: '0.8rem',
+              fontSize: 'support',
               color: 'text.primary',
             }}
           >
@@ -177,7 +176,7 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
             variant="caption"
             sx={{
               color: 'text.secondary',
-              fontSize: '0.7rem',
+              fontSize: 'min',
             }}
           >
             Muestra: {protocol.sample_date}
@@ -191,8 +190,8 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
           <Typography
             variant="body2"
             sx={{
-              fontWeight: 700,
-              fontSize: '0.85rem',
+              fontWeight: 600,
+              fontSize: 'data',
               color: 'text.primary',
             }}
           >
@@ -202,9 +201,7 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
             variant="caption"
             sx={{
               color: 'text.secondary',
-              fontSize: '0.68rem',
-              textTransform: 'uppercase',
-              letterSpacing: 0.2,
+              fontSize: 'min',
             }}
           >
             Muestras
@@ -220,11 +217,11 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
             icon={<FuseSvgIcon size={14}>heroicons-outline:exclamation-triangle</FuseSvgIcon>}
             label={`${protocol.positive_findings_count} Positivo${protocol.positive_findings_count > 1 ? 's' : ''}`}
             sx={{
-              bgcolor: isDark ? 'rgba(248, 113, 113, 0.15)' : 'rgba(239, 68, 68, 0.12)',
-              color: isDark ? '#f87171' : '#dc2626',
-              fontWeight: 700,
+              bgcolor: 'tone.danger.soft',
+              color: 'tone.danger.main',
+              fontWeight: 600,
               borderRadius: '6px',
-              fontSize: '0.72rem',
+              fontSize: 'min',
             }}
           />
         ) : (
@@ -233,11 +230,11 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
             icon={<FuseSvgIcon size={14}>heroicons-outline:check</FuseSvgIcon>}
             label="0 Reactivos"
             sx={{
-              bgcolor: isDark ? 'rgba(52, 211, 153, 0.12)' : 'rgba(16, 185, 129, 0.1)',
-              color: isDark ? '#34d399' : '#059669',
+              bgcolor: 'tone.done.soft',
+              color: 'tone.done.main',
               fontWeight: 600,
               borderRadius: '6px',
-              fontSize: '0.72rem',
+              fontSize: 'min',
             }}
           />
         )}
@@ -253,9 +250,9 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
             variant="outlined"
             sx={{
               color: 'text.secondary',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : '#cbd5e1',
+              borderColor: 'divider',
               fontWeight: 600,
-              fontSize: '0.72rem',
+              fontSize: 'min',
               borderRadius: '6px',
             }}
           />
@@ -265,10 +262,10 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
             icon={<FuseSvgIcon size={14}>heroicons-outline:check-circle</FuseSvgIcon>}
             label="Verificado"
             sx={{
-              bgcolor: isDark ? 'rgba(52, 211, 153, 0.15)' : 'rgba(16, 185, 129, 0.12)',
-              color: isDark ? '#34d399' : '#059669',
-              fontWeight: 700,
-              fontSize: '0.72rem',
+              bgcolor: 'tone.done.soft',
+              color: 'tone.done.main',
+              fontWeight: 600,
+              fontSize: 'min',
               borderRadius: '6px',
             }}
           />
@@ -278,10 +275,10 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
             icon={<FuseSvgIcon size={14}>heroicons-outline:clock</FuseSvgIcon>}
             label="Sin Aval"
             sx={{
-              bgcolor: isDark ? 'rgba(251, 146, 60, 0.15)' : 'rgba(245, 158, 11, 0.12)',
-              color: isDark ? '#fb923c' : '#d97706',
-              fontWeight: 700,
-              fontSize: '0.72rem',
+              bgcolor: 'tone.attention.soft',
+              color: 'tone.attention.main',
+              fontWeight: 600,
+              fontSize: 'min',
               borderRadius: '6px',
             }}
           />
@@ -295,7 +292,7 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
             <Tooltip title="Contiene documento adjunto original">
               <Box
                 sx={{
-                  color: isDark ? '#60a5fa' : '#0a6ed1',
+                  color: 'primary.main',
                   display: 'flex',
                   alignItems: 'center',
                   p: 0.5,
@@ -313,16 +310,16 @@ export const DiagnosticProtocolsRow: React.FC<DiagnosticProtocolsRowProps> = ({
             startIcon={<FuseSvgIcon size={16}>heroicons-outline:eye</FuseSvgIcon>}
             sx={{
               fontWeight: 600,
-              fontSize: '0.75rem',
+              fontSize: 'min',
               textTransform: 'none',
               borderRadius: '6px',
               px: 1.5,
               py: 0.35,
               color: 'primary.main',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#cbd5e1',
+              borderColor: 'divider',
               '&:hover': {
                 borderColor: 'primary.main',
-                bgcolor: isDark ? 'rgba(59, 130, 246, 0.08)' : 'rgba(10, 110, 209, 0.04)',
+                bgcolor: 'primary.soft',
               },
             }}
           >

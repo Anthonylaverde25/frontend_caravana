@@ -104,7 +104,7 @@ export const PortalActSignatureDialog: React.FC<Props> = ({
         }}
       >
         <Box>
-          <Typography variant="h6" sx={{ fontSize: "1.1rem", fontWeight: 600 }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
             Firmar acta {act.protocol_number}
           </Typography>
           <Typography variant="caption" color="text.secondary">
@@ -136,16 +136,14 @@ export const PortalActSignatureDialog: React.FC<Props> = ({
             <Typography
               variant="caption"
               sx={{
-                fontWeight: 700,
-                textTransform: "uppercase",
-                fontSize: "0.66rem",
-                letterSpacing: "0.04em",
+                fontWeight: 600,
+                fontSize: 'min',
                 color: "text.secondary",
               }}
             >
               Firma que quedará congelada
             </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {veterinarianName} — M.P. {licenseNumber}
             </Typography>
             <Typography variant="caption" color="text.secondary">
@@ -216,7 +214,7 @@ export const PortalActSignatureDialog: React.FC<Props> = ({
               justifyContent="space-between"
               sx={{ mb: 1 }}
             >
-              <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                 Tubos que certifica
               </Typography>
               <Typography variant="caption" color="text.secondary">
@@ -271,7 +269,7 @@ export const PortalActSignatureDialog: React.FC<Props> = ({
           }
           sx={{
             px: 4,
-            fontWeight: 700,
+            fontWeight: 600,
             borderRadius: "6px",
             textTransform: "none",
             boxShadow: "none",

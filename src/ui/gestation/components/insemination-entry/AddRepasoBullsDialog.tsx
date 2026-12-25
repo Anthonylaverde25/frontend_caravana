@@ -84,7 +84,7 @@ export default function AddRepasoBullsDialog({ order, onClose }: AddRepasoBullsD
 	return (
 		<Dialog open onClose={onClose} maxWidth="lg" fullWidth PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
 			<DialogTitle sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
-				<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+				<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
 					Agregar toros de repaso · {order.code}
 				</Typography>
 				<IconButton onClick={onClose} sx={{ color: 'primary.main' }}>
@@ -105,14 +105,14 @@ export default function AddRepasoBullsDialog({ order, onClose }: AddRepasoBullsD
 					/>
 
 					{loadingInbreeding && (
-						<Alert severity="info" icon={<CircularProgress size={16} />} sx={{ fontSize: '0.8rem', py: 0.5, borderRadius: '6px' }}>
+						<Alert severity="info" icon={<CircularProgress size={16} />} sx={{ fontSize: 'support', py: 0.5, borderRadius: '6px' }}>
 							Verificando riesgo de consanguinidad con los {activeFemaleIds.length} vientres de la orden...
 						</Alert>
 					)}
 
 					{!loadingInbreeding && riskyPairs.length > 0 && (
-						<Alert severity="warning" sx={{ fontSize: '0.8rem', py: 0.5, borderRadius: '6px' }}>
-							<Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 700 }}>
+						<Alert severity="warning" sx={{ fontSize: 'support', py: 0.5, borderRadius: '6px' }}>
+							<Typography variant="body2" sx={{ fontSize: 'support', fontWeight: 600 }}>
 								{riskyPairs.length} cruce(s) con riesgo de consanguinidad detectado(s)
 							</Typography>
 							<Stack sx={{ my: 0.5 }}>
@@ -145,7 +145,7 @@ export default function AddRepasoBullsDialog({ order, onClose }: AddRepasoBullsD
 					variant="contained"
 					onClick={confirm}
 					disabled={mutation.isPending}
-					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
+					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
 				>
 					Agregar al lote
 				</Button>

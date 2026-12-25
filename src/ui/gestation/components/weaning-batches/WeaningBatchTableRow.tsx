@@ -1,5 +1,5 @@
 import React from 'react';
-import { TableRow, TableCell, Typography, Chip, useTheme } from '@mui/material';
+import { TableRow, TableCell, Typography, Chip, alpha, useTheme } from '@mui/material';
 import { Batch } from '@/core/batches/domain/entities/Batch';
 
 import { WeaningBatchIdentityCell } from './cells/WeaningBatchIdentityCell';
@@ -26,14 +26,14 @@ export const WeaningBatchTableRow: React.FC<WeaningBatchTableRowProps> = ({
   const isDark = theme.palette.mode === 'dark';
   const isEven = index % 2 === 1;
 
-  const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa';
+  const zebraBg = alpha(theme.palette.text.primary, 0.02);
 
   const bodyCellStyle = {
     px: 1.5,
     py: 1.25,
     borderRight: '1px solid',
     borderBottom: '1px solid',
-    borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9',
+    borderColor: 'divider',
   };
 
   const isActive = batch.isActive();
@@ -50,7 +50,7 @@ export const WeaningBatchTableRow: React.FC<WeaningBatchTableRowProps> = ({
       }}
     >
       {/* Index */}
-      <TableCell sx={{ ...bodyCellStyle, width: 44, textAlign: 'center', color: 'text.secondary', fontSize: '0.75rem' }}>
+      <TableCell sx={{ ...bodyCellStyle, width: 44, textAlign: 'center', color: 'text.secondary', fontSize: 'data' }}>
         {index + 1}
       </TableCell>
 
@@ -64,7 +64,7 @@ export const WeaningBatchTableRow: React.FC<WeaningBatchTableRowProps> = ({
 
       {/* 2. Total Calves */}
       <TableCell sx={{ ...bodyCellStyle, width: 90, textAlign: 'center' }}>
-        <Typography sx={{ fontWeight: 800, fontSize: '0.88rem', color: '#8b5cf6' }}>
+        <Typography sx={{ fontWeight: 600, fontSize: 'data', color: 'primary.main' }}>
           {stats.total}
         </Typography>
       </TableCell>
@@ -90,19 +90,19 @@ export const WeaningBatchTableRow: React.FC<WeaningBatchTableRowProps> = ({
           label={knowsToEat ? 'Sabe Comer' : 'Sin Batea'}
           size="small"
           sx={{
-            fontWeight: 700,
-            fontSize: '0.68rem',
+            fontWeight: 600,
+            fontSize: 'min',
             height: 22,
             borderRadius: '4px',
             bgcolor: knowsToEat
-              ? isDark ? 'rgba(16, 126, 62, 0.16)' : '#e7f6ec'
+              ? 'tone.done.soft'
               : 'action.hover',
             color: knowsToEat
-              ? isDark ? '#34d399' : '#107e3e'
+              ? 'tone.done.main'
               : 'text.secondary',
             border: '1px solid',
             borderColor: knowsToEat
-              ? isDark ? 'rgba(16, 126, 62, 0.3)' : '#b0e4c1'
+              ? 'tone.done.main'
               : 'transparent',
           }}
         />
@@ -110,14 +110,14 @@ export const WeaningBatchTableRow: React.FC<WeaningBatchTableRowProps> = ({
 
       {/* 6. Approximate Age */}
       <TableCell sx={{ ...bodyCellStyle, minWidth: 100, textAlign: 'center' }}>
-        <Typography variant="body2" sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>
+        <Typography variant="body2" sx={{ fontSize: 'support', color: 'text.secondary' }}>
           {age ? `${age} m` : '6-8 m'}
         </Typography>
       </TableCell>
 
       {/* 7. Creation Date */}
       <TableCell sx={{ ...bodyCellStyle, minWidth: 105, textAlign: 'center' }}>
-        <Typography variant="caption" sx={{ fontSize: '0.74rem', color: 'text.secondary' }}>
+        <Typography variant="caption" sx={{ fontSize: 'min', color: 'text.secondary' }}>
           {createdDate}
         </Typography>
       </TableCell>
@@ -128,19 +128,19 @@ export const WeaningBatchTableRow: React.FC<WeaningBatchTableRowProps> = ({
           label={isActive ? 'Activo' : 'Cerrado'}
           size="small"
           sx={{
-            fontWeight: 700,
-            fontSize: '0.68rem',
+            fontWeight: 600,
+            fontSize: 'min',
             height: 22,
             borderRadius: '4px',
             bgcolor: isActive
-              ? isDark ? 'rgba(16, 126, 62, 0.16)' : '#e7f6ec'
+              ? 'tone.done.soft'
               : 'action.hover',
             color: isActive
-              ? isDark ? '#34d399' : '#107e3e'
+              ? 'tone.done.main'
               : 'text.secondary',
             border: '1px solid',
             borderColor: isActive
-              ? isDark ? 'rgba(16, 126, 62, 0.3)' : '#b0e4c1'
+              ? 'tone.done.main'
               : 'transparent',
           }}
         />

@@ -9,7 +9,6 @@ import {
   Paper,
   Box,
   Typography,
-  useTheme,
 } from '@mui/material';
 import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
@@ -25,8 +24,6 @@ export const DiagnosticProtocolsTable: React.FC<DiagnosticProtocolsTableProps> =
   protocols,
   onViewDetail,
 }) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(15);
@@ -46,16 +43,14 @@ export const DiagnosticProtocolsTable: React.FC<DiagnosticProtocolsTableProps> =
   };
 
   const headerCellStyle = {
-    fontWeight: 800,
-    fontSize: '0.72rem',
+    fontWeight: 600,
+    fontSize: 'support',
     color: 'text.secondary',
-    textTransform: 'uppercase' as const,
-    letterSpacing: 0.5,
     py: 1.25,
     px: 1.5,
     borderRight: '1px solid',
     borderBottom: '1px solid',
-    borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+    borderColor: 'divider',
   };
 
   if (protocols.length === 0) {
@@ -67,8 +62,8 @@ export const DiagnosticProtocolsTable: React.FC<DiagnosticProtocolsTableProps> =
           textAlign: 'center',
           borderRadius: '8px',
           border: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-          bgcolor: isDark ? '#1e293b' : '#ffffff',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
         }}
       >
         <Box
@@ -78,8 +73,8 @@ export const DiagnosticProtocolsTable: React.FC<DiagnosticProtocolsTableProps> =
             mx: 'auto',
             mb: 2,
             borderRadius: '50%',
-            bgcolor: isDark ? 'rgba(59, 130, 246, 0.12)' : '#eff6ff',
-            color: isDark ? '#60a5fa' : '#0a6ed1',
+            bgcolor: 'primary.soft',
+            color: 'primary.main',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -87,7 +82,7 @@ export const DiagnosticProtocolsTable: React.FC<DiagnosticProtocolsTableProps> =
         >
           <FuseSvgIcon size={26}>heroicons-outline:document-magnifying-glass</FuseSvgIcon>
         </Box>
-        <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1rem', mb: 0.5 }}>
+        <Typography variant="h6" sx={{ fontWeight: 600, fontSize: 'section', mb: 0.5 }}>
           No se encontraron protocolos diagnósticos
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 460, mx: 'auto' }}>
@@ -103,15 +98,15 @@ export const DiagnosticProtocolsTable: React.FC<DiagnosticProtocolsTableProps> =
       sx={{
         borderRadius: '8px',
         border: '1px solid',
-        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-        bgcolor: isDark ? '#1e293b' : '#ffffff',
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
         boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
         overflow: 'hidden',
       }}
     >
       <TableContainer>
         <Table sx={{ minWidth: 960, borderCollapse: 'collapse' }} size="small">
-          <TableHead sx={{ bgcolor: isDark ? '#1e293b' : '#f8fafc' }}>
+          <TableHead sx={{ bgcolor: 'background.default' }}>
             <TableRow>
               <TableCell sx={{ ...headerCellStyle, width: 170 }}>N° Protocolo & Origen</TableCell>
               <TableCell sx={headerCellStyle}>Profesional Firmante</TableCell>
@@ -151,9 +146,9 @@ export const DiagnosticProtocolsTable: React.FC<DiagnosticProtocolsTableProps> =
         labelDisplayedRows={({ from, to, count }) => `${from}-${to} de ${count}`}
         sx={{
           borderTop: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+          borderColor: 'divider',
           '.MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows': {
-            fontSize: '0.75rem',
+            fontSize: 'min',
             color: 'text.secondary',
           },
         }}

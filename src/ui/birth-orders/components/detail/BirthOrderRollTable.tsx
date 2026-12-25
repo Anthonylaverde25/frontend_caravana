@@ -1,15 +1,17 @@
+import StatusTag from '@/components/status-tag/StatusTag';
+import type { StatusTone } from '@/configs/theme/statusTones';
 import React, { useMemo, useState } from 'react';
-import { Box, Button, Table, TableBody, TableCell, TableHead, TableRow, Typography, alpha } from '@mui/material';
+import { Box, Button, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import type { BirthOrder, BirthOrderAnimal, BirthOrderAnimalStatus } from '@/features/birth-orders/types';
 import { dueLabel, formatDate, stageLabel, useBirthOrderTableStyles } from '../birthOrderFormat';
 
-const STATUS: Record<BirthOrderAnimalStatus, { label: string; color: string }> = {
-  PENDING: { label: 'Pendiente', color: '#e6600d' },
-  OVERDUE: { label: 'Parto vencido', color: '#b45309' },
-  BORN: { label: 'Parió', color: '#107e3e' },
-  BORN_DIED: { label: 'Murió al pie', color: '#9a3412' },
-  LOST: { label: 'Pérdida', color: '#b91c1c' },
-  SKIPPED: { label: 'No parió con la orden', color: '#64748b' }
+const STATUS: Record<BirthOrderAnimalStatus, { label: string; tone: StatusTone }> = {
+  PENDING: { label: 'Pendiente', tone: 'attention' },
+  OVERDUE: { label: 'Parto vencido', tone: 'danger' },
+  BORN: { label: 'Parió', tone: 'done' },
+  BORN_DIED: { label: 'Murió al pie', tone: 'danger' },
+  LOST: { label: 'Pérdida', tone: 'danger' },
+  SKIPPED: { label: 'No parió con la orden', tone: 'neutral' }
 };
 
 const COLLAPSED_ROWS = 12;
@@ -56,7 +58,7 @@ export const BirthOrderRollTable: React.FC<{ order: BirthOrder }> = ({ order }) 
 
   return (
     <Box>
-      <Typography variant="overline" sx={{ fontWeight: 800, color: 'text.secondary' }}>
+      <Typography variant="overline" sx={{ fontWeight: 600, color: 'text.secondary' }}>
         Vientres ({order.animals.length})
       </Typography>
       <Box sx={{ border: '1px solid', borderColor: border, borderRadius: '8px', overflow: 'hidden', mt: 0.5 }}>
@@ -75,8 +77,8 @@ export const BirthOrderRollTable: React.FC<{ order: BirthOrder }> = ({ order }) 
               const status = STATUS[animal.status];
 
               return (
-                <TableRow key={animal.id} sx={animal.status === 'OVERDUE' ? { bgcolor: alpha(status.color, 0.07) } : undefined}>
-                  <TableCell sx={{ ...bodyCell, fontFamily: 'monospace', fontWeight: 700 }}>
+                <TableRow key={animal.id} sx={animal.status === 'OVERDUE' ? { bgcolor: 'tone.danger.soft' } : undefined}>
+                  <TableCell sx={{ ...bodyCell, fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
                     {animal.identification ?? `#${animal.caravan_id}`}
                     <Typography component="span" variant="caption" color="text.secondary" sx={{ fontFamily: 'inherit' }}>
                       {' '}
@@ -92,12 +94,7 @@ export const BirthOrderRollTable: React.FC<{ order: BirthOrder }> = ({ order }) 
                     </Typography>
                   </TableCell>
                   <TableCell sx={bodyCell}>
-                    <Box
-                      component="span"
-                      sx={{ px: 0.75, py: 0.25, borderRadius: '4px', fontSize: '0.7rem', fontWeight: 700, color: status.color, bgcolor: alpha(status.color, 0.1) }}
-                    >
-                      {status.label}
-                    </Box>
+                    <StatusTag tone={status.tone}>{status.label}</StatusTag>
                   </TableCell>
                   <TableCell sx={bodyCell}>
                     {resultOf(animal)}
@@ -116,7 +113,7 @@ export const BirthOrderRollTable: React.FC<{ order: BirthOrder }> = ({ order }) 
         </Table>
       </Box>
       {rows.length > COLLAPSED_ROWS && (
-        <Button size="small" onClick={() => setExpanded((prev) => !prev)} sx={{ mt: 0.5, textTransform: 'none', fontWeight: 700 }}>
+        <Button size="small" onClick={() => setExpanded((prev) => !prev)} sx={{ mt: 0.5, textTransform: 'none', fontWeight: 600 }}>
           {expanded ? 'Mostrar menos' : `Ver los ${rows.length} vientres`}
         </Button>
       )}

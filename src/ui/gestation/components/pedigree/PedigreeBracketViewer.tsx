@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Box, useTheme } from '@mui/material';
+import { Box } from '@mui/material';
 import type { DescendantsResponse, PedigreeResponse } from '@/core/genetics';
 import BracketBloodlineAndScalePanel from './bracket/BracketBloodlineAndScalePanel';
 import BracketDiagnosticBanner from './bracket/BracketDiagnosticBanner';
@@ -26,8 +26,6 @@ export default function PedigreeBracketViewer({
 	onOpenMatingAdvisor,
 	onViewInGraph,
 }: PedigreeBracketViewerProps) {
-	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
 	const containerRef = useRef<HTMLDivElement>(null);
 
 	const [orientation, setOrientation] = useState<'horizontal' | 'vertical'>('horizontal');
@@ -61,7 +59,7 @@ export default function PedigreeBracketViewer({
 							right: 0,
 							bottom: 0,
 							zIndex: 1300,
-							bgcolor: isDark ? 'background.default' : '#f8fafc',
+							bgcolor: 'background.default',
 							p: 3,
 							overflow: 'auto',
 						}

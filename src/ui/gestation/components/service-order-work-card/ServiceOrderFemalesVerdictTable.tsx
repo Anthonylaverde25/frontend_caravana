@@ -16,7 +16,7 @@ export default function ServiceOrderFemalesVerdictTable({ order, caravans }: Ser
   const byId = new Map(caravans.map((caravan) => [caravan.id, caravan]));
   const provisional = new Set(order.diagnosis_summary?.provisional_empty_female_ids ?? []);
   const rows = (order.female_exposures ?? []).map((exposure) => ({ exposure, caravan: byId.get(exposure.female_caravan_id) }));
-  const headSx = { fontSize: '0.68rem', fontWeight: 800, py: 1 };
+  const headSx = { fontSize: 'min', fontWeight: 600, py: 1 };
 
   return (
     <TableContainer sx={{ maxHeight: 240 }}>
@@ -37,12 +37,12 @@ export default function ServiceOrderFemalesVerdictTable({ order, caravans }: Ser
             });
             return (
               <TableRow key={exposure.female_caravan_id} hover>
-                <TableCell sx={{ fontSize: '0.72rem', fontWeight: 700, py: 1, fontFamily: 'monospace', color: 'primary.main' }}>
+                <TableCell sx={{ fontSize: 'data', fontWeight: 600, py: 1, fontVariantNumeric: 'tabular-nums', color: 'primary.main' }}>
                   {caravan?.identification ?? `#${exposure.female_caravan_id}`}
                 </TableCell>
-                <TableCell sx={{ fontSize: '0.72rem', py: 1 }}>{caravan?.category || 'Vientre'}</TableCell>
+                <TableCell sx={{ fontSize: 'data', py: 1 }}>{caravan?.category || 'Vientre'}</TableCell>
                 <TableCell sx={{ py: 1 }}>
-                  <Chip label={chip.label} size="small" color={chip.color} variant="outlined" sx={{ height: 18, fontSize: '0.62rem', fontWeight: 700 }} />
+                  <Chip label={chip.label} size="small" color={chip.color} variant="outlined" sx={{ height: 18, fontSize: 'min', fontWeight: 600 }} />
                 </TableCell>
               </TableRow>
             );

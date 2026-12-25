@@ -24,7 +24,7 @@ export default function TactoOrderContextCard({ order, diagnosis }: TactoOrderCo
       <Typography sx={sectionTitleSx}>1. Orden</Typography>
       <Stack spacing={1.5} sx={{ mt: 1.5 }}>
         <Stack spacing={0.25}>
-          <Typography sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'primary.main' }}>{order.code}</Typography>
+          <Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: 'primary.main' }}>{order.code}</Typography>
           <Typography variant="body2" sx={{ fontWeight: 600 }}>
             {orderBatchLabel(order)}
             {batch?.farm_name && (

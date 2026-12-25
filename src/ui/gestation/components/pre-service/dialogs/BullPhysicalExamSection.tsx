@@ -11,7 +11,6 @@ import {
   useTheme,
   alpha,
 } from '@mui/material';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 
 interface BullPhysicalExamSectionProps {
   scrotalCircumference: string;
@@ -39,11 +38,10 @@ export const BullPhysicalExamSection: React.FC<BullPhysicalExamSectionProps> = (
   onObservationsChange,
 }) => {
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
-  const primaryColor = isDark ? '#60a5fa' : '#0a6ed1';
-  const successColor = isDark ? '#34d399' : '#107e3e';
-  const errorColor = isDark ? '#f87171' : '#dc2626';
+  const primaryColor = theme.palette.primary.main;
+  const successColor = theme.palette.tone.done.main;
+  const errorColor = theme.palette.tone.danger.main;
 
   const ceValue = parseFloat(scrotalCircumference);
   const isCeValid = !isNaN(ceValue) && ceValue >= 28;
@@ -61,7 +59,7 @@ export const BullPhysicalExamSection: React.FC<BullPhysicalExamSectionProps> = (
 
   return (
     <Box sx={{ mb: 2 }}>
-      <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5, color: 'text.primary' }}>
+      <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1.5, color: 'text.primary' }}>
         1. Biometría Andrológica & Evaluación Física
       </Typography>
 
@@ -73,12 +71,12 @@ export const BullPhysicalExamSection: React.FC<BullPhysicalExamSectionProps> = (
               p: 2,
               borderRadius: '8px',
               border: '1px solid',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-              bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#f8fafc',
+              borderColor: 'divider',
+              bgcolor: 'background.default',
             }}
           >
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-              <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', color: 'text.secondary' }}>
+              <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary' }}>
                 Circunferencia Escrotal (CE)
               </Typography>
               {isCeValid && (
@@ -87,8 +85,8 @@ export const BullPhysicalExamSection: React.FC<BullPhysicalExamSectionProps> = (
                   label="✓ Apto (≥ 28 cm)"
                   sx={{
                     height: 20,
-                    fontSize: '0.68rem',
-                    fontWeight: 700,
+                    fontSize: 'min',
+                    fontWeight: 600,
                     bgcolor: alpha(successColor, 0.15),
                     color: successColor,
                   }}
@@ -100,8 +98,8 @@ export const BullPhysicalExamSection: React.FC<BullPhysicalExamSectionProps> = (
                   label="⚠ Insuficiente (< 28 cm)"
                   sx={{
                     height: 20,
-                    fontSize: '0.68rem',
-                    fontWeight: 700,
+                    fontSize: 'min',
+                    fontWeight: 600,
                     bgcolor: alpha(errorColor, 0.15),
                     color: errorColor,
                   }}
@@ -121,14 +119,14 @@ export const BullPhysicalExamSection: React.FC<BullPhysicalExamSectionProps> = (
               sx={{
                 '& .MuiFilledInput-root': {
                   borderRadius: '6px',
-                  bgcolor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#ffffff',
+                  bgcolor: 'background.paper',
                 },
               }}
             />
 
             {/* 1-Click CE Presets */}
             <Stack direction="row" spacing={0.75} sx={{ mt: 1.25 }} flexWrap="wrap" useFlexGap>
-              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.7rem', alignSelf: 'center', mr: 0.5 }}>
+              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', alignSelf: 'center', mr: 0.5 }}>
                 Rápido:
               </Typography>
               {cePresets.map((preset) => (
@@ -142,8 +140,8 @@ export const BullPhysicalExamSection: React.FC<BullPhysicalExamSectionProps> = (
                   variant={scrotalCircumference === preset ? 'filled' : 'outlined'}
                   sx={{
                     height: 24,
-                    fontSize: '0.72rem',
-                    fontWeight: scrotalCircumference === preset ? 700 : 500,
+                    fontSize: 'min',
+                    fontWeight: scrotalCircumference === preset ? 600 : 500,
                     borderRadius: '4px',
                   }}
                 />
@@ -159,15 +157,15 @@ export const BullPhysicalExamSection: React.FC<BullPhysicalExamSectionProps> = (
               p: 2,
               borderRadius: '8px',
               border: '1px solid',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-              bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#f8fafc',
+              borderColor: 'divider',
+              bgcolor: 'background.default',
             }}
           >
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-              <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', color: 'text.secondary' }}>
+              <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary' }}>
                 Condición Corporal (Escala 1 a 5)
               </Typography>
-              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.7rem' }}>
+              <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min' }}>
                 Óptimo entore: 3.0 - 3.5
               </Typography>
             </Box>
@@ -187,15 +185,13 @@ export const BullPhysicalExamSection: React.FC<BullPhysicalExamSectionProps> = (
                       cursor: 'pointer',
                       borderRadius: '6px',
                       border: '1px solid',
-                      borderColor: isSelected ? primaryColor : isDark ? 'rgba(255, 255, 255, 0.12)' : '#cbd5e1',
+                      borderColor: isSelected ? primaryColor : 'divider',
                       bgcolor: isSelected
                         ? alpha(primaryColor, 0.15)
-                        : isDark
-                        ? 'rgba(255, 255, 255, 0.04)'
-                        : '#ffffff',
+                        : 'background.paper',
                       color: isSelected ? primaryColor : 'text.primary',
-                      fontWeight: isSelected ? 800 : 600,
-                      fontSize: '0.85rem',
+                      fontWeight: isSelected ? 600 : 500,
+                      fontSize: 'data',
                       transition: 'all 0.15s ease',
                       '&:hover': {
                         borderColor: primaryColor,
@@ -220,8 +216,8 @@ export const BullPhysicalExamSection: React.FC<BullPhysicalExamSectionProps> = (
                 width: '100%',
                 '& .MuiFilledInput-root': {
                   borderRadius: '6px',
-                  bgcolor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#ffffff',
-                  fontSize: '0.8rem',
+                  bgcolor: 'background.paper',
+                  fontSize: 'support',
                 },
               }}
             />
@@ -235,11 +231,11 @@ export const BullPhysicalExamSection: React.FC<BullPhysicalExamSectionProps> = (
               p: 2,
               borderRadius: '8px',
               border: '1px solid',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-              bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#f8fafc',
+              borderColor: 'divider',
+              bgcolor: 'background.default',
             }}
           >
-            <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', color: 'text.secondary', display: 'block', mb: 1 }}>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', mb: 1 }}>
               Líbido / Deseo de Servicio (Prueba de salto o conducta en manga)
             </Typography>
 
@@ -255,15 +251,15 @@ export const BullPhysicalExamSection: React.FC<BullPhysicalExamSectionProps> = (
                   borderRadius: '6px !important',
                   mx: 0.5,
                   border: '1px solid !important',
-                  borderColor: isDark ? 'rgba(255, 255, 255, 0.1) !important' : '#cbd5e1 !important',
-                  fontSize: '0.8rem',
+                  borderColor: 'divider',
+                  fontSize: 'support',
                   fontWeight: 600,
                   textTransform: 'none',
                   '&.Mui-selected': {
                     bgcolor: `${alpha(primaryColor, 0.15)} !important`,
                     color: `${primaryColor} !important`,
                     borderColor: `${primaryColor} !important`,
-                    fontWeight: 700,
+                    fontWeight: 600,
                   },
                 },
               }}
@@ -283,11 +279,11 @@ export const BullPhysicalExamSection: React.FC<BullPhysicalExamSectionProps> = (
               p: 2,
               borderRadius: '8px',
               border: '1px solid',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-              bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#f8fafc',
+              borderColor: 'divider',
+              bgcolor: 'background.default',
             }}
           >
-            <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', color: 'text.secondary', display: 'block', mb: 1 }}>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', mb: 1 }}>
               Aplomos & Locomoción (Inspección podal en manga)
             </Typography>
 
@@ -305,8 +301,8 @@ export const BullPhysicalExamSection: React.FC<BullPhysicalExamSectionProps> = (
                     color={isSelected ? 'primary' : 'default'}
                     variant={isSelected ? 'filled' : 'outlined'}
                     sx={{
-                      fontSize: '0.75rem',
-                      fontWeight: isSelected ? 700 : 500,
+                      fontSize: 'min',
+                      fontWeight: isSelected ? 600 : 500,
                       borderRadius: '6px',
                     }}
                   />
@@ -326,8 +322,8 @@ export const BullPhysicalExamSection: React.FC<BullPhysicalExamSectionProps> = (
               sx={{
                 '& .MuiFilledInput-root': {
                   borderRadius: '6px',
-                  bgcolor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#ffffff',
-                  fontSize: '0.82rem',
+                  bgcolor: 'background.paper',
+                  fontSize: 'support',
                 },
               }}
             />

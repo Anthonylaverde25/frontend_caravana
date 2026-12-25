@@ -2,9 +2,7 @@
 export const filledInputProps = { disableUnderline: true, sx: { borderRadius: '6px', bgcolor: 'action.hover' } } as const;
 
 export const sectionTitleSx = {
-  fontWeight: 800,
-  fontSize: '0.8rem',
-  textTransform: 'uppercase',
-  letterSpacing: '0.5px',
+  fontWeight: 600,
+  fontSize: 'support',
   color: 'text.secondary'
 } as const;

@@ -42,9 +42,7 @@ export default function GestationFilterBar({
   batches,
   categories,
   filterBarExpanded,
-  handleResetFilters,
-  isDark
-}: GestationFilterBarProps) {
+  handleResetFilters}: GestationFilterBarProps) {
   const activeFiltersCount =
     (searchQuery ? 1 : 0) +
     (selectedStage !== 'all' ? 1 : 0) +
@@ -59,7 +57,7 @@ export default function GestationFilterBar({
         border: 1,
         borderColor: 'divider',
         borderRadius: '4px',
-        bgcolor: isDark ? 'background.paper' : '#f8f9fa'
+        bgcolor: 'background.default'
       }}
     >
       <Stack
@@ -72,13 +70,13 @@ export default function GestationFilterBar({
           <FuseSvgIcon size={18} sx={{ color: 'text.secondary' }}>
             heroicons-outline:funnel
           </FuseSvgIcon>
-          <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.primary' }}>
             Barra de Filtros Inteligente
           </Typography>
           <Chip
             label={`${activeFiltersCount} activos`}
             size="small"
-            sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700 }}
+            sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
           />
         </Stack>
       </Stack>
@@ -101,7 +99,7 @@ export default function GestationFilterBar({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Ej: AR-1988"
             variant="outlined"
-            sx={{ bgcolor: isDark ? 'background.default' : '#fff' }}
+            sx={{ bgcolor: 'background.paper' }}
           />
           <FormControl fullWidth size="small">
             <InputLabel id="stage-filter-label">Estadio Preñez</InputLabel>
@@ -110,7 +108,7 @@ export default function GestationFilterBar({
               value={selectedStage}
               label="Estadio Preñez"
               onChange={(e) => setSelectedStage(e.target.value as string)}
-              sx={{ bgcolor: isDark ? 'background.default' : '#fff' }}
+              sx={{ bgcolor: 'background.paper' }}
             >
               <MenuItem value="all">Todos</MenuItem>
               <MenuItem value="head">Cabeza</MenuItem>
@@ -125,7 +123,7 @@ export default function GestationFilterBar({
               value={selectedBatch}
               label="Lote"
               onChange={(e) => setSelectedBatch(e.target.value as string)}
-              sx={{ bgcolor: isDark ? 'background.default' : '#fff' }}
+              sx={{ bgcolor: 'background.paper' }}
             >
               <MenuItem value="all">Todos</MenuItem>
               {batches.map((batchName) => (
@@ -142,7 +140,7 @@ export default function GestationFilterBar({
               value={selectedCategory}
               label="Categoría"
               onChange={(e) => setSelectedCategory(e.target.value as string)}
-              sx={{ bgcolor: isDark ? 'background.default' : '#fff' }}
+              sx={{ bgcolor: 'background.paper' }}
             >
               <MenuItem value="all">Todos</MenuItem>
               {categories.map((categoryName) => (

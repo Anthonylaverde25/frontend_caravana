@@ -27,7 +27,7 @@ export default function GestationSidePanel({ title, icon, iconColor, spacing, ch
         <FuseSvgIcon size={18} sx={{ color: iconColor }}>
           {icon}
         </FuseSvgIcon>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
           {title}
         </Typography>
       </Stack>

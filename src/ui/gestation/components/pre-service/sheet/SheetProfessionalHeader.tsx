@@ -71,7 +71,7 @@ export const SheetProfessionalHeader: React.FC<Props> = ({ values, onChange, dis
           <FuseSvgIcon size={20}>heroicons-outline:identification</FuseSvgIcon>
         </Box>
         <Box>
-          <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
             Responsable del procedimiento
           </Typography>
           <Typography variant="caption" color="text.secondary">

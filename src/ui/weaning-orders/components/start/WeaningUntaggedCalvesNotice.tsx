@@ -23,7 +23,7 @@ export const WeaningUntaggedCalvesNotice: React.FC<WeaningUntaggedCalvesNoticePr
 				severity="warning"
 				sx={{ borderRadius: '6px', '& .MuiAlert-message': { width: '100%' } }}
 			>
-				<Typography sx={{ fontSize: '0.82rem', fontWeight: 600, mb: 0.5 }}>
+				<Typography sx={{ fontSize: 'support', fontWeight: 600, mb: 0.5 }}>
 					Crías sin caravana: no se pueden destetar hasta caravanearlas.
 				</Typography>
 				<Stack spacing={0.5}>
@@ -35,13 +35,13 @@ export const WeaningUntaggedCalvesNotice: React.FC<WeaningUntaggedCalvesNoticePr
 							alignItems="center"
 							justifyContent="space-between"
 						>
-							<Typography sx={{ fontSize: '0.8rem' }}>
+							<Typography sx={{ fontSize: 'support' }}>
 								{`${group.name}: ${group.untagged.length} cría(s)`}
 							</Typography>
 							<Button
 								size="small"
 								onClick={() => setTagging({ id: group.batchId as number, name: group.name })}
-								sx={{ textTransform: 'none', fontWeight: 700 }}
+								sx={{ textTransform: 'none', fontWeight: 600 }}
 							>
 								Caravanear
 							</Button>

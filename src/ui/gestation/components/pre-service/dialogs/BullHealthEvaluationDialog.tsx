@@ -130,7 +130,7 @@ export function BullHealthEvaluationDialog({
             <FuseSvgIcon size={22}>heroicons-outline:clipboard-document-check</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+            <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
               Revisación Andrológica en Manga {bull ? `• Toro ${bull.caravan_number}` : ''}
             </Typography>
             <Typography variant="caption" color="text.secondary">

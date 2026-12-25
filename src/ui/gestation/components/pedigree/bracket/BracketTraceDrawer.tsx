@@ -55,7 +55,7 @@ export default function BracketTraceDrawer({
 								<FuseSvgIcon size={24}>heroicons-outline:map</FuseSvgIcon>
 							</Avatar>
 							<Box>
-								<Typography variant="h6" sx={{ fontWeight: 900, fontFamily: 'monospace' }}>
+								<Typography variant="h6" sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
 									{traceTarget.label}
 								</Typography>
 								<Typography variant="caption" color="text.secondary">
@@ -76,21 +76,21 @@ export default function BracketTraceDrawer({
 						sx={{
 							p: 2,
 							borderRadius: '6px',
-							bgcolor: isDark ? 'rgba(234, 88, 12, 0.12)' : '#fff7ed',
+							bgcolor: 'tone.attention.soft',
 							border: '1px solid #fdba74',
 						}}
 					>
-						<Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#c2410c' }}>
+						<Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'tone.attention.main' }}>
 							Rutas desde {subjectTitle} hasta {traceTarget.label}
 						</Typography>
-						<Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.78rem', mt: 0.5, lineHeight: 1.4 }}>
+						<Typography variant="body2" sx={{ color: 'text.secondary', fontSize: 'support', mt: 0.5, lineHeight: 1.4 }}>
 							Cuando un ancestro aparece simultáneamente por la rama paterna y materna, aporta copias idénticas por descendencia a {subjectTitle}.
 						</Typography>
 					</Paper>
 
 					<Stack spacing={2}>
 						<Box>
-							<Typography variant="caption" sx={{ fontWeight: 800, color: '#0284c7', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
+							<Typography variant="caption" sx={{ fontWeight: 600, color: '#0284c7', display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
 								<FuseSvgIcon size={16}>heroicons-outline:arrow-right-circle</FuseSvgIcon>
 								1. Línea Paterna (del Padre ♂)
 							</Typography>
@@ -104,10 +104,10 @@ export default function BracketTraceDrawer({
 										<Stack spacing={1}>
 											{path.map((step, sIdx) => (
 												<Stack key={step.key} direction="row" spacing={1} alignItems="center">
-													<Box sx={{ width: 22, height: 22, borderRadius: '50%', bgcolor: sIdx === path.length - 1 ? '#ea580c' : sIdx === 0 ? 'text.secondary' : '#0284c7', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.62rem', fontWeight: 900 }}>
+													<Box sx={{ width: 22, height: 22, borderRadius: '50%', bgcolor: sIdx === path.length - 1 ? '#ea580c' : sIdx === 0 ? 'text.secondary' : '#0284c7', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'min', fontWeight: 600 }}>
 														{sIdx + 1}
 													</Box>
-													<Typography sx={{ fontFamily: 'monospace', fontWeight: 800, fontSize: '0.8rem' }}>{step.label}</Typography>
+													<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'support' }}>{step.label}</Typography>
 													<Typography variant="caption" color="text.secondary">({step.roleLabel})</Typography>
 												</Stack>
 											))}
@@ -118,7 +118,7 @@ export default function BracketTraceDrawer({
 						</Box>
 
 						<Box>
-							<Typography variant="caption" sx={{ fontWeight: 800, color: '#db2777', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
+							<Typography variant="caption" sx={{ fontWeight: 600, color: '#db2777', display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
 								<FuseSvgIcon size={16}>heroicons-outline:arrow-right-circle</FuseSvgIcon>
 								2. Línea Materna (de la Madre ♀)
 							</Typography>
@@ -132,10 +132,10 @@ export default function BracketTraceDrawer({
 										<Stack spacing={1}>
 											{path.map((step, sIdx) => (
 												<Stack key={step.key} direction="row" spacing={1} alignItems="center">
-													<Box sx={{ width: 22, height: 22, borderRadius: '50%', bgcolor: sIdx === path.length - 1 ? '#ea580c' : sIdx === 0 ? 'text.secondary' : '#db2777', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.62rem', fontWeight: 900 }}>
+													<Box sx={{ width: 22, height: 22, borderRadius: '50%', bgcolor: sIdx === path.length - 1 ? '#ea580c' : sIdx === 0 ? 'text.secondary' : '#db2777', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'min', fontWeight: 600 }}>
 														{sIdx + 1}
 													</Box>
-													<Typography sx={{ fontFamily: 'monospace', fontWeight: 800, fontSize: '0.8rem' }}>{step.label}</Typography>
+													<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'support' }}>{step.label}</Typography>
 													<Typography variant="caption" color="text.secondary">({step.roleLabel})</Typography>
 												</Stack>
 											))}
@@ -157,12 +157,12 @@ export default function BracketTraceDrawer({
 									onClose();
 								}}
 								startIcon={<FuseSvgIcon size={16}>heroicons-outline:arrows-pointing-in</FuseSvgIcon>}
-								sx={{ textTransform: 'none', fontWeight: 700 }}
+								sx={{ textTransform: 'none', fontWeight: 600 }}
 							>
 								Enfocar Árbol en {traceTarget.label}
 							</Button>
 						)}
-						<Button variant="contained" onClick={onClose} sx={{ textTransform: 'none', fontWeight: 800 }}>
+						<Button variant="contained" onClick={onClose} sx={{ textTransform: 'none', fontWeight: 600 }}>
 							Cerrar Ruta
 						</Button>
 					</Stack>

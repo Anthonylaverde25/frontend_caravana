@@ -22,7 +22,7 @@ const MetricCard: React.FC<{ label: string; value: string | number; color?: stri
 }) => (
   <Card variant="outlined" sx={{ flex: 1, borderRadius: '8px' }}>
     <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
-      <Typography variant="h5" sx={{ fontWeight: 700, color: color ?? 'text.primary' }}>
+      <Typography variant="h5" sx={{ fontWeight: 600, color: color ?? 'text.primary' }}>
         {value}
       </Typography>
       <Typography variant="caption" color="text.secondary">
@@ -62,7 +62,7 @@ export const Step3ProtocolSummary: React.FC<Step3ProtocolSummaryProps> = ({
 
     <Card variant="outlined" sx={{ borderRadius: '8px' }}>
       <CardContent>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
           Protocolo {protocolNumber}
         </Typography>
         <Divider sx={{ mb: 1.5 }} />
@@ -76,13 +76,13 @@ export const Step3ProtocolSummary: React.FC<Step3ProtocolSummaryProps> = ({
       </CardContent>
     </Card>
 
-    <Alert severity="info" icon={<FuseSvgIcon size={18}>heroicons-outline:shield-check</FuseSvgIcon>} sx={{ fontSize: '0.8rem' }}>
+    <Alert severity="info" icon={<FuseSvgIcon size={18}>heroicons-outline:shield-check</FuseSvgIcon>} sx={{ fontSize: 'support' }}>
       La ingestión es atómica: protocolo, determinaciones, hallazgos derivados y recálculo de
       aptitud se escriben juntos o no se escribe nada.
     </Alert>
 
     {positiveBullsCount > 0 && (
-      <Alert severity="warning" sx={{ fontSize: '0.8rem' }}>
+      <Alert severity="warning" sx={{ fontSize: 'support' }}>
         {positiveBullsCount} reproductor(es) quedarán bloqueados para nuevas órdenes de servicio.
       </Alert>
     )}

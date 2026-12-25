@@ -48,20 +48,20 @@ export default function EndInseminationServiceDialog({ order, onClose }: EndInse
   return (
     <Dialog open onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
       <DialogTitle sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
-        <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>Terminar servicio · {order.code}</Typography>
+        <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>Terminar servicio · {order.code}</Typography>
         <IconButton onClick={onClose} sx={{ color: 'primary.main' }}>
           <FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
         </IconButton>
       </DialogTitle>
       <DialogContent sx={{ p: 3 }}>
         <Stack spacing={2} sx={{ pt: 2.5 }}>
-          <Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+          <Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
             El tacto sigue en la bandeja; el lote no puede iniciar otra orden hasta cerrar esta. No hace falta si vas a cerrar la orden: el cierre termina el servicio.
           </Alert>
           <TextField label="Fecha de fin" type="date" fullWidth variant="filled" value={endDate} onChange={(e) => setEndDate(e.target.value)} InputLabelProps={{ shrink: true }} InputProps={{ sx: { bgcolor: 'action.hover' } }} />
           {notInseminated.females.length > 0 && (
             <>
-              <Typography variant="caption" sx={{ fontWeight: 700 }}>
+              <Typography variant="caption" sx={{ fontWeight: 600 }}>
                 {notInseminated.females.length} vientre(s) sin inseminar: no se tactan ni cuentan en la preñez.
               </Typography>
               <NotInseminatedGrid females={notInseminated.females} reasons={notInseminated.reasons} onChange={notInseminated.setReason} />
@@ -84,7 +84,7 @@ export default function EndInseminationServiceDialog({ order, onClose }: EndInse
           variant="contained"
           onClick={confirm}
           disabled={mutation.isPending}
-          sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
+          sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
         >
           Terminar servicio
         </Button>

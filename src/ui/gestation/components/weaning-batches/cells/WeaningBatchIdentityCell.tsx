@@ -12,7 +12,6 @@ interface WeaningBatchIdentityCellProps {
 
 export const WeaningBatchIdentityCell: React.FC<WeaningBatchIdentityCellProps> = ({
   batch,
-  isDark,
   bodyCellStyle,
   onOpenDetailDrawer,
 }) => {
@@ -24,10 +23,10 @@ export const WeaningBatchIdentityCell: React.FC<WeaningBatchIdentityCellProps> =
           sx={{
             width: 34,
             height: 34,
-            bgcolor: isDark ? 'rgba(139, 92, 246, 0.16)' : '#f5f3ff',
-            color: isDark ? '#a78bfa' : '#8b5cf6',
+            bgcolor: 'background.default',
+            color: 'primary.main',
             border: '1px solid',
-            borderColor: isDark ? 'rgba(139, 92, 246, 0.3)' : '#ddd6fe',
+            borderColor: 'primary.main',
             borderRadius: '6px',
           }}
         >
@@ -38,17 +37,17 @@ export const WeaningBatchIdentityCell: React.FC<WeaningBatchIdentityCellProps> =
             variant="subtitle2"
             onClick={() => onOpenDetailDrawer(batch)}
             sx={{
-              fontWeight: 700,
-              fontSize: '0.84rem',
+              fontWeight: 600,
+              fontSize: 'support',
               color: 'text.primary',
               cursor: 'pointer',
-              '&:hover': { color: '#8b5cf6', textDecoration: 'underline' },
+              '&:hover': { color: 'primary.main', textDecoration: 'underline' },
             }}
           >
             {batch.name}
           </Typography>
-          <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.7rem', display: 'block' }}>
-            LOTE #{batch.id} {batch.farm_name ? `• ${batch.farm_name}` : ''}
+          <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}>
+            Lote #{batch.id} {batch.farm_name ? `• ${batch.farm_name}` : ''}
           </Typography>
         </Box>
       </Stack>

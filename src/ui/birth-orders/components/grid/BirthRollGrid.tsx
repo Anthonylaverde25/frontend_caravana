@@ -72,13 +72,13 @@ export const BirthRollGrid: React.FC<BirthRollGridProps> = ({
     <Stack spacing={1.5}>
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }} justifyContent="space-between">
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          <Chip size="small" color="success" variant="outlined" label={`${state.counts.LIVE} parto(s)`} sx={{ fontWeight: 700 }} />
-          <Chip size="small" color="error" variant="outlined" label={`${state.counts.STILLBORN} nació(eron) muerto(s)`} sx={{ fontWeight: 700 }} />
-          <Chip size="small" color="warning" variant="outlined" label={`${state.counts.PERINATAL_DEATH} murió(eron) al pie`} sx={{ fontWeight: 700 }} />
+          <Chip size="small" color="success" variant="outlined" label={`${state.counts.LIVE} parto(s)`} sx={{ fontWeight: 600 }} />
+          <Chip size="small" color="error" variant="outlined" label={`${state.counts.STILLBORN} nació(eron) muerto(s)`} sx={{ fontWeight: 600 }} />
+          <Chip size="small" color="warning" variant="outlined" label={`${state.counts.PERINATAL_DEATH} murió(eron) al pie`} sx={{ fontWeight: 600 }} />
           {allowOverdue && (
-            <Chip size="small" color="warning" variant="outlined" label={`${state.counts.OVERDUE} parto(s) vencido(s)`} sx={{ fontWeight: 700 }} />
+            <Chip size="small" color="warning" variant="outlined" label={`${state.counts.OVERDUE} parto(s) vencido(s)`} sx={{ fontWeight: 600 }} />
           )}
-          <Chip size="small" variant="outlined" label={`${state.unresolved} sin parir aún`} sx={{ fontWeight: 700 }} />
+          <Chip size="small" variant="outlined" label={`${state.unresolved} sin parir aún`} sx={{ fontWeight: 600 }} />
         </Stack>
         {!externalRoundDate && (
           <Stack direction="row" spacing={1} alignItems="center">

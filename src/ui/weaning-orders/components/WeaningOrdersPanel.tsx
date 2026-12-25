@@ -99,7 +99,7 @@ export const WeaningOrdersPanel: React.FC<WeaningOrdersPanelProps> = ({ onOpen }
           <FuseSvgIcon size={36} color="disabled">
             heroicons-outline:clipboard-document-list
           </FuseSvgIcon>
-          <Typography variant="body1" sx={{ fontWeight: 700, mt: 1 }}>
+          <Typography variant="body1" sx={{ fontWeight: 600, mt: 1 }}>
             {orders.length === 0 ? 'Todavía no hay órdenes de destete' : 'Ninguna orden coincide con el filtro'}
           </Typography>
           <Typography variant="body2" color="text.secondary">

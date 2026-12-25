@@ -7,7 +7,6 @@ import {
   IconButton,
   Stack,
   Button,
-  useTheme,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { ConceptualDifferenceCard } from './temporal-window/ConceptualDifferenceCard';
@@ -30,8 +29,6 @@ export const TemporalWindowExplanationDialog: React.FC<TemporalWindowExplanation
   open,
   onClose,
 }) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   return (
     <Dialog
@@ -69,14 +66,14 @@ export const TemporalWindowExplanationDialog: React.FC<TemporalWindowExplanation
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              bgcolor: isDark ? 'rgba(59, 130, 246, 0.16)' : '#eff6ff',
-              color: isDark ? '#60a5fa' : '#2563eb',
+              bgcolor: 'primary.soft',
+              color: 'primary.main',
             }}
           >
             <FuseSvgIcon size={22}>heroicons-outline:academic-cap</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}>
+            <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}>
               Ventana Temporal del Servicio
             </Typography>
             <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>

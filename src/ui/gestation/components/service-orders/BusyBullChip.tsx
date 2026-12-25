@@ -2,7 +2,7 @@ import React from 'react';
 import { Chip, Tooltip } from '@mui/material';
 import type { BusyBull } from '@/features/gestation/hooks/useServiceOrderIssuance';
 
-const chipSx = { height: 20, fontSize: '0.65rem', fontWeight: 800 };
+const chipSx = { height: 20, fontSize: 'min', fontWeight: 600 };
 
 interface BusyBullChipProps {
 	busy: BusyBull;

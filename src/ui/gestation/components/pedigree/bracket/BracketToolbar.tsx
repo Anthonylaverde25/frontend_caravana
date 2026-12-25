@@ -10,7 +10,6 @@ import {
 	ToggleButtonGroup,
 	Tooltip,
 	Typography,
-	useTheme,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useCaravansSummary } from '@/features/caravans/hooks/useCaravansSummary';
@@ -43,8 +42,6 @@ export default function BracketToolbar({
 	onOpenMatingAdvisor,
 	onViewInGraph,
 }: BracketToolbarProps) {
-	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
 	const [searchInput, setSearchInput] = useState('');
 
 	const { data: summaryPage, isFetching } = useCaravansSummary({
@@ -82,7 +79,7 @@ export default function BracketToolbar({
 				p: 2,
 				mb: 2.5,
 				borderRadius: '6px',
-				bgcolor: isDark ? 'rgba(255,255,255,0.02)' : '#f8fafc',
+				bgcolor: 'background.default',
 			}}
 		>
 			<Stack
@@ -95,13 +92,11 @@ export default function BracketToolbar({
 					<Typography
 						variant="caption"
 						sx={{
-							fontWeight: 800,
+							fontWeight: 600,
 							mb: 0.5,
 							color: 'text.secondary',
 							display: 'block',
-							textTransform: 'uppercase',
-							fontSize: '0.68rem',
-							letterSpacing: '0.5px',
+							fontSize: 'min',
 						}}
 					>
 						Seleccionar Animal a Evaluar
@@ -142,11 +137,11 @@ export default function BracketToolbar({
 						onChange={(_, next) => next && onChangeOrientation(next)}
 						sx={{ height: 32 }}
 					>
-						<ToggleButton value="horizontal" sx={{ px: 1.2, fontWeight: 800, fontSize: '0.72rem', textTransform: 'none' }}>
+						<ToggleButton value="horizontal" sx={{ px: 1.2, fontWeight: 600, fontSize: 'min', textTransform: 'none' }}>
 							<FuseSvgIcon size={16} className="mr-1">heroicons-outline:arrows-right-left</FuseSvgIcon>
 							Horizontal
 						</ToggleButton>
-						<ToggleButton value="vertical" sx={{ px: 1.2, fontWeight: 800, fontSize: '0.72rem', textTransform: 'none' }}>
+						<ToggleButton value="vertical" sx={{ px: 1.2, fontWeight: 600, fontSize: 'min', textTransform: 'none' }}>
 							<FuseSvgIcon size={16} className="mr-1">heroicons-outline:arrows-up-down</FuseSvgIcon>
 							Vertical
 						</ToggleButton>
@@ -158,7 +153,7 @@ export default function BracketToolbar({
 							size="small"
 							onClick={onToggleFullscreen}
 							startIcon={<FuseSvgIcon size={16}>{isFullscreen ? 'heroicons-outline:arrows-pointing-in' : 'heroicons-outline:arrows-pointing-out'}</FuseSvgIcon>}
-							sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '4px', height: 32 }}
+							sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '4px', height: 32 }}
 						>
 							{isFullscreen ? 'Salir' : 'Pantalla Completa'}
 						</Button>
@@ -171,7 +166,7 @@ export default function BracketToolbar({
 								size="small"
 								startIcon={<FuseSvgIcon size={16}>heroicons-outline:share</FuseSvgIcon>}
 								onClick={() => onViewInGraph(currentAnimal.id)}
-								sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '4px', height: 32 }}
+								sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '4px', height: 32 }}
 							>
 								Grafo
 							</Button>
@@ -184,7 +179,7 @@ export default function BracketToolbar({
 						size="small"
 						startIcon={<FuseSvgIcon size={16}>heroicons-outline:sparkles</FuseSvgIcon>}
 						onClick={onOpenMatingAdvisor}
-						sx={{ textTransform: 'none', fontWeight: 800, borderRadius: '4px', boxShadow: 'none', height: 32 }}
+						sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '4px', boxShadow: 'none', height: 32 }}
 					>
 						Simular Cruza
 					</Button>

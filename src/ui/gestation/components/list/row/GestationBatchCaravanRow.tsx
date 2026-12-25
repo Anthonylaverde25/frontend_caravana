@@ -7,7 +7,7 @@ import { formatDate } from '@/ui/herd/utils/herdFormat';
 import ReproductiveAlertsCell from '../../monitoring/ReproductiveAlertsCell';
 import { getDaysLeft, getRiskDetails, getStageLabel, toCaravanSummary } from '../gestationListUtils';
 
-const compactChipSx = { height: 20, fontSize: '0.65rem', fontWeight: 700 } as const;
+const compactChipSx = { height: 20, fontSize: 'min', fontWeight: 600 } as const;
 
 interface GestationBatchCaravanRowProps {
 	caravan: Caravan;
@@ -50,8 +50,8 @@ export function GestationBatchCaravanRow({
 					variant="body2"
 					onClick={() => onView(summary)}
 					sx={{
-						fontWeight: 800,
-						fontFamily: 'monospace',
+						fontWeight: 600,
+						fontVariantNumeric: 'tabular-nums',
 						cursor: 'pointer',
 						color: 'primary.main',
 						'&:hover': { textDecoration: 'underline' }
@@ -63,7 +63,7 @@ export function GestationBatchCaravanRow({
 			<TableCell sx={cellSx}>
 				<Typography
 					variant="body2"
-					sx={{ fontWeight: 600, fontSize: '0.78rem' }}
+					sx={{ fontWeight: 600, fontSize: 'support' }}
 				>
 					{categoryLabel ?? '—'}
 				</Typography>
@@ -80,18 +80,18 @@ export function GestationBatchCaravanRow({
 							...compactChipSx,
 							bgcolor:
 								stage === 'head'
-									? 'rgba(16, 185, 129, 0.1)'
+									? 'tone.done.soft'
 									: stage === 'body'
-										? 'rgba(245, 158, 11, 0.1)'
-										: 'rgba(239, 68, 68, 0.1)',
-							color: stage === 'head' ? '#10b981' : stage === 'body' ? '#f59e0b' : '#ef4444',
+										? 'tone.attention.soft'
+										: 'tone.danger.soft',
+							color: stage === 'head' ? 'tone.done.main' : stage === 'body' ? 'tone.attention.main' : 'tone.danger.main',
 							border: 1,
 							borderColor:
 								stage === 'head'
-									? 'rgba(16, 185, 129, 0.25)'
+									? 'tone.done.main'
 									: stage === 'body'
-										? 'rgba(245, 158, 11, 0.25)'
-										: 'rgba(239, 68, 68, 0.25)'
+										? 'tone.attention.main'
+										: 'tone.danger.main'
 						}}
 					/>
 				) : (
@@ -105,7 +105,7 @@ export function GestationBatchCaravanRow({
 				{dueDate ? (
 					<Typography
 						variant="body2"
-						sx={{ fontFamily: 'monospace', fontWeight: 600, fontSize: '0.78rem' }}
+						sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'support' }}
 					>
 						{formatDate(dueDate)}
 					</Typography>
@@ -121,8 +121,8 @@ export function GestationBatchCaravanRow({
 					<Typography
 						variant="body2"
 						sx={{
-							fontWeight: 700,
-							fontSize: '0.78rem',
+							fontWeight: 600,
+							fontSize: 'support',
 							color: daysLeft <= 30 ? 'warning.dark' : 'text.primary'
 						}}
 					>

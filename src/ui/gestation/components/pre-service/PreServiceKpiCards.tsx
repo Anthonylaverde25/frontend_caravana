@@ -21,40 +21,40 @@ export function PreServiceKpiCards({ bulls }: PreServiceKpiCardsProps) {
       value: total,
       subtitle: `${aptPercentage}% Aptitud General`,
       icon: 'heroicons-outline:user-group',
-      color: '#3B82F6',
-      bgColor: 'rgba(59, 130, 246, 0.08)',
+      color: 'primary.main',
+      bgColor: 'primary.soft',
     },
     {
       title: 'Aptos para Servicio',
       value: apt,
       subtitle: 'Habilitados para Entore',
       icon: 'heroicons-outline:check-circle',
-      color: '#10B981',
-      bgColor: 'rgba(16, 185, 129, 0.08)',
+      color: 'tone.done.main',
+      bgColor: 'tone.done.soft',
     },
     {
       title: 'En Tratamiento',
       value: inTreatment,
       subtitle: 'Bloqueados transitoriamente',
       icon: 'heroicons-outline:exclamation-circle',
-      color: '#F59E0B',
-      bgColor: 'rgba(245, 158, 11, 0.08)',
+      color: 'tone.attention.main',
+      bgColor: 'tone.attention.soft',
     },
     {
       title: 'Rechazo / Descarte',
       value: unfit,
       subtitle: 'No aptos reproductivos',
       icon: 'heroicons-outline:x-circle',
-      color: '#EF4444',
-      bgColor: 'rgba(239, 68, 68, 0.08)',
+      color: 'tone.danger.main',
+      bgColor: 'tone.danger.soft',
     },
     {
       title: 'Pendientes Examen',
       value: pending,
       subtitle: 'Sin revisación en manga',
       icon: 'heroicons-outline:clock',
-      color: '#6B7280',
-      bgColor: 'rgba(107, 114, 128, 0.08)',
+      color: 'text.secondary',
+      bgColor: 'action.hover',
     },
   ];
 
@@ -82,7 +82,7 @@ export function PreServiceKpiCards({ bulls }: PreServiceKpiCardsProps) {
             }}
           >
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
-              <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, fontSize: '0.8rem' }}>
+              <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, fontSize: 'support' }}>
                 {card.title}
               </Typography>
               <Box
@@ -99,10 +99,10 @@ export function PreServiceKpiCards({ bulls }: PreServiceKpiCardsProps) {
               </Box>
             </Box>
             <Box>
-              <Typography variant="h5" sx={{ fontWeight: 700, lineHeight: 1.1, mb: 0.5 }}>
+              <Typography variant="h5" sx={{ fontWeight: 600, lineHeight: 1.1, mb: 0.5 }}>
                 {card.value}
               </Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.75rem' }}>
+              <Typography variant="caption" color="text.secondary" sx={{ fontSize: 'min' }}>
                 {card.subtitle}
               </Typography>
             </Box>

@@ -12,7 +12,7 @@ export default function NotInseminatedSummary({ notInseminated }: NotInseminated
 
   return (
     <Stack spacing={1} sx={{ mt: 2.5 }}>
-      <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+      <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
         {notInseminated.females.length} vientre(s) sin inseminar
       </Typography>
       <Typography variant="caption" color="text.secondary">

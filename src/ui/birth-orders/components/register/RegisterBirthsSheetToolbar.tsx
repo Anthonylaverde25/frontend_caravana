@@ -16,7 +16,7 @@ interface RegisterBirthsSheetToolbarProps {
   counts: Record<BirthSheetFilter, number>;
 }
 
-const toggleSx = { px: 1.25, py: 0.5, textTransform: 'none', fontWeight: 600, fontSize: '0.8rem' } as const;
+const toggleSx = { px: 1.25, py: 0.5, textTransform: 'none', fontWeight: 600, fontSize: 'support' } as const;
 
 /** Above the calving sheet: search, the result filter (with its counts) and the gestation stage. */
 export const RegisterBirthsSheetToolbar: React.FC<RegisterBirthsSheetToolbarProps> = ({ query, onQuery, counts }) => (

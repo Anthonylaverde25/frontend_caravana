@@ -41,7 +41,7 @@ export default function SemenInventoryPanel({ receiving, onOpenReceipt, onCloseR
 	return (
 		<Stack spacing={2} component="main">
 			{tanks.length === 0 && (
-				<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+				<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
 					El semen se guarda en termos. Creá el primero desde Ingresar semen o en Configuración › Almacenes (tipo Termo).
 				</Alert>
 			)}

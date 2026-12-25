@@ -64,8 +64,8 @@ export default function PaternityToolbar(props: PaternityToolbarProps) {
         sx={{ px: 1.5, py: 1, borderRadius: '6px', bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}
       >
         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-          <Chip size="small" label={`${pendingCount} pendientes`} sx={{ fontWeight: 700 }} />
-          <Chip size="small" color="primary" label={`${chosenCount} con padre elegido`} sx={{ fontWeight: 700 }} />
+          <Chip size="small" label={`${pendingCount} pendientes`} sx={{ fontWeight: 600 }} />
+          <Chip size="small" color="primary" label={`${chosenCount} con padre elegido`} sx={{ fontWeight: 600 }} />
           <Typography variant="caption" color="text.secondary">
             {shownCount} visibles · {selectedCount} marcadas
           </Typography>

@@ -26,7 +26,7 @@ export default function DiagnosisResultToggle({ value, onChange, allowNotDiagnos
       size="small"
       value={value}
       onChange={(_, next: EntryResult | null) => next && onChange(next)}
-      sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 700, fontSize: '0.72rem', px: 1.2, py: 0.4 } }}
+      sx={{ '& .MuiToggleButton-root': { textTransform: 'none', fontWeight: 600, fontSize: 'min', px: 1.2, py: 0.4 } }}
     >
       {OPTIONS.filter((option) => allowNotDiagnosed || option.value !== 'NOT_DIAGNOSED').map((option) => (
         <ToggleButton key={option.value} value={option.value} color={option.color}>

@@ -86,7 +86,7 @@ export const PortalAccessIssueForm: React.FC<Props> = ({
           <FuseSvgIcon size={20}>heroicons-outline:link</FuseSvgIcon>
         </Box>
         <Box>
-          <Typography variant="h6" sx={{ fontSize: "1.1rem", fontWeight: 600 }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
             Emitir un acceso temporal
           </Typography>
           <Typography variant="caption" color="text.secondary">
@@ -205,7 +205,7 @@ export const PortalAccessIssueForm: React.FC<Props> = ({
             }
             sx={{
               px: 4,
-              fontWeight: 700,
+              fontWeight: 600,
               borderRadius: "6px",
               textTransform: "none",
               boxShadow: "none",

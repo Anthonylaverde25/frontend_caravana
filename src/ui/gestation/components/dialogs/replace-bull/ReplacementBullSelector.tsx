@@ -14,7 +14,6 @@ import {
 	TableRow,
 	TextField,
 	Typography,
-	useTheme,
 } from '@mui/material';
 import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
@@ -47,8 +46,6 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
 	batchId,
 	femaleCaravanIds,
 }) => {
-	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
 	const [search, setSearch] = useState('');
 
 	const { data: preServiceBulls = [] } = usePreServiceBulls();
@@ -98,7 +95,7 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
 	return (
 		<Stack spacing={2}>
 			<Box>
-				<Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+				<Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
 					Seleccione el Reproductor Suplente (Entrante) *
 				</Typography>
 				<Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -131,11 +128,11 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
 					<Table size="small" stickyHeader>
 						<TableHead>
 							<TableRow>
-								<TableCell padding="checkbox" sx={{ bgcolor: isDark ? 'background.paper' : '#f8fafc' }} />
-								<TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', bgcolor: isDark ? 'background.paper' : '#f8fafc' }}>Caravana</TableCell>
-								<TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', bgcolor: isDark ? 'background.paper' : '#f8fafc' }}>Lote Actual</TableCell>
-								<TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', bgcolor: isDark ? 'background.paper' : '#f8fafc', textAlign: 'center' }}>Circ. Escrotal</TableCell>
-								<TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', bgcolor: isDark ? 'background.paper' : '#f8fafc', textAlign: 'center' }}>Aptitud</TableCell>
+								<TableCell padding="checkbox" sx={{ bgcolor: 'background.default' }} />
+								<TableCell sx={{ fontWeight: 600, fontSize: 'support', bgcolor: 'background.default' }}>Caravana</TableCell>
+								<TableCell sx={{ fontWeight: 600, fontSize: 'support', bgcolor: 'background.default' }}>Lote Actual</TableCell>
+								<TableCell sx={{ fontWeight: 600, fontSize: 'support', bgcolor: 'background.default', textAlign: 'center' }}>Circ. Escrotal</TableCell>
+								<TableCell sx={{ fontWeight: 600, fontSize: 'support', bgcolor: 'background.default', textAlign: 'center' }}>Aptitud</TableCell>
 							</TableRow>
 						</TableHead>
 						<TableBody>
@@ -160,7 +157,7 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
 											onClick={() => isFree && pick(male.id)}
 											sx={{
 												cursor: isFree ? 'pointer' : 'not-allowed',
-												bgcolor: isSelected ? (isDark ? 'rgba(10, 110, 209, 0.12)' : '#f0f7ff') : 'inherit',
+												bgcolor: isSelected ? ('primary.soft') : 'inherit',
 												opacity: isFree ? 1 : 0.6,
 											}}
 										>
@@ -168,7 +165,7 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
 												<Radio checked={isSelected} disabled={!isFree} onChange={() => pick(male.id)} size="small" />
 											</TableCell>
 											<TableCell sx={{ py: 1 }}>
-												<Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.82rem', color: 'primary.main' }}>
+												<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'support', color: 'primary.main' }}>
 													#{male.identification}
 												</Typography>
 												<Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -176,10 +173,10 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
 												</Typography>
 											</TableCell>
 											<TableCell sx={{ py: 1 }}>
-												<Typography variant="body2" sx={{ fontSize: '0.78rem', fontWeight: 500 }}>{male.batch_name || '—'}</Typography>
+												<Typography variant="body2" sx={{ fontSize: 'support', fontWeight: 500 }}>{male.batch_name || '—'}</Typography>
 											</TableCell>
 											<TableCell sx={{ py: 1, textAlign: 'center' }}>
-												<Typography sx={{ fontWeight: 600, fontSize: '0.78rem' }}>{scrotalCm !== '—' ? `${scrotalCm} cm` : '—'}</Typography>
+												<Typography sx={{ fontWeight: 600, fontSize: 'support' }}>{scrotalCm !== '—' ? `${scrotalCm} cm` : '—'}</Typography>
 											</TableCell>
 											<TableCell sx={{ py: 1, textAlign: 'center' }}>
 												{busy ? <BusyBullChip busy={busy} /> : healthGate.retiredFor(male.id) && !isSelected ? <HealthRetirementChip bull={healthGate.retiredFor(male.id)!} /> : <SireAdmissionChip admission={resolveSireAdmission(male, health)} />}
@@ -194,21 +191,21 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
 			</Paper>
 
 			{selectedBullObject && (
-				<Alert severity="success" icon={<FuseSvgIcon size={20}>heroicons-outline:check-circle</FuseSvgIcon>} sx={{ borderRadius: '8px', fontSize: '0.8rem', py: 0.5 }}>
+				<Alert severity="success" icon={<FuseSvgIcon size={20}>heroicons-outline:check-circle</FuseSvgIcon>} sx={{ borderRadius: '8px', fontSize: 'support', py: 0.5 }}>
 					Reproductor seleccionado: <strong>#{selectedBullObject.identification}</strong> ({selectedBullObject.breed || 'Sin raza'}
 					{selectedBullObject.current_weight ? `, ${selectedBullObject.current_weight} kg` : ''}) ingresará al lote de servicio.
 				</Alert>
 			)}
 
 			{selectedReplacementId && loadingInbreeding && (
-				<Alert severity="info" icon={<CircularProgress size={16} />} sx={{ borderRadius: '8px', fontSize: '0.8rem', py: 0.5 }}>
+				<Alert severity="info" icon={<CircularProgress size={16} />} sx={{ borderRadius: '8px', fontSize: 'support', py: 0.5 }}>
 					Verificando riesgo de consanguinidad con los vientres del lote...
 				</Alert>
 			)}
 
 			{selectedReplacementId && !loadingInbreeding && riskyPairs.length > 0 && (
-				<Alert severity="warning" sx={{ borderRadius: '8px', fontSize: '0.8rem', py: 0.5 }}>
-					<Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 700 }}>
+				<Alert severity="warning" sx={{ borderRadius: '8px', fontSize: 'support', py: 0.5 }}>
+					<Typography variant="body2" sx={{ fontSize: 'support', fontWeight: 600 }}>
 						{riskyPairs.length} vientre(s) del lote con riesgo de consanguinidad con este suplente
 					</Typography>
 					<Stack sx={{ my: 0.5 }}>

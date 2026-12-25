@@ -102,7 +102,7 @@ export const ServiceOrderConfirmSummary: React.FC<ServiceOrderConfirmSummaryProp
 							key={lot.batchId}
 							sx={{ bgcolor: index % 2 === 1 ? zebraBg : 'transparent' }}
 						>
-							<TableCell sx={{ ...textCellSx, fontWeight: 700 }}>{lot.batchName}</TableCell>
+							<TableCell sx={{ ...textCellSx, fontWeight: 600 }}>{lot.batchName}</TableCell>
 							<TableCell sx={textCellSx}>
 								{lotFemaleCount(lot, femalesByBatch.get(lot.batchId))}
 							</TableCell>
@@ -126,7 +126,7 @@ export const ServiceOrderConfirmSummary: React.FC<ServiceOrderConfirmSummaryProp
 				<Typography
 					variant="caption"
 					color="text.secondary"
-					sx={{ fontWeight: 700, display: 'block', mb: 1 }}
+					sx={{ fontWeight: 600, display: 'block', mb: 1 }}
 				>
 					Qué va a pasar
 				</Typography>

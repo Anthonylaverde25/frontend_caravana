@@ -9,7 +9,6 @@ import {
   Typography,
   Chip,
   Box,
-  useTheme,
 } from '@mui/material';
 import { HistoricalEvaluation } from '@/core/pre-service/domain/BullClinicalHistory';
 
@@ -18,12 +17,10 @@ interface BullEvaluationsHistoryTableProps {
 }
 
 export const BullEvaluationsHistoryTable: React.FC<BullEvaluationsHistoryTableProps> = ({ evaluations }) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   if (!evaluations || evaluations.length === 0) {
     return (
-      <Paper elevation={0} sx={{ p: 4, textAlign: 'center', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+      <Paper elevation={0} sx={{ p: 4, textAlign: 'center', borderRadius: '8px', border: '1px solid', borderColor: 'divider' }}>
         <Typography variant="body2" color="text.secondary">
           No hay evaluaciones andrológicas registradas para este reproductor.
         </Typography>
@@ -32,11 +29,10 @@ export const BullEvaluationsHistoryTable: React.FC<BullEvaluationsHistoryTablePr
   }
 
   const headerCellStyle = {
-    fontWeight: 800,
-    fontSize: '0.72rem',
-    textTransform: 'uppercase',
+    fontWeight: 600,
+    fontSize: 'support',
     color: 'text.secondary',
-    bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc',
+    bgcolor: 'background.default',
     py: 1.25,
   };
 
@@ -46,13 +42,13 @@ export const BullEvaluationsHistoryTable: React.FC<BullEvaluationsHistoryTablePr
       sx={{
         borderRadius: '8px',
         border: '1px solid',
-        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-        bgcolor: isDark ? '#1e293b' : '#ffffff',
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
         overflow: 'hidden',
       }}
     >
-      <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0' }}>
-        <Typography variant="subtitle1" sx={{ fontWeight: 800, color: isDark ? '#ffffff' : '#0f172a' }}>
+      <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'text.primary' }}>
           Historial de Evaluaciones Andrológicas y Examen Físico en Manga
         </Typography>
       </Box>
@@ -75,7 +71,7 @@ export const BullEvaluationsHistoryTable: React.FC<BullEvaluationsHistoryTablePr
 
             return (
               <TableRow key={evalItem.id} hover>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.8rem' }}>
+                <TableCell sx={{ fontWeight: 600, fontSize: 'data' }}>
                   {evalItem.last_evaluation_date}
                 </TableCell>
                 <TableCell>
@@ -83,21 +79,21 @@ export const BullEvaluationsHistoryTable: React.FC<BullEvaluationsHistoryTablePr
                     size="small"
                     label={evalItem.scrotal_circumference_cm !== null ? `${evalItem.scrotal_circumference_cm} cm` : 'S/D'}
                     sx={{
-                      fontWeight: 800,
-                      fontSize: '0.72rem',
+                      fontWeight: 600,
+                      fontSize: 'min',
                       height: 22,
-                      bgcolor: isCeOk ? (isDark ? 'rgba(22, 163, 74, 0.2)' : '#dcfce7') : (isDark ? 'rgba(220, 38, 38, 0.2)' : '#fee2e2'),
-                      color: isCeOk ? (isDark ? '#4ade80' : '#15803d') : (isDark ? '#f87171' : '#b91c1c'),
+                      bgcolor: isCeOk ? ('tone.done.soft') : ('tone.danger.soft'),
+                      color: isCeOk ? ('tone.done.main') : ('tone.danger.main'),
                     }}
                   />
                 </TableCell>
-                <TableCell sx={{ fontSize: '0.8rem', fontWeight: 600 }}>
+                <TableCell sx={{ fontSize: 'data', fontWeight: 600 }}>
                   {evalItem.body_condition_score !== null ? `CC ${evalItem.body_condition_score.toFixed(1)}` : 'S/D'}
                 </TableCell>
-                <TableCell sx={{ fontSize: '0.8rem' }}>
+                <TableCell sx={{ fontSize: 'data' }}>
                   {evalItem.libido}
                 </TableCell>
-                <TableCell sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+                <TableCell sx={{ fontSize: 'data', color: 'text.secondary' }}>
                   {evalItem.aplomo_notes || 'Correctos'}
                 </TableCell>
                 <TableCell>
@@ -105,15 +101,15 @@ export const BullEvaluationsHistoryTable: React.FC<BullEvaluationsHistoryTablePr
                     size="small"
                     label={evalItem.status}
                     sx={{
-                      fontWeight: 700,
-                      fontSize: '0.68rem',
+                      fontWeight: 600,
+                      fontSize: 'min',
                       height: 22,
-                      bgcolor: evalItem.status === 'APT' ? '#dcfce7' : '#f1f5f9',
-                      color: evalItem.status === 'APT' ? '#15803d' : '#475569',
+                      bgcolor: evalItem.status === 'APT' ? 'tone.done.soft' : 'action.hover',
+                      color: evalItem.status === 'APT' ? 'tone.done.main' : 'text.secondary',
                     }}
                   />
                 </TableCell>
-                <TableCell sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>
+                <TableCell sx={{ fontSize: 'data', color: 'text.secondary' }}>
                   {evalItem.observations || '-'}
                 </TableCell>
               </TableRow>

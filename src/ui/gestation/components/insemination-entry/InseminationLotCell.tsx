@@ -32,20 +32,20 @@ export default function InseminationLotCell({ value, option, warehouseId, disabl
         SelectProps={{ displayEmpty: true }}
         sx={inputSx}
       >
-        <MenuItem value="" disabled sx={{ fontSize: '0.8rem' }}>
+        <MenuItem value="" disabled sx={{ fontSize: 'support' }}>
           Elegí la partida
         </MenuItem>
         {lots.map((lot) => (
-          <MenuItem key={lot.id} value={lot.id} sx={{ fontSize: '0.8rem' }}>
+          <MenuItem key={lot.id} value={lot.id} sx={{ fontSize: 'support' }}>
             {lot.code} · {lot.quantity} pajuelas
           </MenuItem>
         ))}
         {chosenMissing && (
-          <MenuItem value={value as number} sx={{ fontSize: '0.8rem' }}>
+          <MenuItem value={value as number} sx={{ fontSize: 'support' }}>
             {option?.row.lots.find((l) => l.id === value)?.code ?? `Partida ${value}`} · sin saldo en este termo
           </MenuItem>
         )}
-        <MenuItem value="NONE" sx={{ fontSize: '0.8rem', fontStyle: 'italic' }}>
+        <MenuItem value="NONE" sx={{ fontSize: 'support', fontStyle: 'italic' }}>
           Sin identificar
         </MenuItem>
       </TextField>

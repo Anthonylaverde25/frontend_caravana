@@ -11,7 +11,6 @@ import {
   Stack,
   Typography,
   useTheme,
-  alpha,
 } from "@mui/material";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 import { useVeterinaryPortalWorkspace } from "@/features/gestation/hooks/useVeterinaryPortal";
@@ -133,11 +132,9 @@ export const PortalHomeView: React.FC = () => {
         elevation={0}
         sx={{
           border: 1,
-          borderColor: isDark ? "rgba(16, 185, 129, 0.3)" : "#a7f3d0",
+          borderColor: 'tone.done.main',
           borderRadius: "8px",
-          bgcolor: isDark
-            ? alpha(theme.palette.success.main, 0.08)
-            : "#f0fdf4",
+          bgcolor: 'tone.done.soft',
         }}
       >
         <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
@@ -153,13 +150,13 @@ export const PortalHomeView: React.FC = () => {
                   label="Planilla Lista para Evaluación"
                   size="small"
                   color="success"
-                  sx={{ fontWeight: 700, fontSize: "0.72rem" }}
+                  sx={{ fontWeight: 600, fontSize: 'min' }}
                 />
                 <Typography variant="caption" color="text.secondary">
                   Tropa activa: <strong>{selectedBatch?.name ?? "Rodeo Cría General"}</strong>
                 </Typography>
               </Stack>
-              <Typography variant="h6" sx={{ fontWeight: 700, fontSize: "1.1rem" }}>
+              <Typography variant="h6" sx={{ fontWeight: 600, fontSize: 'section' }}>
                 Carga de Evaluación Directa en Manga
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 680, mt: 0.5 }}>
@@ -177,8 +174,8 @@ export const PortalHomeView: React.FC = () => {
               sx={{
                 px: 3,
                 py: 1.25,
-                fontWeight: 700,
-                fontSize: "0.92rem",
+                fontWeight: 600,
+                fontSize: 'data',
                 borderRadius: "6px",
                 textTransform: "none",
                 boxShadow: "0 2px 6px rgba(16, 185, 129, 0.25)",
@@ -222,7 +219,7 @@ export const PortalHomeView: React.FC = () => {
                   sx={{
                     p: 1,
                     borderRadius: "8px",
-                    bgcolor: isDark ? "rgba(59, 130, 246, 0.15)" : "#eff6ff",
+                    bgcolor: 'primary.soft',
                     color: "primary.main",
                     display: "flex",
                   }}
@@ -230,7 +227,7 @@ export const PortalHomeView: React.FC = () => {
                   <FuseSvgIcon size={22}>heroicons-outline:document-text</FuseSvgIcon>
                 </Box>
                 <div>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                     Mis Actas y Protocolos
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
@@ -242,7 +239,7 @@ export const PortalHomeView: React.FC = () => {
                 label={totalPendingActs}
                 size="small"
                 color={totalPendingActs > 0 ? "warning" : "default"}
-                sx={{ fontWeight: 700 }}
+                sx={{ fontWeight: 600 }}
               />
             </Stack>
           </CardContent>
@@ -272,7 +269,7 @@ export const PortalHomeView: React.FC = () => {
                   sx={{
                     p: 1,
                     borderRadius: "8px",
-                    bgcolor: isDark ? "rgba(245, 158, 11, 0.15)" : "#fef3c7",
+                    bgcolor: 'tone.attention.soft',
                     color: "warning.main",
                     display: "flex",
                   }}
@@ -280,7 +277,7 @@ export const PortalHomeView: React.FC = () => {
                   <FuseSvgIcon size={22}>heroicons-outline:truck</FuseSvgIcon>
                 </Box>
                 <div>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                     Envío de Muestras
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
@@ -292,7 +289,7 @@ export const PortalHomeView: React.FC = () => {
                 label={pendingTubes.length}
                 size="small"
                 color={pendingTubes.length > 0 ? "info" : "default"}
-                sx={{ fontWeight: 700 }}
+                sx={{ fontWeight: 600 }}
               />
             </Stack>
           </CardContent>
@@ -322,7 +319,7 @@ export const PortalHomeView: React.FC = () => {
                   sx={{
                     p: 1,
                     borderRadius: "8px",
-                    bgcolor: isDark ? "rgba(16, 185, 129, 0.15)" : "#ecfdf5",
+                    bgcolor: 'tone.done.soft',
                     color: "success.main",
                     display: "flex",
                   }}
@@ -330,7 +327,7 @@ export const PortalHomeView: React.FC = () => {
                   <FuseSvgIcon size={22}>heroicons-outline:beaker</FuseSvgIcon>
                 </Box>
                 <div>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                     Historial de Laboratorio
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
@@ -338,7 +335,7 @@ export const PortalHomeView: React.FC = () => {
                   </Typography>
                 </div>
               </Stack>
-              <FuseSvgIcon size={18} className="text-slate-400">
+              <FuseSvgIcon size={18} className="text-(--mui-palette-text-secondary)">
                 heroicons-outline:chevron-right
               </FuseSvgIcon>
             </Stack>

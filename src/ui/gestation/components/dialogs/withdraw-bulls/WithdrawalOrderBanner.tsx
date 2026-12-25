@@ -26,14 +26,14 @@ export const WithdrawalOrderBanner: React.FC<WithdrawalOrderBannerProps> = ({ or
       }}
     >
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-        <Typography variant="body2" sx={{ fontWeight: 700 }}>
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>
           {order?.batch_name || batch?.name || orderBatchLabel(order)}
         </Typography>
         <Chip
-          label={order?.code || 'ORDEN'}
+          label={order?.code || 'Orden'}
           size="small"
           variant="outlined"
-          sx={{ fontFamily: 'monospace', fontWeight: 800, fontSize: '0.72rem' }}
+          sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'min' }}
         />
       </Box>
 
@@ -50,7 +50,7 @@ export const WithdrawalOrderBanner: React.FC<WithdrawalOrderBannerProps> = ({ or
           label={temporal.label}
           size="small"
           color={temporal.chipColor}
-          sx={{ fontWeight: 700, height: 22, fontSize: '0.7rem' }}
+          sx={{ fontWeight: 600, height: 22, fontSize: 'min' }}
         />
       </Box>
     </Paper>

@@ -49,7 +49,7 @@ export const SheetSummaryBar: React.FC<Props> = ({ rows, tubesCount }) => {
           <FuseSvgIcon size={20}>heroicons-outline:table-cells</FuseSvgIcon>
         </Box>
         <Box>
-          <Typography variant="body1" sx={{ fontWeight: 800, lineHeight: 1.2 }}>
+          <Typography variant="body1" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
             Planilla de manga activa (TOR-01)
           </Typography>
           <Typography variant="caption" color="text.secondary">
@@ -74,11 +74,11 @@ const Metric: React.FC<{ label: string; value: string }> = ({ label, value }) =>
   <Box sx={{ textAlign: 'center' }}>
     <Typography
       variant="caption"
-      sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', fontSize: '0.68rem' }}
+      sx={{ color: 'text.secondary', fontWeight: 600, fontSize: 'min' }}
     >
       {label}
     </Typography>
-    <Typography variant="body2" sx={{ fontWeight: 800, lineHeight: 1.2 }}>
+    <Typography variant="body2" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
       {value}
     </Typography>
   </Box>

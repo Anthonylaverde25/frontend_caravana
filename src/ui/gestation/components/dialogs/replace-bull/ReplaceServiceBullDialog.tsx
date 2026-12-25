@@ -171,7 +171,7 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
         }}
       >
         <Box>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, fontSize: '1.1rem' }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 600, fontSize: 'section' }}>
             Sustituir Reproductor en Servicio
           </Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -189,7 +189,7 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
           {STEPS.map((label) => (
             <Step key={label}>
               <StepLabel>
-                <Typography sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{label}</Typography>
+                <Typography sx={{ fontSize: 'min', fontWeight: 600 }}>{label}</Typography>
               </StepLabel>
             </Step>
           ))}
@@ -274,7 +274,7 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
             color="primary"
             disabled={!replacementMaleId || isPending}
             startIcon={isPending ? <CircularProgress size={18} color="inherit" /> : <FuseSvgIcon size={18}>heroicons-outline:arrows-right-left</FuseSvgIcon>}
-            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', px: 3 }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', px: 3 }}
           >
             {isPending ? 'Procesando Reemplazo...' : 'Confirmar Sustitución'}
           </Button>

@@ -147,7 +147,7 @@ export default function TactoEntrySheet({
                   check={{ checked: picked === ids.length, indeterminate: picked > 0 && picked < ids.length, onChange: (on) => entry.selectMany(ids, on) }}
                   trailing={
                     !group.isServiceBatch && (
-                      <Typography variant="caption" color="warning.main" sx={{ fontWeight: 700 }}>
+                      <Typography variant="caption" color="warning.main" sx={{ fontWeight: 600 }}>
                         Fuera del lote de servicio
                       </Typography>
                     )

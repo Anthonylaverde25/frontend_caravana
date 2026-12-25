@@ -79,7 +79,7 @@ export const LotBullsPanel: React.FC<LotBullsPanelProps> = ({ lots, allCaravans,
 		return (
 			<Alert
 				severity="info"
-				sx={{ fontSize: '0.8rem', py: 0.5 }}
+				sx={{ fontSize: 'support', py: 0.5 }}
 			>
 				Marcá un lote para elegir sus toros.
 			</Alert>
@@ -152,7 +152,7 @@ export const LotBullsPanel: React.FC<LotBullsPanelProps> = ({ lots, allCaravans,
 					variant="outlined"
 					onClick={toggleAllApt}
 					disabled={aptIds.length === 0}
-					sx={{ textTransform: 'none', fontSize: '0.78rem', fontWeight: 600, height: 34 }}
+					sx={{ textTransform: 'none', fontSize: 'support', fontWeight: 600, height: 34 }}
 				>
 					{allApt ? 'Desmarcar aptos' : `Marcar aptos (${aptIds.length})`}
 				</Button>
@@ -184,14 +184,14 @@ export const LotBullsPanel: React.FC<LotBullsPanelProps> = ({ lots, allCaravans,
 						size="small"
 						color="primary"
 						label={`${selected.length} toro(s)`}
-						sx={{ fontWeight: 700, fontSize: '0.8rem' }}
+						sx={{ fontWeight: 600, fontSize: 'support' }}
 					/>
 					<Chip
 						size="small"
 						variant="outlined"
 						color={bullRatioChipColor(level)}
 						label={`Ratio ${ratio}% sobre ${femaleCount} vientre(s)`}
-						sx={{ fontWeight: 600, fontSize: '0.78rem' }}
+						sx={{ fontWeight: 600, fontSize: 'support' }}
 					/>
 				</Stack>
 				{selected.length > 1 && (
@@ -206,7 +206,7 @@ export const LotBullsPanel: React.FC<LotBullsPanelProps> = ({ lots, allCaravans,
 						label={
 							<Typography
 								variant="caption"
-								sx={{ fontWeight: 700 }}
+								sx={{ fontWeight: 600 }}
 							>
 								Rotación de toros
 							</Typography>
@@ -219,7 +219,7 @@ export const LotBullsPanel: React.FC<LotBullsPanelProps> = ({ lots, allCaravans,
 			{warning && (
 				<Alert
 					severity="warning"
-					sx={{ fontSize: '0.8rem', py: 0.5, borderRadius: '6px' }}
+					sx={{ fontSize: 'support', py: 0.5, borderRadius: '6px' }}
 				>
 					{warning}
 				</Alert>

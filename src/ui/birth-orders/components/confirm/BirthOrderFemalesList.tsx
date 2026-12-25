@@ -33,7 +33,7 @@ export const BirthOrderFemalesList: React.FC<{ females: BirthRollFemale[] }> = (
               return (
                 <TableRow key={female.caravanId}>
                   <TableCell sx={{ ...bodyCell, textAlign: 'center', color: 'text.secondary' }}>{index + 1}</TableCell>
-                  <TableCell sx={{ ...bodyCell, fontFamily: 'monospace', fontWeight: 700 }}>
+                  <TableCell sx={{ ...bodyCell, fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
                     {female.identification}
                     <Typography component="span" variant="caption" color="text.secondary" sx={{ fontFamily: 'inherit' }}>
                       {' '}

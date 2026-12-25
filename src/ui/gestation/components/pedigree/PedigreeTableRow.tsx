@@ -42,11 +42,11 @@ export default function PedigreeTableRow({
 	const hasModerateRisk = risk === 'MODERATE';
 
 	const rowBg = isSelected
-		? isDark ? 'rgba(99, 102, 241, 0.22)' : '#e0e7ff'
+		? 'primary.soft'
 		: hasInbreedingRisk
-		? isDark ? 'rgba(239, 68, 68, 0.14)' : '#fee2e2'
+		? 'tone.danger.soft'
 		: hasModerateRisk
-		? isDark ? 'rgba(245, 158, 11, 0.10)' : '#fef9c3'
+		? 'tone.attention.soft'
 		: isEven
 		? zebraBg
 		: 'inherit';
@@ -56,7 +56,7 @@ export default function PedigreeTableRow({
 		py: 1.2,
 		borderRight: '1px solid',
 		borderBottom: '1px solid',
-		borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9',
+		borderColor: 'divider',
 	};
 
 	const depthLabel = r.tree_depth > 0 ? `${r.tree_depth}G (${r.completeness_index_5g}% 5G)` : '0G (Fundador)';
@@ -67,7 +67,7 @@ export default function PedigreeTableRow({
 				<Checkbox size="small" checked={isSelected} onChange={() => onToggleSelect(r)} sx={{ p: 0.5 }} />
 			</TableCell>
 
-			<TableCell sx={{ ...bodyCellStyle, textAlign: 'center', color: 'text.secondary', fontSize: '0.75rem', fontWeight: 600 }}>
+			<TableCell sx={{ ...bodyCellStyle, textAlign: 'center', color: 'text.secondary', fontSize: 'data', fontWeight: 600 }}>
 				{page * rowsPerPage + index + 1}
 			</TableCell>
 
@@ -79,22 +79,22 @@ export default function PedigreeTableRow({
 							height: 28,
 							bgcolor: isMale ? 'info.light' : 'secondary.light',
 							color: isMale ? 'info.contrastText' : 'secondary.contrastText',
-							fontSize: '0.7rem',
-							fontWeight: 800,
+							fontSize: 'min',
+							fontWeight: 600,
 						}}
 					>
 						{isMale ? '♂' : '♀'}
 					</Avatar>
 					<Box>
 						<Stack direction="row" spacing={0.5} alignItems="center">
-							<Typography sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'primary.main', fontSize: '0.85rem', lineHeight: 1.1 }}>
+							<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: 'primary.main', fontSize: 'data', lineHeight: 1.1 }}>
 								{formatNodeTag(r.identification, r.label)}
 							</Typography>
 							{vitalBadge && (
-								<Chip size="small" label={vitalBadge.label} color={vitalBadge.color} variant="outlined" sx={{ height: 16, fontSize: '0.58rem', fontWeight: 700 }} />
+								<Chip size="small" label={vitalBadge.label} color={vitalBadge.color} variant="outlined" sx={{ height: 16, fontSize: 'min', fontWeight: 600 }} />
 							)}
 						</Stack>
-						<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.68rem', display: 'block' }}>
+						<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block' }}>
 							{r.category || 'Bovino'} • {r.breed || 'Sin raza'}
 						</Typography>
 					</Box>
@@ -102,7 +102,7 @@ export default function PedigreeTableRow({
 			</TableCell>
 
 			<TableCell sx={bodyCellStyle}>
-				<Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.78rem', color: 'text.secondary' }}>
+				<Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support', color: 'text.secondary' }}>
 					{r.batch || '—'}
 				</Typography>
 			</TableCell>
@@ -120,7 +120,7 @@ export default function PedigreeTableRow({
 									? 'Genética'
 									: 'Operativo'
 							}
-							sx={{ height: 16, fontSize: '0.58rem', fontWeight: 700, width: 'fit-content' }}
+							sx={{ height: 16, fontSize: 'min', fontWeight: 600, width: 'fit-content' }}
 						/>
 					)}
 				</Stack>
@@ -136,7 +136,7 @@ export default function PedigreeTableRow({
 					label={depthLabel}
 					color={r.tree_depth >= 3 ? 'success' : r.tree_depth === 2 ? 'info' : r.tree_depth === 1 ? 'primary' : 'default'}
 					variant={r.tree_depth > 0 ? 'outlined' : 'filled'}
-					sx={{ fontWeight: 700, fontSize: '0.68rem', height: 22 }}
+					sx={{ fontWeight: 600, fontSize: 'min', height: 22 }}
 				/>
 			</TableCell>
 
@@ -146,8 +146,8 @@ export default function PedigreeTableRow({
 						size="small"
 						label={formatInbreedingBadge(r.f, r.risk, r.f_min, r.f_max)}
 						sx={{
-							fontWeight: 700,
-							fontSize: '0.72rem',
+							fontWeight: 600,
+							fontSize: 'min',
 							height: 22,
 							borderRadius: '4px',
 							bgcolor: palette.bg,
@@ -161,7 +161,7 @@ export default function PedigreeTableRow({
 
 			<TableCell sx={{ ...bodyCellStyle, textAlign: 'center' }}>
 				{r.offspring_count > 0 ? (
-					<Chip size="small" label={r.offspring_count} color="primary" sx={{ height: 20, fontWeight: 800, fontSize: '0.7rem' }} />
+					<Chip size="small" label={r.offspring_count} color="primary" sx={{ height: 20, fontWeight: 600, fontSize: 'min' }} />
 				) : (
 					<Typography variant="caption" sx={{ color: 'text.disabled' }}>0</Typography>
 				)}
@@ -186,7 +186,7 @@ export default function PedigreeTableRow({
 					</Tooltip>
 					{r.sex === 'H' && r.in_herd && onOpenRescueDialog && (
 						<Tooltip title="Planificar Orden de Rescate Exogámico">
-							<IconButton size="small" sx={{ color: '#16a34a', p: 0.5 }} onClick={() => onOpenRescueDialog([r])}>
+							<IconButton size="small" sx={{ color: 'tone.done.main', p: 0.5 }} onClick={() => onOpenRescueDialog([r])}>
 								<FuseSvgIcon size={18}>heroicons-outline:sparkles</FuseSvgIcon>
 							</IconButton>
 						</Tooltip>

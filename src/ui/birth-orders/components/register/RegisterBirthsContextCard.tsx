@@ -30,7 +30,7 @@ export const RegisterBirthsContextCard: React.FC<RegisterBirthsContextCardProps>
       <Typography sx={sectionTitleSx}>1. Vientres preñados</Typography>
       <Stack spacing={1.5} sx={{ mt: 1.5 }}>
         <Stack spacing={0.25}>
-          <Typography sx={{ fontWeight: 800, color: 'primary.main' }}>{batchName ?? `${batchCount} lote(s)`}</Typography>
+          <Typography sx={{ fontWeight: 600, color: 'primary.main' }}>{batchName ?? `${batchCount} lote(s)`}</Typography>
           {batch?.farm_name && (
             <Typography variant="body2" color="text.secondary">
               {batch.farm_name}
@@ -46,12 +46,12 @@ export const RegisterBirthsContextCard: React.FC<RegisterBirthsContextCardProps>
         <ServiceHeldNotice orders={heldByService} />
 
         {inOrders.length > 0 ? (
-          <Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5, borderRadius: '6px' }}>
+          <Alert severity="info" sx={{ fontSize: 'support', py: 0.5, borderRadius: '6px' }}>
             {inOrders.length === 1 ? '1 vientre ya está' : `${inOrders.length} vientres ya están`} en{' '}
             {orders.map((code, i) => (
               <React.Fragment key={code}>
                 {i > 0 && ', '}
-                <Box component="span" sx={{ fontFamily: 'monospace', fontWeight: 800, whiteSpace: 'nowrap' }}>
+                <Box component="span" sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, whiteSpace: 'nowrap' }}>
                   {code}
                 </Box>
               </React.Fragment>

@@ -33,7 +33,7 @@ export const PortalFioriShellBar: React.FC<PortalFioriShellBarProps> = ({
 
   return (
     <header
-      className="sticky top-0 z-40 bg-[#0a3622] text-white shadow-sm"
+      className="sticky top-0 z-40 bg-(--mui-palette-primary-dark) text-white shadow-sm"
       data-purpose="sap-shellbar"
     >
       <div className="flex h-12 items-center justify-between px-4 sm:px-6">
@@ -45,18 +45,18 @@ export const PortalFioriShellBar: React.FC<PortalFioriShellBarProps> = ({
             className="shrink-0 transition-opacity hover:opacity-95"
           />
 
-          <div className="hidden h-6 w-px bg-emerald-700/60 sm:block" />
+          <div className="hidden h-6 w-px bg-white/60 sm:block" />
 
           <div className="flex flex-col justify-center">
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold tracking-wide text-white leading-none">
+              <span className="text-sm font-semibold tracking-wide text-white leading-none">
                 Portal Veterinario
               </span>
-              <span className="hidden lg:inline-flex items-center rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-300 border border-emerald-500/30 leading-none">
-                OFICIAL
+              <span className="hidden lg:inline-flex items-center rounded-full bg-white/20 px-1.5 py-0.5 text-xs font-semibold text-white/80 border border-white/30 leading-none">
+                Oficial
               </span>
             </div>
-            <span className="hidden text-[10px] text-emerald-200/90 font-medium sm:inline leading-tight mt-0.5">
+            <span className="hidden text-xs text-white/90 font-medium sm:inline leading-tight mt-0.5">
               Actas de Manga &amp; Evaluación
             </span>
           </div>
@@ -65,7 +65,7 @@ export const PortalFioriShellBar: React.FC<PortalFioriShellBarProps> = ({
         {/* Center Omnibox Search */}
         <div className="mx-4 hidden max-w-xs flex-1 md:flex">
           <div className="relative w-full">
-            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-emerald-300">
+            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-white/80">
               <svg
                 className="h-3.5 w-3.5"
                 fill="none"
@@ -85,16 +85,16 @@ export const PortalFioriShellBar: React.FC<PortalFioriShellBarProps> = ({
               value={searchValue}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Buscar caravana, protocolo o lote..."
-              className="w-full rounded border border-emerald-800/80 bg-[#062416] py-1 pl-8 pr-3 text-xs text-white placeholder-emerald-300/60 transition focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+              className="w-full rounded border border-white/20 bg-black/20 py-1 pl-8 pr-3 text-xs text-white placeholder-white/60 transition focus:border-white/60 focus:outline-none focus:ring-1 focus:ring-white/60"
             />
           </div>
         </div>
 
         {/* Right Session info and Profile */}
         <div className="flex items-center space-x-3 text-xs">
-          <div className="hidden items-center space-x-1.5 rounded-full border border-emerald-700/60 bg-white/5 px-2.5 py-0.5 text-[11px] text-emerald-200 md:inline-flex">
+          <div className="hidden items-center space-x-1.5 rounded-full border border-white/60 bg-white/5 px-2.5 py-0.5 text-xs text-white/80 md:inline-flex">
             <svg
-              className="h-3 w-3 flex-shrink-0 text-amber-300"
+              className="h-3 w-3 flex-shrink-0 text-white/80"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -107,10 +107,10 @@ export const PortalFioriShellBar: React.FC<PortalFioriShellBarProps> = ({
                 d="M12 6v6l4 2"
               />
             </svg>
-            <span className="font-medium text-emerald-100">{ttlText}</span>
+            <span className="font-medium text-white/80">{ttlText}</span>
           </div>
 
-          <div className="hidden items-center space-x-1 text-emerald-100 sm:flex">
+          <div className="hidden items-center space-x-1 text-white/80 sm:flex">
             <button
               type="button"
               className="relative rounded p-1.5 transition hover:bg-white/10"
@@ -133,18 +133,18 @@ export const PortalFioriShellBar: React.FC<PortalFioriShellBarProps> = ({
             </button>
           </div>
 
-          <div className="h-4 w-px bg-emerald-700/60" />
+          <div className="h-4 w-px bg-white/60" />
 
           {/* User Badge */}
           <div className="flex items-center space-x-2 pl-1">
-            <div className="flex h-7 w-7 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-800 text-xs font-semibold text-white shadow-xs">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full border border-white/40 bg-white/15 text-xs font-semibold text-white shadow-xs">
               {initials}
             </div>
             <div className="hidden text-left leading-tight sm:block">
               <span className="block text-xs font-medium text-white">
                 {veterinarianName}
               </span>
-              <span className="text-[10px] text-emerald-200">
+              <span className="text-xs text-white/80">
                 {licenseNumber
                   ? `M.P. ${licenseNumber.replace(/^MP\s*/i, "")} • `
                   : ""}

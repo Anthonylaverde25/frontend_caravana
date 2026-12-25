@@ -92,7 +92,7 @@ export default function SemenSireDialog({ open, onClose, onSaved }: SemenSireDia
 								<TextField {...params} label="Caravana del toro" variant="filled" InputProps={{ ...params.InputProps, sx: inputSx }}
 									error={!!errors.caravan_id} helperText={errors.caravan_id ?? 'Un macho de la empresa, aunque ya no esté en el campo.'} />
 							)} />
-						<Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>El nombre y la raza se toman de la caravana. No se crea un animal nuevo.</Alert>
+						<Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>El nombre y la raza se toman de la caravana. No se crea un animal nuevo.</Alert>
 					</>
 				)}
 				<TextField label="Registro" variant="filled" fullWidth value={draft.registry} onChange={(e) => set({ registry: e.target.value }, 'registry_code')}

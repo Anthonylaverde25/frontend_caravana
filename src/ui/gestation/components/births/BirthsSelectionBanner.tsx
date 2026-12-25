@@ -32,10 +32,10 @@ export const BirthsSelectionBanner: React.FC<BirthsSelectionBannerProps> = ({
 }) => {
 	const theme = useTheme();
 	const isDark = theme.palette.mode === 'dark';
-	const active = isDark ? '#60a5fa' : '#0a6ed1';
+	const active = theme.palette.primary.main;
 
 	const idle = selectedCount === 0;
-	const buttonSx = { textTransform: 'none', fontWeight: 700, borderRadius: '6px', height: 32, px: 2, whiteSpace: 'nowrap' } as const;
+	const buttonSx = { textTransform: 'none', fontWeight: 600, borderRadius: '6px', height: 32, px: 2, whiteSpace: 'nowrap' } as const;
 
 	return (
 		<Paper
@@ -64,7 +64,7 @@ export const BirthsSelectionBanner: React.FC<BirthsSelectionBannerProps> = ({
 			) : (
 				<>
 					<Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
-						<Box sx={{ px: 1.25, py: 0.5, borderRadius: '6px', bgcolor: alpha(active, 0.18), color: active, fontSize: '0.75rem', fontWeight: 800, whiteSpace: 'nowrap' }}>
+						<Box sx={{ px: 1.25, py: 0.5, borderRadius: '6px', bgcolor: alpha(active, 0.18), color: active, fontSize: 'min', fontWeight: 600, whiteSpace: 'nowrap' }}>
 							{selectedCount} {selectedCount === 1 ? 'cría seleccionada' : 'crías seleccionadas'}
 						</Box>
 						<Typography variant="body2" sx={{ fontWeight: 600 }}>

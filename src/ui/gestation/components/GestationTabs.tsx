@@ -35,10 +35,10 @@ function GestationTabs() {
         width: '100%', 
         mb: 4, 
         p: 0.75, 
-        bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)',
+        bgcolor: 'action.hover',
         borderRadius: '12px',
         border: '1px solid',
-        borderColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.06)',
+        borderColor: 'divider',
       }} 
       className="no-print"
     >
@@ -60,8 +60,8 @@ function GestationTabs() {
           },
           '& .MuiTab-root': {
             textTransform: 'none',
-            fontWeight: 700,
-            fontSize: '0.85rem',
+            fontWeight: 600,
+            fontSize: 'data',
             minHeight: 40,
             py: 1,
             px: 2.5,
@@ -71,7 +71,7 @@ function GestationTabs() {
             gap: 1,
             '&:hover': {
               color: 'text.primary',
-              bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.04)',
+              bgcolor: 'action.hover',
             },
             '&.Mui-selected': {
               color: 'primary.main',
@@ -80,9 +80,7 @@ function GestationTabs() {
                 ? '0 4px 20px rgba(0, 0, 0, 0.4)' 
                 : '0 4px 12px rgba(0, 0, 0, 0.06)',
               border: '1px solid',
-              borderColor: (theme) => theme.palette.mode === 'dark' 
-                ? 'rgba(255, 255, 255, 0.08)' 
-                : 'rgba(0, 0, 0, 0.04)',
+              borderColor: 'divider',
             }
           }
         }}

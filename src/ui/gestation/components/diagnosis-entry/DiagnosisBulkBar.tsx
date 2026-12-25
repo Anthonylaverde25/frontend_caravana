@@ -19,11 +19,11 @@ export default function DiagnosisBulkBar({ selectedCount, allowNotDiagnosed, onA
 
   if (selectedCount === 0) return null;
 
-  const buttonSx = { textTransform: 'none', fontWeight: 700 } as const;
+  const buttonSx = { textTransform: 'none', fontWeight: 600 } as const;
 
   return (
     <Paper variant="outlined" sx={{ p: 1.5, borderRadius: '8px', display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-      <Typography variant="body2" sx={{ fontWeight: 700 }}>
+      <Typography variant="body2" sx={{ fontWeight: 600 }}>
         {selectedCount} seleccionada{selectedCount === 1 ? '' : 's'}:
       </Typography>
       <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
@@ -42,7 +42,7 @@ export default function DiagnosisBulkBar({ selectedCount, allowNotDiagnosed, onA
               hiddenLabel
               value={reason}
               onChange={(e) => setReason(e.target.value as DeclarableReason)}
-              sx={{ bgcolor: 'action.hover', minWidth: 170, '& .MuiInputBase-input': { fontSize: '0.8rem', py: 0.8 } }}
+              sx={{ bgcolor: 'action.hover', minWidth: 170, '& .MuiInputBase-input': { fontSize: 'support', py: 0.8 } }}
             >
               {(['NOT_GATHERED', 'NOT_FOUND'] as DeclarableReason[]).map((option) => (
                 <MenuItem key={option} value={option}>

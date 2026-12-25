@@ -32,8 +32,8 @@ export const WeaningBatchDrawerHeader: React.FC<WeaningBatchDrawerHeaderProps> =
             width: 36,
             height: 36,
             borderRadius: '8px',
-            bgcolor: 'rgba(139, 92, 246, 0.12)',
-            color: '#8b5cf6',
+            bgcolor: 'primary.soft',
+            color: 'primary.main',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -44,7 +44,7 @@ export const WeaningBatchDrawerHeader: React.FC<WeaningBatchDrawerHeaderProps> =
         </Box>
         <Box sx={{ minWidth: 0 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="h6" noWrap sx={{ fontSize: '1.05rem', fontWeight: 700 }}>
+            <Typography variant="h6" noWrap sx={{ fontSize: 'section', fontWeight: 600 }}>
               {batch?.name || 'Lote de Destete'}
             </Typography>
             <Chip
@@ -52,11 +52,11 @@ export const WeaningBatchDrawerHeader: React.FC<WeaningBatchDrawerHeaderProps> =
               size="small"
               sx={{
                 height: 20,
-                fontSize: '0.68rem',
-                fontWeight: 700,
+                fontSize: 'min',
+                fontWeight: 600,
                 borderRadius: '4px',
-                bgcolor: isActive ? 'rgba(16, 126, 62, 0.12)' : 'action.hover',
-                color: isActive ? '#107e3e' : 'text.secondary',
+                bgcolor: isActive ? 'tone.done.soft' : 'action.hover',
+                color: isActive ? 'tone.done.main' : 'text.secondary',
               }}
             />
           </Box>

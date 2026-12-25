@@ -57,13 +57,13 @@ export function ServiceOrdersRejectDialog({
 					display: 'flex',
 					alignItems: 'center',
 					justifyContent: 'space-between',
-					fontSize: '1.05rem',
-					fontWeight: 700
+					fontSize: 'section',
+					fontWeight: 600
 				}}
 			>
 				<Typography
 					variant="inherit"
-					sx={{ fontWeight: 700 }}
+					sx={{ fontWeight: 600 }}
 				>
 					Rechazar Orden de Servicio
 				</Typography>
@@ -82,7 +82,7 @@ export function ServiceOrdersRejectDialog({
 					<Typography
 						variant="body2"
 						color="text.secondary"
-						sx={{ fontSize: '0.82rem' }}
+						sx={{ fontSize: 'support' }}
 					>
 						Por favor, ingrese el motivo del rechazo para informar al equipo y registrar en la trazabilidad.
 					</Typography>
@@ -121,8 +121,7 @@ export function ServiceOrdersRejectDialog({
 					disabled={!reason.trim() || isSubmitting}
 					sx={{
 						textTransform: 'none',
-						fontWeight: 700,
-						color: '#fff',
+						fontWeight: 600,
 						borderRadius: '6px'
 					}}
 				>

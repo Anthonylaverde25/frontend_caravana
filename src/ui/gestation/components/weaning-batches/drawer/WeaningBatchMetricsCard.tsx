@@ -32,11 +32,9 @@ export const WeaningBatchMetricsCard: React.FC<WeaningBatchMetricsCardProps> = (
       <Typography
         variant="subtitle2"
         sx={{
-          fontWeight: 700,
+          fontWeight: 600,
           color: 'text.secondary',
-          fontSize: '0.72rem',
-          textTransform: 'uppercase',
-          letterSpacing: '0.04em',
+          fontSize: 'min',
           mb: 1.5,
         }}
       >
@@ -55,7 +53,7 @@ export const WeaningBatchMetricsCard: React.FC<WeaningBatchMetricsCardProps> = (
           <Typography variant="caption" color="text.secondary">
             Total Terneros
           </Typography>
-          <Typography variant="h6" sx={{ fontWeight: 800, mt: 0.25 }}>
+          <Typography variant="h6" sx={{ fontWeight: 600, mt: 0.25 }}>
             {calvesCount} <span style={{ fontSize: '0.75rem', fontWeight: 500 }}>cab</span>
           </Typography>
         </Box>
@@ -65,7 +63,7 @@ export const WeaningBatchMetricsCard: React.FC<WeaningBatchMetricsCardProps> = (
           <Typography variant="caption" color="text.secondary">
             Distribución Sexos
           </Typography>
-          <Typography variant="h6" sx={{ fontWeight: 800, mt: 0.25, fontSize: '0.95rem' }}>
+          <Typography variant="h6" sx={{ fontWeight: 600, mt: 0.25, fontSize: 'section' }}>
             <span style={{ color: '#2563eb' }}>♂ {malesCount}</span> / <span style={{ color: '#db2777' }}>♀ {femalesCount}</span>
           </Typography>
         </Box>
@@ -75,7 +73,7 @@ export const WeaningBatchMetricsCard: React.FC<WeaningBatchMetricsCardProps> = (
           <Typography variant="caption" color="text.secondary">
             Peso Promedio
           </Typography>
-          <Typography variant="h6" sx={{ fontWeight: 800, mt: 0.25, color: '#107e3e' }}>
+          <Typography variant="h6" sx={{ fontWeight: 600, mt: 0.25, color: 'tone.done.main' }}>
             {currentWeight != null && currentWeight > 0 ? `${currentWeight.toFixed(1)} kg` : 'Sin pesaje'}
           </Typography>
         </Box>
@@ -85,7 +83,7 @@ export const WeaningBatchMetricsCard: React.FC<WeaningBatchMetricsCardProps> = (
           <Typography variant="caption" color="text.secondary">
             Edad Promedio
           </Typography>
-          <Typography variant="h6" sx={{ fontWeight: 800, mt: 0.25 }}>
+          <Typography variant="h6" sx={{ fontWeight: 600, mt: 0.25 }}>
             {ageInMonths ? `${ageInMonths} meses` : '6-8 meses'}
           </Typography>
         </Box>
@@ -101,12 +99,12 @@ export const WeaningBatchMetricsCard: React.FC<WeaningBatchMetricsCardProps> = (
           label={knowsToEat ? 'Conoce Comer (Batea/Ración)' : 'Sin Acostumbramiento'}
           size="small"
           sx={{
-            fontWeight: 700,
-            fontSize: '0.68rem',
+            fontWeight: 600,
+            fontSize: 'min',
             height: 22,
             borderRadius: '4px',
-            bgcolor: knowsToEat ? 'rgba(16, 126, 62, 0.12)' : 'action.hover',
-            color: knowsToEat ? '#107e3e' : 'text.secondary',
+            bgcolor: knowsToEat ? 'tone.done.soft' : 'action.hover',
+            color: knowsToEat ? 'tone.done.main' : 'text.secondary',
           }}
         />
       </Stack>

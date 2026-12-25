@@ -49,7 +49,7 @@ export default function SetAsideBatchField({
 				sx={{
 					alignSelf: 'flex-start',
 					textTransform: 'none',
-					fontWeight: value ? 700 : 500,
+					fontWeight: value ? 600 : 500,
 					borderRadius: '6px'
 				}}
 			>

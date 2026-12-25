@@ -10,7 +10,6 @@ import {
   Stack,
   Button,
   Typography,
-  useTheme,
 } from '@mui/material';
 import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
@@ -29,20 +28,16 @@ export const BullEvaluationSheetTable: React.FC<BullEvaluationSheetTableProps> =
   onRemoveRow,
   onApplyBatchValue,
 }) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   const headerCellStyle = {
-    fontWeight: 800,
-    fontSize: '0.72rem',
+    fontWeight: 600,
+    fontSize: 'support',
     color: 'text.secondary',
-    textTransform: 'uppercase' as const,
-    letterSpacing: 0.5,
     py: 1.25,
     px: 1,
     borderRight: '1px solid',
     borderBottom: '1px solid',
-    borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+    borderColor: 'divider',
   };
 
   if (rows.length === 0) {
@@ -54,8 +49,8 @@ export const BullEvaluationSheetTable: React.FC<BullEvaluationSheetTableProps> =
           textAlign: 'center',
           borderRadius: '8px',
           border: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-          bgcolor: isDark ? '#1e293b' : '#ffffff',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
         }}
       >
         <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2, color: 'text.secondary' }}>
@@ -81,8 +76,8 @@ export const BullEvaluationSheetTable: React.FC<BullEvaluationSheetTableProps> =
           px: 2,
           borderRadius: '8px',
           border: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-          bgcolor: isDark ? '#1e293b' : '#ffffff',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -92,7 +87,7 @@ export const BullEvaluationSheetTable: React.FC<BullEvaluationSheetTableProps> =
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <FuseSvgIcon size={18} color="action">heroicons-outline:sparkles</FuseSvgIcon>
-          <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', color: 'text.secondary' }}>
+          <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary' }}>
             Acciones Rápidas en Lote:
           </Typography>
         </Box>
@@ -104,10 +99,10 @@ export const BullEvaluationSheetTable: React.FC<BullEvaluationSheetTableProps> =
             onClick={() => onApplyBatchValue('aplomo_notes', 'Aplomos correctos, sin afecciones.')}
             sx={{
               textTransform: 'none',
-              fontSize: '0.75rem',
+              fontSize: 'min',
               borderRadius: '6px',
               py: 0.5,
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : '#cbd5e1',
+              borderColor: 'divider',
             }}
           >
             ✓ Aplomos OK a Todos
@@ -119,10 +114,10 @@ export const BullEvaluationSheetTable: React.FC<BullEvaluationSheetTableProps> =
             onClick={() => onApplyBatchValue('libido', 'MEDIA')}
             sx={{
               textTransform: 'none',
-              fontSize: '0.75rem',
+              fontSize: 'min',
               borderRadius: '6px',
               py: 0.5,
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : '#cbd5e1',
+              borderColor: 'divider',
             }}
           >
             Líbido Media a Todos
@@ -134,10 +129,10 @@ export const BullEvaluationSheetTable: React.FC<BullEvaluationSheetTableProps> =
             onClick={() => onApplyBatchValue('body_condition_score', '3.5')}
             sx={{
               textTransform: 'none',
-              fontSize: '0.75rem',
+              fontSize: 'min',
               borderRadius: '6px',
               py: 0.5,
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : '#cbd5e1',
+              borderColor: 'divider',
             }}
           >
             CC 3.5 a Todos
@@ -150,10 +145,10 @@ export const BullEvaluationSheetTable: React.FC<BullEvaluationSheetTableProps> =
             onClick={() => onApplyBatchValue('prepuce_scrape', true)}
             sx={{
               textTransform: 'none',
-              fontSize: '0.75rem',
+              fontSize: 'min',
               borderRadius: '6px',
               py: 0.5,
-              fontWeight: 700,
+              fontWeight: 600,
             }}
           >
             ✓ Raspaje ETS a Todos
@@ -166,10 +161,10 @@ export const BullEvaluationSheetTable: React.FC<BullEvaluationSheetTableProps> =
             onClick={() => onApplyBatchValue('blood_serology', true)}
             sx={{
               textTransform: 'none',
-              fontSize: '0.75rem',
+              fontSize: 'min',
               borderRadius: '6px',
               py: 0.5,
-              fontWeight: 700,
+              fontWeight: 600,
             }}
           >
             ✓ Serología Sangre a Todos
@@ -183,8 +178,8 @@ export const BullEvaluationSheetTable: React.FC<BullEvaluationSheetTableProps> =
         sx={{
           borderRadius: '8px',
           border: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-          bgcolor: isDark ? '#1e293b' : '#ffffff',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
           overflow: 'hidden',
           boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
         }}
@@ -198,10 +193,10 @@ export const BullEvaluationSheetTable: React.FC<BullEvaluationSheetTableProps> =
                 <TableCell sx={headerCellStyle}>Condición C.</TableCell>
                 <TableCell sx={headerCellStyle}>Líbido</TableCell>
                 <TableCell sx={headerCellStyle}>Aplomos & Locomoción</TableCell>
-                <TableCell sx={{ ...headerCellStyle, bgcolor: isDark ? 'rgba(245, 158, 11, 0.1)' : '#fef3c7', color: '#b45309' }}>
+                <TableCell sx={{ ...headerCellStyle, bgcolor: 'tone.attention.soft', color: 'tone.attention.main' }}>
                   Raspaje ETS
                 </TableCell>
-                <TableCell sx={{ ...headerCellStyle, bgcolor: isDark ? 'rgba(37, 99, 235, 0.1)' : '#eff6ff', color: '#1e40af' }}>
+                <TableCell sx={{ ...headerCellStyle, bgcolor: 'primary.soft', color: 'primary.main' }}>
                   Serología Sangre
                 </TableCell>
                 <TableCell sx={headerCellStyle}>Dictamen Manga</TableCell>

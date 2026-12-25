@@ -42,9 +42,9 @@ export default function NotInseminatedGrid({ females, reasons, onChange }: NotIn
                 SelectProps={{ displayEmpty: true }}
                 sx={inputSx}
               >
-                <MenuItem value="" sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>Sin especificar</MenuItem>
+                <MenuItem value="" sx={{ fontSize: 'support', color: 'text.secondary' }}>Sin especificar</MenuItem>
                 {(Object.keys(NOT_INSEMINATED_REASON_LABELS) as NotInseminatedReason[]).map((reason) => (
-                  <MenuItem key={reason} value={reason} sx={{ fontSize: '0.8rem' }}>
+                  <MenuItem key={reason} value={reason} sx={{ fontSize: 'support' }}>
                     {NOT_INSEMINATED_REASON_LABELS[reason]}
                   </MenuItem>
                 ))}

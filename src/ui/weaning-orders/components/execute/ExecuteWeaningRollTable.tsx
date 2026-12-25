@@ -66,9 +66,9 @@ export const ExecuteWeaningRollTable: React.FC<ExecuteWeaningRollTableProps> = (
 					return (
 						<TableRow
 							key={animal.id}
-							sx={errors.length > 0 ? { bgcolor: 'rgba(220, 38, 38, 0.05)' } : undefined}
+							sx={errors.length > 0 ? { bgcolor: 'tone.danger.soft' } : undefined}
 						>
-							<TableCell sx={{ ...bodyCell, fontFamily: 'monospace', fontWeight: 700 }}>
+							<TableCell sx={{ ...bodyCell, fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
 								{animal.identification}
 								<Typography
 									variant="caption"

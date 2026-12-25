@@ -23,7 +23,7 @@ export const UnfitSiresNote: React.FC<UnfitSiresNoteProps> = ({ count }) => {
 			<FuseSvgIcon size={16}>heroicons-outline:information-circle</FuseSvgIcon>
 			<Typography
 				variant="caption"
-				sx={{ fontSize: '0.75rem' }}
+				sx={{ fontSize: 'min' }}
 			>
 				{count === 1 ? '1 toro no apto no se lista' : `${count} toros no aptos no se listan`} (excluido por el
 				ganadero o con dictamen veterinario). Se habilita desde Hacienda o con el alta veterinaria.

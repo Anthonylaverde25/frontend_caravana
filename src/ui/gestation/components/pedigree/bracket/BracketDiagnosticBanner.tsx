@@ -44,8 +44,8 @@ export default function BracketDiagnosticBanner({
 								height: 50,
 								bgcolor: palette.solidBg,
 								color: '#ffffff',
-								fontWeight: 900,
-								fontSize: '1.35rem',
+								fontWeight: 600,
+								fontSize: 'title',
 								borderRadius: '6px',
 							}}
 						>
@@ -54,16 +54,16 @@ export default function BracketDiagnosticBanner({
 
 						<Box>
 							<Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-								<Typography variant="h6" sx={{ fontFamily: 'monospace', fontWeight: 900 }}>
+								<Typography variant="h6" sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
 									{formatNodeTag(animal.identification, animal.label)}
 								</Typography>
 								<Chip
 									size="small"
 									label={inbreeding.risk_label || `${fxText}`}
-									sx={{ fontWeight: 900, fontSize: '0.7rem', bgcolor: palette.solidBg, color: '#ffffff', borderRadius: '4px' }}
+									sx={{ fontWeight: 600, fontSize: 'min', bgcolor: palette.solidBg, color: '#ffffff', borderRadius: '4px' }}
 								/>
 								{vitalBadge && (
-									<Chip size="small" label={vitalBadge.label} color={vitalBadge.color} variant="outlined" sx={{ fontWeight: 700, fontSize: '0.68rem' }} />
+									<Chip size="small" label={vitalBadge.label} color={vitalBadge.color} variant="outlined" sx={{ fontWeight: 600, fontSize: 'min' }} />
 								)}
 							</Stack>
 
@@ -84,20 +84,20 @@ export default function BracketDiagnosticBanner({
 							borderRadius: '4px',
 							border: '1px solid',
 							borderColor: 'divider',
-							bgcolor: isDark ? 'background.paper' : '#ffffff',
+							bgcolor: 'background.paper',
 							minWidth: 260,
 						}}
 					>
-						<Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: 'text.secondary', display: 'block', fontSize: '0.62rem' }}>
+						<Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', fontSize: 'min' }}>
 							Dictamen de Manejo:
 						</Typography>
 						<Typography
 							variant="body2"
 							sx={{
-								fontWeight: 800,
+								fontWeight: 600,
 								color: inbreeding.risk === 'CRITICAL' || inbreeding.risk === 'HIGH' ? 'error.main' : inbreeding.risk === 'UNKNOWN' || inbreeding.risk === 'PENDING_PATERNITY' ? 'text.primary' : 'success.main',
 								mt: 0.2,
-								fontSize: '0.8rem',
+								fontSize: 'support',
 							}}
 						>
 							{inbreeding.field_action}
@@ -107,14 +107,14 @@ export default function BracketDiagnosticBanner({
 			</Paper>
 
 			{bloodline.has_cross_company_parent && (
-				<Alert severity="info" sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.5 }}>
+				<Alert severity="info" sx={{ borderRadius: '6px', fontSize: 'support', py: 0.5 }}>
 					Uno de los progenitores pertenece a otra empresa del grupo y se muestra como origen desconocido por aislamiento multiempresa.
 				</Alert>
 			)}
 
 			{pending_paternity && (
-				<Alert severity="info" sx={{ borderRadius: '6px', fontSize: '0.8rem' }}>
-					<Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 0.5 }}>
+				<Alert severity="info" sx={{ borderRadius: '6px', fontSize: 'support' }}>
+					<Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
 						Paternidad pendiente ({pending_paternity.service_order_code || `Gestación #${pending_paternity.gestation_id}`}) · Rango Fx:{' '}
 						{pending_paternity.f_min ?? '—'}% – {pending_paternity.f_max ?? '—'}%
 					</Typography>
@@ -128,7 +128,7 @@ export default function BracketDiagnosticBanner({
 								label={`${cand.identification ? `#${cand.identification}` : cand.label} · ${cand.f !== null ? `Fx ${cand.f}%` : cand.risk_label}`}
 								variant="outlined"
 								color={cand.risk === 'CRITICAL' || cand.risk === 'HIGH' ? 'error' : cand.risk === 'MODERATE' ? 'warning' : 'default'}
-								sx={{ fontWeight: 700, fontSize: '0.72rem' }}
+								sx={{ fontWeight: 600, fontSize: 'min' }}
 							/>
 						))}
 					</Stack>

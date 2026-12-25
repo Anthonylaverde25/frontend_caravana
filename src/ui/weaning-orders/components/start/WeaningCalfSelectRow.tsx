@@ -88,12 +88,12 @@ export const WeaningCalfSelectRow: React.FC<WeaningCalfSelectRowProps> = ({
 			<TableCell sx={textCellSx}>
 				<Typography
 					component="span"
-					sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.85rem', color: 'primary.main' }}
+					sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'data', color: 'primary.main' }}
 				>
 					{calf.calf_identification}
 				</Typography>
 			</TableCell>
-			<TableCell sx={{ ...textCellSx, fontFamily: 'monospace' }}>{calf.mother_identification}</TableCell>
+			<TableCell sx={{ ...textCellSx, fontVariantNumeric: 'tabular-nums' }}>{calf.mother_identification}</TableCell>
 			<TableCell sx={textCellSx}>{sexLabel(calf.calf_sex)}</TableCell>
 			<TableCell sx={{ ...textCellSx, color: 'text.secondary', whiteSpace: 'nowrap' }}>
 				{calf.birth_date}

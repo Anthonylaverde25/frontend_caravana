@@ -57,9 +57,9 @@ function CattleNode({ data, selected }: NodeProps) {
 				sx={{
 					width: '100%',
 					borderRadius: '8px',
-					bgcolor: isDark ? 'background.paper' : '#ffffff',
+					bgcolor: 'background.paper',
 					border: '1.5px solid',
-					borderColor: selected ? 'primary.main' : isRoot ? '#f59e0b' : accentColor,
+					borderColor: selected ? 'primary.main' : isRoot ? 'tone.attention.main' : accentColor,
 					borderLeft: '5px solid',
 					borderLeftColor: accentColor,
 					boxShadow: selected
@@ -72,14 +72,14 @@ function CattleNode({ data, selected }: NodeProps) {
 				<CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
 					<Stack direction="row" spacing={1.2} alignItems="center" justifyContent="space-between">
 						<Stack direction="row" spacing={1.2} alignItems="center" sx={{ minWidth: 0 }}>
-							<Avatar sx={{ width: 32, height: 32, bgcolor: accentColor, color: '#ffffff', fontSize: '0.75rem', fontWeight: 800 }}>
+							<Avatar sx={{ width: 32, height: 32, bgcolor: accentColor, color: '#ffffff', fontSize: 'min', fontWeight: 600 }}>
 								{isSemenSire ? '🧪' : isMale ? '♂' : '♀'}
 							</Avatar>
 							<Box sx={{ minWidth: 0 }}>
-								<Typography variant="subtitle2" sx={{ fontFamily: 'monospace', fontWeight: 900, fontSize: '0.86rem', color: 'text.primary', lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+								<Typography variant="subtitle2" sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'data', color: 'text.primary', lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
 									{formatNodeTag(nodeData.identification, nodeData.label)}
 								</Typography>
-								<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.67rem', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+								<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
 									{isSemenSire
 										? `${nodeData.studName || 'Cabaña ext.'}${nodeData.registryCode ? ` · ${nodeData.registryCode}` : ''}`
 										: `${nodeData.category || 'Bovino'} • ${nodeData.breed || 'Sin raza'}`}
@@ -110,21 +110,21 @@ function CattleNode({ data, selected }: NodeProps) {
 							label={fxLabel}
 							sx={{
 								height: 18,
-								fontSize: '0.62rem',
-								fontWeight: 800,
+								fontSize: 'min',
+								fontWeight: 600,
 								bgcolor: isSemenSire ? alpha('#6366f1', 0.14) : riskPalette.bg,
-								color: isSemenSire ? '#6366f1' : riskPalette.text,
+								color: isSemenSire ? 'primary.main' : riskPalette.text,
 								border: '1px solid',
 								borderColor: isSemenSire ? alpha('#6366f1', 0.4) : riskPalette.border,
 							}}
 						/>
 
 						{vitalBadge && (
-							<Chip size="small" label={vitalBadge.label} color={vitalBadge.color} variant="outlined" sx={{ height: 18, fontSize: '0.58rem', fontWeight: 700 }} />
+							<Chip size="small" label={vitalBadge.label} color={vitalBadge.color} variant="outlined" sx={{ height: 18, fontSize: 'min', fontWeight: 600 }} />
 						)}
 
 						{!isSemenSire && nodeData.completeness5g !== undefined && nodeData.completeness5g !== null && (
-							<Chip size="small" label={`5G: ${nodeData.completeness5g}%`} variant="outlined" sx={{ height: 18, fontSize: '0.58rem', fontWeight: 700 }} />
+							<Chip size="small" label={`5G: ${nodeData.completeness5g}%`} variant="outlined" sx={{ height: 18, fontSize: 'min', fontWeight: 600 }} />
 						)}
 					</Stack>
 				</CardContent>

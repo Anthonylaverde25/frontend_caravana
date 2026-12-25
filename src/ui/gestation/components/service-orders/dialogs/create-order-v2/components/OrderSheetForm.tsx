@@ -125,7 +125,7 @@ export const OrderSheetForm: React.FC<OrderSheetFormProps> = ({ mode, type, hasL
 
 					<Alert
 						severity={planned ? 'info' : registering ? 'info' : 'success'}
-						sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.5 }}
+						sx={{ borderRadius: '6px', fontSize: 'support', py: 0.5 }}
 					>
 						{registering
 							? 'Las fechas reales valen para todos los lotes marcados; en cada toro se pueden corregir.'

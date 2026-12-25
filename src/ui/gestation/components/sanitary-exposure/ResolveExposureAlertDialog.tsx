@@ -34,7 +34,7 @@ function ResolveExposureAlertDialog({ open, onClose, alertId, pendingCount }: Re
 	return (
 		<Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
 			<Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
-				<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+				<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
 					Resolver novedad sanitaria
 				</Typography>
 				<IconButton onClick={onClose} size="small" sx={{ color: 'primary.main' }}>
@@ -72,7 +72,7 @@ function ResolveExposureAlertDialog({ open, onClose, alertId, pendingCount }: Re
 					variant="contained"
 					onClick={handleSubmit}
 					disabled={resolve.isPending}
-					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
+					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
 				>
 					Resolver
 				</Button>

@@ -38,8 +38,8 @@ export const WeaningBatchActionToolbar: React.FC<WeaningBatchActionToolbarProps>
             textTransform: 'none',
             fontWeight: 600,
             borderRadius: '6px',
-            bgcolor: '#8b5cf6',
-            '&:hover': { bgcolor: '#7c3aed' },
+            bgcolor: 'primary.main',
+            '&:hover': { bgcolor: 'primary.dark' },
           }}
         >
           Gestionar Animales ({calvesCount})

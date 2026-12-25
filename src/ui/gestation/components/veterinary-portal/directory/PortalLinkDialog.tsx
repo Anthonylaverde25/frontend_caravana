@@ -140,7 +140,7 @@ export const PortalLinkDialog: React.FC<Props> = ({ open, row, onClose }) => {
         }}
       >
         <Box>
-          <Typography variant="h6" sx={{ fontSize: "1.05rem", fontWeight: 700 }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
             Enlace al portal de {row.name}
           </Typography>
           <Typography variant="caption" color="text.secondary">
@@ -167,7 +167,7 @@ export const PortalLinkDialog: React.FC<Props> = ({ open, row, onClose }) => {
                 variant="filled"
                 size="small"
                 fullWidth
-                InputProps={{ readOnly: true, sx: { fontFamily: "monospace", fontSize: "0.8rem" } }}
+                InputProps={{ readOnly: true, sx: { fontVariantNumeric: 'tabular-nums', fontSize: 'support' } }}
                 onFocus={(e) => e.target.select()}
                 sx={{ bgcolor: "action.hover" }}
               />
@@ -181,7 +181,7 @@ export const PortalLinkDialog: React.FC<Props> = ({ open, row, onClose }) => {
                       {copied ? "heroicons-outline:check" : "heroicons-outline:clipboard"}
                     </FuseSvgIcon>
                   }
-                  sx={{ fontWeight: 700, textTransform: "none", boxShadow: "none" }}
+                  sx={{ fontWeight: 600, textTransform: "none", boxShadow: "none" }}
                 >
                   {copied ? "Copiado" : "Copiar enlace"}
                 </Button>
@@ -319,7 +319,7 @@ export const PortalLinkDialog: React.FC<Props> = ({ open, row, onClose }) => {
                 <FuseSvgIcon size={18}>heroicons-outline:link</FuseSvgIcon>
               )
             }
-            sx={{ px: 3, fontWeight: 700, textTransform: "none", boxShadow: "none" }}
+            sx={{ px: 3, fontWeight: 600, textTransform: "none", boxShadow: "none" }}
           >
             {sendEmail ? "Generar y enviar" : "Generar enlace"}
           </Button>

@@ -39,7 +39,7 @@ export default function SemenInventoryGrid({ rows, loading, warehouseId, emptyMe
 				{!loading && rows.length === 0 && (
 					<SheetGridEmptyRow colSpan={SEMEN_GRID_COLUMNS}>
 						{emptyMessage}{' '}
-						<Button size="small" onClick={onReceive} sx={{ textTransform: 'none', fontWeight: 700 }}>Ingresar semen</Button>
+						<Button size="small" onClick={onReceive} sx={{ textTransform: 'none', fontWeight: 600 }}>Ingresar semen</Button>
 					</SheetGridEmptyRow>
 				)}
 				{rows.map((row) => (

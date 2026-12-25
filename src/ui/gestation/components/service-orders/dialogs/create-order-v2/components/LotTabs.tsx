@@ -33,7 +33,7 @@ export const LotTabs: React.FC<LotTabsProps> = ({ lots, value, onChange, flagged
 						{lot.batchName}
 					</Badge>
 				}
-				sx={{ textTransform: 'none', fontWeight: 700, minHeight: 40 }}
+				sx={{ textTransform: 'none', fontWeight: 600, minHeight: 40 }}
 			/>
 		))}
 	</Tabs>

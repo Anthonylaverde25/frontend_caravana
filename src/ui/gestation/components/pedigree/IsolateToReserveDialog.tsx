@@ -60,7 +60,7 @@ export default function IsolateToReserveDialog({
 			PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}
 		>
 			<DialogTitle sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
-				<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+				<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
 					Apartar Animales al Lote Reserva ({selectedRecords.length})
 				</Typography>
 				<IconButton onClick={onClose} disabled={isSubmitting} sx={{ color: 'primary.main' }}>
@@ -72,16 +72,16 @@ export default function IsolateToReserveDialog({
 				<Stack spacing={2.5}>
 					<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(3, 1fr)' }, gap: 1.5 }}>
 						<Paper variant="outlined" sx={{ p: 1.5, borderRadius: '6px' }}>
-							<Typography variant="caption" sx={{ color: 'error.main', fontWeight: 800, textTransform: 'uppercase' }}>Críticos (&gt; 12.5%)</Typography>
-							<Typography variant="h6" sx={{ fontWeight: 900, color: 'error.main' }}>{criticalCount} animales</Typography>
+							<Typography variant="caption" sx={{ color: 'error.main', fontWeight: 600, }}>Críticos (&gt; 12.5%)</Typography>
+							<Typography variant="h6" sx={{ fontWeight: 600, color: 'error.main' }}>{criticalCount} animales</Typography>
 						</Paper>
 						<Paper variant="outlined" sx={{ p: 1.5, borderRadius: '6px' }}>
-							<Typography variant="caption" sx={{ color: 'warning.main', fontWeight: 800, textTransform: 'uppercase' }}>Alerta (Moderado / Alto)</Typography>
-							<Typography variant="h6" sx={{ fontWeight: 900, color: 'warning.main' }}>{alertCount} animales</Typography>
+							<Typography variant="caption" sx={{ color: 'warning.main', fontWeight: 600, }}>Alerta (Moderado / Alto)</Typography>
+							<Typography variant="h6" sx={{ fontWeight: 600, color: 'warning.main' }}>{alertCount} animales</Typography>
 						</Paper>
 						<Paper variant="outlined" sx={{ p: 1.5, borderRadius: '6px' }}>
-							<Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 800, textTransform: 'uppercase' }}>Otros / Sin alerta</Typography>
-							<Typography variant="h6" sx={{ fontWeight: 900 }}>{otherCount} animales</Typography>
+							<Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, }}>Otros / Sin alerta</Typography>
+							<Typography variant="h6" sx={{ fontWeight: 600 }}>{otherCount} animales</Typography>
 						</Paper>
 					</Box>
 
@@ -90,10 +90,10 @@ export default function IsolateToReserveDialog({
 							<Table size="small" stickyHeader>
 								<TableHead>
 									<TableRow>
-										<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Caravana</TableCell>
-										<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Categoría / Sexo</TableCell>
-										<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Lote Actual</TableCell>
-										<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Consanguinidad (Fx)</TableCell>
+										<TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Caravana</TableCell>
+										<TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Categoría / Sexo</TableCell>
+										<TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Lote Actual</TableCell>
+										<TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Consanguinidad (Fx)</TableCell>
 									</TableRow>
 								</TableHead>
 								<TableBody>
@@ -101,20 +101,20 @@ export default function IsolateToReserveDialog({
 										const palette = getRiskPalette(r.risk, isDark);
 										return (
 											<TableRow key={r.id} hover>
-												<TableCell sx={{ fontFamily: 'monospace', fontWeight: 800, fontSize: '0.8rem', color: 'primary.main' }}>
+												<TableCell sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'data', color: 'primary.main' }}>
 													{formatNodeTag(r.identification, r.label)}
 												</TableCell>
-												<TableCell sx={{ fontSize: '0.75rem' }}>
+												<TableCell sx={{ fontSize: 'data' }}>
 													{r.category || 'Bovino'} ({r.sex === 'M' ? 'Macho ♂' : 'Hembra ♀'})
 												</TableCell>
-												<TableCell sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary' }}>
+												<TableCell sx={{ fontSize: 'data', fontWeight: 600, color: 'text.secondary' }}>
 													{r.batch || '—'}
 												</TableCell>
 												<TableCell>
 													<Chip
 														size="small"
 														label={formatInbreedingBadge(r.f, r.risk, r.f_min, r.f_max)}
-														sx={{ fontWeight: 700, fontSize: '0.68rem', height: 20, bgcolor: palette.bg, color: palette.text, border: '1px solid', borderColor: palette.border }}
+														sx={{ fontWeight: 600, fontSize: 'min', height: 20, bgcolor: palette.bg, color: palette.text, border: '1px solid', borderColor: palette.border }}
 													/>
 												</TableCell>
 											</TableRow>
@@ -149,7 +149,7 @@ export default function IsolateToReserveDialog({
 					onClick={() => void onConfirm(reason.trim())}
 					disabled={isSubmitting || selectedRecords.length === 0}
 					startIcon={isSubmitting ? <CircularProgress size={16} color="inherit" /> : <FuseSvgIcon size={18}>heroicons-outline:arrow-right-on-rectangle</FuseSvgIcon>}
-					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
+					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
 				>
 					{isSubmitting ? 'Apartando...' : `Confirmar Apartado (${selectedRecords.length})`}
 				</Button>

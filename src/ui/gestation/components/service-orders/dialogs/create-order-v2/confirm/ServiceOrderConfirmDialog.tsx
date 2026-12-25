@@ -57,7 +57,7 @@ export const ServiceOrderConfirmDialog: React.FC<ServiceOrderConfirmDialogProps>
 				<Box sx={{ minWidth: 0 }}>
 					<Typography
 						variant="h6"
-						sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+						sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 					>
 						{registering ? 'Registrar orden de servicio' : 'Confirmar orden de servicio'}
 					</Typography>
@@ -134,7 +134,7 @@ export const ServiceOrderConfirmDialog: React.FC<ServiceOrderConfirmDialogProps>
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

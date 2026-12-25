@@ -193,7 +193,7 @@ export default function OutcrossingRescueDialog({
 		>
 			<DialogTitle sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
 				<Box>
-					<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+					<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
 						Planificar Orden de Rescate Exogámico ({femaleIds.length} vientres)
 					</Typography>
 					<Typography variant="caption" color="text.secondary">
@@ -212,10 +212,10 @@ export default function OutcrossingRescueDialog({
 							<Table size="small" stickyHeader>
 								<TableHead>
 									<TableRow>
-										<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Caravana</TableCell>
-										<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Categoría / Raza</TableCell>
-										<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Lote actual</TableCell>
-										<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Consanguinidad Madre (Fx)</TableCell>
+										<TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Caravana</TableCell>
+										<TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Categoría / Raza</TableCell>
+										<TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Lote actual</TableCell>
+										<TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Consanguinidad Madre (Fx)</TableCell>
 									</TableRow>
 								</TableHead>
 								<TableBody>
@@ -223,11 +223,11 @@ export default function OutcrossingRescueDialog({
 										const palette = getRiskPalette(f.risk, isDark);
 										return (
 											<TableRow key={f.id} hover>
-												<TableCell sx={{ fontFamily: 'monospace', fontWeight: 700 }}>{formatNodeTag(f.identification, f.label)}</TableCell>
+												<TableCell sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{formatNodeTag(f.identification, f.label)}</TableCell>
 												<TableCell>{f.category || 'Vientre'} • {f.breed || 'Sin raza'}</TableCell>
 												<TableCell>{f.batch || '—'}</TableCell>
 												<TableCell>
-													<Chip size="small" label={formatInbreedingBadge(f.f, f.risk, f.f_min, f.f_max)} sx={{ fontWeight: 700, bgcolor: palette.bg, color: palette.text, border: '1px solid', borderColor: palette.border }} />
+													<Chip size="small" label={formatInbreedingBadge(f.f, f.risk, f.f_min, f.f_max)} sx={{ fontWeight: 600, bgcolor: palette.bg, color: palette.text, border: '1px solid', borderColor: palette.border }} />
 												</TableCell>
 											</TableRow>
 										);
@@ -272,9 +272,9 @@ export default function OutcrossingRescueDialog({
 											<Stack direction="row" justifyContent="space-between" alignItems="center">
 												<Stack direction="row" spacing={1} alignItems="center">
 													{serviceType === 'single' ? <Radio checked={isSelected} size="small" sx={{ p: 0 }} /> : <Checkbox checked={isSelected} size="small" sx={{ p: 0 }} />}
-													<Typography sx={{ fontFamily: 'monospace', fontWeight: 800 }}>{formatNodeTag(bull.identification, bull.label)}</Typography>
+													<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{formatNodeTag(bull.identification, bull.label)}</Typography>
 												</Stack>
-												<Chip size="small" color="success" label="Fx 0.0% verificado" sx={{ fontWeight: 700, height: 20, fontSize: '0.68rem' }} />
+												<Chip size="small" color="success" label="Fx 0.0% verificado" sx={{ fontWeight: 600, height: 20, fontSize: 'min' }} />
 											</Stack>
 											<Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
 												{bull.breed || 'Sin raza'} • {bull.batch_name || 'Sin lote'}
@@ -284,7 +284,7 @@ export default function OutcrossingRescueDialog({
 								})}
 							</Box>
 						) : (
-							<Alert severity="warning" sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.5 }}>
+							<Alert severity="warning" sx={{ borderRadius: '6px', fontSize: 'support', py: 0.5 }}>
 								No hay toros con exogamia verificada (`NONE`) para todas las hembras seleccionadas.
 								{unverifiedZeroCount > 0 && ` (${unverifiedZeroCount} toro(s) tienen pedigrí insuficiente UNKNOWN y no garantizan 0.0%).`}
 							</Alert>
@@ -314,7 +314,7 @@ export default function OutcrossingRescueDialog({
 					variant="contained"
 					onClick={() => void handleCreateOrder()}
 					disabled={createOrderMutation.isPending || selectedBullIds.length === 0 || !selectedBatchId}
-					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
+					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
 				>
 					{createOrderMutation.isPending ? 'Creando orden...' : `Crear orden de rescate (${selectedBullIds.length} toro(s))`}
 				</Button>

@@ -92,7 +92,7 @@ export default function PregnantPickerDialog({
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600 }}
+					sx={{ fontSize: 'section', fontWeight: 600 }}
 				>
 					¿Cuáles pasan a Cría?
 				</Typography>
@@ -195,7 +195,7 @@ export default function PregnantPickerDialog({
 					onClick={accept}
 					sx={{
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none'

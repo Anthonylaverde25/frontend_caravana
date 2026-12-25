@@ -55,13 +55,10 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
   isEven = false,
 }) => {
   const theme = useTheme();
-  const isDark = theme.palette.mode === "dark";
 
-  const zebraBg = isDark ? "rgba(255, 255, 255, 0.02)" : "#fafafa";
+  const zebraBg = alpha(theme.palette.text.primary, 0.02);
   const rowBg = selected
-    ? isDark
-      ? "rgba(16, 185, 129, 0.16)"
-      : "#e8f5e9"
+    ? theme.palette.tone.done.soft
     : isEven
       ? zebraBg
       : "inherit";
@@ -71,8 +68,8 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
     py: 0.85,
     borderRight: "1px solid",
     borderBottom: "1px solid",
-    borderColor: isDark ? "rgba(255, 255, 255, 0.06)" : "#f1f5f9",
-    fontSize: "0.78rem",
+    borderColor: 'divider',
+    fontSize: 'data',
   };
 
   // Compute live dictamen
@@ -102,22 +99,22 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
     switch (status) {
       case "POSITIVE_DETECTED":
         return {
-          bgcolor: isDark ? alpha(theme.palette.error.main, 0.2) : "#fef2f2",
+          bgcolor: theme.palette.tone.danger.soft,
           color: theme.palette.error.main,
-          borderColor: isDark ? theme.palette.error.dark : "#fca5a5",
+          borderColor: theme.palette.tone.danger.main,
         };
       case "PENDING_RESULTS":
         return {
-          bgcolor: isDark ? alpha(theme.palette.warning.main, 0.2) : "#fffbeb",
+          bgcolor: theme.palette.tone.attention.soft,
           color: theme.palette.warning.main,
-          borderColor: isDark ? theme.palette.warning.dark : "#fcd34d",
+          borderColor: theme.palette.tone.attention.main,
         };
       case "NEGATIVE_CLEARED":
       default:
         return {
-          bgcolor: isDark ? alpha(theme.palette.success.main, 0.15) : "#ecfdf5",
+          bgcolor: theme.palette.tone.done.soft,
           color: theme.palette.success.dark,
-          borderColor: isDark ? theme.palette.success.dark : "#a7f3d0",
+          borderColor: theme.palette.tone.done.main,
         };
     }
   };
@@ -129,12 +126,8 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
         bgcolor: rowBg,
         "&:hover": {
           bgcolor: selected
-            ? isDark
-              ? "rgba(16, 185, 129, 0.24)"
-              : "#dcfce7"
-            : isDark
-              ? "rgba(255, 255, 255, 0.04)"
-              : "#f8fafc",
+            ? 'tone.done.soft'
+            : 'action.hover',
         },
         transition: "background-color 0.15s ease",
       }}
@@ -161,9 +154,9 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
           ...bodyCellStyle,
           textAlign: "center",
           color: "text.secondary",
-          fontSize: "0.75rem",
+          fontSize: 'data',
           fontWeight: 600,
-          fontFamily: "monospace",
+          fontVariantNumeric: 'tabular-nums',
           width: 44,
         }}
       >
@@ -179,8 +172,8 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
               height: 26,
               bgcolor: "info.light",
               color: "info.contrastText",
-              fontSize: "0.7rem",
-              fontWeight: 800,
+              fontSize: 'min',
+              fontWeight: 600,
             }}
           >
             ♂
@@ -188,10 +181,10 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
           <Box>
             <Typography
               sx={{
-                fontFamily: "monospace",
-                fontWeight: 800,
+                fontVariantNumeric: 'tabular-nums',
+                fontWeight: 600,
                 color: "primary.main",
-                fontSize: "0.82rem",
+                fontSize: 'support',
                 lineHeight: 1.1,
               }}
             >
@@ -201,15 +194,15 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
               variant="caption"
               sx={{
                 color: "text.secondary",
-                fontSize: "0.68rem",
+                fontSize: 'min',
                 display: "block",
               }}
             >
               {bull.aptitude_status === "FIT_VALIDATED"
-                ? "APTO VIGENTE"
+                ? "Apto vigente"
                 : bull.aptitude_status === "REJECTED_DISQUALIFIED"
-                  ? "NO APTO"
-                  : "PENDIENTE EVALUACIÓN"}
+                  ? "No apto"
+                  : "Pendiente evaluación"}
             </Typography>
           </Box>
         </Stack>
@@ -285,24 +278,24 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
           }
           sx={{
             width: "100%",
-            fontSize: "0.78rem",
+            fontSize: 'support',
             height: 28,
             bgcolor: "background.paper",
             borderRadius: "4px",
           }}
         >
           <option value="BAJA" style={{ display: "none" }} />
-          <MenuItem value="BAJA" sx={{ fontSize: "0.78rem" }}>
-            BAJA
+          <MenuItem value="BAJA" sx={{ fontSize: 'support' }}>
+            Baja
           </MenuItem>
-          <MenuItem value="MEDIA" sx={{ fontSize: "0.78rem" }}>
-            MEDIA
+          <MenuItem value="MEDIA" sx={{ fontSize: 'support' }}>
+            Media
           </MenuItem>
-          <MenuItem value="ALTA" sx={{ fontSize: "0.78rem" }}>
-            ALTA
+          <MenuItem value="ALTA" sx={{ fontSize: 'support' }}>
+            Alta
           </MenuItem>
-          <MenuItem value="MUY_ALTA" sx={{ fontSize: "0.78rem" }}>
-            MUY ALTA
+          <MenuItem value="MUY_ALTA" sx={{ fontSize: 'support' }}>
+            Muy alta
           </MenuItem>
         </Select>
       </TableCell>
@@ -326,7 +319,7 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
               }
               sx={{
                 width: "100%",
-                fontSize: "0.76rem",
+                fontSize: 'support',
                 fontWeight: 600,
                 height: 28,
                 bgcolor: colors.bgcolor,
@@ -340,7 +333,7 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
               <MenuItem
                 value="NEGATIVE_CLEARED"
                 sx={{
-                  fontSize: "0.78rem",
+                  fontSize: 'support',
                   color: "success.dark",
                   fontWeight: 600,
                 }}
@@ -350,7 +343,7 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
               <MenuItem
                 value="POSITIVE_DETECTED"
                 sx={{
-                  fontSize: "0.78rem",
+                  fontSize: 'support',
                   color: "error.main",
                   fontWeight: 600,
                 }}
@@ -360,7 +353,7 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
               <MenuItem
                 value="PENDING_RESULTS"
                 sx={{
-                  fontSize: "0.78rem",
+                  fontSize: 'support',
                   color: "warning.main",
                   fontWeight: 600,
                 }}
@@ -405,8 +398,8 @@ export const PortalAlvTableRow: React.FC<PortalAlvTableRowProps> = ({
           variant={dictamen.color === "default" ? "outlined" : "filled"}
           sx={{
             height: 22,
-            fontSize: "0.68rem",
-            fontWeight: 700,
+            fontSize: 'min',
+            fontWeight: 600,
             borderRadius: "4px",
           }}
         />

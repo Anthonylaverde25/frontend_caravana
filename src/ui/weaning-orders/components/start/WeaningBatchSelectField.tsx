@@ -84,7 +84,7 @@ export const WeaningBatchSelectField: React.FC<WeaningBatchSelectFieldProps> = (
           component="li"
           key={key}
           {...optionProps}
-          sx={{ borderTop: '1px solid', borderColor: 'divider', color: 'primary.main', fontWeight: 700, gap: 1 }}
+          sx={{ borderTop: '1px solid', borderColor: 'divider', color: 'primary.main', fontWeight: 600, gap: 1 }}
         >
           <FuseSvgIcon size={16}>heroicons-outline:plus-circle</FuseSvgIcon>
           {batch.name}

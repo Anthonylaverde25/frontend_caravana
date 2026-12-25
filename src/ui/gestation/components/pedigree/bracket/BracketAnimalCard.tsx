@@ -8,7 +8,6 @@ import {
 	Tooltip,
 	Typography,
 	alpha,
-	useTheme,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { PedigreeAncestorNode } from '@/core/genetics';
@@ -32,8 +31,6 @@ export default function BracketAnimalCard({
 	onSelectCaravan,
 	onTraceAncestor,
 }: BracketAnimalCardProps) {
-	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
 
 	if (!node || node.is_unknown || node.node_type === 'UNKNOWN') {
 		return (
@@ -46,16 +43,16 @@ export default function BracketAnimalCard({
 					minWidth: 195,
 					boxSizing: 'border-box',
 					border: '1.5px dashed',
-					borderColor: isDark ? 'rgba(255,255,255,0.15)' : '#cbd5e1',
+					borderColor: 'divider',
 					borderRadius: '6px',
-					bgcolor: isDark ? 'rgba(255,255,255,0.015)' : '#f8fafc',
+					bgcolor: 'background.default',
 					opacity: 0.68,
 				}}
 			>
-				<Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.66rem', color: 'text.secondary', textTransform: 'uppercase' }}>
+				<Typography variant="caption" sx={{ fontWeight: 600, fontSize: 'min', color: 'text.secondary', }}>
 					{role}
 				</Typography>
-				<Typography variant="body2" sx={{ fontSize: '0.72rem', color: 'text.disabled', fontStyle: 'italic', mt: 0.2 }}>
+				<Typography variant="body2" sx={{ fontSize: 'min', color: 'text.disabled', fontStyle: 'italic', mt: 0.2 }}>
 					— Sin registro
 				</Typography>
 			</Paper>
@@ -82,9 +79,9 @@ export default function BracketAnimalCard({
 				maxWidth: 270,
 				boxSizing: 'border-box',
 				borderRadius: '6px',
-				bgcolor: isDark ? '#1e293b' : '#ffffff',
+				bgcolor: 'background.paper',
 				border: '1.5px solid',
-				borderColor: isCommonAncestor ? '#ea580c' : alpha(accentColor, 0.5),
+				borderColor: isCommonAncestor ? 'tone.attention.main' : alpha(accentColor, 0.5),
 				borderLeft: '4.5px solid',
 				borderLeftColor: accentColor,
 				boxShadow: isCommonAncestor ? `0 0 10px ${alpha('#ea580c', 0.35)}` : '0 2px 5px rgba(0,0,0,0.05)',
@@ -96,14 +93,14 @@ export default function BracketAnimalCard({
 			<Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
 				<Typography
 					variant="caption"
-					sx={{ fontWeight: 800, fontSize: '0.64rem', color: accentColor, textTransform: 'uppercase', letterSpacing: '0.3px', whiteSpace: 'nowrap' }}
+					sx={{ fontWeight: 600, fontSize: 'min', color: accentColor, whiteSpace: 'nowrap' }}
 				>
 					{role}
 				</Typography>
 				{isSemenSire ? (
-					<Chip size="small" label="Semen ext." color="primary" variant="outlined" sx={{ height: 16, fontSize: '0.58rem', fontWeight: 700 }} />
+					<Chip size="small" label="Semen ext." color="primary" variant="outlined" sx={{ height: 16, fontSize: 'min', fontWeight: 600 }} />
 				) : vitalBadge ? (
-					<Chip size="small" label={vitalBadge.label} color={vitalBadge.color} variant="outlined" sx={{ height: 16, fontSize: '0.58rem', fontWeight: 700 }} />
+					<Chip size="small" label={vitalBadge.label} color={vitalBadge.color} variant="outlined" sx={{ height: 16, fontSize: 'min', fontWeight: 600 }} />
 				) : null}
 			</Stack>
 
@@ -116,8 +113,8 @@ export default function BracketAnimalCard({
 							flexShrink: 0,
 							bgcolor: accentColor,
 							color: '#ffffff',
-							fontSize: '0.8rem',
-							fontWeight: 900,
+							fontSize: 'support',
+							fontWeight: 600,
 							borderRadius: '4px',
 						}}
 					>
@@ -125,10 +122,10 @@ export default function BracketAnimalCard({
 					</Avatar>
 
 					<Box sx={{ minWidth: 0 }}>
-						<Typography sx={{ fontFamily: 'monospace', fontWeight: 900, fontSize: '0.88rem', lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+						<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'data', lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
 							{formatNodeTag(node.identification, node.label)}
 						</Typography>
-						<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.65rem', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+						<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
 							{isSemenSire
 								? `${node.stud_name || 'Cabaña ext.'}${node.registry_code ? ` · ${node.registry_code}` : ''}`
 								: `${node.category || 'Bovino'} • ${node.breed || 'Sin raza'}`}
@@ -146,8 +143,8 @@ export default function BracketAnimalCard({
 									p: 0.4,
 									border: '1px solid',
 									borderColor: isCommonAncestor ? '#fdba74' : 'divider',
-									bgcolor: isCommonAncestor ? '#fff7ed' : 'transparent',
-									color: isCommonAncestor ? '#ea580c' : 'text.secondary',
+									bgcolor: isCommonAncestor ? 'tone.attention.soft' : 'transparent',
+									color: isCommonAncestor ? 'tone.attention.main' : 'text.secondary',
 									borderRadius: '4px',
 								}}
 							>

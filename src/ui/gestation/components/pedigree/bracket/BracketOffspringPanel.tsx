@@ -44,7 +44,7 @@ export default function BracketOffspringPanel({
 			<Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }} flexWrap="wrap" gap={1}>
 				<Stack direction="row" spacing={1} alignItems="center">
 					<Avatar sx={{ bgcolor: 'primary.light', color: 'primary.contrastText', width: 28, height: 28 }}>🐮</Avatar>
-					<Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
+					<Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
 						Descendencia Registrada ({formatNodeTag(animal.identification, animal.label)})
 					</Typography>
 				</Stack>
@@ -55,10 +55,10 @@ export default function BracketOffspringPanel({
 						size="small"
 						color="primary"
 						variant="outlined"
-						sx={{ fontWeight: 700 }}
+						sx={{ fontWeight: 600 }}
 					/>
 					{(summary?.grandchildren_total ?? 0) > 0 && (
-						<Chip label={`${summary!.grandchildren_total} Nietos`} size="small" variant="outlined" sx={{ fontWeight: 700 }} />
+						<Chip label={`${summary!.grandchildren_total} Nietos`} size="small" variant="outlined" sx={{ fontWeight: 600 }} />
 					)}
 					{(summary?.pending_paternity_as_candidate_count ?? 0) > 0 && (
 						<Chip
@@ -66,14 +66,14 @@ export default function BracketOffspringPanel({
 							size="small"
 							color="info"
 							variant="outlined"
-							sx={{ fontWeight: 700 }}
+							sx={{ fontWeight: 600 }}
 						/>
 					)}
 				</Stack>
 			</Stack>
 
 			{(summary?.pending_paternity_as_candidate_count ?? 0) > 0 && (
-				<Alert severity="info" sx={{ mb: 2, fontSize: '0.78rem', py: 0.5, borderRadius: '6px' }}>
+				<Alert severity="info" sx={{ mb: 2, fontSize: 'support', py: 0.5, borderRadius: '6px' }}>
 					Figura como toro candidato en {summary!.pending_paternity_as_candidate_count} cría(s) con paternidad aún sin confirmar.
 				</Alert>
 			)}
@@ -84,7 +84,7 @@ export default function BracketOffspringPanel({
 					<Typography variant="body2" color="text.secondary">Cargando descendencia...</Typography>
 				</Box>
 			) : descendants.length === 0 ? (
-				<Box sx={{ p: 4, textAlign: 'center', bgcolor: isDark ? 'rgba(255,255,255,0.02)' : '#f8fafc', borderRadius: '4px' }}>
+				<Box sx={{ p: 4, textAlign: 'center', bgcolor: 'background.default', borderRadius: '4px' }}>
 					<Typography variant="body2" color="text.secondary">
 						No hay crías nacidas vivas registradas con {formatNodeTag(animal.identification, animal.label)} como progenitor.
 					</Typography>
@@ -93,13 +93,13 @@ export default function BracketOffspringPanel({
 				<TableContainer sx={{ maxHeight: 360 }}>
 					<Table size="small" stickyHeader sx={{ borderCollapse: 'collapse' }}>
 						<TableHead>
-							<TableRow sx={{ bgcolor: isDark ? 'rgba(255,255,255,0.02)' : '#f8fafc' }}>
-								<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase' }}>Cría</TableCell>
-								<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase' }}>Gen / Ruta</TableCell>
-								<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase' }}>Categoría / Raza</TableCell>
-								<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase' }}>Otro Progenitor</TableCell>
-								<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase' }}>Consanguinidad (Fx)</TableCell>
-								<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem', textTransform: 'uppercase', textAlign: 'center' }}>Acción</TableCell>
+							<TableRow sx={{ bgcolor: 'background.default' }}>
+								<TableCell sx={{ fontWeight: 600, fontSize: 'support', }}>Cría</TableCell>
+								<TableCell sx={{ fontWeight: 600, fontSize: 'support', }}>Gen / Ruta</TableCell>
+								<TableCell sx={{ fontWeight: 600, fontSize: 'support', }}>Categoría / Raza</TableCell>
+								<TableCell sx={{ fontWeight: 600, fontSize: 'support', }}>Otro Progenitor</TableCell>
+								<TableCell sx={{ fontWeight: 600, fontSize: 'support', }}>Consanguinidad (Fx)</TableCell>
+								<TableCell sx={{ fontWeight: 600, fontSize: 'support', textAlign: 'center' }}>Acción</TableCell>
 							</TableRow>
 						</TableHead>
 						<TableBody>
@@ -112,24 +112,24 @@ export default function BracketOffspringPanel({
 									<TableRow key={child.id} hover>
 										<TableCell>
 											<Stack direction="row" spacing={1} alignItems="center">
-												<Avatar sx={{ width: 22, height: 22, fontSize: '0.65rem', fontWeight: 800, bgcolor: isChildMale ? '#0284c7' : '#db2777', color: '#ffffff' }}>
+												<Avatar sx={{ width: 22, height: 22, fontSize: 'min', fontWeight: 600, bgcolor: isChildMale ? '#0284c7' : '#db2777', color: '#ffffff' }}>
 													{isChildMale ? '♂' : '♀'}
 												</Avatar>
-												<Typography sx={{ fontFamily: 'monospace', fontWeight: 900, fontSize: '0.82rem' }}>
+												<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'support' }}>
 													{formatNodeTag(child.identification, child.label)}
 												</Typography>
 												{vitalBadge && (
-													<Chip size="small" label={vitalBadge.label} color={vitalBadge.color} variant="outlined" sx={{ height: 18, fontSize: '0.6rem', fontWeight: 700 }} />
+													<Chip size="small" label={vitalBadge.label} color={vitalBadge.color} variant="outlined" sx={{ height: 18, fontSize: 'min', fontWeight: 600 }} />
 												)}
 											</Stack>
 										</TableCell>
 
 										<TableCell>
-											<Chip size="small" label={`${child.generation}G (${child.tree_path})`} variant="outlined" sx={{ height: 20, fontSize: '0.68rem', fontWeight: 700 }} />
+											<Chip size="small" label={`${child.generation}G (${child.tree_path})`} variant="outlined" sx={{ height: 20, fontSize: 'min', fontWeight: 600 }} />
 										</TableCell>
 
 										<TableCell>
-											<Typography variant="body2" sx={{ fontSize: '0.78rem' }}>
+											<Typography variant="body2" sx={{ fontSize: 'support' }}>
 												{child.category || 'Cría'} • {child.breed || 'Sin raza'}
 											</Typography>
 										</TableCell>
@@ -141,7 +141,7 @@ export default function BracketOffspringPanel({
 													clickable={child.mate.node_type === 'CARAVAN' && child.mate.id !== null}
 													onClick={() => child.mate?.node_type === 'CARAVAN' && child.mate.id && onSelectCaravan(child.mate.id)}
 													label={`${formatNodeTag(child.mate.identification, child.mate.label)}${child.mate.node_type === 'SEMEN_SIRE' ? ' (Semen)' : ''}`}
-													sx={{ fontWeight: 700, fontSize: '0.7rem' }}
+													sx={{ fontWeight: 600, fontSize: 'min' }}
 												/>
 											) : (
 												<Typography variant="caption" color="text.disabled" sx={{ fontStyle: 'italic' }}>
@@ -154,7 +154,7 @@ export default function BracketOffspringPanel({
 											<Chip
 												size="small"
 												label={formatInbreedingBadge(child.inbreeding.f, child.inbreeding.risk)}
-												sx={{ fontWeight: 700, fontSize: '0.68rem', height: 20, bgcolor: palette.bg, color: palette.text, border: '1px solid', borderColor: palette.border }}
+												sx={{ fontWeight: 600, fontSize: 'min', height: 20, bgcolor: palette.bg, color: palette.text, border: '1px solid', borderColor: palette.border }}
 											/>
 										</TableCell>
 
@@ -163,7 +163,7 @@ export default function BracketOffspringPanel({
 												size="small"
 												onClick={() => onSelectCaravan(child.id)}
 												startIcon={<FuseSvgIcon size={14}>heroicons-outline:arrows-pointing-in</FuseSvgIcon>}
-												sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.72rem' }}
+												sx={{ textTransform: 'none', fontWeight: 600, fontSize: 'min' }}
 											>
 												Enfocar
 											</Button>

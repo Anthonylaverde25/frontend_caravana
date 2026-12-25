@@ -61,12 +61,12 @@ export const PortalDerivedProtocolsList: React.FC<Props> = ({
           borderColor: "divider",
         }}
       >
-        <FuseSvgIcon size={20} className="text-blue-600">
+        <FuseSvgIcon size={20} className="text-(--mui-palette-primary-main)">
           heroicons-outline:paper-airplane
         </FuseSvgIcon>
         <Box sx={{ flex: 1, minWidth: 220 }}>
           <Stack direction="row" alignItems="center" spacing={1}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
               Protocolos con Destino a Derivación Externa
             </Typography>
             <Chip
@@ -74,7 +74,7 @@ export const PortalDerivedProtocolsList: React.FC<Props> = ({
               color="primary"
               variant="outlined"
               label="TO_BE_DERIVED"
-              sx={{ fontWeight: 700, height: 20, fontSize: "0.7rem", borderRadius: "4px" }}
+              sx={{ fontWeight: 600, height: 20, fontSize: 'min', borderRadius: "4px" }}
             />
           </Stack>
           <Typography variant="caption" color="text.secondary">
@@ -84,7 +84,7 @@ export const PortalDerivedProtocolsList: React.FC<Props> = ({
         <Chip
           size="small"
           label={`${protocols.length} protocolo(s)`}
-          sx={{ fontWeight: 700, borderRadius: "6px" }}
+          sx={{ fontWeight: 600, borderRadius: "6px" }}
         />
       </Box>
 
@@ -122,7 +122,7 @@ export const PortalDerivedProtocolsList: React.FC<Props> = ({
             <FuseSvgIcon size={20}>heroicons-outline:check-circle</FuseSvgIcon>
           </Box>
           <Box sx={{ flex: 1 }}>
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
               Sin protocolos pendientes de derivación externa
             </Typography>
             <Typography variant="caption" color="text.secondary">
@@ -163,7 +163,7 @@ export const PortalDerivedProtocolsList: React.FC<Props> = ({
                 {/* Protocol Identifiers & Destination */}
                 <Box sx={{ flex: 1.2, minWidth: 220 }}>
                   <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
-                    <Typography variant="body2" sx={{ fontWeight: 800 }}>
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
                       {protocol.protocol_number}
                     </Typography>
                     {protocol.is_signed ? (
@@ -172,7 +172,7 @@ export const PortalDerivedProtocolsList: React.FC<Props> = ({
                         color="success"
                         label="Firmada"
                         variant="outlined"
-                        sx={{ fontWeight: 600, height: 20, fontSize: "0.7rem", borderRadius: "4px" }}
+                        sx={{ fontWeight: 600, height: 20, fontSize: 'min', borderRadius: "4px" }}
                       />
                     ) : (
                       <Chip
@@ -180,7 +180,7 @@ export const PortalDerivedProtocolsList: React.FC<Props> = ({
                         color="warning"
                         label="Pendiente de firma"
                         variant="outlined"
-                        sx={{ fontWeight: 600, height: 20, fontSize: "0.7rem", borderRadius: "4px" }}
+                        sx={{ fontWeight: 600, height: 20, fontSize: 'min', borderRadius: "4px" }}
                       />
                     )}
                   </Stack>
@@ -211,7 +211,7 @@ export const PortalDerivedProtocolsList: React.FC<Props> = ({
                 {/* Tubes Tracking & Progress */}
                 <Box sx={{ minWidth: 200, flex: 1 }}>
                   <Stack direction="row" justifyContent="space-between" alignItems="baseline" sx={{ mb: 0.5 }}>
-                    <Typography variant="caption" sx={{ fontWeight: 700 }}>
+                    <Typography variant="caption" sx={{ fontWeight: 600 }}>
                       Balance de Tubos:
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
@@ -232,14 +232,14 @@ export const PortalDerivedProtocolsList: React.FC<Props> = ({
                       label={`${unshippedSamples} pendiente(s)`}
                       color={unshippedSamples > 0 ? "warning" : "default"}
                       variant={unshippedSamples > 0 ? "filled" : "outlined"}
-                      sx={{ fontWeight: 700, height: 22, fontSize: "0.72rem", borderRadius: "4px" }}
+                      sx={{ fontWeight: 600, height: 22, fontSize: 'min', borderRadius: "4px" }}
                     />
                     <Chip
                       size="small"
                       label={`${shippedSamples} despachado(s)`}
                       color={shippedSamples > 0 ? "success" : "default"}
                       variant="outlined"
-                      sx={{ fontWeight: 600, height: 22, fontSize: "0.72rem", borderRadius: "4px" }}
+                      sx={{ fontWeight: 600, height: 22, fontSize: 'min', borderRadius: "4px" }}
                     />
                   </Stack>
                 </Box>
@@ -258,7 +258,7 @@ export const PortalDerivedProtocolsList: React.FC<Props> = ({
                               onClick={() => onSignAct(protocol)}
                               startIcon={<FuseSvgIcon size={16}>heroicons-outline:pencil-square</FuseSvgIcon>}
                               sx={{
-                                fontWeight: 700,
+                                fontWeight: 600,
                                 borderRadius: "6px",
                                 textTransform: "none",
                               }}
@@ -275,7 +275,7 @@ export const PortalDerivedProtocolsList: React.FC<Props> = ({
                           onClick={() => onRegisterShipment(protocol)}
                           startIcon={<FuseSvgIcon size={16}>heroicons-outline:truck</FuseSvgIcon>}
                           sx={{
-                            fontWeight: 700,
+                            fontWeight: 600,
                             borderRadius: "6px",
                             textTransform: "none",
                             boxShadow: "none",
@@ -289,7 +289,7 @@ export const PortalDerivedProtocolsList: React.FC<Props> = ({
                           color="success"
                           icon={<FuseSvgIcon size={14}>heroicons-outline:check</FuseSvgIcon>}
                           label="Despacho Completo"
-                          sx={{ fontWeight: 700, borderRadius: "6px" }}
+                          sx={{ fontWeight: 600, borderRadius: "6px" }}
                         />
                       )}
                     </>

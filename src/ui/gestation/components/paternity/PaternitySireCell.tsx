@@ -23,7 +23,7 @@ const DATE_HINT: Record<'true' | 'false' | 'null', { label: string; color: strin
   null: { label: 'sin fecha de estadía', color: 'text.secondary' },
 };
 
-const hintSx = { ml: 1, fontSize: '0.72rem', fontWeight: 600 } as const;
+const hintSx = { ml: 1, fontSize: 'min', fontWeight: 600 } as const;
 
 const candidateKey = (c: PaternityCandidate): string =>
   c.type === 'semen_sire' || c.semen_sire_id != null ? `semen:${c.semen_sire_id}` : `caravan:${c.id}`;

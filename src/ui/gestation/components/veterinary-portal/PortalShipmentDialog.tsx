@@ -235,7 +235,7 @@ export const PortalShipmentDialog: React.FC<Props> = ({
         }}
       >
         <Box>
-          <Typography variant="h6" sx={{ fontSize: "1.1rem", fontWeight: 600 }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
             Registrar envío de muestras
           </Typography>
           <Typography variant="caption" color="text.secondary">
@@ -315,7 +315,7 @@ export const PortalShipmentDialog: React.FC<Props> = ({
           <Divider />
 
           <Box>
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
               Tubos que viajan ({selectedGroups.length} de {groups.length})
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1 }}>
@@ -413,7 +413,7 @@ export const PortalShipmentDialog: React.FC<Props> = ({
           }
           variant="contained"
           disabled={!canConfirm}
-          sx={{ px: 4, fontWeight: 700, borderRadius: "6px", textTransform: "none", boxShadow: "none" }}
+          sx={{ px: 4, fontWeight: 600, borderRadius: "6px", textTransform: "none", boxShadow: "none" }}
         >
           {isSaving ? "Registrando…" : `Despaché ${selectedGroups.length} tubo(s)`}
         </Button>

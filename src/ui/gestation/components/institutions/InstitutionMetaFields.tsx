@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Autocomplete, Box, Chip, Stack, TextField, Typography, useTheme } from '@mui/material';
+import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { InstitutionMeta } from '@/core/veterinary/domain/VeterinaryTypes';
 import { useInstitutionSuggestions } from '@/features/gestation/hooks/useVeterinaryPortal';
@@ -57,8 +57,6 @@ export const InstitutionMetaFields: React.FC<Props> = ({
           : `El dígito verificador no cierra: con estos números debería terminar en ${suggestion}. Se guarda igual.`
         : 'Es lo que permite agrupar por institución.';
 
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   if (variant === 'card') {
     const digits = cuitDigits(value.cuit);
@@ -70,14 +68,12 @@ export const InstitutionMetaFields: React.FC<Props> = ({
           <Typography
             variant="caption"
             sx={{
-              fontWeight: 800,
-              fontSize: '0.72rem',
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
+              fontWeight: 600,
+              fontSize: 'min',
               color: 'text.secondary',
             }}
           >
-            Institución <span style={{ color: '#ef4444' }}>*</span>
+            Institución <Box component="span" sx={{ color: 'tone.danger.main' }}>*</Box>
           </Typography>
 
           <Chip
@@ -85,8 +81,8 @@ export const InstitutionMetaFields: React.FC<Props> = ({
             label="Se ofrecen las que ya usaste"
             sx={{
               height: 20,
-              fontSize: '0.68rem',
-              bgcolor: isDark ? 'rgba(255,255,255,0.06)' : '#f1f5f9',
+              fontSize: 'min',
+              bgcolor: 'action.hover',
               color: 'text.secondary',
               borderRadius: '4px',
             }}
@@ -119,8 +115,8 @@ export const InstitutionMetaFields: React.FC<Props> = ({
               sx={{
                 mb: 1.5,
                 '& .MuiOutlinedInput-root': {
-                  fontWeight: 700,
-                  fontSize: '0.95rem',
+                  fontWeight: 600,
+                  fontSize: 'section',
                   borderRadius: '6px',
                 },
               }}
@@ -134,10 +130,8 @@ export const InstitutionMetaFields: React.FC<Props> = ({
             <Typography
               variant="caption"
               sx={{
-                fontWeight: 700,
-                fontSize: '0.7rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
+                fontWeight: 600,
+                fontSize: 'min',
                 color: 'text.secondary',
               }}
             >
@@ -147,7 +141,7 @@ export const InstitutionMetaFields: React.FC<Props> = ({
               variant="caption"
               sx={{
                 fontWeight: 600,
-                fontSize: '0.7rem',
+                fontSize: 'min',
                 color: 'text.secondary',
               }}
             >
@@ -165,7 +159,7 @@ export const InstitutionMetaFields: React.FC<Props> = ({
             sx={{
               '& .MuiOutlinedInput-root': {
                 borderRadius: '6px',
-                fontFamily: 'monospace',
+                fontVariantNumeric: 'tabular-nums',
                 fontWeight: 600,
               },
             }}
@@ -177,14 +171,14 @@ export const InstitutionMetaFields: React.FC<Props> = ({
                 mt: 1,
                 p: 1,
                 borderRadius: '6px',
-                bgcolor: isDark ? 'rgba(234, 179, 8, 0.12)' : '#fefce8',
+                bgcolor: 'tone.attention.soft',
                 border: '1px solid',
-                borderColor: isDark ? 'rgba(234, 179, 8, 0.3)' : '#fef08a',
-                color: isDark ? '#fef08a' : '#a16207',
+                borderColor: 'tone.attention.main',
+                color: 'tone.attention.main',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 0.75,
-                fontSize: '0.72rem',
+                fontSize: 'min',
                 fontWeight: 600,
               }}
             >
@@ -209,10 +203,8 @@ export const InstitutionMetaFields: React.FC<Props> = ({
             <Typography
               variant="caption"
               sx={{
-                fontWeight: 700,
-                fontSize: '0.68rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
+                fontWeight: 600,
+                fontSize: 'min',
                 color: 'text.secondary',
                 display: 'block',
                 mb: 0.25,
@@ -230,8 +222,8 @@ export const InstitutionMetaFields: React.FC<Props> = ({
               sx={{
                 '& .MuiOutlinedInput-root': {
                   borderRadius: '6px',
-                  fontFamily: 'monospace',
-                  fontSize: '0.8rem',
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: 'support',
                 },
               }}
             />
@@ -241,10 +233,8 @@ export const InstitutionMetaFields: React.FC<Props> = ({
             <Typography
               variant="caption"
               sx={{
-                fontWeight: 700,
-                fontSize: '0.68rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
+                fontWeight: 600,
+                fontSize: 'min',
                 color: 'text.secondary',
                 display: 'block',
                 mb: 0.25,
@@ -262,7 +252,7 @@ export const InstitutionMetaFields: React.FC<Props> = ({
               sx={{
                 '& .MuiOutlinedInput-root': {
                   borderRadius: '6px',
-                  fontSize: '0.8rem',
+                  fontSize: 'support',
                 },
               }}
             />

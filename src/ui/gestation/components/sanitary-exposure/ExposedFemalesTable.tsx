@@ -9,8 +9,8 @@ interface ExposedFemalesTableProps {
 	selectable: boolean;
 }
 
-const headSx = { fontWeight: 700, fontSize: '0.72rem' };
-const cellSx = { fontSize: '0.78rem' };
+const headSx = { fontWeight: 600, fontSize: 'min' };
+const cellSx = { fontSize: 'support' };
 
 function formatDay(value: string | null): string {
 	if (!value) return 'continúa';
@@ -40,11 +40,11 @@ function ExposedFemalesTable({ females, selectedIds, onSelectionChange, selectab
 								/>
 							</TableCell>
 						)}
-						<TableCell sx={headSx}>CARAVANA</TableCell>
-						<TableCell sx={headSx}>LOTE ACTUAL</TableCell>
-						<TableCell sx={headSx}>ORDEN</TableCell>
-						<TableCell sx={headSx}>CON EL TORO</TableCell>
-						<TableCell sx={headSx}>ESTADO</TableCell>
+						<TableCell sx={headSx}>Caravana</TableCell>
+						<TableCell sx={headSx}>Lote actual</TableCell>
+						<TableCell sx={headSx}>Orden</TableCell>
+						<TableCell sx={headSx}>Con el toro</TableCell>
+						<TableCell sx={headSx}>Estado</TableCell>
 					</TableRow>
 				</TableHead>
 				<TableBody>
@@ -62,7 +62,7 @@ function ExposedFemalesTable({ females, selectedIds, onSelectionChange, selectab
 										/>
 									</TableCell>
 								)}
-								<TableCell sx={{ ...cellSx, fontWeight: 700, fontFamily: 'monospace' }}>{female.identification}</TableCell>
+								<TableCell sx={{ ...cellSx, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{female.identification}</TableCell>
 								<TableCell sx={cellSx}>{female.current_batch?.name ?? 'Sin lote'}</TableCell>
 								<TableCell sx={cellSx}>{female.service_order.code}</TableCell>
 								<TableCell sx={cellSx}>
@@ -70,14 +70,14 @@ function ExposedFemalesTable({ females, selectedIds, onSelectionChange, selectab
 								</TableCell>
 								<TableCell sx={cellSx}>
 									{female.is_pregnant && (
-										<Chip size="small" label="Preñada" color="success" variant="outlined" sx={{ height: 18, fontSize: '0.6rem', mr: 0.5 }} />
+										<Chip size="small" label="Preñada" color="success" variant="outlined" sx={{ height: 18, fontSize: 'min', mr: 0.5 }} />
 									)}
 									{reviewed ? (
 										<Typography variant="caption" color="text.secondary">
 											Revisada{female.review_note ? ` · ${female.review_note}` : ''}
 										</Typography>
 									) : (
-										<Chip size="small" label="Pendiente" color="error" variant="outlined" sx={{ height: 18, fontSize: '0.6rem' }} />
+										<Chip size="small" label="Pendiente" color="error" variant="outlined" sx={{ height: 18, fontSize: 'min' }} />
 									)}
 								</TableCell>
 							</TableRow>

@@ -65,7 +65,7 @@ export const BirthOrderGroupCard: React.FC<BirthOrderGroupCardProps> = ({ order,
           cursor: 'pointer',
           borderBottom: '2px solid',
           borderColor: isDark ? alpha(active, 0.55) : alpha(active, 0.35),
-          backgroundColor: isDark ? alpha(active, 0.16) : alpha('#0a6ed1', 0.07)
+          backgroundColor: 'primary.soft'
         }}
       >
         <Stack direction="row" spacing={1.5} alignItems="center">
@@ -78,7 +78,7 @@ export const BirthOrderGroupCard: React.FC<BirthOrderGroupCardProps> = ({ order,
               height: 32,
               borderRadius: '8px',
               bgcolor: active,
-              color: '#ffffff',
+              color: 'primary.contrastText',
               flexShrink: 0,
               boxShadow: '0 2px 6px rgba(0,0,0,0.15)'
             }}
@@ -86,10 +86,10 @@ export const BirthOrderGroupCard: React.FC<BirthOrderGroupCardProps> = ({ order,
             <FuseSvgIcon size={18}>heroicons-outline:clipboard-document-list</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1.2, fontFamily: 'monospace' }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'text.primary', lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>
               {order.code}
             </Typography>
-            <Typography variant="caption" sx={{ color: isDark ? 'rgba(255, 255, 255, 0.65)' : 'text.secondary', fontWeight: 500 }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>
               {groups.length} {groups.length === 1 ? 'lote' : 'lotes'} &bull; {periodOf(order)} &bull; {order.assignee?.name ?? order.responsable ?? 'Sin responsable'}
             </Typography>
           </Box>
@@ -104,7 +104,7 @@ export const BirthOrderGroupCard: React.FC<BirthOrderGroupCardProps> = ({ order,
               color="warning"
               icon={<FuseSvgIcon size={14}>heroicons-outline:exclamation-triangle</FuseSvgIcon>}
               label={`${order.overdue_head_count} parto(s) vencido(s)`}
-              sx={{ fontWeight: 700, height: 22, '& .MuiChip-label': { px: 0.75 } }}
+              sx={{ fontWeight: 600, height: 22, '& .MuiChip-label': { px: 0.75 } }}
             />
           )}
           {order.is_editable && (
@@ -141,7 +141,7 @@ export const BirthOrderGroupCard: React.FC<BirthOrderGroupCardProps> = ({ order,
             size="small"
             variant="outlined"
             label={`${order.resolved_head_count} / ${order.head_count} vientres`}
-            sx={{ fontWeight: 700, color: active, borderColor: alpha(active, 0.4), bgcolor: 'background.paper' }}
+            sx={{ fontWeight: 600, color: active, borderColor: alpha(active, 0.4), bgcolor: 'background.paper' }}
           />
         </Stack>
       </Stack>

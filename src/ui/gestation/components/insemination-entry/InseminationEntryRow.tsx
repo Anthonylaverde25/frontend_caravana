@@ -58,9 +58,9 @@ export default function InseminationEntryRow(props: InseminationEntryRowProps) {
         <>
           <TableCell sx={{ ...cellSx, minWidth: 200, ...ring('item_id') }}>
             <TextField select fullWidth size="small" value={draft?.itemId ?? ''} error={Boolean(errors.item_id)} onChange={(e) => props.onChange({ itemId: Number(e.target.value) })} SelectProps={{ displayEmpty: true }} sx={inputSx}>
-              <MenuItem value="" disabled sx={{ fontSize: '0.8rem' }}>Elegí el semen</MenuItem>
+              <MenuItem value="" disabled sx={{ fontSize: 'support' }}>Elegí el semen</MenuItem>
               {options.map((o) => (
-                <MenuItem key={o.itemId} value={o.itemId} sx={{ fontSize: '0.8rem' }}>{o.label}</MenuItem>
+                <MenuItem key={o.itemId} value={o.itemId} sx={{ fontSize: 'support' }}>{o.label}</MenuItem>
               ))}
             </TextField>
           </TableCell>
@@ -81,7 +81,7 @@ export default function InseminationEntryRow(props: InseminationEntryRowProps) {
           <TableCell sx={{ ...cellSx, minWidth: 130, ...ring('warehouse_id') }}>
             <TextField select fullWidth size="small" value={draft?.warehouseId ?? ''} error={Boolean(errors.warehouse_id)} onChange={(e) => props.onChange({ warehouseId: Number(e.target.value) })} sx={inputSx}>
               {tanks.map((t) => (
-                <MenuItem key={t.id} value={t.id} sx={{ fontSize: '0.8rem' }}>{t.code} · {t.name}</MenuItem>
+                <MenuItem key={t.id} value={t.id} sx={{ fontSize: 'support' }}>{t.code} · {t.name}</MenuItem>
               ))}
             </TextField>
           </TableCell>

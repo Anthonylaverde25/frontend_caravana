@@ -25,7 +25,7 @@ export default function SemenSireSelectCell({ sires, value, error, onChange, onC
 					<MenuItem key={s.id} value={s.id}>{s.label}{s.isOwnBull ? ' · propio' : ''}</MenuItem>
 				))}
 				<Divider />
-				<MenuItem value={NEW} sx={{ fontWeight: 700, color: 'primary.main' }}>+ Nuevo padre…</MenuItem>
+				<MenuItem value={NEW} sx={{ fontWeight: 600, color: 'primary.main' }}>+ Nuevo padre…</MenuItem>
 			</TextField>
 		</TableCell>
 	);

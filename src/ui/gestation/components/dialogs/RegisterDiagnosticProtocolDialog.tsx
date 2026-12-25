@@ -261,7 +261,7 @@ export const RegisterDiagnosticProtocolDialog: React.FC<RegisterDiagnosticProtoc
             borderColor: 'divider',
           }}
         >
-          <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
             Digitalizar Protocolo Diagnóstico
           </Typography>
           <IconButton onClick={handleClose} size="small" sx={{ color: 'primary.main' }}>

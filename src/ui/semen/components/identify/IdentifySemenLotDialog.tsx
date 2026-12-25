@@ -62,7 +62,7 @@ export default function IdentifySemenLotDialog({ target, onClose }: { target: Id
 		<CatalogDialogFrame open title={`Identificar partida · ${target.itemName}`} onClose={onClose} onSubmit={submit} submitLabel="Identificar" pending={isPending} error={domain} maxWidth="md">
 			<Stack spacing={2}>
 				{entries.length === 0 ? (
-					<Alert severity="success" sx={{ fontSize: '0.8rem', py: 0.5 }}>No quedan pajuelas sin partida en {target.warehouseCode}.</Alert>
+					<Alert severity="success" sx={{ fontSize: 'support', py: 0.5 }}>No quedan pajuelas sin partida en {target.warehouseCode}.</Alert>
 				) : (
 					<TextField select label="Pajuelas sin partida" variant="filled" fullWidth value={entry?.id ?? ''} InputProps={{ sx: { bgcolor: 'action.hover' } }}
 						onChange={(e) => {
@@ -99,10 +99,10 @@ export default function IdentifySemenLotDialog({ target, onClose }: { target: Id
 						</SheetGrid>
 						<Stack direction="row" justifyContent="space-between" alignItems="center">
 							<Typography component="button" onClick={() => setShares((cur) => [...cur, emptyShare()])}
-								sx={{ border: 0, bgcolor: 'transparent', color: 'primary.main', fontWeight: 700, cursor: 'pointer', fontSize: '0.85rem', p: 0 }}>
+								sx={{ border: 0, bgcolor: 'transparent', color: 'primary.main', fontWeight: 600, cursor: 'pointer', fontSize: 'data', p: 0 }}>
 								+ Otra partida
 							</Typography>
-							<Typography sx={{ fontSize: '0.85rem', color: assigned > Number(entry.pendingQuantity) ? 'error.main' : 'text.secondary' }}>
+							<Typography sx={{ fontSize: 'data', color: assigned > Number(entry.pendingQuantity) ? 'error.main' : 'text.secondary' }}>
 								Asignadas {straws(assigned)} de {straws(entry.pendingQuantity)}
 							</Typography>
 						</Stack>

@@ -37,7 +37,6 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
   initialIndex = 0,
 }) => {
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
   const { enqueueSnackbar } = useSnackbar();
   const saveMutation = useSaveBullHealthEvaluation();
 
@@ -62,10 +61,10 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
   const isLastBull = currentIndex === totalBulls - 1;
   const isSingleBull = totalBulls <= 1;
 
-  const primaryColor = isDark ? '#60a5fa' : '#0a6ed1';
-  const successColor = isDark ? '#34d399' : '#107e3e';
-  const errorColor = isDark ? '#f87171' : '#dc2626';
-  const warningColor = isDark ? '#fb923c' : '#e6600d';
+  const primaryColor = theme.palette.primary.main;
+  const successColor = theme.palette.tone.done.main;
+  const errorColor = theme.palette.tone.danger.main;
+  const warningColor = theme.palette.tone.attention.main;
 
   // Reset index and form when opening
   useEffect(() => {
@@ -103,7 +102,7 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
     if (pathogen?.is_disqualifying) {
       return {
         status: 'UNFIT',
-        label: 'RECHAZO / DESCARTE (UNFIT)',
+        label: 'Rechazo / descarte (UNFIT)',
         reason: `Patógeno descalificante: ${pathogen.name}. Causa rechazo automático.`,
         color: errorColor,
       };
@@ -112,7 +111,7 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
     if (!isNaN(ce) && ce < 28) {
       return {
         status: 'UNFIT',
-        label: 'RECHAZO / DESCARTE (UNFIT)',
+        label: 'Rechazo / descarte (UNFIT)',
         reason: `Circunferencia Escrotal insuficiente (${ce} cm < 28 cm umbral mínimo Carrillo).`,
         color: errorColor,
       };
@@ -121,7 +120,7 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
     if (!isNaN(cc) && cc < 2.0) {
       return {
         status: 'UNFIT',
-        label: 'RECHAZO / DESCARTE (UNFIT)',
+        label: 'Rechazo / descarte (UNFIT)',
         reason: `Condición Corporal deficiente (${cc} < 2.0 escala 1-5).`,
         color: errorColor,
       };
@@ -130,7 +129,7 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
     if (includeDiagnosis && selectedPathogenId) {
       return {
         status: 'IN_TREATMENT',
-        label: 'EN TRATAMIENTO CLÍNICO',
+        label: 'En tratamiento clínico',
         reason: 'Bloqueado temporalmente hasta resolución veterinaria / alta médica.',
         color: warningColor,
       };
@@ -138,7 +137,7 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
 
     return {
       status: 'APT',
-      label: 'APTO PARA SERVICIO (APT)',
+      label: 'Apto para servicio (APT)',
       reason: 'Parámetros biométricos y andrológicos óptimos para entore.',
       color: successColor,
     };
@@ -240,7 +239,7 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
             <FuseSvgIcon size={20}>heroicons-outline:clipboard-document-check</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}>
+            <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}>
               {isSingleBull
                 ? `Revisación Andrológica en Manga • Toro ${currentBull.caravan_number}`
                 : `Evaluación Andrológica Serial en Manga (${currentIndex + 1} de ${totalBulls})`}
@@ -266,15 +265,15 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
                 p: 1.5,
                 borderRadius: '8px',
                 border: '1px solid',
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-                bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#f8fafc',
+                borderColor: 'divider',
+                bgcolor: 'background.default',
               }}
             >
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.68rem' }}>
+                <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', fontSize: 'min' }}>
                   Cola de Manga: Toro {currentIndex + 1} de {totalBulls} ({currentBull.caravan_number})
                 </Typography>
-                <Typography variant="caption" sx={{ fontWeight: 700, color: primaryColor, fontSize: '0.72rem' }}>
+                <Typography variant="caption" sx={{ fontWeight: 600, color: primaryColor, fontSize: 'min' }}>
                   {progressPercent}% evaluado
                 </Typography>
               </Box>
@@ -286,7 +285,7 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
                   height: 4,
                   borderRadius: 2,
                   mb: 1.5,
-                  bgcolor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+                  bgcolor: 'primary.soft',
                   '& .MuiLinearProgress-bar': {
                     bgcolor: primaryColor,
                     borderRadius: 2,
@@ -322,8 +321,8 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
                         ) : undefined
                       }
                       sx={{
-                        fontSize: '0.72rem',
-                        fontWeight: isCurrent ? 700 : 500,
+                        fontSize: 'min',
+                        fontWeight: isCurrent ? 600 : 500,
                         height: 26,
                         borderRadius: '6px',
                         border: '1px solid',
@@ -360,21 +359,21 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
                   height: 28,
                   borderRadius: '50%',
                   bgcolor: liveAptitude.color,
-                  color: '#ffffff',
+                  color: 'primary.contrastText',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '0.75rem',
-                  fontWeight: 800,
+                  fontSize: 'min',
+                  fontWeight: 600,
                 }}
               >
                 {liveAptitude.status === 'APT' ? '✓' : liveAptitude.status === 'UNFIT' ? '✕' : '!'}
               </Box>
               <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: liveAptitude.color, fontSize: '0.85rem' }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600, color: liveAptitude.color, fontSize: 'data' }}>
                   {liveAptitude.label}
                 </Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>
+                <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min' }}>
                   {liveAptitude.reason}
                 </Typography>
               </Box>
@@ -383,7 +382,7 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
             <Chip
               size="small"
               label={`Caravana: ${currentBull.caravan_number}`}
-              sx={{ fontWeight: 700, fontSize: '0.72rem' }}
+              sx={{ fontWeight: 600, fontSize: 'min' }}
             />
           </Box>
 
@@ -434,7 +433,7 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
             variant="text"
             size="small"
             onClick={onClose}
-            sx={{ textTransform: 'none', color: 'text.secondary', fontSize: '0.82rem' }}
+            sx={{ textTransform: 'none', color: 'text.secondary', fontSize: 'support' }}
           >
             Cancelar
           </Button>
@@ -445,7 +444,7 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
               size="small"
               onClick={handlePrevious}
               startIcon={<FuseSvgIcon size={16}>heroicons-outline:chevron-left</FuseSvgIcon>}
-              sx={{ textTransform: 'none', borderRadius: '6px', fontSize: '0.82rem' }}
+              sx={{ textTransform: 'none', borderRadius: '6px', fontSize: 'support' }}
             >
               Anterior
             </Button>
@@ -458,7 +457,7 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
               variant="text"
               size="small"
               onClick={handleSkip}
-              sx={{ textTransform: 'none', color: 'text.secondary', fontSize: '0.82rem' }}
+              sx={{ textTransform: 'none', color: 'text.secondary', fontSize: 'support' }}
             >
               Omitir Toro
             </Button>
@@ -482,7 +481,7 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
                 borderRadius: '6px',
                 px: 2.5,
                 bgcolor: primaryColor,
-                '&:hover': { bgcolor: isDark ? '#3b82f6' : '#0854a0' },
+                '&:hover': { bgcolor: 'primary.dark' },
               }}
             >
               Guardar y Siguiente Toro ({currentIndex + 2}/{totalBulls})
@@ -506,7 +505,7 @@ export const SerialBullEvaluationDialog: React.FC<SerialBullEvaluationDialogProp
                 borderRadius: '6px',
                 px: 2.5,
                 bgcolor: successColor,
-                '&:hover': { bgcolor: isDark ? '#10b981' : '#0c6230' },
+                '&:hover': { bgcolor: 'tone.done.main' },
               }}
             >
               {isSingleBull ? 'Guardar Revisación' : 'Guardar y Finalizar'}

@@ -9,7 +9,7 @@ import {
   Typography,
   IconButton,
   Tooltip,
-  useTheme,
+  alpha, useTheme,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import CaravanTagLink from 'src/components/caravan/CaravanTagLink';
@@ -40,14 +40,14 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
   const isDark = theme.palette.mode === 'dark';
   const isEven = index % 2 === 1;
 
-  const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa';
+  const zebraBg = alpha(theme.palette.text.primary, 0.02);
 
   const bodyCellStyle = {
     px: 1.5,
     py: 1.25,
     borderRight: '1px solid',
     borderBottom: '1px solid',
-    borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9',
+    borderColor: 'divider',
   };
 
   const getStatusChip = (status: string) => {
@@ -59,9 +59,9 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
             icon={<FuseSvgIcon size={16}>heroicons-outline:check-circle</FuseSvgIcon>}
             label="Apto para Servicio"
             sx={{
-              bgcolor: isDark ? 'rgba(52, 211, 153, 0.15)' : 'rgba(16, 185, 129, 0.12)',
-              color: isDark ? '#34d399' : '#059669',
-              fontWeight: 700,
+              bgcolor: 'tone.done.soft',
+              color: 'tone.done.main',
+              fontWeight: 600,
               borderRadius: '6px',
             }}
           />
@@ -73,9 +73,9 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
             icon={<FuseSvgIcon size={16}>heroicons-outline:exclamation-circle</FuseSvgIcon>}
             label="En Tratamiento"
             sx={{
-              bgcolor: isDark ? 'rgba(251, 146, 60, 0.15)' : 'rgba(245, 158, 11, 0.12)',
-              color: isDark ? '#fb923c' : '#D97706',
-              fontWeight: 700,
+              bgcolor: 'tone.attention.soft',
+              color: 'tone.attention.main',
+              fontWeight: 600,
               borderRadius: '6px',
             }}
           />
@@ -87,9 +87,9 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
             icon={<FuseSvgIcon size={16}>heroicons-outline:x-circle</FuseSvgIcon>}
             label="Rechazo / Descarte"
             sx={{
-              bgcolor: isDark ? 'rgba(248, 113, 113, 0.15)' : 'rgba(239, 68, 68, 0.12)',
-              color: isDark ? '#f87171' : '#DC2626',
-              fontWeight: 700,
+              bgcolor: 'tone.danger.soft',
+              color: 'tone.danger.main',
+              fontWeight: 600,
               borderRadius: '6px',
             }}
           />
@@ -101,8 +101,8 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
             icon={<FuseSvgIcon size={16}>heroicons-outline:clock</FuseSvgIcon>}
             label="Pendiente Examen"
             sx={{
-              bgcolor: isDark ? 'rgba(148, 163, 184, 0.15)' : 'rgba(107, 114, 128, 0.12)',
-              color: isDark ? '#94a3b8' : '#4B5563',
+              bgcolor: 'action.hover',
+              color: 'text.secondary',
               fontWeight: 600,
               borderRadius: '6px',
             }}
@@ -120,9 +120,7 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
       selected={isSelected}
       sx={{
         bgcolor: isSelected
-          ? isDark
-            ? 'rgba(37, 99, 235, 0.12)'
-            : 'rgba(37, 99, 235, 0.04)'
+          ? 'primary.soft'
           : isEven
           ? zebraBg
           : 'inherit',
@@ -136,16 +134,16 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
           checked={isSelected}
           onChange={() => onToggleSelect(bull.caravan_id)}
           sx={{
-            color: isDark ? '#64748b' : '#94a3b8',
+            color: 'text.secondary',
             '&.Mui-checked': {
-              color: isDark ? '#60a5fa' : '#0a6ed1',
+              color: 'primary.main',
             },
           }}
         />
       </TableCell>
 
       {/* Caravan Tag - Clickable to Clinical History */}
-      <TableCell sx={{ ...bodyCellStyle, fontWeight: 700, fontSize: '0.88rem' }}>
+      <TableCell sx={{ ...bodyCellStyle, fontWeight: 600, fontSize: 'data' }}>
         <CaravanTagLink
           label={bull.caravan_number}
           subtitle="Ver historia clínica →"
@@ -167,15 +165,15 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
               label={bull.scrotal_circumference_cm ? `${bull.scrotal_circumference_cm} cm` : 'S/D'}
               sx={{
                 fontWeight: 600,
-                fontSize: '0.72rem',
+                fontSize: 'min',
                 borderColor:
                   bull.scrotal_circumference_cm && bull.scrotal_circumference_cm < 28
-                    ? '#EF4444'
+                    ? 'tone.danger.main'
                     : isDark
                     ? 'rgba(255, 255, 255, 0.12)'
                     : 'divider',
                 color:
-                  bull.scrotal_circumference_cm && bull.scrotal_circumference_cm < 28 ? '#EF4444' : 'text.primary',
+                  bull.scrotal_circumference_cm && bull.scrotal_circumference_cm < 28 ? 'tone.danger.main' : 'text.primary',
               }}
             />
           </Tooltip>
@@ -187,10 +185,10 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
               label={bull.body_condition_score ? `CC ${bull.body_condition_score}` : 'S/D'}
               sx={{
                 fontWeight: 600,
-                fontSize: '0.72rem',
+                fontSize: 'min',
                 borderColor:
                   bull.body_condition_score && bull.body_condition_score < 2
-                    ? '#EF4444'
+                    ? 'tone.danger.main'
                     : isDark
                     ? 'rgba(255, 255, 255, 0.12)'
                     : 'divider',
@@ -203,7 +201,7 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
               size="small"
               variant="outlined"
               label={`Líbido ${bull.libido}`}
-              sx={{ fontSize: '0.72rem', fontWeight: 500 }}
+              sx={{ fontSize: 'min', fontWeight: 500 }}
             />
           </Tooltip>
         </Box>
@@ -211,7 +209,7 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
 
       {/* Aplomos & Locomoción */}
       <TableCell sx={{ ...bodyCellStyle, maxWidth: 220 }}>
-        <Typography variant="body2" noWrap sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+        <Typography variant="body2" noWrap sx={{ fontSize: 'support', color: 'text.secondary' }}>
           {bull.aplomo_notes || 'Sin observaciones locomotoras'}
         </Typography>
       </TableCell>
@@ -245,12 +243,12 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
                         ? 'error'
                         : 'warning'
                     }
-                    sx={{ fontSize: '0.68rem', fontWeight: 700, height: 20 }}
+                    sx={{ fontSize: 'min', fontWeight: 600, height: 20 }}
                   />
                 </Tooltip>
               ))
           ) : (
-            <Chip size="small" variant="outlined" label="Sin raspaje" sx={{ fontSize: '0.68rem', height: 20 }} />
+            <Chip size="small" variant="outlined" label="Sin raspaje" sx={{ fontSize: 'min', height: 20 }} />
           )}
 
           {bull.lab_samples && bull.lab_samples.some((s) => s.sample_type === 'BLOOD_SEROLOGY') ? (
@@ -279,12 +277,12 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
                         ? 'error'
                         : 'primary'
                     }
-                    sx={{ fontSize: '0.68rem', fontWeight: 700, height: 20 }}
+                    sx={{ fontSize: 'min', fontWeight: 600, height: 20 }}
                   />
                 </Tooltip>
               ))
           ) : (
-            <Chip size="small" variant="outlined" label="Sin sangre" sx={{ fontSize: '0.68rem', height: 20 }} />
+            <Chip size="small" variant="outlined" label="Sin sangre" sx={{ fontSize: 'min', height: 20 }} />
           )}
         </Box>
       </TableCell>
@@ -304,36 +302,36 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
                 : `${diagnosesCount} Afecciones`
             }
             sx={{
-              fontWeight: 700,
-              fontSize: '0.7rem',
+              fontWeight: 600,
+              fontSize: 'min',
               height: 22,
               borderRadius: '4px',
               cursor: 'pointer',
               borderColor:
                 diagnosesCount === 0
-                  ? isDark ? 'rgba(255, 255, 255, 0.15)' : '#cbd5e1'
+                  ? 'divider'
                   : hasDisqualifying
-                  ? '#f87171'
-                  : '#fb923c',
+                  ? 'tone.danger.main'
+                  : 'tone.attention.main',
               bgcolor:
                 diagnosesCount === 0
                   ? 'transparent'
                   : hasDisqualifying
-                  ? isDark ? 'rgba(248, 113, 113, 0.15)' : '#fef2f2'
-                  : isDark ? 'rgba(251, 146, 60, 0.15)' : '#fffbeb',
+                  ? 'tone.danger.soft'
+                  : 'tone.attention.soft',
               color:
                 diagnosesCount === 0
                   ? 'text.secondary'
                   : hasDisqualifying
-                  ? isDark ? '#f87171' : '#dc2626'
-                  : isDark ? '#fb923c' : '#d97706',
+                  ? 'tone.danger.main'
+                  : 'tone.attention.main',
               '&:hover': {
                 bgcolor:
                   diagnosesCount === 0
-                    ? isDark ? 'rgba(255, 255, 255, 0.08)' : '#f1f5f9'
+                    ? 'action.hover'
                     : hasDisqualifying
-                    ? isDark ? 'rgba(248, 113, 113, 0.25)' : '#fee2e2'
-                    : isDark ? 'rgba(251, 146, 60, 0.25)' : '#fef3c7',
+                    ? 'tone.danger.soft'
+                    : 'tone.attention.soft',
               },
             }}
           />
@@ -349,10 +347,10 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
               onClick={() => navigate(`/gestation/pre-service/${bull.caravan_id}`)}
               sx={{
                 borderRadius: '6px',
-                bgcolor: isDark ? 'rgba(59, 130, 246, 0.1)' : 'rgba(10, 110, 209, 0.08)',
-                color: isDark ? '#60a5fa' : '#0a6ed1',
+                bgcolor: 'primary.soft',
+                color: 'primary.main',
                 '&:hover': {
-                  bgcolor: isDark ? 'rgba(59, 130, 246, 0.2)' : 'rgba(10, 110, 209, 0.16)',
+                  bgcolor: 'primary.soft',
                 },
               }}
             >
@@ -368,9 +366,9 @@ export const PreServiceBullRow: React.FC<PreServiceBullRowProps> = ({
               onClick={() => onEvaluate(bull)}
               sx={{
                 borderRadius: '6px',
-                bgcolor: isDark ? 'rgba(96, 165, 250, 0.1)' : 'rgba(10, 110, 209, 0.08)',
+                bgcolor: 'primary.soft',
                 '&:hover': {
-                  bgcolor: isDark ? 'rgba(96, 165, 250, 0.2)' : 'rgba(10, 110, 209, 0.16)',
+                  bgcolor: 'primary.soft',
                 },
               }}
             >

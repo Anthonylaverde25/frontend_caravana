@@ -99,7 +99,7 @@ export const ProtocolDetailDialog: React.FC<ProtocolDetailDialogProps> = ({ prot
           borderColor: 'divider',
         }}
       >
-        <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+        <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
           Protocolo {protocol?.protocol_number ?? ''}
         </Typography>
         <IconButton onClick={handleClose} size="small" sx={{ color: 'primary.main' }}>
@@ -137,13 +137,13 @@ export const ProtocolDetailDialog: React.FC<ProtocolDetailDialogProps> = ({ prot
             </Stack>
 
             {protocol.status === 'VOIDED' && (
-              <Alert severity="warning" sx={{ fontSize: '0.8rem' }}>
+              <Alert severity="warning" sx={{ fontSize: 'support' }}>
                 Protocolo anulado el {protocol.voided_at}. Motivo: {protocol.void_reason}
               </Alert>
             )}
 
             <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
                 Firma profesional
               </Typography>
               {protocol.is_signed ? (
@@ -164,7 +164,7 @@ export const ProtocolDetailDialog: React.FC<ProtocolDetailDialogProps> = ({ prot
             <Divider />
 
             <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
                 Evidencia documental ({protocol.attachments.length})
               </Typography>
 
@@ -194,7 +194,7 @@ export const ProtocolDetailDialog: React.FC<ProtocolDetailDialogProps> = ({ prot
             </Box>
 
             <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
                 Determinaciones ({protocol.samples_count})
               </Typography>
 
@@ -202,10 +202,10 @@ export const ProtocolDetailDialog: React.FC<ProtocolDetailDialogProps> = ({ prot
                 <Table size="small" stickyHeader>
                   <TableHead>
                     <TableRow>
-                      <TableCell sx={{ fontWeight: 700 }}>Caravana</TableCell>
-                      <TableCell sx={{ fontWeight: 700 }}>Patógeno</TableCell>
-                      <TableCell sx={{ fontWeight: 700 }}>Ronda</TableCell>
-                      <TableCell align="center" sx={{ fontWeight: 700 }}>Resultado</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>Caravana</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>Patógeno</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>Ronda</TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 600 }}>Resultado</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -219,7 +219,7 @@ export const ProtocolDetailDialog: React.FC<ProtocolDetailDialogProps> = ({ prot
                             size="small"
                             label={STATUS_LABEL[sample.status]}
                             color={statusColor(sample.status)}
-                            sx={{ height: 20, fontSize: '0.7rem', fontWeight: 600 }}
+                            sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
                           />
                         </TableCell>
                       </TableRow>
@@ -244,7 +244,7 @@ export const ProtocolDetailDialog: React.FC<ProtocolDetailDialogProps> = ({ prot
                   </Button>
                 ) : (
                   <Stack spacing={1.5}>
-                    <Alert severity="warning" sx={{ fontSize: '0.8rem' }}>
+                    <Alert severity="warning" sx={{ fontSize: 'support' }}>
                       Anular revierte los hallazgos derivados y recalcula la aptitud de todas las
                       caravanas alcanzadas. Un protocolo confirmado no se edita: se anula y se reemite.
                     </Alert>
@@ -267,7 +267,7 @@ export const ProtocolDetailDialog: React.FC<ProtocolDetailDialogProps> = ({ prot
                         color="error"
                         variant="contained"
                         disabled={voidProtocol.isPending}
-                        sx={{ textTransform: 'none', fontWeight: 700, boxShadow: 'none' }}
+                        sx={{ textTransform: 'none', fontWeight: 600, boxShadow: 'none' }}
                       >
                         Confirmar anulación
                       </Button>

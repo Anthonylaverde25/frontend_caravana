@@ -94,8 +94,8 @@ function FilterDropdown<T extends string>({
 							<Typography
 								variant="body2"
 								sx={{
-									fontSize: '0.82rem',
-									fontWeight: active ? 700 : 500,
+									fontSize: 'support',
+									fontWeight: active ? 600 : 500,
 									color: active ? 'primary.main' : 'text.primary'
 								}}
 							>
@@ -116,7 +116,7 @@ function FilterDropdown<T extends string>({
 					>
 						<Typography
 							variant="body2"
-							sx={{ fontSize: '0.82rem' }}
+							sx={{ fontSize: 'support' }}
 						>
 							{opt.label}
 						</Typography>
@@ -140,9 +140,8 @@ export function GestationFiltersBar({
 	onResetFilters
 }: GestationFiltersBarProps) {
 	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
-	const borderColor = isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0';
-	const controlBg = isDark ? 'rgba(255, 255, 255, 0.04)' : '#ffffff';
+	const borderColor = theme.palette.divider;
+	const controlBg = theme.palette.background.paper;
 
 	return (
 		<Box
@@ -150,7 +149,7 @@ export function GestationFiltersBar({
 				p: 2.5,
 				borderBottom: 1,
 				borderColor: 'divider',
-				bgcolor: isDark ? 'background.default' : '#f8fafc'
+				bgcolor: 'background.default'
 			}}
 		>
 			<Box sx={{ mb: 2 }}>
@@ -236,7 +235,7 @@ export function GestationFiltersBar({
 						sx={{
 							borderRadius: '6px',
 							textTransform: 'none',
-							fontSize: '0.78rem',
+							fontSize: 'support',
 							fontWeight: 600,
 							color: 'text.secondary',
 							borderColor,
@@ -254,7 +253,7 @@ export function GestationFiltersBar({
 								label={activeFiltersCount}
 								size="small"
 								color="primary"
-								sx={{ height: 18, fontSize: '0.65rem', fontWeight: 800 }}
+								sx={{ height: 18, fontSize: 'min', fontWeight: 600 }}
 							/>
 						</Stack>
 					</Button>

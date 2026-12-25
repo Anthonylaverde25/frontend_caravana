@@ -48,7 +48,7 @@ export const Step1ProtocolHeader: React.FC<Step1ProtocolHeaderProps> = ({
   duplicateWarning,
 }) => (
   <Stack spacing={2}>
-    <Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+    <Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
       La foto es prueba documental, no dato operable. Los resultados por caravana se transcriben
       en el paso siguiente: el motor de aptitud y el candado sanitario leen la base relacional.
     </Alert>

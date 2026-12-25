@@ -151,7 +151,7 @@ function GestationListView() {
 					variant="text"
 					startIcon={<FuseSvgIcon size={20}>heroicons-outline:arrow-left</FuseSvgIcon>}
 					onClick={() => navigate('/gestation')}
-					sx={{ textTransform: 'none', fontWeight: 700, color: 'primary.main' }}
+					sx={{ textTransform: 'none', fontWeight: 600, color: 'primary.main' }}
 				>
 					Volver al Dashboard
 				</Button>
@@ -217,7 +217,7 @@ function GestationListView() {
 									>
 										<Typography
 											variant="subtitle1"
-											sx={{ fontWeight: 700 }}
+											sx={{ fontWeight: 600 }}
 										>
 											{activeFiltersCount > 0
 												? 'No se encontraron vientres gestantes con los filtros seleccionados'

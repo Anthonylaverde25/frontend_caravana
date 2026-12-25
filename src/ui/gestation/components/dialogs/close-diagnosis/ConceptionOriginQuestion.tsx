@@ -22,7 +22,7 @@ export default function ConceptionOriginQuestion({ question, answers, onAnswer, 
 
 	return (
 		<Box sx={{ border: 1, borderColor: error ? 'error.main' : 'divider', borderRadius: '6px', px: 2, py: 1.5 }}>
-			<Typography sx={{ fontSize: '0.9rem', fontWeight: 700 }}>{question.title}</Typography>
+			<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>{question.title}</Typography>
 			{question.context.map((line) => (
 				<Typography
 					key={line}
@@ -33,7 +33,7 @@ export default function ConceptionOriginQuestion({ question, answers, onAnswer, 
 				</Typography>
 			))}
 
-			<Typography sx={{ fontSize: '0.875rem', fontWeight: 600, mt: 1 }}>
+			<Typography sx={{ fontSize: 'data', fontWeight: 600, mt: 1 }}>
 				{one ? '¿Cuándo se preñó?' : '¿Cuándo se preñaron?'}
 			</Typography>
 
@@ -52,7 +52,7 @@ export default function ConceptionOriginQuestion({ question, answers, onAnswer, 
 									sx={{ py: 0.5 }}
 								/>
 							}
-							label={<Typography sx={{ fontSize: '0.875rem' }}>{option.label}</Typography>}
+							label={<Typography sx={{ fontSize: 'data' }}>{option.label}</Typography>}
 						/>
 					))}
 				</RadioGroup>
@@ -68,7 +68,7 @@ export default function ConceptionOriginQuestion({ question, answers, onAnswer, 
 							key={female.caravan_id}
 							sx={{ borderTop: 1, borderColor: 'divider', pt: 1 }}
 						>
-							<Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.82rem' }}>
+							<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'support' }}>
 								{female.identification} · {female.months.toLocaleString('es-AR')} meses
 							</Typography>
 							<RadioGroup
@@ -85,7 +85,7 @@ export default function ConceptionOriginQuestion({ question, answers, onAnswer, 
 												sx={{ py: 0.25 }}
 											/>
 										}
-										label={<Typography sx={{ fontSize: '0.82rem' }}>{option.label}</Typography>}
+										label={<Typography sx={{ fontSize: 'support' }}>{option.label}</Typography>}
 									/>
 								))}
 							</RadioGroup>

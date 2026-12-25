@@ -51,20 +51,20 @@ export const PortalEvaluationTable: React.FC<PortalEvaluationTableProps> = ({
       <TableHead>
         <TableRow>
           <TableCell padding="checkbox" />
-          <TableCell sx={{ fontWeight: 700 }}>Caravana</TableCell>
-          <TableCell sx={{ fontWeight: 700 }}>C. Escrotal</TableCell>
-          <TableCell sx={{ fontWeight: 700 }}>C. Corporal</TableCell>
-          <TableCell sx={{ fontWeight: 700 }}>Libido</TableCell>
+          <TableCell sx={{ fontWeight: 600 }}>Caravana</TableCell>
+          <TableCell sx={{ fontWeight: 600 }}>C. Escrotal</TableCell>
+          <TableCell sx={{ fontWeight: 600 }}>C. Corporal</TableCell>
+          <TableCell sx={{ fontWeight: 600 }}>Libido</TableCell>
           {pathogens.map((pathogen) => (
             <TableCell
               key={pathogen.id}
               align="center"
-              sx={{ fontWeight: 700 }}
+              sx={{ fontWeight: 600 }}
             >
               {pathogen.name}
             </TableCell>
           ))}
-          <TableCell sx={{ fontWeight: 700 }}>
+          <TableCell sx={{ fontWeight: 600 }}>
             Aplomos / Observaciones
           </TableCell>
         </TableRow>

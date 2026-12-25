@@ -92,7 +92,7 @@ export default function GestationPedigreeView() {
 						variant="contained"
 						startIcon={<FuseSvgIcon size={18}>heroicons-outline:sparkles</FuseSvgIcon>}
 						onClick={() => handleOpenMatingAdvisor()}
-						sx={{ fontWeight: 600, textTransform: 'none', borderRadius: '6px', px: 2.5, bgcolor: '#0a6ed1', '&:hover': { bgcolor: '#0854a0' } }}
+						sx={{ fontWeight: 600, textTransform: 'none', borderRadius: '6px', px: 2.5, bgcolor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' } }}
 					>
 						Simulador de Apareamiento
 					</Button>

@@ -1,5 +1,5 @@
 import React from "react";
-import { Paper, Stack, Box, Typography, alpha } from "@mui/material";
+import { Paper, Stack, Box, Typography, alpha, useTheme } from "@mui/material";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 import { PortalDirectoryRow } from "@/core/veterinary/domain/VeterinaryTypes";
 
@@ -9,11 +9,12 @@ interface Props {
 }
 
 export const PortalDirectorySummaryCards: React.FC<Props> = ({ rows, isDark }) => {
-  const active = isDark ? "#60a5fa" : "#0a6ed1";
-  const positive = isDark ? "#34d399" : "#107e3e";
-  const warning = isDark ? "#fb923c" : "#e6600d";
-  const purple = isDark ? "#a78bfa" : "#7c3aed";
-  const neutral = isDark ? "#94a3b8" : "#64748b";
+  const theme = useTheme();
+  const active = theme.palette.primary.main;
+  const positive = theme.palette.tone.done.main;
+  const warning = theme.palette.tone.attention.main;
+  const purple = theme.palette.tone.progress.main;
+  const neutral = theme.palette.text.secondary;
 
   const totals = rows.reduce(
     (acc, row) => ({
@@ -102,8 +103,8 @@ export const PortalDirectorySummaryCards: React.FC<Props> = ({ rows, isDark }) =
             p: { xs: 1.5, sm: 2.25 },
             borderRadius: "8px",
             border: "1px solid",
-            borderColor: isDark ? "rgba(255, 255, 255, 0.08)" : "#e2e8f0",
-            bgcolor: isDark ? "#1e293b" : "#ffffff",
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
             boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
           }}
         >
@@ -114,9 +115,7 @@ export const PortalDirectorySummaryCards: React.FC<Props> = ({ rows, isDark }) =
                 sx={{
                   color: "text.secondary",
                   fontWeight: 600,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.04em",
-                  fontSize: "0.68rem",
+                  fontSize: 'min',
                 }}
               >
                 {card.label}
@@ -124,7 +123,7 @@ export const PortalDirectorySummaryCards: React.FC<Props> = ({ rows, isDark }) =
               <Typography
                 variant="h4"
                 sx={{
-                  fontWeight: 700,
+                  fontWeight: 600,
                   color: card.valueColor,
                   mt: 0.5,
                   letterSpacing: "-0.02em",
@@ -153,7 +152,7 @@ export const PortalDirectorySummaryCards: React.FC<Props> = ({ rows, isDark }) =
               fontWeight: 500,
               display: "block",
               mt: 1,
-              fontSize: "0.72rem",
+              fontSize: 'min',
             }}
           >
             {card.footer}

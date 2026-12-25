@@ -41,7 +41,7 @@ export const BirthsBatchGroupCard: React.FC<BirthsBatchGroupCardProps> = ({
 }) => {
 	const theme = useTheme();
 	const isDark = theme.palette.mode === 'dark';
-	const green = isDark ? '#4ade80' : '#2d6a4f';
+	const green = theme.palette.tone.done.main;
 	const [isExpanded, setIsExpanded] = useState(defaultExpanded);
 	const toggleExpanded = () => setIsExpanded((value) => !value);
 
@@ -89,14 +89,14 @@ export const BirthsBatchGroupCard: React.FC<BirthsBatchGroupCardProps> = ({
 					<FuseSvgIcon size={18}>{isExpanded ? 'heroicons-outline:chevron-down' : 'heroicons-outline:chevron-right'}</FuseSvgIcon>
 				</IconButton>
 				<Box sx={{ flex: 1, minWidth: 220 }}>
-					<Typography sx={{ fontWeight: 800, fontSize: '0.95rem', lineHeight: 1.2 }}>{group.batchName}</Typography>
+					<Typography sx={{ fontWeight: 600, fontSize: 'section', lineHeight: 1.2 }}>{group.batchName}</Typography>
 					<Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
 						{group.all.length} al pie &nbsp;|&nbsp; ♂ {males} · ♀ {females} &nbsp;|&nbsp; Peso prom. {averageWeight(group.all)}
 					</Typography>
 				</Box>
 				{untagged > 0 && (
 					<>
-						<Chip size="small" color="warning" variant="outlined" label={`${untagged} sin caravana`} sx={{ fontWeight: 700 }} />
+						<Chip size="small" color="warning" variant="outlined" label={`${untagged} sin caravana`} sx={{ fontWeight: 600 }} />
 						{group.batchId != null && (
 							<Button
 								size="small"
@@ -105,21 +105,21 @@ export const BirthsBatchGroupCard: React.FC<BirthsBatchGroupCardProps> = ({
 									event.stopPropagation();
 									onTagCalves({ id: group.batchId as number, name: group.batchName });
 								}}
-								sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', height: 30, bgcolor: 'background.paper' }}
+								sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', height: 30, bgcolor: 'background.paper' }}
 							>
 								Caravanear crías
 							</Button>
 						)}
 					</>
 				)}
-				<Chip size="small" variant="outlined" label={`${freeCount} sin orden`} sx={{ fontWeight: 700, bgcolor: 'background.paper' }} />
+				<Chip size="small" variant="outlined" label={`${freeCount} sin orden`} sx={{ fontWeight: 600, bgcolor: 'background.paper' }} />
 				{committed.length > 0 && (
 					<Chip
 						size="small"
 						color="info"
 						variant="outlined"
 						label={`${committed.length} en ${orderCount} ${orderCount === 1 ? 'orden' : 'órdenes'}`}
-						sx={{ fontWeight: 700, bgcolor: 'background.paper' }}
+						sx={{ fontWeight: 600, bgcolor: 'background.paper' }}
 					/>
 				)}
 			</Stack>
@@ -132,7 +132,7 @@ export const BirthsBatchGroupCard: React.FC<BirthsBatchGroupCardProps> = ({
 								direction="row"
 								alignItems="center"
 								spacing={1.25}
-								sx={{ px: 1.5, py: 0.75, bgcolor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#eef2ef', borderBottom: 1, borderColor: 'divider' }}
+								sx={{ px: 1.5, py: 0.75, bgcolor: 'action.hover', borderBottom: 1, borderColor: 'divider' }}
 							>
 								<Checkbox
 									size="small"
@@ -143,7 +143,7 @@ export const BirthsBatchGroupCard: React.FC<BirthsBatchGroupCardProps> = ({
 									inputProps={{ 'aria-label': `Elegir las crías sin orden de ${group.batchName}` }}
 									sx={{ p: 0.5 }}
 								/>
-								<Typography sx={{ fontWeight: 800, fontSize: '0.85rem' }}>Sin orden</Typography>
+								<Typography sx={{ fontWeight: 600, fontSize: 'data' }}>Sin orden</Typography>
 								<Typography variant="caption" color="text.secondary">
 									{group.free.length} crías · se pueden ordenar o registrar como destetadas
 								</Typography>

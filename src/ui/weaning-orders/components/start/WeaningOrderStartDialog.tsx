@@ -97,7 +97,7 @@ export const WeaningOrderStartDialog: React.FC<WeaningOrderStartDialogProps> = (
 					{state.deviations.length > 0 && (
 						<Alert
 							severity="warning"
-							sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.5 }}
+							sx={{ borderRadius: '6px', fontSize: 'support', py: 0.5 }}
 						>
 							Difiere de lo planificado en {source?.code}: {state.deviations.join(' y ')}. Vale lo que
 							declares acá; queda registrado en la orden.

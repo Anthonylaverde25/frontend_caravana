@@ -63,11 +63,11 @@ export const WeaningCategoryAssignBar: React.FC<WeaningCategoryAssignBarProps> =
         InputProps={{ disableUnderline: true }}
         sx={{ minWidth: 220, '& .MuiFilledInput-root': { borderRadius: '6px', bgcolor: 'background.paper' } }}
       >
-        <MenuItem value={KEEP} sx={{ fontSize: '0.85rem' }}>
+        <MenuItem value={KEEP} sx={{ fontSize: 'data' }}>
           <em>Categoría actual (no cambia)</em>
         </MenuItem>
         {categories.bulkOptions.map((option) => (
-          <MenuItem key={option.key} value={option.key} sx={{ fontSize: '0.85rem', pl: option.subcategoryId ? 3 : 2 }}>
+          <MenuItem key={option.key} value={option.key} sx={{ fontSize: 'data', pl: option.subcategoryId ? 3 : 2 }}>
             {option.label}
           </MenuItem>
         ))}

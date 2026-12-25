@@ -34,7 +34,7 @@ export default function IdentifyShareRow({ index, share, lots, errors, onChange,
 
 	return (
 		<TableRow>
-			<TableCell sx={{ ...cellSx, px: 1, color: 'text.disabled', fontSize: '0.72rem', width: 40 }}>{index + 1}</TableCell>
+			<TableCell sx={{ ...cellSx, px: 1, color: 'text.disabled', fontSize: 'data', width: 40 }}>{index + 1}</TableCell>
 			<TableCell sx={{ ...cellSx, ...(errors[`lots.${index}.semen_lot_id`] || errors[`lots.${index}.lot_code`] ? errorRing : {}) }}>
 				{share.lotId === null && share.newCode !== '' ? (
 					<TextField fullWidth size="small" autoFocus value={share.newCode} placeholder="Código de la partida nueva" sx={inputSx}
@@ -46,7 +46,7 @@ export default function IdentifyShareRow({ index, share, lots, errors, onChange,
 						{lots.map((l) => (
 							<MenuItem key={l.id} value={l.id}>{l.code} · {straws(l.quantity)} en el termo</MenuItem>
 						))}
-						<MenuItem value={NEW} sx={{ fontWeight: 700, color: 'primary.main' }}>+ Partida nueva…</MenuItem>
+						<MenuItem value={NEW} sx={{ fontWeight: 600, color: 'primary.main' }}>+ Partida nueva…</MenuItem>
 					</TextField>
 				)}
 			</TableCell>

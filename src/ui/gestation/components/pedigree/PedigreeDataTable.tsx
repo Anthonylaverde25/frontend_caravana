@@ -11,7 +11,7 @@ import {
 	TablePagination,
 	TableRow,
 	Typography,
-	useTheme,
+	alpha, useTheme,
 } from '@mui/material';
 import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
@@ -69,8 +69,8 @@ export default function PedigreeDataTable({
 	const isDark = theme.palette.mode === 'dark';
 	const [selectedMap, setSelectedMap] = useState<Map<number, InbreedingListItem>>(new Map());
 
-	const headerBg = isDark ? '#1e293b' : '#f8fafc';
-	const zebraBg = isDark ? 'rgba(255, 255, 255, 0.02)' : '#fafafa';
+	const headerBg = theme.palette.background.default;
+	const zebraBg = alpha(theme.palette.text.primary, 0.02);
 
 	const visibleIds = useMemo(() => records.map((r) => r.id), [records]);
 	const allPageSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedMap.has(id));
@@ -119,15 +119,13 @@ export default function PedigreeDataTable({
 	const headerCellStyle = {
 		py: 1.5,
 		px: 1.5,
-		fontSize: '0.7rem',
-		fontWeight: 700,
-		textTransform: 'uppercase' as const,
-		color: isDark ? '#94a3b8' : '#475569',
+		fontSize: 'support',
+		fontWeight: 600,
+		color: 'text.secondary',
 		borderBottom: '1px solid',
 		borderRight: '1px solid',
-		borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+		borderColor: 'divider',
 		whiteSpace: 'nowrap' as const,
-		letterSpacing: '0.04em',
 		bgcolor: headerBg,
 	};
 
@@ -209,7 +207,7 @@ export default function PedigreeDataTable({
 										<Box sx={{ mb: 1, display: 'flex', justifyContent: 'center' }}>
 											<FuseSvgIcon size={36} color="disabled">heroicons-outline:magnifying-glass</FuseSvgIcon>
 										</Box>
-										<Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+										<Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
 											No se encontraron animales con los filtros seleccionados
 										</Typography>
 									</TableCell>
@@ -229,7 +227,7 @@ export default function PedigreeDataTable({
 					onRowsPerPageChange={(e) => onRowsPerPageChange(parseInt(e.target.value, 10))}
 					labelRowsPerPage="Filas por página:"
 					labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count !== -1 ? count : `más de ${to}`}`}
-					sx={{ borderTop: 1, borderColor: theme.palette.divider, bgcolor: isDark ? 'rgba(255, 255, 255, 0.01)' : '#fafafa' }}
+					sx={{ borderTop: 1, borderColor: theme.palette.divider, bgcolor: 'background.default' }}
 				/>
 			</Paper>
 		</Box>

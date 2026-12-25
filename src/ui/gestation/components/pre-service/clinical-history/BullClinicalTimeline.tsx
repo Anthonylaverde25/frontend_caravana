@@ -16,7 +16,6 @@ interface BullClinicalTimelineProps {
 
 export const BullClinicalTimeline: React.FC<BullClinicalTimelineProps> = ({ timeline }) => {
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   if (!timeline || timeline.length === 0) {
     return (
@@ -27,8 +26,8 @@ export const BullClinicalTimeline: React.FC<BullClinicalTimelineProps> = ({ time
           textAlign: 'center',
           borderRadius: '8px',
           border: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-          bgcolor: isDark ? '#1e293b' : '#ffffff',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
         }}
       >
         <Typography variant="body2" color="text.secondary">
@@ -43,26 +42,26 @@ export const BullClinicalTimeline: React.FC<BullClinicalTimelineProps> = ({ time
       case 'ANDROLOGICAL_EXAM':
         return {
           icon: 'heroicons-outline:pencil-square',
-          color: '#0f766e',
-          bgcolor: isDark ? 'rgba(15, 118, 110, 0.2)' : '#ccfbf1',
-          borderColor: '#99f6e4',
+          color: theme.palette.tone.done.main,
+          bgcolor: theme.palette.tone.done.soft,
+          borderColor: theme.palette.tone.done.main,
           label: 'Manga / Andrología',
         };
       case 'LAB_SAMPLE':
         return {
           icon: 'heroicons-outline:beaker',
-          color: '#b45309',
-          bgcolor: isDark ? 'rgba(180, 83, 9, 0.2)' : '#fef3c7',
-          borderColor: '#fde047',
+          color: theme.palette.tone.attention.main,
+          bgcolor: theme.palette.tone.attention.soft,
+          borderColor: theme.palette.tone.attention.main,
           label: 'Muestreo Lab',
         };
       case 'VETERINARY_DIAGNOSIS':
       default:
         return {
           icon: 'heroicons-outline:shield-exclamation',
-          color: '#7c3aed',
-          bgcolor: isDark ? 'rgba(124, 58, 237, 0.2)' : '#ede9fe',
-          borderColor: '#ddd6fe',
+          color: theme.palette.primary.main,
+          bgcolor: theme.palette.primary.soft,
+          borderColor: theme.palette.primary.main,
           label: 'Diagnóstico Clínico',
         };
     }
@@ -75,14 +74,14 @@ export const BullClinicalTimeline: React.FC<BullClinicalTimelineProps> = ({ time
         p: { xs: 2.5, md: 3 },
         borderRadius: '8px',
         border: '1px solid',
-        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-        bgcolor: isDark ? '#1e293b' : '#ffffff',
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
         boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
       }}
     >
       <Box sx={{ mb: 2.5, display: 'flex', alignItems: 'center', gap: 1 }}>
         <FuseSvgIcon size={20} color="action">heroicons-outline:clock</FuseSvgIcon>
-        <Typography variant="subtitle1" sx={{ fontWeight: 800, color: isDark ? '#ffffff' : '#0f172a' }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'text.primary' }}>
           Línea de Tiempo Clínica y Sanitaria
         </Typography>
       </Box>
@@ -96,7 +95,7 @@ export const BullClinicalTimeline: React.FC<BullClinicalTimelineProps> = ({ time
             top: 16,
             bottom: 16,
             width: 2,
-            bgcolor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#e2e8f0',
+            bgcolor: 'primary.soft',
           }}
         />
 
@@ -123,7 +122,7 @@ export const BullClinicalTimeline: React.FC<BullClinicalTimelineProps> = ({ time
                   width: 32,
                   height: 32,
                   borderRadius: '50%',
-                  bgcolor: isDark ? '#1e293b' : '#ffffff',
+                  bgcolor: 'background.paper',
                   border: `2px solid ${badge.color}`,
                   display: 'flex',
                   alignItems: 'center',
@@ -143,8 +142,8 @@ export const BullClinicalTimeline: React.FC<BullClinicalTimelineProps> = ({ time
                   ml: 2.5,
                   p: 2,
                   borderRadius: '8px',
-                  bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : '#f8fafc',
-                  borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+                  bgcolor: 'background.default',
+                  borderColor: 'divider',
                 }}
               >
                 <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={1}>
@@ -153,15 +152,15 @@ export const BullClinicalTimeline: React.FC<BullClinicalTimelineProps> = ({ time
                       size="small"
                       label={badge.label}
                       sx={{
-                        fontSize: '0.68rem',
-                        fontWeight: 700,
+                        fontSize: 'min',
+                        fontWeight: 600,
                         height: 20,
                         bgcolor: badge.bgcolor,
                         color: badge.color,
                         border: `1px solid ${badge.borderColor}`,
                       }}
                     />
-                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: isDark ? '#ffffff' : '#0f172a' }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.primary' }}>
                       {item.title}
                     </Typography>
                   </Stack>
@@ -171,7 +170,7 @@ export const BullClinicalTimeline: React.FC<BullClinicalTimelineProps> = ({ time
                   </Typography>
                 </Stack>
 
-                <Typography variant="body2" sx={{ mt: 1, color: isDark ? '#cbd5e1' : '#475569', fontSize: '0.82rem' }}>
+                <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary', fontSize: 'support' }}>
                   {item.description}
                 </Typography>
               </Paper>

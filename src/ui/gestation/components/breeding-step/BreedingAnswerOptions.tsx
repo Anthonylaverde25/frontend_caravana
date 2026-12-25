@@ -71,7 +71,7 @@ export default function BreedingAnswerOptions({ question, answer, onAnswer, targ
 							<Box>
 								<Typography
 									component="span"
-									sx={{ fontSize: '0.875rem' }}
+									sx={{ fontSize: 'data' }}
 								>
 									{option.label}
 								</Typography>

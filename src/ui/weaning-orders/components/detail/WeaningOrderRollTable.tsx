@@ -1,3 +1,5 @@
+import StatusTag from '@/components/status-tag/StatusTag';
+import type { StatusTone } from '@/configs/theme/statusTones';
 import React, { useMemo, useState } from 'react';
 import {
 	Box,
@@ -16,10 +18,10 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { WeaningOrder, WeaningOrderAnimalStatus } from '@/features/weaning-orders/types';
 import { formatDate, formatDateTime, useWeaningOrderTableStyles } from '../weaningOrderFormat';
 
-const STATUS: Record<WeaningOrderAnimalStatus, { label: string; color: string }> = {
-	PENDING: { label: 'Pendiente', color: '#e6600d' },
-	WEANED: { label: 'Destetada', color: '#107e3e' },
-	SKIPPED: { label: 'No se destetó', color: '#64748b' }
+const STATUS: Record<WeaningOrderAnimalStatus, { label: string; tone: StatusTone }> = {
+	PENDING: { label: 'Pendiente', tone: 'attention' },
+	WEANED: { label: 'Destetada', tone: 'done' },
+	SKIPPED: { label: 'No se destetó', tone: 'neutral' }
 };
 
 const COLLAPSED_ROWS = 12;
@@ -49,7 +51,7 @@ export const WeaningOrderRollTable: React.FC<{ order: WeaningOrder }> = ({ order
 		<Box>
 			<Typography
 				variant="overline"
-				sx={{ fontWeight: 800, color: 'text.secondary' }}
+				sx={{ fontWeight: 600, color: 'text.secondary' }}
 			>
 				Crías ({order.animals.length})
 			</Typography>
@@ -71,7 +73,7 @@ export const WeaningOrderRollTable: React.FC<{ order: WeaningOrder }> = ({ order
 
 							return (
 								<TableRow key={animal.id}>
-									<TableCell sx={{ ...bodyCell, fontFamily: 'monospace', fontWeight: 700 }}>
+									<TableCell sx={{ ...bodyCell, fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
 										{animal.identification ?? `#${animal.caravan_id}`}
 										<Typography
 											component="span"
@@ -106,7 +108,7 @@ export const WeaningOrderRollTable: React.FC<{ order: WeaningOrder }> = ({ order
 												<Box>
 													<Typography
 														variant="body2"
-														sx={{ fontWeight: 700 }}
+														sx={{ fontWeight: 600 }}
 													>
 														{labelByKey.get(animal.destination_key ?? '') ??
 															animal.destination_key}
@@ -159,8 +161,8 @@ export const WeaningOrderRollTable: React.FC<{ order: WeaningOrder }> = ({ order
 													px: 0.75,
 													py: 0.1,
 													borderRadius: '4px',
-													fontSize: '0.66rem',
-													fontWeight: 700,
+													fontSize: 'min',
+													fontWeight: 600,
 													color:
 														animal.deviation_review === 'PENDING'
 															? 'warning.dark'
@@ -179,20 +181,7 @@ export const WeaningOrderRollTable: React.FC<{ order: WeaningOrder }> = ({ order
 													: 'Desvío revisado'}
 											</Box>
 										)}
-										<Box
-											component="span"
-											sx={{
-												px: 0.75,
-												py: 0.25,
-												borderRadius: '4px',
-												fontSize: '0.7rem',
-												fontWeight: 700,
-												color: status.color,
-												bgcolor: alpha(status.color, 0.1)
-											}}
-										>
-											{status.label}
-										</Box>
+										<StatusTag tone={status.tone}>{status.label}</StatusTag>
 										{animal.not_weighed && (
 											<Typography
 												variant="caption"
@@ -217,7 +206,7 @@ export const WeaningOrderRollTable: React.FC<{ order: WeaningOrder }> = ({ order
 											animal.weaning_type_applied !== order.weaning_type && (
 												<Typography
 													variant="caption"
-													sx={{ display: 'block', color: 'warning.dark', fontWeight: 700 }}
+													sx={{ display: 'block', color: 'warning.dark', fontWeight: 600 }}
 												>
 													{animal.weaning_type_applied_label} · planificado{' '}
 													{order.weaning_type_label ?? 'sin tipo'}
@@ -234,7 +223,7 @@ export const WeaningOrderRollTable: React.FC<{ order: WeaningOrder }> = ({ order
 				<Button
 					size="small"
 					onClick={() => setExpanded((prev) => !prev)}
-					sx={{ mt: 0.5, textTransform: 'none', fontWeight: 700 }}
+					sx={{ mt: 0.5, textTransform: 'none', fontWeight: 600 }}
 				>
 					{expanded ? 'Mostrar menos' : `Ver las ${rows.length} crías`}
 				</Button>

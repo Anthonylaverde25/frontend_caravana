@@ -45,7 +45,7 @@ export default function SemenReceiptHeaderFields({ header, tanks, errors, onChan
 				</TextField>
 			)}
 			{tanks.length === 0 && errors.warehouse_id && (
-				<Typography sx={{ fontSize: '0.75rem', color: 'error.main', mt: '-8px !important' }}>{errors.warehouse_id}</Typography>
+				<Typography sx={{ fontSize: 'min', color: 'error.main', mt: '-8px !important' }}>{errors.warehouse_id}</Typography>
 			)}
 			<TextField select label="Proveedor (opcional)" variant="filled" fullWidth value={header.providerId ?? ''} InputProps={filledInputProps}
 				SelectProps={{ displayEmpty: true }} InputLabelProps={{ shrink: true }}
@@ -56,7 +56,7 @@ export default function SemenReceiptHeaderFields({ header, tanks, errors, onChan
 					<MenuItem key={p.id} value={p.id}>{p.name}</MenuItem>
 				))}
 				<Divider />
-				<MenuItem value={NEW} sx={{ fontWeight: 700, color: 'primary.main' }}>+ Nuevo proveedor…</MenuItem>
+				<MenuItem value={NEW} sx={{ fontWeight: 600, color: 'primary.main' }}>+ Nuevo proveedor…</MenuItem>
 			</TextField>
 			<TextField label="Notas" variant="filled" fullWidth multiline value={header.notes} InputProps={filledInputProps} onChange={(e) => onChange({ notes: e.target.value })} />
 

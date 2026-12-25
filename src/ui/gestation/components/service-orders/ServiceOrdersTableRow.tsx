@@ -171,7 +171,7 @@ export function ServiceOrdersTableRow({
 						<IconButton
 							size="small"
 							onClick={() => onShareWhatsApp(order)}
-							sx={{ height: 28, width: 28, color: '#25D366' }}
+							sx={{ height: 28, width: 28, color: 'tone.done.main' }}
 						>
 							<FuseSvgIcon size={18}>heroicons-outline:chat-bubble-left-right</FuseSvgIcon>
 						</IconButton>

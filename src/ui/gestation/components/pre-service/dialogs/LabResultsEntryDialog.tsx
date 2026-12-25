@@ -57,7 +57,6 @@ export const LabResultsEntryDialog: React.FC<LabResultsEntryDialogProps> = ({
   pathogens,
 }) => {
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
   const { enqueueSnackbar } = useSnackbar();
   const queryClient = useQueryClient();
 
@@ -183,7 +182,7 @@ export const LabResultsEntryDialog: React.FC<LabResultsEntryDialogProps> = ({
     }
   };
 
-  const primaryColor = isDark ? '#60a5fa' : '#0a6ed1';
+  const primaryColor = theme.palette.primary.main;
 
   return (
     <Dialog
@@ -224,7 +223,7 @@ export const LabResultsEntryDialog: React.FC<LabResultsEntryDialogProps> = ({
             <FuseSvgIcon size={22}>heroicons-outline:document-check</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 800, lineHeight: 1.2 }}>
+            <Typography variant="h6" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
               Cargar Informe Oficial de Laboratorio
             </Typography>
             <Typography variant="caption" color="text.secondary">
@@ -276,7 +275,7 @@ export const LabResultsEntryDialog: React.FC<LabResultsEntryDialogProps> = ({
 
           {/* Quick Bulk Action */}
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
               Muestras Pendientes ({sampleRows.length} tubos en espera)
             </Typography>
 
@@ -286,7 +285,7 @@ export const LabResultsEntryDialog: React.FC<LabResultsEntryDialogProps> = ({
               color="success"
               onClick={handleMarkAllNegative}
               startIcon={<FuseSvgIcon size={16}>heroicons-outline:check</FuseSvgIcon>}
-              sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px' }}
+              sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
             >
               ✓ Aprobar Tropa Negativa Completa (Todos Limpios)
             </Button>
@@ -304,18 +303,18 @@ export const LabResultsEntryDialog: React.FC<LabResultsEntryDialogProps> = ({
               <Table size="small">
                 <TableHead>
                   <TableRow sx={{ bgcolor: 'action.hover' }}>
-                    <TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Caravana</TableCell>
-                    <TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Tipo de Muestra</TableCell>
-                    <TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>N° Tubo</TableCell>
-                    <TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Fecha Muestra</TableCell>
-                    <TableCell sx={{ fontWeight: 800, fontSize: '0.72rem', textAlign: 'center' }}>Resultado</TableCell>
-                    <TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Patógeno Detectado</TableCell>
+                    <TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Caravana</TableCell>
+                    <TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Tipo de Muestra</TableCell>
+                    <TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>N° Tubo</TableCell>
+                    <TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Fecha Muestra</TableCell>
+                    <TableCell sx={{ fontWeight: 600, fontSize: 'support', textAlign: 'center' }}>Resultado</TableCell>
+                    <TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Patógeno Detectado</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   {sampleRows.map((row) => (
                     <TableRow key={row.sample_id} hover>
-                      <TableCell sx={{ fontWeight: 800, fontFamily: 'monospace' }}>
+                      <TableCell sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                         {row.caravan_number}
                       </TableCell>
 
@@ -328,15 +327,15 @@ export const LabResultsEntryDialog: React.FC<LabResultsEntryDialogProps> = ({
                               : 'Serología Sangre'
                           }
                           color={row.sample_type === 'PREPUCE_SCRAPE' ? 'warning' : 'primary'}
-                          sx={{ fontWeight: 700, fontSize: '0.7rem' }}
+                          sx={{ fontWeight: 600, fontSize: 'min' }}
                         />
                       </TableCell>
 
-                      <TableCell sx={{ fontWeight: 700, fontSize: '0.75rem' }}>
+                      <TableCell sx={{ fontWeight: 600, fontSize: 'data' }}>
                         {row.tube_number}
                       </TableCell>
 
-                      <TableCell sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+                      <TableCell sx={{ fontSize: 'data', color: 'text.secondary' }}>
                         {row.sample_date}
                       </TableCell>
 
@@ -349,8 +348,8 @@ export const LabResultsEntryDialog: React.FC<LabResultsEntryDialogProps> = ({
                             onClick={() => handleUpdateStatus(row.sample_id, 'NEGATIVE_CLEARED')}
                             sx={{
                               minWidth: 75,
-                              fontSize: '0.7rem',
-                              fontWeight: 700,
+                              fontSize: 'min',
+                              fontWeight: 600,
                               py: 0.25,
                               textTransform: 'none',
                             }}
@@ -365,8 +364,8 @@ export const LabResultsEntryDialog: React.FC<LabResultsEntryDialogProps> = ({
                             onClick={() => handleUpdateStatus(row.sample_id, 'POSITIVE_DETECTED')}
                             sx={{
                               minWidth: 75,
-                              fontSize: '0.7rem',
-                              fontWeight: 700,
+                              fontSize: 'min',
+                              fontWeight: 600,
                               py: 0.25,
                               textTransform: 'none',
                             }}
@@ -386,7 +385,7 @@ export const LabResultsEntryDialog: React.FC<LabResultsEntryDialogProps> = ({
                             onChange={(e) => handleUpdatePathogen(row.sample_id, e.target.value)}
                             label="Seleccionar Patógeno"
                             error={!row.selected_pathogen_id}
-                            sx={{ '& .MuiInputBase-root': { fontSize: '0.75rem', py: 0.2 } }}
+                            sx={{ '& .MuiInputBase-root': { fontSize: 'min', py: 0.2 } }}
                           >
                             {pathogens.map((p) => (
                               <MenuItem key={p.id} value={String(p.id)}>

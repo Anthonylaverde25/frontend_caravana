@@ -48,7 +48,7 @@ export const ReviewDeviationsDialog: React.FC<ReviewDeviationsDialogProps> = ({ 
       PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}
     >
       <Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
-        <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+        <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
           Revisar {rows.length} {rows.length === 1 ? 'desvío' : 'desvíos'}
         </Typography>
         <IconButton onClick={onClose} disabled={review.isPending} aria-label="Cerrar" sx={{ color: 'primary.main' }}>
@@ -57,17 +57,17 @@ export const ReviewDeviationsDialog: React.FC<ReviewDeviationsDialogProps> = ({ 
       </Box>
 
       <DialogContent sx={{ px: 3, py: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5, borderRadius: '6px' }}>
+        <Alert severity="info" sx={{ fontSize: 'support', py: 0.5, borderRadius: '6px' }}>
           Revisar no cambia la orden ni las crías: deja constancia de quién lo miró y por qué.
         </Alert>
 
         <Box sx={{ border: 1, borderColor: 'divider', borderRadius: '6px', maxHeight: 220, overflowY: 'auto' }}>
           {rows.map((row) => (
             <Stack key={row.key} direction="row" spacing={1.25} alignItems="flex-start" sx={{ px: 1.5, py: 1, '& + &': { borderTop: 1, borderColor: 'divider' } }}>
-              <Chip size="small" variant="outlined" label={row.kindLabel} sx={{ height: 22, fontWeight: 700, fontSize: '0.7rem', flexShrink: 0 }} />
+              <Chip size="small" variant="outlined" label={row.kindLabel} sx={{ height: 22, fontWeight: 600, fontSize: 'min', flexShrink: 0 }} />
               <Box sx={{ minWidth: 0 }}>
                 <Typography variant="body2">
-                  <Box component="span" sx={{ fontFamily: 'monospace', fontWeight: 700, color: 'primary.main' }}>
+                  <Box component="span" sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: 'primary.main' }}>
                     {row.title}
                   </Box>{' '}
                   · {row.orderCode}
@@ -114,7 +114,7 @@ export const ReviewDeviationsDialog: React.FC<ReviewDeviationsDialogProps> = ({ 
             bgcolor: 'primary.main',
             color: 'primary.contrastText',
             px: 3.5,
-            fontWeight: 700,
+            fontWeight: 600,
             borderRadius: '6px',
             textTransform: 'none',
             boxShadow: 'none',

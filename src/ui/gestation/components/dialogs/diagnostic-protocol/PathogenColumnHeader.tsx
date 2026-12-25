@@ -19,7 +19,7 @@ export const PathogenColumnHeader: React.FC<PathogenColumnHeaderProps> = ({
 }) => (
   <TableCell align="center" sx={{ minWidth: 150 }}>
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5 }}>
-      <Typography variant="caption" sx={{ fontWeight: 700 }}>
+      <Typography variant="caption" sx={{ fontWeight: 600 }}>
         {name}
       </Typography>
       {isDisqualifying && (
@@ -30,7 +30,7 @@ export const PathogenColumnHeader: React.FC<PathogenColumnHeaderProps> = ({
         </Tooltip>
       )}
     </Box>
-    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: '0.65rem' }}>
+    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: 'min' }}>
       {code}
     </Typography>
   </TableCell>

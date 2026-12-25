@@ -47,8 +47,8 @@ const COLUMN_COUNT = ORDER_COLUMNS.length + DIAGNOSIS_COLUMNS.length + 1;
 /** The diagnosis tray as one table grouped by phase: every figure of the cards, one per column. */
 export default function DiagnosisTrayTable({ sections, caravans, batchNameOf, highlightedOrderId, ...handlers }: DiagnosisTrayTableProps) {
   const { cellSx, headerBg } = useGridCellStyles();
-  const headSx = { ...cellSx, bgcolor: headerBg, fontWeight: 700, px: 1.5, py: 1.25, fontSize: '0.8rem', whiteSpace: 'nowrap' } as const;
-  const groupSx = { ...headSx, py: 0.75, fontSize: '0.68rem', letterSpacing: '0.06em', textTransform: 'uppercase' } as const;
+  const headSx = { ...cellSx, bgcolor: headerBg, fontWeight: 600, px: 1.5, py: 1.25, fontSize: 'support', whiteSpace: 'nowrap' } as const;
+  const groupSx = { ...headSx, py: 0.75, fontSize: 'min', } as const;
 
   const columnHead = (column: Column) => (
     <TableCell key={column.label} align={column.align} sx={{ ...headSx, minWidth: column.minWidth, color: 'text.secondary' }}>

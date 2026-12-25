@@ -74,7 +74,7 @@ export default function RegisterServiceFromIncidentDialog({
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					Registrar como servicio
 				</Typography>
@@ -93,7 +93,7 @@ export default function RegisterServiceFromIncidentDialog({
 				<Typography variant="body2">{incident?.detail}</Typography>
 				<Alert
 					severity="info"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					Queda una orden registrada por lote, con esos toros. Los toros siguen en su Torada y las hembras
 					pasan al tacto.
@@ -126,7 +126,7 @@ export default function RegisterServiceFromIncidentDialog({
 				{error && (
 					<Alert
 						severity="error"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						{error}
 					</Alert>
@@ -162,7 +162,7 @@ export default function RegisterServiceFromIncidentDialog({
 							/>
 						) : undefined
 					}
-					sx={{ px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
+					sx={{ px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
 				>
 					Registrar servicio
 				</Button>

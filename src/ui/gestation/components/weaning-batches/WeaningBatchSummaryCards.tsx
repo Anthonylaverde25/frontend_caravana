@@ -1,5 +1,5 @@
 import React from 'react';
-import { Paper, Stack, Box, Typography, alpha } from '@mui/material';
+import { Paper, Stack, Box, Typography, alpha, useTheme } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 
 export interface WeaningBatchKPIs {
@@ -20,10 +20,11 @@ export const WeaningBatchSummaryCards: React.FC<WeaningBatchSummaryCardsProps> =
   kpis,
   isDark,
 }) => {
-  const purple = isDark ? '#a78bfa' : '#8b5cf6';
-  const blue = isDark ? '#60a5fa' : '#0a6ed1';
-  const green = isDark ? '#34d399' : '#107e3e';
-  const orange = isDark ? '#fb923c' : '#e6600d';
+  const theme = useTheme();
+  const purple = theme.palette.primary.main;
+  const blue = theme.palette.primary.main;
+  const green = theme.palette.tone.done.main;
+  const orange = theme.palette.tone.attention.main;
 
   const isWeightOptimal = kpis.avgWeight >= 170;
   const isWeightAdequate = kpis.avgWeight >= 150;
@@ -66,10 +67,10 @@ export const WeaningBatchSummaryCards: React.FC<WeaningBatchSummaryCardsProps> =
       icon: 'heroicons-outline:chart-bar',
       accent: isWeightOptimal ? green : isWeightAdequate ? blue : orange,
       valueColor: isWeightOptimal
-        ? (isDark ? '#34d399' : '#107e3e')
+        ? green
         : isWeightAdequate
-        ? (isDark ? '#60a5fa' : '#0a6ed1')
-        : (isDark ? '#fb923c' : '#e6600d'),
+        ? blue
+        : orange,
       footer: isWeightOptimal
         ? 'Rango óptimo (≥ 170 kg)'
         : isWeightAdequate
@@ -78,10 +79,10 @@ export const WeaningBatchSummaryCards: React.FC<WeaningBatchSummaryCardsProps> =
         ? 'Peso bajo (< 150 kg)'
         : 'Pendiente de pesaje',
       footerColor: isWeightOptimal
-        ? (isDark ? '#34d399' : '#107e3e')
+        ? green
         : isWeightAdequate
-        ? (isDark ? '#60a5fa' : '#0a6ed1')
-        : (isDark ? '#fb923c' : '#e6600d'),
+        ? blue
+        : orange,
     },
   ];
 
@@ -101,8 +102,8 @@ export const WeaningBatchSummaryCards: React.FC<WeaningBatchSummaryCardsProps> =
             p: 2.25,
             borderRadius: '8px',
             border: '1px solid',
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-            bgcolor: isDark ? '#1e293b' : '#ffffff',
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
             boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
           }}
         >
@@ -113,9 +114,7 @@ export const WeaningBatchSummaryCards: React.FC<WeaningBatchSummaryCardsProps> =
                 sx={{
                   color: 'text.secondary',
                   fontWeight: 600,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.04em',
-                  fontSize: '0.68rem',
+                  fontSize: 'min',
                 }}
               >
                 {card.label}
@@ -123,7 +122,7 @@ export const WeaningBatchSummaryCards: React.FC<WeaningBatchSummaryCardsProps> =
               <Typography
                 variant="h5"
                 sx={{
-                  fontWeight: 700,
+                  fontWeight: 600,
                   color: card.valueColor,
                   mt: 0.5,
                   letterSpacing: '-0.02em',

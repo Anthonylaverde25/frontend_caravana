@@ -85,7 +85,7 @@ export const AtFootCalvesTable: React.FC<AtFootCalvesTableProps> = ({ records, s
 									/>
 								</TableCell>
 								<SheetGridTagCell tag={record.calf_label} />
-								<TableCell sx={{ ...textCellSx, fontFamily: 'monospace' }}>{record.mother_identification}</TableCell>
+								<TableCell sx={{ ...textCellSx, fontVariantNumeric: 'tabular-nums' }}>{record.mother_identification}</TableCell>
 								<TableCell sx={textCellSx}>{record.calf_sex === 'M' ? 'Macho' : record.calf_sex === 'H' ? 'Hembra' : '—'}</TableCell>
 								<TableCell sx={{ ...textCellSx, color: 'text.secondary' }}>{formatDate(record.birth_date)}</TableCell>
 								<TableCell sx={textCellSx}>{ageInDays(record.birth_date)}</TableCell>
@@ -118,7 +118,7 @@ export const AtFootCalvesTable: React.FC<AtFootCalvesTableProps> = ({ records, s
 					<Button
 						size="small"
 						onClick={() => setExpanded((value) => !value)}
-						sx={{ textTransform: 'none', fontWeight: 700 }}
+						sx={{ textTransform: 'none', fontWeight: 600 }}
 					>
 						{expanded ? 'Mostrar menos' : `Ver las ${records.length} →`}
 					</Button>

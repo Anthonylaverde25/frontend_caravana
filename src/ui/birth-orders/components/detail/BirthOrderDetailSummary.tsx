@@ -5,16 +5,16 @@ import { formatDateTime, periodOf, sourcesOf } from '../birthOrderFormat';
 
 const Kpi: React.FC<{ label: string; value: number; tone?: string }> = ({ label, value, tone }) => (
   <Paper variant="outlined" sx={{ p: 1.25, borderRadius: '8px', flex: 1, minWidth: 96 }}>
-    <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.64rem' }}>
+    <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', fontSize: 'min' }}>
       {label}
     </Typography>
-    <Typography sx={{ fontWeight: 800, fontSize: '1.35rem', color: tone ?? 'text.primary', lineHeight: 1.2 }}>{value}</Typography>
+    <Typography sx={{ fontWeight: 600, fontSize: 'title', color: tone ?? 'text.primary', lineHeight: 1.2 }}>{value}</Typography>
   </Paper>
 );
 
 const Fact: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <Box>
-    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, display: 'block' }}>
+    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, display: 'block' }}>
       {label}
     </Typography>
     <Typography variant="body2" component="div" sx={{ fontWeight: 600 }}>

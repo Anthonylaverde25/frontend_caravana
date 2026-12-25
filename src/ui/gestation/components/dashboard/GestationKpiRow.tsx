@@ -59,16 +59,14 @@ function KpiTile({
           variant="caption"
           sx={{
             color: 'text.secondary',
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            fontSize: '0.7rem',
-            letterSpacing: '0.5px'
+            fontWeight: 600,
+            fontSize: 'min',
           }}
         >
           {title}
         </Typography>
         <Stack direction="row" alignItems="baseline" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1 }}>
-          <Typography variant={isPending ? 'h5' : 'h4'} sx={{ fontWeight: 800, color: valueColor }}>
+          <Typography variant={isPending ? 'h5' : 'h4'} sx={{ fontWeight: 600, color: valueColor }}>
             {value}
           </Typography>
           {note && (
@@ -78,7 +76,7 @@ function KpiTile({
           )}
         </Stack>
       </Box>
-      <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
+      <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min' }}>
         {caption}
       </Typography>
     </Paper>
@@ -105,7 +103,7 @@ export default function GestationKpiRow({ stats, pregnancy, pregnancyCaption }: 
         title="Tasa de Preñez"
         value={pregnancy.rate !== null ? `${pregnancy.rate.toFixed(1)}%` : '—'}
         caption={pregnancyCaption}
-        accent="#0a6ed1"
+        accent="primary.main"
         valueColor="text.primary"
       />
       <KpiTile
@@ -113,14 +111,14 @@ export default function GestationKpiRow({ stats, pregnancy, pregnancyCaption }: 
         value={stats.headRate}
         note="Estadio Temprano"
         caption={`${stats.headCount} vientres confirmados`}
-        accent="#10b981"
-        valueColor="#10b981"
+        accent="tone.done.main"
+        valueColor="tone.done.main"
       />
       <KpiTile
         title="Merma Tacto-Parto"
         value="Pendiente"
         caption="Todavía no se calcula en este tablero"
-        accent="#ef4444"
+        accent="tone.danger.main"
         valueColor="text.secondary"
         isPending
       />
@@ -128,11 +126,11 @@ export default function GestationKpiRow({ stats, pregnancy, pregnancyCaption }: 
         title="Partos Próximos (30d)"
         value={stats.upcomingBirths30d}
         note="Crítico"
-        noteColor="#f59e0b"
+        noteColor="tone.attention.main"
         noteWeight={700}
         caption="Mover a potrero de maternidad"
-        accent="#f59e0b"
-        valueColor="#f59e0b"
+        accent="tone.attention.main"
+        valueColor="tone.attention.main"
       />
     </Box>
   );

@@ -52,8 +52,8 @@ export const WeaningBatchesView: React.FC = () => {
               textTransform: 'none',
               borderRadius: '6px',
               px: 2.5,
-              bgcolor: '#8b5cf6',
-              '&:hover': { bgcolor: '#7c3aed' },
+              bgcolor: 'primary.main',
+              '&:hover': { bgcolor: 'primary.dark' },
             }}
           >
             Nuevo Lote de Destete

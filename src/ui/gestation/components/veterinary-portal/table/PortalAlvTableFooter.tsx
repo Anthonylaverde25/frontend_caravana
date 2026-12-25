@@ -28,18 +28,17 @@ export const PortalAlvTableFooter: React.FC<PortalAlvTableFooterProps> = ({
   selectedIds,
 }) => {
   const theme = useTheme();
-  const isDark = theme.palette.mode === "dark";
 
-  const footerBg = isDark ? "#1e293b" : "#f8fafc";
+  const footerBg = theme.palette.background.default;
   const cellStyle = {
     px: 1.25,
     py: 1,
     borderRight: "1px solid",
     borderTop: "2px solid",
-    borderColor: isDark ? "rgba(255, 255, 255, 0.12)" : "#cbd5e1",
+    borderColor: theme.palette.divider,
     bgcolor: footerBg,
-    fontSize: "0.74rem",
-    fontWeight: 700,
+    fontSize: 'data',
+    fontWeight: 600,
   };
 
   const stats = useMemo(() => {
@@ -109,7 +108,7 @@ export const PortalAlvTableFooter: React.FC<PortalAlvTableFooterProps> = ({
           sx={{
             ...cellStyle,
             textAlign: "center",
-            fontFamily: "monospace",
+            fontVariantNumeric: 'tabular-nums',
             color: "text.secondary",
           }}
         >
@@ -121,7 +120,7 @@ export const PortalAlvTableFooter: React.FC<PortalAlvTableFooterProps> = ({
           sx={{
             ...cellStyle,
             textAlign: "center",
-            fontFamily: "monospace",
+            fontVariantNumeric: 'tabular-nums',
             color: "text.secondary",
           }}
         >
@@ -131,7 +130,7 @@ export const PortalAlvTableFooter: React.FC<PortalAlvTableFooterProps> = ({
         {/* Reproductores totales */}
         <TableCell sx={cellStyle}>
           <Typography
-            sx={{ fontSize: "0.74rem", fontWeight: 700, color: "text.primary" }}
+            sx={{ fontSize: 'min', fontWeight: 600, color: "text.primary" }}
           >
             {totalBulls} Reproductores en lote
           </Typography>
@@ -142,7 +141,7 @@ export const PortalAlvTableFooter: React.FC<PortalAlvTableFooterProps> = ({
           sx={{
             ...cellStyle,
             textAlign: "center",
-            fontFamily: "monospace",
+            fontVariantNumeric: 'tabular-nums',
             color: "text.primary",
           }}
         >
@@ -154,7 +153,7 @@ export const PortalAlvTableFooter: React.FC<PortalAlvTableFooterProps> = ({
           sx={{
             ...cellStyle,
             textAlign: "center",
-            fontFamily: "monospace",
+            fontVariantNumeric: 'tabular-nums',
             color: "text.primary",
           }}
         >

@@ -44,7 +44,6 @@ export default function GestationActiveGroupedList({
   groupedAnimals,
   filteredAnimals,
   gestatingCaravans,
-  isDark,
   navigate
 }: GestationActiveGroupedListProps) {
   const theme = useTheme();
@@ -69,11 +68,11 @@ export default function GestationActiveGroupedList({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          bgcolor: isDark ? 'background.paper' : '#f8f9fa'
+          bgcolor: 'background.default'
         }}
       >
         <Stack>
-          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
             Monitoreo de Vientres Gestantes
           </Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -91,9 +90,8 @@ export default function GestationActiveGroupedList({
               textTransform: 'none',
               py: 0.5,
               px: 1.5,
-              fontSize: '0.75rem',
-              borderRadius: '4px',
-              color: '#fff'
+              fontSize: 'min',
+              borderRadius: '4px'
             }}
           >
             Ver Listado Completo
@@ -107,9 +105,9 @@ export default function GestationActiveGroupedList({
             <TableRow>
               <TableCell
                 sx={{
-                  fontWeight: 800,
-                  fontSize: '0.72rem',
-                  bgcolor: isDark ? '#1e293b' : '#f1f5f9',
+                  fontWeight: 600,
+                  fontSize: 'support',
+                  bgcolor: 'action.hover',
                   color: 'text.secondary',
                   py: 1.5
                 }}
@@ -118,9 +116,9 @@ export default function GestationActiveGroupedList({
               </TableCell>
               <TableCell
                 sx={{
-                  fontWeight: 800,
-                  fontSize: '0.72rem',
-                  bgcolor: isDark ? '#1e293b' : '#f1f5f9',
+                  fontWeight: 600,
+                  fontSize: 'support',
+                  bgcolor: 'action.hover',
                   color: 'text.secondary',
                   py: 1.5
                 }}
@@ -129,9 +127,9 @@ export default function GestationActiveGroupedList({
               </TableCell>
               <TableCell
                 sx={{
-                  fontWeight: 800,
-                  fontSize: '0.72rem',
-                  bgcolor: isDark ? '#1e293b' : '#f1f5f9',
+                  fontWeight: 600,
+                  fontSize: 'support',
+                  bgcolor: 'action.hover',
                   color: 'text.secondary',
                   py: 1.5
                 }}
@@ -140,9 +138,9 @@ export default function GestationActiveGroupedList({
               </TableCell>
               <TableCell
                 sx={{
-                  fontWeight: 800,
-                  fontSize: '0.72rem',
-                  bgcolor: isDark ? '#1e293b' : '#f1f5f9',
+                  fontWeight: 600,
+                  fontSize: 'support',
+                  bgcolor: 'action.hover',
                   color: 'text.secondary',
                   py: 1.5
                 }}
@@ -152,9 +150,9 @@ export default function GestationActiveGroupedList({
               </TableCell>
               <TableCell
                 sx={{
-                  fontWeight: 800,
-                  fontSize: '0.72rem',
-                  bgcolor: isDark ? '#1e293b' : '#f1f5f9',
+                  fontWeight: 600,
+                  fontSize: 'support',
+                  bgcolor: 'action.hover',
                   color: 'text.secondary',
                   py: 1.5
                 }}
@@ -164,9 +162,9 @@ export default function GestationActiveGroupedList({
               </TableCell>
               <TableCell
                 sx={{
-                  fontWeight: 800,
-                  fontSize: '0.72rem',
-                  bgcolor: isDark ? '#1e293b' : '#f1f5f9',
+                  fontWeight: 600,
+                  fontSize: 'support',
+                  bgcolor: 'action.hover',
                   color: 'text.secondary',
                   py: 1.5
                 }}
@@ -176,9 +174,9 @@ export default function GestationActiveGroupedList({
               </TableCell>
               <TableCell
                 sx={{
-                  fontWeight: 800,
-                  fontSize: '0.72rem',
-                  bgcolor: isDark ? '#1e293b' : '#f1f5f9',
+                  fontWeight: 600,
+                  fontSize: 'support',
+                  bgcolor: 'action.hover',
                   color: 'text.secondary',
                   py: 1.5
                 }}
@@ -187,9 +185,9 @@ export default function GestationActiveGroupedList({
               </TableCell>
               <TableCell
                 sx={{
-                  fontWeight: 800,
-                  fontSize: '0.72rem',
-                  bgcolor: isDark ? '#1e293b' : '#f1f5f9',
+                  fontWeight: 600,
+                  fontSize: 'support',
+                  bgcolor: 'action.hover',
                   color: 'text.secondary',
                   py: 1.5
                 }}
@@ -214,7 +212,7 @@ export default function GestationActiveGroupedList({
                   {/* Batch Header Row */}
                   <TableRow
                     sx={{
-                      bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(10, 110, 209, 0.04)'
+                      bgcolor: 'primary.soft'
                     }}
                   >
                     <TableCell
@@ -222,14 +220,14 @@ export default function GestationActiveGroupedList({
                       sx={{
                         py: 1.5,
                         borderLeft: `4px solid ${theme.palette.primary.main}`,
-                        fontWeight: 800
+                        fontWeight: 600
                       }}
                     >
                       <Stack direction="row" alignItems="center" spacing={1}>
                         <FuseSvgIcon size={18} sx={{ color: 'primary.main' }}>
                           heroicons-outline:circle-stack
                         </FuseSvgIcon>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                           Lote: {batchName} ({groupList.length} vientres)
                         </Typography>
                       </Stack>
@@ -251,18 +249,18 @@ export default function GestationActiveGroupedList({
                       >
                         <TableCell
                           sx={{
-                            fontWeight: 700,
-                            color: '#0a6ed1',
-                            fontFamily: 'monospace',
-                            fontSize: '0.75rem'
+                            fontWeight: 600,
+                            color: 'primary.main',
+                            fontVariantNumeric: 'tabular-nums',
+                            fontSize: 'data'
                           }}
                         >
                           {row.identification}
                         </TableCell>
-                        <TableCell sx={{ fontSize: '0.75rem', py: 1 }}>
+                        <TableCell sx={{ fontSize: 'data', py: 1 }}>
                           {row.category || '-'}
                         </TableCell>
-                        <TableCell sx={{ fontSize: '0.75rem', py: 1 }}>
+                        <TableCell sx={{ fontSize: 'data', py: 1 }}>
                           {row.batch_name || 'Sin Lote'}
                         </TableCell>
                         <TableCell align="center" sx={{ py: 1 }}>
@@ -270,40 +268,40 @@ export default function GestationActiveGroupedList({
                             label={getStageLabel(activeGestation?.gestation_stage) ?? '-'}
                             size="small"
                             sx={{
-                              fontWeight: 700,
+                              fontWeight: 600,
                               height: 18,
-                              fontSize: '0.65rem',
+                              fontSize: 'min',
                               bgcolor:
                                 activeGestation?.gestation_stage === 'head'
-                                  ? 'rgba(16, 185, 129, 0.1)'
+                                  ? 'tone.done.soft'
                                   : activeGestation?.gestation_stage === 'body'
-                                  ? 'rgba(245, 158, 11, 0.1)'
-                                  : 'rgba(239, 68, 68, 0.1)',
+                                  ? 'tone.attention.soft'
+                                  : 'tone.danger.soft',
                               color:
                                 activeGestation?.gestation_stage === 'head'
-                                  ? '#10b981'
+                                  ? 'tone.done.main'
                                   : activeGestation?.gestation_stage === 'body'
-                                  ? '#f59e0b'
-                                  : '#ef4444',
+                                  ? 'tone.attention.main'
+                                  : 'tone.danger.main',
                               border: 1,
                               borderColor:
                                 activeGestation?.gestation_stage === 'head'
-                                  ? 'rgba(16, 185, 129, 0.2)'
+                                  ? 'tone.done.main'
                                   : activeGestation?.gestation_stage === 'body'
-                                  ? 'rgba(245, 158, 11, 0.2)'
-                                  : 'rgba(239, 68, 68, 0.2)'
+                                  ? 'tone.attention.main'
+                                  : 'tone.danger.main'
                             }}
                           />
                         </TableCell>
                         <TableCell
                           align="center"
-                          sx={{ fontFamily: 'monospace', fontWeight: 600, fontSize: '0.75rem', py: 1 }}
+                          sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'data', py: 1 }}
                         >
                           {activeGestation?.estimated_due_date || '-'}
                         </TableCell>
                         <TableCell
                           align="right"
-                          sx={{ fontWeight: 700, fontSize: '0.75rem', py: 1 }}
+                          sx={{ fontWeight: 600, fontSize: 'data', py: 1 }}
                         >
                           {daysLeft !== null ? `${daysLeft} d` : '-'}
                         </TableCell>
@@ -313,9 +311,9 @@ export default function GestationActiveGroupedList({
                             size="small"
                             variant="outlined"
                             sx={{
-                              fontWeight: 700,
+                              fontWeight: 600,
                               height: 18,
-                              fontSize: '0.65rem',
+                              fontSize: 'min',
                               color:
                                 riskInfo.risk === 'High'
                                   ? 'error.main'
@@ -330,10 +328,10 @@ export default function GestationActiveGroupedList({
                                   : 'success.light',
                               bgcolor:
                                 riskInfo.risk === 'High'
-                                  ? 'rgba(239, 68, 68, 0.05)'
+                                  ? 'tone.danger.soft'
                                   : riskInfo.risk === 'Medium'
-                                  ? 'rgba(245, 158, 11, 0.05)'
-                                  : 'rgba(16, 185, 129, 0.05)',
+                                  ? 'tone.attention.soft'
+                                  : 'tone.done.soft',
                               borderRadius: '2px'
                             }}
                           />

@@ -89,7 +89,7 @@ export function ResolveDiagnosisDialog({ open, onClose, diagnosis }: ResolveDiag
             <FuseSvgIcon size={22}>heroicons-outline:check-badge</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+            <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
               Alta Médica & Habilitación
             </Typography>
             <Typography variant="caption" color="text.secondary">
@@ -110,7 +110,7 @@ export function ResolveDiagnosisDialog({ open, onClose, diagnosis }: ResolveDiag
       </DialogTitle>
 
       <DialogContent sx={{ p: 3 }}>
-        <Alert severity="info" sx={{ mb: 2.5, borderRadius: '8px', fontSize: '0.85rem' }}>
+        <Alert severity="info" sx={{ mb: 2.5, borderRadius: '8px', fontSize: 'data' }}>
           Está por otorgar el alta médica para el cuadro:{' '}
           <strong>{diagnosis?.pathogen_name || diagnosis?.pathogen_code}</strong>. Al confirmar, el sistema
           recalculará automáticamente la aptitud del reproductor para su habilitación en servicio.

@@ -66,14 +66,14 @@ export const PortalShipmentsPanel: React.FC<Props> = ({
             heroicons-outline:truck
           </FuseSvgIcon>
           <Box sx={{ flex: 1 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
               Envíos declarados
             </Typography>
             <Typography variant="caption" color="text.secondary">
               Lo que despachó, a quién y en qué condiciones.
             </Typography>
           </Box>
-          <Chip size="small" label={shipments.length} sx={{ fontWeight: 700, borderRadius: "6px" }} />
+          <Chip size="small" label={shipments.length} sx={{ fontWeight: 600, borderRadius: "6px" }} />
         </Box>
 
         <Divider />
@@ -101,7 +101,7 @@ export const PortalShipmentsPanel: React.FC<Props> = ({
                 sx={{ p: 2, px: 2.5, opacity: shipment.is_voided ? 0.55 : 1 }}
               >
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography variant="body2" sx={{ fontWeight: 800 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     {shipment.institution.nombre}
                   </Typography>
                   <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
@@ -152,7 +152,7 @@ export const PortalShipmentsPanel: React.FC<Props> = ({
                     size="small"
                     color="error"
                     onClick={() => onVoid(shipment)}
-                    sx={{ fontWeight: 700, borderRadius: "6px", textTransform: "none" }}
+                    sx={{ fontWeight: 600, borderRadius: "6px", textTransform: "none" }}
                   >
                     Anular
                   </Button>

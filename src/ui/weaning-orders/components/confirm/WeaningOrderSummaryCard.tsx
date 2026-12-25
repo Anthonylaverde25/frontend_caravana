@@ -20,10 +20,10 @@ const formatDate = (iso: string) => (iso ? iso.split('-').reverse().join('/') : 
 
 const Fact: React.FC<{ label: string; value: React.ReactNode; hint?: string }> = ({ label, value, hint }) => (
   <Box sx={{ minWidth: 0 }}>
-    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, }}>
       {label}
     </Typography>
-    <Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }}>{value}</Typography>
+    <Typography sx={{ fontWeight: 600, fontSize: 'section' }}>{value}</Typography>
     {hint && (
       <Typography variant="caption" color="text.secondary">
         {hint}

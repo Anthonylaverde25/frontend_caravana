@@ -65,7 +65,7 @@ export default function BracketTreeGrid({
 				width: 'fit-content',
 				minWidth: 210,
 				borderRadius: '6px',
-				bgcolor: isDark ? '#1e293b' : '#ffffff',
+				bgcolor: 'background.paper',
 				border: '2px solid',
 				borderColor: subjectColor,
 				...(orientation === 'horizontal'
@@ -75,18 +75,18 @@ export default function BracketTreeGrid({
 				boxSizing: 'border-box',
 			}}
 		>
-			<Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.64rem', color: subjectColor, textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
+			<Typography variant="caption" sx={{ fontWeight: 600, fontSize: 'min', color: subjectColor, whiteSpace: 'nowrap' }}>
 				Animal Evaluado
 			</Typography>
 			<Stack direction="row" spacing={1} alignItems="center" justifyContent={orientation === 'vertical' ? 'center' : 'flex-start'} sx={{ mt: 0.6 }}>
-				<Avatar sx={{ width: 30, height: 30, bgcolor: subjectColor, color: '#ffffff', fontWeight: 900, fontSize: '0.85rem', borderRadius: '4px', flexShrink: 0 }}>
+				<Avatar sx={{ width: 30, height: 30, bgcolor: subjectColor, color: '#ffffff', fontWeight: 600, fontSize: 'data', borderRadius: '4px', flexShrink: 0 }}>
 					{isMale ? '♂' : '♀'}
 				</Avatar>
 				<Box sx={{ minWidth: 0, textAlign: 'left' }}>
-					<Typography sx={{ fontFamily: 'monospace', fontWeight: 900, fontSize: '0.95rem', lineHeight: 1.15, whiteSpace: 'nowrap' }}>
+					<Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'section', lineHeight: 1.15, whiteSpace: 'nowrap' }}>
 						{formatNodeTag(animal.identification, animal.label)}
 					</Typography>
-					<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.65rem', display: 'block', whiteSpace: 'nowrap' }}>
+					<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min', display: 'block', whiteSpace: 'nowrap' }}>
 						{animal.category || 'Bovino'} • {animal.breed || 'Sin raza'}
 					</Typography>
 				</Box>
@@ -94,7 +94,7 @@ export default function BracketTreeGrid({
 			<Chip
 				size="small"
 				label={`Fx: ${fxDisplay}`}
-				sx={{ mt: 1, width: '100%', height: 20, fontSize: '0.62rem', fontWeight: 900, bgcolor: riskPalette.solidBg, color: '#ffffff' }}
+				sx={{ mt: 1, width: '100%', height: 20, fontSize: 'min', fontWeight: 600, bgcolor: riskPalette.solidBg, color: '#ffffff' }}
 			/>
 		</Paper>
 	);
@@ -102,7 +102,7 @@ export default function BracketTreeGrid({
 	return (
 		<Box sx={{ p: 1, mb: 3, overflowX: 'auto' }}>
 			<Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2.5 }} flexWrap="wrap" gap={1}>
-				<Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.72rem', letterSpacing: '0.5px', display: 'flex', alignItems: 'center', gap: 1 }}>
+				<Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.secondary', fontSize: 'min', display: 'flex', alignItems: 'center', gap: 1 }}>
 					<FuseSvgIcon size={18}>heroicons-outline:academic-cap</FuseSvgIcon>
 					Árbol Genealógico 3G ({orientation === 'horizontal' ? 'Vista Horizontal' : 'Vista Vertical'})
 				</Typography>
@@ -110,15 +110,15 @@ export default function BracketTreeGrid({
 				<Stack direction="row" spacing={2} alignItems="center">
 					<Stack direction="row" spacing={0.5} alignItems="center">
 						<Box sx={{ width: 10, height: 3, bgcolor: '#0284c7', borderRadius: '1px' }} />
-						<Typography variant="caption" sx={{ fontSize: '0.65rem', fontWeight: 700, color: '#0284c7' }}>Línea Paterna ♂</Typography>
+						<Typography variant="caption" sx={{ fontSize: 'min', fontWeight: 600, color: '#0284c7' }}>Línea Paterna ♂</Typography>
 					</Stack>
 					<Stack direction="row" spacing={0.5} alignItems="center">
 						<Box sx={{ width: 10, height: 3, bgcolor: '#db2777', borderRadius: '1px' }} />
-						<Typography variant="caption" sx={{ fontSize: '0.65rem', fontWeight: 700, color: '#db2777' }}>Línea Materna ♀</Typography>
+						<Typography variant="caption" sx={{ fontSize: 'min', fontWeight: 600, color: '#db2777' }}>Línea Materna ♀</Typography>
 					</Stack>
 					<Stack direction="row" spacing={0.5} alignItems="center">
 						<Box sx={{ width: 10, height: 3, bgcolor: '#ea580c', borderRadius: '1px' }} />
-						<Typography variant="caption" sx={{ fontSize: '0.65rem', fontWeight: 700, color: '#ea580c' }}>Ancestro Común</Typography>
+						<Typography variant="caption" sx={{ fontSize: 'min', fontWeight: 600, color: 'tone.attention.main' }}>Ancestro Común</Typography>
 					</Stack>
 				</Stack>
 			</Stack>
@@ -126,13 +126,13 @@ export default function BracketTreeGrid({
 			{orientation === 'horizontal' ? (
 				<Box sx={{ width: 'fit-content', minWidth: '100%' }}>
 					<Box sx={{ display: 'grid', gridTemplateColumns: 'max-content 32px max-content 32px max-content 32px max-content', mb: 1.5, textAlign: 'center' }}>
-						<Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.66rem' }}>Individuo Evaluado</Typography>
+						<Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', fontSize: 'min' }}>Individuo Evaluado</Typography>
 						<Box />
-						<Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.66rem' }}>Padres (1ª Gen)</Typography>
+						<Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', fontSize: 'min' }}>Padres (1ª Gen)</Typography>
 						<Box />
-						<Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.66rem' }}>4 Abuelos (2ª Gen)</Typography>
+						<Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', fontSize: 'min' }}>4 Abuelos (2ª Gen)</Typography>
 						<Box />
-						<Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.66rem' }}>8 Bisabuelos (3ª Gen)</Typography>
+						<Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', fontSize: 'min' }}>8 Bisabuelos (3ª Gen)</Typography>
 					</Box>
 
 					<Box sx={{ display: 'grid', gridTemplateColumns: 'max-content 32px max-content 32px max-content 32px max-content', alignItems: 'stretch', width: 'fit-content' }}>

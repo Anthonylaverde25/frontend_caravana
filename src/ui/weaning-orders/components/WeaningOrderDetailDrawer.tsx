@@ -98,7 +98,7 @@ export const WeaningOrderDetailDrawer: React.FC<WeaningOrderDetailDrawerProps> =
 						spacing={1}
 						alignItems="center"
 					>
-						<Typography sx={{ fontSize: '1.1rem', fontWeight: 700, fontFamily: 'monospace' }}>
+						<Typography sx={{ fontSize: 'section', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
 							{order?.code ?? 'Orden de destete'}
 						</Typography>
 						{order && <TransferOrderStatusChip status={order.status} />}

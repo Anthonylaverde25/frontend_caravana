@@ -23,7 +23,7 @@ export default function BreedingReplacementQuestion({
 
 	return (
 		<Box sx={{ mt: 1.5 }}>
-			<Typography sx={{ fontSize: '0.875rem', fontWeight: 600 }}>
+			<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>
 				{who} de Reposición. {one ? '¿Queda como futura madre?' : '¿Quedan como futuras madres?'}
 			</Typography>
 			<RadioGroup
@@ -35,7 +35,7 @@ export default function BreedingReplacementQuestion({
 					value="YES"
 					control={<Radio size="small" />}
 					label={
-						<Typography sx={{ fontSize: '0.875rem' }}>
+						<Typography sx={{ fontSize: 'data' }}>
 							{one ? 'Sí, pasa a Reposición' : 'Sí, pasan a Reposición'}
 						</Typography>
 					}
@@ -44,7 +44,7 @@ export default function BreedingReplacementQuestion({
 					value="NO"
 					control={<Radio size="small" />}
 					label={
-						<Typography sx={{ fontSize: '0.875rem' }}>
+						<Typography sx={{ fontSize: 'data' }}>
 							{one ? 'No, sigue igual' : 'No, siguen igual'}
 						</Typography>
 					}

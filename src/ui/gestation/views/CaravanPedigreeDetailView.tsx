@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Alert, Box, Breadcrumbs, Button, CircularProgress, Link, Stack, Typography, useTheme } from '@mui/material';
+import { Alert, Box, Breadcrumbs, Button, CircularProgress, Link, Stack, Typography } from '@mui/material';
 import FusePageSimple from '@fuse/core/FusePageSimple';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useDescendants, usePedigree } from '@/features/genetics/hooks';
@@ -11,8 +11,6 @@ import { formatNodeTag } from '../components/pedigree/pedigreeRiskTheme';
 export default function CaravanPedigreeDetailView() {
 	const { caravanId } = useParams<{ caravanId: string }>();
 	const navigate = useNavigate();
-	const theme = useTheme();
-	const isDark = theme.palette.mode === 'dark';
 
 	const parsedId = caravanId ? parseInt(caravanId, 10) : null;
 	const targetId = parsedId && !Number.isNaN(parsedId) ? parsedId : null;
@@ -28,19 +26,19 @@ export default function CaravanPedigreeDetailView() {
 	return (
 		<FusePageSimple
 			header={
-				<Box sx={{ p: { xs: 2, md: 3 }, borderBottom: '1px solid', borderColor: 'divider', bgcolor: isDark ? 'background.paper' : '#ffffff' }}>
+				<Box sx={{ p: { xs: 2, md: 3 }, borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
 					<Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
 						<Breadcrumbs separator={<FuseSvgIcon size={14}>heroicons-outline:chevron-right</FuseSvgIcon>}>
 							<Link
 								underline="hover"
 								color="inherit"
 								onClick={() => navigate('/gestation/pedigree')}
-								sx={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 0.5, fontSize: '0.8rem', fontWeight: 600 }}
+								sx={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 0.5, fontSize: 'support', fontWeight: 600 }}
 							>
 								<FuseSvgIcon size={16}>heroicons-outline:arrows-pointing-in</FuseSvgIcon>
 								Pedigree y Genealogía
 							</Link>
-							<Typography color="text.primary" sx={{ fontSize: '0.8rem', fontWeight: 800 }}>
+							<Typography color="text.primary" sx={{ fontSize: 'support', fontWeight: 600 }}>
 								{titleTag}
 							</Typography>
 						</Breadcrumbs>
@@ -50,7 +48,7 @@ export default function CaravanPedigreeDetailView() {
 							size="small"
 							startIcon={<FuseSvgIcon size={16}>heroicons-outline:arrow-left</FuseSvgIcon>}
 							onClick={() => navigate('/gestation/pedigree')}
-							sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '4px' }}
+							sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '4px' }}
 						>
 							Volver a Lista
 						</Button>
@@ -59,10 +57,10 @@ export default function CaravanPedigreeDetailView() {
 					<Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }}>
 						<Box>
 							<Stack direction="row" spacing={1.5} alignItems="center">
-								<Typography variant="h5" sx={{ fontWeight: 900, letterSpacing: '-0.5px' }}>
+								<Typography variant="h5" sx={{ fontWeight: 600, letterSpacing: '-0.5px' }}>
 									Ficha de Consanguinidad y Árbol 3G
 								</Typography>
-								<Typography variant="h6" sx={{ fontFamily: 'monospace', fontWeight: 900, color: 'primary.main' }}>
+								<Typography variant="h6" sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: 'primary.main' }}>
 									{titleTag}
 								</Typography>
 							</Stack>
@@ -78,7 +76,7 @@ export default function CaravanPedigreeDetailView() {
 							disabled={!animal}
 							startIcon={<FuseSvgIcon size={16}>heroicons-outline:sparkles</FuseSvgIcon>}
 							onClick={() => setMatingAdvisorOpen(true)}
-							sx={{ textTransform: 'none', fontWeight: 800, borderRadius: '4px', boxShadow: 'none' }}
+							sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '4px', boxShadow: 'none' }}
 						>
 							Simular Cruza
 						</Button>

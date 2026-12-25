@@ -32,7 +32,7 @@ export default function SemenReceiptLineRow({ index, line, sires, existingLots, 
 
 	return (
 		<TableRow>
-			<TableCell sx={{ ...cellSx, px: 1, color: 'text.disabled', fontSize: '0.72rem', width: 40 }}>{index + 1}</TableCell>
+			<TableCell sx={{ ...cellSx, px: 1, color: 'text.disabled', fontSize: 'data', width: 40 }}>{index + 1}</TableCell>
 			<SemenSireSelectCell sires={sires} value={line.sireId} error={errors.semen_sire_id} onChange={(sireId) => onChange({ sireId })} onCreate={onCreateSire} />
 			<TableCell sx={cell('semen_type', 150)}>
 				<TextField select fullWidth size="small" value={line.semenType} sx={inputSx} onChange={(e) => onChange({ semenType: e.target.value as SemenType })}>

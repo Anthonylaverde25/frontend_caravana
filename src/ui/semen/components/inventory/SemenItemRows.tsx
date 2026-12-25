@@ -44,8 +44,8 @@ export default function SemenItemRows({ row, warehouseId, onOpenLot, onIdentify 
 				fold={{ open, onToggle: () => setOpen((o) => !o) }}
 				trailing={
 					<>
-						<Typography sx={{ fontSize: '0.8rem', fontWeight: 700 }}>{straws(total)}</Typography>
-						<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{formatMoney(String(value))}</Typography>
+						<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>{straws(total)}</Typography>
+						<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{formatMoney(String(value))}</Typography>
 						<Button size="small" onClick={() => navigate(`/items/${row.item.id}`, { state: origin })} sx={{ textTransform: 'none', fontWeight: 600 }}>Ver ítem</Button>
 					</>
 				}
@@ -54,7 +54,7 @@ export default function SemenItemRows({ row, warehouseId, onOpenLot, onIdentify 
 				const balances = inTank(lot.balances);
 				return (
 					<TableRow key={lot.id} hover onClick={() => onOpenLot(lot.id)} sx={{ cursor: 'pointer', bgcolor: index % 2 ? zebraBg : undefined }}>
-						<TableCell sx={{ ...cellSx, px: 1, color: 'text.disabled', fontSize: '0.72rem', width: 40 }}>{index + 1}</TableCell>
+						<TableCell sx={{ ...cellSx, px: 1, color: 'text.disabled', fontSize: 'data', width: 40 }}>{index + 1}</TableCell>
 						<SheetGridTagCell tag={lot.code} />
 						<TableCell sx={textCellSx}>{lot.collectionDate ? formatDate(lot.collectionDate) : '—'}</TableCell>
 						<TableCell sx={{ ...textCellSx, color: 'text.secondary' }}>
@@ -69,8 +69,8 @@ export default function SemenItemRows({ row, warehouseId, onOpenLot, onIdentify 
 			{open && pending.map((u) => (
 				<TableRow key={`u-${u.warehouse.id}`}>
 					<TableCell sx={{ ...cellSx, px: 1, width: 40 }} />
-					<TableCell sx={{ ...textCellSx, color: 'warning.dark', fontWeight: 700 }} colSpan={3}>
-						<Chip size="small" label="Sin identificar" color="warning" variant="outlined" sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700, mr: 1 }} />
+					<TableCell sx={{ ...textCellSx, color: 'warning.dark', fontWeight: 600 }} colSpan={3}>
+						<Chip size="small" label="Sin identificar" color="warning" variant="outlined" sx={{ height: 20, fontSize: 'min', fontWeight: 600, mr: 1 }} />
 						Pajuelas sin partida en {u.warehouse.code}
 					</TableCell>
 					<TableCell sx={{ ...textCellSx, color: 'warning.dark' }}>
@@ -82,7 +82,7 @@ export default function SemenItemRows({ row, warehouseId, onOpenLot, onIdentify 
 					<SheetGridStatusCell>
 						<Tooltip title="Identificar la partida">
 							<Button size="small" onClick={() => onIdentify({ itemId: row.item.id, itemName: row.item.name, warehouseId: u.warehouse.id, warehouseCode: u.warehouse.code })}
-								sx={{ textTransform: 'none', fontWeight: 700, minWidth: 0, color: 'warning.dark' }}>
+								sx={{ textTransform: 'none', fontWeight: 600, minWidth: 0, color: 'warning.dark' }}>
 								Identificar
 							</Button>
 						</Tooltip>

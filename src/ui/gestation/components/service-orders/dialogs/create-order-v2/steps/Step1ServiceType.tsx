@@ -15,7 +15,7 @@ export const Step1ServiceType: React.FC<Step1ServiceTypeProps> = ({ selectedType
   return (
     <Stack spacing={3}>
       <Box>
-        <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1.05rem', color: 'text.primary' }}>
+        <Typography variant="h6" sx={{ fontWeight: 600, fontSize: 'section', color: 'text.primary' }}>
           Modalidad de Servicio
         </Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
@@ -41,17 +41,13 @@ export const Step1ServiceType: React.FC<Step1ServiceTypeProps> = ({ selectedType
             borderColor:
               selectedType === 'TRADITIONAL'
                 ? 'primary.main'
-                : isDark
-                ? 'divider'
-                : '#e2e8f0',
+                : 'divider',
             bgcolor:
               selectedType === 'TRADITIONAL'
                 ? isDark
                   ? alpha(theme.palette.primary.main, 0.12)
                   : alpha(theme.palette.primary.main, 0.04)
-                : isDark
-                ? 'background.paper'
-                : '#ffffff',
+                : 'background.paper',
             cursor: 'pointer',
             transition: 'all 0.2s ease-in-out',
             display: 'flex',
@@ -72,8 +68,8 @@ export const Step1ServiceType: React.FC<Step1ServiceTypeProps> = ({ selectedType
                   h: 44,
                   p: 1.25,
                   borderRadius: '8px',
-                  bgcolor: selectedType === 'TRADITIONAL' ? 'primary.main' : isDark ? 'action.hover' : '#f1f5f9',
-                  color: selectedType === 'TRADITIONAL' ? '#ffffff' : 'primary.main',
+                  bgcolor: selectedType === 'TRADITIONAL' ? 'primary.main' : 'action.hover',
+                  color: selectedType === 'TRADITIONAL' ? 'primary.contrastText' : 'primary.main',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -101,13 +97,13 @@ export const Step1ServiceType: React.FC<Step1ServiceTypeProps> = ({ selectedType
               </Box>
             </Stack>
 
-            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5, color: 'text.primary' }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 0.5, color: 'text.primary' }}>
               Servicio Tradicional
             </Typography>
             <Typography variant="caption" sx={{ color: 'primary.main', fontWeight: 600, display: 'block', mb: 1 }}>
               Monta Natural a Campo
             </Typography>
-            <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.875rem', lineHeight: 1.4 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: 'data', lineHeight: 1.4 }}>
               Asignación de toros reproductores con cálculo de ratio toro/vaca, control de descansos y convivencia en potrero.
             </Typography>
           </Box>
@@ -131,17 +127,13 @@ export const Step1ServiceType: React.FC<Step1ServiceTypeProps> = ({ selectedType
             borderColor:
               selectedType === 'AI'
                 ? 'primary.main'
-                : isDark
-                ? 'divider'
-                : '#e2e8f0',
+                : 'divider',
             bgcolor:
               selectedType === 'AI'
                 ? isDark
                   ? alpha(theme.palette.primary.main, 0.12)
                   : alpha(theme.palette.primary.main, 0.04)
-                : isDark
-                ? 'background.paper'
-                : '#ffffff',
+                : 'background.paper',
             cursor: 'pointer',
             transition: 'all 0.2s ease-in-out',
             display: 'flex',
@@ -162,8 +154,8 @@ export const Step1ServiceType: React.FC<Step1ServiceTypeProps> = ({ selectedType
                   h: 44,
                   p: 1.25,
                   borderRadius: '8px',
-                  bgcolor: selectedType === 'AI' ? 'primary.main' : isDark ? 'action.hover' : '#f1f5f9',
-                  color: selectedType === 'AI' ? '#ffffff' : 'primary.main',
+                  bgcolor: selectedType === 'AI' ? 'primary.main' : 'action.hover',
+                  color: selectedType === 'AI' ? 'primary.contrastText' : 'primary.main',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -191,13 +183,13 @@ export const Step1ServiceType: React.FC<Step1ServiceTypeProps> = ({ selectedType
               </Box>
             </Stack>
 
-            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5, color: 'text.primary' }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 0.5, color: 'text.primary' }}>
               Inseminación Artificial
             </Typography>
             <Typography variant="caption" sx={{ color: 'secondary.main', fontWeight: 600, display: 'block', mb: 1 }}>
               IA / IATF con Pajuelas de Semen
             </Typography>
-            <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.875rem', lineHeight: 1.4 }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: 'data', lineHeight: 1.4 }}>
               Servicio programado por pajuelas del inventario, técnicos inseminadores y protocolos de sincronización a tiempo fijo.
             </Typography>
           </Box>

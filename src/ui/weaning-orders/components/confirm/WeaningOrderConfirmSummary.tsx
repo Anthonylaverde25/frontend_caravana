@@ -41,11 +41,11 @@ export const Fact: React.FC<{ label: string; value: React.ReactNode; hint?: stri
 		<Typography
 			variant="caption"
 			color="text.secondary"
-			sx={{ fontWeight: 700, display: 'block' }}
+			sx={{ fontWeight: 600, display: 'block' }}
 		>
 			{label}
 		</Typography>
-		<Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }}>{value}</Typography>
+		<Typography sx={{ fontWeight: 600, fontSize: 'section' }}>{value}</Typography>
 		{hint && (
 			<Typography
 				variant="caption"
@@ -137,7 +137,7 @@ export const WeaningOrderConfirmSummary: React.FC<WeaningOrderConfirmSummaryProp
 					<Typography
 						variant="caption"
 						color="text.secondary"
-						sx={{ fontWeight: 700, display: 'block', mb: 0.75 }}
+						sx={{ fontWeight: 600, display: 'block', mb: 0.75 }}
 					>
 						Reparto de las crías
 					</Typography>

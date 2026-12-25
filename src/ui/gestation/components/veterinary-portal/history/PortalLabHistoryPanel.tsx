@@ -17,15 +17,15 @@ export const PortalLabHistoryPanel: React.FC<PortalLabHistoryPanelProps> = ({
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-700 border-t-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-(--mui-palette-primary-main) border-t-transparent" />
       </div>
     );
   }
 
   if (protocols.length === 0) {
     return (
-      <div className="rounded-lg border border-slate-200 bg-white p-8 text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+      <div className="rounded-lg border border-(--mui-palette-divider) bg-(--mui-palette-background-paper) p-8 text-center">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-(--mui-palette-background-default) text-(--mui-palette-text-secondary)">
           <svg
             className="h-6 w-6"
             fill="none"
@@ -40,10 +40,10 @@ export const PortalLabHistoryPanel: React.FC<PortalLabHistoryPanelProps> = ({
             />
           </svg>
         </div>
-        <h3 className="text-sm font-semibold text-slate-800">
+        <h3 className="text-sm font-semibold text-(--mui-palette-text-primary)">
           Sin historial de laboratorio disponible
         </h3>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-(--mui-palette-text-secondary)">
           Los informes analíticos certificados por el laboratorio oficial
           aparecerán en esta sección.
         </p>
@@ -52,11 +52,11 @@ export const PortalLabHistoryPanel: React.FC<PortalLabHistoryPanelProps> = ({
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs">
+    <div className="overflow-hidden rounded-lg border border-(--mui-palette-divider) bg-(--mui-palette-background-paper) shadow-xs">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-xs">
-          <thead className="bg-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-700">
-            <tr className="border-b border-slate-200">
+          <thead className="bg-(--mui-palette-background-default) text-xs font-semibold text-(--mui-palette-text-primary)">
+            <tr className="border-b border-(--mui-palette-divider)">
               <th className="px-4 py-2.5">N° Protocolo</th>
               <th className="px-4 py-2.5">Fecha de Muestreo</th>
               <th className="px-4 py-2.5">Laboratorio Certificante</th>
@@ -65,41 +65,41 @@ export const PortalLabHistoryPanel: React.FC<PortalLabHistoryPanelProps> = ({
               <th className="px-4 py-2.5 text-right">Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200">
+          <tbody className="divide-y divide-(--mui-palette-divider)">
             {protocols.map((protocol) => (
-              <tr key={protocol.id} className="hover:bg-slate-50">
-                <td className="px-4 py-3 font-mono font-bold text-slate-800">
+              <tr key={protocol.id} className="hover:bg-(--mui-palette-background-default)">
+                <td className="px-4 py-3 tabular-nums font-semibold text-(--mui-palette-text-primary)">
                   {protocol.protocol_number}
                 </td>
-                <td className="px-4 py-3 text-slate-600">
+                <td className="px-4 py-3 text-(--mui-palette-text-secondary)">
                   {protocol.sample_date}
                 </td>
-                <td className="px-4 py-3 font-medium text-slate-700">
+                <td className="px-4 py-3 font-medium text-(--mui-palette-text-primary)">
                   {protocol.analysing_institution?.nombre ??
                     protocol.reporting_institution?.nombre ??
                     "Sin declarar"}
                   {/* ADR-31 (rev.): lo declaró el profesional, así que se muestra. */}
                   {protocol.is_derived && (
                     <span
-                      className="ml-2 inline-flex rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700"
+                      className="ml-2 inline-flex rounded-full border border-(--mui-palette-tone-attention-main) bg-(--mui-palette-tone-attention-soft) px-2 py-0.5 text-xs font-semibold text-(--mui-palette-tone-attention-main)"
                       title={`Derivado desde ${protocol.reporting_institution?.nombre ?? "otro centro"}`}
                     >
                       Derivado
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-center font-mono text-slate-600">
+                <td className="px-4 py-3 text-center tabular-nums text-(--mui-palette-text-secondary)">
                   {protocol.samples_count}
                 </td>
                 <td className="px-4 py-3 text-center">
-                  <span className="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200">
+                  <span className="inline-flex rounded-full bg-(--mui-palette-tone-done-soft) px-2 py-0.5 text-xs font-semibold text-(--mui-palette-primary-main) border border-(--mui-palette-tone-done-main)">
                     Certificado
                   </span>
                 </td>
                 <td className="px-4 py-3 text-right">
                   <button
                     type="button"
-                    className="text-xs font-semibold text-emerald-700 hover:text-emerald-900"
+                    className="text-xs font-semibold text-(--mui-palette-primary-main) hover:text-(--mui-palette-primary-main)"
                   >
                     Ver Dictamen
                   </button>

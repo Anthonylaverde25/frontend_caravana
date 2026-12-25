@@ -42,10 +42,10 @@ export default function DiagnosisTraySummary({ counts, selected, onSelect }: Dia
             })}
           >
             <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: `${color}.main`, flexShrink: 0 }} />
-            <Typography sx={{ flexGrow: 1, textAlign: 'left', fontSize: '0.82rem', fontWeight: 500, color: 'text.secondary' }}>
+            <Typography sx={{ flexGrow: 1, textAlign: 'left', fontSize: 'support', fontWeight: 500, color: 'text.secondary' }}>
               {PHASE_LABELS[phase]}
             </Typography>
-            <Typography sx={{ fontFamily: 'monospace', fontSize: '1.25rem', fontWeight: 700 }}>{count}</Typography>
+            <Typography sx={{ fontVariantNumeric: 'tabular-nums', fontSize: 'title', fontWeight: 600 }}>{count}</Typography>
           </ButtonBase>
         );
       })}

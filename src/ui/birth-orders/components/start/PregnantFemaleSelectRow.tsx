@@ -22,7 +22,7 @@ export const PregnantFemaleSelectRow: React.FC<PregnantFemaleSelectRowProps> = (
         <Checkbox size="small" checked={chosen} tabIndex={-1} disableRipple />
       </TableCell>
       <TableCell sx={textCellSx}>
-        <Typography component="span" sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.85rem', color: 'primary.main' }}>
+        <Typography component="span" sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'data', color: 'primary.main' }}>
           {female.identification}
         </Typography>
         <Typography component="span" variant="caption" color="text.secondary">

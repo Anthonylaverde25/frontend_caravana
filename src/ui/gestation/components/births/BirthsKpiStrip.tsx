@@ -31,7 +31,7 @@ export function KpiCard({ title, value, caption, color = 'text.secondary' }: Kpi
 		>
 			<Typography
 				variant="caption"
-				sx={{ color, fontWeight: 700, textTransform: 'uppercase', fontSize: '0.68rem', letterSpacing: '0.04em' }}
+				sx={{ color, fontWeight: 600, fontSize: 'min', }}
 			>
 				{title}
 			</Typography>
@@ -42,7 +42,7 @@ export function KpiCard({ title, value, caption, color = 'text.secondary' }: Kpi
 			>
 				<Typography
 					variant="h5"
-					sx={{ fontWeight: 800, color: 'text.primary', whiteSpace: 'nowrap' }}
+					sx={{ fontWeight: 600, color: 'text.primary', whiteSpace: 'nowrap' }}
 				>
 					{value}
 				</Typography>

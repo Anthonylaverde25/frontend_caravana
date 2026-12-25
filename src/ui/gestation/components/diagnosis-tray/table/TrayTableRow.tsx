@@ -19,7 +19,7 @@ interface TrayTableRowProps extends TrayOrderHandlers {
   highlighted: boolean;
 }
 
-const monoSx = { fontFamily: 'monospace' } as const;
+const monoSx = { fontVariantNumeric: 'tabular-nums' } as const;
 const EMPTY = '—';
 
 /** One open order as a table row: identification, window, diagnosis in one column per figure, actions. */
@@ -46,7 +46,7 @@ export default function TrayTableRow({ order, batchName, caravans, zebra, highli
     ...cell,
     ...monoSx,
     textAlign: 'right',
-    fontSize: '0.875rem',
+    fontSize: 'data',
     color: untouched ? 'text.disabled' : value === 0 ? 'text.secondary' : color,
   });
 
@@ -62,17 +62,17 @@ export default function TrayTableRow({ order, batchName, caravans, zebra, highli
       }}
     >
       <TableCell sx={cell}>
-        <Link component="button" type="button" underline="hover" onClick={() => handlers.onView(order)} sx={{ ...monoSx, display: 'block', fontSize: '0.82rem', fontWeight: 700, color: 'primary.main' }}>
+        <Link component="button" type="button" underline="hover" onClick={() => handlers.onView(order)} sx={{ ...monoSx, display: 'block', fontSize: 'support', fontWeight: 600, color: 'primary.main' }}>
           {order.code}
         </Link>
-        <Typography sx={{ fontSize: '0.66rem', color: 'text.disabled' }}>Inicio {formatDay(start)}</Typography>
+        <Typography sx={{ fontSize: 'min', color: 'text.disabled' }}>Inicio {formatDay(start)}</Typography>
       </TableCell>
 
       <TableCell sx={{ ...cell, maxWidth: 280 }}>
-        <Typography noWrap sx={{ fontSize: '0.875rem', fontWeight: 600 }}>
+        <Typography noWrap sx={{ fontSize: 'data', fontWeight: 600 }}>
           {batchName}
         </Typography>
-        <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
+        <Typography sx={{ fontSize: 'min', color: 'text.secondary' }}>
           {orderHeadline(order)}
         </Typography>
       </TableCell>
@@ -84,7 +84,7 @@ export default function TrayTableRow({ order, batchName, caravans, zebra, highli
             display: 'inline-flex',
             alignItems: 'center',
             gap: 0.625,
-            fontSize: '0.75rem',
+            fontSize: 'min',
             whiteSpace: 'nowrap',
             fontWeight: urgent ? 600 : 500,
             color: urgent ? `${urgentColor}.dark` : 'text.secondary',
@@ -98,13 +98,13 @@ export default function TrayTableRow({ order, batchName, caravans, zebra, highli
 
       <TableCell sx={cell}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 0.75 }}>
-          <Typography sx={{ ...monoSx, fontSize: '0.8rem', color: 'text.secondary' }}>
+          <Typography sx={{ ...monoSx, fontSize: 'support', color: 'text.secondary' }}>
             <Box component="b" sx={{ color: 'text.primary' }}>
               {scanned}
             </Box>{' '}
             / {total}
           </Typography>
-          <Typography sx={{ ...monoSx, fontSize: '0.72rem', color: 'text.disabled' }}>{progress}%</Typography>
+          <Typography sx={{ ...monoSx, fontSize: 'min', color: 'text.disabled' }}>{progress}%</Typography>
         </Box>
         <LinearProgress
           variant="determinate"
@@ -117,7 +117,7 @@ export default function TrayTableRow({ order, batchName, caravans, zebra, highli
       <TableCell sx={numberCell(ratedPregnant(summary), 'success.main')}>{untouched ? EMPTY : ratedPregnant(summary)}</TableCell>
       <TableCell sx={numberCell(ratedEmpty(summary), 'text.primary')}>{untouched ? EMPTY : ratedEmpty(summary)}</TableCell>
       <TableCell sx={numberCell(provisional, 'warning.dark')}>{untouched ? EMPTY : provisional}</TableCell>
-      <TableCell sx={{ ...cell, ...monoSx, textAlign: 'right', fontSize: '0.875rem', fontWeight: 700 }}>
+      <TableCell sx={{ ...cell, ...monoSx, textAlign: 'right', fontSize: 'data', fontWeight: 600 }}>
         {rate !== null && rate !== undefined ? `${rate.toFixed(1)}%` : EMPTY}
         {unplanned && (
           <Tooltip title={unplanned}>

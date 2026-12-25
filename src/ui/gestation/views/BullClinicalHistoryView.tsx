@@ -8,7 +8,6 @@ import {
   Tab,
   CircularProgress,
   Alert,
-  useTheme,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ViewLayout from 'src/components/ViewLayout';
@@ -25,8 +24,6 @@ import {
 export const BullClinicalHistoryView: React.FC = () => {
   const { caravanId } = useParams<{ caravanId: string }>();
   const navigate = useNavigate();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   const [currentTab, setCurrentTab] = useState(0);
 
@@ -103,8 +100,8 @@ export const BullClinicalHistoryView: React.FC = () => {
             sx={{
               textTransform: 'none',
               fontWeight: 600,
-              fontSize: '0.8125rem',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : '#cbd5e1',
+              fontSize: 'support',
+              borderColor: 'divider',
               color: 'text.primary',
             }}
           >
@@ -118,11 +115,11 @@ export const BullClinicalHistoryView: React.FC = () => {
             onClick={handleEvaluateInManga}
             sx={{
               textTransform: 'none',
-              fontWeight: 700,
-              fontSize: '0.8125rem',
+              fontWeight: 600,
+              fontSize: 'support',
               borderRadius: '6px',
-              bgcolor: '#0a6ed1',
-              '&:hover': { bgcolor: '#0854a0' },
+              bgcolor: 'primary.main',
+              '&:hover': { bgcolor: 'primary.dark' },
             }}
           >
             Evaluar en Manga
@@ -145,7 +142,7 @@ export const BullClinicalHistoryView: React.FC = () => {
         <Box
           sx={{
             borderBottom: '1px solid',
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+            borderColor: 'divider',
           }}
         >
           <Tabs
@@ -158,8 +155,8 @@ export const BullClinicalHistoryView: React.FC = () => {
             sx={{
               '& .MuiTab-root': {
                 textTransform: 'none',
-                fontWeight: 700,
-                fontSize: '0.82rem',
+                fontWeight: 600,
+                fontSize: 'support',
                 minHeight: 44,
               },
             }}

@@ -10,13 +10,13 @@ interface GestationBatchRowHeaderProps {
 	onToggle: () => void;
 }
 
-const compactChipSx = { height: 20, fontSize: '0.68rem', fontWeight: 600 } as const;
+const compactChipSx = { height: 20, fontSize: 'min', fontWeight: 600 } as const;
 
 const separator = (
 	<Typography
 		component="span"
 		aria-hidden="true"
-		sx={{ color: 'divider', fontWeight: 700, fontSize: '0.75rem' }}
+		sx={{ color: 'divider', fontWeight: 600, fontSize: 'min' }}
 	>
 		|
 	</Typography>
@@ -69,7 +69,7 @@ export function GestationBatchRowHeader({ group, stats, expanded, onToggle }: Ge
 			<Box sx={{ minWidth: 0 }}>
 				<Typography
 					noWrap
-					sx={{ fontSize: '0.95rem', fontWeight: 700, color: 'text.primary', lineHeight: 1.3 }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary', lineHeight: 1.3 }}
 				>
 					{group.name}
 				</Typography>
@@ -79,7 +79,7 @@ export function GestationBatchRowHeader({ group, stats, expanded, onToggle }: Ge
 					alignItems="center"
 					flexWrap="wrap"
 					useFlexGap
-					sx={{ mt: 0.5, fontSize: '0.75rem', lineHeight: '18px' }}
+					sx={{ mt: 0.5, fontSize: 'min', lineHeight: '18px' }}
 				>
 					<Typography
 						component="span"
@@ -98,10 +98,8 @@ export function GestationBatchRowHeader({ group, stats, expanded, onToggle }: Ge
 							component="span"
 							sx={{
 								fontSize: 'inherit',
-								fontWeight: 700,
+								fontWeight: 600,
 								color: 'primary.main',
-								textTransform: 'uppercase',
-								letterSpacing: '0.04em'
 							}}
 						>
 							{categoryOrActivity}

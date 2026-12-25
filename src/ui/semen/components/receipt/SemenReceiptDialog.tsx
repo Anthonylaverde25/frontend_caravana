@@ -111,12 +111,12 @@ export default function SemenReceiptDialog({ onClose }: { onClose: () => void })
 							))}
 						</TableBody>
 					</SheetGrid>
-					<Stack direction="row" justifyContent="flex-end" spacing={3} sx={{ mt: 1.5, fontSize: '0.85rem' }}>
+					<Stack direction="row" justifyContent="flex-end" spacing={3} sx={{ mt: 1.5, fontSize: 'data' }}>
 						<Typography sx={{ fontSize: 'inherit' }}>Total: <b>{straws(totals.straws)}</b></Typography>
 						<Typography sx={{ fontSize: 'inherit' }}>Valor: <b>{formatMoney(String(totals.amount))}</b></Typography>
 					</Stack>
 					{totals.withoutLot > 0 && (
-						<Alert severity="warning" sx={{ fontSize: '0.8rem', py: 0.5, mt: 1.5 }}>
+						<Alert severity="warning" sx={{ fontSize: 'support', py: 0.5, mt: 1.5 }}>
 							{totals.withoutLot} renglón(es) sin partida: se registran igual y queda una novedad "Identificar partida" para cargarla después.
 						</Alert>
 					)}

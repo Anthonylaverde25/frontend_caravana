@@ -24,7 +24,7 @@ function ExposureChip({ exposures, onOpen }: ExposureChipProps) {
 				color={pending ? 'error' : 'default'}
 				variant={pending ? 'filled' : 'outlined'}
 				onClick={onOpen ? () => onOpen(first.alert_id) : undefined}
-				sx={{ height: 20, fontSize: '0.62rem', fontWeight: 700, maxWidth: 260 }}
+				sx={{ height: 20, fontSize: 'min', fontWeight: 600, maxWidth: 260 }}
 			/>
 		</Tooltip>
 	);

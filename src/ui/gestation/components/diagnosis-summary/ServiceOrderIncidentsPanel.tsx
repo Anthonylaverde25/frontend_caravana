@@ -19,7 +19,7 @@ export default function ServiceOrderIncidentsPanel({ orderId, incidents, readOnl
 
   return (
     <Stack spacing={1}>
-      <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>Novedades</Typography>
+      <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>Novedades</Typography>
       {incidents.map((incident) => (
         <ServiceIncidentCard key={incident.id} incident={incident} readOnly={readOnly} currentOrderId={orderId} />
       ))}

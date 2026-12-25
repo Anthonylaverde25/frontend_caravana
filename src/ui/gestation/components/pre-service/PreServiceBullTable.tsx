@@ -10,7 +10,6 @@ import {
   Box,
   Typography,
   Checkbox,
-  useTheme,
 } from '@mui/material';
 import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
@@ -37,8 +36,6 @@ export const PreServiceBullTable: React.FC<PreServiceBullTableProps> = ({
   onResolveDiagnosis,
   onViewDiagnoses,
 }) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(15);
@@ -65,16 +62,14 @@ export const PreServiceBullTable: React.FC<PreServiceBullTableProps> = ({
   };
 
   const headerCellStyle = {
-    fontWeight: 800,
-    fontSize: '0.72rem',
+    fontWeight: 600,
+    fontSize: 'support',
     color: 'text.secondary',
-    textTransform: 'uppercase' as const,
-    letterSpacing: 0.5,
     py: 1.25,
     px: 1.5,
     borderRight: '1px solid',
     borderBottom: '1px solid',
-    borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+    borderColor: 'divider',
   };
 
   if (bulls.length === 0) {
@@ -86,8 +81,8 @@ export const PreServiceBullTable: React.FC<PreServiceBullTableProps> = ({
           textAlign: 'center',
           borderRadius: '8px',
           border: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-          bgcolor: isDark ? '#1e293b' : '#ffffff',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
         }}
       >
         <Box
@@ -97,8 +92,8 @@ export const PreServiceBullTable: React.FC<PreServiceBullTableProps> = ({
             mx: 'auto',
             mb: 2,
             borderRadius: '50%',
-            bgcolor: isDark ? 'rgba(59, 130, 246, 0.12)' : '#eff6ff',
-            color: isDark ? '#60a5fa' : '#0a6ed1',
+            bgcolor: 'primary.soft',
+            color: 'primary.main',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -106,7 +101,7 @@ export const PreServiceBullTable: React.FC<PreServiceBullTableProps> = ({
         >
           <FuseSvgIcon size={26}>heroicons-outline:document-magnifying-glass</FuseSvgIcon>
         </Box>
-        <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1rem', mb: 0.5 }}>
+        <Typography variant="h6" sx={{ fontWeight: 600, fontSize: 'section', mb: 0.5 }}>
           No se encontraron toros reproductores
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 460, mx: 'auto' }}>
@@ -122,15 +117,15 @@ export const PreServiceBullTable: React.FC<PreServiceBullTableProps> = ({
       sx={{
         borderRadius: '8px',
         border: '1px solid',
-        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-        bgcolor: isDark ? '#1e293b' : '#ffffff',
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
         boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
         overflow: 'hidden',
       }}
     >
       <TableContainer>
         <Table sx={{ minWidth: 960, borderCollapse: 'collapse' }} size="small">
-          <TableHead sx={{ bgcolor: isDark ? '#1e293b' : '#f8fafc' }}>
+          <TableHead sx={{ bgcolor: 'background.default' }}>
             <TableRow>
               {/* Checkbox Header */}
               <TableCell
@@ -147,9 +142,9 @@ export const PreServiceBullTable: React.FC<PreServiceBullTableProps> = ({
                   indeterminate={someCurrentSelected}
                   onChange={() => onToggleSelectAll(currentPageIds)}
                   sx={{
-                    color: isDark ? '#64748b' : '#94a3b8',
+                    color: 'text.secondary',
                     '&.Mui-checked, &.MuiCheckbox-indeterminate': {
-                      color: isDark ? '#60a5fa' : '#0a6ed1',
+                      color: 'primary.main',
                     },
                   }}
                 />
@@ -197,8 +192,8 @@ export const PreServiceBullTable: React.FC<PreServiceBullTableProps> = ({
         labelDisplayedRows={({ from, to, count }) => `${from}-${to} de ${count !== -1 ? count : `más de ${to}`}`}
         sx={{
           borderTop: '1px solid',
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-          bgcolor: isDark ? '#1e293b' : '#ffffff',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
         }}
       />
     </Paper>

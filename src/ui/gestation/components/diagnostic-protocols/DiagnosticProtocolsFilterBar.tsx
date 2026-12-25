@@ -52,11 +52,11 @@ export const DiagnosticProtocolsFilterBar: React.FC<DiagnosticProtocolsFilterBar
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
-  const activeColor = isDark ? '#60a5fa' : '#0a6ed1';
-  const successColor = isDark ? '#34d399' : '#107e3e';
-  const warningColor = isDark ? '#fb923c' : '#e6600d';
-  const errorColor = isDark ? '#f87171' : '#dc2626';
-  const neutralColor = isDark ? '#94a3b8' : '#64748b';
+  const activeColor = theme.palette.primary.main;
+  const successColor = theme.palette.tone.done.main;
+  const warningColor = theme.palette.tone.attention.main;
+  const errorColor = theme.palette.tone.danger.main;
+  const neutralColor = theme.palette.text.secondary;
 
   const statusItems: { id: DiagnosticFilterStatus; label: string; count: number; color?: string }[] = [
     { id: 'ALL', label: 'Todos', count: totalCount },
@@ -81,8 +81,8 @@ export const DiagnosticProtocolsFilterBar: React.FC<DiagnosticProtocolsFilterBar
         p: 2,
         borderRadius: '8px',
         border: '1px solid',
-        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-        bgcolor: isDark ? '#1e293b' : '#ffffff',
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
         boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
       }}
     >
@@ -105,8 +105,8 @@ export const DiagnosticProtocolsFilterBar: React.FC<DiagnosticProtocolsFilterBar
               maxWidth: { lg: 420 },
               '& .MuiOutlinedInput-root': {
                 borderRadius: '6px',
-                fontSize: '0.85rem',
-                bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc',
+                fontSize: 'data',
+                bgcolor: 'background.default',
               },
             }}
             InputProps={{
@@ -140,8 +140,8 @@ export const DiagnosticProtocolsFilterBar: React.FC<DiagnosticProtocolsFilterBar
               p: 0.25,
               borderRadius: '8px',
               border: '1px solid',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-              bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#f8fafc',
+              borderColor: 'divider',
+              bgcolor: 'background.default',
               overflowX: 'auto',
             }}
           >
@@ -157,8 +157,8 @@ export const DiagnosticProtocolsFilterBar: React.FC<DiagnosticProtocolsFilterBar
                   sx={{
                     borderRadius: '6px',
                     textTransform: 'none',
-                    fontSize: '0.78rem',
-                    fontWeight: isSelected ? 700 : 500,
+                    fontSize: 'support',
+                    fontWeight: isSelected ? 600 : 500,
                     py: 0.5,
                     px: 1.25,
                     whiteSpace: 'nowrap',
@@ -174,9 +174,7 @@ export const DiagnosticProtocolsFilterBar: React.FC<DiagnosticProtocolsFilterBar
                         ? isDark
                           ? alpha(buttonColor, 0.25)
                           : alpha(buttonColor, 0.15)
-                        : isDark
-                        ? 'rgba(255, 255, 255, 0.04)'
-                        : 'rgba(0, 0, 0, 0.04)',
+                        : 'action.hover',
                     },
                   }}
                 >
@@ -188,14 +186,12 @@ export const DiagnosticProtocolsFilterBar: React.FC<DiagnosticProtocolsFilterBar
                       px: 0.75,
                       py: 0.1,
                       borderRadius: '999px',
-                      fontSize: '0.68rem',
-                      fontWeight: 700,
+                      fontSize: 'min',
+                      fontWeight: 600,
                       bgcolor: isSelected
                         ? buttonColor
-                        : isDark
-                        ? 'rgba(255, 255, 255, 0.08)'
-                        : '#e2e8f0',
-                      color: isSelected ? '#ffffff' : 'text.secondary',
+                        : 'primary.soft',
+                      color: isSelected ? 'primary.contrastText' : 'text.secondary',
                     }}
                   >
                     {item.count}
@@ -206,7 +202,7 @@ export const DiagnosticProtocolsFilterBar: React.FC<DiagnosticProtocolsFilterBar
           </Box>
         </Stack>
 
-        <Divider sx={{ borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9' }} />
+        <Divider sx={{ borderColor: 'divider' }} />
 
         {/* Bottom Row: Channel Pills + Reset Button */}
         <Stack
@@ -234,24 +230,20 @@ export const DiagnosticProtocolsFilterBar: React.FC<DiagnosticProtocolsFilterBar
                   sx={{
                     borderRadius: '6px',
                     textTransform: 'none',
-                    fontSize: '0.75rem',
-                    fontWeight: isSelected ? 700 : 500,
+                    fontSize: 'min',
+                    fontWeight: isSelected ? 600 : 500,
                     py: 0.4,
                     px: 1.25,
                     whiteSpace: 'nowrap',
                     border: '1px solid',
                     borderColor: isSelected
                       ? activeColor
-                      : isDark
-                      ? 'rgba(255, 255, 255, 0.08)'
-                      : '#e2e8f0',
+                      : 'divider',
                     bgcolor: isSelected
                       ? isDark
                         ? alpha(activeColor, 0.15)
                         : alpha(activeColor, 0.08)
-                      : isDark
-                      ? 'rgba(255, 255, 255, 0.02)'
-                      : '#ffffff',
+                      : 'background.paper',
                     color: isSelected ? activeColor : 'text.secondary',
                     '&:hover': {
                       borderColor: activeColor,
@@ -267,14 +259,12 @@ export const DiagnosticProtocolsFilterBar: React.FC<DiagnosticProtocolsFilterBar
                       px: 0.6,
                       py: 0.05,
                       borderRadius: '999px',
-                      fontSize: '0.66rem',
-                      fontWeight: 700,
+                      fontSize: 'min',
+                      fontWeight: 600,
                       bgcolor: isSelected
                         ? activeColor
-                        : isDark
-                        ? 'rgba(255, 255, 255, 0.08)'
-                        : '#e2e8f0',
-                      color: isSelected ? '#ffffff' : 'text.secondary',
+                        : 'primary.soft',
+                      color: isSelected ? 'primary.contrastText' : 'text.secondary',
                     }}
                   >
                     {item.count}
@@ -292,7 +282,7 @@ export const DiagnosticProtocolsFilterBar: React.FC<DiagnosticProtocolsFilterBar
               startIcon={<FuseSvgIcon size={14}>heroicons-outline:arrow-path</FuseSvgIcon>}
               sx={{
                 textTransform: 'none',
-                fontSize: '0.75rem',
+                fontSize: 'min',
                 fontWeight: 600,
                 color: 'text.secondary',
                 '&:hover': { color: 'primary.main' },

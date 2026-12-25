@@ -23,41 +23,40 @@ export const BullClinicalHistoryHeader: React.FC<BullClinicalHistoryHeaderProps>
   onEvaluateInManga,
 }) => {
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   const getStatusBadge = () => {
     switch (computedStatus) {
       case 'APT':
         return {
-          label: 'APTO REPRODUCTOR',
-          bgcolor: isDark ? 'rgba(16, 185, 129, 0.2)' : '#dcfce7',
-          color: isDark ? '#34d399' : '#15803d',
-          border: '1px solid #86efac',
+          label: 'Apto reproductor',
+          bgcolor: theme.palette.tone.done.soft,
+          color: theme.palette.tone.done.main,
+          border: `1px solid ${theme.palette.tone.done.main}`,
           icon: 'heroicons-outline:check-badge',
         };
       case 'IN_TREATMENT':
         return {
-          label: 'EN TRATAMIENTO CLÍNICO',
-          bgcolor: isDark ? 'rgba(245, 158, 11, 0.2)' : '#fef3c7',
-          color: isDark ? '#fbbf24' : '#b45309',
-          border: '1px solid #fde047',
+          label: 'En tratamiento clínico',
+          bgcolor: theme.palette.tone.attention.soft,
+          color: theme.palette.tone.attention.main,
+          border: `1px solid ${theme.palette.tone.attention.main}`,
           icon: 'heroicons-outline:exclamation-triangle',
         };
       case 'UNFIT':
         return {
-          label: 'RECHAZO / NO APTO',
-          bgcolor: isDark ? 'rgba(239, 68, 68, 0.2)' : '#fee2e2',
-          color: isDark ? '#f87171' : '#b91c1c',
-          border: '1px solid #fca5a5',
+          label: 'Rechazo / no apto',
+          bgcolor: theme.palette.tone.danger.soft,
+          color: theme.palette.tone.danger.main,
+          border: `1px solid ${theme.palette.tone.danger.main}`,
           icon: 'heroicons-outline:x-circle',
         };
       case 'PENDING_EVALUATION':
       default:
         return {
-          label: 'PENDIENTE DE EVALUACIÓN / LAB',
-          bgcolor: isDark ? 'rgba(148, 163, 184, 0.2)' : '#f1f5f9',
-          color: isDark ? '#cbd5e1' : '#475569',
-          border: '1px solid #cbd5e1',
+          label: 'Pendiente de evaluación / lab',
+          bgcolor: theme.palette.action.hover,
+          color: theme.palette.text.secondary,
+          border: `1px solid ${theme.palette.divider}`,
           icon: 'heroicons-outline:clock',
         };
     }
@@ -72,8 +71,8 @@ export const BullClinicalHistoryHeader: React.FC<BullClinicalHistoryHeaderProps>
         p: { xs: 2.5, md: 3 },
         borderRadius: '8px',
         border: '1px solid',
-        borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-        bgcolor: isDark ? '#1e293b' : '#ffffff',
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
         boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
       }}
     >
@@ -90,10 +89,10 @@ export const BullClinicalHistoryHeader: React.FC<BullClinicalHistoryHeaderProps>
               width: 56,
               height: 56,
               borderRadius: '8px',
-              bgcolor: isDark ? 'rgba(10, 110, 209, 0.15)' : '#eff6ff',
-              color: isDark ? '#60a5fa' : '#0a6ed1',
+              bgcolor: 'primary.soft',
+              color: 'primary.main',
               border: '1.5px solid',
-              borderColor: isDark ? 'rgba(10, 110, 209, 0.3)' : '#bfdbfe',
+              borderColor: 'divider',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -108,11 +107,11 @@ export const BullClinicalHistoryHeader: React.FC<BullClinicalHistoryHeaderProps>
               <Typography
                 variant="h5"
                 sx={{
-                  fontWeight: 900,
-                  fontFamily: 'monospace',
+                  fontWeight: 600,
+                  fontVariantNumeric: 'tabular-nums',
                   letterSpacing: '0.5px',
-                  color: isDark ? '#ffffff' : '#0f172a',
-                  fontSize: { xs: '1.25rem', sm: '1.5rem' },
+                  color: 'text.primary',
+                  fontSize: { xs: 'title', sm: 'figure' },
                 }}
               >
                 {caravan.identification}
@@ -122,8 +121,8 @@ export const BullClinicalHistoryHeader: React.FC<BullClinicalHistoryHeaderProps>
                 label={badge.label}
                 icon={<FuseSvgIcon size={16}>{badge.icon}</FuseSvgIcon>}
                 sx={{
-                  fontWeight: 800,
-                  fontSize: '0.72rem',
+                  fontWeight: 600,
+                  fontSize: 'min',
                   height: 26,
                   bgcolor: badge.bgcolor,
                   color: badge.color,
@@ -138,7 +137,7 @@ export const BullClinicalHistoryHeader: React.FC<BullClinicalHistoryHeaderProps>
               sx={{
                 color: 'text.secondary',
                 mt: 0.5,
-                fontSize: '0.82rem',
+                fontSize: 'support',
               }}
             >
               {caravan.category} • {caravan.breed} {caravan.color} • {caravan.batch_name} ({caravan.farm_name})
@@ -158,13 +157,13 @@ export const BullClinicalHistoryHeader: React.FC<BullClinicalHistoryHeaderProps>
               startIcon={<FuseSvgIcon size={18}>heroicons-outline:pencil-square</FuseSvgIcon>}
               sx={{
                 width: { xs: '100%', md: 'auto' },
-                fontWeight: 700,
-                fontSize: '0.82rem',
+                fontWeight: 600,
+                fontSize: 'support',
                 textTransform: 'none',
                 borderRadius: '6px',
                 height: 38,
-                bgcolor: '#0a6ed1',
-                '&:hover': { bgcolor: '#0854a0' },
+                bgcolor: 'primary.main',
+                '&:hover': { bgcolor: 'primary.dark' },
               }}
             >
               Evaluar en Manga

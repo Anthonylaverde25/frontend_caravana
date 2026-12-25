@@ -13,7 +13,7 @@ interface DeviationsTableProps {
   onOpenOrder: (orderId: number) => void;
 }
 
-const smallSx = { display: 'block', fontSize: '0.7rem', color: 'text.secondary', lineHeight: 1.3 } as const;
+const smallSx = { display: 'block', fontSize: 'min', color: 'text.secondary', lineHeight: 1.3 } as const;
 
 /**
  * The deviations, by order: what was planned and what was done, when and by whom, and whether
@@ -57,15 +57,15 @@ export const DeviationsTable: React.FC<DeviationsTableProps> = ({ groups, select
                 </TableCell>
                 <TableCell colSpan={6} sx={{ ...textCellSx, bgcolor: groupBg }}>
                   <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
-                    <Typography sx={{ fontFamily: 'monospace', fontWeight: 800, fontSize: '0.85rem', color: 'primary.main' }}>{group.code}</Typography>
+                    <Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'data', color: 'primary.main' }}>{group.code}</Typography>
                     {group.status && (
-                      <Chip size="small" variant="outlined" color="info" label={TRANSFER_ORDER_STATUS_LABELS[group.status]} sx={{ height: 22, fontWeight: 700 }} />
+                      <Chip size="small" variant="outlined" color="info" label={TRANSFER_ORDER_STATUS_LABELS[group.status]} sx={{ height: 22, fontWeight: 600 }} />
                     )}
                     <Typography variant="caption" color="text.secondary">
                       {group.rows.length} desvío(s) · {group.pending} sin revisar
                     </Typography>
                     <Box sx={{ flex: 1 }} />
-                    <Button size="small" onClick={() => onOpenOrder(group.orderId)} sx={{ textTransform: 'none', fontWeight: 700 }}>
+                    <Button size="small" onClick={() => onOpenOrder(group.orderId)} sx={{ textTransform: 'none', fontWeight: 600 }}>
                       Abrir orden →
                     </Button>
                   </Stack>
@@ -94,16 +94,16 @@ export const DeviationsTable: React.FC<DeviationsTableProps> = ({ groups, select
                       />
                     </TableCell>
                     <TableCell sx={wrapSx}>
-                      <Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.85rem', color: 'primary.main' }}>{row.title}</Typography>
+                      <Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: 'data', color: 'primary.main' }}>{row.title}</Typography>
                       <Typography component="span" sx={smallSx}>
                         {row.caption}
                       </Typography>
                     </TableCell>
                     <TableCell sx={textCellSx}>
-                      <Chip size="small" variant="outlined" label={row.kindLabel} sx={{ height: 22, fontWeight: 700, fontSize: '0.7rem' }} />
+                      <Chip size="small" variant="outlined" label={row.kindLabel} sx={{ height: 22, fontWeight: 600, fontSize: 'min' }} />
                     </TableCell>
                     <TableCell sx={{ ...wrapSx, color: 'text.secondary' }}>{row.planned ?? '—'}</TableCell>
-                    <TableCell sx={{ ...wrapSx, fontWeight: 700 }}>{row.actual ?? '—'}</TableCell>
+                    <TableCell sx={{ ...wrapSx, fontWeight: 600 }}>{row.actual ?? '—'}</TableCell>
                     <TableCell sx={wrapSx}>
                       {formatDay(row.occurredAt)}
                       <Typography component="span" sx={smallSx}>
@@ -116,7 +116,7 @@ export const DeviationsTable: React.FC<DeviationsTableProps> = ({ groups, select
                         color={row.reviewed ? 'success' : 'warning'}
                         variant={row.reviewed ? 'filled' : 'outlined'}
                         label={row.reviewed ? 'Revisado' : 'Sin revisar'}
-                        sx={{ height: 22, fontWeight: 700, fontSize: '0.7rem' }}
+                        sx={{ height: 22, fontWeight: 600, fontSize: 'min' }}
                       />
                       {row.reviewed && (
                         <Typography component="span" sx={{ ...smallSx, fontStyle: 'italic', mt: 0.25 }}>

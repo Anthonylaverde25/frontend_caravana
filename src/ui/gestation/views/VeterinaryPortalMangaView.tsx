@@ -408,7 +408,7 @@ export const VeterinaryPortalMangaView: React.FC<
   if (isLoading) {
     return (
       <div className="flex justify-center py-20">
-        <div className="h-8 w-8 animate-spin rounded-full border-3 border-emerald-800 border-t-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-3 border-(--mui-palette-primary-main) border-t-transparent" />
       </div>
     );
   }

@@ -51,7 +51,7 @@ export const WithdrawalDestinationsSection: React.FC<WithdrawalDestinationsSecti
 		<Box>
 			<Typography
 				variant="caption"
-				sx={{ fontWeight: 800, textTransform: 'uppercase', color: 'text.secondary', mb: 1, display: 'block' }}
+				sx={{ fontWeight: 600, color: 'text.secondary', mb: 1, display: 'block' }}
 			>
 				2. Lote(s) de Destino para la Torada ({bulls.length} machos)
 			</Typography>
@@ -118,8 +118,8 @@ export const WithdrawalDestinationsSection: React.FC<WithdrawalDestinationsSecti
 					<Table size="small">
 						<TableHead sx={{ bgcolor: (theme) => theme.palette.action.hover }}>
 							<TableRow>
-								<TableCell sx={{ fontWeight: 700, fontSize: '0.72rem' }}>Toro</TableCell>
-								<TableCell sx={{ fontWeight: 700, fontSize: '0.72rem' }}>Lote Destino</TableCell>
+								<TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Toro</TableCell>
+								<TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Lote Destino</TableCell>
 							</TableRow>
 						</TableHead>
 						<TableBody>
@@ -132,7 +132,7 @@ export const WithdrawalDestinationsSection: React.FC<WithdrawalDestinationsSecti
 										<TableCell sx={{ py: 1 }}>
 											<Typography
 												variant="body2"
-												sx={{ fontWeight: 800, fontFamily: 'monospace', color: '#2563eb' }}
+												sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: 'primary.main' }}
 											>
 												#{bull.identification}
 											</Typography>

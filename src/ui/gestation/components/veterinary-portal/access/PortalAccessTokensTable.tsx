@@ -71,7 +71,7 @@ export const PortalAccessTokensTable: React.FC<Props> = ({
       <Box sx={{ flex: 1 }}>
         <Typography
           variant="subtitle1"
-          sx={{ fontWeight: 700, lineHeight: 1.2 }}
+          sx={{ fontWeight: 600, lineHeight: 1.2 }}
         >
           Accesos emitidos
         </Typography>
@@ -82,7 +82,7 @@ export const PortalAccessTokensTable: React.FC<Props> = ({
       <Chip
         size="small"
         label={tokens.length}
-        sx={{ fontWeight: 700, borderRadius: "6px" }}
+        sx={{ fontWeight: 600, borderRadius: "6px" }}
       />
     </Stack>
 
@@ -90,13 +90,13 @@ export const PortalAccessTokensTable: React.FC<Props> = ({
       <Table size="small">
         <TableHead>
           <TableRow>
-            <TableCell sx={{ fontWeight: 700 }}>Profesional</TableCell>
-            <TableCell sx={{ fontWeight: 700 }}>Motivo</TableCell>
-            <TableCell sx={{ fontWeight: 700 }}>Alcance</TableCell>
-            <TableCell sx={{ fontWeight: 700 }}>Vence</TableCell>
-            <TableCell sx={{ fontWeight: 700 }}>Usos</TableCell>
-            <TableCell sx={{ fontWeight: 700 }}>Estado</TableCell>
-            <TableCell sx={{ fontWeight: 700 }} align="right">
+            <TableCell sx={{ fontWeight: 600 }}>Profesional</TableCell>
+            <TableCell sx={{ fontWeight: 600 }}>Motivo</TableCell>
+            <TableCell sx={{ fontWeight: 600 }}>Alcance</TableCell>
+            <TableCell sx={{ fontWeight: 600 }}>Vence</TableCell>
+            <TableCell sx={{ fontWeight: 600 }}>Usos</TableCell>
+            <TableCell sx={{ fontWeight: 600 }}>Estado</TableCell>
+            <TableCell sx={{ fontWeight: 600 }} align="right">
               Acciones
             </TableCell>
           </TableRow>
@@ -130,7 +130,7 @@ export const PortalAccessTokensTable: React.FC<Props> = ({
               return (
                 <TableRow key={token.id} hover>
                   <TableCell>
-                    <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
                       {token.veterinarian_name}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">

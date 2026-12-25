@@ -29,7 +29,7 @@ interface CloseConfirmationStepProps {
 function Figure({ label, value, tone }: { label: string; value: string | number; tone?: string }) {
   return (
     <Paper variant="outlined" sx={{ p: 1.5, borderRadius: '8px', textAlign: 'center' }}>
-      <Typography variant="h6" sx={{ fontWeight: 800, color: tone ?? 'text.primary' }}>
+      <Typography variant="h6" sx={{ fontWeight: 600, color: tone ?? 'text.primary' }}>
         {value}
       </Typography>
       <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
@@ -75,9 +75,9 @@ export default function CloseConfirmationStep({
       {projection.stillPending > 0 && (
         <Alert
           severity="warning"
-          sx={{ fontSize: '0.8rem' }}
+          sx={{ fontSize: 'support' }}
           action={
-            <Button color="inherit" size="small" onClick={onLoadPending} sx={{ textTransform: 'none', fontWeight: 700 }}>
+            <Button color="inherit" size="small" onClick={onLoadPending} sx={{ textTransform: 'none', fontWeight: 600 }}>
               Cargarlos
             </Button>
           }
@@ -126,7 +126,7 @@ export default function CloseConfirmationStep({
       </Typography>
 
       <Box>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>Rondas</Typography>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>Rondas</Typography>
         {diagnosis.rounds.map((round) => (
           <Typography key={round.id} variant="body2" color="text.secondary">
             Ronda {round.number} · {formatDay(round.round_date)}: {round.diagnosed} vientres ({round.pregnant} preñadas, {round.empty} vacías
@@ -141,7 +141,7 @@ export default function CloseConfirmationStep({
       </Box>
 
       {openIncidents.length > 0 && (
-        <Alert severity="warning" sx={{ fontSize: '0.8rem' }}>
+        <Alert severity="warning" sx={{ fontSize: 'support' }}>
           {openIncidents.length} novedad(es) abierta(s): no impiden cerrar.
           {openIncidents.map((incident) => (
             <Typography key={incident.id} variant="caption" sx={{ display: 'block' }}>• {incident.detail}</Typography>

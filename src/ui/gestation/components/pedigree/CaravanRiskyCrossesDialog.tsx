@@ -116,7 +116,7 @@ export default function CaravanRiskyCrossesDialog({
 		>
 			<DialogTitle sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
 				<Box>
-					<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+					<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
 						Auditoría de Cruces Riesgosos · {formatNodeTag(caravan.identification, caravan.label)}
 					</Typography>
 					<Typography variant="caption" color="text.secondary">
@@ -138,20 +138,20 @@ export default function CaravanRiskyCrossesDialog({
 					<Stack spacing={2.5}>
 						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(4, 1fr)' }, gap: 1.5 }}>
 							<Paper variant="outlined" sx={{ p: 1.5, borderRadius: '6px' }}>
-								<Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase' }}>Evaluados</Typography>
-								<Typography variant="h5" sx={{ fontWeight: 900 }}>{summary?.pairs ?? candidateIds.length}</Typography>
+								<Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', }}>Evaluados</Typography>
+								<Typography variant="h5" sx={{ fontWeight: 600 }}>{summary?.pairs ?? candidateIds.length}</Typography>
 							</Paper>
 							<Paper variant="outlined" sx={{ p: 1.5, borderRadius: '6px' }}>
-								<Typography variant="caption" sx={{ fontWeight: 700, color: 'success.main', textTransform: 'uppercase' }}>Seguros (&lt; 3.1%)</Typography>
-								<Typography variant="h5" sx={{ fontWeight: 900, color: 'success.main' }}>{safeCount}</Typography>
+								<Typography variant="caption" sx={{ fontWeight: 600, color: 'success.main', }}>Seguros (&lt; 3.1%)</Typography>
+								<Typography variant="h5" sx={{ fontWeight: 600, color: 'success.main' }}>{safeCount}</Typography>
 							</Paper>
 							<Paper variant="outlined" sx={{ p: 1.5, borderRadius: '6px' }}>
-								<Typography variant="caption" sx={{ fontWeight: 700, color: 'error.main', textTransform: 'uppercase' }}>Cruces en Riesgo</Typography>
-								<Typography variant="h5" sx={{ fontWeight: 900, color: 'error.main' }}>{riskyCount}</Typography>
+								<Typography variant="caption" sx={{ fontWeight: 600, color: 'error.main', }}>Cruces en Riesgo</Typography>
+								<Typography variant="h5" sx={{ fontWeight: 600, color: 'error.main' }}>{riskyCount}</Typography>
 							</Paper>
 							<Paper variant="outlined" sx={{ p: 1.5, borderRadius: '6px' }}>
-								<Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase' }}>Sin pedigrí</Typography>
-								<Typography variant="h5" sx={{ fontWeight: 900 }}>{summary?.unknown ?? 0}</Typography>
+								<Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', }}>Sin pedigrí</Typography>
+								<Typography variant="h5" sx={{ fontWeight: 600 }}>{summary?.unknown ?? 0}</Typography>
 							</Paper>
 						</Box>
 
@@ -188,7 +188,7 @@ export default function CaravanRiskyCrossesDialog({
 											setFilterSeverity(sev);
 											setPage(0);
 										}}
-										sx={{ fontWeight: 700 }}
+										sx={{ fontWeight: 600 }}
 									/>
 								))}
 							</Stack>
@@ -199,11 +199,11 @@ export default function CaravanRiskyCrossesDialog({
 								<Table size="small" stickyHeader>
 									<TableHead>
 										<TableRow>
-											<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>#</TableCell>
-											<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>{isMale ? 'Vientre' : 'Reproductor'}</TableCell>
-											<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Consanguinidad (Fx)</TableCell>
-											<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem' }}>Vínculo</TableCell>
-											<TableCell sx={{ fontWeight: 800, fontSize: '0.72rem', textAlign: 'center' }}>Acción</TableCell>
+											<TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>#</TableCell>
+											<TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>{isMale ? 'Vientre' : 'Reproductor'}</TableCell>
+											<TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Consanguinidad (Fx)</TableCell>
+											<TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Vínculo</TableCell>
+											<TableCell sx={{ fontWeight: 600, fontSize: 'support', textAlign: 'center' }}>Acción</TableCell>
 										</TableRow>
 									</TableHead>
 									<TableBody>
@@ -212,14 +212,14 @@ export default function CaravanRiskyCrossesDialog({
 											return (
 												<TableRow key={`${pair.bull_id}-${pair.female_id}`} hover>
 													<TableCell>{page * rowsPerPage + idx + 1}</TableCell>
-													<TableCell sx={{ fontFamily: 'monospace', fontWeight: 800 }}>
+													<TableCell sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
 														{isMale ? pair.female_label : pair.bull_label}
 													</TableCell>
 													<TableCell>
 														<Chip
 															size="small"
 															label={formatInbreedingBadge(pair.f, pair.risk)}
-															sx={{ fontWeight: 700, bgcolor: palette.bg, color: palette.text, border: '1px solid', borderColor: palette.border }}
+															sx={{ fontWeight: 600, bgcolor: palette.bg, color: palette.text, border: '1px solid', borderColor: palette.border }}
 														/>
 													</TableCell>
 													<TableCell>{pair.relationship_label}</TableCell>
@@ -232,7 +232,7 @@ export default function CaravanRiskyCrossesDialog({
 																onClose();
 																onOpenMatingAdvisor(pair.female_id, pair.bull_id);
 															}}
-															sx={{ textTransform: 'none', fontWeight: 700, fontSize: '0.7rem' }}
+															sx={{ textTransform: 'none', fontWeight: 600, fontSize: 'min' }}
 														>
 															Simular
 														</Button>
@@ -269,7 +269,7 @@ export default function CaravanRiskyCrossesDialog({
 			</DialogContent>
 
 			<DialogActions sx={{ p: 2, px: 3, bgcolor: 'background.default', borderTop: 1, borderColor: 'divider', justifyContent: 'flex-end' }}>
-				<Button variant="contained" onClick={onClose} sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}>
+				<Button variant="contained" onClick={onClose} sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}>
 					Cerrar
 				</Button>
 			</DialogActions>

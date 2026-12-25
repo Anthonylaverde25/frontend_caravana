@@ -39,7 +39,7 @@ export const WeaningBatchActionsCell: React.FC<WeaningBatchActionsCellProps> = (
             onClick={() => onOpenDetailDrawer(batch)}
             sx={{
               color: 'text.secondary',
-              '&:hover': { color: '#8b5cf6', bgcolor: 'rgba(139, 92, 246, 0.08)' },
+              '&:hover': { color: 'primary.main', bgcolor: 'primary.soft' },
             }}
           >
             <FuseSvgIcon size={18}>heroicons-outline:eye</FuseSvgIcon>

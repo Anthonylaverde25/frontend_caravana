@@ -13,7 +13,7 @@ export const PERIOD_LABELS: Record<PeriodFilter, string> = {
 
 const SHORT_LABELS: Record<WeaningDeviationKind, string> = { ...WEANING_DEVIATION_LABELS, WEANING_TYPE: 'Tipo', LATE: 'Tardío' };
 
-const toggleSx = { px: 1.5, textTransform: 'none', fontWeight: 600, fontSize: '0.8rem', whiteSpace: 'nowrap' } as const;
+const toggleSx = { px: 1.5, textTransform: 'none', fontWeight: 600, fontSize: 'support', whiteSpace: 'nowrap' } as const;
 
 interface DeviationsFilterBarProps {
   search: string;
@@ -56,10 +56,10 @@ export const DeviationsFilterBar: React.FC<DeviationsFilterBarProps> = (props) =
       value={props.period}
       onChange={(e) => props.onPeriod(e.target.value as PeriodFilter)}
       inputProps={{ 'aria-label': 'Período' }}
-      sx={{ minWidth: 170, '& .MuiOutlinedInput-root': { borderRadius: '6px', bgcolor: 'background.paper', fontSize: '0.84rem' } }}
+      sx={{ minWidth: 170, '& .MuiOutlinedInput-root': { borderRadius: '6px', bgcolor: 'background.paper', fontSize: 'support' } }}
     >
       {(Object.keys(PERIOD_LABELS) as PeriodFilter[]).map((key) => (
-        <MenuItem key={key} value={key} sx={{ fontSize: '0.84rem' }}>
+        <MenuItem key={key} value={key} sx={{ fontSize: 'support' }}>
           {PERIOD_LABELS[key]}
         </MenuItem>
       ))}
@@ -70,7 +70,7 @@ export const DeviationsFilterBar: React.FC<DeviationsFilterBarProps> = (props) =
         onDelete={props.onClearOrder}
         color="primary"
         variant="outlined"
-        sx={{ fontWeight: 700, fontFamily: 'monospace', height: 32 }}
+        sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums', height: 32 }}
       />
     )}
     <ToggleButtonGroup

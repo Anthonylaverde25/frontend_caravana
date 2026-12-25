@@ -11,7 +11,7 @@ export default function HealthRetirementChip({ bull }: { bull: BullRetiredForHea
 				size="small"
 				color="warning"
 				variant="outlined"
-				sx={{ height: 20, fontSize: '0.65rem', fontWeight: 800 }}
+				sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
 			/>
 		</Tooltip>
 	);

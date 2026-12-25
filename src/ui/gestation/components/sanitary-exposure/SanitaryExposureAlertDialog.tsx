@@ -42,10 +42,10 @@ function SanitaryExposureAlertDialog({ alertId, onClose }: SanitaryExposureAlert
 		<Dialog open={alertId !== null} onClose={onClose} fullWidth maxWidth="md" PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
 			<Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
 				<Stack direction="row" spacing={1.5} alignItems="center">
-					<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+					<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
 						Novedad sanitaria{alert ? ` · ${alert.bull.identification}` : ''}
 					</Typography>
-					{alert && <Chip size="small" label={isOpen ? 'ABIERTA' : 'RESUELTA'} color={isOpen ? 'error' : 'default'} sx={{ fontWeight: 700 }} />}
+					{alert && <Chip size="small" label={isOpen ? 'Abierta' : 'Resuelta'} color={isOpen ? 'error' : 'default'} sx={{ fontWeight: 600 }} />}
 				</Stack>
 				<IconButton onClick={onClose} size="small" sx={{ color: 'primary.main' }}>
 					<FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
@@ -59,16 +59,16 @@ function SanitaryExposureAlertDialog({ alertId, onClose }: SanitaryExposureAlert
 					</Box>
 				) : (
 					<Stack spacing={2}>
-						<Alert severity={isOpen ? 'error' : 'success'} sx={{ fontSize: '0.85rem' }}>
+						<Alert severity={isOpen ? 'error' : 'success'} sx={{ fontSize: 'data' }}>
 							{alert.detail}
 						</Alert>
 
 						{isOpen && alert.bull_active_order && (
 							<Alert
 								severity="warning"
-								sx={{ fontSize: '0.8rem', alignItems: 'center' }}
+								sx={{ fontSize: 'support', alignItems: 'center' }}
 								action={
-									<Button size="small" color="inherit" variant="outlined" onClick={() => setRetiring(true)} sx={{ textTransform: 'none', fontWeight: 700 }}>
+									<Button size="small" color="inherit" variant="outlined" onClick={() => setRetiring(true)} sx={{ textTransform: 'none', fontWeight: 600 }}>
 										Retirar toro
 									</Button>
 								}
@@ -78,12 +78,12 @@ function SanitaryExposureAlertDialog({ alertId, onClose }: SanitaryExposureAlert
 						)}
 
 						{!isOpen && alert.resolution && (
-							<Alert severity="info" sx={{ fontSize: '0.8rem' }}>
+							<Alert severity="info" sx={{ fontSize: 'support' }}>
 								Resuelta{alert.resolved_by ? ` por ${alert.resolved_by}` : ''}: {alert.resolution}
 							</Alert>
 						)}
 
-						<Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
+						<Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
 							Vientres expuestos ({alert.reviewed_count}/{alert.females_count} revisados)
 						</Typography>
 
@@ -100,7 +100,7 @@ function SanitaryExposureAlertDialog({ alertId, onClose }: SanitaryExposureAlert
 									inputProps={{ maxLength: 255 }}
 									sx={{ bgcolor: 'action.hover', flex: 1 }}
 								/>
-								<Button variant="outlined" onClick={handleReview} disabled={review.isPending} sx={{ textTransform: 'none', fontWeight: 700 }}>
+								<Button variant="outlined" onClick={handleReview} disabled={review.isPending} sx={{ textTransform: 'none', fontWeight: 600 }}>
 									Marcar {selectedIds.length} como revisada(s)
 								</Button>
 							</Stack>
@@ -117,7 +117,7 @@ function SanitaryExposureAlertDialog({ alertId, onClose }: SanitaryExposureAlert
 					<Button
 						variant="contained"
 						onClick={() => setResolving(true)}
-						sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
+						sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
 					>
 						Resolver novedad
 					</Button>

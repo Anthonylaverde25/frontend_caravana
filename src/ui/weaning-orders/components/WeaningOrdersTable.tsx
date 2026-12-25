@@ -102,7 +102,7 @@ export const WeaningOrdersTable: React.FC<WeaningOrdersTableProps> = ({ orders, 
         rowsPerPageOptions={[10, 15, 25, 50]}
         labelRowsPerPage="Filas por página:"
         labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
-        sx={{ borderTop: 1, borderColor: border, bgcolor: isDark ? 'rgba(255, 255, 255, 0.01)' : '#fafafa' }}
+        sx={{ borderTop: 1, borderColor: border, bgcolor: 'background.default' }}
       />
     </Paper>
   );

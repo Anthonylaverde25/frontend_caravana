@@ -297,11 +297,11 @@ export const VeterinaryPortalLayout: React.FC<Props> = ({
 
   if (loadingSession) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center bg-slate-50 p-4">
+      <div className="flex h-screen flex-col items-center justify-center bg-(--mui-palette-background-default) p-4">
         <div className="flex flex-col items-center gap-4">
           <Logo size="medium" />
-          <div className="flex items-center gap-2 text-emerald-800 font-semibold text-xs mt-2">
-            <div className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-700 border-t-transparent" />
+          <div className="flex items-center gap-2 text-(--mui-palette-primary-main) font-semibold text-xs mt-2">
+            <div className="h-4 w-4 animate-spin rounded-full border-2 border-(--mui-palette-primary-main) border-t-transparent" />
             <span>Cargando Portal Veterinario...</span>
           </div>
         </div>
@@ -311,8 +311,8 @@ export const VeterinaryPortalLayout: React.FC<Props> = ({
 
   if (isExternalDoor && !isProfessional) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-100 p-4">
-        <div className="mx-auto my-12 max-w-lg rounded-xl border border-rose-200 bg-white p-6 sm:p-8 text-center shadow-md">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-(--mui-palette-background-default) p-4">
+        <div className="mx-auto my-12 max-w-lg rounded-xl border border-rose-200 bg-(--mui-palette-background-paper) p-6 sm:p-8 text-center shadow-md">
           <div className="flex justify-center mb-5">
             <Logo size="small" />
           </div>
@@ -321,14 +321,14 @@ export const VeterinaryPortalLayout: React.FC<Props> = ({
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
-          <h2 className="mb-2 text-lg font-bold text-slate-900">Acceso Denegado o Vencido</h2>
-          <p className="text-sm text-slate-600 mb-6">
+          <h2 className="mb-2 text-lg font-semibold text-(--mui-palette-text-primary)">Acceso Denegado o Vencido</h2>
+          <p className="text-sm text-(--mui-palette-text-secondary) mb-6">
             {apiErrorMessage(
               sessionError,
               "El enlace de acceso temporal no es válido o ha expirado. Por favor solicite una nueva invitación al administrador del establecimiento.",
             )}
           </p>
-          <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs text-slate-500">
+          <div className="rounded-lg bg-(--mui-palette-background-default) border border-(--mui-palette-divider) p-3 text-xs text-(--mui-palette-text-secondary)">
             Plataforma <strong>RXNA Sistema Ganadero</strong> · Módulo de Actas Veterinarias
           </div>
         </div>
@@ -394,7 +394,7 @@ export const VeterinaryPortalLayout: React.FC<Props> = ({
 
   return (
     <VeterinaryPortalContext.Provider value={contextValue}>
-      <div className="min-h-screen bg-slate-100 font-sans text-slate-800 antialiased">
+      <div className="min-h-screen bg-(--mui-palette-background-default) font-sans text-(--mui-palette-text-primary) antialiased">
         {/* Top Integrated Portal Header Unit (ShellBar + Tabs, 0px gap, full width) */}
         <div className="w-full shadow-sm">
           <PortalFioriShellBar
@@ -406,7 +406,7 @@ export const VeterinaryPortalLayout: React.FC<Props> = ({
           />
 
           {showSupervisionBar && (
-            <div className="w-full border-b border-divider bg-amber-50/50 px-4 py-2 sm:px-6">
+            <div className="w-full border-b border-(--mui-palette-divider) bg-(--mui-palette-tone-attention-soft) px-4 py-2 sm:px-6">
               <div className="mx-auto max-w-[1720px]">
                 <PortalSupervisionBar
                   veterinarians={veterinarians}

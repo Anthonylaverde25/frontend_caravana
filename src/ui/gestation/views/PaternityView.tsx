@@ -24,7 +24,7 @@ export default function PaternityView() {
           disabled={isSaving}
           onClick={submit}
           startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : <FuseSvgIcon size={18}>heroicons-outline:check</FuseSvgIcon>}
-          sx={{ px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
+          sx={{ px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
         >
           Confirmar {state.chosenCount} paternidad(es)
         </Button>

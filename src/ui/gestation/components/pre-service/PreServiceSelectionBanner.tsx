@@ -18,7 +18,7 @@ export const PreServiceSelectionBanner: React.FC<PreServiceSelectionBannerProps>
 
   if (selectedCount === 0) return null;
 
-  const primaryColor = isDark ? '#60a5fa' : '#0a6ed1';
+  const primaryColor = theme.palette.primary.main;
 
   return (
     <Paper
@@ -53,14 +53,14 @@ export const PreServiceSelectionBanner: React.FC<PreServiceSelectionBannerProps>
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontWeight: 700,
-            fontSize: '0.85rem',
+            fontWeight: 600,
+            fontSize: 'data',
           }}
         >
           {selectedCount}
         </Box>
         <Box>
-          <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary', lineHeight: 1.2 }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}>
             {selectedCount === 1 ? '1 toro seleccionado' : `${selectedCount} toros seleccionados`} para manga
           </Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -75,7 +75,7 @@ export const PreServiceSelectionBanner: React.FC<PreServiceSelectionBannerProps>
           onClick={onClearSelection}
           sx={{
             textTransform: 'none',
-            fontSize: '0.8rem',
+            fontSize: 'support',
             color: 'text.secondary',
             '&:hover': { color: 'text.primary' },
           }}
@@ -96,7 +96,7 @@ export const PreServiceSelectionBanner: React.FC<PreServiceSelectionBannerProps>
             py: 0.75,
             bgcolor: primaryColor,
             '&:hover': {
-              bgcolor: isDark ? '#3b82f6' : '#0854a0',
+              bgcolor: 'primary.dark',
             },
           }}
         >

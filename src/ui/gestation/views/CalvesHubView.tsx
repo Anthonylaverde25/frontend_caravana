@@ -183,7 +183,7 @@ export default function CalvesHubView({ tab: tabProp, starting }: CalvesHubViewP
 								<FuseSvgIcon size={18}>heroicons-outline:check</FuseSvgIcon>
 							)
 						}
-						sx={{ px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
+						sx={{ px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
 					>
 						Confirmar {paternityState.chosenCount} paternidad(es)
 					</Button>

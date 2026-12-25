@@ -45,7 +45,7 @@ export const WeaningBatchDataTable: React.FC<WeaningBatchDataTableProps> = ({
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(15);
 
-  const headerBg = isDark ? '#1e293b' : '#f8fafc';
+  const headerBg = theme.palette.background.default;
 
   // Counts for filter pills
   const counts = useMemo(() => {
@@ -112,16 +112,14 @@ export const WeaningBatchDataTable: React.FC<WeaningBatchDataTableProps> = ({
   };
 
   const headerCellStyle = {
-    fontWeight: 700,
-    fontSize: '0.74rem',
-    textTransform: 'uppercase',
-    letterSpacing: '0.04em',
+    fontWeight: 600,
+    fontSize: 'support',
     color: 'text.secondary',
     py: 1.25,
     px: 1.5,
     borderBottom: '1px solid',
     borderRight: '1px solid',
-    borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+    borderColor: 'divider',
     whiteSpace: 'nowrap',
   };
 
@@ -155,10 +153,10 @@ export const WeaningBatchDataTable: React.FC<WeaningBatchDataTableProps> = ({
             borderRadius: '8px',
             textAlign: 'center',
             bgcolor: 'background.paper',
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+            borderColor: 'divider',
           }}
         >
-          <CircularProgress size={36} sx={{ color: '#8b5cf6' }} />
+          <CircularProgress size={36} sx={{ color: 'primary.main' }} />
           <Typography variant="body2" sx={{ mt: 2, color: 'text.secondary' }}>
             Cargando lotes de destete y parámetros zootécnicos...
           </Typography>
@@ -171,7 +169,7 @@ export const WeaningBatchDataTable: React.FC<WeaningBatchDataTableProps> = ({
             borderRadius: '8px',
             textAlign: 'center',
             bgcolor: 'background.paper',
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+            borderColor: 'divider',
           }}
         >
           <Box
@@ -181,8 +179,8 @@ export const WeaningBatchDataTable: React.FC<WeaningBatchDataTableProps> = ({
               mx: 'auto',
               mb: 2,
               borderRadius: '50%',
-              bgcolor: isDark ? 'rgba(139, 92, 246, 0.12)' : '#f5f3ff',
-              color: '#8b5cf6',
+              bgcolor: 'background.default',
+              color: 'primary.main',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -190,7 +188,7 @@ export const WeaningBatchDataTable: React.FC<WeaningBatchDataTableProps> = ({
           >
             <FuseSvgIcon size={26}>heroicons-outline:clock</FuseSvgIcon>
           </Box>
-          <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1rem', mb: 0.5 }}>
+          <Typography variant="h6" sx={{ fontWeight: 600, fontSize: 'section', mb: 0.5 }}>
             No se encontraron lotes de destete
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 460, mx: 'auto', mb: 3 }}>
@@ -205,10 +203,10 @@ export const WeaningBatchDataTable: React.FC<WeaningBatchDataTableProps> = ({
               startIcon={<FuseSvgIcon size={18}>heroicons-outline:plus</FuseSvgIcon>}
               sx={{
                 borderRadius: '6px',
-                fontWeight: 700,
+                fontWeight: 600,
                 textTransform: 'none',
-                bgcolor: '#8b5cf6',
-                '&:hover': { bgcolor: '#7c3aed' },
+                bgcolor: 'primary.main',
+                '&:hover': { bgcolor: 'primary.dark' },
               }}
             >
               Crear Primer Lote de Destete
@@ -219,7 +217,7 @@ export const WeaningBatchDataTable: React.FC<WeaningBatchDataTableProps> = ({
         <Paper
           sx={{
             border: 1,
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+            borderColor: 'divider',
             borderRadius: '8px',
             overflow: 'hidden',
             bgcolor: 'background.paper',
@@ -273,8 +271,8 @@ export const WeaningBatchDataTable: React.FC<WeaningBatchDataTableProps> = ({
             labelDisplayedRows={({ from, to, count }) => `${from}-${to} de ${count !== -1 ? count : `más de ${to}`}`}
             sx={{
               borderTop: '1px solid',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-              bgcolor: isDark ? '#1e293b' : '#ffffff',
+              borderColor: 'divider',
+              bgcolor: 'background.paper',
             }}
           />
         </Paper>

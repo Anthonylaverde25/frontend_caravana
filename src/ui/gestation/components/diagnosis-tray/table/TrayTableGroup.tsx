@@ -37,14 +37,14 @@ export default function TrayTableGroup({ section, columns, caravans, batchNameOf
               heroicons-outline:chevron-right
             </FuseSvgIcon>
             <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: `${color}.main`, flexShrink: 0 }} />
-            <Typography sx={{ fontSize: '0.82rem', fontWeight: 700, whiteSpace: 'nowrap' }}>{section.title}</Typography>
+            <Typography sx={{ fontSize: 'support', fontWeight: 600, whiteSpace: 'nowrap' }}>{section.title}</Typography>
             <Box
               component="span"
-              sx={{ fontFamily: 'monospace', fontSize: '0.75rem', fontWeight: 600, color: `${color}.main`, bgcolor: 'background.paper', borderRadius: '999px', px: 1, py: 0.25 }}
+              sx={{ fontVariantNumeric: 'tabular-nums', fontSize: 'min', fontWeight: 600, color: `${color}.main`, bgcolor: 'background.paper', borderRadius: '999px', px: 1, py: 0.25 }}
             >
               {section.orders.length}
             </Box>
-            <Typography noWrap sx={{ fontSize: '0.75rem', color: 'text.secondary', textAlign: 'left' }}>
+            <Typography noWrap sx={{ fontSize: 'min', color: 'text.secondary', textAlign: 'left' }}>
               {section.subtitle}
             </Typography>
           </ButtonBase>

@@ -6,7 +6,7 @@ import {
   InputAdornment,
   Box,
   Button,
-  alpha,
+  alpha, useTheme,
 } from "@mui/material";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 
@@ -40,9 +40,9 @@ export const PortalDirectoryFilterBar: React.FC<Props> = ({
   filterStatus,
   onFilterChange,
   totalRecordsCount,
-  isDark,
 }) => {
-  const active = isDark ? "#60a5fa" : "#0a6ed1";
+  const theme = useTheme();
+  const active = theme.palette.primary.main;
 
   return (
     <Paper
@@ -51,8 +51,8 @@ export const PortalDirectoryFilterBar: React.FC<Props> = ({
         p: 2,
         borderRadius: "8px",
         border: "1px solid",
-        borderColor: isDark ? "rgba(255, 255, 255, 0.08)" : "#e2e8f0",
-        bgcolor: isDark ? "#1e293b" : "#ffffff",
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
         boxShadow: "0 1px 2px rgba(0,0,0,0.02)",
       }}
     >
@@ -73,7 +73,7 @@ export const PortalDirectoryFilterBar: React.FC<Props> = ({
             maxWidth: { md: 400 },
             "& .MuiOutlinedInput-root": {
               borderRadius: "6px",
-              fontSize: "0.85rem",
+              fontSize: 'data',
             },
           }}
           InputProps={{
@@ -102,8 +102,8 @@ export const PortalDirectoryFilterBar: React.FC<Props> = ({
               p: 0.25,
               borderRadius: "8px",
               border: "1px solid",
-              borderColor: isDark ? "rgba(255, 255, 255, 0.08)" : "#e2e8f0",
-              bgcolor: isDark ? "rgba(255, 255, 255, 0.04)" : "#f8fafc",
+              borderColor: 'divider',
+              bgcolor: 'background.default',
             }}
           >
             {FILTER_ITEMS.map((item) => {
@@ -118,18 +118,16 @@ export const PortalDirectoryFilterBar: React.FC<Props> = ({
                     px: 1.25,
                     height: 26,
                     borderRadius: "6px",
-                    fontSize: "0.72rem",
+                    fontSize: 'min',
                     fontWeight: isSelected ? 600 : 500,
                     textTransform: "none",
                     lineHeight: 1.2,
-                    color: isSelected ? active : isDark ? "#94a3b8" : "#64748b",
+                    color: isSelected ? active : 'text.secondary',
                     bgcolor: isSelected ? alpha(active, 0.12) : "transparent",
                     "&:hover": {
                       bgcolor: isSelected
                         ? alpha(active, 0.16)
-                        : isDark
-                          ? "rgba(255, 255, 255, 0.07)"
-                          : "#edf1f5",
+                        : 'action.hover',
                     },
                     transition: "background-color 160ms ease, color 160ms ease",
                   }}

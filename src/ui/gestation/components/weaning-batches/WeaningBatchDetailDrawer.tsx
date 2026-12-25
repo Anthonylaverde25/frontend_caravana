@@ -72,10 +72,10 @@ export const WeaningBatchDetailDrawer: React.FC<WeaningBatchDetailDrawerProps> =
 
         {currentBatch?.observaciones && (
           <Box sx={{ mt: 2, p: 1.5, borderRadius: '6px', bgcolor: 'action.hover' }}>
-            <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', display: 'block', mb: 0.5 }}>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', mb: 0.5 }}>
               Observaciones / Notas:
             </Typography>
-            <Typography variant="body2" sx={{ fontSize: '0.8rem', color: 'text.primary' }}>
+            <Typography variant="body2" sx={{ fontSize: 'support', color: 'text.primary' }}>
               {currentBatch.observaciones}
             </Typography>
           </Box>

@@ -29,9 +29,9 @@ export const PostpartumRestNotice: React.FC<PostpartumRestNoticeProps> = ({
 	return (
 		<Alert
 			severity={notFit.length > 0 ? 'error' : 'warning'}
-			sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.5, '& .MuiAlert-message': { width: '100%' } }}
+			sx={{ borderRadius: '6px', fontSize: 'support', py: 0.5, '& .MuiAlert-message': { width: '100%' } }}
 		>
-			<Typography sx={{ fontSize: '0.8rem', fontWeight: 600 }}>
+			<Typography sx={{ fontSize: 'support', fontWeight: 600 }}>
 				{females.length === 1 ? '1 vientre entra' : `${females.length} vientres entran`} sin completar los{' '}
 				{restDays} días de descanso después del parto
 				{notFit.length > 0 && fitLater > 0
@@ -47,7 +47,7 @@ export const PostpartumRestNotice: React.FC<PostpartumRestNoticeProps> = ({
 					<Typography
 						key={female.caravan_id}
 						component="li"
-						sx={{ fontSize: '0.8rem' }}
+						sx={{ fontSize: 'support' }}
 					>
 						<strong>{female.identification}</strong>: {postpartumRestLine(female)}
 					</Typography>
@@ -64,7 +64,7 @@ export const PostpartumRestNotice: React.FC<PostpartumRestNoticeProps> = ({
 						/>
 					}
 					label={
-						<Typography sx={{ fontSize: '0.8rem' }}>
+						<Typography sx={{ fontSize: 'support' }}>
 							{notFit.length === 1 ? 'La incluyo igual' : 'Las incluyo igual'}
 						</Typography>
 					}

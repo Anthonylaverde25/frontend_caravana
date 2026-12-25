@@ -75,9 +75,9 @@ const ExecuteBirthOrderContent: React.FC<{ order: BirthOrder; onClose: () => voi
     <>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 1.5 }}>
         <Box>
-          <Typography sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+          <Typography sx={{ fontSize: 'section', fontWeight: 600 }}>
             Registrar recorrida ·{' '}
-            <Box component="span" sx={{ fontFamily: 'monospace' }}>
+            <Box component="span" sx={{ fontVariantNumeric: 'tabular-nums' }}>
               {order.code}
             </Box>
           </Typography>

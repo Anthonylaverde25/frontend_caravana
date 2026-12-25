@@ -53,7 +53,7 @@ export function SeparationWeaningDialogContent({ message, onConfirm, onCancel }:
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					Se separan crías de su madre
 				</Typography>
@@ -116,7 +116,7 @@ export function SeparationWeaningDialogContent({ message, onConfirm, onCancel }:
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 4,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

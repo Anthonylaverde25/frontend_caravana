@@ -159,13 +159,13 @@ export const WeaningCalvesByBatchSelector: React.FC<WeaningCalvesByBatchSelector
             onChange={(_, val) => val && setSexFilter(val)}
             sx={{ height: 38 }}
           >
-            <ToggleButton value="ALL" sx={{ px: 1.5, py: 0.5, textTransform: 'none', fontWeight: 600, fontSize: '0.8rem' }}>
+            <ToggleButton value="ALL" sx={{ px: 1.5, py: 0.5, textTransform: 'none', fontWeight: 600, fontSize: 'support' }}>
               Todos
             </ToggleButton>
-            <ToggleButton value="M" sx={{ px: 1.5, py: 0.5, textTransform: 'none', fontWeight: 600, fontSize: '0.8rem' }}>
+            <ToggleButton value="M" sx={{ px: 1.5, py: 0.5, textTransform: 'none', fontWeight: 600, fontSize: 'support' }}>
               ♂ Machos
             </ToggleButton>
-            <ToggleButton value="H" sx={{ px: 1.5, py: 0.5, textTransform: 'none', fontWeight: 600, fontSize: '0.8rem' }}>
+            <ToggleButton value="H" sx={{ px: 1.5, py: 0.5, textTransform: 'none', fontWeight: 600, fontSize: 'support' }}>
               ♀ Hembras
             </ToggleButton>
           </ToggleButtonGroup>
@@ -178,7 +178,7 @@ export const WeaningCalvesByBatchSelector: React.FC<WeaningCalvesByBatchSelector
               color="inherit"
               onClick={() => setScoped((value) => !value)}
               startIcon={<FuseSvgIcon size={15}>{scoped ? 'heroicons-outline:eye' : 'heroicons-outline:funnel'}</FuseSvgIcon>}
-              sx={{ textTransform: 'none', fontSize: '0.78rem', fontWeight: 600, color: 'text.secondary' }}
+              sx={{ textTransform: 'none', fontSize: 'support', fontWeight: 600, color: 'text.secondary' }}
             >
               {scoped ? `Ver todos los lotes (${groups.length})` : 'Sólo lotes de la selección'}
             </Button>
@@ -188,7 +188,7 @@ export const WeaningCalvesByBatchSelector: React.FC<WeaningCalvesByBatchSelector
               size="small"
               color="inherit"
               onClick={() => onChange([])}
-              sx={{ textTransform: 'none', fontSize: '0.78rem', color: 'text.secondary' }}
+              sx={{ textTransform: 'none', fontSize: 'support', color: 'text.secondary' }}
             >
               Desmarcar todo
             </Button>
@@ -198,7 +198,7 @@ export const WeaningCalvesByBatchSelector: React.FC<WeaningCalvesByBatchSelector
               size="small"
               variant="outlined"
               onClick={() => setMany(shownIds, true)}
-              sx={{ textTransform: 'none', fontSize: '0.78rem', fontWeight: 600, height: 34 }}
+              sx={{ textTransform: 'none', fontSize: 'support', fontWeight: 600, height: 34 }}
             >
               Marcar visibles ({shownIds.length})
             </Button>
@@ -226,25 +226,25 @@ export const WeaningCalvesByBatchSelector: React.FC<WeaningCalvesByBatchSelector
             size="small"
             color="primary"
             label={`${selectedStats.total} seleccionada(s)`}
-            sx={{ fontWeight: 700, fontSize: '0.8rem' }}
+            sx={{ fontWeight: 600, fontSize: 'support' }}
           />
           <Chip
             size="small"
             variant="outlined"
             label={`♂ ${selectedStats.males} Macho(s)`}
-            sx={{ fontWeight: 600, fontSize: '0.78rem' }}
+            sx={{ fontWeight: 600, fontSize: 'support' }}
           />
           <Chip
             size="small"
             variant="outlined"
             label={`♀ ${selectedStats.females} Hembra(s)`}
-            sx={{ fontWeight: 600, fontSize: '0.78rem' }}
+            sx={{ fontWeight: 600, fontSize: 'support' }}
           />
           <Chip
             size="small"
             variant="outlined"
             label={`${selectedStats.batches} Lote(s)`}
-            sx={{ fontWeight: 600, fontSize: '0.78rem' }}
+            sx={{ fontWeight: 600, fontSize: 'support' }}
           />
         </Stack>
         <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>

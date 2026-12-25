@@ -34,11 +34,11 @@ export const BirthOrdersTableRow: React.FC<BirthOrdersTableRowProps> = ({ order,
 
   return (
     <TableRow hover onClick={() => onOpen(order)} sx={{ cursor: 'pointer', bgcolor: isZebra ? zebraBg : 'inherit' }}>
-      <TableCell sx={{ ...bodyCell, textAlign: 'center', color: 'text.secondary', fontSize: '0.75rem', fontWeight: 600 }}>
+      <TableCell sx={{ ...bodyCell, textAlign: 'center', color: 'text.secondary', fontSize: 'data', fontWeight: 600 }}>
         {position}
       </TableCell>
       <TableCell sx={bodyCell}>
-        <Typography sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'primary.main', fontSize: '0.85rem', lineHeight: 1.1 }}>
+        <Typography sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: 'primary.main', fontSize: 'data', lineHeight: 1.1 }}>
           {order.code}
         </Typography>
         <Typography variant="caption" sx={captionText}>
@@ -75,7 +75,7 @@ export const BirthOrdersTableRow: React.FC<BirthOrdersTableRowProps> = ({ order,
                 color="warning"
                 icon={<FuseSvgIcon size={14}>heroicons-outline:exclamation-triangle</FuseSvgIcon>}
                 label={`${order.overdue_head_count} parto(s) vencido(s)`}
-                sx={{ fontWeight: 700, height: 22, '& .MuiChip-label': { px: 0.75 } }}
+                sx={{ fontWeight: 600, height: 22, '& .MuiChip-label': { px: 0.75 } }}
               />
             </Tooltip>
           )}

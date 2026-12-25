@@ -28,7 +28,7 @@ const primarySx = {
   bgcolor: 'primary.main',
   color: 'primary.contrastText',
   px: 3.5,
-  fontWeight: 700,
+  fontWeight: 600,
   borderRadius: '6px',
   textTransform: 'none',
   boxShadow: 'none',
@@ -113,7 +113,7 @@ export const WeaningOrderConfirmDialog: React.FC<WeaningOrderConfirmDialogProps>
     >
       <Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
         <Box sx={{ minWidth: 0 }}>
-          <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
             {title}
           </Typography>
           <Typography variant="caption" color="text.secondary">
@@ -127,7 +127,7 @@ export const WeaningOrderConfirmDialog: React.FC<WeaningOrderConfirmDialogProps>
 
       <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
         {deviations.length > 0 && (
-          <Alert severity="warning" sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.5 }}>
+          <Alert severity="warning" sx={{ borderRadius: '6px', fontSize: 'support', py: 0.5 }}>
             Difiere de lo planificado en {source?.code}: {deviations.join(' y ')}. Queda registrado en la orden como desvío.
           </Alert>
         )}
@@ -153,7 +153,7 @@ export const WeaningOrderConfirmDialog: React.FC<WeaningOrderConfirmDialogProps>
         )}
 
         {submit.errorText && (
-          <Alert severity="error" sx={{ borderRadius: '6px', fontSize: '0.8rem' }}>
+          <Alert severity="error" sx={{ borderRadius: '6px', fontSize: 'support' }}>
             {submit.errorText}
           </Alert>
         )}

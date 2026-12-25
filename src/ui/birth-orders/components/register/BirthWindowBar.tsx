@@ -47,10 +47,10 @@ export const BirthWindowBar: React.FC<BirthWindowBarProps> = ({ females }) => {
   return (
     <Box>
       <Stack direction="row" justifyContent="space-between" alignItems="baseline" sx={{ mb: 0.5 }}>
-        <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+        <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, }}>
           Parición esperada
         </Typography>
-        <Typography variant="caption" sx={{ fontWeight: 800 }}>
+        <Typography variant="caption" sx={{ fontWeight: 600 }}>
           {windowOf(females)}
         </Typography>
       </Stack>
@@ -64,7 +64,7 @@ export const BirthWindowBar: React.FC<BirthWindowBarProps> = ({ females }) => {
       <Typography variant="caption" sx={{ display: 'block', mt: 0.75, color: 'text.secondary' }}>
         {total} preñada(s){byStage.length > 0 && ` · ${byStage.join(' · ')}`}
         {overdue > 0 && (
-          <Box component="span" sx={{ color: 'warning.dark', fontWeight: 700 }}>
+          <Box component="span" sx={{ color: 'warning.dark', fontWeight: 600 }}>
             {' '}
             · {overdue} con FPP vencida
           </Box>

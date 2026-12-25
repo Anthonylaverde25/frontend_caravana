@@ -33,22 +33,22 @@ export const WeaningBatchSexDistCell: React.FC<WeaningBatchSexDistCellProps> = (
           label={`♂ ${males}`}
           size="small"
           sx={{
-            fontWeight: 700,
-            fontSize: '0.72rem',
+            fontWeight: 600,
+            fontSize: 'min',
             height: 22,
             borderRadius: '4px',
-            bgcolor: isDark ? 'rgba(96, 165, 250, 0.14)' : '#eff6ff',
-            color: isDark ? '#60a5fa' : '#2563eb',
+            bgcolor: 'primary.soft',
+            color: 'primary.main',
             border: '1px solid',
-            borderColor: isDark ? 'rgba(96, 165, 250, 0.3)' : '#bfdbfe',
+            borderColor: 'divider',
           }}
         />
         <Chip
           label={`♀ ${females}`}
           size="small"
           sx={{
-            fontWeight: 700,
-            fontSize: '0.72rem',
+            fontWeight: 600,
+            fontSize: 'min',
             height: 22,
             borderRadius: '4px',
             bgcolor: isDark ? 'rgba(236, 72, 153, 0.14)' : '#fdf2f8',

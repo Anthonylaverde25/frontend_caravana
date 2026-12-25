@@ -14,7 +14,7 @@ interface InseminationSheetToolbarProps {
   onClearSelection: () => void;
 }
 
-const toggleSx = { px: 1.25, py: 0.5, textTransform: 'none', fontWeight: 600, fontSize: '0.8rem' } as const;
+const toggleSx = { px: 1.25, py: 0.5, textTransform: 'none', fontWeight: 600, fontSize: 'support' } as const;
 
 /** Above the insemination sheet: search, filters with their counts and the marked rows. */
 export default function InseminationSheetToolbar(props: InseminationSheetToolbarProps) {
@@ -55,7 +55,7 @@ export default function InseminationSheetToolbar(props: InseminationSheetToolbar
         sx={{ px: 1.5, py: 1, borderRadius: '6px', bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}
       >
         <Stack direction="row" spacing={1} alignItems="center">
-          <Chip size="small" color="primary" label={`${selectedCount} marcadas para registrar`} sx={{ fontWeight: 700 }} />
+          <Chip size="small" color="primary" label={`${selectedCount} marcadas para registrar`} sx={{ fontWeight: 600 }} />
           <Typography variant="caption" color="text.secondary">
             Marcá los vientres que pasaron por la manga; todo viene precargado.
           </Typography>

@@ -19,7 +19,7 @@ export default function LotQuestionsPortal({ slot, step, batchName }: LotQuestio
 	return createPortal(
 		<Stack spacing={1.5}>
 			{batchName && (
-				<Typography sx={{ fontSize: '0.875rem', fontWeight: 700 }}>
+				<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>
 					{`${batchName}${step.reading.paddock ? ` · ${step.reading.paddock.name}` : ''}`}
 				</Typography>
 			)}

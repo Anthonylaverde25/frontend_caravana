@@ -34,7 +34,7 @@ export const AtFootOrderBand: React.FC<AtFootOrderBandProps> = ({
 	const theme = useTheme();
 	const navigate = useNavigate();
 	const { order, records } = section;
-	const blue = theme.palette.mode === 'dark' ? '#60a5fa' : '#0d47a1';
+	const blue = theme.palette.primary.main;
 	const late = order ? daysSince(order.weaning_date) : 0;
 	const total = order?.pending_head_count ?? records.length;
 
@@ -70,9 +70,9 @@ export const AtFootOrderBand: React.FC<AtFootOrderBandProps> = ({
 				component={order ? 'button' : 'span'}
 				onClick={order ? () => onOpenOrder(order.id) : undefined}
 				sx={{
-					fontFamily: 'monospace',
-					fontWeight: 800,
-					fontSize: '0.85rem',
+					fontVariantNumeric: 'tabular-nums',
+					fontWeight: 600,
+					fontSize: 'data',
 					color: blue,
 					border: 0,
 					bgcolor: 'transparent',
@@ -94,10 +94,10 @@ export const AtFootOrderBand: React.FC<AtFootOrderBandProps> = ({
 							variant="outlined"
 							icon={<FuseSvgIcon size={14}>heroicons-outline:exclamation-triangle</FuseSvgIcon>}
 							label={`Planificada ${order.weaning_date.slice(0, 10).split('-').reverse().slice(0, 2).join('/')} · hace ${late} d`}
-							sx={{ fontWeight: 700, height: 22 }}
+							sx={{ fontWeight: 600, height: 22 }}
 						/>
 					)}
-					<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>
+					<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min' }}>
 						{records.length === total ? `${total} crías` : `${records.length} de sus ${total} crías pendientes en este lote`} · destino{' '}
 						<Box component="strong" sx={{ color: 'text.primary' }}>
 							{destinationsOf(order)}
@@ -111,9 +111,9 @@ export const AtFootOrderBand: React.FC<AtFootOrderBandProps> = ({
 						size="small"
 						variant="outlined"
 						label={isWeaningCode(section.code) ? 'Orden de destete' : 'Orden de transferencia'}
-						sx={{ fontWeight: 700, height: 22 }}
+						sx={{ fontWeight: 600, height: 22 }}
 					/>
-					<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>
+					<Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min' }}>
 						{records.length} cría(s) {isWeaningCode(section.code) ? 'en la orden' : 'se mueven con esa orden'}
 					</Typography>
 				</>
@@ -137,7 +137,7 @@ export const AtFootOrderBand: React.FC<AtFootOrderBandProps> = ({
 						size="small"
 						variant="outlined"
 						onClick={onRegisterWeaned}
-						sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', height: 30, bgcolor: 'background.paper' }}
+						sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', height: 30, bgcolor: 'background.paper' }}
 					>
 						Registrar destetadas{selectedCount > 0 ? ` (${selectedCount})` : ''}
 					</Button>
@@ -146,7 +146,7 @@ export const AtFootOrderBand: React.FC<AtFootOrderBandProps> = ({
 						variant="contained"
 						disableElevation
 						onClick={onExecute}
-						sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', height: 30 }}
+						sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', height: 30 }}
 					>
 						Ejecutar orden
 					</Button>

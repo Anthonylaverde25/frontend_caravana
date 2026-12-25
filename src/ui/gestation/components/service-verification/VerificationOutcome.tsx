@@ -15,12 +15,12 @@ export function BullRatioNote({ exposure, stale }: { exposure: PlaceReading['exp
 	return (
 		<Alert
 			severity={severity}
-			sx={{ fontSize: '0.8rem', py: 0.5, opacity: stale ? 0.6 : 1, transition: 'opacity .2s' }}
+			sx={{ fontSize: 'support', py: 0.5, opacity: stale ? 0.6 : 1, transition: 'opacity .2s' }}
 		>
-			<Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>
+			<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>
 				{`${plural(exposure.bulls, 'toro', 'toros')} para ${plural(exposure.females, 'vientre', 'vientres')}`}
 			</Typography>
-			{warning && <Typography sx={{ fontSize: '0.8rem' }}>{warning}</Typography>}
+			{warning && <Typography sx={{ fontSize: 'support' }}>{warning}</Typography>}
 		</Alert>
 	);
 }
@@ -44,7 +44,7 @@ export default function VerificationOutcome({ reading, stale = false, hideRatio 
 					<Typography
 						variant="caption"
 						color="text.secondary"
-						sx={{ fontWeight: 700, display: 'block', mb: 0.75 }}
+						sx={{ fontWeight: 600, display: 'block', mb: 0.75 }}
 					>
 						Qué va a pasar
 					</Typography>
@@ -62,7 +62,7 @@ export default function VerificationOutcome({ reading, stale = false, hideRatio 
 								>
 									heroicons-outline:arrow-right
 								</FuseSvgIcon>
-								<Typography sx={{ fontSize: '0.8rem' }}>{line}</Typography>
+								<Typography sx={{ fontSize: 'support' }}>{line}</Typography>
 							</Stack>
 						))}
 					</Stack>

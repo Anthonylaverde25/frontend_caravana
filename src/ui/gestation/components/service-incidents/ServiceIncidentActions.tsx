@@ -12,7 +12,7 @@ interface ServiceIncidentActionsProps {
 	currentOrderId?: number | null;
 }
 
-const buttonSx = { textTransform: 'none', fontWeight: 700, borderRadius: '6px' } as const;
+const buttonSx = { textTransform: 'none', fontWeight: 600, borderRadius: '6px' } as const;
 
 /** The buttons of an open incident and the field each one needs before it goes. */
 export default function ServiceIncidentActions({ incident, currentOrderId = null }: ServiceIncidentActionsProps) {

@@ -24,11 +24,11 @@ export const DiagnosticProtocolsSummaryCards: React.FC<DiagnosticProtocolsSummar
 
   const pctConfirmed = total > 0 ? Math.round((confirmed / total) * 100) : 0;
 
-  const activeColor = isDark ? '#60a5fa' : '#0a6ed1';
-  const successColor = isDark ? '#34d399' : '#107e3e';
-  const warningColor = isDark ? '#fb923c' : '#e6600d';
-  const errorColor = isDark ? '#f87171' : '#dc2626';
-  const purpleColor = isDark ? '#a78bfa' : '#7c3aed';
+  const activeColor = theme.palette.primary.main;
+  const successColor = theme.palette.tone.done.main;
+  const warningColor = theme.palette.tone.attention.main;
+  const errorColor = theme.palette.tone.danger.main;
+  const purpleColor = theme.palette.primary.main;
 
   const cards = [
     {
@@ -99,8 +99,8 @@ export const DiagnosticProtocolsSummaryCards: React.FC<DiagnosticProtocolsSummar
             p: { xs: 1.5, sm: 2.25 },
             borderRadius: '8px',
             border: '1px solid',
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-            bgcolor: isDark ? '#1e293b' : '#ffffff',
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
             boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
             transition: 'transform 0.15s ease, box-shadow 0.15s ease',
             '&:hover': {
@@ -116,9 +116,7 @@ export const DiagnosticProtocolsSummaryCards: React.FC<DiagnosticProtocolsSummar
                 sx={{
                   color: 'text.secondary',
                   fontWeight: 600,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.04em',
-                  fontSize: '0.68rem',
+                  fontSize: 'min',
                 }}
               >
                 {card.label}
@@ -126,7 +124,7 @@ export const DiagnosticProtocolsSummaryCards: React.FC<DiagnosticProtocolsSummar
               <Typography
                 variant="h4"
                 sx={{
-                  fontWeight: 700,
+                  fontWeight: 600,
                   color: 'text.primary',
                   mt: 0.5,
                   letterSpacing: '-0.02em',
@@ -155,13 +153,13 @@ export const DiagnosticProtocolsSummaryCards: React.FC<DiagnosticProtocolsSummar
               mt: 2,
               pt: 1.25,
               borderTop: '1px solid',
-              borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9',
+              borderColor: 'divider',
             }}
           >
             <Typography
               variant="caption"
               sx={{
-                fontSize: '0.72rem',
+                fontSize: 'min',
                 fontWeight: 600,
                 color: card.accent,
                 display: 'block',
@@ -172,7 +170,7 @@ export const DiagnosticProtocolsSummaryCards: React.FC<DiagnosticProtocolsSummar
             <Typography
               variant="caption"
               sx={{
-                fontSize: '0.7rem',
+                fontSize: 'min',
                 color: 'text.secondary',
                 mt: 0.25,
                 display: 'block',

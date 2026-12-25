@@ -43,7 +43,7 @@ export const BirthOrdersToolbar: React.FC<BirthOrdersToolbarProps> = ({
           placeholder="Buscar por código, lote o responsable..."
           value={search}
           onChange={(e) => onSearch(e.target.value)}
-          sx={{ flexGrow: 1, maxWidth: { md: 380 }, '& .MuiOutlinedInput-root': { borderRadius: '6px', fontSize: '0.85rem' } }}
+          sx={{ flexGrow: 1, maxWidth: { md: 380 }, '& .MuiOutlinedInput-root': { borderRadius: '6px', fontSize: 'data' } }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
@@ -63,7 +63,7 @@ export const BirthOrdersToolbar: React.FC<BirthOrdersToolbarProps> = ({
             onClick={onToggleOverdue}
             icon={<FuseSvgIcon size={16}>heroicons-outline:exclamation-triangle</FuseSvgIcon>}
             label={`Con partos vencidos (${withOverdue})`}
-            sx={{ height: 30, fontWeight: 700 }}
+            sx={{ height: 30, fontWeight: 600 }}
           />
           <TransferOrdersStatusFilter value={status} onChange={onStatus} counts={counts} />
           <Tooltip title={viewMode === 'grouped' ? 'Cambiar a vista de tabla plana' : 'Cambiar a organización jerárquica (Orden → Lotes)'}>
@@ -74,7 +74,7 @@ export const BirthOrdersToolbar: React.FC<BirthOrdersToolbarProps> = ({
               startIcon={
                 <FuseSvgIcon size={16}>{viewMode === 'flat' ? 'heroicons-outline:clipboard-document-list' : 'heroicons-outline:table-cells'}</FuseSvgIcon>
               }
-              sx={{ whiteSpace: 'nowrap', px: 2, height: 30, textTransform: 'none', fontSize: '0.8rem', borderRadius: '6px' }}
+              sx={{ whiteSpace: 'nowrap', px: 2, height: 30, textTransform: 'none', fontSize: 'support', borderRadius: '6px' }}
             >
               {viewMode === 'flat' ? 'Orden → Lotes' : 'Tabla plana'}
             </Button>

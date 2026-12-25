@@ -137,7 +137,7 @@ export const LotFemalesSelector: React.FC<LotFemalesSelectorProps> = ({
 							onClick={() =>
 								lots.forEach((lot) => selection.toggleBatch(lot.batchId, lot.batchName, [], lot.mode))
 							}
-							sx={{ textTransform: 'none', fontSize: '0.78rem', color: 'text.secondary' }}
+							sx={{ textTransform: 'none', fontSize: 'support', color: 'text.secondary' }}
 						>
 							Desmarcar todo
 						</Button>
@@ -147,7 +147,7 @@ export const LotFemalesSelector: React.FC<LotFemalesSelectorProps> = ({
 							size="small"
 							variant="outlined"
 							onClick={markVisible}
-							sx={{ textTransform: 'none', fontSize: '0.78rem', fontWeight: 600, height: 34 }}
+							sx={{ textTransform: 'none', fontSize: 'support', fontWeight: 600, height: 34 }}
 						>
 							Marcar visibles ({groups.length})
 						</Button>
@@ -174,13 +174,13 @@ export const LotFemalesSelector: React.FC<LotFemalesSelectorProps> = ({
 					size="small"
 					color="primary"
 					label={`${lots.length} orden(es) a generar`}
-					sx={{ fontWeight: 700, fontSize: '0.8rem' }}
+					sx={{ fontWeight: 600, fontSize: 'support' }}
 				/>
 				<Chip
 					size="small"
 					variant="outlined"
 					label={`${totalFemales} vientre(s)`}
-					sx={{ fontWeight: 600, fontSize: '0.78rem' }}
+					sx={{ fontWeight: 600, fontSize: 'support' }}
 				/>
 			</Stack>
 

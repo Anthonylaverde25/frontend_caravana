@@ -33,7 +33,7 @@ export default function ServicePlaceSection({
 				<Alert
 					key={g.key}
 					severity="error"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					{g.message}
 				</Alert>
@@ -41,7 +41,7 @@ export default function ServicePlaceSection({
 			{step.blocks.length === 0 && step.questions.length > 0 && (
 				<Alert
 					severity="info"
-					sx={{ fontSize: '0.8rem', py: 0.5 }}
+					sx={{ fontSize: 'support', py: 0.5 }}
 				>
 					Al iniciar te preguntamos por los otros animales que quedarían con los toros.
 				</Alert>

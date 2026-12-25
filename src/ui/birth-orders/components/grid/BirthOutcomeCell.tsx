@@ -43,7 +43,7 @@ export const BirthOutcomeCell: React.FC<BirthOutcomeCellProps> = ({ outcome, ove
           onChange(e.target.value === OVERDUE_MARK ? { outcome: '', overdue: true } : { outcome: e.target.value as BirthOutcome | '', overdue: false })
         }
         SelectProps={{ displayEmpty: true }}
-        sx={[...(Array.isArray(sx) ? sx : [sx]), { '& .MuiSelect-select': { fontWeight: 700, color } }]}
+        sx={[...(Array.isArray(sx) ? sx : [sx]), { '& .MuiSelect-select': { fontWeight: 600, color } }]}
       >
         <MenuItem value="">
           <em>{overdueReportedAt ? 'Sigue sin parir' : 'Sin parir aún'}</em>
@@ -57,7 +57,7 @@ export const BirthOutcomeCell: React.FC<BirthOutcomeCellProps> = ({ outcome, ove
       </TextField>
 
       {overdueReportedAt && (
-        <Typography variant="caption" sx={{ display: 'block', px: 1.5, pb: 0.5, color: 'warning.dark', fontWeight: 700, fontSize: '0.66rem' }}>
+        <Typography variant="caption" sx={{ display: 'block', px: 1.5, pb: 0.5, color: 'warning.dark', fontWeight: 600, fontSize: 'min' }}>
           Parto vencido · avisado el {formatDate(overdueReportedAt)}
         </Typography>
       )}

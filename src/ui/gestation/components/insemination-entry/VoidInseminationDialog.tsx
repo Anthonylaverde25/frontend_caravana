@@ -38,7 +38,7 @@ export default function VoidInseminationDialog({ orderId, insemination, onClose 
   return (
     <Dialog open onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
       <DialogTitle sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
-        <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>Anular inseminación</Typography>
+        <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>Anular inseminación</Typography>
         <IconButton onClick={onClose} sx={{ color: 'primary.main' }}>
           <FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
         </IconButton>
@@ -58,7 +58,7 @@ export default function VoidInseminationDialog({ orderId, insemination, onClose 
           variant="contained"
           onClick={confirm}
           disabled={mutation.isPending}
-          sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
+          sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
         >
           Anular
         </Button>

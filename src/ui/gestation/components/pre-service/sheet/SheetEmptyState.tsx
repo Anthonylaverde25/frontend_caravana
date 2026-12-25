@@ -27,7 +27,7 @@ export const SheetEmptyState: React.FC<Props> = ({ onGoToListing }) => (
     <FuseSvgIcon size={40} color="disabled">
       heroicons-outline:cursor-arrow-rays
     </FuseSvgIcon>
-    <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, mt: 1.5 }}>
+    <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, mt: 1.5 }}>
       Elegí primero qué toros pasan por la manga
     </Typography>
     <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 2.5 }}>
@@ -37,7 +37,7 @@ export const SheetEmptyState: React.FC<Props> = ({ onGoToListing }) => (
     <Button
       variant="contained"
       onClick={onGoToListing}
-      sx={{ fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
+      sx={{ fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
     >
       Ir al listado de toros
     </Button>

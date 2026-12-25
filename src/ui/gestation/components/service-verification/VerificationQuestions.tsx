@@ -29,7 +29,7 @@ export default function VerificationQuestions({
 					<Alert
 						key={g.key}
 						severity="error"
-						sx={{ fontSize: '0.8rem', py: 0.5 }}
+						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						{g.message}
 					</Alert>
@@ -51,7 +51,7 @@ export default function VerificationQuestions({
 			{reading.notices.map((line) => (
 				<Typography
 					key={line}
-					sx={{ fontSize: '0.8rem', color: 'text.secondary' }}
+					sx={{ fontSize: 'support', color: 'text.secondary' }}
 				>
 					{line}
 				</Typography>

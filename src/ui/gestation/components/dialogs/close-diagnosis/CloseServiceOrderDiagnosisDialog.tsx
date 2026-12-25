@@ -29,7 +29,7 @@ const primarySx = {
   bgcolor: 'primary.main',
   color: 'primary.contrastText',
   px: 3.5,
-  fontWeight: 700,
+  fontWeight: 600,
   borderRadius: '6px',
   textTransform: 'none',
   boxShadow: 'none',
@@ -91,7 +91,7 @@ export default function CloseServiceOrderDiagnosisDialog({
     >
       <Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
         <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap>
-          <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
             Cerrar orden · {order.code}
           </Typography>
           {flow.steps.length > 1 &&

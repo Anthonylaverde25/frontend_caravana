@@ -19,10 +19,10 @@ export default function SemenProfileCard({ itemId, profile }: { itemId: number; 
 	return (
 		<Paper variant="outlined" sx={{ p: 2.5, borderRadius: '8px', maxWidth: 760 }}>
 			<Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
-				<Typography sx={{ fontWeight: 700 }}>Ficha del semen</Typography>
+				<Typography sx={{ fontWeight: 600 }}>Ficha del semen</Typography>
 				<Stack direction="row" spacing={1}>
 					<Button size="small" onClick={() => navigate('/items/semen')} sx={{ textTransform: 'none', fontWeight: 600 }}>Ver partidas</Button>
-					<Button size="small" variant="outlined" onClick={() => setEditing(true)} sx={{ textTransform: 'none', fontWeight: 700 }}>Editar</Button>
+					<Button size="small" variant="outlined" onClick={() => setEditing(true)} sx={{ textTransform: 'none', fontWeight: 600 }}>Editar</Button>
 				</Stack>
 			</Stack>
 			<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '160px 1fr' }, rowGap: 1.5, columnGap: 2 }}>

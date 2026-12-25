@@ -114,7 +114,7 @@ export const BirthBreedCoatCells: React.FC<BirthBreedCoatCellsProps> = ({
                             tag === "a mano"
                               ? "text.secondary"
                               : "success.main",
-                          fontSize: "0.72rem",
+                          fontSize: 'min',
                           ml: 0.75,
                         }}
                       >

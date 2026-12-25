@@ -131,7 +131,7 @@ export default function MatingAdvisorDialog({
 		>
 			<DialogTitle sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
 				<Box>
-					<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+					<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
 						Simulador de Apareamiento y Parentesco
 					</Typography>
 					<Typography variant="caption" color="text.secondary">
@@ -145,8 +145,8 @@ export default function MatingAdvisorDialog({
 
 			<DialogContent sx={{ p: 3 }}>
 				<Stack spacing={2.5}>
-					<Paper variant="outlined" sx={{ p: 2, borderRadius: '8px', bgcolor: isDark ? 'rgba(255,255,255,0.02)' : '#f8fafc' }}>
-						<Typography variant="caption" sx={{ fontWeight: 700, mb: 1.5, color: 'text.secondary', textTransform: 'uppercase', display: 'block' }}>
+					<Paper variant="outlined" sx={{ p: 2, borderRadius: '8px', bgcolor: 'background.default' }}>
+						<Typography variant="caption" sx={{ fontWeight: 600, mb: 1.5, color: 'text.secondary', display: 'block' }}>
 							1. Seleccione la Pareja a Evaluar
 						</Typography>
 						<Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '1fr 1fr' }, gap: 2 }}>
@@ -192,10 +192,10 @@ export default function MatingAdvisorDialog({
 								<Stack spacing={1.5}>
 									<Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
 										<Box>
-											<Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase' }}>
+											<Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', }}>
 												Consanguinidad Proyectada de la Cría (Fx)
 											</Typography>
-											<Typography variant="h4" sx={{ fontWeight: 900, color: riskPalette.text }}>
+											<Typography variant="h4" sx={{ fontWeight: 600, color: riskPalette.text }}>
 												{!kinship.has_sufficient_pedigree || offspring.f === null ? 'Pedigrí insuficiente' : `${offspring.f}%`}
 											</Typography>
 											<Typography variant="caption" color="text.secondary">
@@ -206,7 +206,7 @@ export default function MatingAdvisorDialog({
 
 										<Chip
 											label={formatInbreedingBadge(offspring.f, offspring.risk)}
-											sx={{ fontWeight: 800, bgcolor: isDark ? 'rgba(255,255,255,0.08)' : '#ffffff', border: '1px solid', borderColor: riskPalette.border, color: riskPalette.text }}
+											sx={{ fontWeight: 600, bgcolor: 'background.paper', border: '1px solid', borderColor: riskPalette.border, color: riskPalette.text }}
 										/>
 									</Stack>
 
@@ -218,17 +218,17 @@ export default function MatingAdvisorDialog({
 										</Typography>
 									) : kinship.common_ancestors.length > 0 ? (
 										<Box>
-											<Typography variant="caption" sx={{ fontWeight: 700, color: 'error.main', display: 'block', mb: 0.5 }}>
+											<Typography variant="caption" sx={{ fontWeight: 600, color: 'error.main', display: 'block', mb: 0.5 }}>
 												Ancestros Comunes Detectados:
 											</Typography>
 											<Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
 												{kinship.common_ancestors.map((anc, i) => (
-													<Chip key={i} size="small" color="error" variant="outlined" label={`${anc.identification ? `#${anc.identification}` : anc.label} (+${anc.contribution}%)`} sx={{ fontWeight: 700 }} />
+													<Chip key={i} size="small" color="error" variant="outlined" label={`${anc.identification ? `#${anc.identification}` : anc.label} (+${anc.contribution}%)`} sx={{ fontWeight: 600 }} />
 												))}
 											</Stack>
 										</Box>
 									) : (
-										<Typography variant="caption" sx={{ color: 'success.main', fontWeight: 700 }}>
+										<Typography variant="caption" sx={{ color: 'success.main', fontWeight: 600 }}>
 											No se detectan ancestros comunes en las líneas genealógicas conocidas.
 										</Typography>
 									)}
@@ -237,15 +237,15 @@ export default function MatingAdvisorDialog({
 
 							<Alert
 								severity={offspring.risk === 'CRITICAL' || offspring.risk === 'HIGH' ? 'error' : offspring.risk === 'MODERATE' ? 'warning' : offspring.risk === 'UNKNOWN' ? 'info' : 'success'}
-								sx={{ borderRadius: '8px', fontSize: '0.8rem', py: 0.5 }}
+								sx={{ borderRadius: '8px', fontSize: 'support', py: 0.5 }}
 							>
-								<Typography variant="subtitle2" sx={{ fontWeight: 800 }}>{offspring.risk_label}</Typography>
+								<Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{offspring.risk_label}</Typography>
 								<Typography variant="body2">{offspring.field_action}</Typography>
 							</Alert>
 						</Stack>
 					) : (
 						<Paper variant="outlined" sx={{ p: 4, textAlign: 'center', borderRadius: '8px', borderStyle: 'dashed', color: 'text.secondary' }}>
-							<Typography variant="subtitle2" sx={{ fontWeight: 700 }}>Seleccione un Vientre y un Reproductor</Typography>
+							<Typography variant="subtitle2" sx={{ fontWeight: 600 }}>Seleccione un Vientre y un Reproductor</Typography>
 							<Typography variant="caption" sx={{ display: 'block', mt: 0.5 }}>
 								El motor calculará el coeficiente de parentesco φ(A, B) y la consanguinidad proyectada de la cría.
 							</Typography>
@@ -269,7 +269,7 @@ export default function MatingAdvisorDialog({
 				<Button
 					variant="contained"
 					onClick={onClose}
-					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
+					sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none' }}
 				>
 					Cerrar
 				</Button>

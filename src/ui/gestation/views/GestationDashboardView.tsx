@@ -49,7 +49,7 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
         size={embedded ? 'small' : 'medium'}
         startIcon={<FuseSvgIcon size={18}>heroicons-outline:clipboard-document-list</FuseSvgIcon>}
         onClick={() => navigate('/gestation/services/conventional')}
-        sx={{ textTransform: 'none', fontWeight: 700 }}
+        sx={{ textTransform: 'none', fontWeight: 600 }}
       >
         Servicios
       </Button>
@@ -58,7 +58,7 @@ export function GestationDashboardView({ embedded = false }: GestationDashboardV
         size={embedded ? 'small' : 'medium'}
         startIcon={<FuseSvgIcon size={18}>heroicons-outline:funnel</FuseSvgIcon>}
         onClick={toggleFilterBar}
-        sx={{ textTransform: 'none', fontWeight: 700 }}
+        sx={{ textTransform: 'none', fontWeight: 600 }}
       >
         {filterBar.filterBarExpanded ? 'Ocultar Filtros' : 'Mostrar Filtros'}
       </Button>

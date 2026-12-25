@@ -15,7 +15,7 @@ import {
   TableRow,
   Tooltip,
   Typography,
-  useTheme,
+  alpha, useTheme,
 } from "@mui/material";
 import TableContainer from "@/components/sheet-grid/ResponsiveTableContainer";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
@@ -41,8 +41,8 @@ export const PortalDirectoryTable: React.FC<Props> = ({
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(15);
 
-  const headerBg = isDark ? "#1e293b" : "#f8fafc";
-  const zebraBg = isDark ? "rgba(255, 255, 255, 0.02)" : "#fafafa";
+  const headerBg = theme.palette.background.default;
+  const zebraBg = alpha(theme.palette.text.primary, 0.02);
 
   const paginatedRows = useMemo(() => {
     const start = page * rowsPerPage;
@@ -61,15 +61,13 @@ export const PortalDirectoryTable: React.FC<Props> = ({
   const headerCellStyle = {
     py: 1.5,
     px: 1.5,
-    fontSize: "0.7rem",
-    fontWeight: 700,
-    textTransform: "uppercase" as const,
-    color: isDark ? "#94a3b8" : "#475569",
+    fontSize: 'support',
+    fontWeight: 600,
+    color: 'text.secondary',
     borderBottom: "1px solid",
     borderRight: "1px solid",
-    borderColor: isDark ? "rgba(255, 255, 255, 0.08)" : "#e2e8f0",
+    borderColor: 'divider',
     whiteSpace: "nowrap" as const,
-    letterSpacing: "0.04em",
     bgcolor: headerBg,
   };
 
@@ -78,7 +76,7 @@ export const PortalDirectoryTable: React.FC<Props> = ({
     py: 1.2,
     borderRight: "1px solid",
     borderBottom: "1px solid",
-    borderColor: isDark ? "rgba(255, 255, 255, 0.06)" : "#f1f5f9",
+    borderColor: 'divider',
   };
 
   return (
@@ -162,19 +160,19 @@ export const PortalDirectoryTable: React.FC<Props> = ({
                           sx={{
                             width: 32,
                             height: 32,
-                            fontSize: "0.75rem",
-                            fontWeight: 700,
-                            bgcolor: isDark ? "primary.dark" : "primary.light",
-                            color: isDark ? "primary.contrastText" : "primary.main",
+                            fontSize: 'min',
+                            fontWeight: 600,
+                            bgcolor: 'primary.light',
+                            color: 'primary.main',
                           }}
                         >
                           {initials}
                         </Avatar>
                         <Box>
-                          <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "0.82rem" }}>
+                          <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support' }}>
                             {row.name}
                           </Typography>
-                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: "0.72rem" }}>
+                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: 'min' }}>
                             M.P. {row.license_number}
                             {row.email ? ` · ${row.email}` : " · sin correo"}
                           </Typography>
@@ -190,7 +188,7 @@ export const PortalDirectoryTable: React.FC<Props> = ({
                           variant="outlined"
                           color={row.has_portal_account ? "success" : "default"}
                           label={row.has_portal_account ? "Con cuenta" : "Sin cuenta"}
-                          sx={{ fontWeight: 600, fontSize: "0.7rem", height: 22 }}
+                          sx={{ fontWeight: 600, fontSize: 'min', height: 22 }}
                         />
                         {row.active_token_count > 0 && (
                           <Tooltip
@@ -209,7 +207,7 @@ export const PortalDirectoryTable: React.FC<Props> = ({
                                   ? "1 enlace vigente"
                                   : `${row.active_token_count} enlaces vigentes`
                               }
-                              sx={{ fontWeight: 600, fontSize: "0.7rem", height: 22 }}
+                              sx={{ fontWeight: 600, fontSize: 'min', height: 22 }}
                             />
                           </Tooltip>
                         )}
@@ -218,7 +216,7 @@ export const PortalDirectoryTable: React.FC<Props> = ({
                         <Typography
                           variant="caption"
                           color="text.secondary"
-                          sx={{ display: "block", mt: 0.5, fontSize: "0.7rem" }}
+                          sx={{ display: "block", mt: 0.5, fontSize: 'min' }}
                         >
                           Último ingreso: {row.last_portal_access_at}
                         </Typography>
@@ -253,7 +251,7 @@ export const PortalDirectoryTable: React.FC<Props> = ({
                               fontWeight: 600,
                               textTransform: "none",
                               borderRadius: "6px",
-                              fontSize: "0.75rem",
+                              fontSize: 'min',
                               py: 0.4,
                               px: 1.25,
                             }}
@@ -273,7 +271,7 @@ export const PortalDirectoryTable: React.FC<Props> = ({
                               textTransform: "none",
                               borderRadius: "6px",
                               boxShadow: "none",
-                              fontSize: "0.75rem",
+                              fontSize: 'min',
                               py: 0.4,
                               px: 1.25,
                             }}
@@ -307,9 +305,9 @@ export const PortalDirectoryTable: React.FC<Props> = ({
         sx={{
           borderTop: 1,
           borderColor: theme.palette.divider,
-          bgcolor: isDark ? "#1e293b" : "#f8fafc",
+          bgcolor: 'background.default',
           "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows": {
-            fontSize: "0.78rem",
+            fontSize: 'support',
           },
         }}
       />
@@ -321,12 +319,12 @@ const CountBadge: React.FC<{
   value: number;
   tone: "warning" | "purple" | "neutral";
   isDark: boolean;
-}> = ({ value, tone, isDark }) => {
+}> = ({ value, tone }) => {
   if (value === 0) {
     return (
       <Typography
         variant="body2"
-        sx={{ color: "text.disabled", fontVariantNumeric: "tabular-nums", fontSize: "0.82rem" }}
+        sx={{ color: "text.disabled", fontVariantNumeric: "tabular-nums", fontSize: 'support' }}
       >
         0
       </Typography>
@@ -335,19 +333,19 @@ const CountBadge: React.FC<{
 
   const colorStyles = {
     warning: {
-      color: isDark ? "#fb923c" : "#c2410c",
-      bgcolor: isDark ? "rgba(251, 146, 60, 0.16)" : "#ffedd5",
-      border: isDark ? "1px solid rgba(251, 146, 60, 0.3)" : "1px solid #fed7aa",
+      color: 'tone.danger.main',
+      bgcolor: 'tone.attention.soft',
+      border: '1px solid', borderColor: 'tone.attention.main',
     },
     purple: {
-      color: isDark ? "#c084fc" : "#7e22ce",
-      bgcolor: isDark ? "rgba(192, 132, 252, 0.16)" : "#f3e8ff",
-      border: isDark ? "1px solid rgba(192, 132, 252, 0.3)" : "1px solid #e9d5ff",
+      color: 'primary.main',
+      bgcolor: 'primary.soft',
+      border: '1px solid', borderColor: 'primary.main',
     },
     neutral: {
-      color: isDark ? "#94a3b8" : "#475569",
-      bgcolor: isDark ? "rgba(255, 255, 255, 0.06)" : "#f1f5f9",
-      border: isDark ? "1px solid rgba(255, 255, 255, 0.1)" : "1px solid #e2e8f0",
+      color: 'text.secondary',
+      bgcolor: 'action.hover',
+      border: '1px solid', borderColor: 'primary.main',
     },
   };
 
@@ -362,8 +360,8 @@ const CountBadge: React.FC<{
         height: 22,
         px: 0.8,
         borderRadius: "11px",
-        fontWeight: 700,
-        fontSize: "0.75rem",
+        fontWeight: 600,
+        fontSize: 'min',
         fontVariantNumeric: "tabular-nums",
         ...colorStyles[tone],
       }}

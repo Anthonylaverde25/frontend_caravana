@@ -17,7 +17,7 @@ export const PostpartumRestChip: React.FC<{ female: PostpartumRestFemale }> = ({
 				label={notFit ? 'No completa el descanso' : `Faltan ${missingRestDays(female)} d de descanso`}
 				color={notFit ? 'error' : 'warning'}
 				variant="outlined"
-				sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700 }}
+				sx={{ height: 20, fontSize: 'min', fontWeight: 600 }}
 			/>
 		</Tooltip>
 	);

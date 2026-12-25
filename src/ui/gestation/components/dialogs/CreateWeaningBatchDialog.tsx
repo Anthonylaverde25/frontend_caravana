@@ -138,8 +138,8 @@ export const CreateWeaningBatchDialog: React.FC<CreateWeaningBatchDialogProps> =
               width: 32,
               height: 32,
               borderRadius: '6px',
-              bgcolor: 'rgba(139, 92, 246, 0.1)',
-              color: '#8b5cf6',
+              bgcolor: 'primary.soft',
+              color: 'primary.main',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -148,10 +148,10 @@ export const CreateWeaningBatchDialog: React.FC<CreateWeaningBatchDialogProps> =
             <FuseSvgIcon size={20}>heroicons-outline:clock</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontSize: '1.05rem', fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}>
+            <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary', lineHeight: 1.2 }}>
               Nuevo Lote de Destete
             </Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min' }}>
               Parámetros zootécnicos de desmadre y recría
             </Typography>
           </Box>
@@ -293,8 +293,8 @@ export const CreateWeaningBatchDialog: React.FC<CreateWeaningBatchDialogProps> =
             sx={{
               textTransform: 'none',
               fontWeight: 600,
-              bgcolor: '#8b5cf6',
-              '&:hover': { bgcolor: '#7c3aed' },
+              bgcolor: 'primary.main',
+              '&:hover': { bgcolor: 'primary.dark' },
             }}
           >
             Crear Lote de Destete

@@ -13,7 +13,6 @@ interface GestationKpiCardsProps {
  */
 function GestationKpiCards({ caravans }: GestationKpiCardsProps) {
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   // Filter only pregnant caravans
   const pregnantCaravans = useMemo(() => {
@@ -126,10 +125,10 @@ function GestationKpiCards({ caravans }: GestationKpiCardsProps) {
             <CardContent sx={{ p: { xs: 1.5, sm: 2.5 }, '&:last-child': { pb: { xs: 1.5, sm: 2.5 } } }}>
               <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2}>
                 <Box>
-                  <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, }}>
                     {card.title}
                   </Typography>
-                  <Typography variant="h4" sx={{ fontWeight: 800, mt: 0.5, lineHeight: 1 }}>
+                  <Typography variant="h4" sx={{ fontWeight: 600, mt: 0.5, lineHeight: 1 }}>
                     {card.value}
                   </Typography>
                   <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 1, fontWeight: 500 }}>
@@ -172,7 +171,7 @@ function GestationKpiCards({ caravans }: GestationKpiCardsProps) {
           }}
         >
           <CardContent sx={{ p: { xs: 1.5, sm: 2.5 }, '&:last-child': { pb: { xs: 1.5, sm: 2.5 } } }}>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', mb: 1.5 }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 1.5 }}>
               Distribución de Parición (Estadios)
             </Typography>
             
@@ -180,49 +179,49 @@ function GestationKpiCards({ caravans }: GestationKpiCardsProps) {
               {/* Head Progress Bar */}
               <Box>
                 <Stack direction="row" justifyContent="space-between" alignItems="center">
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700 }}>Cabeza (&gt; 2m)</Typography>
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: 'success.main' }}>{distribution.head}%</Typography>
+                  <Typography sx={{ fontSize: 'min', fontWeight: 600 }}>Cabeza (&gt; 2m)</Typography>
+                  <Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'success.main' }}>{distribution.head}%</Typography>
                 </Stack>
                 <LinearProgress
                   variant="determinate"
                   value={distribution.head}
                   color="success"
-                  sx={{ height: 4, borderRadius: 2, bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' }}
+                  sx={{ height: 4, borderRadius: 2, bgcolor: 'action.hover' }}
                 />
               </Box>
 
               {/* Body Progress Bar */}
               <Box>
                 <Stack direction="row" justifyContent="space-between" alignItems="center">
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700 }}>Cuerpo (1-2m)</Typography>
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: 'warning.main' }}>{distribution.body}%</Typography>
+                  <Typography sx={{ fontSize: 'min', fontWeight: 600 }}>Cuerpo (1-2m)</Typography>
+                  <Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'warning.main' }}>{distribution.body}%</Typography>
                 </Stack>
                 <LinearProgress
                   variant="determinate"
                   value={distribution.body}
                   color="warning"
-                  sx={{ height: 4, borderRadius: 2, bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' }}
+                  sx={{ height: 4, borderRadius: 2, bgcolor: 'action.hover' }}
                 />
               </Box>
 
               {/* Tail Progress Bar */}
               <Box>
                 <Stack direction="row" justifyContent="space-between" alignItems="center">
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700 }}>Cola (&lt; 1m)</Typography>
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: 'error.main' }}>{distribution.tail}%</Typography>
+                  <Typography sx={{ fontSize: 'min', fontWeight: 600 }}>Cola (&lt; 1m)</Typography>
+                  <Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'error.main' }}>{distribution.tail}%</Typography>
                 </Stack>
                 <LinearProgress
                   variant="determinate"
                   value={distribution.tail}
                   color="error"
-                  sx={{ height: 4, borderRadius: 2, bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' }}
+                  sx={{ height: 4, borderRadius: 2, bgcolor: 'action.hover' }}
                 />
               </Box>
 
               {distribution.unknown > 0 && (
                 <Stack direction="row" justifyContent="space-between" alignItems="center">
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: 'text.secondary' }}>Sin estadio declarado</Typography>
-                  <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: 'text.secondary' }}>{distribution.unknown}%</Typography>
+                  <Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}>Sin estadio declarado</Typography>
+                  <Typography sx={{ fontSize: 'min', fontWeight: 600, color: 'text.secondary' }}>{distribution.unknown}%</Typography>
                 </Stack>
               )}
             </Stack>

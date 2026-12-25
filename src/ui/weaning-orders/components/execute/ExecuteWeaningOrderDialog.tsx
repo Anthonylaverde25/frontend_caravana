@@ -143,9 +143,9 @@ export const ExecuteWeaningOrderDialog: React.FC<ExecuteWeaningOrderDialogProps>
 			PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1 } }}
 		>
 			<DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 1.5 }}>
-				<Typography sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+				<Typography sx={{ fontSize: 'section', fontWeight: 600 }}>
 					Ejecutar orden ·{' '}
-					<Box component="span" sx={{ fontFamily: 'monospace' }}>
+					<Box component="span" sx={{ fontVariantNumeric: 'tabular-nums' }}>
 						{order?.code}
 					</Box>
 				</Typography>

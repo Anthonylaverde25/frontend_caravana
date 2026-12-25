@@ -54,13 +54,13 @@ export const PortalPendingActsPanel: React.FC<Props> = ({
             variant="outlined"
             label="Sin firmar"
             sx={{
-              fontWeight: 700,
+              fontWeight: 600,
               borderRadius: "6px",
-              borderColor: "#f59e0b",
-              color: "#b45309",
+              borderColor: 'tone.attention.main',
+              color: 'tone.attention.main',
               bgcolor: "transparent",
               height: 28,
-              fontSize: "0.78rem",
+              fontSize: 'support',
             }}
           />
 
@@ -101,16 +101,16 @@ export const PortalPendingActsPanel: React.FC<Props> = ({
               size="small"
               onClick={() => onSign(act)}
               sx={{
-                fontWeight: 700,
+                fontWeight: 600,
                 borderRadius: "6px",
                 textTransform: "none",
                 boxShadow: "none",
-                bgcolor: "#0f3a2c",
-                color: "#ffffff",
+                bgcolor: 'tone.done.main',
+                color: 'success.contrastText',
                 height: 32,
                 px: 2,
                 "&:hover": {
-                  bgcolor: "#0b291f",
+                  bgcolor: 'tone.done.main',
                 },
               }}
             >
@@ -136,10 +136,10 @@ export const PortalPendingActsPanel: React.FC<Props> = ({
             label="Firmada"
             color="success"
             sx={{
-              fontWeight: 700,
+              fontWeight: 600,
               borderRadius: "6px",
               height: 28,
-              fontSize: "0.78rem",
+              fontSize: 'support',
             }}
           />
 
@@ -159,7 +159,7 @@ export const PortalPendingActsPanel: React.FC<Props> = ({
               size="small"
               onClick={() => onReport(act)}
               sx={{
-                fontWeight: 700,
+                fontWeight: 600,
                 borderRadius: "6px",
                 textTransform: "none",
                 height: 32,
@@ -212,7 +212,7 @@ const ActsSection: React.FC<SectionProps> = ({
       <Box sx={{ flex: 1 }}>
         <Typography
           variant="subtitle1"
-          sx={{ fontWeight: 700, lineHeight: 1.2 }}
+          sx={{ fontWeight: 600, lineHeight: 1.2 }}
         >
           {title}
         </Typography>
@@ -224,7 +224,7 @@ const ActsSection: React.FC<SectionProps> = ({
         size="small"
         label={acts.length}
         sx={{
-          fontWeight: 700,
+          fontWeight: 600,
           borderRadius: "6px",
           bgcolor: (theme) =>
             theme.palette.mode === "dark" ? "action.hover" : "grey.100",
@@ -258,20 +258,20 @@ const ActsSection: React.FC<SectionProps> = ({
             sx={{ p: 2, px: 2.5 }}
           >
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography variant="body1" sx={{ fontWeight: 800, fontSize: "1rem", color: "text.primary" }}>
+              <Typography variant="body1" sx={{ fontWeight: 600, fontSize: 'section', color: "text.primary" }}>
                 {act.protocol_number}
               </Typography>
               <Typography
                 variant="body2"
                 color="text.secondary"
-                sx={{ display: "block", fontSize: "0.85rem", mt: 0.25 }}
+                sx={{ display: "block", fontSize: 'data', mt: 0.25 }}
               >
                 Manga del {act.sample_date} • {act.samples_count} tubos
                 {act.pending_samples_count > 0
                   ? ` • ${act.pending_samples_count} sin resultado`
                   : ""}
               </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ fontSize: "0.82rem", mt: 0.25 }}>
+              <Typography variant="body2" color="text.secondary" sx={{ fontSize: 'support', mt: 0.25 }}>
                 {act.has_unshipped_samples
                   ? `${act.unshipped_samples_count} tubo(s) en poder del profesional`
                   : `${act.shipped_samples_count} tubo(s) despachados`}

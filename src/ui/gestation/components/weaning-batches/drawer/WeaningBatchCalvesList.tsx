@@ -30,11 +30,9 @@ export const WeaningBatchCalvesList: React.FC<WeaningBatchCalvesListProps> = ({
         <Typography
           variant="subtitle2"
           sx={{
-            fontWeight: 700,
+            fontWeight: 600,
             color: 'text.secondary',
-            fontSize: '0.72rem',
-            textTransform: 'uppercase',
-            letterSpacing: '0.04em',
+            fontSize: 'min',
           }}
         >
           Terneros Asignados ({calves.length})
@@ -44,7 +42,7 @@ export const WeaningBatchCalvesList: React.FC<WeaningBatchCalvesListProps> = ({
             size="small"
             onClick={onNavigateToCaravans}
             endIcon={<FuseSvgIcon size={14}>heroicons-outline:arrow-right</FuseSvgIcon>}
-            sx={{ fontSize: '0.72rem', textTransform: 'none', fontWeight: 600, p: 0.5 }}
+            sx={{ fontSize: 'min', textTransform: 'none', fontWeight: 600, p: 0.5 }}
           >
             Ver todos ({calves.length})
           </Button>
@@ -75,10 +73,10 @@ export const WeaningBatchCalvesList: React.FC<WeaningBatchCalvesListProps> = ({
           <Table size="small" stickyHeader>
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', py: 1 }}>Caravana</TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', py: 1, textAlign: 'center' }}>Sexo</TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', py: 1 }}>Categoría</TableCell>
-                <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', py: 1, textAlign: 'right' }}>Peso</TableCell>
+                <TableCell sx={{ fontWeight: 600, fontSize: 'support', py: 1 }}>Caravana</TableCell>
+                <TableCell sx={{ fontWeight: 600, fontSize: 'support', py: 1, textAlign: 'center' }}>Sexo</TableCell>
+                <TableCell sx={{ fontWeight: 600, fontSize: 'support', py: 1 }}>Categoría</TableCell>
+                <TableCell sx={{ fontWeight: 600, fontSize: 'support', py: 1, textAlign: 'right' }}>Peso</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -86,7 +84,7 @@ export const WeaningBatchCalvesList: React.FC<WeaningBatchCalvesListProps> = ({
                 const isMale = calf.sex === 'M' || (calf.sex as string) === 'MACHO';
                 return (
                   <TableRow key={calf.id} hover>
-                    <TableCell sx={{ py: 1, fontSize: '0.78rem', fontWeight: 700 }}>
+                    <TableCell sx={{ py: 1, fontSize: 'data', fontWeight: 600 }}>
                       {calf.identification || `ID #${calf.id}`}
                     </TableCell>
                     <TableCell sx={{ py: 1, textAlign: 'center' }}>
@@ -95,18 +93,18 @@ export const WeaningBatchCalvesList: React.FC<WeaningBatchCalvesListProps> = ({
                         size="small"
                         sx={{
                           height: 18,
-                          fontSize: '0.65rem',
-                          fontWeight: 700,
+                          fontSize: 'min',
+                          fontWeight: 600,
                           borderRadius: '3px',
                           bgcolor: isMale ? 'rgba(96, 165, 250, 0.14)' : 'rgba(236, 72, 153, 0.14)',
-                          color: isMale ? '#2563eb' : '#db2777',
+                          color: isMale ? 'primary.main' : '#db2777',
                         }}
                       />
                     </TableCell>
-                    <TableCell sx={{ py: 1, fontSize: '0.72rem', color: 'text.secondary' }}>
+                    <TableCell sx={{ py: 1, fontSize: 'data', color: 'text.secondary' }}>
                       {calf.category_name || (isMale ? 'Ternero' : 'Ternera')}
                     </TableCell>
-                    <TableCell sx={{ py: 1, textAlign: 'right', fontSize: '0.78rem', fontWeight: 600 }}>
+                    <TableCell sx={{ py: 1, textAlign: 'right', fontSize: 'data', fontWeight: 600 }}>
                       {calf.current_weight != null && calf.current_weight > 0
                         ? `${calf.current_weight} kg`
                         : '-'}

@@ -58,8 +58,8 @@ export const PreServiceActionsBar: React.FC<Props> = ({
         textTransform: 'none',
         borderRadius: '6px',
         px: 2.5,
-        bgcolor: '#0a6ed1',
-        '&:hover': { bgcolor: '#0854a0' },
+        bgcolor: 'primary.main',
+        '&:hover': { bgcolor: 'primary.dark' },
       }}
     >
       {selectedCount > 0 ? `Abrir Planilla de Manga (${selectedCount})` : 'Seleccione toros para la manga'}

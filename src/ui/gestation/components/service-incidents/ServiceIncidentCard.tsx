@@ -20,7 +20,7 @@ export default function ServiceIncidentCard({
 	return (
 		<Alert
 			severity={isOpen ? 'warning' : 'success'}
-			sx={{ fontSize: '0.78rem', '& .MuiAlert-message': { width: '100%' } }}
+			sx={{ fontSize: 'support', '& .MuiAlert-message': { width: '100%' } }}
 		>
 			<Stack
 				direction="row"
@@ -30,14 +30,14 @@ export default function ServiceIncidentCard({
 			>
 				<Typography
 					variant="caption"
-					sx={{ fontWeight: 800 }}
+					sx={{ fontWeight: 600 }}
 				>
 					{incident.type_label}
 				</Typography>
 				<Chip
 					label={incident.status_label}
 					size="small"
-					sx={{ height: 18, fontSize: '0.62rem' }}
+					sx={{ height: 18, fontSize: 'min' }}
 				/>
 			</Stack>
 			<Typography

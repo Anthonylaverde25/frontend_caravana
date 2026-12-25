@@ -37,18 +37,17 @@ export const BullDiagnosisSection: React.FC<BullDiagnosisSectionProps> = ({
   pathogens,
 }) => {
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
-  const successColor = isDark ? '#34d399' : '#107e3e';
-  const warningColor = isDark ? '#fb923c' : '#e6600d';
-  const primaryColor = isDark ? '#60a5fa' : '#0a6ed1';
+  const successColor = theme.palette.tone.done.main;
+  const warningColor = theme.palette.tone.attention.main;
+  const primaryColor = theme.palette.primary.main;
 
   const selectedPathogen = pathogens.find((p) => String(p.id) === selectedPathogenId);
 
   return (
     <Box sx={{ mb: 1 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.primary' }}>
           2. Estado Sanitario & Diagnóstico Clínico
         </Typography>
       </Box>
@@ -65,12 +64,10 @@ export const BullDiagnosisSection: React.FC<BullDiagnosisSectionProps> = ({
             p: 1.5,
             borderRadius: '8px',
             border: '1.5px solid',
-            borderColor: !includeDiagnosis ? successColor : isDark ? 'rgba(255, 255, 255, 0.1)' : '#e2e8f0',
+            borderColor: !includeDiagnosis ? successColor : 'divider',
             bgcolor: !includeDiagnosis
               ? alpha(successColor, 0.12)
-              : isDark
-              ? 'rgba(255, 255, 255, 0.02)'
-              : '#f8fafc',
+              : 'background.default',
             cursor: 'pointer',
             textAlign: 'center',
             transition: 'all 0.15s ease',
@@ -82,14 +79,14 @@ export const BullDiagnosisSection: React.FC<BullDiagnosisSectionProps> = ({
           <Typography
             variant="subtitle2"
             sx={{
-              fontWeight: !includeDiagnosis ? 800 : 600,
+              fontWeight: !includeDiagnosis ? 600 : 500,
               color: !includeDiagnosis ? successColor : 'text.secondary',
-              fontSize: '0.85rem',
+              fontSize: 'data',
             }}
           >
             ✓ Sano / Sin Afección Clínica
           </Typography>
-          <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.7rem' }}>
+          <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min' }}>
             Apto sanitariamente para el entore
           </Typography>
         </Box>
@@ -101,12 +98,10 @@ export const BullDiagnosisSection: React.FC<BullDiagnosisSectionProps> = ({
             p: 1.5,
             borderRadius: '8px',
             border: '1.5px solid',
-            borderColor: includeDiagnosis ? warningColor : isDark ? 'rgba(255, 255, 255, 0.1)' : '#e2e8f0',
+            borderColor: includeDiagnosis ? warningColor : 'divider',
             bgcolor: includeDiagnosis
               ? alpha(warningColor, 0.12)
-              : isDark
-              ? 'rgba(255, 255, 255, 0.02)'
-              : '#f8fafc',
+              : 'background.default',
             cursor: 'pointer',
             textAlign: 'center',
             transition: 'all 0.15s ease',
@@ -118,14 +113,14 @@ export const BullDiagnosisSection: React.FC<BullDiagnosisSectionProps> = ({
           <Typography
             variant="subtitle2"
             sx={{
-              fontWeight: includeDiagnosis ? 800 : 600,
+              fontWeight: includeDiagnosis ? 600 : 500,
               color: includeDiagnosis ? warningColor : 'text.secondary',
-              fontSize: '0.85rem',
+              fontSize: 'data',
             }}
           >
             ⚠ Reportar Patología / Enfermedad
           </Typography>
-          <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.7rem' }}>
+          <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: 'min' }}>
             Venérea, locomotora o sistémica
           </Typography>
         </Box>
@@ -137,9 +132,9 @@ export const BullDiagnosisSection: React.FC<BullDiagnosisSectionProps> = ({
           sx={{
             p: 2,
             borderRadius: '8px',
-            bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : '#f8fafc',
+            bgcolor: 'background.default',
             border: '1px solid',
-            borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+            borderColor: 'divider',
           }}
         >
           <Grid container spacing={2}>
@@ -156,7 +151,7 @@ export const BullDiagnosisSection: React.FC<BullDiagnosisSectionProps> = ({
                 sx={{
                   '& .MuiFilledInput-root': {
                     borderRadius: '6px',
-                    bgcolor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#ffffff',
+                    bgcolor: 'background.paper',
                   },
                 }}
               >
@@ -184,8 +179,8 @@ export const BullDiagnosisSection: React.FC<BullDiagnosisSectionProps> = ({
                   '& .MuiToggleButton-root': {
                     borderRadius: '6px !important',
                     border: '1px solid !important',
-                    borderColor: isDark ? 'rgba(255, 255, 255, 0.1) !important' : '#cbd5e1 !important',
-                    fontSize: '0.72rem',
+                    borderColor: 'divider',
+                    fontSize: 'min',
                     fontWeight: 600,
                     textTransform: 'none',
                     lineHeight: 1.1,
@@ -193,7 +188,7 @@ export const BullDiagnosisSection: React.FC<BullDiagnosisSectionProps> = ({
                       bgcolor: `${alpha(primaryColor, 0.15)} !important`,
                       color: `${primaryColor} !important`,
                       borderColor: `${primaryColor} !important`,
-                      fontWeight: 700,
+                      fontWeight: 600,
                     },
                   },
                 }}
@@ -207,8 +202,8 @@ export const BullDiagnosisSection: React.FC<BullDiagnosisSectionProps> = ({
             {/* Warning if Disqualifying */}
             {selectedPathogen?.is_disqualifying && (
               <Grid size={{ xs: 12 }}>
-                <Alert severity="error" sx={{ borderRadius: '6px', fontSize: '0.8rem', py: 0.5 }}>
-                  <strong>Aviso Sanitario:</strong> {selectedPathogen.name} es una afección descalificante (Carrillo, 1988). El reproductor quedará registrado inmediatamente como <strong>RECHAZO / DESCARTE (UNFIT)</strong>.
+                <Alert severity="error" sx={{ borderRadius: '6px', fontSize: 'support', py: 0.5 }}>
+                  <strong>Aviso Sanitario:</strong> {selectedPathogen.name} es una afección descalificante (Carrillo, 1988). El reproductor quedará registrado inmediatamente como <strong>Rechazo / descarte (UNFIT)</strong>.
                 </Alert>
               </Grid>
             )}
@@ -228,8 +223,8 @@ export const BullDiagnosisSection: React.FC<BullDiagnosisSectionProps> = ({
                 sx={{
                   '& .MuiFilledInput-root': {
                     borderRadius: '6px',
-                    bgcolor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#ffffff',
-                    fontSize: '0.82rem',
+                    bgcolor: 'background.paper',
+                    fontSize: 'support',
                   },
                 }}
               />

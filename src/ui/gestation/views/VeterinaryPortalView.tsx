@@ -209,8 +209,8 @@ export const VeterinaryPortalView: React.FC<Props> = ({
 
   if (loadingSession) {
     return (
-      <div className="flex h-screen items-center justify-center bg-slate-100">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-emerald-800 border-t-transparent" />
+      <div className="flex h-screen items-center justify-center bg-(--mui-palette-background-default)">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-(--mui-palette-primary-main) border-t-transparent" />
       </div>
     );
   }
@@ -218,7 +218,7 @@ export const VeterinaryPortalView: React.FC<Props> = ({
   if (isExternalDoor && !isProfessional) {
     return (
       <div className="mx-auto my-12 max-w-lg rounded-lg border border-rose-300 bg-rose-50 p-6 text-center text-rose-800 shadow-sm">
-        <h2 className="mb-2 text-base font-bold">Acceso Denegado o Vencido</h2>
+        <h2 className="mb-2 text-base font-semibold">Acceso Denegado o Vencido</h2>
         <p className="text-sm">
           {apiErrorMessage(
             sessionError,
@@ -238,7 +238,7 @@ export const VeterinaryPortalView: React.FC<Props> = ({
   const pendingActsCount = pendingSignature.length + pendingLabReport.length;
 
   return (
-    <div className="min-h-screen bg-slate-100 font-sans text-slate-800 antialiased">
+    <div className="min-h-screen bg-(--mui-palette-background-default) font-sans text-(--mui-palette-text-primary) antialiased">
       {/* Top SAP Fiori ShellBar */}
       <PortalFioriShellBar
         veterinarianName={session?.veterinarian?.name}

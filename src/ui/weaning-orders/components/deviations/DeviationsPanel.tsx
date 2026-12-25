@@ -21,7 +21,7 @@ interface DeviationsPanelProps {
  */
 export const DeviationsPanel: React.FC<DeviationsPanelProps> = ({ orderCode, onClearOrder, onOpenOrder }) => {
   const theme = useTheme();
-  const active = theme.palette.mode === 'dark' ? '#60a5fa' : '#0a6ed1';
+  const active = theme.palette.primary.main;
   const { data: deviations = [], isLoading, isError } = useWeaningDeviations();
   const [search, setSearch] = useState('');
   const [period, setPeriod] = useState<PeriodFilter>('30');
@@ -151,7 +151,7 @@ export const DeviationsPanel: React.FC<DeviationsPanelProps> = ({ orderCode, onC
             flexWrap: 'wrap'
           }}
         >
-          <Box sx={{ px: 1.25, py: 0.5, borderRadius: '6px', bgcolor: alpha(active, 0.16), color: active, fontSize: '0.75rem', fontWeight: 800 }}>
+          <Box sx={{ px: 1.25, py: 0.5, borderRadius: '6px', bgcolor: alpha(active, 0.16), color: active, fontSize: 'min', fontWeight: 600 }}>
             {chosen.length} {chosen.length === 1 ? 'desvío seleccionado' : 'desvíos seleccionados'}
           </Box>
           <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -166,7 +166,7 @@ export const DeviationsPanel: React.FC<DeviationsPanelProps> = ({ orderCode, onC
             variant="contained"
             disableElevation
             onClick={() => setReviewing(chosen)}
-            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', height: 32 }}
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', height: 32 }}
           >
             Revisar ({chosen.length})
           </Button>

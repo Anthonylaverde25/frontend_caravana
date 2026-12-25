@@ -20,14 +20,14 @@ function AlertItem({ title, icon, accent, titleColor, background, children }: Al
         p: 1.5,
         border: 1,
         borderColor: 'divider',
-        borderLeft: `4px solid ${accent}`,
+        borderLeft: '4px solid', borderLeftColor: accent,
         borderRadius: '2px',
         bgcolor: background
       }}
     >
       <Typography
         variant="subtitle2"
-        sx={{ fontWeight: 700, fontSize: '0.78rem', color: titleColor, display: 'flex', alignItems: 'center' }}
+        sx={{ fontWeight: 600, fontSize: 'support', color: titleColor, display: 'flex', alignItems: 'center' }}
       >
         <FuseSvgIcon size={16} sx={{ mr: 0.5 }}>
           {icon}
@@ -47,7 +47,7 @@ interface GestationAlertsPanelProps {
 }
 
 /** Notices the recorded data supports: nothing here is a fixed text with a made-up figure. */
-export default function GestationAlertsPanel({ stats, isDark }: GestationAlertsPanelProps) {
+export default function GestationAlertsPanel({ stats }: GestationAlertsPanelProps) {
   const { upcomingTransferCount, pregnantHeifersCount } = stats;
 
   return (
@@ -60,9 +60,9 @@ export default function GestationAlertsPanel({ stats, isDark }: GestationAlertsP
       <AlertItem
         title="Traslado Requerido (Manejo)"
         icon="heroicons-outline:truck"
-        accent="#0a6ed1"
-        titleColor="#0a6ed1"
-        background={isDark ? 'background.default' : '#f8fafc'}
+        accent="primary.main"
+        titleColor="primary.main"
+        background="background.default"
       >
         {upcomingTransferCount > 0 ? (
           <>
@@ -78,9 +78,9 @@ export default function GestationAlertsPanel({ stats, isDark }: GestationAlertsP
         <AlertItem
           title="Vacunación de Vaquillonas Preñadas"
           icon="heroicons-outline:beaker"
-          accent="#f59e0b"
-          titleColor="#b45309"
-          background={isDark ? 'background.default' : '#fffbeb'}
+          accent="tone.attention.main"
+          titleColor="tone.attention.main"
+          background="tone.attention.soft"
         >
           <strong>
             {pregnantHeifersCount} {pregnantHeifersCount === 1 ? 'vaquillona preñada' : 'vaquillonas preñadas'}

@@ -39,7 +39,7 @@ export const LotFemalesWithSemen: React.FC<LotFemalesWithSemenProps> = ({ lots, 
 					{semen.options.length === 0 && !semen.isLoading && (
 						<Alert
 							severity="info"
-							sx={{ fontSize: '0.8rem', py: 0.5 }}
+							sx={{ fontSize: 'support', py: 0.5 }}
 						>
 							Todavía no hay semen cargado en stock.
 						</Alert>

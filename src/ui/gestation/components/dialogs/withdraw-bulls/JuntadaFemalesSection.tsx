@@ -31,10 +31,10 @@ export default function JuntadaFemalesSection({ state, showErrors, disabled }: J
 
 	return (
 		<Box>
-			<Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: 'text.secondary', mb: 0.8, display: 'block' }}>
+			<Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', mb: 0.8, display: 'block' }}>
 				Las vacas en {paddockName}
 			</Typography>
-			<Alert severity="warning" sx={{ fontSize: '0.8rem', py: 0.5, mb: 1 }}>
+			<Alert severity="warning" sx={{ fontSize: 'support', py: 0.5, mb: 1 }}>
 				{batchNames} comparten {paddockName} con {others}. Si se quedan, esos toros las siguen sirviendo.
 			</Alert>
 			<RadioGroup value={state.choice ?? ''} onChange={(e) => state.setChoice(e.target.value as FemalesAfterService)}>

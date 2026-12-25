@@ -91,17 +91,17 @@ export const PortalCustodyTubesView: React.FC = () => {
         >
           <Box>
             <Stack direction="row" spacing={1.5} alignItems="center">
-              <FuseSvgIcon size={24} className="text-emerald-700">
+              <FuseSvgIcon size={24} className="text-(--mui-palette-primary-main)">
                 heroicons-outline:beaker
               </FuseSvgIcon>
-              <Typography variant="h6" sx={{ fontWeight: 800 }}>
+              <Typography variant="h6" sx={{ fontWeight: 600 }}>
                 Tubos en Custodia
               </Typography>
               <Chip
                 size="small"
                 label={`${pendingTubes.length} tubos`}
                 color="primary"
-                sx={{ fontWeight: 700, borderRadius: "6px" }}
+                sx={{ fontWeight: 600, borderRadius: "6px" }}
               />
             </Stack>
             <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
@@ -118,7 +118,7 @@ export const PortalCustodyTubesView: React.FC = () => {
               onClick={() => onOpenShipment()}
               startIcon={<FuseSvgIcon size={18}>heroicons-outline:truck</FuseSvgIcon>}
               sx={{
-                fontWeight: 700,
+                fontWeight: 600,
                 borderRadius: "6px",
                 textTransform: "none",
                 boxShadow: "none",
@@ -141,7 +141,7 @@ export const PortalCustodyTubesView: React.FC = () => {
             <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
               Total en custodia
             </Typography>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: "text.primary" }}>
+            <Typography variant="h6" sx={{ fontWeight: 600, color: "text.primary" }}>
               {pendingTubes.length}
             </Typography>
           </Box>
@@ -150,7 +150,7 @@ export const PortalCustodyTubesView: React.FC = () => {
             <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
               Actas involucradas
             </Typography>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: "text.primary" }}>
+            <Typography variant="h6" sx={{ fontWeight: 600, color: "text.primary" }}>
               {acts.size}
             </Typography>
           </Box>
@@ -159,7 +159,7 @@ export const PortalCustodyTubesView: React.FC = () => {
             <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
               A derivar externamente
             </Typography>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: "primary.main" }}>
+            <Typography variant="h6" sx={{ fontWeight: 600, color: "primary.main" }}>
               {derivedCount}
             </Typography>
           </Box>
@@ -168,7 +168,7 @@ export const PortalCustodyTubesView: React.FC = () => {
             <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
               Procesamiento In Situ
             </Typography>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: "text.secondary" }}>
+            <Typography variant="h6" sx={{ fontWeight: 600, color: "text.secondary" }}>
               {inSituCount}
             </Typography>
           </Box>
@@ -282,7 +282,7 @@ export const PortalCustodyTubesView: React.FC = () => {
             <FuseSvgIcon size={36} color="action" className="mx-auto mb-2 opacity-40">
               heroicons-outline:beaker
             </FuseSvgIcon>
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {pendingTubes.length === 0
                 ? "No tiene tubos en custodia actualmente"
                 : "No se encontraron tubos con los filtros aplicados"}
@@ -298,12 +298,12 @@ export const PortalCustodyTubesView: React.FC = () => {
             <Table size="small">
               <TableHead sx={{ bgcolor: (theme) => (theme.palette.mode === "dark" ? "action.hover" : "grey.50") }}>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 700 }}>Rótulo de Tubo</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Caravana</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Acta de Origen</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Tipo de Ensayo</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Plan de Destino</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Fecha Extracción</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>Rótulo de Tubo</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>Caravana</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>Acta de Origen</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>Tipo de Ensayo</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>Plan de Destino</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>Fecha Extracción</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -315,12 +315,12 @@ export const PortalCustodyTubesView: React.FC = () => {
                       "&:last-child td, &:last-child th": { border: 0 },
                     }}
                   >
-                    <TableCell sx={{ fontWeight: 700 }}>
+                    <TableCell sx={{ fontWeight: 600 }}>
                       {tube.tube_number ? (
                         <Chip
                           size="small"
                           label={tube.tube_number}
-                          sx={{ fontWeight: 700, borderRadius: "4px" }}
+                          sx={{ fontWeight: 600, borderRadius: "4px" }}
                         />
                       ) : (
                         <Typography variant="caption" color="text.secondary">
@@ -351,7 +351,7 @@ export const PortalCustodyTubesView: React.FC = () => {
                           color="primary"
                           variant="outlined"
                           label="A derivar"
-                          sx={{ fontWeight: 700, borderRadius: "4px" }}
+                          sx={{ fontWeight: 600, borderRadius: "4px" }}
                         />
                       ) : tube.destination_plan === "IN_SITU" ? (
                         <Chip

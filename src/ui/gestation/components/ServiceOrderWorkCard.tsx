@@ -61,7 +61,7 @@ function ServiceOrderWorkCard({ order, caravans, batchName, onPrintSheet, onBulk
               type="button"
               underline="hover"
               onClick={() => onView(order)}
-              sx={{ fontFamily: 'monospace', fontSize: '0.82rem', fontWeight: 600, color: 'primary.main' }}
+              sx={{ fontVariantNumeric: 'tabular-nums', fontSize: 'support', fontWeight: 600, color: 'primary.main' }}
             >
               {order.code}
             </Link>
@@ -71,7 +71,7 @@ function ServiceOrderWorkCard({ order, caravans, batchName, onPrintSheet, onBulk
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 0.625,
-                fontSize: '0.75rem',
+                fontSize: 'min',
                 whiteSpace: 'nowrap',
                 fontWeight: urgent ? 600 : 500,
                 color: urgent ? `${urgentColor}.dark` : 'text.secondary',
@@ -82,10 +82,10 @@ function ServiceOrderWorkCard({ order, caravans, batchName, onPrintSheet, onBulk
               {trayTimeLabel(order)}
             </Box>
           </Stack>
-          <Typography component="h3" sx={{ fontSize: '1.05rem', fontWeight: 700, lineHeight: 1.3 }}>
+          <Typography component="h3" sx={{ fontSize: 'section', fontWeight: 600, lineHeight: 1.3 }}>
             {batchName}
           </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
+          <Typography variant="body2" color="text.secondary" sx={{ fontSize: 'support' }}>
             {orderHeadline(order)}
           </Typography>
         </Stack>

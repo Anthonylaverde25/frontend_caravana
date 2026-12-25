@@ -48,9 +48,9 @@ export default function GestationQuickActions({ canSeeServices, canSeeTransfers 
             textTransform: 'none',
             justifyContent: 'flex-start',
             py: 1,
-            fontWeight: 700,
+            fontWeight: 600,
             borderRadius: '4px',
-            fontSize: '0.8rem'
+            fontSize: 'support'
           }}
         >
           {action.label}

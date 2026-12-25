@@ -37,7 +37,7 @@ function KpiCard({ title, value, caption, color = 'text.secondary' }: KpiCardPro
 		>
 			<Typography
 				variant="caption"
-				sx={{ color, fontWeight: 700, textTransform: 'uppercase', fontSize: '0.68rem', letterSpacing: '0.04em' }}
+				sx={{ color, fontWeight: 600, fontSize: 'min', }}
 			>
 				{title}
 			</Typography>
@@ -48,7 +48,7 @@ function KpiCard({ title, value, caption, color = 'text.secondary' }: KpiCardPro
 			>
 				<Typography
 					variant="h5"
-					sx={{ fontWeight: 800, color: 'text.primary' }}
+					sx={{ fontWeight: 600, color: 'text.primary' }}
 				>
 					{value}
 				</Typography>
@@ -120,7 +120,7 @@ export function ServiceOrdersKpiStrip({ orders, onOpenTray }: ServiceOrdersKpiSt
 							component="button"
 							variant="caption"
 							onClick={onOpenTray}
-							sx={{ fontWeight: 700 }}
+							sx={{ fontWeight: 600 }}
 						>
 							Ir a la bandeja de tacto
 						</Link>

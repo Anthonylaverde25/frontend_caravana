@@ -114,7 +114,7 @@ export default function EditPlannedOrderDialog({ order, open, onClose }: EditPla
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					Editar {order.code}
 				</Typography>
@@ -219,7 +219,7 @@ export default function EditPlannedOrderDialog({ order, open, onClose }: EditPla
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

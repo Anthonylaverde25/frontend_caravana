@@ -32,7 +32,7 @@ export default function HealthRetirementConfirmDialog({ bull, onCancel, onConfir
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					{bull ? `${bull.identification} salió por salud` : ''}
 				</Typography>
@@ -50,7 +50,7 @@ export default function HealthRetirementConfirmDialog({ bull, onCancel, onConfir
 			</Box>
 			<Box sx={{ p: 3 }}>
 				{bull && (
-					<Typography sx={{ fontSize: '0.9rem' }}>
+					<Typography sx={{ fontSize: 'data' }}>
 						{`${bull.identification} salió de ${bull.order_code} el ${formatRetiredOn(bull.retired_on)} por ${retirementReason(bull)}. ¿Ya está en condiciones de servir?`}
 					</Typography>
 				)}
@@ -81,7 +81,7 @@ export default function HealthRetirementConfirmDialog({ bull, onCancel, onConfir
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

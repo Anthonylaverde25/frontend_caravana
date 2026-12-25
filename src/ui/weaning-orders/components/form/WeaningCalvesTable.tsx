@@ -97,7 +97,7 @@ export const WeaningCalvesTable: React.FC<WeaningCalvesTableProps> = ({
 								caption={`${sex === 'M' ? 'Macho' : sex === 'H' ? 'Hembra' : 'Sexo s/d'} · nació ${record?.birth_date ?? '—'}`}
 								error={errors.length > 0}
 							/>
-							<TableCell sx={{ ...textCellSx, fontFamily: 'monospace' }}>
+							<TableCell sx={{ ...textCellSx, fontVariantNumeric: 'tabular-nums' }}>
 								{record?.mother_identification ?? '—'}
 							</TableCell>
 							<TableCell sx={textCellSx}>{record?.calf_batch_name ?? 'Sin lote'}</TableCell>

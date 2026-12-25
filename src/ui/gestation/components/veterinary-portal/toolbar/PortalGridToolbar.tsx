@@ -4,8 +4,6 @@ import {
   Stack,
   Button,
   Typography,
-  useTheme,
-  alpha,
 } from "@mui/material";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 
@@ -46,8 +44,6 @@ export const PortalGridToolbar: React.FC<PortalGridToolbarProps> = ({
   onOpenFilters,
   onOpenColumns,
 }) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === "dark";
 
   return (
     <Box
@@ -55,8 +51,8 @@ export const PortalGridToolbar: React.FC<PortalGridToolbarProps> = ({
         p: 1.25,
         borderRadius: "6px",
         border: "1px solid",
-        borderColor: isDark ? "rgba(255, 255, 255, 0.08)" : "#e2e8f0",
-        bgcolor: isDark ? "rgba(255, 255, 255, 0.02)" : "#f1f5f9",
+        borderColor: 'divider',
+        bgcolor: 'action.hover',
         display: "flex",
         flexWrap: "wrap",
         alignItems: "center",
@@ -68,7 +64,7 @@ export const PortalGridToolbar: React.FC<PortalGridToolbarProps> = ({
       <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
         <Typography
           sx={{
-            fontSize: "0.74rem",
+            fontSize: 'min',
             fontWeight: 600,
             color: "text.secondary",
           }}
@@ -82,19 +78,17 @@ export const PortalGridToolbar: React.FC<PortalGridToolbarProps> = ({
             variant="outlined"
             onClick={onMarkAllNegative}
             sx={{
-              fontSize: "0.72rem",
+              fontSize: 'min',
               fontWeight: 600,
               textTransform: "none",
               height: 28,
               bgcolor: "background.paper",
               color: "success.dark",
-              borderColor: isDark ? "rgba(16, 185, 129, 0.3)" : "#a7f3d0",
+              borderColor: 'tone.done.main',
               borderRadius: "4px",
               boxShadow: "0 1px 2px rgba(0,0,0,0.02)",
               "&:hover": {
-                bgcolor: isDark
-                  ? alpha(theme.palette.success.main, 0.1)
-                  : "#ecfdf5",
+                bgcolor: 'tone.done.soft',
                 borderColor: "success.main",
               },
             }}
@@ -109,7 +103,7 @@ export const PortalGridToolbar: React.FC<PortalGridToolbarProps> = ({
             variant="outlined"
             onClick={onCopyAvgCondition}
             sx={{
-              fontSize: "0.72rem",
+              fontSize: 'min',
               fontWeight: 600,
               textTransform: "none",
               height: 28,
@@ -139,7 +133,7 @@ export const PortalGridToolbar: React.FC<PortalGridToolbarProps> = ({
               <FuseSvgIcon size={14}>heroicons-outline:funnel</FuseSvgIcon>
             }
             sx={{
-              fontSize: "0.72rem",
+              fontSize: 'min',
               fontWeight: 600,
               textTransform: "none",
               height: 28,
@@ -164,7 +158,7 @@ export const PortalGridToolbar: React.FC<PortalGridToolbarProps> = ({
               </FuseSvgIcon>
             }
             sx={{
-              fontSize: "0.72rem",
+              fontSize: 'min',
               fontWeight: 600,
               textTransform: "none",
               height: 28,
@@ -188,7 +182,7 @@ export const PortalGridToolbar: React.FC<PortalGridToolbarProps> = ({
               <FuseSvgIcon size={14}>heroicons-outline:plus</FuseSvgIcon>
             }
             sx={{
-              fontSize: "0.72rem",
+              fontSize: 'min',
               fontWeight: 600,
               textTransform: "none",
               height: 28,
@@ -211,7 +205,7 @@ export const PortalGridToolbar: React.FC<PortalGridToolbarProps> = ({
               </FuseSvgIcon>
             }
             sx={{
-              fontSize: "0.72rem",
+              fontSize: 'min',
               fontWeight: 600,
               textTransform: "none",
               height: 28,
@@ -238,7 +232,7 @@ export const PortalGridToolbar: React.FC<PortalGridToolbarProps> = ({
               </FuseSvgIcon>
             }
             sx={{
-              fontSize: "0.72rem",
+              fontSize: 'min',
               fontWeight: 600,
               textTransform: "none",
               height: 28,

@@ -1,4 +1,4 @@
-import { Box, Paper, Stack, Typography, alpha } from '@mui/material';
+import { Box, Paper, Stack, Typography, alpha, useTheme } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { PedigreeMetrics } from './usePedigreeData';
 
@@ -8,11 +8,12 @@ interface PedigreeSummaryCardsProps {
 }
 
 export default function PedigreeSummaryCards({ metrics, isDark }: PedigreeSummaryCardsProps) {
-	const active = isDark ? '#60a5fa' : '#0a6ed1';
-	const positive = isDark ? '#34d399' : '#107e3e';
-	const warning = isDark ? '#fb923c' : '#e6600d';
-	const danger = isDark ? '#f87171' : '#bb0000';
-	const neutral = isDark ? '#94a3b8' : '#64748b';
+  const theme = useTheme();
+	const active = theme.palette.primary.main;
+	const positive = theme.palette.tone.done.main;
+	const warning = theme.palette.tone.attention.main;
+	const danger = theme.palette.tone.danger.main;
+	const neutral = theme.palette.text.secondary;
 
 	const avgVal = metrics.avg_f;
 	const avgAlert = avgVal !== null && avgVal > 6.25;
@@ -80,8 +81,8 @@ export default function PedigreeSummaryCards({ metrics, isDark }: PedigreeSummar
 						p: { xs: 1.5, sm: 2.25 },
 						borderRadius: '8px',
 						border: '1px solid',
-						borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
-						bgcolor: isDark ? '#1e293b' : '#ffffff',
+						borderColor: 'divider',
+						bgcolor: 'background.paper',
 						boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
 					}}
 				>
@@ -92,16 +93,14 @@ export default function PedigreeSummaryCards({ metrics, isDark }: PedigreeSummar
 								sx={{
 									color: 'text.secondary',
 									fontWeight: 600,
-									textTransform: 'uppercase',
-									letterSpacing: '0.04em',
-									fontSize: '0.68rem',
+									fontSize: 'min',
 								}}
 							>
 								{card.label}
 							</Typography>
 							<Typography
 								variant="h4"
-								sx={{ fontWeight: 700, color: card.valueColor, mt: 0.5, letterSpacing: '-0.02em' }}
+								sx={{ fontWeight: 600, color: card.valueColor, mt: 0.5, letterSpacing: '-0.02em' }}
 							>
 								{card.value}
 							</Typography>

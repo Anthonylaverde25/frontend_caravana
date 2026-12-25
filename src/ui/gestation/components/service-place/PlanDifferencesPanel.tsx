@@ -51,7 +51,7 @@ export default function PlanDifferencesPanel({
 		return (
 			<Alert
 				severity="success"
-				sx={{ fontSize: '0.8rem', py: 0.5 }}
+				sx={{ fontSize: 'support', py: 0.5 }}
 			>
 				Todo sigue como se planificó.
 			</Alert>
@@ -62,7 +62,7 @@ export default function PlanDifferencesPanel({
 		<Stack spacing={1.5}>
 			<Typography
 				variant="subtitle2"
-				sx={{ fontWeight: 700 }}
+				sx={{ fontWeight: 600 }}
 			>
 				Diferencias con el plan
 			</Typography>
@@ -80,7 +80,7 @@ export default function PlanDifferencesPanel({
 					>
 						<Typography
 							variant="body2"
-							sx={{ fontWeight: 700 }}
+							sx={{ fontWeight: 600 }}
 						>
 							{d.message}
 						</Typography>

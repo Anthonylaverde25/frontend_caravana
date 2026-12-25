@@ -5,7 +5,6 @@ import {
   Typography,
   Stack,
   Chip,
-  useTheme,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
@@ -19,8 +18,6 @@ export const RetiredBullSummaryCard: React.FC<RetiredBullSummaryCardProps> = ({
   bull,
   originalDonorBatchName,
 }) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   return (
     <Paper
@@ -30,7 +27,7 @@ export const RetiredBullSummaryCard: React.FC<RetiredBullSummaryCardProps> = ({
         borderRadius: '8px',
         border: 1,
         borderColor: 'warning.light',
-        bgcolor: isDark ? 'rgba(237, 108, 2, 0.08)' : '#fff8e1',
+        bgcolor: 'tone.attention.soft',
         display: 'flex',
         flexDirection: 'column',
         gap: 1.5,
@@ -53,10 +50,10 @@ export const RetiredBullSummaryCard: React.FC<RetiredBullSummaryCardProps> = ({
             <FuseSvgIcon size={22}>heroicons-outline:exclamation-triangle</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase' }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, }}>
               Reproductor a Sustituir (Saliente)
             </Typography>
-            <Typography variant="subtitle1" sx={{ fontWeight: 800, fontFamily: 'monospace', color: 'text.primary' }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: 'text.primary' }}>
               #{bull.identification}
             </Typography>
           </Box>
@@ -66,7 +63,7 @@ export const RetiredBullSummaryCard: React.FC<RetiredBullSummaryCardProps> = ({
           size="small"
           color="warning"
           variant="filled"
-          sx={{ fontWeight: 700, fontSize: '0.72rem' }}
+          sx={{ fontWeight: 600, fontSize: 'min' }}
         />
       </Box>
 
@@ -77,7 +74,7 @@ export const RetiredBullSummaryCard: React.FC<RetiredBullSummaryCardProps> = ({
           gap: 1.5,
           pt: 1,
           borderTop: 1,
-          borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+          borderColor: 'divider',
         }}
       >
         <Box>

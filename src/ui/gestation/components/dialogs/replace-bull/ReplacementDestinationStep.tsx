@@ -7,7 +7,6 @@ import {
   MenuItem,
   Alert,
   Chip,
-  useTheme,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Batch } from '@/core/batches/domain/entities/Batch';
@@ -46,8 +45,6 @@ export const ReplacementDestinationStep: React.FC<ReplacementDestinationStepProp
   notes,
   onNotesChange,
 }) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
   const isDeath = reason === 'DEATH';
   const movedOnLabel = originMovedOn ? originMovedOn.split('-').reverse().join('/') : null;
 
@@ -71,7 +68,7 @@ export const ReplacementDestinationStep: React.FC<ReplacementDestinationStepProp
       {/* Sección 1: Destino Físico del Reproductor Saliente */}
       <Box>
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
-          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
             Lote de Destino del Reproductor Saliente *
           </Typography>
           {defaultDonorBatch && !isDeath && (
@@ -82,7 +79,7 @@ export const ReplacementDestinationStep: React.FC<ReplacementDestinationStepProp
               variant="outlined"
               color="primary"
               onClick={() => onDestinationBatchChange(defaultDonorBatch.id)}
-              sx={{ fontWeight: 600, fontSize: '0.7rem', cursor: 'pointer' }}
+              sx={{ fontWeight: 600, fontSize: 'min', cursor: 'pointer' }}
             />
           )}
         </Stack>
@@ -109,8 +106,8 @@ export const ReplacementDestinationStep: React.FC<ReplacementDestinationStepProp
               disableUnderline: true,
               sx: {
                 borderRadius: '8px',
-                bgcolor: isDark ? 'background.default' : '#f8fafc',
-                '&:hover': { bgcolor: isDark ? 'action.hover' : '#f1f5f9' },
+                bgcolor: 'background.default',
+                '&:hover': { bgcolor: 'action.hover' },
               },
             }}
           >
@@ -119,7 +116,7 @@ export const ReplacementDestinationStep: React.FC<ReplacementDestinationStepProp
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 1 }}>
                   <span>{batch.name}</span>
                   {batch.id === defaultDonorBatch?.id && (
-                    <Chip label="Origen previo" size="small" color="primary" sx={{ height: 20, fontSize: '0.65rem' }} />
+                    <Chip label="Origen previo" size="small" color="primary" sx={{ height: 20, fontSize: 'min' }} />
                   )}
                 </Box>
               </MenuItem>
@@ -130,7 +127,7 @@ export const ReplacementDestinationStep: React.FC<ReplacementDestinationStepProp
 
       {/* Sección 2: Fecha Efectiva del Reemplazo */}
       <Box>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
           Fecha y Hora de la Sustitución *
         </Typography>
         <TextField
@@ -146,8 +143,8 @@ export const ReplacementDestinationStep: React.FC<ReplacementDestinationStepProp
             disableUnderline: true,
             sx: {
               borderRadius: '8px',
-              bgcolor: isDark ? 'background.default' : '#f8fafc',
-              '&:hover': { bgcolor: isDark ? 'action.hover' : '#f1f5f9' },
+              bgcolor: 'background.default',
+              '&:hover': { bgcolor: 'action.hover' },
             },
           }}
         />
@@ -155,7 +152,7 @@ export const ReplacementDestinationStep: React.FC<ReplacementDestinationStepProp
 
       {/* Sección 3: Observaciones y Diagnóstico Clínico */}
       <Box>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
           Observaciones Clínicas y Notas de Campo
         </Typography>
         <TextField
@@ -170,8 +167,8 @@ export const ReplacementDestinationStep: React.FC<ReplacementDestinationStepProp
             disableUnderline: true,
             sx: {
               borderRadius: '8px',
-              bgcolor: isDark ? 'background.default' : '#f8fafc',
-              '&:hover': { bgcolor: isDark ? 'action.hover' : '#f1f5f9' },
+              bgcolor: 'background.default',
+              '&:hover': { bgcolor: 'action.hover' },
             },
           }}
         />

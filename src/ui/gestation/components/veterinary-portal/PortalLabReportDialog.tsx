@@ -92,13 +92,13 @@ const AsideSection: React.FC<{
             height: 22,
             flexShrink: 0,
             borderRadius: "50%",
-            bgcolor: "#0f172a",
-            color: "#ffffff",
+            bgcolor: 'primary.main',
+            color: 'primary.contrastText',
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: "0.72rem",
-            fontWeight: 800,
+            fontSize: 'min',
+            fontWeight: 600,
           }}
         >
           {step}
@@ -109,10 +109,8 @@ const AsideSection: React.FC<{
         <Typography
           variant="subtitle2"
           sx={{
-            fontWeight: 800,
-            fontSize: "0.78rem",
-            letterSpacing: "0.04em",
-            textTransform: "uppercase",
+            fontWeight: 600,
+            fontSize: 'support',
             color: "text.primary",
           }}
         >
@@ -122,7 +120,7 @@ const AsideSection: React.FC<{
           <Typography
             variant="caption"
             color="text.secondary"
-            sx={{ display: "block", fontSize: "0.7rem", lineHeight: 1.2 }}
+            sx={{ display: "block", fontSize: 'min', lineHeight: 1.2 }}
           >
             {caption}
           </Typography>
@@ -170,7 +168,7 @@ const InstitutionReadout: React.FC<{ value: InstitutionMeta }> = ({ value }) => 
         <FuseSvgIcon size={16} sx={{ color: "primary.main" }}>
           heroicons-outline:building-office-2
         </FuseSvgIcon>
-        <Typography variant="body2" sx={{ fontWeight: 700 }}>
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>
           {value.nombre}
         </Typography>
       </Stack>
@@ -185,11 +183,11 @@ const InstitutionReadout: React.FC<{ value: InstitutionMeta }> = ({ value }) => 
             <Typography
               variant="caption"
               color="text.secondary"
-              sx={{ display: "block", fontSize: "0.68rem", textTransform: "uppercase", letterSpacing: "0.04em" }}
+              sx={{ display: "block", fontSize: 'min', }}
             >
               {label}
             </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 600, fontFamily: "monospace", fontSize: "0.8rem" }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums', fontSize: 'support' }}>
               {content}
             </Typography>
           </Box>
@@ -413,7 +411,7 @@ export const PortalLabReportDialog: React.FC<Props> = ({
         size="small"
         disabled={isSaving}
         startIcon={<FuseSvgIcon size={16}>heroicons-outline:paper-clip</FuseSvgIcon>}
-        sx={{ fontWeight: 700, borderRadius: "6px", textTransform: "none", boxShadow: "none" }}
+        sx={{ fontWeight: 600, borderRadius: "6px", textTransform: "none", boxShadow: "none" }}
       >
         {attachments.length > 0
           ? `${attachments.length} archivo(s) adjunto(s)`
@@ -457,40 +455,40 @@ export const PortalLabReportDialog: React.FC<Props> = ({
       TransitionComponent={Transition}
       PaperProps={{ sx: { bgcolor: "background.default" } }}
     >
-      {/* ------------------------------------------------- cabecera oscura tipo Workbench */}
+      {/* ------------------------------------------------- header */}
       <AppBar
         sx={{
           position: "sticky",
           top: 0,
           zIndex: (theme) => theme.zIndex.appBar,
-          bgcolor: "#0f172a",
-          color: "#ffffff",
-          boxShadow: "0 1px 3px rgba(0,0,0,0.12)",
-          borderBottom: "1px solid #1e293b",
+          bgcolor: 'background.paper',
+          color: 'text.primary',
+          boxShadow: "none",
+          borderBottom: '1px solid', borderBottomColor: 'divider',
         }}
       >
         <Toolbar sx={{ px: { xs: 2, sm: 3 }, gap: 2, minHeight: { sm: 66 } }}>
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexWrap: "wrap" }}>
-              <Typography variant="h6" noWrap sx={{ fontSize: "1.05rem", fontWeight: 700, color: "#ffffff" }}>
+              <Typography variant="h6" noWrap sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
                 Informe de Resultados de Laboratorio
               </Typography>
               <Chip
                 size="small"
                 label={`Acta ${act.protocol_number}`}
                 sx={{
-                  fontFamily: "monospace",
+                  fontVariantNumeric: 'tabular-nums',
                   fontWeight: 600,
-                  fontSize: "0.72rem",
-                  bgcolor: "rgba(30, 58, 138, 0.4)",
-                  color: "#60a5fa",
-                  border: "1px solid #1d4ed8",
+                  fontSize: 'min',
+                  bgcolor: 'primary.soft',
+                  color: 'primary.main',
+                  border: '1px solid', borderColor: 'primary.main',
                   height: 24,
                   borderRadius: "4px",
                 }}
               />
             </Stack>
-            <Typography variant="caption" sx={{ display: "block", mt: 0.25, color: "#94a3b8", fontSize: "0.75rem" }}>
+            <Typography variant="caption" sx={{ display: "block", mt: 0.25, color: 'text.secondary', fontSize: 'min' }}>
               Fecha de manga: {act.sample_date} • {pendingSamples.length} muestras a procesar
             </Typography>
           </Box>
@@ -502,7 +500,7 @@ export const PortalLabReportDialog: React.FC<Props> = ({
                 color="warning"
                 label="Falta el informe del que lo procesó"
                 icon={<FuseSvgIcon size={14}>heroicons-outline:exclamation-triangle</FuseSvgIcon>}
-                sx={{ fontWeight: 600, fontSize: "0.75rem" }}
+                sx={{ fontWeight: 600, fontSize: 'min' }}
               />
             )}
 
@@ -513,23 +511,23 @@ export const PortalLabReportDialog: React.FC<Props> = ({
                 variant="outlined"
                 onClick={() => setIsAsideOpen(!isAsideOpen)}
                 startIcon={
-                  <FuseSvgIcon size={16} sx={{ color: isAsideOpen ? "#94a3b8" : "#38bdf8" }}>
+                  <FuseSvgIcon size={16} sx={{ color: isAsideOpen ? 'text.secondary' : 'primary.main' }}>
                     {isAsideOpen ? "heroicons-outline:chevron-double-left" : "heroicons-outline:bars-3-bottom-left"}
                   </FuseSvgIcon>
                 }
                 sx={{
-                  color: isAsideOpen ? "#94a3b8" : "#ffffff",
-                  borderColor: isAsideOpen ? "rgba(255,255,255,0.2)" : "#0284c7",
-                  bgcolor: isAsideOpen ? "rgba(255,255,255,0.05)" : "rgba(2, 132, 199, 0.2)",
+                  color: isAsideOpen ? 'text.secondary' : 'primary.main',
+                  borderColor: isAsideOpen ? 'divider' : 'primary.main',
+                  bgcolor: isAsideOpen ? 'transparent' : 'primary.soft',
                   fontWeight: 600,
-                  fontSize: "0.72rem",
+                  fontSize: 'min',
                   textTransform: "none",
                   borderRadius: "6px",
                   height: 28,
                   display: { xs: "none", sm: "inline-flex" },
                   "&:hover": {
-                    bgcolor: isAsideOpen ? "rgba(255,255,255,0.1)" : "rgba(2, 132, 199, 0.3)",
-                    borderColor: isAsideOpen ? "rgba(255,255,255,0.4)" : "#38bdf8",
+                    bgcolor: isAsideOpen ? 'action.hover' : 'primary.soft',
+                    borderColor: isAsideOpen ? 'divider' : 'primary.main',
                   },
                 }}
               >
@@ -538,14 +536,14 @@ export const PortalLabReportDialog: React.FC<Props> = ({
             </Tooltip>
 
             <Stack direction="row" spacing={1} alignItems="center">
-              <Typography sx={{ color: "#94a3b8", fontSize: "0.75rem", fontWeight: 500, display: { xs: "none", sm: "inline" } }}>
+              <Typography sx={{ color: 'text.secondary', fontSize: 'min', fontWeight: 500, display: { xs: "none", sm: "inline" } }}>
                 Resolución del acta
               </Typography>
               <Box
                 sx={{
                   borderRadius: "16px",
-                  bgcolor: "rgba(255, 255, 255, 0.08)",
-                  border: "1px solid rgba(255, 255, 255, 0.15)",
+                  bgcolor: 'action.hover',
+                  border: '1px solid', borderColor: 'divider',
                   px: 1.5,
                   py: 0.5,
                   display: "flex",
@@ -560,17 +558,17 @@ export const PortalLabReportDialog: React.FC<Props> = ({
                     borderRadius: "50%",
                     bgcolor:
                       resolvedCount === pendingSamples.length && pendingSamples.length > 0
-                        ? "#22c55e"
+                        ? 'tone.done.main'
                         : resolvedCount > 0
-                        ? "#eab308"
-                        : "#94a3b8",
+                        ? 'tone.attention.main'
+                        : 'text.disabled',
                   }}
                 />
                 <Typography
                   sx={{
-                    color: "#ffffff",
-                    fontWeight: 700,
-                    fontSize: "0.75rem",
+                    color: 'text.primary',
+                    fontWeight: 600,
+                    fontSize: 'min',
                   }}
                 >
                   {resolvedCount} / {pendingSamples.length} resueltos
@@ -585,9 +583,9 @@ export const PortalLabReportDialog: React.FC<Props> = ({
               disabled={isSaving}
               aria-label="close"
               sx={{
-                color: "#94a3b8",
+                color: 'text.secondary',
                 ml: 0.5,
-                "&:hover": { color: "#ffffff", bgcolor: "rgba(255, 255, 255, 0.08)" },
+                "&:hover": { color: 'text.primary', bgcolor: 'action.hover' },
               }}
             >
               <FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
@@ -648,10 +646,8 @@ export const PortalLabReportDialog: React.FC<Props> = ({
               <Typography
                 variant="subtitle2"
                 sx={{
-                  fontWeight: 800,
-                  fontSize: "0.8rem",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.05em",
+                  fontWeight: 600,
+                  fontSize: 'support',
                   color: "text.primary",
                 }}
               >
@@ -742,7 +738,7 @@ export const PortalLabReportDialog: React.FC<Props> = ({
                     color="primary"
                     variant="outlined"
                     label="Derivado"
-                    sx={{ fontWeight: 700, fontSize: "0.7rem", height: 22 }}
+                    sx={{ fontWeight: 600, fontSize: 'min', height: 22 }}
                   />
                 ) : contradictsPlan ? (
                   <Chip
@@ -750,18 +746,18 @@ export const PortalLabReportDialog: React.FC<Props> = ({
                     color="warning"
                     variant="outlined"
                     label="Derivado — difiere"
-                    sx={{ fontWeight: 700, fontSize: "0.7rem", height: 22 }}
+                    sx={{ fontWeight: 600, fontSize: 'min', height: 22 }}
                   />
                 ) : (
                   <Chip
                     size="small"
                     label="In situ"
                     sx={{
-                      bgcolor: "rgba(16, 185, 129, 0.1)",
-                      color: "#059669",
-                      border: "1px solid rgba(16, 185, 129, 0.25)",
-                      fontWeight: 700,
-                      fontSize: "0.68rem",
+                      bgcolor: 'tone.done.soft',
+                      color: 'tone.done.main',
+                      border: '1px solid', borderColor: 'tone.done.main',
+                      fontWeight: 600,
+                      fontSize: 'min',
                       height: 22,
                     }}
                   />
@@ -785,21 +781,21 @@ export const PortalLabReportDialog: React.FC<Props> = ({
                       sx={{
                         p: 1.25,
                         borderRadius: "6px",
-                        bgcolor: "rgba(16, 185, 129, 0.08)",
-                        border: "1px solid rgba(16, 185, 129, 0.2)",
+                        bgcolor: 'tone.done.soft',
+                        border: '1px solid', borderColor: 'tone.done.main',
                         display: "flex",
                         alignItems: "flex-start",
                         gap: 1,
                       }}
                     >
-                      <FuseSvgIcon size={16} sx={{ color: "#059669", mt: 0.2, flexShrink: 0 }}>
+                      <FuseSvgIcon size={16} sx={{ color: 'tone.done.main', mt: 0.2, flexShrink: 0 }}>
                         heroicons-outline:check-circle
                       </FuseSvgIcon>
                       <Box>
-                        <Typography variant="body2" sx={{ fontWeight: 700, fontSize: "0.75rem", color: "#065f46" }}>
+                        <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'min', color: 'tone.done.main' }}>
                           Análisis in situ
                         </Typography>
-                        <Typography variant="caption" sx={{ color: "#047857", fontSize: "0.7rem", display: "block" }}>
+                        <Typography variant="caption" sx={{ color: 'tone.done.main', fontSize: 'min', display: "block" }}>
                           Se procesa en el laboratorio de la institución seleccionada.
                         </Typography>
                       </Box>
@@ -816,7 +812,7 @@ export const PortalLabReportDialog: React.FC<Props> = ({
                           setIsDerived(true);
                           clearError();
                         }}
-                        sx={{ fontWeight: 600, fontSize: "0.72rem", color: "primary.main" }}
+                        sx={{ fontWeight: 600, fontSize: 'min', color: "primary.main" }}
                       >
                         Declarar la derivación
                       </Link>
@@ -826,7 +822,7 @@ export const PortalLabReportDialog: React.FC<Props> = ({
 
                 {derivation.mode === "DERIVED" && (
                   <Stack spacing={1.5}>
-                    <Alert severity="info" sx={{ borderRadius: "6px", fontSize: "0.75rem" }}>
+                    <Alert severity="info" sx={{ borderRadius: "6px", fontSize: 'min' }}>
                       El acta <strong>{act.protocol_number}</strong> declaró derivación
                       {derivation.locked && derivation.destination ? (
                         <> a <strong>{derivation.destination.nombre}</strong></>
@@ -837,7 +833,7 @@ export const PortalLabReportDialog: React.FC<Props> = ({
                     {derivation.locked && derivation.destination ? (
                       <>
                         <InstitutionReadout value={derivation.destination} />
-                        <Typography variant="caption" color="text.secondary" sx={{ fontSize: "0.7rem" }}>
+                        <Typography variant="caption" color="text.secondary" sx={{ fontSize: 'min' }}>
                           {shipment ? `Tomado del envío del ${shipment.shipped_on}. ` : `Tomado del acta. `}
                           <Link
                             component="button"
@@ -845,7 +841,7 @@ export const PortalLabReportDialog: React.FC<Props> = ({
                             underline="always"
                             disabled={isSaving}
                             onClick={onReviewShipment}
-                            sx={{ verticalAlign: "baseline", fontSize: "0.7rem" }}
+                            sx={{ verticalAlign: "baseline", fontSize: 'min' }}
                           >
                             Corregir envío
                           </Link>
@@ -861,7 +857,7 @@ export const PortalLabReportDialog: React.FC<Props> = ({
 
                 {contradictsPlan && (
                   <Stack spacing={1.5}>
-                    <Alert severity="warning" sx={{ borderRadius: "6px", fontSize: "0.75rem" }}>
+                    <Alert severity="warning" sx={{ borderRadius: "6px", fontSize: 'min' }}>
                       Declarando derivación no prevista en acta.{" "}
                       <Link
                         component="button"
@@ -899,10 +895,10 @@ export const PortalLabReportDialog: React.FC<Props> = ({
                       }
                       label={
                         <Box>
-                          <Typography variant="body2" sx={{ fontWeight: 600, fontSize: "0.78rem" }}>
+                          <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support' }}>
                             Es derivado: procesó otra institución
                           </Typography>
-                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: "0.7rem" }}>
+                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: 'min' }}>
                             No se declaró en el acta; defínalo aquí.
                           </Typography>
                         </Box>
@@ -949,12 +945,12 @@ export const PortalLabReportDialog: React.FC<Props> = ({
                   icon={<FuseSvgIcon size={16}>heroicons-outline:information-circle</FuseSvgIcon>}
                   sx={{
                     borderRadius: "6px",
-                    fontSize: "0.72rem",
+                    fontSize: 'min',
                     lineHeight: 1.3,
-                    bgcolor: "rgba(14, 165, 233, 0.08)",
-                    color: "#0369a1",
-                    border: "1px solid rgba(14, 165, 233, 0.2)",
-                    "& .MuiAlert-icon": { color: "#0284c7" },
+                    bgcolor: 'primary.soft',
+                    color: 'primary.main',
+                    border: '1px solid', borderColor: 'primary.main',
+                    "& .MuiAlert-icon": { color: 'primary.main' },
                   }}
                 >
                   <strong>Efecto clínico:</strong> Positivos e indeterminados generan alertas de aislamiento y cambio sanitario en el rodeo conforme a SENASA.
@@ -1005,8 +1001,8 @@ export const PortalLabReportDialog: React.FC<Props> = ({
                     startIcon={<FuseSvgIcon size={16}>heroicons-outline:chevron-double-right</FuseSvgIcon>}
                     sx={{
                       textTransform: "none",
-                      fontWeight: 700,
-                      fontSize: "0.75rem",
+                      fontWeight: 600,
+                      fontSize: 'min',
                       borderRadius: "6px",
                       borderColor: "divider",
                       color: "primary.main",
@@ -1023,7 +1019,7 @@ export const PortalLabReportDialog: React.FC<Props> = ({
 
               <Box>
                 <Stack direction="row" spacing={1} alignItems="center">
-                  <Typography variant="subtitle1" sx={{ fontWeight: 800, fontSize: "0.92rem", lineHeight: 1.2 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 600, fontSize: 'data', lineHeight: 1.2 }}>
                     Resultados por Tubo
                   </Typography>
                   <Chip
@@ -1037,10 +1033,10 @@ export const PortalLabReportDialog: React.FC<Props> = ({
                         : "default"
                     }
                     label={`${resolvedCount} / ${pendingSamples.length} calificados`}
-                    sx={{ fontWeight: 700, fontSize: "0.72rem", height: 22 }}
+                    sx={{ fontWeight: 600, fontSize: 'min', height: 22 }}
                   />
                 </Stack>
-                <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontSize: "0.7rem" }}>
+                <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontSize: 'min' }}>
                   Diagnóstico individual por determinación analítica
                 </Typography>
               </Box>
@@ -1056,7 +1052,7 @@ export const PortalLabReportDialog: React.FC<Props> = ({
                   sx={{
                     textTransform: "none",
                     fontWeight: 600,
-                    fontSize: "0.72rem",
+                    fontSize: 'min',
                     color: "text.secondary",
                     "&:hover": { color: "text.primary", bgcolor: "action.hover" },
                   }}
@@ -1070,7 +1066,7 @@ export const PortalLabReportDialog: React.FC<Props> = ({
                 label="Modo Pantalla Completa Activo"
                 color="primary"
                 variant="outlined"
-                sx={{ fontWeight: 600, fontSize: "0.68rem", height: 22 }}
+                sx={{ fontWeight: 600, fontSize: 'min', height: 22 }}
               />
             )}
           </Stack>
@@ -1149,10 +1145,10 @@ export const PortalLabReportDialog: React.FC<Props> = ({
               </FuseSvgIcon>
             </Box>
             <Box sx={{ minWidth: 0 }}>
-              <Typography variant="body2" sx={{ fontWeight: 700, fontSize: "0.8rem", lineHeight: 1.2 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support', lineHeight: 1.2 }}>
                 Firma digital y registro oficial
               </Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontSize: "0.72rem" }}>
+              <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontSize: 'min' }}>
                 Esta acción bloquea las muestras procesadas y genera el registro en la historia clínica animal.
               </Typography>
             </Box>
@@ -1189,13 +1185,13 @@ export const PortalLabReportDialog: React.FC<Props> = ({
               sx={{
                 px: 3.5,
                 py: 1,
-                fontWeight: 700,
+                fontWeight: 600,
                 borderRadius: "6px",
                 textTransform: "none",
-                bgcolor: "#0f624d",
-                color: "#ffffff",
+                bgcolor: 'tone.done.main',
+                color: 'success.contrastText',
                 boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
-                "&:hover": { bgcolor: "#0b4839" },
+                "&:hover": { bgcolor: 'tone.done.main' },
               }}
             >
               {isSaving ? "Registrando..." : "Firmar informe"}

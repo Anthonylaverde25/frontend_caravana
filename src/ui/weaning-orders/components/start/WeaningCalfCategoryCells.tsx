@@ -47,16 +47,16 @@ export const WeaningCalfCategoryCells: React.FC<WeaningCalfCategoryCellsProps> =
           inputProps={{ 'aria-label': `Categoría nueva de ${calf.calf_identification}` }}
           sx={{
             ...inputSx,
-            '& .MuiSelect-select': { fontWeight: changed ? 700 : 400, color: changed ? 'primary.main' : 'text.primary' }
+            '& .MuiSelect-select': { fontWeight: changed ? 600 : 400, color: changed ? 'primary.main' : 'text.primary' }
           }}
         >
           {options.map((option) => (
-            <MenuItem key={option.key} value={option.key} sx={{ fontSize: '0.85rem', pl: option.subcategoryId ? 3 : 2 }}>
+            <MenuItem key={option.key} value={option.key} sx={{ fontSize: 'data', pl: option.subcategoryId ? 3 : 2 }}>
               {option.key === current ? `${option.label} (actual)` : option.label}
             </MenuItem>
           ))}
           {narrowed > 0 && (
-            <MenuItem disabled sx={{ fontSize: '0.75rem', whiteSpace: 'normal', maxWidth: 260, opacity: '1 !important', color: 'text.secondary' }}>
+            <MenuItem disabled sx={{ fontSize: 'min', whiteSpace: 'normal', maxWidth: 260, opacity: '1 !important', color: 'text.secondary' }}>
               {narrowed === 1 ? 'Otra categoría no entra' : `Otras ${narrowed} categorías no entran`} en el lote destino.
             </MenuItem>
           )}

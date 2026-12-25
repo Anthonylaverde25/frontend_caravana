@@ -13,7 +13,7 @@ interface ChartBoxProps {
   children: ReactNode;
 }
 
-function ChartBox({ title, subtitle, isDark, emptyText = null, children }: ChartBoxProps) {
+function ChartBox({ title, subtitle, emptyText = null, children }: ChartBoxProps) {
   return (
     <Box
       sx={{
@@ -21,10 +21,10 @@ function ChartBox({ title, subtitle, isDark, emptyText = null, children }: Chart
         border: 1,
         borderColor: 'divider',
         borderRadius: '4px',
-        bgcolor: isDark ? 'background.default' : '#fafafa'
+        bgcolor: 'background.default'
       }}
     >
-      <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5, textAlign: 'center' }}>
+      <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5, textAlign: 'center' }}>
         {title}
       </Typography>
       <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', textAlign: 'center', mb: 1 }}>
@@ -84,8 +84,8 @@ export default function GestationAnalysisPanel({
             minHeight: 0,
             '& .MuiTab-root': {
               textTransform: 'none',
-              fontWeight: 700,
-              fontSize: '0.85rem',
+              fontWeight: 600,
+              fontSize: 'data',
               py: 1.5,
               minHeight: 0
             }

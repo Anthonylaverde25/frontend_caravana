@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import { Box, ButtonBase, Paper, Typography } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import { useCaravansSummary } from '@/features/caravans/hooks/useCaravansSummary';
 import { buildHerdKpiSummary } from '../../utils/herdKpiSummary';

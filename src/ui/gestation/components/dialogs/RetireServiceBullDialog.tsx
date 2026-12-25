@@ -97,7 +97,7 @@ export const RetireServiceBullDialog: React.FC<RetireServiceBullDialogProps> = (
     <Dialog open={open} onClose={isPending ? undefined : onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: '8px', boxShadow: 1, bgcolor: 'background.paper' } }}>
       <Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
         <Box>
-          <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}>
+          <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}>
             Retirar {bull.identification} sin reemplazo
           </Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -111,7 +111,7 @@ export const RetireServiceBullDialog: React.FC<RetireServiceBullDialogProps> = (
 
       <DialogContent sx={{ p: 3 }}>
         <Stack spacing={2.5}>
-          <Alert severity="info" sx={{ fontSize: '0.8rem', py: 0.5 }}>
+          <Alert severity="info" sx={{ fontSize: 'support', py: 0.5 }}>
             {retireNotice({ orderCode: order.code, bullId: bull.id, males: order.male_details, juntada })}
           </Alert>
           <ReplacementReasonSelector selectedReason={reason} onSelectReason={setReason} />
@@ -140,7 +140,7 @@ export const RetireServiceBullDialog: React.FC<RetireServiceBullDialogProps> = (
           variant="contained"
           onClick={handleSubmit}
           disabled={isPending}
-          sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 700, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
+          sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', px: 3.5, fontWeight: 600, borderRadius: '6px', textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'primary.dark' } }}
         >
           {isPending ? 'Retirando...' : 'Retirar toro'}
         </Button>

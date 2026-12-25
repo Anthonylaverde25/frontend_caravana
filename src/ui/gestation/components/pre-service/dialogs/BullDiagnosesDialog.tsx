@@ -75,7 +75,7 @@ export const BullDiagnosesDialog: React.FC<BullDiagnosesDialogProps> = ({
             <FuseSvgIcon size={22}>heroicons-outline:heart</FuseSvgIcon>
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>
+            <Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>
               Diagnósticos Sanitarios • Toro {bull.caravan_number}
             </Typography>
             <Typography variant="caption" color="text.secondary">
@@ -95,7 +95,7 @@ export const BullDiagnosesDialog: React.FC<BullDiagnosesDialogProps> = ({
             <FuseSvgIcon size={40} color="action">
               heroicons-outline:check-circle
             </FuseSvgIcon>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700, mt: 1 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, mt: 1 }}>
               Sin afecciones sanitarias activas
             </Typography>
             <Typography variant="body2" color="text.secondary">
@@ -111,14 +111,14 @@ export const BullDiagnosesDialog: React.FC<BullDiagnosesDialogProps> = ({
                 sx={{
                   p: 2,
                   borderRadius: '8px',
-                  borderColor: diag.pathogen_is_disqualifying ? '#fca5a5' : '#fde68a',
-                  bgcolor: diag.pathogen_is_disqualifying ? '#fef2f2' : '#fffbeb',
+                  borderColor: diag.pathogen_is_disqualifying ? 'tone.danger.main' : 'tone.attention.main',
+                  bgcolor: diag.pathogen_is_disqualifying ? 'tone.danger.soft' : 'tone.attention.soft',
                 }}
               >
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
                   <Box>
                     <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#0f172a', fontSize: '0.95rem' }}>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.primary', fontSize: 'section' }}>
                         {diag.pathogen_name || diag.pathogen_code}
                       </Typography>
                       {diag.pathogen_is_disqualifying ? (
@@ -126,18 +126,18 @@ export const BullDiagnosesDialog: React.FC<BullDiagnosesDialogProps> = ({
                           size="small"
                           color="error"
                           label="Descarte Obligatorio"
-                          sx={{ fontSize: '0.65rem', fontWeight: 800, height: 20 }}
+                          sx={{ fontSize: 'min', fontWeight: 600, height: 20 }}
                         />
                       ) : (
                         <Chip
                           size="small"
                           color="warning"
                           label="En Tratamiento / Reevaluable"
-                          sx={{ fontSize: '0.65rem', fontWeight: 800, height: 20 }}
+                          sx={{ fontSize: 'min', fontWeight: 600, height: 20 }}
                         />
                       )}
                     </Stack>
-                    <Typography variant="caption" sx={{ color: '#475569', fontWeight: 500 }}>
+                    <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>
                       Fecha de Diagnóstico: {diag.diagnosis_date || 'Sin registrar'}
                     </Typography>
                   </Box>
@@ -152,16 +152,16 @@ export const BullDiagnosesDialog: React.FC<BullDiagnosesDialogProps> = ({
                         onResolveDiagnosis(diag);
                       }}
                       startIcon={<FuseSvgIcon size={16}>heroicons-outline:check</FuseSvgIcon>}
-                      sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', fontSize: '0.75rem' }}
+                      sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', fontSize: 'min' }}
                     >
                       Dar Alta Médica
                     </Button>
                   )}
                 </Box>
 
-                <Divider sx={{ my: 1, borderColor: diag.pathogen_is_disqualifying ? '#fecaca' : '#fef08a' }} />
+                <Divider sx={{ my: 1, borderColor: diag.pathogen_is_disqualifying ? 'tone.danger.main' : 'tone.attention.main' }} />
 
-                <Typography variant="body2" sx={{ color: '#334155', fontSize: '0.82rem', fontStyle: diag.treatment_notes ? 'normal' : 'italic' }}>
+                <Typography variant="body2" sx={{ color: 'text.primary', fontSize: 'support', fontStyle: diag.treatment_notes ? 'normal' : 'italic' }}>
                   {diag.treatment_notes ? `Notas Clínicas: ${diag.treatment_notes}` : 'Sin notas clínicas registradas.'}
                 </Typography>
               </Paper>
@@ -179,7 +179,7 @@ export const BullDiagnosesDialog: React.FC<BullDiagnosesDialogProps> = ({
           bgcolor: 'action.hover',
         }}
       >
-        <Button onClick={onClose} variant="contained" disableElevation sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '6px', bgcolor: '#0f172a' }}>
+        <Button onClick={onClose} variant="contained" disableElevation sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px', bgcolor: 'primary.main' }}>
           Cerrar
         </Button>
       </DialogActions>

@@ -50,7 +50,7 @@ export const PortalAccessIssuedBanner: React.FC<Props> = ({
           <Box sx={{ flex: 1 }}>
             <Typography
               variant="subtitle1"
-              sx={{ fontWeight: 700, lineHeight: 1.2 }}
+              sx={{ fontWeight: 600, lineHeight: 1.2 }}
             >
               Acceso emitido para {token.veterinarian_name}
             </Typography>
@@ -76,7 +76,7 @@ export const PortalAccessIssuedBanner: React.FC<Props> = ({
           InputProps={{ readOnly: true }}
           sx={{
             bgcolor: "action.hover",
-            "& input": { fontFamily: "monospace", fontSize: "0.8rem" },
+            "& input": { fontVariantNumeric: 'tabular-nums', fontSize: 'support' },
           }}
         />
 
@@ -90,7 +90,7 @@ export const PortalAccessIssuedBanner: React.FC<Props> = ({
               </FuseSvgIcon>
             }
             sx={{
-              fontWeight: 700,
+              fontWeight: 600,
               borderRadius: "6px",
               textTransform: "none",
               boxShadow: "none",

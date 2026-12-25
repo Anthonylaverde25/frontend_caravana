@@ -33,7 +33,7 @@ export const PortalSessionHeader: React.FC<PortalSessionHeaderProps> = ({
           heroicons-outline:identification
         </FuseSvgIcon>
         <Box>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
             {veterinarianName}
           </Typography>
           <Typography variant="caption" color="text.secondary">
@@ -55,7 +55,7 @@ export const PortalSessionHeader: React.FC<PortalSessionHeaderProps> = ({
     </Stack>
 
     {accessMode === "TEMPORARY_TOKEN" && (
-      <Alert severity="info" sx={{ mt: 1.5, fontSize: "0.8rem", py: 0.5 }}>
+      <Alert severity="info" sx={{ mt: 1.5, fontSize: 'support', py: 0.5 }}>
         Está operando con un enlace temporal provisto por el establecimiento. El
         acceso vence solo y sólo alcanza la tropa asignada.
       </Alert>

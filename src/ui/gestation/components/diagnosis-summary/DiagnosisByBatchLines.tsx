@@ -35,7 +35,7 @@ function BatchGroup({ title, batches }: { title: string; batches: DiagnosisBatch
 		<Stack spacing={0.25}>
 			<Typography
 				variant="caption"
-				sx={{ fontWeight: 700, color: 'text.secondary' }}
+				sx={{ fontWeight: 600, color: 'text.secondary' }}
 			>
 				{title}
 			</Typography>
@@ -61,7 +61,7 @@ function BatchGroup({ title, batches }: { title: string; batches: DiagnosisBatch
 							<Typography
 								component="span"
 								variant="caption"
-								sx={{ fontWeight: 700, color: 'text.primary' }}
+								sx={{ fontWeight: 600, color: 'text.primary' }}
 							>
 								{` · ${b.pregnancy_rate.toLocaleString('es-AR')} %`}
 							</Typography>

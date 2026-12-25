@@ -119,7 +119,7 @@ export function GestationBatchRowActions({ group, onOpenServiceOrder }: Gestatio
 					<ListItemIcon>
 						<FuseSvgIcon size={16}>heroicons-outline:arrow-top-right-on-square</FuseSvgIcon>
 					</ListItemIcon>
-					<ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>
+					<ListItemText primaryTypographyProps={{ fontSize: 'support' }}>
 						{group.isUnassigned ? 'Ver caravanas sin lote' : 'Abrir lote en Hacienda'}
 					</ListItemText>
 				</MenuItem>
@@ -128,7 +128,7 @@ export function GestationBatchRowActions({ group, onOpenServiceOrder }: Gestatio
 						<ListItemIcon>
 							<FuseSvgIcon size={16}>heroicons-outline:clipboard-document-list</FuseSvgIcon>
 						</ListItemIcon>
-						<ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>
+						<ListItemText primaryTypographyProps={{ fontSize: 'support' }}>
 							Nueva Orden de Parición
 						</ListItemText>
 					</MenuItem>
@@ -138,7 +138,7 @@ export function GestationBatchRowActions({ group, onOpenServiceOrder }: Gestatio
 						<ListItemIcon>
 							<FuseSvgIcon size={16}>heroicons-outline:plus-circle</FuseSvgIcon>
 						</ListItemIcon>
-						<ListItemText primaryTypographyProps={{ fontSize: '0.82rem' }}>
+						<ListItemText primaryTypographyProps={{ fontSize: 'support' }}>
 							Registrar Partos
 						</ListItemText>
 					</MenuItem>

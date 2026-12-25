@@ -94,7 +94,7 @@ export const Step2ResultsGrid: React.FC<Step2ResultsGridProps> = ({
       />
 
       {pathogens.length === 0 && (
-        <Alert severity="warning" sx={{ fontSize: '0.8rem', py: 0.5, mb: 1.5 }}>
+        <Alert severity="warning" sx={{ fontSize: 'support', py: 0.5, mb: 1.5 }}>
           No hay patógenos venéreos en el catálogo. Cargue el catálogo de patógenos antes de
           transcribir determinaciones.
         </Alert>
@@ -105,7 +105,7 @@ export const Step2ResultsGrid: React.FC<Step2ResultsGridProps> = ({
           <TableHead>
             <TableRow>
               <TableCell padding="checkbox" />
-              <TableCell sx={{ fontWeight: 700 }}>Caravana</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>Caravana</TableCell>
               {pathogens.map((pathogen) => (
                 <PathogenColumnHeader
                   key={pathogen.id}
@@ -114,7 +114,7 @@ export const Step2ResultsGrid: React.FC<Step2ResultsGridProps> = ({
                   isDisqualifying={pathogen.is_disqualifying}
                 />
               ))}
-              <TableCell align="center" sx={{ fontWeight: 700 }}>
+              <TableCell align="center" sx={{ fontWeight: 600 }}>
                 Tubo
               </TableCell>
             </TableRow>

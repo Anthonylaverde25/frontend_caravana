@@ -30,7 +30,7 @@ export default function ServicePlaceChoiceField({
 		<Box>
 			<Typography
 				variant="subtitle2"
-				sx={{ fontWeight: 700, mb: 0.5 }}
+				sx={{ fontWeight: 600, mb: 0.5 }}
 			>
 				¿Dónde se hace el servicio?
 			</Typography>
@@ -47,7 +47,7 @@ export default function ServicePlaceChoiceField({
 							<Typography
 								component="span"
 								variant="body2"
-								sx={{ fontWeight: 700 }}
+								sx={{ fontWeight: 600 }}
 							>
 								{currentPaddockName === undefined
 									? '…'

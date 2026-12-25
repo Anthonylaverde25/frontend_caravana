@@ -56,7 +56,7 @@ export const WeaningConfirmConsequences: React.FC<WeaningConfirmConsequencesProp
 			<Typography
 				variant="caption"
 				color="text.secondary"
-				sx={{ fontWeight: 700, display: 'block', mb: 1 }}
+				sx={{ fontWeight: 600, display: 'block', mb: 1 }}
 			>
 				Qué va a pasar
 			</Typography>

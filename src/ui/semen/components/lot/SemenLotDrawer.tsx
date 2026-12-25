@@ -10,8 +10,8 @@ interface SemenLotDrawerProps {
 	onClose: () => void;
 }
 
-const section = { fontSize: '0.75rem', fontWeight: 800, letterSpacing: 0.5, textTransform: 'uppercase', color: 'text.secondary' } as const;
-const cell = { fontSize: '0.8rem', py: 0.75 } as const;
+const section = { fontSize: 'min', fontWeight: 600, color: 'text.secondary' } as const;
+const cell = { fontSize: 'data', py: 0.75 } as const;
 
 /** Read-only traceability of a lot (plan 5.7): balance per tank, movements and identifications. */
 export default function SemenLotDrawer({ lotId, onClose }: SemenLotDrawerProps) {
@@ -22,8 +22,8 @@ export default function SemenLotDrawer({ lotId, onClose }: SemenLotDrawerProps) 
 		<Drawer anchor="right" open={lotId !== null} onClose={onClose} PaperProps={{ sx: { width: { xs: '100%', sm: 520 } } }}>
 			<Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: 1, borderColor: 'divider' }}>
 				<Box>
-					<Typography variant="h6" sx={{ fontSize: '1.1rem', fontWeight: 600 }}>Partida {lot?.code ?? ''}</Typography>
-					<Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{lot?.item.name ?? ''}</Typography>
+					<Typography variant="h6" sx={{ fontSize: 'section', fontWeight: 600 }}>Partida {lot?.code ?? ''}</Typography>
+					<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{lot?.item.name ?? ''}</Typography>
 				</Box>
 				<IconButton onClick={onClose} sx={{ color: 'primary.main' }}>
 					<FuseSvgIcon size={20}>heroicons-outline:x-mark</FuseSvgIcon>
@@ -35,14 +35,14 @@ export default function SemenLotDrawer({ lotId, onClose }: SemenLotDrawerProps) 
 				<Stack spacing={3} sx={{ p: 3 }}>
 					<Stack spacing={0.5}>
 						<Typography sx={section}>Datos</Typography>
-						<Typography sx={{ fontSize: '0.85rem' }}>Colección: {lot.collectionDate ? formatDate(lot.collectionDate) : '—'}{lot.collectionCode ? ` · código ${lot.collectionCode}` : ''}</Typography>
-						{lot.notes && <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary' }}>{lot.notes}</Typography>}
+						<Typography sx={{ fontSize: 'data' }}>Colección: {lot.collectionDate ? formatDate(lot.collectionDate) : '—'}{lot.collectionCode ? ` · código ${lot.collectionCode}` : ''}</Typography>
+						{lot.notes && <Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>{lot.notes}</Typography>}
 					</Stack>
 					<Stack spacing={0.5}>
 						<Typography sx={section}>Saldo por termo</Typography>
-						{lot.balances.length === 0 && <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary' }}>Sin pajuelas.</Typography>}
+						{lot.balances.length === 0 && <Typography sx={{ fontSize: 'data', color: 'text.secondary' }}>Sin pajuelas.</Typography>}
 						{lot.balances.map((b) => (
-							<Typography key={b.warehouse.id} sx={{ fontSize: '0.85rem' }}>
+							<Typography key={b.warehouse.id} sx={{ fontSize: 'data' }}>
 								<b>{b.warehouse.code}</b> · {b.warehouse.name}: {straws(b.quantity)}
 							</Typography>
 						))}
@@ -64,7 +64,7 @@ export default function SemenLotDrawer({ lotId, onClose }: SemenLotDrawerProps) 
 										<TableCell sx={cell}>{formatDate(m.document.occurredAt)}</TableCell>
 										<TableCell sx={cell}>
 											{m.document.typeLabel} N.º {m.document.number}
-											{m.provider && <Typography component="div" sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>{m.provider}{m.unitCost ? ` · ${formatUnitCost(m.unitCost)} c/u` : ''}</Typography>}
+											{m.provider && <Typography component="div" sx={{ fontSize: 'min', color: 'text.secondary' }}>{m.provider}{m.unitCost ? ` · ${formatUnitCost(m.unitCost)} c/u` : ''}</Typography>}
 										</TableCell>
 										<TableCell sx={cell}>{m.warehouseCode}</TableCell>
 										<TableCell sx={{ ...cell, color: m.direction > 0 ? 'success.dark' : 'error.dark', fontWeight: 600 }} align="right">
@@ -79,7 +79,7 @@ export default function SemenLotDrawer({ lotId, onClose }: SemenLotDrawerProps) 
 						<Stack spacing={0.5}>
 							<Typography sx={section}>Identificadas después</Typography>
 							{lot.identifications.map((i, index) => (
-								<Typography key={index} sx={{ fontSize: '0.8rem' }}>
+								<Typography key={index} sx={{ fontSize: 'support' }}>
 									{straws(i.quantity)} de {i.document.typeLabel} N.º {i.document.number} ({i.warehouseCode})
 									{i.identifiedBy ? ` · ${i.identifiedBy}` : ''}{i.identifiedAt ? ` · ${formatDate(i.identifiedAt)}` : ''}
 								</Typography>

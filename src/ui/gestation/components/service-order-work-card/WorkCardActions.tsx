@@ -22,7 +22,7 @@ interface WorkCardActionsProps {
 
 const iconButtonSx = { width: 36, height: 36, borderRadius: '6px', color: 'text.secondary' } as const;
 const rowIconButtonSx = { ...iconButtonSx, width: 34, height: 34 } as const;
-const menuTextProps = { primaryTypographyProps: { fontSize: '0.82rem' } } as const;
+const menuTextProps = { primaryTypographyProps: { fontSize: 'support' } } as const;
 
 const TACTO_ICON = 'heroicons-outline:clipboard-document-check';
 const CLOSE_ICON = 'heroicons-outline:lock-closed';
@@ -82,8 +82,8 @@ export default function WorkCardActions({
           mr: isRow ? 0.5 : 0,
           borderRadius: '6px',
           textTransform: 'none',
-          fontWeight: 700,
-          fontSize: isRow ? '0.75rem' : '0.8rem',
+          fontWeight: 600,
+          fontSize: isRow ? 'min' : 'support',
           whiteSpace: 'nowrap',
           boxShadow: 'none',
         }}

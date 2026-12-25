@@ -112,7 +112,7 @@ function GestationTactoView() {
           variant="text"
           startIcon={<FuseSvgIcon size={20}>heroicons-outline:queue-list</FuseSvgIcon>}
           onClick={() => navigate('/gestation/services/conventional')}
-          sx={{ textTransform: 'none', fontWeight: 700 }}
+          sx={{ textTransform: 'none', fontWeight: 600 }}
         >
           Ver todas las órdenes
         </Button>

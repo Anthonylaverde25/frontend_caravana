@@ -54,9 +54,8 @@ export const PortalAlvTable: React.FC<PortalAlvTableProps> = ({
   onResultChange,
 }) => {
   const theme = useTheme();
-  const isDark = theme.palette.mode === "dark";
 
-  const headerBg = isDark ? "#1e293b" : "#f8fafc";
+  const headerBg = theme.palette.background.default;
 
   const allSelected = useMemo(
     () =>
@@ -73,15 +72,13 @@ export const PortalAlvTable: React.FC<PortalAlvTableProps> = ({
   const headerCellStyle = {
     py: 1.25,
     px: 1.25,
-    fontSize: "0.7rem",
-    fontWeight: 700,
-    textTransform: "uppercase" as const,
-    color: isDark ? "#94a3b8" : "#475569",
+    fontSize: 'support',
+    fontWeight: 600,
+    color: 'text.secondary',
     borderBottom: "1px solid",
     borderRight: "1px solid",
-    borderColor: isDark ? "rgba(255, 255, 255, 0.08)" : "#e2e8f0",
+    borderColor: 'divider',
     whiteSpace: "nowrap" as const,
-    letterSpacing: "0.04em",
     bgcolor: headerBg,
   };
 
@@ -224,7 +221,7 @@ export const PortalAlvTable: React.FC<PortalAlvTableProps> = ({
                       heroicons-outline:magnifying-glass
                     </FuseSvgIcon>
                   </Box>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                     No hay reproductores disponibles en la tropa seleccionada
                   </Typography>
                   <Typography variant="caption" color="text.secondary">

@@ -48,7 +48,7 @@ export default function ServiceVerificationDialog({ verification, submitLabel, b
 			>
 				<Typography
 					variant="h6"
-					sx={{ fontSize: '1.1rem', fontWeight: 600, color: 'text.primary' }}
+					sx={{ fontSize: 'section', fontWeight: 600, color: 'text.primary' }}
 				>
 					{otherBatches ? `Hay otros lotes en ${paddock?.name ?? 'el lugar'}` : title}
 				</Typography>
@@ -64,7 +64,7 @@ export default function ServiceVerificationDialog({ verification, submitLabel, b
 			<DialogContent sx={{ p: 3 }}>
 				<Stack spacing={2}>
 					{served.length > 0 && (
-						<Typography sx={{ fontSize: '0.875rem' }}>
+						<Typography sx={{ fontSize: 'data' }}>
 							{`${served.length === 1 ? 'Para el servicio' : `Para el servicio marcaste ${served.length} lotes`}: ${served
 								.map((g) => `${g.batch!.name} (${females(g.counts?.apt ?? 0)})`)
 								.join(', ')}.`}
@@ -128,7 +128,7 @@ export default function ServiceVerificationDialog({ verification, submitLabel, b
 						bgcolor: 'primary.main',
 						color: 'primary.contrastText',
 						px: 3.5,
-						fontWeight: 700,
+						fontWeight: 600,
 						borderRadius: '6px',
 						textTransform: 'none',
 						boxShadow: 'none',

@@ -26,7 +26,7 @@ export default function BreedingRestFields({ question, draft, errors, onChange }
 					spacing={1.5}
 					alignItems="center"
 				>
-					<Typography sx={{ fontSize: '0.875rem', fontWeight: 600 }}>
+					<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>
 						{others === 0 ? `Pasan todas (${total})` : `Pasan ${passing.length} de ${total}`}
 					</Typography>
 					<Button
@@ -42,7 +42,7 @@ export default function BreedingRestFields({ question, draft, errors, onChange }
 
 			{others > 0 && (
 				<Box sx={{ mt: 0.5 }}>
-					<Typography sx={{ fontSize: '0.875rem' }}>
+					<Typography sx={{ fontSize: 'data' }}>
 						{others === 1 ? 'La otra:' : `Las otras ${others}:`}
 					</Typography>
 					<RadioGroup
@@ -54,7 +54,7 @@ export default function BreedingRestFields({ question, draft, errors, onChange }
 							value="FOR_SALE"
 							control={<Radio size="small" />}
 							label={
-								<Typography sx={{ fontSize: '0.875rem' }}>
+								<Typography sx={{ fontSize: 'data' }}>
 									{others === 1 ? 'Es para venta' : 'Son para venta'}
 								</Typography>
 							}
@@ -62,7 +62,7 @@ export default function BreedingRestFields({ question, draft, errors, onChange }
 						<FormControlLabel
 							value="LATER"
 							control={<Radio size="small" />}
-							label={<Typography sx={{ fontSize: '0.875rem' }}>Decidir después</Typography>}
+							label={<Typography sx={{ fontSize: 'data' }}>Decidir después</Typography>}
 						/>
 					</RadioGroup>
 					{errors.rest && <FormHelperText error>{errors.rest}</FormHelperText>}

@@ -71,7 +71,7 @@ export default function BullsDecisionStep({ bulls, projection, empties, decision
             control={<Radio size="small" />}
             label={
               <Box>
-                <Typography variant="body2" sx={{ fontWeight: 700 }}>{option.label}</Typography>
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>{option.label}</Typography>
                 <Typography variant="caption" color="text.secondary">{option.help}</Typography>
               </Box>
             }
@@ -110,7 +110,7 @@ export default function BullsDecisionStep({ bulls, projection, empties, decision
 
       {keepsBulls && projection.nonPregnantInServiceBatch > 0 && (
         <Box>
-          <Alert severity="warning" sx={{ fontSize: '0.8rem', py: 0.5, mb: 1.5 }}>
+          <Alert severity="warning" sx={{ fontSize: 'support', py: 0.5, mb: 1.5 }}>
             {projection.nonPregnantInServiceBatch} vientre(s) no preñado(s) quedarían con los toros después del cierre.
           </Alert>
           <RadioGroup

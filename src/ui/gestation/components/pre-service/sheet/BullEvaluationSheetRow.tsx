@@ -47,10 +47,10 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
-  const primaryColor = isDark ? '#60a5fa' : '#0a6ed1';
-  const successColor = isDark ? '#34d399' : '#107e3e';
-  const errorColor = isDark ? '#f87171' : '#dc2626';
-  const warningColor = isDark ? '#fbbf24' : '#d97706';
+  const primaryColor = theme.palette.primary.main;
+  const successColor = theme.palette.tone.done.main;
+  const errorColor = theme.palette.tone.danger.main;
+  const warningColor = theme.palette.tone.attention.main;
 
   const ce = parseFloat(row.scrotal_circumference);
   const isCeValid = !isNaN(ce) && ce >= 28;
@@ -60,7 +60,7 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
   const computedStatus = useMemo(() => {
     if (isCeLow) {
       return {
-        label: 'RECHAZO (CE < 28)',
+        label: 'Rechazo (CE < 28)',
         color: errorColor,
         bg: alpha(errorColor, 0.12),
         tooltip: 'Descarte zootécnico automático: Circunferencia Escrotal inferior al umbral mínimo de 28 cm (Carrillo, 1988)',
@@ -69,7 +69,7 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
 
     if (row.prepuce_scrape || row.blood_serology) {
       return {
-        label: 'APTO FÍSICO • PEND. LAB',
+        label: 'Apto físico • pend. lab',
         color: warningColor,
         bg: alpha(warningColor, 0.12),
         tooltip: 'Apto andrológico en manga. Aguarda confirmación analítica de laboratorio (Raspaje ETS y/o Serología).',
@@ -78,7 +78,7 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
 
     if (isCeValid) {
       return {
-        label: 'APTO FÍSICO',
+        label: 'Apto físico',
         color: successColor,
         bg: alpha(successColor, 0.12),
         tooltip: 'CE y conformación andrológica apta para servicio.',
@@ -86,9 +86,9 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
     }
 
     return {
-      label: 'PENDIENTE',
+      label: 'Pendiente',
       color: theme.palette.text.secondary,
-      bg: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.04)',
+      bg: theme.palette.action.hover,
       tooltip: 'Ingrese la Circunferencia Escrotal y Condición Corporal para evaluar',
     };
   }, [isCeLow, isCeValid, row.prepuce_scrape, row.blood_serology, errorColor, warningColor, successColor, theme, isDark]);
@@ -96,7 +96,7 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
   const cellBorder = {
     borderRight: '1px solid',
     borderBottom: '1px solid',
-    borderColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
+    borderColor: theme.palette.divider,
     py: 0.75,
     px: 1,
   };
@@ -105,9 +105,9 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
     <TableRow
       hover
       sx={{
-        bgcolor: index % 2 === 0 ? 'transparent' : isDark ? 'rgba(255, 255, 255, 0.02)' : '#f8fafc',
+        bgcolor: index % 2 === 0 ? 'transparent' : 'background.default',
         '&:hover': {
-          bgcolor: isDark ? 'rgba(255, 255, 255, 0.05) !important' : '#f1f5f9 !important',
+          bgcolor: 'action.hover',
         },
       }}
     >
@@ -119,16 +119,16 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
             label={row.caravan_number}
             onClick={() => window.open(`/gestation/pre-service/${row.caravan_id}`, '_blank')}
             sx={{
-              fontWeight: 800,
-              fontFamily: 'monospace',
-              fontSize: '0.8rem',
+              fontWeight: 600,
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: 'support',
               cursor: 'pointer',
-              bgcolor: isDark ? 'rgba(96, 165, 250, 0.15)' : 'rgba(10, 110, 209, 0.1)',
+              bgcolor: 'primary.soft',
               color: primaryColor,
               border: '1px solid',
               borderColor: alpha(primaryColor, 0.3),
               '&:hover': {
-                bgcolor: isDark ? 'rgba(96, 165, 250, 0.25)' : 'rgba(10, 110, 209, 0.2)',
+                bgcolor: 'primary.soft',
                 textDecoration: 'underline',
               },
             }}
@@ -148,8 +148,8 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
           sx={{
             width: '100%',
             '& .MuiInputBase-root': {
-              fontSize: '0.85rem',
-              fontWeight: 700,
+              fontSize: 'data',
+              fontWeight: 600,
               bgcolor: isCeValid
                 ? alpha(successColor, 0.1)
                 : isCeLow
@@ -174,7 +174,7 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
           onChange={(e) => onChange('body_condition_score', e.target.value)}
           sx={{
             width: '100%',
-            '& .MuiInputBase-root': { fontSize: '0.82rem', fontWeight: 600, py: 0.25 },
+            '& .MuiInputBase-root': { fontSize: 'support', fontWeight: 600, py: 0.25 },
           }}
         >
           <MenuItem value="2.0">2.0 (Flaco)</MenuItem>
@@ -195,7 +195,7 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
           onChange={(e) => onChange('libido', e.target.value)}
           sx={{
             width: '100%',
-            '& .MuiInputBase-root': { fontSize: '0.82rem', fontWeight: 600, py: 0.25 },
+            '& .MuiInputBase-root': { fontSize: 'support', fontWeight: 600, py: 0.25 },
           }}
         >
           <MenuItem value="BAJA">Baja</MenuItem>
@@ -214,13 +214,13 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
           onChange={(e) => onChange('aplomo_notes', e.target.value)}
           sx={{
             width: '100%',
-            '& input': { fontSize: '0.8rem', py: 0.75 },
+            '& input': { fontSize: 'support', py: 0.75 },
           }}
         />
       </TableCell>
 
       {/* 6. Preputial Scrape (ETS) */}
-      <TableCell sx={{ ...cellBorder, width: 160, bgcolor: isDark ? 'rgba(245, 158, 11, 0.04)' : '#fffdf5' }}>
+      <TableCell sx={{ ...cellBorder, width: 160, bgcolor: 'background.default' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Chip
             size="small"
@@ -229,7 +229,7 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
             variant={row.prepuce_scrape ? 'filled' : 'outlined'}
             label={row.prepuce_scrape ? '✓ Raspaje SÍ' : 'Sin Raspaje'}
             onClick={() => onChange('prepuce_scrape', !row.prepuce_scrape)}
-            sx={{ fontWeight: 700, fontSize: '0.72rem' }}
+            sx={{ fontWeight: 600, fontSize: 'min' }}
           />
           {row.prepuce_scrape && (
             <TextField
@@ -239,7 +239,7 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
               onChange={(e) => onChange('prepuce_scrape_tube', e.target.value)}
               sx={{
                 width: 75,
-                '& input': { fontSize: '0.75rem', py: 0.4, textAlign: 'center', fontWeight: 700 },
+                '& input': { fontSize: 'min', py: 0.4, textAlign: 'center', fontWeight: 600 },
               }}
             />
           )}
@@ -247,7 +247,7 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
       </TableCell>
 
       {/* 7. Blood Serology (Brucellosis) */}
-      <TableCell sx={{ ...cellBorder, width: 160, bgcolor: isDark ? 'rgba(37, 99, 235, 0.04)' : '#f8faff' }}>
+      <TableCell sx={{ ...cellBorder, width: 160, bgcolor: 'background.default' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Chip
             size="small"
@@ -256,7 +256,7 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
             variant={row.blood_serology ? 'filled' : 'outlined'}
             label={row.blood_serology ? '✓ Sangre SÍ' : 'Sin Sangre'}
             onClick={() => onChange('blood_serology', !row.blood_serology)}
-            sx={{ fontWeight: 700, fontSize: '0.72rem' }}
+            sx={{ fontWeight: 600, fontSize: 'min' }}
           />
           {row.blood_serology && (
             <TextField
@@ -266,7 +266,7 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
               onChange={(e) => onChange('blood_serology_tube', e.target.value)}
               sx={{
                 width: 75,
-                '& input': { fontSize: '0.75rem', py: 0.4, textAlign: 'center', fontWeight: 700 },
+                '& input': { fontSize: 'min', py: 0.4, textAlign: 'center', fontWeight: 600 },
               }}
             />
           )}
@@ -280,8 +280,8 @@ export const BullEvaluationSheetRow: React.FC<BullEvaluationSheetRowProps> = ({
             size="small"
             label={computedStatus.label}
             sx={{
-              fontWeight: 800,
-              fontSize: '0.72rem',
+              fontWeight: 600,
+              fontSize: 'min',
               color: computedStatus.color,
               bgcolor: computedStatus.bg,
               border: '1px solid',

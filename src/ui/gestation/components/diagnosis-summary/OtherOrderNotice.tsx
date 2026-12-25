@@ -33,19 +33,19 @@ export default function OtherOrderNotice({ females }: { females: DiagnosisFemale
 	return (
 		<Alert
 			severity={rows.some((row) => row.kind === 'LOAD_THERE') ? 'warning' : 'info'}
-			sx={{ fontSize: '0.8rem', borderRadius: '6px' }}
+			sx={{ fontSize: 'support', borderRadius: '6px' }}
 		>
 			{rows.map((row) => (
 				<Typography
 					key={`${row.kind}:${row.id}`}
-					sx={{ fontSize: '0.8rem' }}
+					sx={{ fontSize: 'support' }}
 				>
 					{`${sentence(row.kind, row.count)} `}
 					{row.kind === 'LOAD_THERE' ? (
 						<Link
 							component={RouterLink}
 							to={tactoStartPath(row.id)}
-							sx={{ fontWeight: 700 }}
+							sx={{ fontWeight: 600 }}
 						>
 							{row.code}
 						</Link>
