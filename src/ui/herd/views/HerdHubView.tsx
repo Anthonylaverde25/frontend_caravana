@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import HerdHubSubheader, { HerdHubTabKey } from '../components/HerdHubSubheader';
 import HerdView from './HerdView';
-import HerdNavigatorView from './HerdNavigatorView';
 import PaddocksView from '@/ui/paddocks/views/PaddocksView';
 import ActivitiesView from '@/ui/activities/views/ActivitiesView';
 import CaravansMovements from '@/app/(control-panel)/livestock/records/CaravansMovements';
@@ -17,12 +16,7 @@ import { TRANSFER_BATCH_PARAM, TRANSFER_MODE_PARAM } from '@/ui/activities/hooks
  * - Tab 3: Planilla de Producción (Zootechnical stages: Cría, Recría, Invernada)
  * - Tab 4: Historial de Movimientos (Chronological traceability audit ledger)
  */
-interface HerdHubViewProps {
-	/** «Lotes & Caravanas» as the expandable list (/herd) or as paddocks beside a detail sheet (/herd-b2). */
-	batchesLayout?: 'list' | 'navigator';
-}
-
-export default function HerdHubView({ batchesLayout = 'list' }: HerdHubViewProps = {}) {
+export default function HerdHubView() {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { data: batches } = useBatches(undefined, undefined, 'own');
 
@@ -69,9 +63,6 @@ export default function HerdHubView({ batchesLayout = 'list' }: HerdHubViewProps
 		next.delete(TRANSFER_BATCH_PARAM);
 		next.delete(TRANSFER_MODE_PARAM);
 
-		// The paddock selected in «Lotes & Caravanas» must not open its drawer in «Potreros».
-		if (nextTab === 'paddocks') next.delete('paddock');
-
 		if (nextTab === 'batches') {
 			next.delete('tab');
 		} else {
@@ -114,10 +105,6 @@ export default function HerdHubView({ batchesLayout = 'list' }: HerdHubViewProps
 				emptyBatchesOnly
 			/>
 		);
-	}
-
-	if (batchesLayout === 'navigator') {
-		return <HerdNavigatorView subHeader={subHeader} />;
 	}
 
 	return (

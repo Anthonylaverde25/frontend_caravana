@@ -7,8 +7,8 @@ export type NavigatorBatchRef = { id: number; name: string };
 export type NavigatorMovingBatch = NavigatorBatchRef & { currentPaddock: CurrentPaddock | null };
 
 /**
- * The dialogs the navigator opens, owned by the view so the paddock sheet and the batch sheet share
- * one instance of each. Only the open one is mounted.
+ * The dialogs a paddock and its batches open, owned by the view so every panel shares one instance
+ * of each. Only the open one is mounted.
  */
 export function useHerdNavigatorActions() {
 	const [addingTo, setAddingTo] = useState<number | null>(null);
@@ -21,7 +21,6 @@ export function useHerdNavigatorActions() {
 	const [releasingIn, setReleasingIn] = useState<PaddockOccupancy | null>(null);
 	const [weighingPaddock, setWeighingPaddock] = useState<PaddockOccupancy | null>(null);
 	const [waterlogging, setWaterlogging] = useState<WaterloggingRequest | null>(null);
-	const [serviceOrderId, setServiceOrderId] = useState<number | null>(null);
 
 	return {
 		addingTo,
@@ -34,7 +33,6 @@ export function useHerdNavigatorActions() {
 		releasingIn,
 		weighingPaddock,
 		waterlogging,
-		serviceOrderId,
 		addCaravans: setAddingTo,
 		weigh: setWeighing,
 		consume: setConsumingIn,
@@ -45,7 +43,6 @@ export function useHerdNavigatorActions() {
 		releaseBulls: setReleasingIn,
 		weighPaddock: setWeighingPaddock,
 		recordWater: setWaterlogging,
-		openServiceOrder: setServiceOrderId,
 		close: () => {
 			setAddingTo(null);
 			setWeighing(null);
@@ -57,7 +54,6 @@ export function useHerdNavigatorActions() {
 			setReleasingIn(null);
 			setWeighingPaddock(null);
 			setWaterlogging(null);
-			setServiceOrderId(null);
 		}
 	};
 }
