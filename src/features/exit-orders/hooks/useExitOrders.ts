@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import axiosInstance from '@/utils/axios';
+import type { ExitOrderRejectedError } from '@/core/exit-orders/domain/errors/ExitOrderErrors';
 import { useCompany } from '@/contexts/CompanyContext';
 import type { CalfAtFoot, ExitOrder, ExitOrderSummary, ExitSaleVoidPreview } from '../types';
+import { exitOrderRepository } from '../exitOrderRepository';
 
 export const EXIT_ORDERS_KEY = 'exit-orders';
 
@@ -35,10 +37,9 @@ export function useExitOrder(id: number | null) {
 export function useExitSaleVoidPreview(id: number | null) {
 	const { activeCompanyId } = useCompany();
 
-	return useQuery({
+	return useQuery<ExitSaleVoidPreview, ExitOrderRejectedError>({
 		queryKey: [EXIT_ORDERS_KEY, activeCompanyId, 'void-preview', id],
-		queryFn: async (): Promise<ExitSaleVoidPreview> =>
-			(await axiosInstance.get<ExitSaleVoidPreview>(`/exit-orders/${id}/void-preview`)).data,
+		queryFn: () => exitOrderRepository.voidPreview(id as number),
 		enabled: Boolean(activeCompanyId) && id != null && id > 0,
 		staleTime: 0
 	});

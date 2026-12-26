@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { filledInputProps } from '@/ui/weaning-orders/components/form/formStyles';
-import type { ExitDteDraft } from '../../hooks/useExitLoadForm';
+import type { ExitDteDraft } from '@/core/exit-orders/domain/entities/ExitLoad';
 import { localToday } from '../exitOrderFormat';
 
 interface ExitDteDialogProps {

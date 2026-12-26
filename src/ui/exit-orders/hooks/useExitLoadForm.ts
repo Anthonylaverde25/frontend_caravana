@@ -1,59 +1,37 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCompany } from '@/contexts/CompanyContext';
-import { useCalvesAtFoot } from '@/features/exit-orders/hooks/useExitOrders';
-import type { CalfAtFootDecision, ExitDtePayload, ExitOrder } from '@/features/exit-orders/types';
-import { localToday } from '../components/exitOrderFormat';
+import {
+	EMPTY_PRICING,
+	type ExitDteDraft,
+	type ExitHeader,
+	type ExitLoadMode,
+	type ExitPricing,
+	type ExitRow
+} from '@/core/exit-orders/domain/entities/ExitLoad';
+import { type ExitServerErrors, NO_ERRORS } from '@/core/exit-orders/domain/rules/exitLoadErrors';
+import { dteHeadsOf, dtePayloadOf, exitLoadPayloads } from '@/core/exit-orders/domain/rules/exitLoadPayload';
+import { exitLoadProblems } from '@/core/exit-orders/domain/rules/exitLoadProblems';
+import {
+	addToLoad,
+	calvesByMother,
+	linesOf,
+	linesToLoad,
+	rowOfLine,
+	totalsOf,
+	withLastWeights
+} from '@/core/exit-orders/domain/rules/exitLoadRows';
 import {
 	balanceByCategory,
 	categoryOf,
-	EMPTY_PRICING,
-	ExitPricing,
 	priceRows,
 	pricingGap,
 	pricingOfLines
-} from '../components/load/exitPricing';
-import {
-	calvesByMother,
-	ExitLoadMode,
-	ExitLoadPrefill,
-	ExitRow,
-	ExitServerErrors,
-	linesOf,
-	NO_ERRORS,
-	totalsOf
-} from '../components/load/exitRows';
+} from '@/core/exit-orders/domain/rules/exitPricing';
+import { useCalvesAtFoot } from '@/features/exit-orders/hooks/useExitOrders';
+import type { CalfAtFootDecision, ExitOrder } from '@/features/exit-orders/types';
+import { localToday } from '../components/exitOrderFormat';
+import type { ExitLoadPrefill } from '../components/load/exitRows';
 import type { ExitCandidate } from './useExitCandidates';
-
-export interface ExitHeader {
-	buyerId: number | null;
-	exitDate: string;
-	employeeId: number | null;
-	completedByEmployeeId: number | null;
-	responsable: string;
-	observations: string;
-	exitBatchId: number | null;
-}
-
-export interface ExitDteDraft {
-	number: string;
-	date: string;
-	heads: string;
-	/** Typed by hand: it stops following the head count of the load. */
-	headsTouched: boolean;
-}
-
-const rowOfLine = (line: ExitOrder['animals'][number], candidate: ExitCandidate | undefined): ExitRow => ({
-	caravanId: line.caravan_id,
-	label: line.label,
-	categoryName: line.category?.name ?? null,
-	batchId: line.from_batch?.id ?? candidate?.row.batchId ?? null,
-	batchName: line.from_batch?.name ?? candidate?.row.batchName ?? null,
-	activityName: line.activity?.name ?? candidate?.row.activityName ?? null,
-	isPregnant: line.was_pregnant ?? candidate?.row.isPregnant ?? false,
-	lastWeight: line.last_weight_kg ?? candidate?.row.lastWeight ?? null,
-	weight: '',
-	leaves: true
-});
 
 /**
  * The state of the exit load in its three modes: issue an order, execute a load of one, or
@@ -92,9 +70,8 @@ export function useExitLoadForm(
 		if (initialized.current || !candidatesReady || (mode === 'execute' && order === undefined)) return;
 
 		if (order) {
-			const lines =
-				mode === 'execute' ? order.animals.filter((line) => line.status === 'PENDING') : order.animals;
-			setRows(lines.map((line) => rowOfLine(line, candidates.get(line.caravan_id))));
+			const lines = linesToLoad(order, mode);
+			setRows(lines.map((line) => rowOfLine(line, candidates.get(line.caravan_id)?.row)));
 			// The $/kg agreed at issue comes back: the load starts from what was agreed.
 			const agreed = pricingOfLines(lines);
 
@@ -138,29 +115,17 @@ export function useExitLoadForm(
 	const balance = useMemo(() => balanceByCategory(rows, priced), [rows, priced]);
 	const missingCategoryPrices = balance.filter((group) => !pricing.categoryPrices[group.category]?.trim()).length;
 	const totals = useMemo(() => totalsOf(rows, priced, calves, decisions), [rows, priced, calves, decisions]);
-	const dteHeads = dte.headsTouched ? dte.heads : totals.heads > 0 ? String(totals.heads) : '';
+	const dteHeads = dteHeadsOf(dte, totals.heads);
 
-	/**
-	 * Adds the animals marked; one already in the load and unmarked is marked again. A whole batch
-	 * comes without its bulls away serving: they are listed unmarked, for the user to decide.
-	 */
+	/** Adds the animals marked; a whole batch comes without its bulls away serving. */
 	const addRows = (ids: number[], options: { fromBatch?: boolean } = {}) =>
-		setRows((current) => {
-			const wanted = new Set(ids);
-			const present = new Set(current.map((row) => row.caravanId));
-			const held = (row: ExitRow) => Boolean(options.fromBatch && row.servesIn);
-			const added = ids
-				.filter((id) => !present.has(id))
-				.flatMap((id) => {
-					const row = candidates.get(id)?.row;
-					return row ? [{ ...row, leaves: !held(row) }] : [];
-				});
-
-			return [
-				...current.map((row) => (wanted.has(row.caravanId) && !held(row) ? { ...row, leaves: true } : row)),
-				...added
-			];
-		});
+		setRows((current) =>
+			addToLoad(
+				current,
+				ids.flatMap((id) => candidates.get(id)?.row ?? []),
+				options.fromBatch
+			)
+		);
 
 	/** Marks or unmarks several at once: a whole batch from its group row, or every row. */
 	const setLeaves = (ids: number[], leaves: boolean) => {
@@ -182,67 +147,19 @@ export function useExitLoadForm(
 		setRows((current) => current.filter((row) => !targets.has(row.caravanId)));
 	};
 
-	/** "Completar con el último peso": only the empty cells, never what was typed. */
-	const fillLastWeights = () =>
-		setRows((current) =>
-			current.map((row) =>
-				row.weight === '' && row.lastWeight != null && row.leaves
-					? { ...row, weight: String(row.lastWeight) }
-					: row
-			)
-		);
+	const fillLastWeights = () => setRows(withLastWeights);
 
-	const dtePayload: ExitDtePayload | null =
-		mode !== 'issue' && dte.number.trim() !== ''
-			? { dte_number: dte.number.trim(), dte_date: dte.date, head_count: Number(dteHeads) }
-			: null;
-
-	/** What blocks sending, said in plain words; the server checks each animal after. */
-	const missing = ((): string[] => {
-		const result: string[] = [];
-
-		if (totals.heads === 0)
-			result.push(
-				mode === 'execute'
-					? 'Marcá los animales que subieron.'
-					: rows.length > 0
-						? 'Marcá al menos un animal.'
-						: 'Agregá los animales que salen.'
-			);
-
-		if (mode !== 'execute' && header.buyerId == null) result.push('Elegí el comprador.');
-
-		if (!header.exitDate) result.push('Indicá la fecha.');
-		else if (mode !== 'issue' && header.exitDate > localToday())
-			result.push('La fecha del egreso no puede ser futura.');
-
-		if (dtePayload && (!dte.date || !(dtePayload.head_count >= 1)))
-			result.push('Completá la fecha y las cabezas del DTE, o dejá el número vacío.');
-
-		return result;
-	})();
-
+	const dtePayload = dtePayloadOf(mode, dte, dteHeads);
 	const lines = linesOf(rows, priced, calves, decisions);
-	const leavingIds = rows.filter((row) => row.leaves).map((row) => row.caravanId);
-	// The $/kg agreed at issue, animal by animal: by kg, or by the category of each.
-	const agreedPrices = leavingIds.flatMap((id) => {
-		const price = priced.get(id)?.pricePerKg;
-
-		return price != null ? [{ caravan_id: id, price_per_kg: price }] : [];
-	});
-	const common = {
-		exit_date: header.exitDate,
-		exit_batch_id: header.exitBatchId,
-		lines,
+	const leaving = rows.filter((row) => row.leaves);
+	const missing = exitLoadProblems({
+		mode,
+		rows: rows.length,
+		heads: totals.heads,
+		header,
 		dte: dtePayload,
-		completed_by_employee_id: header.completedByEmployeeId
-	};
-	const extra = {
-		buyer_partner_id: header.buyerId ?? 0,
-		employee_id: header.employeeId,
-		responsable: header.employeeId ? null : header.responsable.trim() || null,
-		observations: header.observations.trim() || null
-	};
+		today: localToday()
+	});
 
 	return {
 		mode,
@@ -258,7 +175,7 @@ export function useExitLoadForm(
 		categoryOf,
 		priced,
 		rows,
-		leaving: rows.filter((row) => row.leaves),
+		leaving,
 		calves,
 		decisions,
 		setDecision: (motherId: number, decision: CalfAtFootDecision) =>
@@ -273,12 +190,8 @@ export function useExitLoadForm(
 		fillLastWeights,
 		missing,
 		problem: missing[0] ?? null,
-		sentIds: mode === 'issue' ? leavingIds : lines.map((line) => line.caravan_id),
-		payloads: {
-			issue: { ...extra, exit_date: header.exitDate, caravan_ids: leavingIds, agreed_prices: agreedPrices },
-			execute: common,
-			register: { ...common, ...extra }
-		}
+		sentIds: leaving.map((row) => row.caravanId),
+		payloads: exitLoadPayloads({ header, rows, priced, lines, dte: dtePayload })
 	};
 }
 

@@ -14,11 +14,11 @@ import {
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useRegisterExit } from '@/features/exit-orders/hooks/useExitOrderMutations';
-import { exitErrorBody } from '@/features/exit-orders/types';
+import { spreadErrors } from '@/core/exit-orders/domain/rules/exitLoadErrors';
 import { useExitCandidates } from '../../hooks/useExitCandidates';
 import { useExitLoadForm } from '../../hooks/useExitLoadForm';
 import { formatKg, formatMoney } from '../exitOrderFormat';
-import { ExitLoadPrefill, spreadErrors } from '../load/exitRows';
+import type { ExitLoadPrefill } from '../load/exitRows';
 import SellAnimalsList from './SellAnimalsList';
 import ExitPricingFields from '../load/ExitPricingFields';
 import SellDteFields from './SellDteFields';
@@ -73,15 +73,14 @@ export function SellCaravansDialog({ open, onClose, caravanIds, onDone }: SellCa
 				onDone?.();
 				onClose();
 			},
-			onError: (error) => {
-				const body = exitErrorBody(error);
-				const spread = spreadErrors(body?.errors, sentIds);
+			onError: (refusal) => {
+				const spread = spreadErrors(refusal.fieldErrors, sentIds);
 				form.setErrors(spread);
 				setProblem(
 					Object.values(spread.general)[0] ??
 						(Object.keys(spread.byRow).length > 0
 							? 'Hay animales con errores.'
-							: (body?.message ?? 'No se pudo registrar el egreso.'))
+							: (refusal.reason ?? 'No se pudo registrar el egreso.'))
 				);
 			}
 		});

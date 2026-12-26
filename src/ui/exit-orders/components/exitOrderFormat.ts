@@ -9,17 +9,6 @@ export const formatKg = (value: number | null | undefined): string =>
 export const formatMoney = (value: number | null | undefined): string =>
 	value == null ? '—' : moneyFormat.format(value);
 
-/** A typed number of a cell: empty is null, a comma is a decimal point. */
-export const parseDecimal = (raw: string): number | null => {
-	const clean = raw.replace(',', '.').trim();
-
-	if (clean === '') return null;
-
-	const value = Number(clean);
-
-	return Number.isFinite(value) ? value : null;
-};
-
 /** E7: kg × $/kg when both are there, rounded like the server does. */
 export const lineAmount = (weightKg: number | null, pricePerKg: number | null): number | null =>
 	weightKg != null && pricePerKg != null ? Math.round(weightKg * pricePerKg * 100) / 100 : null;

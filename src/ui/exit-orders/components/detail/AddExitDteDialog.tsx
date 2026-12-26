@@ -14,7 +14,8 @@ import {
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { filledInputProps } from '@/ui/weaning-orders/components/form/formStyles';
 import { useAddExitOrderDte } from '@/features/exit-orders/hooks/useExitOrderMutations';
-import { type ExitOrder, exitErrorBody } from '@/features/exit-orders/types';
+import type { ExitOrder } from '@/features/exit-orders/types';
+import { exitDteProblems, headsWithoutDte } from '@/core/exit-orders/domain/rules/exitDteProblems';
 import { localToday } from '../exitOrderFormat';
 
 interface AddExitDteDialogProps {
@@ -36,7 +37,7 @@ export const AddExitDteDialog: React.FC<AddExitDteDialogProps> = ({ order, onClo
 
 		setNumber('');
 		setDate(order.exit_date <= localToday() ? order.exit_date : localToday());
-		setHeads(String(Math.max(order.exited_count - order.dte_head_count, 1)));
+		setHeads(String(headsWithoutDte(order)));
 		setObservations('');
 		setErrors({});
 	}, [order]);
@@ -45,13 +46,7 @@ export const AddExitDteDialog: React.FC<AddExitDteDialogProps> = ({ order, onClo
 		if (!order) return;
 
 		// Validated on click: the button is never disabled for missing data.
-		const local: Record<string, string> = {};
-
-		if (!number.trim()) local.dte_number = 'Indicá el número del DTE.';
-
-		if (!date) local.dte_date = 'Indicá la fecha del DTE.';
-
-		if (!(Number(heads) >= 1)) local.head_count = 'Indicá las cabezas del DTE.';
+		const local = exitDteProblems({ number, date, heads });
 
 		setErrors(local);
 
@@ -69,16 +64,15 @@ export const AddExitDteDialog: React.FC<AddExitDteDialogProps> = ({ order, onClo
 			},
 			{
 				onSuccess: onClose,
-				onError: (error) => {
-					const body = exitErrorBody(error);
+				onError: (refusal) => {
 					const mapped = Object.fromEntries(
-						Object.entries(body?.errors ?? {}).map(([key, messages]) => [key, messages[0]])
+						Object.entries(refusal.fieldErrors).map(([key, messages]) => [key, messages[0]])
 					);
 
 					setErrors(
 						Object.keys(mapped).length > 0
 							? mapped
-							: { general: body?.message ?? 'No se pudo cargar el DTE.' }
+							: { general: refusal.reason ?? 'No se pudo cargar el DTE.' }
 					);
 				}
 			}

@@ -1,16 +1,18 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import axiosInstance from '@/utils/axios';
+import type { ExitOrderRejectedError } from '@/core/exit-orders/domain/errors/ExitOrderErrors';
 import { BIRTH_ORDERS_KEY } from '@/features/birth-orders/hooks/useBirthOrders';
-import {
+import type {
+	CloseExitOrderPayload,
 	ExecuteExitOrderPayload,
 	ExitDtePayload,
 	ExitLineDeathPayload,
 	ExitOrder,
 	IssueExitOrderPayload,
 	RegisterExitPayload,
-	exitOrderErrorMessage
+	VoidExitSalePayload
 } from '../types';
+import { exitOrderRepository } from '../exitOrderRepository';
 import { EXIT_ORDERS_KEY } from './useExitOrders';
 
 /** What an animal leaving the herd changes besides the order itself. */
@@ -48,9 +50,8 @@ const useInvalidate = () => {
 export function useIssueExitOrder() {
 	const invalidate = useInvalidate();
 
-	return useMutation({
-		mutationFn: async (payload: IssueExitOrderPayload): Promise<ExitOrder> =>
-			(await axiosInstance.post<ExitOrder>('/exit-orders', payload)).data,
+	return useMutation<ExitOrder, ExitOrderRejectedError, IssueExitOrderPayload>({
+		mutationFn: (payload) => exitOrderRepository.issue(payload),
 		onSuccess: (order) => {
 			invalidate();
 			toast.success(`Orden ${order.code} emitida: ${order.planned_head_count} animales`);
@@ -62,9 +63,8 @@ export function useIssueExitOrder() {
 export function useUpdateExitOrder() {
 	const invalidate = useInvalidate();
 
-	return useMutation({
-		mutationFn: async ({ id, payload }: { id: number; payload: IssueExitOrderPayload }): Promise<ExitOrder> =>
-			(await axiosInstance.put<ExitOrder>(`/exit-orders/${id}`, payload)).data,
+	return useMutation<ExitOrder, ExitOrderRejectedError, { id: number; payload: IssueExitOrderPayload }>({
+		mutationFn: ({ id, payload }) => exitOrderRepository.update(id, payload),
 		onSuccess: (order) => {
 			invalidate();
 			toast.success(`Orden ${order.code} actualizada`);
@@ -76,9 +76,8 @@ export function useUpdateExitOrder() {
 export function useRegisterExit() {
 	const invalidate = useInvalidate();
 
-	return useMutation({
-		mutationFn: async (payload: RegisterExitPayload): Promise<ExitOrder> =>
-			(await axiosInstance.post<ExitOrder>('/exit-orders/register', payload)).data,
+	return useMutation<ExitOrder, ExitOrderRejectedError, RegisterExitPayload>({
+		mutationFn: (payload) => exitOrderRepository.register(payload),
 		onSuccess: (order) => {
 			invalidate(true);
 			toast.success(`Egreso ${order.code} registrado: ${order.exited_count} animal(es)`);
@@ -90,9 +89,8 @@ export function useRegisterExit() {
 export function useExecuteExitOrder() {
 	const invalidate = useInvalidate();
 
-	return useMutation({
-		mutationFn: async ({ id, payload }: { id: number; payload: ExecuteExitOrderPayload }): Promise<ExitOrder> =>
-			(await axiosInstance.post<ExitOrder>(`/exit-orders/${id}/execute`, payload)).data,
+	return useMutation<ExitOrder, ExitOrderRejectedError, { id: number; payload: ExecuteExitOrderPayload }>({
+		mutationFn: ({ id, payload }) => exitOrderRepository.execute(id, payload),
 		onSuccess: (order) => {
 			invalidate(true);
 			toast.success(
@@ -107,27 +105,13 @@ export function useExecuteExitOrder() {
 export function useCloseExitOrder() {
 	const invalidate = useInvalidate();
 
-	return useMutation({
-		mutationFn: async ({
-			id,
-			reason,
-			completed_by_employee_id
-		}: {
-			id: number;
-			reason: string;
-			completed_by_employee_id?: number | null;
-		}): Promise<ExitOrder> =>
-			(
-				await axiosInstance.post<ExitOrder>(`/exit-orders/${id}/close`, {
-					reason,
-					...(completed_by_employee_id !== undefined ? { completed_by_employee_id } : {})
-				})
-			).data,
+	return useMutation<ExitOrder, ExitOrderRejectedError, { id: number } & CloseExitOrderPayload>({
+		mutationFn: ({ id, ...closing }) => exitOrderRepository.close(id, closing),
 		onSuccess: (order) => {
 			invalidate();
 			toast.success(`Orden ${order.code} cerrada incompleta`);
 		},
-		onError: (error) => toast.error(exitOrderErrorMessage(error, 'No se pudo cerrar la orden'))
+		onError: (error) => toast.error(error.firstReason ?? 'No se pudo cerrar la orden')
 	});
 }
 
@@ -135,9 +119,8 @@ export function useCloseExitOrder() {
 export function useAssignExitOrder() {
 	const invalidate = useInvalidate();
 
-	return useMutation({
-		mutationFn: async ({ id, employee_id }: { id: number; employee_id: number | null }): Promise<ExitOrder> =>
-			(await axiosInstance.patch<ExitOrder>(`/exit-orders/${id}/assignee`, { employee_id })).data,
+	return useMutation<ExitOrder, ExitOrderRejectedError, { id: number; employee_id: number | null }>({
+		mutationFn: ({ id, employee_id }) => exitOrderRepository.assign(id, employee_id),
 		onSuccess: (order) => {
 			invalidate();
 			toast.success(
@@ -146,7 +129,7 @@ export function useAssignExitOrder() {
 					: `Orden ${order.code} marcada como sin asignar`
 			);
 		},
-		onError: (error) => toast.error(exitOrderErrorMessage(error, 'No se pudo actualizar el responsable'))
+		onError: (error) => toast.error(error.firstReason ?? 'No se pudo actualizar el responsable')
 	});
 }
 
@@ -154,25 +137,23 @@ export function useAssignExitOrder() {
 export function useRecordExitOrderWhatsAppNotification() {
 	const invalidate = useInvalidate();
 
-	return useMutation({
-		mutationFn: async ({ id, employee_id }: { id: number; employee_id: number }): Promise<ExitOrder> =>
-			(await axiosInstance.post<ExitOrder>(`/exit-orders/${id}/whatsapp-notified`, { employee_id })).data,
+	return useMutation<ExitOrder, ExitOrderRejectedError, { id: number; employee_id: number }>({
+		mutationFn: ({ id, employee_id }) => exitOrderRepository.recordWhatsAppNotice(id, employee_id),
 		onSuccess: () => invalidate(),
-		onError: (error) => toast.error(exitOrderErrorMessage(error, 'No se pudo registrar el envío por WhatsApp'))
+		onError: (error) => toast.error(error.firstReason ?? 'No se pudo registrar el envío por WhatsApp')
 	});
 }
 
 export function useCancelExitOrder() {
 	const invalidate = useInvalidate();
 
-	return useMutation({
-		mutationFn: async ({ id, reason }: { id: number; reason: string }): Promise<ExitOrder> =>
-			(await axiosInstance.post<ExitOrder>(`/exit-orders/${id}/cancel`, { reason })).data,
+	return useMutation<ExitOrder, ExitOrderRejectedError, { id: number; reason: string }>({
+		mutationFn: ({ id, reason }) => exitOrderRepository.cancel(id, reason),
 		onSuccess: (order) => {
 			invalidate();
 			toast.success(`Orden ${order.code} anulada`);
 		},
-		onError: (error) => toast.error(exitOrderErrorMessage(error, 'No se pudo anular la orden'))
+		onError: (error) => toast.error(error.firstReason ?? 'No se pudo anular la orden')
 	});
 }
 
@@ -183,17 +164,8 @@ export function useCancelExitOrder() {
 export function useVoidExitSale() {
 	const invalidate = useInvalidate();
 
-	return useMutation({
-		mutationFn: async ({
-			id,
-			reason,
-			dte_acknowledged
-		}: {
-			id: number;
-			reason: string;
-			dte_acknowledged: boolean;
-		}): Promise<ExitOrder> =>
-			(await axiosInstance.post<ExitOrder>(`/exit-orders/${id}/void`, { reason, dte_acknowledged })).data,
+	return useMutation<ExitOrder, ExitOrderRejectedError, { id: number } & VoidExitSalePayload>({
+		mutationFn: ({ id, ...voiding }) => exitOrderRepository.voidSale(id, voiding),
 		onSuccess: (order) => {
 			invalidate(true);
 			toast.success(`Venta ${order.code} anulada: los animales volvieron`);
@@ -205,9 +177,8 @@ export function useVoidExitSale() {
 export function useAddExitOrderDte() {
 	const invalidate = useInvalidate();
 
-	return useMutation({
-		mutationFn: async ({ id, payload }: { id: number; payload: ExitDtePayload }): Promise<ExitOrder> =>
-			(await axiosInstance.post<ExitOrder>(`/exit-orders/${id}/dtes`, payload)).data,
+	return useMutation<ExitOrder, ExitOrderRejectedError, { id: number; payload: ExitDtePayload }>({
+		mutationFn: ({ id, payload }) => exitOrderRepository.addDte(id, payload),
 		onSuccess: (_, { payload }) => {
 			invalidate();
 			toast.success(`DTE ${payload.dte_number} cargado`);
@@ -218,15 +189,13 @@ export function useAddExitOrderDte() {
 export function useRemoveExitOrderDte() {
 	const invalidate = useInvalidate();
 
-	return useMutation({
-		mutationFn: async ({ id, dteId }: { id: number; dteId: number }): Promise<void> => {
-			await axiosInstance.delete(`/exit-orders/${id}/dtes/${dteId}`);
-		},
+	return useMutation<void, ExitOrderRejectedError, { id: number; dteId: number }>({
+		mutationFn: ({ id, dteId }) => exitOrderRepository.removeDte(id, dteId),
 		onSuccess: () => {
 			invalidate();
 			toast.success('DTE quitado');
 		},
-		onError: (error) => toast.error(exitOrderErrorMessage(error, 'No se pudo quitar el DTE'))
+		onError: (error) => toast.error(error.firstReason ?? 'No se pudo quitar el DTE')
 	});
 }
 
@@ -237,17 +206,12 @@ export function useRemoveExitOrderDte() {
 export function useRegisterDeathOnExitLine() {
 	const invalidate = useInvalidate();
 
-	return useMutation({
-		mutationFn: async ({
-			id,
-			caravanId,
-			payload
-		}: {
-			id: number;
-			caravanId: number;
-			payload: ExitLineDeathPayload;
-		}): Promise<ExitOrder> =>
-			(await axiosInstance.post<ExitOrder>(`/exit-orders/${id}/animals/${caravanId}/death`, payload)).data,
+	return useMutation<
+		ExitOrder,
+		ExitOrderRejectedError,
+		{ id: number; caravanId: number; payload: ExitLineDeathPayload }
+	>({
+		mutationFn: ({ id, caravanId, payload }) => exitOrderRepository.registerDeath(id, caravanId, payload),
 		onSuccess: (order) => {
 			invalidate(true);
 			toast.success(

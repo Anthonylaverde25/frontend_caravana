@@ -4,7 +4,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { filledInputProps, sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import { useExitBatches } from '@/features/exit-orders/hooks/useExitOrders';
-import type { ExitHeader } from '../../hooks/useExitLoadForm';
+import type { ExitHeader } from '@/core/exit-orders/domain/entities/ExitLoad';
 import { localToday } from '../exitOrderFormat';
 import type { ExitLoadMode } from './exitRows';
 import BuyerSelectField from './BuyerSelectField';

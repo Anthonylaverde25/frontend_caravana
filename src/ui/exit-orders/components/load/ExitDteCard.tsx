@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Button, Paper, Typography, alpha } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
-import type { ExitDteDraft } from '../../hooks/useExitLoadForm';
+import type { ExitDteDraft } from '@/core/exit-orders/domain/entities/ExitLoad';
 import { formatDate } from '../exitOrderFormat';
 
 interface ExitDteCardProps {

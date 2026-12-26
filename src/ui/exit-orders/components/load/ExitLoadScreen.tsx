@@ -10,7 +10,9 @@ import {
 	useRegisterExit,
 	useUpdateExitOrder
 } from '@/features/exit-orders/hooks/useExitOrderMutations';
-import { exitErrorBody, type ExitOrder } from '@/features/exit-orders/types';
+import type { ExitOrder } from '@/features/exit-orders/types';
+import type { ExitOrderRejectedError } from '@/core/exit-orders/domain/errors/ExitOrderErrors';
+import { spreadErrors } from '@/core/exit-orders/domain/rules/exitLoadErrors';
 import { useExitCandidates } from '../../hooks/useExitCandidates';
 import { useExitLoadForm } from '../../hooks/useExitLoadForm';
 import ExitAnimalsSection from './ExitAnimalsSection';
@@ -20,7 +22,7 @@ import ExitOrderPreviewDialog from './ExitOrderPreviewDialog';
 import ExitInvoiceSummary from './ExitInvoiceSummary';
 import ExitDteDialog from './ExitDteDialog';
 import ExitDteCard from './ExitDteCard';
-import { ExitLoadMode, ExitLoadPrefill, NO_ERRORS, spreadErrors } from './exitRows';
+import type { ExitLoadMode, ExitLoadPrefill } from './exitRows';
 import { useCan } from '@/features/access/useCan';
 import BatchEmptyingNotice from '@/ui/paddocks/components/shared/BatchEmptyingNotice';
 import ExitServiceNotices from './notices/ExitServiceNotices';
@@ -100,13 +102,12 @@ export const ExitLoadScreen: React.FC<ExitLoadScreenProps> = ({ mode, order, pre
 		const callbacks = {
 			onSuccess: (saved: ExitOrder) => navigate(`/exit-orders?orderId=${saved.id}`),
 			// The server's objections go back to their rows and fields; the sheet stays as it was.
-			onError: (error: unknown) => {
-				const body = exitErrorBody(error);
-				const spread = body?.errors ? spreadErrors(body.errors, sentIds) : NO_ERRORS;
+			onError: (refusal: ExitOrderRejectedError) => {
+				const spread = spreadErrors(refusal.fieldErrors, sentIds);
 				form.setErrors(spread);
 				setServerProblem(
 					Object.values(spread.general)[0] ??
-						(Object.keys(spread.byRow).length > 0 ? null : (body?.message ?? 'No se pudo guardar.'))
+						(Object.keys(spread.byRow).length > 0 ? null : (refusal.reason ?? 'No se pudo guardar.'))
 				);
 			}
 		};

@@ -16,7 +16,8 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { filledInputProps } from '@/ui/weaning-orders/components/form/formStyles';
 import { useExitSaleVoidPreview } from '@/features/exit-orders/hooks/useExitOrders';
 import { useVoidExitSale } from '@/features/exit-orders/hooks/useExitOrderMutations';
-import { type ExitOrder, exitErrorBody } from '@/features/exit-orders/types';
+import type { ExitOrder } from '@/features/exit-orders/types';
+import { voidSaleProblems } from '@/core/exit-orders/domain/rules/exitSaleVoid';
 import VoidExitSaleEffects from './VoidExitSaleEffects';
 
 interface VoidExitSaleDialogProps {
@@ -44,12 +45,7 @@ export const VoidExitSaleDialog: React.FC<VoidExitSaleDialogProps> = ({ order, o
 	const submit = () => {
 		if (!order || !preview.data) return;
 
-		const local: Record<string, string> = {};
-
-		if (!reason.trim()) local.reason = 'Indicá el motivo.';
-
-		if (preview.data.dte_numbers.length > 0 && !dteAcknowledged)
-			local.dte_acknowledged = 'Confirmá que vas a anular el DTE en SENASA.';
+		const local = voidSaleProblems(reason, preview.data.dte_numbers, dteAcknowledged);
 
 		setErrors(local);
 
@@ -59,10 +55,9 @@ export const VoidExitSaleDialog: React.FC<VoidExitSaleDialogProps> = ({ order, o
 			{ id: order.id, reason: reason.trim(), dte_acknowledged: dteAcknowledged },
 			{
 				onSuccess: onClose,
-				onError: (error) => {
-					const body = exitErrorBody(error);
-					const messages = Object.values(body?.errors ?? {}).flat();
-					setErrors({ general: messages.join(' ') || body?.message || 'No se pudo anular la venta.' });
+				onError: (refusal) => {
+					const messages = Object.values(refusal.fieldErrors).flat();
+					setErrors({ general: messages.join(' ') || refusal.reason || 'No se pudo anular la venta.' });
 				}
 			}
 		);
@@ -127,7 +122,7 @@ export const VoidExitSaleDialog: React.FC<VoidExitSaleDialogProps> = ({ order, o
 							severity="error"
 							sx={{ borderRadius: '6px' }}
 						>
-							{exitErrorBody(preview.error)?.message ?? 'No se pudo leer qué deshace la anulación.'}
+							{preview.error?.reason ?? 'No se pudo leer qué deshace la anulación.'}
 						</Alert>
 					)}
 					{preview.data && (

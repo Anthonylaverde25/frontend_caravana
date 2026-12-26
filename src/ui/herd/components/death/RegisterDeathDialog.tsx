@@ -20,11 +20,26 @@ import RegisterDeathFields from './RegisterDeathFields';
 import { buildDeathPayload, deathFormProblem, emptyDeathForm, mapDeathErrors, type DyingAnimal } from './registerDeath';
 import type { RegisterDeathPayload } from '@/core/caravans/domain/entities/Death';
 
+/** Why a death was not registered: what the server said, and its messages by field. */
+export interface DeathRefusal {
+	reason: string | null;
+	fieldErrors: Record<string, string[]>;
+}
+
 /** Another way to send the death, e.g. from the pending line of an exit order (01 §5.1). */
 export interface DeathSubmitter {
 	isPending: boolean;
-	send: (payload: RegisterDeathPayload, callbacks: { onSuccess: () => void; onError: (error: unknown) => void }) => void;
+	send: (
+		payload: RegisterDeathPayload,
+		callbacks: { onSuccess: () => void; onError: (refusal: DeathRefusal) => void }
+	) => void;
 }
+
+const refusalOf = (error: unknown): DeathRefusal => {
+	const body = (error as AxiosError<{ message?: string; errors?: Record<string, string[]> }>).response?.data;
+
+	return { reason: body?.message ?? null, fieldErrors: body?.errors ?? {} };
+};
 
 interface RegisterDeathDialogProps {
 	open: boolean;
@@ -59,19 +74,20 @@ export function RegisterDeathDialog({ open, onClose, animals, onDone, submitter,
 
 		const payload = buildDeathPayload(animals, form);
 		setGeneral([]);
-		const send: DeathSubmitter['send'] = submitter?.send ?? ((body, callbacks) => registerDeath.mutate(body, callbacks));
+		const send: DeathSubmitter['send'] =
+			submitter?.send ??
+			((body, { onSuccess, onError }) =>
+				registerDeath.mutate(body, { onSuccess, onError: (error) => onError(refusalOf(error)) }));
 		send(payload, {
 			onSuccess: () => {
 				onDone?.();
 				onClose();
 			},
-			onError: (error) => {
-				const body = (error as AxiosError<{ message?: string; errors?: Record<string, string[]> }>).response
-					?.data;
-				const mapped = mapDeathErrors(body?.errors, payload);
+			onError: (refusal) => {
+				const mapped = mapDeathErrors(refusal.fieldErrors, payload);
 				setErrors(mapped.byAnimal);
 				setGeneral(
-					mapped.general.length > 0 ? mapped.general : [body?.message ?? 'No se pudo registrar la muerte.']
+					mapped.general.length > 0 ? mapped.general : [refusal.reason ?? 'No se pudo registrar la muerte.']
 				);
 			}
 		});
