@@ -1,0 +1,25 @@
+import type {
+	IssuedServiceOrders,
+	IssueServiceOrdersPayload,
+	RegisterServiceOrdersPayload,
+	ReplaceBullPayload,
+	RetireBullPayload,
+	SavedServiceOrder,
+	StartPlannedPayload,
+	UpdatePlannedPayload
+} from '../entities/ServiceOrderPayloads';
+
+/** The start of a service and the changes of a running one. A refusal is a `ServiceOrderRejectedError`. */
+export interface IServiceOrderRepository {
+	/** One order per batch, all or none: started, or planned when its day is ahead. */
+	issue(orders: IssueServiceOrdersPayload): Promise<IssuedServiceOrders>;
+	/** Services that already ended in the field. */
+	register(orders: RegisterServiceOrdersPayload): Promise<SavedServiceOrder[]>;
+	/** Returns the warnings of the start. */
+	startPlanned(orderId: number, start: StartPlannedPayload): Promise<string[]>;
+	/** Returns the warnings of the plan as it is left. */
+	updatePlanned(orderId: number, plan: UpdatePlannedPayload): Promise<string[]>;
+	replaceBull(orderId: number, replacement: ReplaceBullPayload): Promise<void>;
+	/** Takes a bull out without another one; returns its warning, if any. */
+	retireBull(orderId: number, retirement: RetireBullPayload): Promise<string | null>;
+}

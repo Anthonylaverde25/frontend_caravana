@@ -1,6 +1,7 @@
-import type { ServiceMethodType, SelectedBatchState } from '../types';
+import type { SelectedBatchState, ServiceMethodType } from '@/core/service-orders/domain/entities/OrderSheet';
 import type { OrderSheetDetails } from '../useOrderSheetDetails';
-import { lotHasPlace, type LotPlaces } from '../useLotPlaces';
+import { lotHasPlace } from '@/core/service-orders/domain/rules/servicePlace';
+import type { LotPlaces } from '../useLotPlaces';
 import LotHeifersBlock from './LotHeifersBlock';
 
 interface LotsWithoutPlaceQuestionsProps {

@@ -4,6 +4,7 @@ import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ViewLayout from 'src/components/ViewLayout';
 import { useCompany } from '@/contexts/CompanyContext';
+import type { OrderSheetMode } from '@/core/service-orders/domain/entities/OrderSheet';
 import { useServiceOrders } from '@/features/gestation/hooks/useServiceOrders';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
@@ -12,7 +13,6 @@ import ServicesHubSubheader, { type ServicesHubTabKey } from '../components/serv
 import ServicesHubQueueTab from '../components/services-hub/ServicesHubQueueTab';
 import ServicesHubHistoryTab from '../components/services-hub/ServicesHubHistoryTab';
 import CreateServiceOrderWizardDialog from '../components/service-orders/dialogs/create-order-v2/CreateServiceOrderWizardDialog';
-import type { OrderSheetMode } from '../components/service-orders/dialogs/create-order-v2/types';
 
 /** Earlier tab names of this view: gracefully map to the new layout. */
 const LEGACY_TABS: Record<string, ServicesHubTabKey> = { tacto: 'conventional', orders: 'history', active: 'conventional' };

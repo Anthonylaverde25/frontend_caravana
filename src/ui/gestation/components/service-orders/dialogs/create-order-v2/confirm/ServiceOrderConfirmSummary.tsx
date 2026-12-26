@@ -4,13 +4,12 @@ import type { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import SheetGrid from '@/components/sheet-grid/SheetGrid';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
+import type { BullStayRow, LotFemales, OrderSheetMode, SelectedBatchState, ServiceMethodType } from '@/core/service-orders/domain/entities/OrderSheet';
+import { lotFemaleCount } from '@/core/service-orders/domain/rules/lotFemales';
+import { formatShortDay, isFutureDay } from '@/core/service-orders/domain/rules/orderSheetDates';
 import { Consequence, Fact } from '@/ui/weaning-orders/components/confirm/WeaningOrderConfirmSummary';
-import { LotFemales } from '../lotFemales';
-import { formatShortDay, isFutureDay } from '../orderSheetDates';
-import { lotFemaleCount } from '../orderSheetPayload';
 import { OrderSheetDetails } from '../useOrderSheetDetails';
 import type { LotPlaceSummary } from '../useLotPlaces';
-import { BullStayRow, OrderSheetMode, SelectedBatchState, ServiceMethodType } from '../types';
 import ServiceOrderInbreedingNotice from './ServiceOrderInbreedingNotice';
 
 export interface ServiceOrderConfirmSummaryProps {

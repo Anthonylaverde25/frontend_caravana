@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 import { Alert, Stack } from '@mui/material';
+import type { SelectedBatchState } from '@/core/service-orders/domain/entities/OrderSheet';
 import { useSemenOptions } from '@/features/semen/hooks/useSemenOptions';
 import SemenCoverageAlert from '@/ui/semen/components/coverage/SemenCoverageAlert';
 import { OrderSheetDetails } from '../useOrderSheetDetails';
-import { SelectedBatchState } from '../types';
 import LotFemalesSelector, { LotFemalesSelectorProps } from './LotFemalesSelector';
 import LotSemenAssignBar from './LotSemenAssignBar';
 

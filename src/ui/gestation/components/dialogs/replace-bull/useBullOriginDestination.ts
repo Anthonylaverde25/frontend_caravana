@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
+import { exitLacksDestination } from '@/core/service-orders/domain/rules/bullExit';
 import { useServiceOrderBullOrigins } from '@/features/gestation/hooks/useServiceOrderBullOrigins';
 
 /**
@@ -44,9 +45,9 @@ export function useBullOriginDestination(
 
 	/** Checked on click: a bull that leaves alive needs a batch to go to. */
 	const validate = (reason: string): boolean => {
-		const ok = reason === 'DEATH' || destinationBatchId !== null;
-		setDestinationMissing(!ok);
-		return ok;
+		const missing = exitLacksDestination(reason, destinationBatchId);
+		setDestinationMissing(missing);
+		return !missing;
 	};
 
 	return {

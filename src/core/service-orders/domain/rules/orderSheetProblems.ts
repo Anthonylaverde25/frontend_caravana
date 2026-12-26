@@ -1,10 +1,14 @@
 import type { Batch } from '@/core/batches/domain/entities/Batch';
-import type { BusyBull } from '@/features/gestation/hooks/useServiceOrderIssuance';
-import { LotFemales } from './lotFemales';
-import { lotFemaleCount } from './orderSheetPayload';
+import type {
+	LotFemales,
+	OrderSheet,
+	OrderSheetMode,
+	SelectedBatchState,
+	ServiceMethodType
+} from '../entities/OrderSheet';
+import type { BusyBull } from '../entities/ServiceBull';
+import { lotFemaleCount } from './lotFemales';
 import { isFutureDay, todayLocal } from './orderSheetDates';
-import { OrderSheetDetails } from './useOrderSheetDetails';
-import { OrderSheetMode, SelectedBatchState, ServiceMethodType } from './types';
 
 interface SheetContext {
 	mode: OrderSheetMode;
@@ -12,7 +16,7 @@ interface SheetContext {
 	lots: SelectedBatchState[];
 	batches: Batch[];
 	femalesByBatch: Map<number, LotFemales>;
-	details: OrderSheetDetails;
+	details: OrderSheet;
 	/** Bulls serving in another active order; they cannot start a service until they are free. */
 	busyBulls?: Map<number, BusyBull>;
 }

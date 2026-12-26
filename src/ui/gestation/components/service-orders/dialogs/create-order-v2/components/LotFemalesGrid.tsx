@@ -1,3 +1,4 @@
+import type { LotGroup } from '@/core/service-orders/domain/rules/lotGroups';
 import type { PendingTactoFemale } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import React, { useState } from 'react';
 import { Checkbox, TableBody, TableCell, TableHead, TableRow, Tooltip } from '@mui/material';
@@ -6,7 +7,6 @@ import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import SheetGrid, { SheetGridHeight } from '@/components/sheet-grid/SheetGrid';
 import SheetGridEmptyRow from '@/components/sheet-grid/SheetGridEmptyRow';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
-import { LotGroup } from '../lotGroups';
 import { OrderSelection } from '../useCreateOrderV2Wizard';
 import LotGroupRows from './LotGroupRows';
 import type { PostpartumRestFemale } from '@/features/gestation/hooks/usePostpartumRest';

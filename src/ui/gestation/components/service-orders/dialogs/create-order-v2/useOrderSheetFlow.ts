@@ -2,21 +2,22 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useSnackbar } from 'notistack';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
+import type { SavedServiceOrder } from '@/core/service-orders/domain/entities/ServiceOrderPayloads';
+import { ServiceOrderRejectedError } from '@/core/service-orders/domain/errors/ServiceOrderErrors';
+import { lotHasPlace } from '@/core/service-orders/domain/rules/servicePlace';
+import type { LotFemales, OrderSheetMode, ServiceMethodType } from '@/core/service-orders/domain/entities/OrderSheet';
+import { isFutureDay } from '@/core/service-orders/domain/rules/orderSheetDates';
+import { buildIssuePayload, buildRegisterPayload } from '@/core/service-orders/domain/rules/orderSheetPayload';
+import { orderSheetProblems, serverErrorLines } from '@/core/service-orders/domain/rules/orderSheetProblems';
 import {
 	useBusyBulls,
 	useIssueServiceOrders,
 	useRegisterServiceOrders
 } from '@/features/gestation/hooks/useServiceOrderIssuance';
-import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
-import { LotFemales } from './lotFemales';
-import { isFutureDay } from './orderSheetDates';
-import { buildIssuePayload, buildRegisterPayload } from './orderSheetPayload';
-import { orderSheetProblems, serverErrorLines } from './orderSheetRules';
 import { OrderSelection } from './useCreateOrderV2Wizard';
 import { OrderSheetDetails } from './useOrderSheetDetails';
-import { OrderSheetMode, ServiceMethodType } from './types';
 import type { OrderPostpartumRest } from './useOrderPostpartumRest';
-import { lotHasPlace, type LotPlaces } from './useLotPlaces';
+import type { LotPlaces } from './useLotPlaces';
 
 interface OrderSheetFlowParams {
 	open: boolean;
@@ -71,7 +72,7 @@ export function useOrderSheetFlow({
 				: `Iniciar ${plural(lots.length, 'servicio', 'servicios')}`;
 
 	/** An AI service that already started goes on to load its inseminations, when it is only one. */
-	const finish = (orders: ServiceOrder[], successMessage: string, warnings: string[] = []) => {
+	const finish = (orders: SavedServiceOrder[], successMessage: string, warnings: string[] = []) => {
 		enqueueSnackbar(successMessage, { variant: 'success' });
 		warnings.forEach((warning) => enqueueSnackbar(warning, { variant: 'warning' }));
 		onClose();
@@ -99,7 +100,7 @@ export function useOrderSheetFlow({
 		details.setErrors({});
 		try {
 			if (mode === 'register') {
-				const { orders } = await register.mutateAsync(buildRegisterPayload(type, lots, details));
+				const orders = await register.mutateAsync(buildRegisterPayload(type, lots, details));
 				finish(
 					orders,
 					`${plural(orders.length, 'orden registrada', 'órdenes registradas')}: ${orders.map((o) => o.code).join(', ')}`
@@ -118,12 +119,12 @@ export function useOrderSheetFlow({
 				);
 			}
 		} catch (error) {
-			const data = (error as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } })
-				.response?.data;
-			const errors = data?.errors ?? {};
+			if (!(error instanceof ServiceOrderRejectedError)) throw error;
+
+			const errors = error.fieldErrors;
 			details.setErrors(errors);
 			const asksAgain = places.takeServerErrors(lots, errors);
-			enqueueSnackbar(data?.message ?? 'No se pudo guardar la orden.', { variant: 'error' });
+			enqueueSnackbar(error.reason ?? 'No se pudo guardar la orden.', { variant: 'error' });
 
 			// A question is answered right here; anything else is corrected on the sheet, where it shows in red.
 			if (Object.keys(errors).length > 0 && !asksAgain) setConfirming(false);

@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useCompany } from '@/contexts/CompanyContext';
+import type { OrderSheetMode } from '@/core/service-orders/domain/entities/OrderSheet';
+import { indexLotFemales } from '@/core/service-orders/domain/rules/lotFemales';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { PendingTactoFemale, usePendingTactoFemales } from '@/features/gestation/hooks/useServiceOrderIssuance';
-import { indexLotFemales } from './lotFemales';
 import { useCreateOrderV2Wizard } from './useCreateOrderV2Wizard';
 import { useOrderSheetDetails } from './useOrderSheetDetails';
 import CreateServiceOrderFullScreenDialog from './CreateServiceOrderFullScreenDialog';
-import { OrderSheetMode } from './types';
 
 const NOBODY: ReadonlyMap<number, PendingTactoFemale> = new Map();
 

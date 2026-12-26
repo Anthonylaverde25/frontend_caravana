@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
+import type { SelectedBatchState } from '@/core/service-orders/domain/entities/OrderSheet';
 import { useServicePlaceStep } from '@/ui/gestation/components/service-place/useServicePlaceStep';
-import type { SelectedBatchState } from '../types';
 import type { LotPlaces } from '../useLotPlaces';
 import LotQuestionsPortal from './LotQuestionsPortal';
 

@@ -1,3 +1,4 @@
+import { localDateTimeNow } from '@/core/service-orders/domain/rules/bullExit';
 import React from 'react';
 import {
   Box,
@@ -10,7 +11,6 @@ import {
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Batch } from '@/core/batches/domain/entities/Batch';
-import { localDateTimeNow } from './stayCloseDate';
 
 interface ReplacementDestinationStepProps {
   batches: Batch[];

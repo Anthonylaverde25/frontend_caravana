@@ -1,70 +1,28 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axiosInstance from '@/utils/axios';
-import type { PlaceDecisionPayload } from './useServiceStartReview';
-import type { ServiceMethod, ServiceOrder } from './useServiceOrders';
+import type {
+	BullLocation,
+	BullRetiredForHealth,
+	BusyBull,
+	PendingTactoFemale
+} from '@/core/service-orders/domain/entities/ServiceBull';
+import type {
+	IssuedServiceOrders,
+	IssueServiceOrdersPayload,
+	RegisterServiceOrdersPayload,
+	SavedServiceOrder,
+	StartPlannedPayload,
+	UpdatePlannedPayload
+} from '@/core/service-orders/domain/entities/ServiceOrderPayloads';
+import type { ServiceOrderRejectedError } from '@/core/service-orders/domain/errors/ServiceOrderErrors';
+import { serviceOrderRepository } from '../serviceOrderRepository';
 
-export interface IssueLotPayload {
-	batch_id: number;
-	service_type: 'single' | 'multi' | 'rotation';
-	is_controlled_service: boolean;
-	male_caravan_ids: number[];
-	/** Absent in a natural service: every empty female of the batch. */
-	selected_female_caravan_ids?: number[];
-	planned_semen?: { female_caravan_id: number; item_id: number }[];
-	/** Natural service (Potreros H2): where the bulls go out; a future start keeps it as the planned paddock. */
-	paddock_id?: number | null;
-	unregistered_place?: 1;
-	/** The answer to each group of the place review (P12). */
-	place_decisions?: { group: string; action: string; destination_batch_id?: number; destination_paddock_id?: number; reason?: string }[];
-}
-
-export interface IssueServiceOrdersPayload {
-	service_method: ServiceMethod;
-	start_date: string;
-	end_date?: string | null;
-	observations?: string | null;
-	employee_id?: number | null;
-	lots: IssueLotPayload[];
-	/** Include the females that would not rest enough after calving before the service ends. */
-	accept_not_rested?: boolean;
-}
-
-export interface RegisterBullStayPayload {
-	male_caravan_id: number;
-	origin_batch_id: number | '';
-	joined_at: string;
-	retired_at: string;
-	destination_batch_id: number | '';
-}
-
-export interface RegisterServiceOrdersPayload {
-	service_method: ServiceMethod;
-	start_date: string;
-	end_date: string;
-	observations?: string | null;
-	employee_id?: number | null;
-	completed_by_employee_id?: number | null;
-	lots: { batch_id: number; female_caravan_ids: number[]; bulls: RegisterBullStayPayload[] }[];
-}
-
-export interface BullLocation {
-	caravan_id: number;
-	/** Where its movements put it on the day asked. */
-	batch_id: number | null;
-	current_batch_id: number | null;
-	/** It moved after the service: the batch it is in today does not change. */
-	moved_after: boolean;
-}
-
-export interface UpdatePlannedPayload {
-	start_date: string;
-	end_date: string | null;
-	observations: string | null;
-	employee_id?: number | null;
-	male_caravan_ids: number[];
-	/** What the heifers are for now, when the review asks it. */
-	place_decisions?: PlaceDecisionPayload[];
-}
+export type {
+	BullLocation,
+	BullRetiredForHealth,
+	BusyBull,
+	PendingTactoFemale
+} from '@/core/service-orders/domain/entities/ServiceBull';
 
 function useRefreshOrders() {
 	const queryClient = useQueryClient();
@@ -81,11 +39,8 @@ function useRefreshOrders() {
 export function useIssueServiceOrders() {
 	const refresh = useRefreshOrders();
 
-	return useMutation({
-		mutationFn: async (payload: IssueServiceOrdersPayload) => {
-			const response = await axiosInstance.post('/service-orders/issue', payload);
-			return response.data as { orders: ServiceOrder[]; planned: boolean; warnings: string[] };
-		},
+	return useMutation<IssuedServiceOrders, ServiceOrderRejectedError, IssueServiceOrdersPayload>({
+		mutationFn: (payload) => serviceOrderRepository.issue(payload),
 		onSuccess: refresh
 	});
 }
@@ -94,36 +49,28 @@ export function useIssueServiceOrders() {
 export function useRegisterServiceOrders() {
 	const refresh = useRefreshOrders();
 
-	return useMutation({
-		mutationFn: async (payload: RegisterServiceOrdersPayload) => {
-			const response = await axiosInstance.post('/service-orders/register', payload);
-			return response.data as { orders: ServiceOrder[] };
-		},
+	return useMutation<SavedServiceOrder[], ServiceOrderRejectedError, RegisterServiceOrdersPayload>({
+		mutationFn: (payload) => serviceOrderRepository.register(payload),
 		onSuccess: refresh
 	});
 }
 
+/** "Iniciar" a planned order; answers its warnings. */
 export function useStartPlannedServiceOrder() {
 	const refresh = useRefreshOrders();
 
-	return useMutation({
-		// The place, the bulls of the day and the answers to the place review (Potreros P8, P12).
-		mutationFn: async ({ id, startDate, extra = {} }: { id: number; startDate: string; extra?: Record<string, unknown> }) => {
-			const response = await axiosInstance.post(`/service-orders/${id}/start`, { start_date: startDate, ...extra });
-			return response.data as { order: ServiceOrder; warnings: string[] };
-		},
+	return useMutation<string[], ServiceOrderRejectedError, { id: number; payload: StartPlannedPayload }>({
+		mutationFn: ({ id, payload }) => serviceOrderRepository.startPlanned(id, payload),
 		onSuccess: refresh
 	});
 }
 
+/** "Editar" a planned order; answers its warnings. */
 export function useUpdatePlannedServiceOrder() {
 	const refresh = useRefreshOrders();
 
-	return useMutation({
-		mutationFn: async ({ id, payload }: { id: number; payload: UpdatePlannedPayload }) => {
-			const response = await axiosInstance.patch(`/service-orders/${id}/planned`, payload);
-			return response.data as { order: ServiceOrder; warnings: string[] };
-		},
+	return useMutation<string[], ServiceOrderRejectedError, { id: number; payload: UpdatePlannedPayload }>({
+		mutationFn: ({ id, payload }) => serviceOrderRepository.updatePlanned(id, payload),
 		onSuccess: refresh
 	});
 }
@@ -140,23 +87,6 @@ export async function fetchBullLocation(
 	return (response.data.locations as BullLocation[])[0] ?? null;
 }
 
-/** A bull serving today in an active order: no other order can take him. */
-export interface BusyBull {
-	caravan_id: number;
-	identification: string;
-	order_id: number;
-	order_code: string;
-	/** Day the bull joined the order. */
-	since?: string | null;
-	/** Where the service is today (P18); null with has_location = a place not registered. */
-	paddock_name?: string | null;
-	has_location?: boolean;
-	/** The bull's own batch (his Torada). */
-	batch_id?: number | null;
-	/** His order's service ended with him still in the paddock: a new order started from a batch may take him. */
-	left_alone?: boolean;
-}
-
 /** Bulls serving in an active order, by caravan id, so the sheets mark them before they are picked. */
 export function useBusyBulls(enabled = true) {
 	return useQuery({
@@ -169,17 +99,6 @@ export function useBusyBulls(enabled = true) {
 	});
 }
 
-/** A bull whose last exit from an order was for health, with nothing clearing him since. */
-export interface BullRetiredForHealth {
-	caravan_id: number;
-	identification: string;
-	order_id: number;
-	order_code: string;
-	retired_on: string;
-	reason: string | null;
-	reason_label: string;
-}
-
 /** Bulls the selectors ask about before offering them for a service again. */
 export function useBullsRetiredForHealth(enabled = true) {
 	return useQuery({
@@ -190,13 +109,6 @@ export function useBullsRetiredForHealth(enabled = true) {
 			return new Map((response.data.bulls as BullRetiredForHealth[]).map((bull) => [bull.caravan_id, bull]));
 		}
 	});
-}
-
-/** A female that still owes her tacto to an open order. */
-export interface PendingTactoFemale {
-	caravan_id: number;
-	order_id: number;
-	order_code: string;
 }
 
 /** Who owes a tacto, by female: picked one by one she waits for it; in a natural service the sheet warns. */

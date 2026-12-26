@@ -1,7 +1,7 @@
+import type { ServiceMethodType } from '@/core/service-orders/domain/entities/OrderSheet';
 import React from 'react';
 import { Box, Typography, Stack, Paper, alpha, useTheme } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { ServiceMethodType } from '../types';
 
 interface Step1ServiceTypeProps {
   selectedType: ServiceMethodType | null;

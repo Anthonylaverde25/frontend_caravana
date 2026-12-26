@@ -2,13 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, IconButton, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Batch } from '@/core/batches/domain/entities/Batch';
+import { exitDestinations, localDateTimeNow, retirementOf, stayCloseDateError } from '@/core/service-orders/domain/rules/bullExit';
 import { useRetireServiceBull } from '@/features/gestation/hooks/useSanitaryExposureAlerts';
 import ReplacementReasonSelector from './replace-bull/ReplacementReasonSelector';
 import ReplacementDestinationStep from './replace-bull/ReplacementDestinationStep';
 import { useBullOriginDestination } from './replace-bull/useBullOriginDestination';
 import { useServiceOrderJuntada } from '@/features/gestation/hooks/useServiceOrderJuntada';
 import { retireNotice } from './replace-bull/retireNotice';
-import { localDateTimeNow, stayCloseDateError } from './replace-bull/stayCloseDate';
 import { useSnackbar } from 'notistack';
 
 interface RetireServiceBullDialogProps {
@@ -50,7 +50,7 @@ export const RetireServiceBullDialog: React.FC<RetireServiceBullDialogProps> = (
   const joinedAt = order?.male_details?.find((m) => m.male_caravan_id === bull?.id)?.joined_at ?? null;
 
   const destinationBatches = useMemo(
-    () => batches.filter((b) => b.isActive() && !b.provider_id && !b.is_system && !(order?.batches ?? []).some((served) => served.batch_id === b.id)),
+    () => exitDestinations(batches, (order?.batches ?? []).map((served) => served.batch_id)),
     [batches, order]
   );
   // The batch the bull came from, as his movements record it; unknown stays unknown.
@@ -77,12 +77,8 @@ export const RetireServiceBullDialog: React.FC<RetireServiceBullDialogProps> = (
 
     retire(
       {
-        serviceOrderId: order.id,
-        maleCaravanId: bull.id,
-        retirementDate,
-        reason,
-        destinationBatchId: reason === 'DEATH' ? null : destinationBatchId,
-        notes,
+        orderId: order.id,
+        retirement: retirementOf(bull.id, { leftAt: retirementDate, reason, destinationBatchId, notes }),
       },
       {
         onSuccess: () => {

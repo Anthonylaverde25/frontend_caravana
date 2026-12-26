@@ -1,7 +1,7 @@
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
-import { EMPTY_LOT, LotFemales } from './lotFemales';
-import { SelectedBatchState } from './types';
+import type { LotFemales, SelectedBatchState } from '../entities/OrderSheet';
+import { EMPTY_LOT } from './lotFemales';
 
 /** One batch of the sheet (Cría or Recría), as the grid shows it. */
 export interface LotGroup {

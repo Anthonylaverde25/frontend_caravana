@@ -1,9 +1,10 @@
 import { Alert, Box, Button, Dialog, Divider, IconButton, Stack, TextField, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
+import { ServiceOrderRejectedError } from '@/core/service-orders/domain/errors/ServiceOrderErrors';
+import { todayLocal } from '@/core/service-orders/domain/rules/orderSheetDates';
 import { useStartPlannedServiceOrder } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
-import { todayLocal } from '../create-order-v2/orderSheetDates';
 import PlanDifferencesPanel from '@/ui/gestation/components/service-place/PlanDifferencesPanel';
 import ServicePlaceSection from '@/ui/gestation/components/service-place/ServicePlaceSection';
 import ServiceVerificationDialog from '@/ui/gestation/components/service-verification/ServiceVerificationDialog';
@@ -29,15 +30,15 @@ export default function StartPlannedOrderDialog({ order, open, onClose }: StartP
 
 	const submit = async () => {
 		try {
-			const result = await start.mutateAsync({ id: order.id, startDate, extra: p.payload() });
+			const warnings = await start.mutateAsync({ id: order.id, payload: p.payload() });
 			enqueueSnackbar(`Orden ${order.code} iniciada`, { variant: 'success' });
-			result.warnings.forEach((warning) => enqueueSnackbar(warning, { variant: 'warning' }));
+			warnings.forEach((warning) => enqueueSnackbar(warning, { variant: 'warning' }));
 			onClose();
 		} catch (error) {
-			const data = (error as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } }).response?.data;
-			verification.takeServerErrors(data?.errors);
-			const message = data?.message;
-			enqueueSnackbar(message ?? 'No se pudo iniciar la orden.', { variant: 'error' });
+			if (!(error instanceof ServiceOrderRejectedError)) throw error;
+
+			verification.takeServerErrors(error.fieldErrors);
+			enqueueSnackbar(error.reason ?? 'No se pudo iniciar la orden.', { variant: 'error' });
 		}
 	};
 	const verification = useServiceVerification({ place: p.place, submit: () => void submit() });

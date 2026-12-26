@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import type { LotFemales, OrderSheetMode, ServiceMethodType } from '@/core/service-orders/domain/entities/OrderSheet';
+import { lotTargetFemaleIds } from '@/core/service-orders/domain/rules/orderMatings';
 import { usePostpartumRest, type PostpartumRestFemale } from '@/features/gestation/hooks/usePostpartumRest';
 import { notFitInService } from '@/ui/gestation/components/postpartum-rest/postpartumRestText';
-import { lotTargetFemaleIds } from './inbreedingRisk';
-import type { LotFemales } from './lotFemales';
 import type { OrderSelection } from './useCreateOrderV2Wizard';
 import type { OrderSheetDetails } from './useOrderSheetDetails';
-import type { OrderSheetMode, ServiceMethodType } from './types';
 
 interface Params {
 	open: boolean;

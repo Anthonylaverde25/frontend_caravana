@@ -1,6 +1,6 @@
+import type { SelectedBatchState } from '@/core/service-orders/domain/entities/OrderSheet';
 import React from 'react';
 import { Badge, Tab, Tabs } from '@mui/material';
-import { SelectedBatchState } from '../types';
 
 interface LotTabsProps {
 	lots: SelectedBatchState[];

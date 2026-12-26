@@ -2,15 +2,11 @@ import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, CircularProgress, Stack, Typography } from '@mui/material';
 import { useCompany } from '@/contexts/CompanyContext';
+import type { LotFemales, SelectedBatchState, ServiceMethodType } from '@/core/service-orders/domain/entities/OrderSheet';
+import { buildBatchSimulationPlans, formatRiskSeverityLabel } from '@/core/service-orders/domain/rules/orderMatings';
 import { useSemenSires } from '@/features/semen/hooks/useSemen';
 import { useSemenOptions } from '@/features/semen/hooks/useSemenOptions';
-import {
-	buildBatchSimulationPlans,
-	fetchOrderRiskyMatings,
-	formatRiskSeverityLabel,
-} from '../inbreedingRisk';
-import type { LotFemales } from '../lotFemales';
-import type { SelectedBatchState, ServiceMethodType } from '../types';
+import { fetchOrderRiskyMatings } from '../inbreedingRisk';
 import type { OrderSheetDetails } from '../useOrderSheetDetails';
 
 const SHOWN = 5;

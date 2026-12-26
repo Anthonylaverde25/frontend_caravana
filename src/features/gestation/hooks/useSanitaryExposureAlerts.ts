@@ -1,5 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { RetireBullPayload } from '@/core/service-orders/domain/entities/ServiceOrderPayloads';
+import type { ServiceOrderRejectedError } from '@/core/service-orders/domain/errors/ServiceOrderErrors';
 import axiosInstance from '@/utils/axios';
+import { serviceOrderRepository } from '../serviceOrderRepository';
 import { toast } from 'sonner';
 import type { OpenExposuresByFemale, SanitaryExposureAlert } from '@/core/veterinary/domain/SanitaryExposure';
 
@@ -70,31 +73,13 @@ export function useResolveSanitaryExposureAlert() {
 	});
 }
 
-export interface RetireServiceBullPayload {
-	serviceOrderId: number;
-	maleCaravanId: number;
-	retirementDate: string;
-	reason: string;
-	destinationBatchId?: number | null;
-	notes?: string | null;
-}
-
 /** Takes a bull out of a running service without a replacement. */
 export function useRetireServiceBull() {
 	const queryClient = useQueryClient();
 
-	return useMutation({
-		mutationFn: async (payload: RetireServiceBullPayload) =>
-			(
-				await axiosInstance.post(`/service-orders/${payload.serviceOrderId}/retire-bull`, {
-					male_caravan_id: payload.maleCaravanId,
-					retirement_date: payload.retirementDate,
-					reason: payload.reason,
-					destination_batch_id: payload.destinationBatchId ?? null,
-					notes: payload.notes?.trim() || null
-				})
-			).data as { remaining_active_bulls: number; warning: string | null },
-		onSuccess: (data) => {
+	return useMutation<string | null, ServiceOrderRejectedError, { orderId: number; retirement: RetireBullPayload }>({
+		mutationFn: ({ orderId, retirement }) => serviceOrderRepository.retireBull(orderId, retirement),
+		onSuccess: (warning) => {
 			invalidate(queryClient);
 			queryClient.invalidateQueries({ queryKey: ['service-orders'] });
 			queryClient.invalidateQueries({ queryKey: ['caravans'] });
@@ -103,8 +88,8 @@ export function useRetireServiceBull() {
 			// A bull out of a juntada changes what the paddock shows.
 			queryClient.invalidateQueries({ queryKey: ['paddocks'] });
 			toast.success('Toro retirado del servicio');
-			if (data.warning) toast.warning(data.warning);
+			if (warning) toast.warning(warning);
 		},
-		onError: (error: any) => toast.error(error.response?.data?.message || 'Error al retirar el toro')
+		onError: (error) => toast.error(error.reason || 'Error al retirar el toro')
 	});
 }

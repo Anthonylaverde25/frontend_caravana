@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react';
-import { BullLocation } from '@/features/gestation/hooks/useServiceOrderIssuance';
+import type { BullLocation } from '@/core/service-orders/domain/entities/ServiceBull';
+import { newBullStay } from '@/core/service-orders/domain/rules/bullStays';
+import type { BullStayRow, OrderSheetErrors } from '@/core/service-orders/domain/entities/OrderSheet';
+import { daysFromTodayLocal, todayLocal } from '@/core/service-orders/domain/rules/orderSheetDates';
 import { useServicePeriod } from '@/ui/gestation/hooks/useServicePeriod';
-import { BullStayRow, OrderSheetErrors } from './types';
-import { daysFromTodayLocal, todayLocal } from './orderSheetDates';
 
 /** What the sheet declares besides the batches: dates, bulls or semen, and the trip of each bull. */
 export function useOrderSheetDetails() {
@@ -84,24 +85,8 @@ export function useOrderSheetDetails() {
 
 	const addStay = useCallback(
 		(batchId: number, maleId: number, tag: string, location: BullLocation | null) => {
-			const destination = [location?.current_batch_id, location?.batch_id].find(
-				(id) => id != null && id !== batchId
-			);
-			setStaysByBatch((prev) => ({
-				...prev,
-				[batchId]: [
-					...(prev[batchId] ?? []),
-					{
-						maleId,
-						tag,
-						originBatchId: location?.batch_id ?? '',
-						joinedAt: startDate,
-						retiredAt: endDate,
-						destinationBatchId: destination ?? '',
-						location
-					}
-				]
-			}));
+			const stay = newBullStay(batchId, { id: maleId, tag }, location, { start: startDate, end: endDate });
+			setStaysByBatch((prev) => ({ ...prev, [batchId]: [...(prev[batchId] ?? []), stay] }));
 		},
 		[startDate, endDate]
 	);

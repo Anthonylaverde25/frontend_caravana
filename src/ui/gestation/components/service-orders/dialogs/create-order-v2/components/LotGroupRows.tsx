@@ -1,3 +1,4 @@
+import type { LotGroup } from '@/core/service-orders/domain/rules/lotGroups';
 import type { PostpartumRestFemale } from '@/features/gestation/hooks/usePostpartumRest';
 import React from 'react';
 import { Stack, TableCell, TableRow, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
@@ -9,7 +10,6 @@ import ExcludedFemalesNotice from '@/ui/batches/components/dialogs/start-service
 import PendingTactoNotice from '@/ui/batches/components/dialogs/start-service/PendingTactoNotice';
 import type { PendingTactoFemale } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import PasteCaravansField from '@/components/paste-caravans/PasteCaravansField';
-import { LotGroup } from '../lotGroups';
 import { OrderSelection } from '../useCreateOrderV2Wizard';
 import LotFemaleRow, { PlannedSemenCells } from './LotFemaleRow';
 

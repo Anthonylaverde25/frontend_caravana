@@ -19,7 +19,8 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { Batch } from '@/core/batches/domain/entities/Batch';
-import { ServiceOrder, servesBatch, firstServedBatchId } from '@/features/gestation/hooks/useServiceOrders';
+import { bullsAlreadyInOrder, exitDestinations, femalesStillInService, localDateTimeNow, replacementOf, stayCloseDateError } from '@/core/service-orders/domain/rules/bullExit';
+import { ServiceOrder, firstServedBatchId } from '@/features/gestation/hooks/useServiceOrders';
 import { useReplaceServiceBull } from '@/features/gestation/hooks/useReplaceServiceBull';
 
 import RetiredBullSummaryCard from './RetiredBullSummaryCard';
@@ -27,7 +28,6 @@ import ReplacementReasonSelector from './ReplacementReasonSelector';
 import ReplacementDestinationStep from './ReplacementDestinationStep';
 import ReplacementBullSelector from './ReplacementBullSelector';
 import { useBullOriginDestination } from './useBullOriginDestination';
-import { localDateTimeNow, stayCloseDateError } from './stayCloseDate';
 
 interface ReplaceServiceBullDialogProps {
   open: boolean;
@@ -66,7 +66,7 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
 
   // Where the outgoing bull can go: any own active batch other than the one in service.
   const destinationBatches = useMemo(
-    () => batches.filter((b) => b.isActive() && !b.provider_id && !b.is_system && !(order && servesBatch(order, b.id))),
+    () => exitDestinations(batches, (order?.batches ?? []).map((served) => served.batch_id)),
     [batches, order]
   );
 
@@ -85,21 +85,8 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
     }
   }, [open, bull]);
 
-  const activeFemaleIds = useMemo(() => {
-    if (order?.female_exposures && order.female_exposures.length > 0) {
-      return order.female_exposures
-        .filter((e) => e.reproductive_status !== 'EXITED')
-        .map((e) => e.female_caravan_id);
-    }
-    return order?.female_caravan_ids ?? [];
-  }, [order]);
-
-  // Exclude caravans already in this order or the retired bull itself
-  const excludeCaravanIds = useMemo(() => {
-    const list = order?.all_male_caravan_ids ? [...order.all_male_caravan_ids] : (order?.male_caravan_ids ? [...order.male_caravan_ids] : []);
-    if (bull && !list.includes(bull.id)) list.push(bull.id);
-    return list;
-  }, [order, bull]);
+  const activeFemaleIds = useMemo(() => (order ? femalesStillInService(order) : []), [order]);
+  const excludeCaravanIds = useMemo(() => (order && bull ? bullsAlreadyInOrder(order, bull.id) : []), [order, bull]);
 
   // Validated on click: a valid day, and a batch to go to for a bull that leaves alive.
   const handleNext = () => {
@@ -121,21 +108,16 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
 
     replaceBull(
       {
-        serviceOrderId: order.id,
-        retired_male_caravan_id: bull.id,
-        replacement_male_caravan_id: replacementMaleId,
-        replacement_date: replacementDate,
-        reason,
-        destination_batch_id: reason === 'DEATH' ? null : destinationBatchId,
-        notes: notes.trim() || null,
+        orderId: order.id,
+        replacement: replacementOf(bull.id, replacementMaleId, { leftAt: replacementDate, reason, destinationBatchId, notes }),
       },
       {
         onSuccess: () => {
           onClose();
           if (onSuccess) onSuccess();
         },
-        onError: (error: any) =>
-          enqueueSnackbar(error?.response?.data?.message ?? 'No se pudo sustituir el toro.', { variant: 'error' }),
+        onError: (error) =>
+          enqueueSnackbar(error.reason ?? 'No se pudo sustituir el toro.', { variant: 'error' }),
       }
     );
   };

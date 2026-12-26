@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Alert, Box, Button, CircularProgress, Dialog, IconButton, Stack, TextField, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
+import { todayLocal } from '@/core/service-orders/domain/rules/orderSheetDates';
 import { type ServiceIncident, useRegisterServiceFromIncident } from '@/features/gestation/hooks/useServiceIncidents';
 import { apiErrorData } from '@/ui/gestation/utils/apiError';
-import { todayLocal } from '../service-orders/dialogs/create-order-v2/orderSheetDates';
 
 interface RegisterServiceFromIncidentDialogProps {
 	incident: ServiceIncident | null;

@@ -1,5 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { ReplaceBullPayload } from '@/core/service-orders/domain/entities/ServiceOrderPayloads';
+import type { ServiceOrderRejectedError } from '@/core/service-orders/domain/errors/ServiceOrderErrors';
 import axiosInstance from '@/utils/axios';
+import { serviceOrderRepository } from '../serviceOrderRepository';
 
 export interface BullReplacement {
   id: number;
@@ -36,31 +39,14 @@ export interface BullReplacement {
   created_at?: string;
 }
 
-export interface ReplaceServiceBullInput {
-  serviceOrderId: number;
-  retired_male_caravan_id: number;
-  replacement_male_caravan_id: number;
-  replacement_date: string;
-  reason: string;
-  destination_batch_id?: number | null;
-  notes?: string | null;
-}
-
 /**
  * Mutation hook to replace an injured or low-libido bull in an active service order.
  */
 export function useReplaceServiceBull() {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: async (input: ReplaceServiceBullInput) => {
-      const { serviceOrderId, ...payload } = input;
-      const response = await axiosInstance.post<{
-        message: string;
-        replacement: BullReplacement;
-      }>(`/service-orders/${serviceOrderId}/replace-bull`, payload);
-      return response.data;
-    },
+  return useMutation<void, ServiceOrderRejectedError, { orderId: number; replacement: ReplaceBullPayload }>({
+    mutationFn: ({ orderId, replacement }) => serviceOrderRepository.replaceBull(orderId, replacement),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['service-orders'] });
       queryClient.invalidateQueries({ queryKey: ['batches'] });

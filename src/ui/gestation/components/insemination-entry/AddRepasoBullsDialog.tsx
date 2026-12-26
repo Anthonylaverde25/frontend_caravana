@@ -16,12 +16,12 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
 import { useCompany } from '@/contexts/CompanyContext';
 import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCandidate';
+import { formatRiskSeverityLabel } from '@/core/service-orders/domain/rules/orderMatings';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useMatingSimulation } from '@/features/genetics/hooks';
 import { useAddRepasoBulls } from '@/features/gestation/hooks/useInseminations';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { StartBatchSiresStep } from '@/ui/batches/components/dialogs/start-service/StartBatchSiresStep';
-import { formatRiskSeverityLabel } from '../service-orders/dialogs/create-order-v2/inbreedingRisk';
 import { todayIso } from '../../utils/reproductiveVerdict';
 
 interface AddRepasoBullsDialogProps {

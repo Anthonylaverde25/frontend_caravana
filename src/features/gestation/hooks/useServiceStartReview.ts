@@ -1,102 +1,18 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import axiosInstance from '@/utils/axios';
 import { useCompany } from '@/contexts/CompanyContext';
+import type { PlaceDecisionPayload, ServicePlace, ServiceStartReview } from '@/core/service-orders/domain/entities/ServicePlace';
+import { placeParams } from '@/core/service-orders/domain/rules/servicePlace';
 
-/** What a group of the place review asks for (Potreros P12). */
-export type PlaceAction =
-	| 'SET_ASIDE'
-	| 'ACCEPT'
-	| 'MOVE'
-	| 'INCLUDE'
-	| 'BULL_GOES'
-	| 'BULL_STAYS'
-	| 'TO_REPLACEMENT'
-	| 'DECIDE_LATER';
-
-/** A group of animals standing where the bulls go out, with what the start needs from the user. */
-export interface PlaceGroup {
-	key: string;
-	kind:
-		| 'OTHER_ORDER'
-		| 'QUARANTINE'
-		| 'FERTILE_MALES'
-		| 'UNFIT_IN_SERVED'
-		| 'OTHER_BATCH'
-		/** The paddock a batch is moved out to has the bulls of another service. */
-		| 'ENTRY_ELSEWHERE'
-		/** A bull of the planned service the batch gives up by going in with other bulls. */
-		| 'PLAN_BULL'
-		/** Heifers with another destination on record, or none: what they are for now. */
-		| 'HEIFERS'
-		| 'HEIFER_WEIGHT'
-		| 'SERVED'
-		| 'BYSTANDERS';
-	/** BLOCK stops the start, DECIDE waits for a decision, INFO is only shown. */
-	severity: 'BLOCK' | 'DECIDE' | 'INFO';
-	batch: { id: number; name: string } | null;
-	message: string;
-	caravans: { id: number; tag: string; reason?: string }[];
-	options: PlaceAction[];
-	/** Suggested, never marked: the user answers every question. */
-	default: PlaceAction | null;
-	counts: Record<string, number> | null;
-	/** Why an option is missing. */
-	note: string | null;
-	answer: PlaceAction | null;
-}
-
-/** The answer to one question, as the API takes it. */
-export interface PlaceDecisionPayload {
-	group: string;
-	action: PlaceAction;
-	destination_batch_id?: number;
-	destination_paddock_id?: number;
-	reason?: string;
-}
-
-/** A place read with the answers given so far: what is still missing and what will happen. */
-export interface PlaceReading {
-	groups: PlaceGroup[];
-	/** Group key → what its answer still needs; empty when it can go ahead. */
-	missing: Record<string, string>;
-	/** Who else is there and takes no part. */
-	notices: string[];
-	/** «Qué va a pasar», one sentence per consequence. */
-	outcome: string[];
-	exposure: { bulls: number; females: number };
-}
-
-/** What changed since a planned order was planned (P8). */
-export interface PlanDifference {
-	code: 'PADDOCK' | 'HEADS' | 'BULL_NOT_FIT';
-	message: string;
-	planned?: { id: number; name: string } | number;
-	today?: { id: number; name: string } | number | null;
-	bull?: { id: number; tag: string };
-	options: ('STAY_WHERE_IT_IS' | 'MOVE_TO_PLANNED' | 'REMOVE' | 'PICK_OTHER')[];
-}
-
-export interface ServiceStartReview {
-	place: (PlaceReading & { paddock: { id: number; name: string } | null }) | null;
-	can_start: boolean;
-	blockers: { code: string; message: string; group?: string }[];
-	plan_differences?: PlanDifference[];
-}
-
-/** Where the bulls go out: where the batch is, another paddock, or a place not registered. */
-export type ServicePlace =
-	| { mode: 'WHERE_BATCH_IS' }
-	| { mode: 'PADDOCK'; paddockId: number | null }
-	| { mode: 'UNREGISTERED' };
-
-/** The place as the API takes it (start-review, start-service, start of a planned order). */
-export function placeParams(place: ServicePlace): { paddock_id?: number | null; unregistered_place?: 1 } {
-	if (place.mode === 'PADDOCK') return { paddock_id: place.paddockId };
-
-	if (place.mode === 'UNREGISTERED') return { unregistered_place: 1 };
-
-	return {};
-}
+export type {
+	PlaceAction,
+	PlaceDecisionPayload,
+	PlaceGroup,
+	PlaceReading,
+	PlanDifference,
+	ServicePlace,
+	ServiceStartReview
+} from '@/core/service-orders/domain/entities/ServicePlace';
 
 export interface ServiceStartReviewParams {
 	batchId?: number;

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Box, Paper, Typography } from '@mui/material';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
+import type { SelectedBatchState } from '@/core/service-orders/domain/entities/OrderSheet';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import type { OrderSheetDetails } from '../useOrderSheetDetails';
 import type { LotPlaces } from '../useLotPlaces';
-import type { SelectedBatchState } from '../types';
 import LotPlaceBlock from './LotPlaceBlock';
 import LotTabs from './LotTabs';
 

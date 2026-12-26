@@ -1,3 +1,4 @@
+import type { BullStayRow, OrderSheetErrors } from '@/core/service-orders/domain/entities/OrderSheet';
 import React from 'react';
 import { MenuItem, TableBody, TableCell, TableHead, TableRow, TextField, IconButton, Tooltip } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
@@ -7,7 +8,6 @@ import SheetGrid from '@/components/sheet-grid/SheetGrid';
 import SheetGridEmptyRow from '@/components/sheet-grid/SheetGridEmptyRow';
 import SheetGridStatusCell from '@/components/sheet-grid/SheetGridStatusCell';
 import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
-import { BullStayRow, OrderSheetErrors } from '../types';
 
 interface BullStaysGridProps {
 	rows: BullStayRow[];

@@ -1,25 +1,15 @@
-import type {
-	IssueServiceOrdersPayload,
-	RegisterServiceOrdersPayload
-} from '@/features/gestation/hooks/useServiceOrderIssuance';
-import { LotFemales, EMPTY_LOT } from './lotFemales';
-import { OrderSheetDetails } from './useOrderSheetDetails';
-import { SelectedBatchState, ServiceMethodType } from './types';
-import type { LotPlacePayload } from './useLotPlaces';
+import type { OrderSheet, SelectedBatchState, ServiceMethodType } from '../entities/OrderSheet';
+import type { IssueServiceOrdersPayload, RegisterServiceOrdersPayload } from '../entities/ServiceOrderPayloads';
+import type { ServicePlacePayload } from '../entities/ServicePlace';
 
 const serviceMethod = (type: ServiceMethodType) => (type === 'AI' ? 'AI' : 'NATURAL') as 'AI' | 'NATURAL';
-
-/** How many females a batch brings to the order, the way the backend will count them. */
-export function lotFemaleCount(lot: SelectedBatchState, females: LotFemales | undefined): number {
-	return lot.mode === 'complete' ? (females ?? EMPTY_LOT).serviceable.length : lot.selectedCaravanIds.length;
-}
 
 export function buildIssuePayload(
 	type: ServiceMethodType,
 	lots: SelectedBatchState[],
-	details: OrderSheetDetails,
+	details: OrderSheet,
 	acceptNotRested = false,
-	placeOf: (batchId: number) => LotPlacePayload = () => ({})
+	placeOf: (batchId: number) => ServicePlacePayload = () => ({})
 ): IssueServiceOrdersPayload {
 	const isAi = type === 'AI';
 
@@ -62,7 +52,7 @@ export function buildIssuePayload(
 export function buildRegisterPayload(
 	type: ServiceMethodType,
 	lots: SelectedBatchState[],
-	details: OrderSheetDetails
+	details: OrderSheet
 ): RegisterServiceOrdersPayload {
 	return {
 		service_method: serviceMethod(type),

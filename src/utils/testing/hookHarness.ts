@@ -76,18 +76,21 @@ export const queryHooks = (invalidateQueries: (filter: unknown) => void) => ({
 				setState({ error, isPending: false });
 				await options.onError?.(error, variables);
 				call?.onError?.(error, variables);
-				return;
+				throw error;
 			}
 			setState({ error: null, isPending: false });
 			await options.onSuccess?.(data, variables);
 			call?.onSuccess?.(data, variables);
+
+			return data;
 		};
 
 		return {
 			...(state as { error: unknown; isPending: boolean }),
 			mutate: (variables: unknown, call?: Omit<MutationOptions, 'mutationFn'>) => {
-				void run(variables, call);
+				run(variables, call).catch(() => undefined);
 			},
+			mutateAsync: (variables: unknown) => run(variables),
 			reset: () => setState({ error: null, isPending: false })
 		};
 	}

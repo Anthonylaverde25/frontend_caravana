@@ -1,5 +1,5 @@
+import type { BatchSelectionMode, SelectedBatchState, ServiceMethodType } from '@/core/service-orders/domain/entities/OrderSheet';
 import { useState, useCallback } from 'react';
-import { ServiceMethodType, BatchSelectionMode, SelectedBatchState } from './types';
 
 /** The service type and the batches of the sheet, each one complete or with its picked females. */
 export function useCreateOrderV2Wizard() {

@@ -1,6 +1,6 @@
 import { Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { filledInputProps, sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
-import { addDaysToDay, SERVICE_DURATIONS } from '@/ui/gestation/hooks/useServicePeriod';
+import { addDaysToDay, SERVICE_DURATIONS } from '@/core/service-orders/domain/rules/servicePeriod';
 import type { ReleaseBullsWizard } from './useReleaseBullsWizard';
 
 /** "2. Servicio" of «Soltar toros»: the dates, the mode and the notes of the order. */

@@ -5,12 +5,12 @@ import type { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCandidate';
 import { isSelectable, resolveSireAdmission } from '@/core/caravans/domain/rules/resolveSireAdmission';
+import type { BullStayRow, SelectedBatchState } from '@/core/service-orders/domain/entities/OrderSheet';
+import { isMale } from '@/core/service-orders/domain/rules/lotFemales';
 import { usePreServiceBulls } from '@/features/gestation/hooks/usePreServiceBulls';
 import { fetchBullLocation } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import { filledInputProps } from '@/ui/weaning-orders/components/form/formStyles';
-import { isMale } from '../lotFemales';
 import { OrderSheetDetails } from '../useOrderSheetDetails';
-import { BullStayRow, SelectedBatchState } from '../types';
 import BullStaysGrid from './BullStaysGrid';
 import LotTabs from './LotTabs';
 

@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useCompany } from '@/contexts/CompanyContext';
+import { todayLocal } from '@/core/service-orders/domain/rules/orderSheetDates';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { usePreServiceBulls } from '@/features/gestation/hooks/usePreServiceBulls';
 import { useBusyBulls } from '@/features/gestation/hooks/useServiceOrderIssuance';
+import type { StartPlannedPayload } from '@/core/service-orders/domain/entities/ServiceOrderPayloads';
+import type { BullAnswerValue } from '@/core/service-orders/domain/entities/ServicePlace';
+import { openingDay, startingBulls, unansweredBulls } from '@/core/service-orders/domain/rules/plannedStart';
 import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCandidate';
 import { partitionFitSires } from '@/core/caravans/domain/rules/resolveSireAdmission';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { useServicePlaceStep } from '@/ui/gestation/components/service-place/useServicePlaceStep';
-import type { BullAnswerValue, BullOption } from '@/ui/gestation/components/service-place/PlanDifferencesPanel';
-import { todayLocal } from '../create-order-v2/orderSheetDates';
+import type { BullOption } from '@/ui/gestation/components/service-place/PlanDifferencesPanel';
 
 const isMale = (sex: string | undefined) => sex === 'M' || sex === 'MACHO';
 
@@ -26,14 +29,7 @@ export function usePlannedStart(order: ServiceOrder, open: boolean) {
 	const reviewsPlace = order.service_method !== 'AI' && !order.is_controlled_service;
 
 	const maleIds = useMemo(
-		() =>
-			order.male_caravan_ids.flatMap((id) => {
-				const answer = bullAnswers[id];
-
-				if (answer === 'REMOVE') return [];
-
-				return [typeof answer === 'number' ? answer : id];
-			}),
+		() => startingBulls(order.male_caravan_ids, bullAnswers),
 		[order.male_caravan_ids, bullAnswers]
 	);
 
@@ -54,7 +50,7 @@ export function usePlannedStart(order: ServiceOrder, open: boolean) {
 
 	useEffect(() => {
 		if (open) {
-			setStartDate(order.planned_start_date < todayLocal() ? order.planned_start_date : todayLocal());
+			setStartDate(openingDay(order.planned_start_date, todayLocal()));
 			setBullAnswers({});
 			setDifferenceErrors({});
 		}
@@ -82,11 +78,7 @@ export function usePlannedStart(order: ServiceOrder, open: boolean) {
 
 		if (!reviewsPlace) return null;
 
-		const found: Record<string, string> = {};
-		differences.forEach((d) => {
-			if (d.code === 'BULL_NOT_FIT' && d.bull && bullAnswers[d.bull.id] === undefined)
-				found[`bull:${d.bull.id}`] = 'Sacalo de la orden o cambialo por otro toro.';
-		});
+		const found = unansweredBulls(differences, bullAnswers);
 		setDifferenceErrors(found);
 
 		if (Object.keys(found).length > 0) return Object.values(found)[0];
@@ -97,8 +89,11 @@ export function usePlannedStart(order: ServiceOrder, open: boolean) {
 	};
 
 	const changedBulls = Object.keys(bullAnswers).length > 0;
-	const payload = () =>
-		reviewsPlace ? { ...place.payload(), ...(changedBulls ? { male_caravan_ids: maleIds } : {}) } : {};
+	const payload = (): StartPlannedPayload => ({
+		start_date: startDate,
+		...(reviewsPlace ? place.payload() : {}),
+		...(reviewsPlace && changedBulls ? { male_caravan_ids: maleIds } : {})
+	});
 
 	return {
 		startDate,

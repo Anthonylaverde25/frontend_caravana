@@ -19,6 +19,7 @@ import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { partitionFitSires, resolveSireAdmission } from '@/core/caravans/domain/rules/resolveSireAdmission';
+import { formatRiskSeverityLabel } from '@/core/service-orders/domain/rules/orderMatings';
 import { useMatingSimulation } from '@/features/genetics/hooks';
 import { usePreServiceBulls } from '@/features/gestation/hooks/usePreServiceBulls';
 import { useBusyBulls } from '@/features/gestation/hooks/useServiceOrderIssuance';
@@ -27,7 +28,6 @@ import BusyBullChip from '@/ui/gestation/components/service-orders/BusyBullChip'
 import HealthRetirementChip from '@/ui/gestation/components/service-orders/health-retirement/HealthRetirementChip';
 import { useHealthRetirementGate } from '@/ui/gestation/components/service-orders/health-retirement/useHealthRetirementGate';
 import UnfitSiresNote from '@/ui/gestation/components/service-orders/UnfitSiresNote';
-import { formatRiskSeverityLabel } from '../../service-orders/dialogs/create-order-v2/inbreedingRisk';
 
 interface ReplacementBullSelectorProps {
 	selectedReplacementId: number | null;

@@ -4,13 +4,14 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
 import { useCompany } from '@/contexts/CompanyContext';
 import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
+import { ServiceOrderRejectedError } from '@/core/service-orders/domain/errors/ServiceOrderErrors';
 import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCandidate';
+import { isMale } from '@/core/service-orders/domain/rules/lotFemales';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useUpdatePlannedServiceOrder } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import VerificationQuestions from '@/ui/gestation/components/service-verification/VerificationQuestions';
 import { useServicePlaceStep } from '@/ui/gestation/components/service-place/useServicePlaceStep';
-import { isMale } from '../create-order-v2/lotFemales';
 import { useServicePeriod } from '@/ui/gestation/hooks/useServicePeriod';
 
 interface EditPlannedOrderDialogProps {
@@ -71,7 +72,7 @@ export default function EditPlannedOrderDialog({ order, open, onClose }: EditPla
 		}
 
 		try {
-			const result = await update.mutateAsync({
+			const warnings = await update.mutateAsync({
 				id: order.id,
 				payload: {
 					start_date: startDate,
@@ -83,12 +84,13 @@ export default function EditPlannedOrderDialog({ order, open, onClose }: EditPla
 				}
 			});
 			enqueueSnackbar(`Orden ${order.code} actualizada`, { variant: 'success' });
-			result.warnings.forEach((warning) => enqueueSnackbar(warning, { variant: 'warning' }));
+			warnings.forEach((warning) => enqueueSnackbar(warning, { variant: 'warning' }));
 			onClose();
 		} catch (error) {
-			const data = (error as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } }).response?.data;
-			heifers.decisions.takeServerErrors(data?.errors);
-			enqueueSnackbar(data?.message ?? 'No se pudo actualizar la orden.', { variant: 'error' });
+			if (!(error instanceof ServiceOrderRejectedError)) throw error;
+
+			heifers.decisions.takeServerErrors(error.fieldErrors);
+			enqueueSnackbar(error.reason ?? 'No se pudo actualizar la orden.', { variant: 'error' });
 		}
 	};
 

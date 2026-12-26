@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Box, Button, Chip, MenuItem, Stack, TextField } from '@mui/material';
+import type { SelectedBatchState } from '@/core/service-orders/domain/entities/OrderSheet';
 import type { SemenOption } from '@/features/semen/hooks/useSemenOptions';
-import { SelectedBatchState } from '../types';
 
 const ALL_LOTS = 0;
 

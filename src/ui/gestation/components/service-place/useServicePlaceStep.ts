@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-	placeParams,
 	type PlaceDecisionPayload,
 	type PlaceGroup,
 	type ServicePlace,
 	useServiceStartReview
 } from '@/features/gestation/hooks/useServiceStartReview';
+import { placeParams } from '@/core/service-orders/domain/rules/servicePlace';
 import { usePaddocks } from '@/features/paddocks/hooks/usePaddocks';
 import { usePlaceDecisions } from './usePlaceDecisions';
 

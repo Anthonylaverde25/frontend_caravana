@@ -1,13 +1,10 @@
 import { Alert, Box, FormControlLabel, MenuItem, Radio, RadioGroup, Stack, TextField, Typography } from '@mui/material';
-import type { PlanDifference, ServicePlace } from '@/features/gestation/hooks/useServiceStartReview';
+import type { BullAnswerValue, PlanDifference, ServicePlace } from '@/core/service-orders/domain/entities/ServicePlace';
 
 export interface BullOption {
 	id: number;
 	tag: string;
 }
-
-/** What the user does with a planned bull that is no longer fit: take it out, or the bull that replaces it. */
-export type BullAnswerValue = 'REMOVE' | number;
 
 interface BullAnswerProps {
 	bull: { id: number; tag: string };
