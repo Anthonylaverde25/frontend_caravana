@@ -119,6 +119,7 @@ export default function CloseServiceOrderDiagnosisDialog({
             destinationsFor={ctx.destinationsFor}
             empties={flow.needsBullDecision ? [] : flow.empties.others}
             canChooseDate={flow.canChooseDate}
+            lastTacto={flow.lastTacto}
             onLoadPending={loadPending}
           />
           <NotInseminatedSummary notInseminated={flow.notInseminated} />

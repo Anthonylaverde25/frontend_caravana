@@ -21,6 +21,7 @@ const complete: ServiceClosing = {
 		remainingTargetBatchId: null,
 		completedByEmployeeId: null
 	},
+	lastTacto: null,
 	needsBullDecision: false,
 	projection: projectClosing([], {}, DAY, []),
 	conception: { questions: [], answers: {} },
@@ -38,6 +39,13 @@ function setup(closing: Partial<ServiceClosing>) {
 }
 
 describe('CloseServiceOrderUseCase', () => {
+	it('does not close before the last tacto', async () => {
+		const { repository, run } = setup({ lastTacto: '2026-11-25' });
+
+		await expect(run()).rejects.toThrow('no puede ser anterior al último tacto');
+		expect(repository.close).not.toHaveBeenCalled();
+	});
+
 	it.each<[string, Partial<ServiceClosing>, string]>([
 		[
 			'when they got pregnant',

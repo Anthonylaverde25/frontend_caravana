@@ -26,6 +26,14 @@ describe('closing the order', () => {
 		expect(Object.keys(rows)).toEqual(['1', '3']);
 	});
 
+	it('is not dated before the last tacto; a round may be', () => {
+		const scanned = [female(1), female(2, { reproductive_status: 'PREGNANT', diagnosed_at: '2026-11-25' })];
+		const stated = { 1: { ...EMPTY_ENTRY, result: 'PREGNANT' as const } };
+
+		expect(() => rowsOfRound('close', scanned, stated, '2026-11-20')).toThrow('último tacto');
+		expect(Object.keys(rowsOfRound('round', scanned, stated, '2026-11-20'))).toEqual(['1']);
+	});
+
 	it('counts what is stated and what is missing', () => {
 		expect(summarizeRound(females, { 1: EMPTY_ONE }, '2026-11-20')).toEqual({
 			pendingIds: [1, 3],

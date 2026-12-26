@@ -22,6 +22,8 @@ interface CloseConfirmationStepProps {
   empties: EmptiesGroup[];
   /** No verdicts came with the closing: its day is chosen here. */
   canChooseDate: boolean;
+  /** Day of the latest tacto: the first one the order can be closed on. */
+  lastTacto: string | null;
   /** Takes the user to "Cargar tacto" (close mode) for the females still pending. */
   onLoadPending: () => void;
 }
@@ -52,6 +54,7 @@ export default function CloseConfirmationStep({
   destinationsFor,
   empties,
   canChooseDate,
+  lastTacto,
   onLoadPending,
 }: CloseConfirmationStepProps) {
   const openIncidents = diagnosis.incidents.filter((incident) => incident.status === 'OPEN');
@@ -67,8 +70,9 @@ export default function CloseConfirmationStep({
           value={decisions.closingDate}
           onChange={(e) => onDecisions({ closingDate: e.target.value || todayIso() })}
           InputLabelProps={{ shrink: true }}
-          inputProps={{ max: todayIso() }}
-          sx={{ bgcolor: 'action.hover', maxWidth: 240 }}
+          inputProps={{ min: lastTacto ?? undefined, max: todayIso() }}
+          helperText={lastTacto ? `Desde el último tacto: ${formatDay(lastTacto)}` : undefined}
+          sx={{ maxWidth: 240, '& .MuiInputBase-root': { bgcolor: 'action.hover' } }}
         />
       )}
 

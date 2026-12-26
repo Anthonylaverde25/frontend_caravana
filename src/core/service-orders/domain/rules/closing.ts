@@ -14,6 +14,7 @@ import type {
 	UnplannedExposureSummary
 } from '../entities/Closing';
 import type { DiagnosisFemale, FemaleReproductiveVerdict } from '../entities/Diagnosis';
+import { closingDayProblem } from './closingDay';
 import { type DiagnosisEntryState, entryOf, isPendingOn, toPayload } from './diagnosisEntry';
 
 /** Order-level decisions of the closing (confirmation and bulls). */
@@ -208,6 +209,8 @@ export interface ServiceClosing {
 	/** Verdicts loaded in "Cargar tacto" (close mode), sent with the closing. */
 	entries: DiagnosisEntryState;
 	decisions: ClosingDecisions;
+	/** Day of the latest tacto already recorded: it is not closed before. */
+	lastTacto: string | null;
 	/** The bulls are still in the batch. */
 	needsBullDecision: boolean;
 	projection: ProjectedClosing;
@@ -238,7 +241,10 @@ export const BREEDING_MISSING = 'Falta decir cómo pasan a Cría.';
 
 /** The first thing that keeps the order from closing, or null. */
 export function closingProblem(closing: ServiceClosing): string | null {
-	const { conception, breeding, decisions, needsBullDecision, projection } = closing;
+	const { conception, breeding, decisions, lastTacto, needsBullDecision, projection } = closing;
+	const day = closingDayProblem(decisions.closingDate, lastTacto, needsBullDecision);
+
+	if (day !== null) return day;
 
 	if (unansweredConception(conception).length > 0) return CONCEPTION_MISSING;
 

@@ -1,5 +1,6 @@
 import type { DiagnosisFemale } from '../entities/Diagnosis';
 import { TactoIncompleteError } from '../errors/TactoErrors';
+import { closingDayProblem, lastTactoDate } from './closingDay';
 import { type DiagnosisEntryState, entryOf, entryProblem, isPendingOn, stillExposedOn } from './diagnosisEntry';
 
 /**
@@ -54,6 +55,10 @@ export function rowsOfRound(
 ): DiagnosisEntryState {
 	const { pendingIds, statedIds, missingToClose } = summarizeRound(females, entries, roundDate);
 	const closing = mode === 'close';
+	const dayProblem = closing ? closingDayProblem(roundDate, lastTactoDate(females, entries)) : null;
+
+	if (dayProblem !== null) throw new TactoIncompleteError(dayProblem, null);
+
 	const ids = closing ? [...new Set([...pendingIds, ...statedIds])] : statedIds;
 
 	if (!closing && ids.length === 0) {

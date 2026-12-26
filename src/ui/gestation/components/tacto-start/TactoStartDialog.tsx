@@ -3,6 +3,7 @@ import { Alert, Box, CircularProgress, Dialog, Paper, Slide, Stack, Typography }
 import type { TransitionProps } from '@mui/material/transitions';
 import { servedBatchIds, useServiceOrders } from '@/features/gestation/hooks/useServiceOrders';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
+import { lastTactoDate } from '@/core/service-orders/domain/rules/closingDay';
 import { useDiagnosisEntryState } from '../diagnosis-entry/useDiagnosisEntryState';
 import { useDiagnosisRoundContext } from '../diagnosis-entry/useDiagnosisRoundContext';
 import CloseServiceOrderDiagnosisDialog from '../dialogs/close-diagnosis/CloseServiceOrderDiagnosisDialog';
@@ -94,7 +95,14 @@ export default function TactoStartDialog({ orderId, mode, returnTo, onClose }: T
         >
           <Stack spacing={2.5}>
             <TactoOrderContextCard order={order} diagnosis={ctx.diagnosis} />
-            <TactoRoundCard orderId={orderId} mode={mode} rounds={ctx.diagnosis.rounds} roundDate={roundDate} onRoundDate={setRoundDate} />
+            <TactoRoundCard
+              orderId={orderId}
+              mode={mode}
+              rounds={ctx.diagnosis.rounds}
+              roundDate={roundDate}
+              onRoundDate={setRoundDate}
+              minDate={isClosing ? lastTactoDate(females, entry.values) : null}
+            />
             {isClosing ? (
               <Alert severity={submit.missingToClose > 0 ? 'warning' : 'success'} sx={{ borderRadius: '6px' }}>
                 {submit.missingToClose > 0

@@ -16,6 +16,7 @@ import {
 	ClosingRejectedError,
 	PendingDiagnosesError
 } from '@/core/service-orders/domain/errors/ClosingErrors';
+import { closingDayProblem, lastTactoDate } from '@/core/service-orders/domain/rules/closingDay';
 import {
 	BREEDING_MISSING,
 	CONCEPTION_MISSING,
@@ -78,6 +79,8 @@ export function useCloseDiagnosisFlow(
 		[females, entries, decisions.closingDate, order, conception.beforeIds]
 	);
 
+	const lastTacto = useMemo(() => lastTactoDate(females, entries), [females, entries]);
+
 	const steps: CloseStep[] = [
 		'confirm',
 		...(needsBullDecision ? ['bulls' as const] : []),
@@ -97,8 +100,15 @@ export function useCloseDiagnosisFlow(
 
 	const updateDecisions = (patch: Partial<ClosingDecisions>) => setDecisions((prev) => ({ ...prev, ...patch }));
 
-	/** The confirmation step is complete: every question on when they got pregnant has its answer. */
+	/** The confirmation step is complete: a day from the last tacto on, and when they got pregnant. */
 	const confirmed = (): boolean => {
+		const day = closingDayProblem(decisions.closingDate, lastTacto, needsBullDecision);
+
+		if (day !== null) {
+			enqueueSnackbar(day, { variant: 'warning' });
+			return false;
+		}
+
 		if (conception.validate()) return true;
 
 		enqueueSnackbar(CONCEPTION_MISSING, { variant: 'warning' });
@@ -161,6 +171,7 @@ export function useCloseDiagnosisFlow(
 				closing: {
 					entries,
 					decisions,
+					lastTacto,
 					needsBullDecision,
 					projection,
 					conception: { questions: questions.conception, answers: conception.answers },
@@ -204,6 +215,8 @@ export function useCloseDiagnosisFlow(
 		needsBullDecision,
 		/** The closing day can be chosen only when no verdicts came with it. */
 		canChooseDate: closingDate === undefined,
+		/** The first day it can be closed on; null without any tacto. */
+		lastTacto,
 		submit,
 		notInseminated,
 		isSubmitting: closeMutation.isPending
