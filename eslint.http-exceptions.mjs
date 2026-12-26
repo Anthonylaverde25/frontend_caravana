@@ -26,13 +26,8 @@ export default [
 	'src/ui/work-templates/hooks/useCact01SourceBatch.ts',
 	'src/ui/work-templates/hooks/useCact01Submission.ts',
 	'src/ui/work-templates/hooks/useDest01Pages.ts',
-	'src/ui/work-templates/hooks/useDest01Submission.ts',
 	'src/ui/work-templates/hooks/useIng03Pages.ts',
-	'src/ui/work-templates/hooks/useLser01Submission.ts',
 	'src/ui/work-templates/hooks/usePar01Pages.ts',
-	'src/ui/work-templates/hooks/usePar01Submission.ts',
 	'src/ui/work-templates/hooks/useScanSession.ts',
-	'src/ui/work-templates/scan-adapters/ing01/Ing01ScanAdapter.tsx',
-	'src/ui/work-templates/scan-adapters/tor01/Tor01ScanAdapter.tsx',
 	'src/ui/work-templates/views/WorkTemplatePrintView.tsx'
 ];
