@@ -2,7 +2,7 @@ import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCandidate';
 import type { LotFemales, SelectedBatchState } from '../entities/OrderSheet';
 
-const isFemale = (c: Caravan) => c.sex === 'H' || (c.sex as string) === 'F' || (c.sex as string) === 'HEMBRA';
+export const isFemale = (c: Caravan) => c.sex === 'H' || (c.sex as string) === 'F' || (c.sex as string) === 'HEMBRA';
 export const isMale = (c: Caravan) => c.sex === 'M' || (c.sex as string) === 'MACHO';
 
 export const EMPTY_LOT: LotFemales = { serviceable: [], apt: [], excluded: [], pregnant: [], pendingTacto: [] };

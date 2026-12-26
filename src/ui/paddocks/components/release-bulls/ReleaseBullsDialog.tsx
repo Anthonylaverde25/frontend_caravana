@@ -34,10 +34,6 @@ const SlideUp = forwardRef(function SlideUp(props: TransitionProps & { children:
 	);
 });
 
-type ServerErrors = {
-	response?: { data?: { errors?: Record<string, string[]> } };
-};
-
 /**
  * «Soltar toros en el potrero» (Potreros P17/P20), full screen like the other entry sheets.
  * Left: the paddock, the dates of the service and where it stands. Right: the sheets worked on,
@@ -73,8 +69,8 @@ function ReleaseBullsSheet({ paddock, onClose }: { paddock: PaddockOccupancy; on
 			},
 			{
 				// What the backend objected to is shown on each question of the window.
-				onError: (err: unknown) => {
-					verification.takeServerErrors((err as ServerErrors)?.response?.data?.errors);
+				onError: (refusal) => {
+					verification.takeServerErrors(refusal.fieldErrors);
 				},
 				onSuccess: () => onClose()
 			}

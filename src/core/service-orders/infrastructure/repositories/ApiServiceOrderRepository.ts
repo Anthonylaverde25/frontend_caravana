@@ -1,4 +1,5 @@
 import axiosInstance from '@/utils/axios';
+import type { StartBatchServicePayload, StartedBatchService } from '../../domain/entities/BatchService';
 import type {
 	IssuedServiceOrders,
 	IssueServiceOrdersPayload,
@@ -31,6 +32,10 @@ const answerOf = async <T>(request: Promise<{ data: T }>): Promise<T> => {
 export class ApiServiceOrderRepository implements IServiceOrderRepository {
 	issue(orders: IssueServiceOrdersPayload): Promise<IssuedServiceOrders> {
 		return answerOf(axiosInstance.post('/service-orders/issue', orders));
+	}
+
+	startOnBatch(batchId: number, service: StartBatchServicePayload): Promise<StartedBatchService> {
+		return answerOf(axiosInstance.post(`/batches/${batchId}/start-service`, service));
 	}
 
 	async register(orders: RegisterServiceOrdersPayload): Promise<SavedServiceOrder[]> {

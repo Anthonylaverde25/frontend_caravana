@@ -1,7 +1,7 @@
 import { Button, Stack, Typography } from '@mui/material';
 import SheetGridGroupRow from '@/components/sheet-grid/SheetGridGroupRow';
 import PaddockFemaleRow from './PaddockFemaleRow';
-import type { PaddockServiceGroup } from './useReleaseBullsWizard';
+import type { PaddockServiceGroup } from '@/core/service-orders/domain/rules/paddockService';
 
 interface ReleaseBullsBatchRowsProps {
 	group: PaddockServiceGroup;

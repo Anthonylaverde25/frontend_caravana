@@ -22,7 +22,8 @@ import { Permission } from '@/core/access/permissions';
 import { useCan } from '@/features/access/useCan';
 import PassToGrowingDialog from '@/ui/batches/components/pass-to-growing/PassToGrowingDialog';
 import ReleaseBullsBatchRows from './ReleaseBullsBatchRows';
-import type { PaddockServiceGroup, ReleaseBullsWizard } from './useReleaseBullsWizard';
+import type { PaddockServiceGroup } from '@/core/service-orders/domain/rules/paddockService';
+import type { ReleaseBullsWizard } from './useReleaseBullsWizard';
 
 const COLUMNS = 4;
 

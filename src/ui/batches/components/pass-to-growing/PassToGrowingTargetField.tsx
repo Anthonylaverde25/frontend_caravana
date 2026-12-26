@@ -1,6 +1,7 @@
 import { Box, FormControlLabel, FormHelperText, MenuItem, Radio, RadioGroup, Stack, TextField, Typography } from '@mui/material';
 import ManagementSystemSelector from '../create/ManagementSystemSelector';
-import type { PassTarget, PassToGrowing } from './usePassToGrowing';
+import type { PassTarget } from '@/core/batches/domain/rules/passToGrowing';
+import type { PassToGrowing } from './usePassToGrowing';
 
 const fieldSx = { bgcolor: 'action.hover' };
 

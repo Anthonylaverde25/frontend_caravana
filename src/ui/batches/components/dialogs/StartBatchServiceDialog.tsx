@@ -85,10 +85,10 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
       { id: batch.id, ...w.payload(), ...place.payload(), accept_not_rested: rest.accepted },
       {
         // What the backend objected to is shown on each question of the window.
-        onError: (err: unknown) => {
-          verification.takeServerErrors((err as { response?: { data?: { errors?: Record<string, string[]> } } })?.response?.data?.errors);
+        onError: (refusal) => {
+          verification.takeServerErrors(refusal.fieldErrors);
         },
-        onSuccess: (order: { id: number; service_method?: string }) => {
+        onSuccess: (order) => {
           onClose();
           onSuccess?.();
           const today = new Date().toISOString().split('T')[0];

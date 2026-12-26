@@ -15,7 +15,7 @@ import {
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { Caravan } from '@/core/caravans/domain/entities/Caravan';
-import type { HeiferDestination, PassToGrowingResult } from '@/features/batches/hooks/usePassHeifersToGrowing';
+import type { HeiferDestination, PassToGrowingResult } from '@/core/batches/domain/entities/PassToGrowing';
 import { answerLabel } from '@/ui/gestation/components/service-verification/VerificationQuestion';
 import PassToGrowingHeifers from './PassToGrowingHeifers';
 import PassToGrowingTargetField from './PassToGrowingTargetField';

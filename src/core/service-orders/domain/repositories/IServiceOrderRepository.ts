@@ -1,3 +1,4 @@
+import type { StartBatchServicePayload, StartedBatchService } from '../entities/BatchService';
 import type {
 	IssuedServiceOrders,
 	IssueServiceOrdersPayload,
@@ -13,6 +14,8 @@ import type {
 export interface IServiceOrderRepository {
 	/** One order per batch, all or none: started, or planned when its day is ahead. */
 	issue(orders: IssueServiceOrdersPayload): Promise<IssuedServiceOrders>;
+	/** A service on a batch, started from the batch itself or from its paddock. */
+	startOnBatch(batchId: number, service: StartBatchServicePayload): Promise<StartedBatchService>;
 	/** Services that already ended in the field. */
 	register(orders: RegisterServiceOrdersPayload): Promise<SavedServiceOrder[]>;
 	/** Returns the warnings of the start. */

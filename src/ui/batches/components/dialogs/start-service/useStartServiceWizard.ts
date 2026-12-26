@@ -1,7 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCandidate';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
-import type { StartBatchServicePayload } from '@/features/batches/hooks/useStartBatchService';
+import type { ServiceType, StartBatchServicePayload } from '@/core/service-orders/domain/entities/BatchService';
+import {
+  batchServiceFemales,
+  breedingMales,
+  buildAiStart,
+  buildNaturalStart,
+  initiallyPicked,
+  NO_BULLS,
+  NO_FEMALES,
+  NO_START_DAY,
+  plannedStrawsOf,
+  serviceTypeFor,
+} from '@/core/service-orders/domain/rules/batchService';
 import { PendingTactoFemale, usePendingTactoFemales } from '@/features/gestation/hooks/useServiceOrderIssuance';
 
 export type ServiceMethod = 'NATURAL' | 'AI';
@@ -11,8 +22,6 @@ const NATURAL_STEPS = ['Vientres del Lote', 'Selección de Torada', 'Parámetros
 const LOOSE_NATURAL_STEPS = [...NATURAL_STEPS, 'Lugar del servicio'];
 const AI_STEPS = ['Vientres y semen', 'Fecha y observaciones'];
 
-const isFemale = (c: Caravan) => c.sex === 'H' || (c.sex as string) === 'F' || (c.sex as string) === 'HEMBRA';
-const isMale = (c: Caravan) => c.sex === 'M' || (c.sex as string) === 'MACHO';
 const today = () => new Date().toISOString().split('T')[0];
 const NOBODY: ReadonlyMap<number, PendingTactoFemale> = new Map();
 
@@ -35,7 +44,7 @@ export function useStartServiceWizard(open: boolean, batchId: number | undefined
     end.setDate(end.getDate() + 90);
     return end.toISOString().split('T')[0];
   });
-  const [serviceType, setServiceType] = useState<'single' | 'multi' | 'rotation'>('multi');
+  const [serviceType, setServiceType] = useState<ServiceType>('multi');
   const [observations, setObservations] = useState('');
   const { data: owingTacto = NOBODY } = usePendingTactoFemales(open);
 
@@ -46,10 +55,8 @@ export function useStartServiceWizard(open: boolean, batchId: number | undefined
   const steps = isAi ? AI_STEPS : reviewsPlace ? LOOSE_NATURAL_STEPS : NATURAL_STEPS;
   const placeStepIndex = reviewsPlace ? LOOSE_NATURAL_STEPS.length - 1 : -1;
 
-  // Females of the batch: the empty ones are serviceable, the pregnant ones stay out.
-  const batchFemales = useMemo(() => (batchId ? allCaravans.filter((c) => c.batch_id === batchId && isFemale(c)) : []), [allCaravans, batchId]);
-  const serviceableFemales = useMemo(() => batchFemales.filter((c) => !c.active_gestation && isBreedingCandidate(c)), [batchFemales]);
-  const availableMales = useMemo(() => allCaravans.filter((c) => isMale(c) && isBreedingCandidate(c)), [allCaravans]);
+  const { serviceable: serviceableFemales, leftOut } = useMemo(() => batchServiceFemales(allCaravans, batchId), [allCaravans, batchId]);
+  const availableMales = useMemo(() => breedingMales(allCaravans), [allCaravans]);
 
   useEffect(() => {
     if (open) {
@@ -60,15 +67,12 @@ export function useStartServiceWizard(open: boolean, batchId: number | undefined
     }
   }, [open, batchId]);
 
-  // Every serviceable female starts selected; picking one by one leaves out the excluded ones and
-  // those still owing a tacto to another order.
   useEffect(() => {
-    setSelectedFemaleIds(serviceableFemales.filter((c) => c.is_breeding_eligible && !owingTacto.has(c.id!)).map((c) => c.id!));
+    setSelectedFemaleIds(initiallyPicked(serviceableFemales, owingTacto));
   }, [serviceableFemales, owingTacto]);
 
   useEffect(() => {
-    if (selectedMaleIds.length === 1) setServiceType('single');
-    else if (selectedMaleIds.length > 1 && serviceType === 'single') setServiceType('multi');
+    setServiceType(serviceTypeFor(selectedMaleIds.length, serviceType));
   }, [selectedMaleIds.length, serviceType]);
 
   const changeMethod = (next: ServiceMethod) => {
@@ -78,45 +82,29 @@ export function useStartServiceWizard(open: boolean, batchId: number | undefined
 
   const exposedCount = picksIndividually ? selectedFemaleIds.length : serviceableFemales.length;
 
-  /** Straws the new order will expect per semen: one per selected female with that semen planned. */
-  const plannedStraws = useMemo(() => {
-    const straws: Record<number, number> = {};
-    selectedFemaleIds.forEach((id) => {
-      const itemId = plannedSemen[id];
-      if (itemId) straws[itemId] = (straws[itemId] ?? 0) + 1;
-    });
-    return straws;
-  }, [plannedSemen, selectedFemaleIds]);
+  const plannedStraws = useMemo(() => plannedStrawsOf(selectedFemaleIds, plannedSemen), [plannedSemen, selectedFemaleIds]);
 
   // The primary button is never disabled for missing data: it validates on click.
   const stepError = (): string | null => {
-    if (activeStep === 0 && exposedCount === 0) return 'No hay vientres vacíos para el servicio.';
-    if (!isAi && activeStep === 1 && selectedMaleIds.length === 0) return 'Seleccioná al menos un toro.';
+    if (activeStep === 0 && exposedCount === 0) return NO_FEMALES;
+    if (!isAi && activeStep === 1 && selectedMaleIds.length === 0) return NO_BULLS;
     // The date step: the last of AI, the parameters of a natural service (the place comes after it).
     const dateStep = isAi ? steps.length - 1 : 2;
-    if (activeStep === dateStep && !plannedStartDate) return 'Indicá la fecha de inicio del servicio.';
+    if (activeStep === dateStep && !plannedStartDate) return NO_START_DAY;
     return null;
   };
 
   const payload = (): StartBatchServicePayload =>
     isAi
-      ? {
-          service_method: 'AI',
-          male_caravan_ids: [],
-          selected_female_caravan_ids: selectedFemaleIds,
-          planned_semen: selectedFemaleIds.map((id) => ({ female_caravan_id: id, item_id: plannedSemen[id] ?? null })).filter((p) => p.item_id !== null),
-          planned_start_date: plannedStartDate,
+      ? buildAiStart({ femaleIds: selectedFemaleIds, plannedSemen, startDate: plannedStartDate, observations })
+      : buildNaturalStart({
+          bullIds: selectedMaleIds,
+          pickedFemaleIds: isControlledService ? selectedFemaleIds : null,
+          startDate: plannedStartDate,
+          endDate: plannedEndDate,
+          serviceType,
           observations,
-        }
-      : {
-          male_caravan_ids: selectedMaleIds,
-          is_controlled_service: isControlledService,
-          selected_female_caravan_ids: isControlledService ? selectedFemaleIds : undefined,
-          planned_start_date: plannedStartDate,
-          planned_end_date: plannedEndDate,
-          service_type: serviceType,
-          observations,
-        };
+        });
 
   return {
     method, changeMethod, isAi, picksIndividually, reviewsPlace, placeStepIndex, steps, activeStep, setActiveStep,
@@ -125,7 +113,7 @@ export function useStartServiceWizard(open: boolean, batchId: number | undefined
     femaleSearch, setFemaleSearch, maleSearch, setMaleSearch,
     plannedStartDate, setPlannedStartDate, plannedEndDate, setPlannedEndDate,
     serviceType, setServiceType, observations, setObservations,
-    serviceableFemales, owingTacto, availableMales, pregnantCount: batchFemales.length - serviceableFemales.length,
+    serviceableFemales, owingTacto, availableMales, pregnantCount: leftOut,
     exposedCount, stepError, payload,
   };
 }
