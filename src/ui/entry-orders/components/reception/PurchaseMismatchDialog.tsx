@@ -1,17 +1,7 @@
 import React from 'react';
 import { Box, Button, Dialog, DialogActions, DialogContent, Typography } from '@mui/material';
-import type { LineExcess } from './purchaseLineCheck';
-import { type SexCheck, malesAndFemales } from './sexCheck';
-
-/** What the caravans being registered take over the purchase: of a sex, of a category, of a breed. */
-export interface PurchaseMismatch {
-  sex: SexCheck | null;
-  lines: LineExcess[];
-}
-
-/** The mismatch to ask about before registering, or null when the caravans fit the purchase. */
-export const purchaseMismatchOf = (sex: SexCheck | null, lines: LineExcess[]): PurchaseMismatch | null =>
-  sex?.exceeds || lines.length > 0 ? { sex: sex?.exceeds ? sex : null, lines } : null;
+import type { PurchaseMismatch } from '@/core/entry-orders/domain/rules/purchaseLineCheck';
+import { malesAndFemales } from '@/core/entry-orders/domain/rules/sexCheck';
 
 interface PurchaseMismatchDialogProps {
   mismatch: PurchaseMismatch | null;

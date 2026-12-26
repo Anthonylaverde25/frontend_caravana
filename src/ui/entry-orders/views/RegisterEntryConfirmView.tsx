@@ -5,7 +5,6 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { toast } from 'sonner';
 import ViewLayout from '@/components/ViewLayout';
 import { useRegisterEntry } from '@/features/entry-orders/hooks/useEntryOrderMutations';
-import { entryOrderApiError, entryOrderErrorMessage, rowErrorsOf } from '@/features/entry-orders/types';
 import CreateExternalBatchDialog from '@/ui/batches/components/external/CreateExternalBatchDialog';
 import { ExternalBatchFormInput, externalBatchSchema, headCountOf, toEntryOrderPayload } from '@/ui/batches/components/external/externalBatchSchema';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
@@ -19,10 +18,11 @@ import MissingCaravansPanel from '../components/entry-confirm/MissingCaravansPan
 import { useEntryShortfall } from '../components/entry-confirm/useEntryShortfall';
 import { useDteDraft } from '../components/dte/useDteDraft';
 import ReceptionRowsSection from '../components/reception/ReceptionRowsSection';
-import PurchaseMismatchDialog, { type PurchaseMismatch, purchaseMismatchOf } from '../components/reception/PurchaseMismatchDialog';
-import { lineExcessesOf, purchaseLinesOfForm } from '../components/reception/purchaseLineCheck';
-import { sexCheckOf } from '../components/reception/sexCheck';
-import { ReceptionTroopContext, useReceptionRows } from '../components/reception/useReceptionRows';
+import PurchaseMismatchDialog from '../components/reception/PurchaseMismatchDialog';
+import { type PurchaseMismatch, lineExcessesOf, purchaseLinesOfForm, purchaseMismatchOf } from '@/core/entry-orders/domain/rules/purchaseLineCheck';
+import { sexCheckOf } from '@/core/entry-orders/domain/rules/sexCheck';
+import type { ReceptionTroopContext } from '@/core/entry-orders/domain/entities/ReceptionRow';
+import { useReceptionRows } from '../components/reception/useReceptionRows';
 import { useDeclaredTroop } from './useDeclaredTroop';
 
 /** Until the troop is read: no categories, nothing to weigh. */
@@ -124,18 +124,9 @@ export const RegisterEntryConfirmView: React.FC = () => {
       {
         onSuccess: (result) => navigate(`/entry-orders?orderId=${result.order.id}`, { replace: true }),
         onError: (error) => {
-          const body = entryOrderApiError(error);
-
-          draft.setHeaderErrors(
-            (body?.header_errors ?? []).length > 0
-              ? body!.header_errors!
-              : Object.entries(body?.errors ?? {})
-                  // The animals' errors go on their row, not on the DTE.
-                  .filter(([field]) => field.startsWith('dte.') && !field.startsWith('dte.animals.'))
-                  .map(([field, messages]) => ({ field: field.replace('dte.', ''), code: 'INVALID', message: messages[0] }))
-          );
-          rows.setRowErrors(rowErrorsOf(body));
-          toast.error(entryOrderErrorMessage(error, 'No se pudo registrar el ingreso'));
+          draft.setHeaderErrors(error.headers);
+          rows.setRowErrors(error.cells);
+          toast.error(error.reason ?? 'No se pudo registrar el ingreso');
         }
       }
     );

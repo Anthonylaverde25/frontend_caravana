@@ -1,7 +1,7 @@
 import React from 'react';
 import { Chip, Stack, Typography } from '@mui/material';
 import { troopDefaultsOf, type TroopField } from '@/features/entry-orders/troopDefaults';
-import type { ReceptionTroopContext } from './useReceptionRows';
+import type { ReceptionTroopContext } from '@/core/entry-orders/domain/entities/ReceptionRow';
 
 interface TroopDefaultsStripProps {
   troop: ReceptionTroopContext;

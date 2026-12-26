@@ -4,7 +4,8 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { toast } from 'sonner';
 import { useEntryOrder } from '@/features/entry-orders/hooks/useEntryOrders';
 import { useAttachDteDocument, useLoadEntryOrderDte } from '@/features/entry-orders/hooks/useEntryOrderMutations';
-import { entryOrderApiError, entryOrderErrorMessage, type EntryOrderDte } from '@/features/entry-orders/types';
+import type { EntryOrderRejectedError } from '@/core/entry-orders/domain/errors/EntryOrderErrors';
+import type { EntryOrderDte } from '@/features/entry-orders/types';
 import DiscardChangesDialog from '../DiscardChangesDialog';
 import { breedsOf, destinationOf, originOf, troopOf } from '../entryOrderFormat';
 import DteEntryForm from './DteEntryForm';
@@ -57,12 +58,9 @@ export const LoadDteDialog: React.FC<LoadDteDialogProps> = ({ orderId, withoutDo
 
   const handlers = {
     onSuccess: () => onClose(),
-    onError: (error: unknown) => {
-      const body = entryOrderApiError(error);
-
-      const fieldErrors = Object.entries(body?.errors ?? {}).map(([field, messages]) => ({ field, code: 'INVALID', message: messages[0] }));
-      draft.setHeaderErrors([...(body?.header_errors ?? []), ...fieldErrors]);
-      toast.error(entryOrderErrorMessage(error, 'No se pudo cargar el DTE'));
+    onError: (error: EntryOrderRejectedError) => {
+      draft.setHeaderErrors(error.headers);
+      toast.error(error.reason ?? 'No se pudo cargar el DTE');
     }
   };
 

@@ -5,7 +5,8 @@ import { Alert, Box, Button, Chip, CircularProgress, Paper, Stack, TextField, Ty
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import axiosInstance from '@/utils/axios';
 import { useReceiveEntryOrder } from '@/features/entry-orders/hooks/useEntryOrderMutations';
-import { EntryOrder, EntryOrderApiError, EntryOrderResult, entryOrderApiError, entryOrderErrorMessage } from '@/features/entry-orders/types';
+import type { EntryOrderRejectedError } from '@/core/entry-orders/domain/errors/EntryOrderErrors';
+import type { EntryOrder, EntryOrderResult } from '@/features/entry-orders/types';
 import EntryOrderStatusChip from '@/ui/entry-orders/components/EntryOrderStatusChip';
 import MissingHeadPanel from '@/ui/entry-orders/components/reception/MissingHeadPanel';
 import type { Ing03PagesState } from '../../../hooks/useIng03Pages';
@@ -42,7 +43,7 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
   const inputRef = useRef<HTMLInputElement>(null);
   const [done, setDone] = useState<EntryOrderResult | null>(null);
   const [serverError, setServerError] = useState<string[]>([]);
-  const [serverBody, setServerBody] = useState<EntryOrderApiError | null>(null);
+  const [refusal, setRefusal] = useState<EntryOrderRejectedError | null>(null);
   const [showMissingErrors, setShowMissingErrors] = useState(false);
   const [destination, setDestination] = useState<ScanDestination | null>(null);
   const { pages, rows, metadata, missingPages, isIdentifying, pageError } = state;
@@ -75,7 +76,7 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
   // every line as "already received".
   const [registered, setRegistered] = useState<typeof live | null>(null);
   // A written breed or category the server could not resolve marks its own line.
-  const resolution = registered ?? withServerRowErrors(live, serverBody?.row_errors);
+  const resolution = registered ?? withServerRowErrors(live, refusal?.rows);
   const sheet = resolution.sheet;
   // A sheet that identifies head already received: their arrival day is printed, not written.
   const arrivedOn =
@@ -94,7 +95,7 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
   // A message about the previous attempt no longer applies once the review changes.
   useEffect(() => {
     setServerError([]);
-    setServerBody(null);
+    setRefusal(null);
   }, [rows, metadata]);
 
   useEffect(() => {
@@ -102,11 +103,11 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
       ...fromLocalChecks(resolution.headerErrors, resolution.headerWarnings),
       ...fromRowNotes(rows.map((r) => ({ id: r.id, tag: r.caravana })), (id) => resolution.rows.get(id)?.note ?? null),
       ...fromEntryOrderErrors(
-        serverBody?.header_errors,
-        serverBody?.row_errors?.filter((e) => !live.sentRowIds[e.row])
+        refusal?.headers,
+        refusal?.rows?.filter((e) => !live.sentRowIds[e.row])
       )
     ]);
-  }, [resolution, live, rows, serverBody, onIssuesChange]);
+  }, [resolution, live, rows, refusal, onIssuesChange]);
 
   const handleFiles = async (files: FileList | null) => {
     for (const file of Array.from(files ?? [])) {
@@ -131,13 +132,11 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
           setDone(result);
         },
         onError: (error) => {
-          const body = entryOrderApiError(error);
-          setServerBody(body);
-          setServerError([
-            ...(body?.header_errors ?? []).map((e) => e.message),
-            ...(body?.row_errors ?? []).map((e) => e.message),
-            ...(!body?.header_errors?.length && !body?.row_errors?.length ? [entryOrderErrorMessage(error, 'No se pudo registrar la recepción')] : [])
-          ]);
+          const { headers, rows: refused, reason } = error;
+          const lines = [...headers, ...refused].map((e) => e.message);
+
+          setRefusal(error);
+          setServerError(lines.length > 0 ? lines : [reason ?? 'No se pudo registrar la recepción']);
         }
       }
     );

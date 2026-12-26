@@ -5,10 +5,10 @@ import { usePurchaseDestinationBatches } from '@/features/batches/hooks/usePurch
 import { useRedistributeEntryOrder } from '@/features/entry-orders/hooks/useEntryOrderMutations';
 import { EntryOrder, entryOrderApiError, entryOrderErrorMessage } from '@/features/entry-orders/types';
 import DistributeDestinationsDialog from '@/ui/batches/components/external/destination/DistributeDestinationsDialog';
-import { needsTransitBatch } from '@/ui/batches/components/external/destination/coverage';
+import { needsTransitBatch } from '@/core/entry-orders/domain/rules/destinationCoverage';
 import { filledSx } from '@/ui/batches/components/external/externalFormParts';
-import { sameRules } from '../reception/planDeviation';
-import { batchNamesOfOrder, linesOfOrder, rulesOfOrder } from './orderDistribution';
+import { sameRules } from '@/core/entry-orders/domain/rules/planDeviation';
+import { batchNamesOfOrder, linesOfOrder, rulesOfOrder } from '@/core/entry-orders/domain/rules/orderDistribution';
 
 interface OrderDistributionDialogProps {
   order: EntryOrder;

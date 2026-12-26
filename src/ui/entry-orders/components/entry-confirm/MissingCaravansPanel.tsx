@@ -1,8 +1,6 @@
 import React from 'react';
 import { Alert, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
-
-/** The head of the DTE without caravan: still to be loaded, or they did not come off the truck. */
-export type MissingCaravansFate = 'LOAD' | 'DID_NOT_COME';
+import type { MissingCaravansFate } from '@/core/entry-orders/domain/rules/entryShortfall';
 
 interface MissingCaravansPanelProps {
   /** Head the DTE declares with no caravan loaded. */

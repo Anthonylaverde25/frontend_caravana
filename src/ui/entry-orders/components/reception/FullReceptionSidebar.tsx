@@ -6,7 +6,6 @@ import { filledInputProps } from '@/ui/weaning-orders/components/form/formStyles
 import { formatDate } from '../entryOrderFormat';
 import ReceivedHeadsField, { HeadsComparison } from './ReceivedHeadsField';
 import DteCaravanCount, { DteCaravanCountStatus } from './DteCaravanCount';
-import HeadsByBatchField from './HeadsByBatchField';
 import ReceptionDestinationBlock, { destinationHint } from './ReceptionDestinationBlock';
 import ReceptionAsideStep from './ReceptionAsideStep';
 import type { DteReception } from './useDteReception';
@@ -119,18 +118,6 @@ export const FullReceptionSidebar: React.FC<FullReceptionSidebarProps> = ({ orde
             inStep
           />
           {paddocks && <Box sx={{ mt: 1.5 }}>{paddocks}</Box>}
-          {reception.splitBatches.length > 0 && (
-            <Box sx={{ mt: 1.5 }}>
-              <HeadsByBatchField
-                batches={reception.splitBatches}
-                values={reception.headsByBatch}
-                onChange={reception.setBatchHeads}
-                heads={reception.headsToSplit}
-                withCaravans={reception.splitWithCaravans}
-                error={reception.splitError}
-              />
-            </Box>
-          )}
         </ReceptionAsideStep>
       )}
 

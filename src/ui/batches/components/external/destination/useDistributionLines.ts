@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useBreeds } from '@/features/breeds/hooks/useBreeds';
 import { useAnimalCategories } from '@/features/categories/hooks/useAnimalCategories';
-import type { DistributionLine } from './coverage';
+import type { DistributionLine } from '@/core/entry-orders/domain/rules/destinationCoverage';
 
 type FormBreed = { breed_id?: number | null; color_id?: number | null; category_position?: number | null; head_count?: unknown };
 

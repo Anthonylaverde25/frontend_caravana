@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 import { useRegisterEntryTrip } from '@/features/entry-orders/hooks/useEntryOrderMutations';
-import { entryOrderApiError, type EntryOrder, type EntryOrderDte } from '@/features/entry-orders/types';
+import type { EntryOrder, EntryOrderDte } from '@/features/entry-orders/types';
 import DteEntryForm from '../dte/DteEntryForm';
 import { type DteDraft, useDteDraft } from '../dte/useDteDraft';
 import ReceiveWithCaravansDialog from '../reception/ReceiveWithCaravansDialog';
@@ -85,8 +85,7 @@ export const RegisterTripDialog: React.FC<RegisterTripDialogProps> = ({ order, d
             onDone(order.id);
           },
           onError: (error) => {
-            const headerErrors = entryOrderApiError(error)?.header_errors ?? [];
-            draft.setHeaderErrors(headerErrors.filter((e) => DTE_FIELDS.includes(e.field)));
+            draft.setHeaderErrors(error.headers.filter((e) => DTE_FIELDS.includes(e.field)));
             handlers.onError(error);
           }
         }

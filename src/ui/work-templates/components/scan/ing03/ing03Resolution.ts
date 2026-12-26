@@ -5,7 +5,7 @@ import type {
 	EntryOrderReceiptSheet,
 	ReceivePayload
 } from '@/features/entry-orders/types';
-import { inheritedSexOf } from '@/features/entry-orders/categoryLines';
+import { inheritedSexOf } from '@/core/entry-orders/domain/rules/categoryLines';
 import type { Ing03Metadata, Ing03Page, Ing03Row } from '../../../hooks/useIng03Pages';
 import { ing03FooterOf, ing03FooterWarnings } from './ing03Footer';
 import { ing03LayoutOf } from '../../../templates/ing03/ing03Columns';

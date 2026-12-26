@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { EntryOrder } from '@/features/entry-orders/types';
-import type { DestinationRule, DistributionLine } from '@/ui/batches/components/external/destination/coverage';
-import { rulesOfOrder } from '../destinations/orderDistribution';
-import { type DestinationScope, planLabelOf, sameRules } from './planDeviation';
-import { type BatchKey, TRANSIT, batchKeyOfRow } from './receptionDestinations';
-import type { ReceptionRow, ReceptionTroopContext } from './useReceptionRows';
+import type { DestinationRule, DistributionLine } from '@/core/entry-orders/domain/rules/destinationCoverage';
+import { rulesOfOrder } from '@/core/entry-orders/domain/rules/orderDistribution';
+import { type DestinationScope, planLabelOf, sameRules } from '@/core/entry-orders/domain/rules/planDeviation';
+import { type BatchKey, TRANSIT, batchKeyOfRow } from '@/core/entry-orders/domain/rules/receptionDestinations';
+import type { ReceptionRow, ReceptionTroopContext } from '@/core/entry-orders/domain/entities/ReceptionRow';
 
 interface PlanDeviationInput {
   order: EntryOrder;

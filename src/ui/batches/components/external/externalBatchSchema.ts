@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { EntryOrder, EntryOrderDestinationPayload, StoreEntryOrderPayload } from '@/features/entry-orders/types';
-import { modeOf } from './destination/coverage';
+import { modeOf } from '@/core/entry-orders/domain/rules/destinationCoverage';
 
 const optionalNumber = z.preprocess(
   (val) => (val === '' || val === null || val === undefined ? null : Number(val)),

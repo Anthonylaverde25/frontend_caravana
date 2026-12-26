@@ -5,13 +5,6 @@ const filledSx = { '& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRa
 
 const heads = (count: number) => (count === 1 ? '1 cabeza' : `${count} cabezas`);
 
-/** The head written, or null while it is not a whole number. */
-export const receivedHeadsOf = (value: string): number | null => {
-  const count = Number(value);
-
-  return value.trim() !== '' && Number.isInteger(count) && count >= 0 ? count : null;
-};
-
 interface ReceivedHeadsFieldProps {
   /** Head of the DTE in transit: what the count is confirmed against. */
   expected: number;

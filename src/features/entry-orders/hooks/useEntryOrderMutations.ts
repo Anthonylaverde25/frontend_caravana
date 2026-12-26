@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import axiosInstance from '@/utils/axios';
+import type { EntryOrderRejectedError } from '@/core/entry-orders/domain/errors/EntryOrderErrors';
 import {
   EntryOrder,
   CorrectDteHeadCountPayload,
@@ -18,6 +19,7 @@ import {
   WeighingMode,
   entryOrderErrorMessage
 } from '../types';
+import { entryOrderRepository } from '../entryOrderRepository';
 import { ENTRY_ORDERS_KEY } from './useEntryOrders';
 
 /** "En espera de DTE" → "en espera de DTE": only the first letter, so acronyms keep their case. */
@@ -145,9 +147,8 @@ const heads = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : 
 export function useLoadEntryOrderDte() {
   const invalidate = useInvalidateOrders();
 
-  return useMutation({
-    mutationFn: async ({ id, payload }: { id: number; payload: LoadDtePayload }): Promise<EntryOrderResult> =>
-      (await axiosInstance.post<EntryOrderResult>(`/entry-orders/${id}/dtes`, payload)).data,
+  return useMutation<EntryOrderResult, EntryOrderRejectedError, { id: number; payload: LoadDtePayload }>({
+    mutationFn: ({ id, payload }) => entryOrderRepository.loadDte(id, payload),
     onSuccess: (result, variables) => {
       invalidate(true);
       const pending = result.order.pending_dte_count;
@@ -165,9 +166,8 @@ export function useLoadEntryOrderDte() {
 export function useAttachDteDocument() {
   const invalidate = useInvalidateOrders();
 
-  return useMutation({
-    mutationFn: async ({ id, dteId, payload }: { id: number; dteId: number; payload: LoadDtePayload }): Promise<EntryOrderResult> =>
-      (await axiosInstance.put<EntryOrderResult>(`/entry-orders/${id}/dtes/${dteId}/document`, payload)).data,
+  return useMutation<EntryOrderResult, EntryOrderRejectedError, { id: number; dteId: number; payload: LoadDtePayload }>({
+    mutationFn: ({ id, dteId, payload }) => entryOrderRepository.attachDocument(id, dteId, payload),
     onSuccess: (result, variables) => {
       invalidate(true);
       toast.success(`DTE ${variables.payload.dte_number} cargado en la orden ${result.order.code}.`);
@@ -180,9 +180,8 @@ export function useAttachDteDocument() {
 export function useReceiveEntryOrder() {
   const invalidate = useInvalidateOrders();
 
-  return useMutation({
-    mutationFn: async ({ id, payload }: { id: number; payload: ReceivePayload }): Promise<EntryOrderResult> =>
-      (await axiosInstance.post<EntryOrderResult>(`/entry-orders/${id}/receive`, payload)).data,
+  return useMutation<EntryOrderResult, EntryOrderRejectedError, { id: number; payload: ReceivePayload }>({
+    mutationFn: ({ id, payload }) => entryOrderRepository.receive(id, payload),
     onSuccess: (result, variables) => {
       invalidate(true);
       const caravans = variables.payload.animals.length;
@@ -284,9 +283,8 @@ export function useReviewEntryOrderDeviation() {
 export function useRegisterEntry() {
   const invalidate = useInvalidateOrders();
 
-  return useMutation({
-    mutationFn: async (payload: RegisterEntryPayload): Promise<EntryOrderResult> =>
-      (await axiosInstance.post<EntryOrderResult>('/entry-orders/register', payload)).data,
+  return useMutation<EntryOrderResult, EntryOrderRejectedError, RegisterEntryPayload>({
+    mutationFn: (payload) => entryOrderRepository.register(payload),
     onSuccess: (result) => {
       invalidate(true);
       const where = [
@@ -316,9 +314,8 @@ export function useRegisterEntry() {
 export function useRegisterEntryTrip() {
   const invalidate = useInvalidateOrders();
 
-  return useMutation({
-    mutationFn: async ({ id, payload }: { id: number; payload: RegisterTripPayload }): Promise<EntryOrderResult> =>
-      (await axiosInstance.post<EntryOrderResult>(`/entry-orders/${id}/trips`, payload)).data,
+  return useMutation<EntryOrderResult, EntryOrderRejectedError, { id: number; payload: RegisterTripPayload }>({
+    mutationFn: ({ id, payload }) => entryOrderRepository.registerTrip(id, payload),
     onSuccess: (result, variables) => {
       invalidate(true);
       const missing = variables.payload.missing_head_count;

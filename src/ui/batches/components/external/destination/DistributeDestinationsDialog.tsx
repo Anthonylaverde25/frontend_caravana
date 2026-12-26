@@ -3,7 +3,7 @@ import { Alert, Box, Button, Chip, Drawer, IconButton, Stack, type Theme, Typogr
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import type { SexComposition } from '@/features/entry-orders/types';
-import { DestinationRule, DistributionLine, uncovered } from './coverage';
+import { DestinationRule, DistributionLine, uncovered } from '@/core/entry-orders/domain/rules/destinationCoverage';
 import DistributionLineRow from './DistributionLineRow';
 import DistributionSummary from './DistributionSummary';
 import { type LineSplit, splitOfRules, splitOptionsOf, summaryOf } from './lineSplit';

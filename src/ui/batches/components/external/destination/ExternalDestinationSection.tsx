@@ -4,7 +4,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { toast } from 'sonner';
 import { usePurchaseDestinationBatches } from '@/features/batches/hooks/usePurchaseDestinationBatches';
 import { ExternalBatchForm, ExternalFormSection } from '../externalFormParts';
-import { DestinationRule, adjustRules, needsTransitBatch } from './coverage';
+import { DestinationRule, adjustRules, needsTransitBatch } from '@/core/entry-orders/domain/rules/destinationCoverage';
 import DestinationBatchField from './DestinationBatchField';
 import DistributeDestinationsDialog from './DistributeDestinationsDialog';
 import DistributionSummary from './DistributionSummary';

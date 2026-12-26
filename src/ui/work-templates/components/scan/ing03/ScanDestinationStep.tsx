@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Paper, Typography } from '@mui/material';
 import type { EntryOrder, EntryOrderDte, EntryOrderReceiptSheet } from '@/features/entry-orders/types';
-import type { DestinationRule } from '@/ui/batches/components/external/destination/coverage';
+import type { DestinationRule } from '@/core/entry-orders/domain/rules/destinationCoverage';
 import ReceptionDestinationBlock from '@/ui/entry-orders/components/reception/ReceptionDestinationBlock';
 import { useReceptionDestination } from '@/ui/entry-orders/components/reception/useReceptionDestination';
 

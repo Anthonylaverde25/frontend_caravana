@@ -1,5 +1,5 @@
 import type { DestinationSexScope, SexComposition } from '@/features/entry-orders/types';
-import { type DestinationRule, type DistributionLine, breedSplittable, ruleLabel, splittable } from './coverage';
+import { type DestinationRule, type DistributionLine, breedSplittable, ruleLabel, splittable } from '@/core/entry-orders/domain/rules/destinationCoverage';
 
 /**
  * How a category line is split to send its animals to batches: all together, by sex, by breed, or

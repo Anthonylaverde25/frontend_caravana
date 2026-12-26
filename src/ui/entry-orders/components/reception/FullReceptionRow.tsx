@@ -4,10 +4,11 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import SheetGridStatusCell from '@/components/sheet-grid/SheetGridStatusCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import { ARRIVAL_FINDINGS, type ArrivalFindingCode } from '@/features/entry-orders/types';
-import { lineOfRow } from './receptionDestinations';
-import { breedPatchOf, troopChoicesOf } from './troopChoices';
+import { lineOfRow } from '@/core/entry-orders/domain/rules/receptionDestinations';
+import { breedPatchOf, troopChoicesOf } from '@/core/entry-orders/domain/rules/troopChoices';
 import type { ReceptionDestination } from './useReceptionDestination';
-import type { ReceptionRow, ReceptionRows, ReceptionTroopContext } from './useReceptionRows';
+import type { ReceptionRow, ReceptionTroopContext } from '@/core/entry-orders/domain/entities/ReceptionRow';
+import type { ReceptionRows } from './useReceptionRows';
 
 interface FullReceptionRowProps {
   row: ReceptionRow;

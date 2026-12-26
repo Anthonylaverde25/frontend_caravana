@@ -5,7 +5,7 @@ import type { EntryOrder } from '@/features/entry-orders/types';
 import DestinationBatchField from '@/ui/batches/components/external/destination/DestinationBatchField';
 import DistributionLineRow from '@/ui/batches/components/external/destination/DistributionLineRow';
 import PlanDeviationNotice from './PlanDeviationNotice';
-import { type BatchKey, TRANSIT } from './receptionDestinations';
+import { type BatchKey, TRANSIT } from '@/core/entry-orders/domain/rules/receptionDestinations';
 import type { DestinationChoice, ReceptionDestination } from './useReceptionDestination';
 
 interface ReceptionDestinationBlockProps {

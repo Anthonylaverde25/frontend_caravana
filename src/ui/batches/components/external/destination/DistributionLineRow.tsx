@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Box, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import type { SexComposition } from '@/features/entry-orders/types';
-import { type DestinationRule, type DistributionLine, ruleLabel } from './coverage';
+import { type DestinationRule, type DistributionLine, ruleLabel } from '@/core/entry-orders/domain/rules/destinationCoverage';
 import DestinationBatchField from './DestinationBatchField';
 import {
   LINE_SPLIT_LABEL,

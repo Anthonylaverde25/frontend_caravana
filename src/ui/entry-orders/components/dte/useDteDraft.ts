@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import type { DteHeaderError, LoadDtePayload } from '@/features/entry-orders/types';
+import type { DteHeaderError } from '@/core/entry-orders/domain/errors/EntryOrderErrors';
+import { dtePayloadOf, dteProblemsOf, headsOfDte } from '@/core/entry-orders/domain/rules/dteDocument';
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 
@@ -28,30 +29,16 @@ export function useDteDraft() {
     setHeaderErrors([]);
   };
 
-  const heads = Math.trunc(Number(headCount) || 0);
+  const written = { dteNumber, dteDate, headCount, observations };
 
-  /**
-   * What can be told before asking the server. Marks the fields and returns whether it can be sent.
-   * `fallbackHead` stands for a head count left blank ("Registrar ingreso": the animals loaded).
-   */
+  /** Marks what is missing, before asking the server, and returns whether it can be sent. */
   const validate = (fallbackHead = 0): boolean => {
-    const errors: DteHeaderError[] = [];
+    const problems = dteProblemsOf(written, fallbackHead);
 
-    if (dteNumber.trim() === '') errors.push({ field: 'dte_number', code: 'DTE_REQUIRED', message: 'Falta el número de DTE: es obligatorio.' });
-    if (dteDate === '') errors.push({ field: 'dte_date', code: 'DTE_DATE_MISSING', message: 'Falta la fecha del DTE.' });
-    if ((headCount === '' ? fallbackHead : heads) < 1) errors.push({ field: 'head_count', code: 'HEAD_COUNT_INVALID', message: 'Indicá cuántas cabezas vienen.' });
+    setHeaderErrors(problems);
 
-    setHeaderErrors(errors);
-
-    return errors.length === 0;
+    return problems.length === 0;
   };
-
-  const payload = (): LoadDtePayload => ({
-    dte_number: dteNumber.trim(),
-    dte_date: dteDate,
-    head_count: heads,
-    observations: observations.trim() || null
-  });
 
   return {
     dteNumber,
@@ -64,14 +51,14 @@ export function useDteDraft() {
     enteredAt,
     setEnteredAt,
     headCount,
-    heads,
+    heads: headsOfDte(headCount),
     setHeadCount: (value: string) => {
       setHeadCount(value);
       clearError('head_count');
     },
     observations,
     setObservations,
-    payload,
+    payload: () => dtePayloadOf(written),
     validate,
     reset,
     headerErrors,

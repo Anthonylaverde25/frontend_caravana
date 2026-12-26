@@ -1,12 +1,13 @@
 import React from 'react';
 import { Box, Button, Stack, Typography } from '@mui/material';
-import { admitsSex } from '@/features/entry-orders/categoryLines';
+import { admitsSex } from '@/core/entry-orders/domain/rules/categoryLines';
 import FullReceptionGrid from './FullReceptionGrid';
-import { TRANSIT } from './receptionDestinations';
+import { TRANSIT } from '@/core/entry-orders/domain/rules/receptionDestinations';
 import type { ReceptionDestination } from './useReceptionDestination';
-import { type SexCheck, malesAndFemales } from './sexCheck';
+import { type SexCheck, malesAndFemales } from '@/core/entry-orders/domain/rules/sexCheck';
 import TroopDefaultsStrip from './TroopDefaultsStrip';
-import type { ReceptionRow, ReceptionRows, ReceptionTroopContext } from './useReceptionRows';
+import type { ReceptionRow, ReceptionTroopContext } from '@/core/entry-orders/domain/entities/ReceptionRow';
+import type { ReceptionRows } from './useReceptionRows';
 
 interface ReceptionRowsSectionProps {
   draft: ReceptionRows;

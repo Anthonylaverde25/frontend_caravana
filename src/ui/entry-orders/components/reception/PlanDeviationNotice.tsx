@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Button, Chip, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { DEVIATION_REASONS, type DestinationScope } from './planDeviation';
+import { DEVIATION_REASONS, type DestinationScope } from '@/core/entry-orders/domain/rules/planDeviation';
 import type { ReceptionDestination } from './useReceptionDestination';
 
 interface PlanDeviationNoticeProps {

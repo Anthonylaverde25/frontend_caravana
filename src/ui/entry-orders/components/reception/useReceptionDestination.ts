@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePurchaseDestinationBatches } from '@/features/batches/hooks/usePurchaseDestinationBatches';
 import type { EntryOrder, EntryOrderDte, ReceivedAnimalPayload } from '@/features/entry-orders/types';
-import { type DestinationRule, breedSplittable, modeOf, rulesForSameBatch, splittable } from '@/ui/batches/components/external/destination/coverage';
-import { batchNamesOfOrder, linesOfOrder, rulesOfOrder } from '../destinations/orderDistribution';
-import { type BatchKey, type ReceptionBatch, TRANSIT, batchKeyOfRow, receptionBatchesOf } from './receptionDestinations';
+import { type DestinationRule, breedSplittable, modeOf, rulesForSameBatch, splittable } from '@/core/entry-orders/domain/rules/destinationCoverage';
+import { batchNamesOfOrder, linesOfOrder, rulesOfOrder } from '@/core/entry-orders/domain/rules/orderDistribution';
+import { type BatchKey, type ReceptionBatch, TRANSIT, batchKeyOfRow, receptionBatchesOf } from '@/core/entry-orders/domain/rules/receptionDestinations';
 import { usePlanDeviation } from './usePlanDeviation';
-import { troopContextOf, type ReceptionRow } from './useReceptionRows';
+import type { ReceptionRow } from '@/core/entry-orders/domain/entities/ReceptionRow';
+import { troopContextOf } from '@/core/entry-orders/domain/rules/receptionRows';
 
 export type DestinationChoice = 'SINGLE' | 'BY_CATEGORY' | 'BY_ANIMAL';
 

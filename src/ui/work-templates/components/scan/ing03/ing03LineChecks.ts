@@ -1,6 +1,6 @@
 import type { ArrivalFindingCode, EntryOrder, ReceivedAnimalPayload } from '@/features/entry-orders/types';
 import { breedsOfCategory, printableBreedLetters } from '@/features/entry-orders/breedLetters';
-import { admitsSex, categoriesAdmitting, categoryLabelOf } from '@/features/entry-orders/categoryLines';
+import { admitsSex, categoriesAdmitting, categoryLabelOf } from '@/core/entry-orders/domain/rules/categoryLines';
 import { ING03_FINDING_FIELDS, type Ing03Row } from '../../../hooks/useIng03Pages';
 import type { Ing03Layout } from '../../../templates/ing03/ing03Columns';
 

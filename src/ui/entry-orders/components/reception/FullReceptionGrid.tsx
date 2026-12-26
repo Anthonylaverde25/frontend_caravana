@@ -4,7 +4,8 @@ import SheetGrid from '@/components/sheet-grid/SheetGrid';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import FullReceptionRow from './FullReceptionRow';
 import type { ReceptionDestination } from './useReceptionDestination';
-import type { ReceptionRow, ReceptionRows, ReceptionTroopContext } from './useReceptionRows';
+import type { ReceptionRow, ReceptionTroopContext } from '@/core/entry-orders/domain/entities/ReceptionRow';
+import type { ReceptionRows } from './useReceptionRows';
 
 interface FullReceptionGridProps {
   draft: ReceptionRows;

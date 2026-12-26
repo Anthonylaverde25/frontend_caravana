@@ -1,8 +1,9 @@
 import React from 'react';
 import { Box, InputAdornment, Paper, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
-import type { ReceptionRow, ReceptionTroopContext } from '../reception/useReceptionRows';
-import { CategoryWeights, WeighingChoice, groupKeyOf } from './useCategoryWeights';
+import type { ReceptionRow, ReceptionTroopContext } from '@/core/entry-orders/domain/entities/ReceptionRow';
+import { type WeighingChoice, weightGroupOfRow } from '@/core/entry-orders/domain/rules/categoryWeights';
+import type { CategoryWeights } from './useCategoryWeights';
 
 interface EntryWeightsCardProps {
   weights: CategoryWeights;
@@ -24,7 +25,7 @@ const filledSx = { '& .MuiFilledInput-root': { bgcolor: 'action.hover', borderRa
 export const EntryWeightsCard: React.FC<EntryWeightsCardProps> = ({ weights, rows, troop, flat = false }) => {
   const tagged = rows.filter((row) => row.caravana.trim() !== '');
   const countOf = (key: string) => {
-    const inGroup = tagged.filter((row) => groupKeyOf(row, troop) === key);
+    const inGroup = tagged.filter((row) => weightGroupOfRow(row, troop) === key);
 
     return { head: inGroup.length, own: inGroup.filter((row) => row.weight.trim() !== '').length };
   };

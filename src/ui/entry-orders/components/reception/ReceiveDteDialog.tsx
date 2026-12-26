@@ -96,8 +96,7 @@ export const ReceiveDteDialog: React.FC<ReceiveDteDialogProps> = ({ order, dte, 
               batches={reception.splitBatches}
               values={reception.headsByBatch}
               onChange={reception.setBatchHeads}
-              heads={reception.headsToSplit}
-              withCaravans={false}
+              heads={reception.received}
               error={reception.splitError}
             />
           )}

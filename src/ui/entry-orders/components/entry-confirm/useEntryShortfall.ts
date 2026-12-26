@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import type { MissingCaravansFate } from './MissingCaravansPanel';
-
-const heads = (n: number) => (n === 1 ? '1 cabeza' : `${n} cabezas`);
+import { type MissingCaravansFate, entryShortfallOf } from '@/core/entry-orders/domain/rules/entryShortfall';
 
 /**
  * What a registration ("Registrar ingreso") lacks against its papers, told and settled on click:
@@ -17,35 +15,25 @@ export function useEntryShortfall(received: number, dteHeads: number, bought: nu
   const [missingReasonError, setMissingReasonError] = useState(false);
   const [closeNow, setCloseNow] = useState(false);
   const [closeReason, setCloseReason] = useState('');
-  const [closeReasonMissing, setCloseReasonMissing] = useState(false);
-
-  const caravansMissing = received > 0 ? Math.max(0, dteHeads - received) : 0;
-  const didNotCome = missingFate === 'DID_NOT_COME' && caravansMissing > 0;
-  const short = received > 0 && dteHeads < bought;
+  const [closeReasonError, setCloseReasonError] = useState(false);
+  const shortfall = entryShortfallOf(received, dteHeads, bought, { missingFate, missingReason, closeNow, closeReason });
 
   /** Marks what is missing and says whether the registration can be sent. */
   const check = (): boolean => {
-    const closeReasonOk = !(short && closeNow) || closeReason.trim().length >= 3;
-    const missingReasonOk = !didNotCome || missingReason.trim().length >= 3;
+    setCloseReasonError(shortfall.closeReasonMissing);
+    setMissingReasonError(shortfall.missingReasonMissing);
 
-    setCloseReasonMissing(!closeReasonOk);
-    setMissingReasonError(!missingReasonOk);
-    if (!closeReasonOk || !missingReasonOk) return false;
+    if (shortfall.closeReasonMissing || shortfall.missingReasonMissing) return false;
 
-    if (caravansMissing > 0 && missingFate === 'LOAD') {
-      const one = caravansMissing === 1;
-      toast.error(`${one ? 'Falta 1 caravana' : `Faltan ${caravansMissing} caravanas`} del DTE: cargalas, o marcá que no ${one ? 'bajó' : 'bajaron'} y por qué.`);
+    if (shortfall.toLoad) toast.error(shortfall.toLoad);
 
-      return false;
-    }
-
-    return true;
+    return shortfall.toLoad === null;
   };
 
   return {
     check,
     missing: {
-      missing: caravansMissing,
+      missing: shortfall.caravansMissing,
       fate: missingFate,
       onFate: setMissingFate,
       reason: missingReason,
@@ -53,19 +41,18 @@ export function useEntryShortfall(received: number, dteHeads: number, bought: nu
       reasonMissing: missingReasonError
     },
     /** Fewer head with DTE than bought: null when the DTE covers the purchase. */
-    incomplete: short
+    incomplete: shortfall.short
       ? {
-          message: `El DTE declara ${dteHeads} de ${bought} cabezas compradas: la orden queda "En espera de DTE" por ${heads(bought - dteHeads)}, que llegan en otro viaje.`,
+          message: shortfall.message,
           closeNow,
           onCloseNow: setCloseNow,
           reason: closeReason,
           onReason: setCloseReason,
-          reasonMissing: closeReasonMissing
+          reasonMissing: closeReasonError
         }
       : null,
-    /** What the registration sends about it. */
-    missingHeadCount: didNotCome ? caravansMissing : 0,
-    missingReason: didNotCome ? missingReason.trim() : null,
-    closeIncompleteReason: short && closeNow ? closeReason.trim() || null : null
+    missingHeadCount: shortfall.missingHeadCount,
+    missingReason: shortfall.missingReason,
+    closeIncompleteReason: shortfall.closeIncompleteReason
   };
 }

@@ -1,4 +1,4 @@
-import { categoriesAdmitting, inheritedSexOf } from './categoryLines';
+import { categoriesAdmitting, inheritedSexOf } from '@/core/entry-orders/domain/rules/categoryLines';
 import type { EntryOrder } from './types';
 
 /**

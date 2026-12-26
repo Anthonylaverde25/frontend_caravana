@@ -6,10 +6,10 @@ import { useBreeds } from '@/features/breeds/hooks/useBreeds';
 import { useOwnActiveBatches } from '@/features/batches/hooks/useOwnActiveBatches';
 import { useEmployeeOptions } from '@/features/employees/hooks/useEmployeeOptions';
 import { SEX_COMPOSITION_LABELS } from '@/features/entry-orders/types';
-import { inheritedSexOf, needsCategoryPerAnimal } from '@/features/entry-orders/categoryLines';
+import { inheritedSexOf, needsCategoryPerAnimal } from '@/core/entry-orders/domain/rules/categoryLines';
 import { headCountOf, type ExternalBatchFormValues } from '@/ui/batches/components/external/externalBatchSchema';
 import type { TroopSummaryItem } from '../components/EntryTroopSummaryCard';
-import type { ReceptionTroopContext } from '../components/reception/useReceptionRows';
+import type { ReceptionTroopContext } from '@/core/entry-orders/domain/entities/ReceptionRow';
 import { formatDate } from '../components/entryOrderFormat';
 import { LIVESTOCK_SELLERS } from '@/core/partners/domain/entities/PartnerRole';
 
