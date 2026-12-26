@@ -129,3 +129,37 @@ export const nodesOf = (node: unknown): DrawnNode[] => {
 
 	return [node as DrawnNode, ...nodesOf((node as DrawnNode).props?.children)];
 };
+
+const isElement = (node: unknown): node is DrawnNode =>
+	Boolean(node) && typeof node === 'object' && 'props' in (node as object) && 'type' in (node as object);
+
+/**
+ * The tree with our own components entered, as if they were written in place: a screen reads the
+ * same before and after it is split. What should stay closed is mocked with a string.
+ */
+export const entered = (node: unknown): unknown => {
+	if (Array.isArray(node)) return node.map(entered);
+
+	if (!isElement(node)) return node;
+
+	if (typeof node.type === 'function') return entered((node.type as (props: object) => unknown)(node.props));
+
+	return {
+		type: node.type,
+		props: Object.fromEntries(
+			Object.entries(node.props).map(([name, value]) => [
+				name,
+				name === 'children' || isElement(value) ? entered(value) : value
+			])
+		)
+	};
+};
+
+/** The text of a tree, its pieces joined. */
+export const textOf = (node: unknown): string => {
+	if (Array.isArray(node)) return node.map(textOf).join('');
+
+	if (typeof node === 'string' || typeof node === 'number') return String(node);
+
+	return isElement(node) ? textOf(node.props.children) : '';
+};
