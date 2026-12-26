@@ -1,5 +1,6 @@
 import { Alert, Box, Paper, Stack, TextField, Typography } from '@mui/material';
 import type { SemenOption } from '@/features/semen/hooks/useSemenOptions';
+import { isFutureDay } from '@/core/service-orders/domain/rules/orderSheetDates';
 
 interface AiParametersStepProps {
   batchName: string;
@@ -24,7 +25,7 @@ export default function AiParametersStep({
   setObservations,
 }: AiParametersStepProps) {
   const planned = Object.entries(plannedStraws);
-  const startsNow = plannedStartDate !== '' && plannedStartDate <= new Date().toISOString().split('T')[0];
+  const startsNow = plannedStartDate !== '' && !isFutureDay(plannedStartDate);
 
   return (
     <Stack spacing={2.5}>

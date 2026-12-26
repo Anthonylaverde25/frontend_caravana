@@ -18,6 +18,7 @@ import { useSnackbar } from 'notistack';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useStartBatchService } from '@/features/batches/hooks/useStartBatchService';
+import { isFutureDay } from '@/core/service-orders/domain/rules/orderSheetDates';
 import { useSemenOptions } from '@/features/semen/hooks/useSemenOptions';
 import { StartBatchFemalesStep } from './start-service/StartBatchFemalesStep';
 import { StartBatchSiresStep } from './start-service/StartBatchSiresStep';
@@ -91,8 +92,7 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
         onSuccess: (order) => {
           onClose();
           onSuccess?.();
-          const today = new Date().toISOString().split('T')[0];
-          if (order?.service_method === 'AI' && w.plannedStartDate <= today) {
+          if (order?.service_method === 'AI' && !isFutureDay(w.plannedStartDate)) {
             navigate(`/gestation/service-orders/${order.id}/inseminations`);
           }
         },

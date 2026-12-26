@@ -1,6 +1,8 @@
 /* Characterization of a service started from a batch or a paddock, and of «Pasar a Recría». */
 import { beforeEach, expect, it, vi } from 'vitest';
 
+process.env.TZ = 'America/Argentina/Buenos_Aires';
+
 const h = vi.hoisted(() => ({
 	post: vi.fn(),
 	notice: vi.fn(),
@@ -249,7 +251,11 @@ it('takes the females picked in a controlled service, with no place to review', 
 	await next();
 	expect(part('Sires')!.selectedMaleIds).toEqual([20, 21]);
 	await next();
-	expect([part('Parameters')!.serviceType, part('Parameters')!.plannedStartDate]).toEqual(['multi', '2026-12-15']);
+	expect([
+		part('Parameters')!.serviceType,
+		part('Parameters')!.plannedStartDate,
+		part('Parameters')!.plannedEndDate
+	]).toEqual(['multi', '2026-12-15', '2027-03-15']);
 	expect(h.placeAsked.mock.lastCall![0]).toMatchObject({
 		enabled: true,
 		batchId: 10,
@@ -331,6 +337,34 @@ it('says why the start was refused and hands the objections to the questions of 
 	}
 
 	expect(h.close).not.toHaveBeenCalled();
+});
+
+it('moves the planned end with the start, until the user writes an end of their own', async () => {
+	starting({ preset: { maleIds: [20], startDate: '2026-12-20' } });
+	await next();
+	await next();
+
+	const period = () => [part('Parameters')!.plannedStartDate, part('Parameters')!.plannedEndDate];
+
+	does('Parameters', 'setPlannedStartDate', '2026-12-01');
+	expect(period()).toEqual(['2026-12-01', '2027-03-01']);
+	does('Parameters', 'setPlannedEndDate', '2027-02-10');
+	does('Parameters', 'setPlannedStartDate', '2026-12-05');
+	expect(period()).toEqual(['2026-12-05', '2027-02-10']);
+});
+
+it('proposes the day of the field, not the UTC one, at night', async () => {
+	vi.setSystemTime(new Date('2026-12-21T01:30:00Z'));
+	starting();
+	await next();
+	does('Sires', 'setSelectedMaleIds', [20]);
+	await next();
+	expect([part('Parameters')!.plannedStartDate, part('Parameters')!.plannedEndDate]).toEqual([
+		'2026-12-20',
+		'2027-03-20'
+	]);
+	releasing();
+	expect([wizard().plannedStartDate, wizard().plannedEndDate]).toEqual(['2026-12-20', '2027-03-20']);
 });
 
 /* «Soltar toros», from the paddock */

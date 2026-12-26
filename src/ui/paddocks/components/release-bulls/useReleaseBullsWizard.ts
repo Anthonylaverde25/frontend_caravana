@@ -4,15 +4,9 @@ import type { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import type { ServiceType, StartBatchServicePayload } from '@/core/service-orders/domain/entities/BatchService';
 import { breedingMales, buildNaturalStart, serviceTypeFor } from '@/core/service-orders/domain/rules/batchService';
+import { daysFromTodayLocal, todayLocal } from '@/core/service-orders/domain/rules/orderSheetDates';
 import { paddockServiceGroups, releaseBullsProblem } from '@/core/service-orders/domain/rules/paddockService';
 import { useServicePeriod } from '@/ui/gestation/hooks/useServicePeriod';
-
-const isoDay = (date: Date) => date.toISOString().split('T')[0];
-const inDays = (days: number) => {
-	const date = new Date();
-	date.setDate(date.getDate() + days);
-	return isoDay(date);
-};
 
 /**
  * State of «Soltar toros en el potrero»: the paddock's batches with females, none marked (D5: the
@@ -32,7 +26,7 @@ export function useReleaseBullsWizard(
 		end: plannedEndDate,
 		setStart: setPlannedStartDate,
 		setEnd: setPlannedEndDate
-	} = useServicePeriod(isoDay(new Date()), inDays(90));
+	} = useServicePeriod(todayLocal(), daysFromTodayLocal(90));
 	const [serviceType, setServiceType] = useState<ServiceType>('multi');
 	const [observations, setObservations] = useState('');
 

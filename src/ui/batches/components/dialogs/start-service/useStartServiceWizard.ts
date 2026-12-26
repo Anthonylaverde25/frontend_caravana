@@ -13,7 +13,9 @@ import {
   plannedStrawsOf,
   serviceTypeFor,
 } from '@/core/service-orders/domain/rules/batchService';
+import { daysFromTodayLocal, todayLocal } from '@/core/service-orders/domain/rules/orderSheetDates';
 import { PendingTactoFemale, usePendingTactoFemales } from '@/features/gestation/hooks/useServiceOrderIssuance';
+import { useServicePeriod } from '@/ui/gestation/hooks/useServicePeriod';
 
 export type ServiceMethod = 'NATURAL' | 'AI';
 
@@ -22,7 +24,6 @@ const NATURAL_STEPS = ['Vientres del Lote', 'Selección de Torada', 'Parámetros
 const LOOSE_NATURAL_STEPS = [...NATURAL_STEPS, 'Lugar del servicio'];
 const AI_STEPS = ['Vientres y semen', 'Fecha y observaciones'];
 
-const today = () => new Date().toISOString().split('T')[0];
 const NOBODY: ReadonlyMap<number, PendingTactoFemale> = new Map();
 
 /**
@@ -38,12 +39,12 @@ export function useStartServiceWizard(open: boolean, batchId: number | undefined
   const [plannedSemen, setPlannedSemen] = useState<Record<number, number | null>>({});
   const [femaleSearch, setFemaleSearch] = useState('');
   const [maleSearch, setMaleSearch] = useState('');
-  const [plannedStartDate, setPlannedStartDate] = useState(today());
-  const [plannedEndDate, setPlannedEndDate] = useState(() => {
-    const end = new Date();
-    end.setDate(end.getDate() + 90);
-    return end.toISOString().split('T')[0];
-  });
+  const {
+    start: plannedStartDate,
+    end: plannedEndDate,
+    setStart: setPlannedStartDate,
+    setEnd: setPlannedEndDate,
+  } = useServicePeriod(todayLocal(), daysFromTodayLocal(90));
   const [serviceType, setServiceType] = useState<ServiceType>('multi');
   const [observations, setObservations] = useState('');
   const { data: owingTacto = NOBODY } = usePendingTactoFemales(open);
