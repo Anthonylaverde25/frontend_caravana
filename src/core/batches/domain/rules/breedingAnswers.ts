@@ -4,7 +4,7 @@ import type {
 	BreedingQuestion,
 	BreedingRest,
 	BreedingStepPayload
-} from '@/core/batches/domain/breedingStep';
+} from '../breedingStep';
 
 /** What the user has answered so far about one batch. Nothing comes answered. */
 export interface BreedingDraft {

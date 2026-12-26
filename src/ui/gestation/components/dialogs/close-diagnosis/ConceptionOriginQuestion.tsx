@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Box, Button, FormControlLabel, FormHelperText, Radio, RadioGroup, Stack, Typography } from '@mui/material';
-import type { ConceptionOrigin, ConceptionQuestion } from '@/features/gestation/hooks/useClosingQuestions';
+import type { ConceptionOrigin, ConceptionQuestion } from '@/core/service-orders/domain/entities/Closing';
 
 interface ConceptionOriginQuestionProps {
 	question: ConceptionQuestion;

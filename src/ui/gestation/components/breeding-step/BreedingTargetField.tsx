@@ -1,7 +1,7 @@
 import { MenuItem, TextField } from '@mui/material';
 import type { BreedingQuestion } from '@/core/batches/domain/breedingStep';
 import { useOwnActiveBatches } from '@/features/batches/hooks/useOwnActiveBatches';
-import { type BreedingDraft, type BreedingErrors, passingFemales } from './breedingStepModel';
+import { type BreedingDraft, type BreedingErrors, passingFemales } from '@/core/batches/domain/rules/breedingAnswers';
 
 interface BreedingTargetFieldProps {
 	question: BreedingQuestion;

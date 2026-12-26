@@ -5,7 +5,7 @@ import BreedingAnswerOptions from './BreedingAnswerOptions';
 import BreedingReplacementQuestion from './BreedingReplacementQuestion';
 import BreedingRestFields from './BreedingRestFields';
 import BreedingTargetField from './BreedingTargetField';
-import { asksReplacement, movesAnimals, passingFemales } from './breedingStepModel';
+import { asksReplacement, movesAnimals, passingFemales } from '@/core/batches/domain/rules/breedingAnswers';
 import type { BreedingAnswersController } from './useBreedingAnswers';
 
 interface BreedingStepSectionProps {

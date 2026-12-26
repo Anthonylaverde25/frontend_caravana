@@ -1,27 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import axiosInstance from '@/utils/axios';
-import type { BreedingQuestion } from '@/core/batches/domain/breedingStep';
-import type { ScreenDiagnosisPayload } from './useServiceOrders';
-
-/** When a female got pregnant, as the user says it at the closing. */
-export type ConceptionOrigin = 'BEFORE' | 'IN_SERVICE';
-
-/** Pregnant females whose months point to days with other bulls, before this service. */
-export interface ConceptionQuestion {
-	/** Earlier order and first day with its bulls. */
-	key: string;
-	order_id: number;
-	order_code: string;
-	title: string;
-	context: string[];
-	options: { value: ConceptionOrigin; label: string }[];
-	females: { caravan_id: number; identification: string; months: number }[];
-}
-
-interface ClosingQuestions {
-	conception_questions: ConceptionQuestion[];
-	breeding_questions: BreedingQuestion[];
-}
+import type { ClosingQuestions } from '@/core/service-orders/domain/entities/Closing';
+import type { ScreenDiagnosisPayload } from '@/core/service-orders/domain/entities/Diagnosis';
+import { closingRepository } from '../closingRepository';
 
 const NONE: ClosingQuestions = { conception_questions: [], breeding_questions: [] };
 
@@ -33,13 +13,7 @@ const NONE: ClosingQuestions = { conception_questions: [], breeding_questions: [
 export function useClosingQuestions(orderId: number, closingDate: string, diagnoses: ScreenDiagnosisPayload[]) {
 	const query = useQuery<ClosingQuestions>({
 		queryKey: ['service-orders', orderId, 'closing-questions', closingDate, diagnoses],
-		queryFn: async () => {
-			const response = await axiosInstance.post(`/service-orders/${orderId}/closing-preview`, {
-				closing_date: closingDate,
-				diagnoses
-			});
-			return response.data.data;
-		},
+		queryFn: () => closingRepository.questionsOf(orderId, closingDate, diagnoses),
 		staleTime: 0
 	});
 	const data = query.data ?? NONE;

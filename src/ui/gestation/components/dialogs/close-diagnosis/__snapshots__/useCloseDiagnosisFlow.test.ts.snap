@@ -1,0 +1,188 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Cerrar orden > bulls MOVE_NOW 1`] = `
+{
+  "breeding_steps": [],
+  "bull_action": "MOVE_NOW",
+  "bull_destination_batch_id": 50,
+  "closing_date": "2026-11-20",
+  "completed_by_employee_id": 77,
+  "conception_origins": [],
+  "diagnoses": [],
+  "empties_targets": [
+    {
+      "batch_id": 5,
+      "target_batch_id": 40,
+    },
+  ],
+  "not_diagnosed": [],
+  "not_inseminated_reasons": [],
+  "observations": null,
+  "remaining_females_action": null,
+  "remaining_females_target_batch_id": null,
+  "round_date": "2026-11-20",
+  "scheduled_movement_date": null,
+}
+`;
+
+exports[`Cerrar orden > bulls STAY 1`] = `
+{
+  "breeding_steps": [],
+  "bull_action": "STAY",
+  "bull_destination_batch_id": null,
+  "closing_date": "2026-11-20",
+  "completed_by_employee_id": 77,
+  "conception_origins": [],
+  "diagnoses": [],
+  "empties_targets": [],
+  "not_diagnosed": [],
+  "not_inseminated_reasons": [],
+  "observations": null,
+  "remaining_females_action": "CONTINUE_SERVICE",
+  "remaining_females_target_batch_id": null,
+  "round_date": "2026-11-20",
+  "scheduled_movement_date": null,
+}
+`;
+
+exports[`Cerrar orden > to Cría: EXISTING_BATCH 1`] = `
+{
+  "breeding_steps": [
+    {
+      "answer": "EXISTING_BATCH",
+      "batch_id": 5,
+      "caravan_ids": [
+        1,
+      ],
+      "new_batch_name": null,
+      "rest": "LATER",
+      "target_batch_id": 30,
+      "to_replacement": true,
+    },
+  ],
+  "conception_origins": [
+    {
+      "female_caravan_id": 1,
+      "origin": "IN_SERVICE",
+    },
+  ],
+  "not_inseminated_reasons": [
+    {
+      "female_caravan_id": 12,
+      "reason": null,
+    },
+  ],
+}
+`;
+
+exports[`Cerrar orden > to Cría: FOR_SALE 1`] = `
+{
+  "breeding_steps": [
+    {
+      "answer": "FOR_SALE",
+      "batch_id": 5,
+      "caravan_ids": null,
+      "new_batch_name": null,
+      "rest": null,
+      "target_batch_id": null,
+      "to_replacement": null,
+    },
+  ],
+  "conception_origins": [
+    {
+      "female_caravan_id": 1,
+      "origin": "IN_SERVICE",
+    },
+  ],
+  "not_inseminated_reasons": [
+    {
+      "female_caravan_id": 12,
+      "reason": null,
+    },
+  ],
+}
+`;
+
+exports[`Cerrar orden > to Cría: LATER 1`] = `
+{
+  "breeding_steps": [
+    {
+      "answer": "LATER",
+      "batch_id": 5,
+      "caravan_ids": null,
+      "new_batch_name": null,
+      "rest": null,
+      "target_batch_id": null,
+      "to_replacement": null,
+    },
+  ],
+  "conception_origins": [
+    {
+      "female_caravan_id": 1,
+      "origin": "IN_SERVICE",
+    },
+  ],
+  "not_inseminated_reasons": [
+    {
+      "female_caravan_id": 12,
+      "reason": null,
+    },
+  ],
+}
+`;
+
+exports[`Cerrar orden > to Cría: NEW_BATCH 1`] = `
+{
+  "breeding_steps": [
+    {
+      "answer": "NEW_BATCH",
+      "batch_id": 5,
+      "caravan_ids": null,
+      "new_batch_name": "Cría 2",
+      "rest": null,
+      "target_batch_id": null,
+      "to_replacement": false,
+    },
+  ],
+  "conception_origins": [
+    {
+      "female_caravan_id": 1,
+      "origin": "IN_SERVICE",
+    },
+  ],
+  "not_inseminated_reasons": [
+    {
+      "female_caravan_id": 12,
+      "reason": null,
+    },
+  ],
+}
+`;
+
+exports[`Cerrar orden > to Cría: WHOLE_BATCH 1`] = `
+{
+  "breeding_steps": [
+    {
+      "answer": "WHOLE_BATCH",
+      "batch_id": 5,
+      "caravan_ids": null,
+      "new_batch_name": null,
+      "rest": null,
+      "target_batch_id": null,
+      "to_replacement": true,
+    },
+  ],
+  "conception_origins": [
+    {
+      "female_caravan_id": 1,
+      "origin": "IN_SERVICE",
+    },
+  ],
+  "not_inseminated_reasons": [
+    {
+      "female_caravan_id": 12,
+      "reason": null,
+    },
+  ],
+}
+`;

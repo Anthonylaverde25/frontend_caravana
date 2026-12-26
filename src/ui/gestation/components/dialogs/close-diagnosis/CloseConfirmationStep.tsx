@@ -4,7 +4,7 @@ import type { ServiceOrderDiagnosis } from '@/features/gestation/hooks/useServic
 import { formatDay, todayIso } from '@/ui/gestation/utils/reproductiveVerdict';
 import { unplannedExposureText } from '@/ui/gestation/utils/unplannedExposure';
 import type { BatchOption } from '../../diagnosis-entry/DiagnosisEntryRow';
-import type { ClosingDecisions, EmptiesGroup, ProjectedClosing } from './closeDiagnosisModel';
+import type { ClosingDecisions, EmptiesGroup, ProjectedClosing } from '@/core/service-orders/domain/rules/closing';
 import type { ConceptionOriginsController } from './useConceptionOrigins';
 import ConceptionOriginQuestion from './ConceptionOriginQuestion';
 import EmptiesDestinationFields from './EmptiesDestinationFields';

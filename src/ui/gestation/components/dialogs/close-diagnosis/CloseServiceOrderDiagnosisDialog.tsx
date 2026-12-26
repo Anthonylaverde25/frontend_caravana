@@ -9,8 +9,7 @@ import CloseConfirmationStep from './CloseConfirmationStep';
 import BreedingStep from './BreedingStep';
 import BullsDecisionStep from './BullsDecisionStep';
 import NotInseminatedSummary from '../../insemination-entry/NotInseminatedSummary';
-import { useCloseDiagnosisFlow } from './useCloseDiagnosisFlow';
-import type { CloseStep } from './closeDiagnosisModel';
+import { type CloseStep, useCloseDiagnosisFlow } from './useCloseDiagnosisFlow';
 
 interface CloseServiceOrderDiagnosisDialogProps {
   open: boolean;

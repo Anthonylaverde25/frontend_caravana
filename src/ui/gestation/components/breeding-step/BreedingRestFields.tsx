@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Box, Button, FormControlLabel, FormHelperText, Radio, RadioGroup, Stack, Typography } from '@mui/material';
 import type { BreedingQuestion, BreedingRest } from '@/core/batches/domain/breedingStep';
-import { type BreedingDraft, type BreedingErrors, passingFemales } from './breedingStepModel';
+import { type BreedingDraft, type BreedingErrors, passingFemales } from '@/core/batches/domain/rules/breedingAnswers';
 import PregnantPickerDialog from './PregnantPickerDialog';
 
 interface BreedingRestFieldsProps {

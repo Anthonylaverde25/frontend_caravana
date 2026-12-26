@@ -6,7 +6,7 @@ import {
 	EMPTY_DRAFT,
 	breedingPayload,
 	breedingProblems
-} from './breedingStepModel';
+} from '@/core/batches/domain/rules/breedingAnswers';
 
 const KEY = /^breeding_steps\.(\d+)\.(\w+)$/;
 
@@ -50,6 +50,7 @@ export function useBreedingAnswers(questions: BreedingQuestion[]) {
 
 	return {
 		questions,
+		drafts,
 		draftOf,
 		errorsOf: (batchId: number): BreedingErrors => errors[batchId] ?? {},
 		update,

@@ -1,6 +1,6 @@
 import { MenuItem, Stack, TextField } from '@mui/material';
 import type { BatchOption } from '../../diagnosis-entry/DiagnosisEntryRow';
-import type { EmptiesGroup } from './closeDiagnosisModel';
+import type { EmptiesGroup } from '@/core/service-orders/domain/rules/closing';
 
 interface EmptiesDestinationFieldsProps {
   groups: EmptiesGroup[];

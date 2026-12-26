@@ -1,7 +1,7 @@
 import { Alert, Box, FormControlLabel, MenuItem, Radio, RadioGroup, Stack, TextField, Typography } from '@mui/material';
-import type { ServiceClosureBullAction, ServiceClosureRemainingFemalesAction } from '@/features/gestation/hooks/useServiceOrders';
+import type { ServiceClosureBullAction, ServiceClosureRemainingFemalesAction } from '@/core/service-orders/domain/entities/Closing';
 import type { BatchOption } from '../../diagnosis-entry/DiagnosisEntryRow';
-import type { ClosingDecisions, EmptiesGroup, ProjectedClosing } from './closeDiagnosisModel';
+import type { ClosingDecisions, EmptiesGroup, ProjectedClosing } from '@/core/service-orders/domain/rules/closing';
 import EmptiesDestinationFields from './EmptiesDestinationFields';
 
 interface BullsDecisionStepProps {

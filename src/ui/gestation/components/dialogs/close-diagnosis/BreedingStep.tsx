@@ -3,7 +3,7 @@ import type { BatchOption } from '../../diagnosis-entry/DiagnosisEntryRow';
 import BreedingStepSection from '../../breeding-step/BreedingStepSection';
 import type { BreedingAnswersController } from '../../breeding-step/useBreedingAnswers';
 import EmptiesDestinationFields from './EmptiesDestinationFields';
-import type { ClosingDecisions, EmptiesGroup } from './closeDiagnosisModel';
+import type { ClosingDecisions, EmptiesGroup } from '@/core/service-orders/domain/rules/closing';
 
 interface BreedingStepProps {
 	breeding: BreedingAnswersController;

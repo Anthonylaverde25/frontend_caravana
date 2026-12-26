@@ -1,4 +1,5 @@
-import type { ServiceOrderDiagnosisSummary, UnplannedExposureSummary } from '@/features/gestation/hooks/useServiceOrders';
+import type { UnplannedExposureSummary } from '@/core/service-orders/domain/entities/Closing';
+import type { ServiceOrderDiagnosisSummary } from '@/features/gestation/hooks/useServiceOrders';
 
 /** «Exposición no planificada: 0 preñadas de 5»: told beside the rate of the order, never inside it. */
 export function unplannedExposureText(unplanned: UnplannedExposureSummary | null | undefined): string | null {

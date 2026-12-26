@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import type { ConceptionOrigin, ConceptionQuestion } from '@/features/gestation/hooks/useClosingQuestions';
+import type { ConceptionOrigin, ConceptionQuestion } from '@/core/service-orders/domain/entities/Closing';
+import { conceptionOrigins, unansweredConception } from '@/core/service-orders/domain/rules/closing';
 
 const PREFIX = 'conception_origins.';
 
@@ -15,7 +16,7 @@ export function useConceptionOrigins(questions: ConceptionQuestion[]) {
 
 	/** Flags the questions with a female still to be answered; true when there is none. */
 	const validate = (): boolean => {
-		const missing = questions.filter((q) => q.females.some((female) => !answers[female.caravan_id]));
+		const missing = unansweredConception({ questions, answers });
 		setErrors(Object.fromEntries(missing.map((q) => [q.key, 'Respondé cuándo se preñaron para cerrar la orden.'])));
 		return missing.length === 0;
 	};
@@ -27,8 +28,6 @@ export function useConceptionOrigins(questions: ConceptionQuestion[]) {
 		return own.length > 0;
 	};
 
-	const asked = questions.flatMap((q) => q.females.map((female) => female.caravan_id)).filter((id) => answers[id]);
-
 	return {
 		questions,
 		answers,
@@ -37,8 +36,9 @@ export function useConceptionOrigins(questions: ConceptionQuestion[]) {
 		validate,
 		flag,
 		/** Answered as pregnant before this service: out of its figures. */
-		beforeIds: asked.filter((id) => answers[id] === 'BEFORE'),
-		payload: asked.map((id) => ({ female_caravan_id: id, origin: answers[id] }))
+		beforeIds: conceptionOrigins({ questions, answers })
+			.filter((answer) => answer.origin === 'BEFORE')
+			.map((answer) => answer.female_caravan_id)
 	};
 }
 

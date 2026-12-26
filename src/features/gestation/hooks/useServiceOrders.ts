@@ -1,17 +1,15 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ServiceIncident } from './useServiceIncidents';
 import axiosInstance from '@/utils/axios';
-import type { BreedingStepPayload, BreedingStepResult } from '@/core/batches/domain/breedingStep';
 import type { PlaceDecisionPayload } from './useServiceStartReview';
 import type { ServiceEntryKind } from '@/core/batches/domain/entities/Batch';
 import type { OrderNotificationRef, OrderStaffRef } from '@/components/orders/OrderResponsibilityCard';
+import type { UnplannedExposureSummary } from '@/core/service-orders/domain/entities/Closing';
 import type {
   ServiceExposureExitReason,
   FemaleReproductiveVerdict,
   NotInseminatedReason,
   DiagnosisFemale,
-  ScreenDiagnosisPayload,
-  NotDiagnosedPayload,
 } from '@/core/service-orders/domain/entities/Diagnosis';
 
 export type {
@@ -73,16 +71,6 @@ export interface InseminationSummary {
  * Where the pregnancy diagnosis of the order stands, computed by the backend from the verdict of
  * every female. A provisional empty (scanned while still with the bulls) counts as pending.
  */
-/** Females left with the bulls without planning it: told apart, out of the rate of the order. */
-export interface UnplannedExposureSummary {
-  total: number;
-  pregnant: number;
-  empty: number;
-  pending: number;
-  /** No diagnosis here: checked in another order, not gathered, or she left. */
-  other: number;
-}
-
 export interface ServiceOrderDiagnosisSummary {
   total: number;
   unchecked: number;
@@ -533,58 +521,6 @@ export function invalidateServiceOrderQueries(queryClient: ReturnType<typeof use
   queryClient.invalidateQueries({ queryKey: serviceOrderKeys.all });
   queryClient.invalidateQueries({ queryKey: ['batches'] });
   queryClient.invalidateQueries({ queryKey: ['caravans'] });
-}
-
-export type ServiceClosureBullAction = 'MOVE_NOW' | 'SCHEDULE' | 'STAY';
-export type ServiceClosureRemainingFemalesAction = 'MOVE_OUT' | 'CONTINUE_SERVICE';
-
-export interface CloseServiceOrderDiagnosisPayload {
-  closing_date: string;
-  round_date?: string;
-  observations?: string | null;
-  diagnoses: ScreenDiagnosisPayload[];
-  not_diagnosed: NotDiagnosedPayload[];
-  /** When the ones that were with other bulls before this service got pregnant. */
-  conception_origins?: { female_caravan_id: number; origin: 'BEFORE' | 'IN_SERVICE' }[];
-  empties_target_batch_id?: number | null;
-  /** One destination per served batch for its final empties; a batch not listed keeps them. */
-  empties_targets?: { batch_id: number; target_batch_id: number }[];
-  /** How the pregnant ones of each Recría batch become Cría. */
-  breeding_steps?: BreedingStepPayload[];
-  bull_action?: ServiceClosureBullAction | null;
-  bull_destination_batch_id?: number | null;
-  scheduled_movement_date?: string | null;
-  remaining_females_action?: ServiceClosureRemainingFemalesAction | null;
-  remaining_females_target_batch_id?: number | null;
-  /** AI (semen S-B): optional note per never inseminated female (IA12). */
-  not_inseminated_reasons?: { female_caravan_id: number; reason: NotInseminatedReason | null }[];
-  completed_by_employee_id?: number | null;
-}
-
-export interface CloseServiceOrderDiagnosisResult {
-  message: string;
-  order: ServiceOrder;
-  continuation_order: { id: number; code: string } | null;
-  transfer_order: { id: number; code: string } | null;
-  moved_female_ids: number[];
-  /** Tacto rows whose months place the conception outside the service (recorded, left as an incident). */
-  conception_warnings?: string[];
-  breeding_steps?: BreedingStepResult[];
-}
-
-/**
- * "Cerrar orden": the missing verdicts, the decision on the bulls and the closing, at once.
- * A 422 with code PENDING_DIAGNOSES carries the pending female ids.
- */
-export function useCloseServiceOrderDiagnosis() {
-  const queryClient = useQueryClient();
-  return useMutation<CloseServiceOrderDiagnosisResult, unknown, { id: number; payload: CloseServiceOrderDiagnosisPayload }>({
-    mutationFn: async ({ id, payload }) => {
-      const response = await axiosInstance.post(`/service-orders/${id}/close-diagnosis`, payload);
-      return response.data;
-    },
-    onSuccess: () => invalidateServiceOrderQueries(queryClient),
-  });
 }
 
 export function useResolveServiceOrderIncident() {
