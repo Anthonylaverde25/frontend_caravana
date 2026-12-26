@@ -1,10 +1,10 @@
 import React from 'react';
 import { Box, Divider, Paper, Stack, Typography, alpha, useTheme } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { BullEvaluationRowData } from './BullEvaluationSheetRow';
+import type { EvaluationSheetRow } from '@/core/veterinary/domain/entities/EvaluationSheet';
 
 interface Props {
-  rows: BullEvaluationRowData[];
+  rows: EvaluationSheetRow[];
   tubesCount: number;
 }
 

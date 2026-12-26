@@ -13,13 +13,14 @@ import {
 } from '@mui/material';
 import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { BullEvaluationSheetRow, BullEvaluationRowData } from './BullEvaluationSheetRow';
+import type { EvaluationSheetRow } from '@/core/veterinary/domain/entities/EvaluationSheet';
+import { BullEvaluationSheetRow } from './BullEvaluationSheetRow';
 
 interface BullEvaluationSheetTableProps {
-  rows: BullEvaluationRowData[];
-  onChangeRow: (caravanId: number, field: keyof BullEvaluationRowData, value: any) => void;
+  rows: EvaluationSheetRow[];
+  onChangeRow: (caravanId: number, field: keyof EvaluationSheetRow, value: any) => void;
   onRemoveRow: (caravanId: number) => void;
-  onApplyBatchValue: (field: keyof BullEvaluationRowData, value: any) => void;
+  onApplyBatchValue: (field: keyof EvaluationSheetRow, value: any) => void;
 }
 
 export const BullEvaluationSheetTable: React.FC<BullEvaluationSheetTableProps> = ({

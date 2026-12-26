@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Box, Divider, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import type { EvaluationSheetHeader } from '@/core/veterinary/domain/entities/EvaluationSheet';
 import { useVeterinarians } from '@/features/gestation/hooks/useVeterinaryProtocols';
 import { QuickCreateVeterinarianDialog } from '../../dialogs/QuickCreateVeterinarianDialog';
 
@@ -12,15 +13,9 @@ import { QuickCreateVeterinarianDialog } from '../../dialogs/QuickCreateVeterina
  */
 const NEW_PROFESSIONAL = '__new__';
 
-export interface SheetHeaderValues {
-  veterinarian_id: number | '';
-  evaluation_date: string;
-  sample_round: number;
-}
-
 interface Props {
-  values: SheetHeaderValues;
-  onChange: (field: keyof SheetHeaderValues, value: string | number) => void;
+  values: EvaluationSheetHeader;
+  onChange: (field: keyof EvaluationSheetHeader, value: string | number) => void;
   disabled?: boolean;
 }
 

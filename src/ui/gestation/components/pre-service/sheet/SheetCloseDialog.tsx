@@ -19,43 +19,20 @@ import {
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { InstitutionMetaFields } from '../../institutions/InstitutionMetaFields';
+import type {
+  EvaluationSheetClosing,
+  SheetSignatureDelivery,
+  SignatureLinkScope,
+} from '@/core/veterinary/domain/entities/EvaluationSheet';
 import {
-  InstitutionMeta,
   SampleDestinationPlan,
   SAMPLE_DESTINATION_PLAN_LABELS,
 } from '@/core/veterinary/domain/VeterinaryTypes';
 
-/** ADR-23: how the act reaches the professional who has to sign it. */
-export type SheetSignatureDelivery = 'PORTAL_INBOX' | 'SIGNATURE_LINK';
-
-/**
- * ADR-16: how wide the temporary grant is.
- *
- * `ACT` is the narrowest and the default — a one-shot credential for one document, so a link
- * that leaks or gets forwarded exposes that act and nothing else. `STANDING` is for the
- * professional you work with every campaign: one link, all their acts, and no new credential
- * every time a sheet closes.
- */
-export type SignatureLinkScope = 'ACT' | 'STANDING';
-
-export interface SheetCloseValues {
-  /** ADR-39: the centre the professional is working with. Optional. */
-  institution: InstitutionMeta;
-  /** ADR-40: an intention declared here, where the professional actually knows it. */
-  destination_plan: SampleDestinationPlan;
-  dispatch_note_number: string;
-  dispatched_at: string;
-  observations: string;
-  signature_delivery: SheetSignatureDelivery;
-  /** Only used when the act travels as a temporary signature link. */
-  signature_link_scope: SignatureLinkScope;
-  recipient_email: string;
-}
-
 interface Props {
   open: boolean;
   onClose: () => void;
-  onConfirm: (values: SheetCloseValues) => void;
+  onConfirm: (values: EvaluationSheetClosing) => void;
   isSaving: boolean;
   bullsCount: number;
   tubesCount: number;
@@ -95,7 +72,7 @@ export const SheetCloseDialog: React.FC<Props> = ({
   standingGrantExpiresAt,
 }) => {
   const [showInstitution, setShowInstitution] = useState(false);
-  const [values, setValues] = useState<SheetCloseValues>({
+  const [values, setValues] = useState<EvaluationSheetClosing>({
     institution: { nombre: '', cuit: '' },
     destination_plan: 'UNDECIDED',
     dispatch_note_number: '',
@@ -111,7 +88,7 @@ export const SheetCloseDialog: React.FC<Props> = ({
 
   // Typed per field: the form now holds an institution object alongside the strings, and a
   // `string` signature here would have silently accepted it.
-  const set = <K extends keyof SheetCloseValues>(field: K, value: SheetCloseValues[K]) =>
+  const set = <K extends keyof EvaluationSheetClosing>(field: K, value: EvaluationSheetClosing[K]) =>
     setValues((prev) => ({ ...prev, [field]: value }));
 
   const handleToggleInstitution = (checked: boolean) => {

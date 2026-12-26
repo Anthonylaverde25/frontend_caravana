@@ -15,26 +15,12 @@ import {
   alpha,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-
-export interface BullEvaluationRowData {
-  caravan_id: number;
-  caravan_number: string;
-  initial_status: string;
-  scrotal_circumference: string;
-  body_condition_score: string;
-  libido: string;
-  aplomo_notes: string;
-  prepuce_scrape: boolean;
-  prepuce_scrape_tube: string;
-  blood_serology: boolean;
-  blood_serology_tube: string;
-  observations: string;
-}
+import type { EvaluationSheetRow } from '@/core/veterinary/domain/entities/EvaluationSheet';
 
 interface BullEvaluationSheetRowProps {
-  row: BullEvaluationRowData;
+  row: EvaluationSheetRow;
   index: number;
-  onChange: (field: keyof BullEvaluationRowData, value: any) => void;
+  onChange: (field: keyof EvaluationSheetRow, value: any) => void;
   onRemove: (caravanId: number) => void;
 }
 
