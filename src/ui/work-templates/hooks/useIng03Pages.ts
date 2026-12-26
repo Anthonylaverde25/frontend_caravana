@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import axiosInstance from '@/utils/axios';
+import type { SheetReading } from '@/core/work-templates/domain/entities/SheetReading';
 import { normalizeSheetDate } from './usePar01Pages';
+import { useSheetPageReading } from './useSheetPageReading';
 
 export const ING03_CODE = 'ING-03';
 
@@ -73,12 +74,6 @@ export interface Ing03Page {
 
 interface ExtractedCell {
 	value?: unknown;
-}
-
-export interface Ing03IdentifyResponse {
-	identified_template?: { code?: string; title?: string } | null;
-	context?: Record<string, unknown>;
-	data?: { mapped_rows?: Record<string, ExtractedCell | undefined>[] }[];
 }
 
 const MANUAL_PAGE_KEY = 'manual';
@@ -161,9 +156,9 @@ export const emptyIng03Row = (pageKey: string, id: string, pageNumber: number | 
 	aplomo: ''
 });
 
-/** Turns a POST /work-templates/identify response of an ING-03 page into a page of the sheet. */
+/** Turns the reading of an ING-03 page into a page of the sheet. */
 export const ing03PageFromIdentifyResponse = (
-	response: Ing03IdentifyResponse,
+	response: SheetReading,
 	fileName: string,
 	previewUrl: string | null
 ): Ing03Page => {
@@ -246,8 +241,7 @@ export function useIng03Pages() {
 	const pagesRef = useRef<Ing03Page[]>([]);
 	const [manualRows, setManualRows] = useState<Ing03Row[]>([]);
 	const [metadata, setMetadata] = useState<Ing03Metadata>(EMPTY_METADATA);
-	const [isIdentifying, setIsIdentifying] = useState(false);
-	const [pageError, setPageError] = useState<string | null>(null);
+	const { isIdentifying, pageError, setPageError, readPage } = useSheetPageReading(ING03_CODE);
 
 	const setPages = useCallback((update: (prev: Ing03Page[]) => Ing03Page[]) => {
 		pagesRef.current = update(pagesRef.current);
@@ -280,26 +274,8 @@ export function useIng03Pages() {
 
 	const addPageFromFile = useCallback(
 		async (file: File): Promise<boolean> => {
-			setIsIdentifying(true);
-			setPageError(null);
-			const formData = new FormData();
-			formData.append('document', file);
-
-			try {
-				const response = await axiosInstance.post<Ing03IdentifyResponse>('/work-templates/identify', formData, {
-					headers: { 'Content-Type': 'multipart/form-data' },
-					timeout: 210000
-				});
-				const code = response.data?.identified_template?.code;
-
-				if (code !== ING03_CODE) {
-					setPageError(
-						`La hoja "${file.name}" no es una planilla ING-03${code ? ` (se detectó ${code})` : ''}.`
-					);
-					return false;
-				}
-
-				const page = ing03PageFromIdentifyResponse(response.data, file.name, URL.createObjectURL(file));
+			const added = await readPage(file, (reading, previewUrl) => {
+				const page = ing03PageFromIdentifyResponse(reading, file.name, previewUrl);
 				const first = pagesRef.current[0];
 
 				if (
@@ -316,16 +292,11 @@ export function useIng03Pages() {
 				appendPage(page);
 
 				return true;
-			} catch (err) {
-				const error = err as { response?: { data?: { message?: string } }; message?: string };
-				setPageError(error.response?.data?.message || error.message || 'No se pudo analizar la hoja.');
+			});
 
-				return false;
-			} finally {
-				setIsIdentifying(false);
-			}
+			return added === true;
 		},
-		[appendPage]
+		[appendPage, readPage, setPageError]
 	);
 
 	const removePage = useCallback((key: string) => setPages((prev) => prev.filter((p) => p.key !== key)), [setPages]);

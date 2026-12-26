@@ -1,23 +1,13 @@
+import type { SheetReading } from '@/core/work-templates/domain/entities/SheetReading';
 import type { ReactNode } from 'react';
 import type { SimulationPreset } from '../components/scan/simulation/types';
 import type { ScanIssue } from '../components/scan/issues';
 import type { ScanValidationResult } from '../components/scan/shared/ScanViewActions';
 import type { ScanSession } from '../hooks/useScanSession';
 
-/**
- * A record as the AI read it from paper (every cell as `{ value, confidence }`), or as a
- * simulation preset writes it. Free-form by design: each template maps the fields it knows.
- */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the AI payload has no fixed schema
-export type ReadRecord = Record<string, any>;
-
-/** What POST /work-templates/identify answers for one scanned page. */
-export interface IdentifyResponse {
-	identified_template?: { code?: string; title?: string } | null;
-	context?: ReadRecord;
-	data?: { mapped_rows?: ReadRecord[] }[];
-	[key: string]: unknown;
-}
+export type { ReadRecord } from '@/core/work-templates/domain/entities/SheetReading';
+/** What the AI answers for one scanned page. */
+export type IdentifyResponse = SheetReading;
 
 /** A load waiting for the adapter of its template to mount: a real reading or a simulation. */
 export type PendingLoad =

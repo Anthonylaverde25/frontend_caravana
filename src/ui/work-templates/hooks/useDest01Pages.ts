@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
-import axiosInstance from '@/utils/axios';
+import type { SheetReading } from '@/core/work-templates/domain/entities/SheetReading';
 import type {
 	Dest01BatchTarget,
 	Dest01DestinationMode,
@@ -9,6 +9,7 @@ import type {
 	Dest01Row
 } from '../components/scan/types';
 import { normalizeDestinationKey } from './useCact01Pages';
+import { useSheetPageReading } from './useSheetPageReading';
 
 export const DEST01_CODE = 'DEST-01';
 const MANUAL_PAGE_KEY = 'manual';
@@ -78,28 +79,11 @@ const cleanWeight = (raw: unknown): string =>
 
 const sameText = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-interface ExtractedCell {
-	value?: unknown;
-	confidence?: number;
-}
-
-/** Shape of POST /work-templates/identify used by DEST-01. */
-export interface Dest01IdentifyResponse {
-	identified_template?: { code?: string; title?: string } | null;
-	context?: Record<string, unknown>;
-	data?: { mapped_rows?: Record<string, ExtractedCell | undefined>[] }[];
-}
-
-interface RequestError {
-	response?: { data?: { message?: string } };
-	message?: string;
-}
-
 let pageSequence = 0;
 
-/** Turns a POST /work-templates/identify response of a DEST-01 page into a page of the sheet. */
+/** Turns the reading of a DEST-01 page into a page of the sheet. */
 export const pageFromIdentifyResponse = (
-	response: Dest01IdentifyResponse,
+	response: SheetReading,
 	fileName: string,
 	previewUrl: string | null
 ): Dest01Page => {
@@ -189,10 +173,9 @@ export function useDest01Pages() {
 	/** Per animal: how each batch name written on the rows was resolved, by its normalised key. */
 	const [perAnimalTargets, setPerAnimalTargets] = useState<Record<string, Dest01BatchTarget>>({});
 	const [pendingPage, setPendingPage] = useState<Dest01Page | null>(null);
-	const [isIdentifying, setIsIdentifying] = useState(false);
 	/** A problem with the weighing, declared on review for the calves weighed later. */
 	const [weighingIncident, setWeighingIncident] = useState<WeighingIncidentDeclaration | null>(null);
-	const [pageError, setPageError] = useState<string | null>(null);
+	const { isIdentifying, pageError, setPageError, readPage } = useSheetPageReading(DEST01_CODE);
 
 	/** Pages are mirrored in a ref so a page added right after a reset compares against the new state. */
 	const setPages = useCallback((update: (prev: Dest01Page[]) => Dest01Page[]) => {
@@ -226,44 +209,13 @@ export function useDest01Pages() {
 			appendPage(page);
 			return 'added';
 		},
-		[appendPage]
+		[appendPage, setPageError]
 	);
 
 	const addPageFromFile = useCallback(
-		async (file: File): Promise<AddPageOutcome | null> => {
-			setIsIdentifying(true);
-			setPageError(null);
-			const formData = new FormData();
-			formData.append('document', file);
-
-			try {
-				const response = await axiosInstance.post<Dest01IdentifyResponse>(
-					'/work-templates/identify',
-					formData,
-					{
-						headers: { 'Content-Type': 'multipart/form-data' },
-						timeout: 210000
-					}
-				);
-				const code = response.data?.identified_template?.code;
-
-				if (code !== DEST01_CODE) {
-					setPageError(
-						`La hoja "${file.name}" no es una planilla DEST-01${code ? ` (se detectó ${code})` : ''}.`
-					);
-					return 'wrong_template';
-				}
-
-				return addPage(pageFromIdentifyResponse(response.data, file.name, URL.createObjectURL(file)));
-			} catch (err) {
-				const error = err as RequestError;
-				setPageError(error.response?.data?.message || error.message || 'No se pudo analizar la hoja.');
-				return null;
-			} finally {
-				setIsIdentifying(false);
-			}
-		},
-		[addPage]
+		(file: File): Promise<AddPageOutcome | null> =>
+			readPage(file, (reading, previewUrl) => addPage(pageFromIdentifyResponse(reading, file.name, previewUrl))),
+		[addPage, readPage]
 	);
 
 	const acceptPendingPage = useCallback(() => {

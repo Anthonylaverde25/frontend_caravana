@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import axiosInstance from '@/utils/axios';
+import type { SheetReading } from '@/core/work-templates/domain/entities/SheetReading';
 import type { Cact01Metadata, Cact01Page, Cact01Row } from '../components/scan/types';
 import { normalizeDestinationKey } from '@/core/work-templates/domain/rules/destinationKey';
+import { useSheetPageReading } from './useSheetPageReading';
 
 export { normalizeDestinationKey };
 
@@ -96,28 +97,11 @@ const sameText = (a: string, b: string): boolean => a.trim().toLowerCase() === b
  */
 const normalizeOrderCode = (raw: unknown): string => String(raw ?? '').replace(/\s+/g, '').toUpperCase();
 
-interface ExtractedCell {
-  value?: unknown;
-  confidence?: number;
-}
-
-/** Shape of POST /work-templates/identify used by CACT-01. */
-export interface Cact01IdentifyResponse {
-  identified_template?: { code?: string; title?: string } | null;
-  context?: Record<string, unknown>;
-  data?: { mapped_rows?: Record<string, ExtractedCell | undefined>[] }[];
-}
-
-interface RequestError {
-  response?: { data?: { message?: string } };
-  message?: string;
-}
-
 let pageSequence = 0;
 
-/** Turns a POST /work-templates/identify response of a CACT-01 page into a page of the sheet. */
+/** Turns the reading of a CACT-01 page into a page of the sheet. */
 export const pageFromIdentifyResponse = (
-  response: Cact01IdentifyResponse,
+  response: SheetReading,
   fileName: string,
   previewUrl: string | null
 ): Cact01Page => {
@@ -241,8 +225,7 @@ export function useCact01Pages() {
     setSourceBatchOrigin(batchId == null ? null : origin);
   }, []);
   const [pendingPage, setPendingPage] = useState<Cact01Page | null>(null);
-  const [isIdentifying, setIsIdentifying] = useState(false);
-  const [pageError, setPageError] = useState<string | null>(null);
+  const { isIdentifying, pageError, setPageError, readPage } = useSheetPageReading(CACT01_CODE);
 
   /** Pages are mirrored in a ref so a page added right after a reset compares against the new state. */
   const setPages = useCallback((update: (prev: Cact01Page[]) => Cact01Page[]) => {
@@ -278,38 +261,13 @@ export function useCact01Pages() {
       appendPage(page);
       return 'added';
     },
-    [appendPage]
+    [appendPage, setPageError]
   );
 
   const addPageFromFile = useCallback(
-    async (file: File): Promise<AddPageOutcome | null> => {
-      setIsIdentifying(true);
-      setPageError(null);
-      const formData = new FormData();
-      formData.append('document', file);
-
-      try {
-        const response = await axiosInstance.post<Cact01IdentifyResponse>('/work-templates/identify', formData, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-          timeout: 210000,
-        });
-        const code = response.data?.identified_template?.code;
-
-        if (code !== CACT01_CODE) {
-          setPageError(`La hoja "${file.name}" no es una planilla CACT-01${code ? ` (se detectó ${code})` : ''}.`);
-          return 'wrong_template';
-        }
-
-        return addPage(pageFromIdentifyResponse(response.data, file.name, URL.createObjectURL(file)));
-      } catch (err) {
-        const error = err as RequestError;
-        setPageError(error.response?.data?.message || error.message || 'No se pudo analizar la hoja.');
-        return null;
-      } finally {
-        setIsIdentifying(false);
-      }
-    },
-    [addPage]
+    (file: File): Promise<AddPageOutcome | null> =>
+      readPage(file, (reading, previewUrl) => addPage(pageFromIdentifyResponse(reading, file.name, previewUrl))),
+    [addPage, readPage]
   );
 
   const acceptPendingPage = useCallback(() => {

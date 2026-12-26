@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { checkCact01 } from '@/core/work-templates/domain/rules/cact01Sheet';
 import { Cact01RepairDialog, ScanCact01Workspace, type Cact01Row } from '../../components/scan';
 import ScanCact01OrderBand from '../../components/scan/cact01/ScanCact01OrderBand';
 import { fromCodedErrors } from '../../components/scan/issues';
@@ -10,7 +11,7 @@ import { useCact01SourceBatch } from '../../hooks/useCact01SourceBatch';
 import { useCact01TransferOrder } from '../../hooks/useCact01TransferOrder';
 import { errorMessageOf, localIssues, pendingRepairErrors, usePendingLoad } from '../shared';
 import type { ScanAdapterProps } from '../types';
-import { loadCact01Simulation, validateCact01 } from './cact01Load';
+import { loadCact01Simulation } from './cact01Load';
 
 /** CACT-01: animals that change activity, against a transfer order. Saved all or nothing. */
 export function Cact01ScanAdapter({ code, session, children }: ScanAdapterProps) {
@@ -57,7 +58,7 @@ export function Cact01ScanAdapter({ code, session, children }: ScanAdapterProps)
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [actividad_destino, actividad_destino_id, options.activities]);
 
-	const validation = useMemo(() => validateCact01(cact01, destinations), [cact01, destinations]);
+	const validation = useMemo(() => checkCact01(cact01, destinations.blockingIssues), [cact01, destinations]);
 
 	const issues = useMemo(() => {
 		const { header, byRow } = pendingRepairErrors(submission.repair);
@@ -84,7 +85,6 @@ export function Cact01ScanAdapter({ code, session, children }: ScanAdapterProps)
 				cact01.sourceBatchId,
 				destinations.destinations,
 				cact01.rows,
-				'SHEET',
 				order.transferOrderId
 			)
 		);
@@ -107,9 +107,7 @@ export function Cact01ScanAdapter({ code, session, children }: ScanAdapterProps)
 				cact01.metadata,
 				cact01.sourceBatchId,
 				destinations.destinations,
-				cact01.rows,
-				'SHEET',
-				null
+				cact01.rows
 			);
 
 			if (obtained) {

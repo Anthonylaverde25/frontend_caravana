@@ -6,7 +6,7 @@ import { ScanCact01DestinationsPanel } from './ScanCact01DestinationsPanel';
 import { ScanCact01Table } from './ScanCact01Table';
 import type { Cact01PagesState } from '../../../hooks/useCact01Pages';
 import type { Cact01BatchOption, Cact01DestinationsState } from '../../../hooks/useCact01Destinations';
-import type { Cact01RepairState } from '../../../hooks/useCact01Submission';
+import type { SheetRepair } from '@/core/work-templates/domain/rules/sheetRepair';
 import type { Cact01Row } from '../types';
 import type { Cact01SourceBatchState } from '../../../hooks/useCact01SourceBatch';
 
@@ -40,7 +40,7 @@ interface ScanCact01WorkspaceProps {
   destinationActivityId: number | null;
   sourceBatchOptions: SourceBatchOption[];
   sourceResolution: Cact01SourceBatchState;
-  repair: Cact01RepairState | null;
+  repair: SheetRepair | null;
   isRepairOpen: boolean;
   onOpenRepair: () => void;
   onRowChange: (id: string, field: keyof Cact01Row, value: string) => void;

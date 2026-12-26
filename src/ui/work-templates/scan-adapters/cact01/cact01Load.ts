@@ -1,12 +1,9 @@
 import type { SimulationPreset } from '../../components/scan/simulation/types';
 import { generateSimulationSvg } from '../../components/scan/simulation/simulationSvgGenerator';
 import { pageFromIdentifyResponse, type useCact01Pages } from '../../hooks/useCact01Pages';
-import type { useCact01Destinations } from '../../hooks/useCact01Destinations';
-import { duplicatedTags, validationOf } from '../shared';
 import type { ReadRecord } from '../types';
 
 type Cact01State = ReturnType<typeof useCact01Pages>;
-type Cact01Destinations = ReturnType<typeof useCact01Destinations>;
 
 /**
  * A simulated row in the same shape the microservice returns, so the simulation exercises the real
@@ -46,38 +43,4 @@ export const loadCact01Simulation = (cact01: Cact01State, preset: SimulationPres
 	}
 
 	cact01.startWith(page(preset.context, preset.rows, `simulacion-${preset.templateCode.toLowerCase()}.svg`, svgUrl));
-};
-
-/** What blocks or warns a CACT-01 load before it is sent. */
-export const validateCact01 = (cact01: Cact01State, destinations: Cact01Destinations) => {
-	const errors: string[] = [];
-	const warnings: string[] = [];
-
-	if (!cact01.sourceBatchId) errors.push('Elegí el lote de origen');
-
-	if (!cact01.metadata.fecha_movimiento) errors.push('Fecha del movimiento requerida');
-
-	if (cact01.pendingPage) errors.push('Hay una hoja con un encabezado distinto pendiente de decidir');
-
-	// Everything the backend would reject as a header error, surfaced before the
-	// operator spends a round trip on it.
-	destinations.blockingIssues.forEach((issue) => errors.push(issue));
-
-	const tags = cact01.rows.map((r) => r.caravana.trim().toUpperCase()).filter(Boolean);
-
-	if (tags.length === 0) errors.push('Sin animales registrados en la planilla');
-
-	const duplicates = duplicatedTags(tags);
-
-	if (duplicates.length > 0) warnings.push(`Caravanas duplicadas: ${duplicates.join(', ')}`);
-
-	const invalidWeights = cact01.rows.filter(
-		(r) => r.peso_actual.trim() !== '' && !Number.isFinite(Number(r.peso_actual.replace(',', '.')))
-	);
-
-	if (invalidWeights.length > 0) errors.push(`${invalidWeights.length} peso(s) que no son un número`);
-
-	if (cact01.missingPages.length > 0) warnings.push(`Faltan hojas: ${cact01.missingPages.join(', ')}`);
-
-	return validationOf(errors, warnings, tags.length);
 };

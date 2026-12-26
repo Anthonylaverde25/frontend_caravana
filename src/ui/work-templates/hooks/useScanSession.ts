@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
-import axiosInstance from '@/utils/axios';
+import { templateOf } from '@/core/work-templates/domain/rules/sheetReading';
+import { scannedSheetRepository } from '@/features/work-templates/scannedSheetRepository';
 import { generateSimulationSvg, type SimulationPreset } from '../components/scan/simulation';
 import { errorMessageOf } from '../scan-adapters/shared';
-import type { IdentifyResponse, PendingLoad } from '../scan-adapters/types';
+import type { PendingLoad } from '../scan-adapters/types';
 
 /** How a save ended: saved (success dialog shown), blocked by the backend's repair answer, or failed. */
 export type SaveStatus = 'saved' | 'blocked' | 'failed';
@@ -37,24 +38,15 @@ export function useScanSession() {
 		setFilePreviewUrl(URL.createObjectURL(file));
 		setIsUploading(true);
 
-		const formData = new FormData();
-		formData.append('document', file);
-
 		try {
-			const response = await axiosInstance.post('/work-templates/identify', formData, {
-				headers: { 'Content-Type': 'multipart/form-data' },
-				timeout: 210000
-			});
-			const data = response.data as IdentifyResponse;
-			const code = data.identified_template?.code || fallbackCode || 'ING-01';
+			const reading = await scannedSheetRepository.read(file);
+			const code = templateOf(reading) || fallbackCode || 'ING-01';
 
 			onDetected(code);
-			startLoad({ kind: 'reading', code, response: data, file });
+			startLoad({ kind: 'reading', code, response: reading, file });
 		} catch (err) {
-			const failure = err as { response?: { data?: { error?: string } } };
 			const message =
-				errorMessageOf(err, '') ||
-				failure?.response?.data?.error ||
+				(err as Error).message ||
 				'No se pudo conectar con el microservicio AI. Verifique que el agente está en ejecución (puerto 8001).';
 			console.error('[WorkTemplateScan] OCR identification failed:', message, err);
 			setErrorMessage(message);

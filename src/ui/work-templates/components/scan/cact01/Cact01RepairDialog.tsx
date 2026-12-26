@@ -19,7 +19,7 @@ import { ScanIssuesChip, type ScanIssue } from '../issues';
 import { ScanCact01MetadataHeader } from './ScanCact01MetadataHeader';
 import { ScanCact01DestinationsPanel } from './ScanCact01DestinationsPanel';
 import { ScanCact01Table } from './ScanCact01Table';
-import type { Cact01RepairState } from '../../../hooks/useCact01Submission';
+import type { SheetRepair } from '@/core/work-templates/domain/rules/sheetRepair';
 import type { Cact01PagesState } from '../../../hooks/useCact01Pages';
 import type { Cact01BatchOption, Cact01DestinationsState } from '../../../hooks/useCact01Destinations';
 import type { Cact01Row } from '../types';
@@ -49,7 +49,7 @@ interface SourceBatchOption {
 
 interface Cact01RepairDialogProps {
   open: boolean;
-  repair: Cact01RepairState | null;
+  repair: SheetRepair | null;
   state: Cact01PagesState;
   destinationsState: Cact01DestinationsState;
   batches: Cact01BatchOption[];

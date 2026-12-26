@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import axiosInstance from '@/utils/axios';
+import type { Cact01SourceResolution } from '@/core/work-templates/domain/entities/Cact01Sheet';
+import { scannedSheetRepository } from '@/features/work-templates/scannedSheetRepository';
 import { useCompany } from '@/contexts/CompanyContext';
 import { normalizeDestinationKey } from './useCact01Pages';
 import type { Cact01PagesState } from './useCact01Pages';
@@ -16,21 +17,6 @@ interface SourceBatchOption {
 interface BatchSummary {
   id: number;
   name: string;
-}
-
-/** What the server makes of the batch name on the sheet and the animals listed below it. */
-export interface Cact01SourceResolution {
-  basis: 'name_and_caravans' | 'name' | 'caravans' | 'conflict' | 'none';
-  proposed: BatchSummary | null;
-  name_match: BatchSummary | null;
-  caravans_match: BatchSummary | null;
-  caravans_read: number;
-  caravans_found: number;
-  caravans_in_match: number;
-  caravans_not_found: number;
-  distribution: (BatchSummary & { count: number })[];
-  /** What the system knows of each tag found, for the cells the scan left blank. */
-  animals: { identification: string; sex: string; category_label: string | null }[];
 }
 
 /** Rows are edited one keystroke at a time; the question is asked once the typing stops. */
@@ -73,14 +59,10 @@ export function useCact01SourceBatch(pages: Cact01PagesState, options: SourceBat
 
   const { data: resolution = null, isFetching, isPlaceholderData } = useQuery({
     queryKey: ['cact01-source-batch', activeCompanyId, requestKey],
-    queryFn: async (): Promise<Cact01SourceResolution> => {
+    queryFn: (): Promise<Cact01SourceResolution> => {
       const [lote_origen, caravanas] = JSON.parse(requestKey) as [string, string[]];
-      const response = await axiosInstance.post<{ data: Cact01SourceResolution }>(
-        '/work-templates/cact-01/source-batch',
-        { lote_origen, caravanas }
-      );
 
-      return response.data.data;
+      return scannedSheetRepository.resolveCact01Source({ lote_origen, caravanas });
     },
     enabled: !isEmpty && requestKey === liveKey,
     staleTime: 60 * 1000,

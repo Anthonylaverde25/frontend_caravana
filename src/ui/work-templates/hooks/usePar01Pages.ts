@@ -1,9 +1,10 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import axiosInstance from '@/utils/axios';
+import type { SheetReading } from '@/core/work-templates/domain/entities/SheetReading';
 import type { Par01BreedOption } from '../components/scan/par01/par01Catalog';
 import { parsePar01BreedLegend, resolveRowBreedFromLegend } from '../components/scan/par01/par01BreedLegend';
 import type { Par01Metadata, Par01Row } from '@/core/work-templates/domain/entities/Par01Sheet';
 import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
+import { useSheetPageReading } from './useSheetPageReading';
 
 export type { Par01Metadata, Par01Row };
 
@@ -32,12 +33,6 @@ export interface Par01Page {
 interface ExtractedCell {
   value?: unknown;
   confidence?: number;
-}
-
-export interface Par01IdentifyResponse {
-  identified_template?: { code?: string; title?: string } | null;
-  context?: Record<string, unknown>;
-  data?: { mapped_rows?: Record<string, ExtractedCell | undefined>[] }[];
 }
 
 const MANUAL_PAGE_KEY = 'manual';
@@ -125,8 +120,8 @@ export const emptyPar01Row = (pageKey: string, id: string): Par01Row => ({
   fuera_de_orden: ''
 });
 
-/** Turns a POST /work-templates/identify response of a PAR-01 page into a page of the sheet. */
-export const par01PageFromIdentifyResponse = (response: Par01IdentifyResponse, fileName: string, previewUrl: string | null): Par01Page => {
+/** Turns the reading of a PAR-01 page into a page of the sheet. */
+export const par01PageFromIdentifyResponse = (response: SheetReading, fileName: string, previewUrl: string | null): Par01Page => {
   const context = response?.context ?? {};
   const mappedRows = response?.data?.[0]?.mapped_rows ?? [];
   pageSequence += 1;
@@ -183,8 +178,7 @@ export function usePar01Pages() {
   const [manualRows, setManualRows] = useState<Par01Row[]>([]);
   const [metadata, setMetadata] = useState<Par01Metadata>(EMPTY_METADATA);
   const metadataRef = useRef<Par01Metadata>(EMPTY_METADATA);
-  const [isIdentifying, setIsIdentifying] = useState(false);
-  const [pageError, setPageError] = useState<string | null>(null);
+  const { isIdentifying, pageError, setPageError, readPage } = useSheetPageReading(PAR01_CODE);
   /** A problem with the weighing, declared on review for the calves weighed later. */
   const [weighingIncident, setWeighingIncident] = useState<WeighingIncidentDeclaration | null>(null);
 
@@ -223,24 +217,8 @@ export function usePar01Pages() {
 
   const addPageFromFile = useCallback(
     async (file: File): Promise<boolean> => {
-      setIsIdentifying(true);
-      setPageError(null);
-      const formData = new FormData();
-      formData.append('document', file);
-
-      try {
-        const response = await axiosInstance.post<Par01IdentifyResponse>('/work-templates/identify', formData, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-          timeout: 210000
-        });
-        const code = response.data?.identified_template?.code;
-
-        if (code !== PAR01_CODE) {
-          setPageError(`La hoja "${file.name}" no es una planilla PAR-01${code ? ` (se detectó ${code})` : ''}.`);
-          return false;
-        }
-
-        const page = par01PageFromIdentifyResponse(response.data, file.name, URL.createObjectURL(file));
+      const added = await readPage(file, (reading, previewUrl) => {
+        const page = par01PageFromIdentifyResponse(reading, file.name, previewUrl);
         const first = pagesRef.current[0];
 
         if (first && page.metadata.orden_paricion.toUpperCase() !== first.metadata.orden_paricion.toUpperCase()) {
@@ -253,16 +231,11 @@ export function usePar01Pages() {
         appendPage(page);
 
         return true;
-      } catch (err) {
-        const error = err as { response?: { data?: { message?: string } }; message?: string };
-        setPageError(error.response?.data?.message || error.message || 'No se pudo analizar la hoja.');
+      });
 
-        return false;
-      } finally {
-        setIsIdentifying(false);
-      }
+      return added === true;
     },
-    [appendPage]
+    [appendPage, readPage, setPageError]
   );
 
   const removePage = useCallback((key: string) => setPages((prev) => prev.filter((p) => p.key !== key)), [setPages]);

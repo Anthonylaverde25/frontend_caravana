@@ -55,7 +55,7 @@ const metadata = {
 	observaciones: ''
 };
 // eslint-disable-next-line react-hooks/rules-of-hooks -- React is mocked: the hook is a plain function
-const confirm = () => useCact01Submission().submit(metadata as never, 5, [], []);
+const confirm = () => useCact01Submission().submit(metadata as never, 5, [], [], null);
 
 beforeEach(() => {
 	vi.resetAllMocks();
@@ -89,9 +89,8 @@ it('takes the sheet to the repair screen when the question is cancelled', async 
 });
 
 it('lets through a failure that is not a refusal of the sheet', async () => {
-	const failure = { response: { status: 500 } };
-	h.post.mockRejectedValueOnce(failure);
+	h.post.mockRejectedValueOnce({ message: 'HTTP 500', response: { status: 500 } });
 
-	await expect(confirm()).rejects.toBe(failure);
+	await expect(confirm()).rejects.toMatchObject({ message: 'HTTP 500', refusal: null });
 	expect(h.asked).toEqual([]);
 });
