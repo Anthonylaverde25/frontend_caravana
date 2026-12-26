@@ -7,7 +7,7 @@ import { useBreeds } from '@/features/breeds/hooks/useBreeds';
 import BirthBulkBar from './BirthBulkBar';
 import BirthRollGridBody from './BirthRollGridBody';
 import WeighLaterBar from '@/ui/milestone-weighings/components/WeighLaterBar';
-import type { BirthCellError, BirthRollFemale } from './birthRollTypes';
+import type { BirthCellError, BirthRollFemale } from '@/core/birth-orders/domain/entities/BirthRoll';
 import type { BirthRollState } from './useBirthRollState';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 

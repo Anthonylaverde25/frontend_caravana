@@ -1,6 +1,4 @@
-import type { RegisterBirthsPayload } from '@/features/birth-orders/types';
-import type { BirthRollFemale } from '../grid/birthRollTypes';
-import type { BirthRollState } from '../grid/useBirthRollState';
+import type { BirthRollFemale, RegisterBirthsHeader } from '@/core/birth-orders/domain/entities/BirthRoll';
 
 /** Router state of the entry points: where "Registrar partos" was opened from. */
 export interface RegisterBirthsEntryState {
@@ -9,13 +7,6 @@ export interface RegisterBirthsEntryState {
 
 /** "Registrar partos" of one batch, over Monitoreo Gestacional. */
 export const registerBirthsPath = (batchId: number) => `/gestation/list/${batchId}/register-births`;
-
-/** The data of the registration as a whole: the round is asked on the same screen as the calvings. */
-export interface RegisterBirthsHeader {
-  employeeId: number | null;
-  completedByEmployeeId: number | null;
-  observations: string;
-}
 
 export const emptyRegisterHeader = (defaultEmployeeId: number | null = null): RegisterBirthsHeader => ({
   employeeId: null,
@@ -57,18 +48,3 @@ export function matchesSheetQuery(female: BirthRollFemale, query: BirthSheetQuer
     (query.filter === 'all' || (query.filter === 'stated') === stated)
   );
 }
-
-/**
- * Only the females with a result travel: the ones left empty did not calve yet. Each calving goes to
- * the birth order of its season (its service order), which the season's first calving opens with
- * every female still pregnant in it.
- */
-export const toRegisterPayload = (header: RegisterBirthsHeader, roll: BirthRollState): RegisterBirthsPayload => ({
-  period_start: null,
-  period_end: null,
-  employee_id: header.employeeId,
-  completed_by_employee_id: header.completedByEmployeeId,
-  observations: header.observations.trim() || null,
-  animals: roll.payload(),
-  weighing_incident: roll.incident
-});

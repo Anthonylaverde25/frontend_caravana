@@ -1,25 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router';
 import { Alert, Link } from '@mui/material';
-import type { ServiceOrderHold } from '@/features/birth-orders/hooks/useBirthOrders';
-
-/** The females an open service order keeps out of the calving season, by order. */
-export interface ServiceHeldOrder extends ServiceOrderHold {
-  count: number;
-}
-
-/** Counts the given females by the service order that holds each one. */
-export function countByServiceOrder(femaleIds: number[], held: Map<number, ServiceOrderHold>): ServiceHeldOrder[] {
-  const orders = new Map<number, ServiceHeldOrder>();
-
-  femaleIds.forEach((id) => {
-    const hold = held.get(id);
-
-    if (hold) orders.set(hold.orderId, { ...hold, count: (orders.get(hold.orderId)?.count ?? 0) + 1 });
-  });
-
-  return [...orders.values()];
-}
+import type { ServiceHeldOrder } from '@/core/birth-orders/domain/entities/ServiceOrderHold';
 
 /**
  * Why some pregnant females are not on the screen: first their service order closes, with its

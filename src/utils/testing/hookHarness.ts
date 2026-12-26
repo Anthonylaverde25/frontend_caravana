@@ -37,11 +37,20 @@ const useEffect = (effect: () => void, deps?: unknown[]) => {
 	effects.push(effect);
 };
 
+const useMemo = (compute: () => unknown, deps: unknown[]) => {
+	const slot = slotOf(() => null);
+	const previous = slot.value as { deps: unknown[]; value: unknown } | null;
+
+	if (!previous || deps.some((dep, i) => !Object.is(dep, previous.deps[i]))) slot.value = { deps, value: compute() };
+
+	return (slot.value as { value: unknown }).value;
+};
+
 /** To spread over the real `react` module. */
 export const reactHooks = {
 	useState,
 	useEffect,
-	useMemo: (fn: () => unknown) => fn(),
+	useMemo,
 	useCallback: (fn: unknown) => fn,
 	useRef: (initial: unknown) => slotOf(() => ({ current: initial })).value
 };
@@ -102,3 +111,18 @@ export const unmount = () => {
 
 /** Lets every request and callback already started finish. */
 export const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+/** One element of what a component returned, called as a function. */
+export interface DrawnNode {
+	type: unknown;
+	props: Record<string, unknown> & { children?: unknown };
+}
+
+/** Every element of the tree, in order. A component inside it is not entered: it is one more node. */
+export const nodesOf = (node: unknown): DrawnNode[] => {
+	if (Array.isArray(node)) return node.flatMap(nodesOf);
+
+	if (!node || typeof node !== 'object') return [];
+
+	return [node as DrawnNode, ...nodesOf((node as DrawnNode).props?.children)];
+};

@@ -5,7 +5,7 @@ import { dueLabel, stageLabel } from '../birthOrderFormat';
 import BirthBreedCoatCells, { BirthBreedOption } from './BirthBreedCoatCells';
 import BirthOutcomeCell from './BirthOutcomeCell';
 import BirthSireCell from './BirthSireCell';
-import type { BirthCellError, BirthRollFemale, BirthRollField, BirthRollValue } from './birthRollTypes';
+import type { BirthCellError, BirthRollFemale, BirthRollField, BirthRollValue } from '@/core/birth-orders/domain/entities/BirthRoll';
 import SheetGridStatusCell from '@/components/sheet-grid/SheetGridStatusCell';
 import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';

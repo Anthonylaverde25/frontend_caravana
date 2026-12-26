@@ -3,7 +3,7 @@ import { Box, Divider, MenuItem, TextField } from '@mui/material';
 import type { SireDTO } from '@/core/caravans/domain/entities/Caravan';
 import type { PaternitySireOption } from '@/features/paternity/hooks/usePendingPaternities';
 import { canSire, castrationHint, conceptionWindowFor } from '@/features/paternity/sireEligibility';
-import { suggestedSire } from './birthRollTypes';
+import { suggestedSire } from '@/core/birth-orders/domain/rules/birthFemales';
 
 interface BirthSireCellProps {
   sires: SireDTO[];

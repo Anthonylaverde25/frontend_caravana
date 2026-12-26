@@ -22,7 +22,7 @@ import SheetGridGroupRow from '@/components/sheet-grid/SheetGridGroupRow';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import PregnantFemaleSelectRow from './PregnantFemaleSelectRow';
 import ServiceHeldNotice from './ServiceHeldNotice';
-import type { FemaleBatchGroup } from './usePregnantFemalesByBatch';
+import type { FemaleBatchGroup } from '@/core/birth-orders/domain/rules/birthFemales';
 
 type Height = number | string | Partial<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl', number | string>>;
 type StageFilter = 'ALL' | 'head' | 'body' | 'tail';

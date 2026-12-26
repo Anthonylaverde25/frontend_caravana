@@ -2,7 +2,8 @@ import React from 'react';
 import { Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import { dueLabel, stageLabel, useBirthOrderTableStyles } from '../birthOrderFormat';
-import { suggestedSire, type BirthRollFemale } from '../grid/birthRollTypes';
+import type { BirthRollFemale } from '@/core/birth-orders/domain/entities/BirthRoll';
+import { suggestedSire } from '@/core/birth-orders/domain/rules/birthFemales';
 
 /**
  * The females of an order, read-only: an order declares nothing per female — what happened to each

@@ -3,15 +3,15 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Box, Button, CircularProgress, Stack } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ViewLayout from '@/components/ViewLayout';
+import type { BirthOrderStart } from '@/core/birth-orders/domain/entities/BirthOrderStart';
+import { femalesOfOrder } from '@/core/birth-orders/domain/rules/birthFemales';
+import { startFromDraft } from '@/core/birth-orders/domain/rules/birthOrderStart';
 import { useCompany } from '@/contexts/CompanyContext';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useBirthOrder } from '@/features/birth-orders/hooks/useBirthOrder';
-import { useCreateBirthOrder, useIssueBirthOrder, useUpdateBirthOrderDraft } from '@/features/birth-orders/hooks/useBirthOrderMutations';
+import { useSaveBirthOrder } from '@/features/birth-orders/hooks/useSaveBirthOrder';
 import BirthOrderSummaryCard from '../components/confirm/BirthOrderSummaryCard';
 import BirthOrderFemalesList from '../components/confirm/BirthOrderFemalesList';
-import { femaleFromOrderAnimal, type BirthRollFemale } from '../components/grid/birthRollTypes';
-import { femaleFromCaravan } from '../components/start/usePregnantFemalesByBatch';
-import { BirthOrderStart, startFromDraft, toOrderPayload } from '../components/start/birthOrderStart';
 
 const actionSx = { textTransform: 'none', fontWeight: 600, borderRadius: '6px' } as const;
 
@@ -44,37 +44,17 @@ export const BirthOrderConfirmView: React.FC = () => {
     navigate(startPath, { replace: true });
   }, [start, draft, draftId]);
 
-  const females = useMemo<BirthRollFemale[]>(() => {
-    if (!start) return [];
-
-    const byId = new Map(caravans.map((c) => [c.id, c]));
-    const fromDraft = new Map((draft?.animals ?? []).map((a) => [a.caravan_id, a]));
-
-    return start.motherIds
-      .map((id) => (byId.get(id) ? femaleFromCaravan(byId.get(id)!) : fromDraft.get(id) ? femaleFromOrderAnimal(fromDraft.get(id)!) : null))
-      .filter((f): f is BirthRollFemale => f !== null);
-  }, [start, caravans, draft]);
-
-  const create = useCreateBirthOrder();
-  const update = useUpdateBirthOrderDraft();
-  const issue = useIssueBirthOrder();
-
+  const females = useMemo(
+    () => (start ? femalesOfOrder(start.motherIds, caravans, draft?.animals ?? []) : []),
+    [start, caravans, draft]
+  );
   const batches = useMemo(() => [...new Set(females.map((f) => f.batchName ?? 'Sin lote'))], [females]);
-  const isPending = create.isPending || update.isPending || issue.isPending;
-  const done = (orderId: number) => navigate(`/birth-orders?orderId=${orderId}`);
+  const { mutate: save, isPending } = useSaveBirthOrder();
 
-  const saveOrder = (andIssue: boolean) => {
+  const saveOrder = (issue: boolean) => {
     if (!start) return;
 
-    if (draftId) {
-      update.mutate(
-        { id: draftId, payload: toOrderPayload(start, false) },
-        { onSuccess: (order) => (andIssue ? issue.mutate(order.id, { onSuccess: () => done(order.id) }) : done(order.id)) }
-      );
-      return;
-    }
-
-    create.mutate(toOrderPayload(start, andIssue), { onSuccess: (order) => done(order.id) });
+    save({ start, draftId, issue }, { onSuccess: (orderId) => navigate(`/birth-orders?orderId=${orderId}`) });
   };
 
   return (

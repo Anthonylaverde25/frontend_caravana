@@ -2,7 +2,7 @@ import React from 'react';
 import { Checkbox, TableCell, TableRow, Typography } from '@mui/material';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import { dueLabel, stageLabel } from '../birthOrderFormat';
-import type { BirthRollFemale } from '../grid/birthRollTypes';
+import type { BirthRollFemale } from '@/core/birth-orders/domain/entities/BirthRoll';
 
 interface PregnantFemaleSelectRowProps {
   female: BirthRollFemale;

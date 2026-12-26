@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import axiosInstance from '@/utils/axios';
 import { useCompany } from '@/contexts/CompanyContext';
+import type { ServiceOrderHold } from '@/core/birth-orders/domain/entities/ServiceOrderHold';
 import type { BirthOrderSummary, BirthOrderWithRoll } from '../types';
 
 export const BIRTH_ORDERS_KEY = 'birth-orders';
@@ -28,13 +29,7 @@ export function useBirthOrdersWithRoll() {
   });
 }
 
-/** Females held by an open birth order, by caravan id: a new order does not offer them. */
-/** The service order that keeps a pregnant female out of the calving season until it closes. */
-export interface ServiceOrderHold {
-  orderId: number;
-  code: string;
-}
-
+/** Pregnant females whose service order is not closed yet, by caravan id. */
 export function useMothersInOpenService() {
   const { activeCompanyId } = useCompany();
 
@@ -49,6 +44,7 @@ export function useMothersInOpenService() {
   });
 }
 
+/** Females held by an open birth order, by caravan id: a new order does not offer them. */
 export function useOpenBirthOrderMothers() {
   const { activeCompanyId } = useCompany();
 

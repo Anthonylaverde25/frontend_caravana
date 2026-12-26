@@ -5,7 +5,7 @@ import FullScreenEntryBar from '@/components/FullScreenEntryBar';
 import { useCompany } from '@/contexts/CompanyContext';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import BirthRollGrid from '../grid/BirthRollGrid';
-import { isDeclared } from '../grid/birthRollTypes';
+import { isDeclared } from '@/core/birth-orders/domain/rules/birthRow';
 import { useBirthRollState } from '../grid/useBirthRollState';
 import RegisterBirthsContextCard from './RegisterBirthsContextCard';
 import RegisterBirthsRoundCard from './RegisterBirthsRoundCard';

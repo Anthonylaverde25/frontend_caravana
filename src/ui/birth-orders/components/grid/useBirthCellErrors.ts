@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { birthRowErrors } from '@/features/birth-orders/types';
-import { cellErrorsByFemale, type BirthCellError, type BirthRollFemale, type BirthRollValue } from './birthRollTypes';
+import type { BirthCellError, BirthRollFemale, BirthRollValue } from '@/core/birth-orders/domain/entities/BirthRoll';
+import { BirthOrderRejectedError } from '@/core/birth-orders/domain/errors/BirthOrderErrors';
+import { cellErrorsByFemale } from '@/core/birth-orders/domain/rules/refusedBirths';
 import type { BirthRollState } from './useBirthRollState';
 
 /**
@@ -9,7 +10,10 @@ import type { BirthRollState } from './useBirthRollState';
  * still wrong. Returns the roll state to hand to the grid, with its edits wired to the clearing.
  */
 export function useBirthCellErrors(error: unknown, females: BirthRollFemale[], roll: BirthRollState) {
-  const fromServer = useMemo(() => cellErrorsByFemale(birthRowErrors(error), females), [error, females]);
+  const fromServer = useMemo(
+    () => (error instanceof BirthOrderRejectedError ? cellErrorsByFemale(error.rows, females) : {}),
+    [error, females]
+  );
   const [errors, setErrors] = useState<Record<number, BirthCellError[]>>(fromServer);
 
   useEffect(() => setErrors(fromServer), [fromServer]);

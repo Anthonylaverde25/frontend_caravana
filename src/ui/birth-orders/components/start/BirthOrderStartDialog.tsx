@@ -4,6 +4,8 @@ import { Alert, Box, CircularProgress, Dialog, Paper, Slide, Stack, TextField, T
 import type { TransitionProps } from '@mui/material/transitions';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
+import { type BirthOrderHeader, type BirthOrderStart, emptyBirthHeader } from '@/core/birth-orders/domain/entities/BirthOrderStart';
+import { startProblems } from '@/core/birth-orders/domain/rules/birthOrderStart';
 import FullScreenEntryBar from '@/components/FullScreenEntryBar';
 import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { useCompany } from '@/contexts/CompanyContext';
@@ -12,7 +14,6 @@ import { useMothersInOpenService, useOpenBirthOrderMothers } from '@/features/bi
 import { filledInputProps, sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import PregnantFemalesByBatchSelector from './PregnantFemalesByBatchSelector';
 import { usePregnantFemalesByBatch } from './usePregnantFemalesByBatch';
-import { BirthOrderHeader, BirthOrderStart, emptyBirthHeader } from './birthOrderStart';
 
 /** The slide-up of the Material UI full-screen dialog. */
 const SlideUp = forwardRef(function SlideUp(props: TransitionProps & { children: React.ReactElement }, ref: React.Ref<unknown>) {
@@ -71,9 +72,7 @@ export const BirthOrderStartDialog: React.FC<BirthOrderStartDialogProps> = ({ op
   const available = useMemo(() => new Set(groups.flatMap((g) => g.females.map((f) => f.caravanId))), [groups]);
   const chosen = motherIds.filter((id) => available.has(id) || isLoading);
 
-  const problems: string[] = [];
-  if (chosen.length === 0) problems.push('Elegí al menos un vientre preñado.');
-  if (header.periodStart && header.periodEnd && header.periodEnd < header.periodStart) problems.push('El período termina antes de empezar.');
+  const problems = startProblems(chosen, header);
 
   const proceed = () => {
     if (problems.length > 0) {

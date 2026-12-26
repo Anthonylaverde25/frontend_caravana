@@ -13,6 +13,7 @@ import {
   Typography
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { BirthOrderRejectedError } from '@/core/birth-orders/domain/errors/BirthOrderErrors';
 import type { BirthOrderSummary } from '@/features/birth-orders/types';
 import { useIssueBirthOrder } from '@/features/birth-orders/hooks/useBirthOrderMutations';
 import TransferOrderStatusChip from '@/ui/transfer-orders/components/TransferOrderStatusChip';
@@ -47,7 +48,7 @@ export const BirthOrderIssueDialog: React.FC<BirthOrderIssueDialogProps> = ({ or
     onClose();
   };
 
-  const error = (issue.error as { response?: { data?: { message?: string } } } | null)?.response?.data?.message;
+  const error = issue.error instanceof BirthOrderRejectedError ? issue.error.summary : null;
 
   return (
     <Dialog

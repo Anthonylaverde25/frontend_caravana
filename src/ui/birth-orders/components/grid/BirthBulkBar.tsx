@@ -2,7 +2,8 @@ import React from 'react';
 import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { toast } from 'sonner';
 import type { BirthOutcome } from '@/features/birth-orders/types';
-import { type BirthRollFemale, type BirthRollValue, emptyBirthValue, isDeclared } from './birthRollTypes';
+import { type BirthRollFemale, type BirthRollValue, emptyBirthValue } from '@/core/birth-orders/domain/entities/BirthRoll';
+import { isDeclared } from '@/core/birth-orders/domain/rules/birthRow';
 import type { BirthRollState } from './useBirthRollState';
 
 interface BirthBulkBarProps {

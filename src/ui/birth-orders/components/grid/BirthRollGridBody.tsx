@@ -3,7 +3,7 @@ import { TableBody } from '@mui/material';
 import SheetGridGroupRow from '@/components/sheet-grid/SheetGridGroupRow';
 import BirthRollGridRow from './BirthRollGridRow';
 import type { BirthBreedOption } from './BirthBreedCoatCells';
-import type { BirthCellError, BirthRollFemale } from './birthRollTypes';
+import type { BirthCellError, BirthRollFemale } from '@/core/birth-orders/domain/entities/BirthRoll';
 import type { BirthRollState } from './useBirthRollState';
 import type { PaternitySireOption } from '@/features/paternity/hooks/usePendingPaternities';
 import { useCalfBreedProposals } from '@/features/birth-orders/hooks/useCalfBreedProposals';

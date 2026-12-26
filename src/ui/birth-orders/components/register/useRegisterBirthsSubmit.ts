@@ -1,9 +1,9 @@
 import { toast } from 'sonner';
+import { roundBlocker, toRegisterPayload } from '@/core/birth-orders/domain/rules/birthRound';
 import { useRegisterBirths } from '@/features/birth-orders/hooks/useBirthOrderMutations';
-import type { BirthRollFemale } from '../grid/birthRollTypes';
+import type { BirthRollFemale, RegisterBirthsHeader } from '@/core/birth-orders/domain/entities/BirthRoll';
 import { useBirthCellErrors } from '../grid/useBirthCellErrors';
 import type { BirthRollState } from '../grid/useBirthRollState';
-import { toRegisterPayload, type RegisterBirthsHeader } from './registerBirths';
 
 interface UseRegisterBirthsSubmitArgs {
   females: BirthRollFemale[];
@@ -22,17 +22,14 @@ export function useRegisterBirthsSubmit({ females, roll, header, onDone }: UseRe
   const { errors, state } = useBirthCellErrors(register.error, females, roll);
 
   const submit = () => {
-    if (roll.resolved.length === 0) {
-      toast.warning('Marcá el resultado de al menos un vientre. Los que quedan sin resultado no se registran.');
+    const blocker = roundBlocker(roll.resolved.length, roll.problems, 'no se registran');
+
+    if (blocker) {
+      toast.warning(blocker);
       return;
     }
 
-    if (roll.problems.length > 0) {
-      toast.warning(`Revisá ${roll.problems.length} fila(s) antes de registrar: ${roll.problems[0]}`);
-      return;
-    }
-
-    register.mutate(toRegisterPayload(header, roll), { onSuccess: (result) => onDone(result.order.id) });
+    register.mutate(toRegisterPayload(header, roll.payload(), roll.incident), { onSuccess: (result) => onDone(result.order.id) });
   };
 
   return { submit, errors, state, isSaving: register.isPending, statedCount: roll.resolved.length };

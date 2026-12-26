@@ -3,9 +3,10 @@ import { useCompany } from '@/contexts/CompanyContext';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useBatch } from '@/features/batches/hooks/useBatch';
 import { useMothersInOpenService, useOpenBirthOrderMothers } from '@/features/birth-orders/hooks/useBirthOrders';
-import type { BirthRollFemale } from '../grid/birthRollTypes';
-import { countByServiceOrder, type ServiceHeldOrder } from '../start/ServiceHeldNotice';
-import { femaleFromCaravan, NO_HOLDS, pregnantFemalesOf } from '../start/usePregnantFemalesByBatch';
+import type { BirthRollFemale } from '@/core/birth-orders/domain/entities/BirthRoll';
+import type { ServiceHeldOrder } from '@/core/birth-orders/domain/entities/ServiceOrderHold';
+import { byBatchThenDue, countByServiceOrder, femaleFromCaravan, pregnantFemalesOf } from '@/core/birth-orders/domain/rules/birthFemales';
+import { NO_HOLDS } from '../start/usePregnantFemalesByBatch';
 
 export interface RegisterBirthsFemales {
   /** The pregnant females of the sheet, by batch and soonest due first. */
@@ -17,11 +18,6 @@ export interface RegisterBirthsFemales {
   heldByService: ServiceHeldOrder[];
   isLoading: boolean;
 }
-
-const byBatchThenDue = (a: BirthRollFemale, b: BirthRollFemale): number =>
-  (a.batchName ?? '').localeCompare(b.batchName ?? '') ||
-  (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999') ||
-  a.identification.localeCompare(b.identification);
 
 /**
  * The pregnant females of the sheet: the ones of one batch (Monitoreo Gestacional) or of every batch

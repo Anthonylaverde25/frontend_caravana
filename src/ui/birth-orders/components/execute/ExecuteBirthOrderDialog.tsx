@@ -4,11 +4,12 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { toast } from 'sonner';
 import { useCompany } from '@/contexts/CompanyContext';
 import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
+import { openFemalesOf } from '@/core/birth-orders/domain/rules/birthFemales';
+import { roundBlocker } from '@/core/birth-orders/domain/rules/birthRound';
 import type { BirthOrder } from '@/features/birth-orders/types';
-import { birthOrderErrorMessage, isOpenBirthLine } from '@/features/birth-orders/types';
+import { birthOrderErrorMessage } from '@/features/birth-orders/types';
 import { useExecuteBirthOrder } from '@/features/birth-orders/hooks/useBirthOrderMutations';
 import BirthRollGrid from '../grid/BirthRollGrid';
-import { femaleFromOrderAnimal } from '../grid/birthRollTypes';
 import { useBirthCellErrors } from '../grid/useBirthCellErrors';
 import { useBirthRollState } from '../grid/useBirthRollState';
 
@@ -29,18 +30,7 @@ const ExecuteBirthOrderContent: React.FC<{ order: BirthOrder; onClose: () => voi
   const [completedByEmployeeId, setCompletedByEmployeeId] = useState<number | null>(
     () => activeEmployeeId ?? order.assignee?.id ?? null
   );
-  const females = useMemo(
-    () =>
-      order.animals
-        .filter((a) => isOpenBirthLine(a.status))
-        .sort(
-          (a, b) =>
-            Number(b.status === 'OVERDUE') - Number(a.status === 'OVERDUE') ||
-            (a.estimated_due_date ?? '9999').localeCompare(b.estimated_due_date ?? '9999')
-        )
-        .map(femaleFromOrderAnimal),
-    [order.animals]
-  );
+  const females = useMemo(() => openFemalesOf(order.animals), [order.animals]);
   const roll = useBirthRollState(females);
   const { errors, state, refusedRows } = useBirthCellErrors(execute.error, females, roll);
   const rowErrorCount = Object.keys(errors).length;
@@ -48,13 +38,10 @@ const ExecuteBirthOrderContent: React.FC<{ order: BirthOrder; onClose: () => voi
 
   // Validated on click, never by disabling the button: the warning says what is missing.
   const submit = () => {
-    if (roll.resolved.length === 0) {
-      toast.warning('Marcá el resultado de al menos un vientre. Los que quedan sin resultado siguen pendientes.');
-      return;
-    }
+    const blocker = roundBlocker(roll.resolved.length, roll.problems, 'siguen pendientes');
 
-    if (roll.problems.length > 0) {
-      toast.warning(`Revisá ${roll.problems.length} fila(s) antes de registrar: ${roll.problems[0]}`);
+    if (blocker) {
+      toast.warning(blocker);
       return;
     }
 

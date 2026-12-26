@@ -2,8 +2,9 @@ import React from 'react';
 import { Alert, Box, Paper, Stack, Typography } from '@mui/material';
 import { useBatch } from '@/features/batches/hooks/useBatch';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
-import type { BirthRollFemale } from '../grid/birthRollTypes';
-import ServiceHeldNotice, { type ServiceHeldOrder } from '../start/ServiceHeldNotice';
+import type { BirthRollFemale } from '@/core/birth-orders/domain/entities/BirthRoll';
+import type { ServiceHeldOrder } from '@/core/birth-orders/domain/entities/ServiceOrderHold';
+import ServiceHeldNotice from '../start/ServiceHeldNotice';
 import BirthWindowBar from './BirthWindowBar';
 
 interface RegisterBirthsContextCardProps {

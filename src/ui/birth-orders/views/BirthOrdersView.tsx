@@ -17,7 +17,7 @@ import BirthOrderDetailDrawer from '../components/BirthOrderDetailDrawer';
 import BirthOrderIssueDialog from '../components/BirthOrderIssueDialog';
 import BirthOrderStartDialog from '../components/start/BirthOrderStartDialog';
 import RegisterBirthsDialog from '../components/register/RegisterBirthsDialog';
-import { emptyBirthHeader, type BirthFormMode, type BirthOrderStart } from '../components/start/birthOrderStart';
+import { emptyBirthHeader, type BirthOrderStart } from '@/core/birth-orders/domain/entities/BirthOrderStart';
 
 /**
  * Every birth order of the company, in every state, and the two ways a calving season is loaded:
@@ -29,7 +29,7 @@ import { emptyBirthHeader, type BirthFormMode, type BirthOrderStart } from '../c
  * (`starting`) the list sits under the full-screen dialog: a new order preselects the pregnant
  * females of `?batchId=`; a registration is scoped to that batch, or covers every batch without it.
  */
-export const BirthOrdersView: React.FC<{ starting?: BirthFormMode }> = ({ starting }) => {
+export const BirthOrdersView: React.FC<{ starting?: 'order' | 'register' }> = ({ starting }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();

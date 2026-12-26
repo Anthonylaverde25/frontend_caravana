@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Stack, Tooltip, Typography } from '@mui/material';
 import { GESTATION_STAGE_LABELS } from '@/features/birth-orders/types';
 import { daysToDue, formatDate } from '../birthOrderFormat';
-import type { BirthRollFemale } from '../grid/birthRollTypes';
+import type { BirthRollFemale } from '@/core/birth-orders/domain/entities/BirthRoll';
 
 interface BirthWindowBarProps {
   females: BirthRollFemale[];

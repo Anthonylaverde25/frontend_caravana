@@ -2,7 +2,7 @@ import React from 'react';
 import { Button, Paper, Stack, TextField, Typography } from '@mui/material';
 import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { filledInputProps, sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
-import type { RegisterBirthsHeader } from './registerBirths';
+import type { RegisterBirthsHeader } from '@/core/birth-orders/domain/entities/BirthRoll';
 
 interface RegisterBirthsRoundCardProps {
   roundDate: string;

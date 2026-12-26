@@ -1,19 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import axiosInstance from '@/utils/axios';
-import {
-  BirthOrder,
-  BirthResult,
-  EmitBirthOrderPayload,
-  ExecuteBirthOrderBody,
-  RegisterBirthsPayload,
-  RegisterBirthsResult,
-  birthOrderErrorMessage
-} from '../types';
+import { birthOrderRepository } from '../birthOrderRepository';
+import { BirthOrder, BirthResult, ExecuteBirthOrderBody, RegisterBirthsPayload, birthOrderErrorMessage } from '../types';
 import { BIRTH_ORDERS_KEY } from './useBirthOrders';
 
 /** Every change to an order can change the list, the detail and, once calves are born, the herd. */
-const useInvalidateOrders = () => {
+export const useInvalidateBirthOrders = () => {
   const queryClient = useQueryClient();
 
   return (alsoLivestock = false) => {
@@ -30,46 +23,15 @@ const useInvalidateOrders = () => {
 const toastWarnings = (result: BirthResult) =>
   (result.warnings ?? []).slice(0, 4).forEach((warning) => toast.warning(warning.message, { duration: 8000 }));
 
-/** "Guardar borrador" or "Crear y emitir". */
-export function useCreateBirthOrder() {
-  const invalidate = useInvalidateOrders();
-
-  return useMutation({
-    mutationFn: async (payload: EmitBirthOrderPayload): Promise<BirthOrder> =>
-      (await axiosInstance.post<BirthOrder>('/birth-orders', payload)).data,
-    onSuccess: (order) => {
-      invalidate();
-      toast.success(order.status === 'DRAFT' ? `Borrador ${order.code} guardado` : `Orden ${order.code} emitida`);
-    },
-    onError: (error) => toast.error(birthOrderErrorMessage(error, 'No se pudo crear la orden de parición'))
-  });
-}
-
-/** "Guardar cambios" on a draft. */
-export function useUpdateBirthOrderDraft() {
-  const invalidate = useInvalidateOrders();
-
-  return useMutation({
-    mutationFn: async ({ id, payload }: { id: number; payload: EmitBirthOrderPayload }): Promise<BirthOrder> =>
-      (await axiosInstance.put<BirthOrder>(`/birth-orders/${id}`, payload)).data,
-    onSuccess: (order) => {
-      invalidate();
-      toast.success(`Borrador ${order.code} actualizado`);
-    },
-    onError: (error) => toast.error(birthOrderErrorMessage(error, 'No se pudo guardar el borrador'))
-  });
-}
-
 /**
  * "Registrar partos": the calvings already happened. The free females go into a new order, born
  * executed; the ones an open order holds are registered in it. Row errors stay on the grid.
  */
 export function useRegisterBirths() {
-  const invalidate = useInvalidateOrders();
+  const invalidate = useInvalidateBirthOrders();
 
   return useMutation({
-    mutationFn: async (payload: RegisterBirthsPayload): Promise<RegisterBirthsResult> =>
-      (await axiosInstance.post<RegisterBirthsResult>('/birth-orders/register', payload)).data,
+    mutationFn: (payload: RegisterBirthsPayload) => birthOrderRepository.register(payload),
     onSuccess: (result) => {
       invalidate(true);
       result.orders.forEach((order) => {
@@ -83,10 +45,10 @@ export function useRegisterBirths() {
 
 /** Draft → issued: from here it holds its females and can be printed and executed. */
 export function useIssueBirthOrder() {
-  const invalidate = useInvalidateOrders();
+  const invalidate = useInvalidateBirthOrders();
 
   return useMutation({
-    mutationFn: async (id: number): Promise<BirthOrder> => (await axiosInstance.post<BirthOrder>(`/birth-orders/${id}/issue`)).data,
+    mutationFn: (id: number) => birthOrderRepository.issue(id),
     onSuccess: (order) => {
       invalidate();
       toast.success(`Orden ${order.code} emitida`);
@@ -97,7 +59,7 @@ export function useIssueBirthOrder() {
 
 /** Stamps `printed_at`. Silent: printing is the operator's act, this only records it. */
 export function useMarkBirthOrderPrinted() {
-  const invalidate = useInvalidateOrders();
+  const invalidate = useInvalidateBirthOrders();
 
   return useMutation({
     mutationFn: async (id: number): Promise<BirthOrder> => (await axiosInstance.post<BirthOrder>(`/birth-orders/${id}/printed`)).data,
@@ -106,7 +68,7 @@ export function useMarkBirthOrderPrinted() {
 }
 
 export function useCancelBirthOrder() {
-  const invalidate = useInvalidateOrders();
+  const invalidate = useInvalidateBirthOrders();
 
   return useMutation({
     mutationFn: async ({ id, reason }: { id: number; reason: string | null }): Promise<BirthOrder> =>
@@ -120,7 +82,7 @@ export function useCancelBirthOrder() {
 }
 
 export function useCloseIncompleteBirthOrder() {
-  const invalidate = useInvalidateOrders();
+  const invalidate = useInvalidateBirthOrders();
 
   return useMutation({
     mutationFn: async ({
@@ -148,7 +110,7 @@ export function useCloseIncompleteBirthOrder() {
 
 /** Assigns or clears the responsible staff member for an active birth order. */
 export function useAssignBirthOrder() {
-  const invalidate = useInvalidateOrders();
+  const invalidate = useInvalidateBirthOrders();
 
   return useMutation({
     mutationFn: async ({ id, employee_id }: { id: number; employee_id: number | null }): Promise<BirthOrder> =>
@@ -167,7 +129,7 @@ export function useAssignBirthOrder() {
 
 /** Records that a firm birth order was communicated via WhatsApp to a staff member. */
 export function useRecordBirthOrderWhatsAppNotification() {
-  const invalidate = useInvalidateOrders();
+  const invalidate = useInvalidateBirthOrders();
 
   return useMutation({
     mutationFn: async ({ id, employee_id }: { id: number; employee_id: number }): Promise<BirthOrder> =>
@@ -182,11 +144,10 @@ export function useRecordBirthOrderWhatsAppNotification() {
  * uses. Row errors come back for the grid to mark; they are not toasted.
  */
 export function useExecuteBirthOrder() {
-  const invalidate = useInvalidateOrders();
+  const invalidate = useInvalidateBirthOrders();
 
   return useMutation({
-    mutationFn: async ({ id, body }: { id: number; body: ExecuteBirthOrderBody }): Promise<BirthResult> =>
-      (await axiosInstance.post<{ data: BirthResult }>(`/birth-orders/${id}/execute`, body)).data.data,
+    mutationFn: ({ id, body }: { id: number; body: ExecuteBirthOrderBody }) => birthOrderRepository.execute(id, body),
     onSuccess: (result) => {
       invalidate(true);
       const order = result.birth_order;

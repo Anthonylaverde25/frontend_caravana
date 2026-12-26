@@ -3,7 +3,7 @@ import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useEmployeeOptions } from '@/features/employees/hooks/useEmployeeOptions';
 import { periodOf } from '../birthOrderFormat';
-import type { BirthOrderStart } from '../start/birthOrderStart';
+import type { BirthOrderStart } from '@/core/birth-orders/domain/entities/BirthOrderStart';
 
 interface BirthOrderSummaryCardProps {
   start: BirthOrderStart;
