@@ -50,6 +50,7 @@ const useMemo = (compute: () => unknown, deps: unknown[]) => {
 export const reactHooks = {
 	useState,
 	useEffect,
+	useLayoutEffect: useEffect,
 	useMemo,
 	useCallback: (fn: unknown) => fn,
 	useRef: (initial: unknown) => slotOf(() => ({ current: initial })).value

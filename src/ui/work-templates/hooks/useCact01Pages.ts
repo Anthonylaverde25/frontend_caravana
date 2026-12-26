@@ -1,6 +1,9 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import axiosInstance from '@/utils/axios';
 import type { Cact01Metadata, Cact01Page, Cact01Row } from '../components/scan/types';
+import { normalizeDestinationKey } from '@/core/work-templates/domain/rules/destinationKey';
+
+export { normalizeDestinationKey };
 
 export const CACT01_CODE = 'CACT-01';
 const MANUAL_PAGE_KEY = 'manual';
@@ -23,23 +26,6 @@ export const emptyCact01Metadata = (): Cact01Metadata => ({
   orden_transferencia: '',
 });
 
-/**
- * Batch names come off paper, so the comparison has to survive the ways a scan mangles
- * them: casing, stray spaces and — the one that actually bites — accents. A sheet read
- * as "RECRIA NORTE" has to meet a batch stored as "Recría Norte", or every destination
- * comes back as "create a new batch" and the source is never found at all.
- *
- * Used both as the key that joins rows to destinations and as the yardstick for matching
- * a name against the batches of the company, so the two can never drift apart.
- */
-export const normalizeDestinationKey = (raw: unknown): string =>
-  String(raw ?? '')
-    .normalize('NFD')
-    // Strip combining marks: á → a, ñ → n.
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toUpperCase();
 
 /** Accepts the DD/MM/YYYY written on the sheet or an ISO date; anything else falls back to today. */
 const normalizeDate = (raw?: string | null): string => {

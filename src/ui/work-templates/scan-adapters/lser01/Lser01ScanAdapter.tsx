@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Box, Button } from '@mui/material';
 import {
+	checkLser01,
+	emptyLser01Metadata,
+	lser01RowKey,
+	splitBullTags,
+	withBatchesResolved
+} from '@/core/work-templates/domain/rules/lser01Sheet';
+import {
 	Lser01RepairDialog,
 	ScanLser01MetadataHeader,
 	ScanLser01Table,
@@ -8,10 +15,10 @@ import {
 	type WorkTemplateScanRow
 } from '../../components/scan';
 import { fromCodedErrors } from '../../components/scan/issues';
-import { emptyLser01Metadata, splitBullTags, useLser01Submission } from '../../hooks/useLser01Submission';
+import { useLser01Submission } from '../../hooks/useLser01Submission';
 import { useLser01Order } from '../../templates/lser01/useLser01Order';
 import { normalizeDateForInput } from '../../utils/normalizeDateForInput';
-import { duplicatedTags, localIssues, pendingRepairErrors, usePendingLoad, validationOf } from '../shared';
+import { localIssues, pendingRepairErrors, usePendingLoad } from '../shared';
 import { useEditableRows } from '../useEditableRows';
 import type { ReadRecord, ScanAdapterProps } from '../types';
 
@@ -36,7 +43,9 @@ export function Lser01ScanAdapter({ code, session, children }: ScanAdapterProps)
 				// The order ID is pre-printed next to its code; the code resolves it when the ID is unreadable.
 				service_order_id: context.service_order_id ? Number(context.service_order_id) || null : null,
 				orden: context.orden || '',
-				start_date: context.start_date ? normalizeDateForInput(context.start_date) : emptyLser01Metadata().start_date,
+				start_date: context.start_date
+					? normalizeDateForInput(context.start_date)
+					: emptyLser01Metadata().start_date,
 				paddock_id: Number.isInteger(paddockId) && paddockId > 0 ? paddockId : null,
 				potrero: context.potrero || '',
 				toros: splitBullTags(context.toros),
@@ -73,46 +82,12 @@ export function Lser01ScanAdapter({ code, session, children }: ScanAdapterProps)
 
 	// A batch written by name instead of its ID (or a simulated sheet) resolves to the order's batch.
 	useEffect(() => {
-		if (sheet.batches.length === 0) return;
+		const resolved = withBatchesResolved(rows, sheet.batches);
 
-		const idOf = (written: string) => sheet.batches.find((b) => b.name.trim().toLowerCase() === written.trim().toLowerCase())?.id;
-		const pending = rows.some((r) => r.lote_id && !/^\d+$/.test(r.lote_id.trim()) && idOf(r.lote_id));
-
-		if (pending) {
-			table.setRows(
-				rows.map((r) => {
-					const id = r.lote_id && !/^\d+$/.test(r.lote_id.trim()) ? idOf(r.lote_id) : undefined;
-					return id ? { ...r, lote_id: String(id) } : r;
-				})
-			);
-		}
+		if (resolved) table.setRows(resolved);
 	}, [sheet.batches, rows, table.setRows]);
 
-	const validation = useMemo(() => {
-		const errors: string[] = [];
-		const warnings: string[] = [];
-
-		if (!metadata.service_order_id) errors.push('Elegí la orden de servicio planificada de la planilla');
-
-		if (metadata.toros.length === 0) errors.push('Anotá los toros que salieron');
-
-		if (!metadata.start_date) errors.push('Fecha de salida de los toros requerida');
-
-		const unreadable = rows.filter((r) => r.caravana.trim() && r.lote_id?.trim() && !/^\d+$/.test(r.lote_id.trim()));
-
-		if (unreadable.length > 0)
-			errors.push(`Lote ilegible en ${unreadable.map((r) => r.caravana).join(', ')}: elegí el lote de la orden`);
-
-		const femaleTags = rows.map((r) => r.caravana.trim().toUpperCase()).filter(Boolean);
-
-		if (femaleTags.length === 0) errors.push('Sin vientres registrados en la planilla');
-
-		const duplicates = duplicatedTags(femaleTags);
-
-		if (duplicates.length > 0) warnings.push(`Caravanas duplicadas: ${duplicates.join(', ')}`);
-
-		return validationOf(errors, warnings, femaleTags.length);
-	}, [metadata, rows]);
+	const validation = useMemo(() => checkLser01(metadata, rows), [metadata, rows]);
 
 	const issues = useMemo(() => {
 		const { header, byRow } = pendingRepairErrors(lser01.repair);
@@ -121,10 +96,10 @@ export function Lser01ScanAdapter({ code, session, children }: ScanAdapterProps)
 			...fromCodedErrors(
 				header,
 				byRow,
-				rows.map((r, i) => ({ id: lser01.rowKey(r, i), tag: r.caravana }))
+				rows.map((r, i) => ({ id: lser01RowKey(r, i), tag: r.caravana }))
 			)
 		];
-	}, [validation, session.errorMessage, lser01.repair, lser01.rowKey, rows]);
+	}, [validation, session.errorMessage, lser01.repair, rows]);
 
 	// Stable: the header resolves the order and the paddock by what was read inside effects.
 	const handleMetadataChange = useCallback(
@@ -134,7 +109,7 @@ export function Lser01ScanAdapter({ code, session, children }: ScanAdapterProps)
 	);
 
 	const handleRowChange = (index: number, field: keyof WorkTemplateScanRow, value: unknown) => {
-		if (lser01.repair && rows[index]) lser01.markRowEdited(rows[index], index);
+		if (lser01.repair && rows[index]) lser01.markRowEdited(lser01RowKey(rows[index], index));
 
 		table.changeCell(index, field, value);
 	};
@@ -193,7 +168,7 @@ export function Lser01ScanAdapter({ code, session, children }: ScanAdapterProps)
 						onDeleteRow={table.deleteRow}
 						rowErrorsById={lser01.repair?.rowErrorsById}
 						editedRowIds={lser01.repair?.editedRowIds}
-						rowKey={lser01.rowKey}
+						rowKey={lser01RowKey}
 					/>
 				</Box>
 			</>
@@ -208,7 +183,7 @@ export function Lser01ScanAdapter({ code, session, children }: ScanAdapterProps)
 				rows={rows}
 				onRowChange={handleRowChange}
 				onDeleteRow={table.deleteRow}
-				rowKey={lser01.rowKey}
+				rowKey={lser01RowKey}
 				issues={issues}
 				isSaving={session.isSaving}
 				onRetry={save}

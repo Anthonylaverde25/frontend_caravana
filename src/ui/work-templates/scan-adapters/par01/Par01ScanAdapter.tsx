@@ -1,18 +1,11 @@
 import { useMemo, useState } from 'react';
+import { checkPar01 } from '@/core/work-templates/domain/rules/par01Sheet';
 import { ScanPar01Workspace } from '../../components/scan/par01/ScanPar01Workspace';
 import { fromCodedErrors } from '../../components/scan/issues';
 import { par01PageFromIdentifyResponse, usePar01Pages } from '../../hooks/usePar01Pages';
 import { usePar01Submission } from '../../hooks/usePar01Submission';
 import { usePar01BirthOrder } from '../../hooks/usePar01BirthOrder';
-import {
-	asReadRows,
-	errorMessageOf,
-	localIssues,
-	simulationPageSvg,
-	simulationPages,
-	usePendingLoad,
-	validationOf
-} from '../shared';
+import { asReadRows, errorMessageOf, localIssues, simulationPageSvg, simulationPages, usePendingLoad } from '../shared';
 import type { ScanAdapterProps } from '../types';
 
 /** PAR-01: a calving round, one or several pages, supervised in place against its birth order. */
@@ -42,34 +35,7 @@ export function Par01ScanAdapter({ code, session, children }: ScanAdapterProps) 
 		}
 	});
 
-	const validation = useMemo(() => {
-		const errors: string[] = [];
-		const warnings: string[] = [];
-		const withMother = par01.rows.filter((r) => r.caravana_madre.trim() !== '');
-		const resolved = withMother.filter((r) => r.resultado.trim() !== '');
-
-		if (!order.code) {
-			warnings.push(
-				'La planilla no trae número de orden de parición: obtené la orden o se creará una al confirmar'
-			);
-		} else if (order.notFound) {
-			errors.push(`La orden ${order.code} no existe: corregí el código o borralo`);
-		} else if (order.order && !order.order.is_open) {
-			errors.push(
-				`La orden ${order.order.code} está ${order.order.status_label.toLowerCase()}: no admite más partos`
-			);
-		}
-
-		if (resolved.length === 0) errors.push('Ningún vientre tiene resultado marcado');
-
-		const withoutDate = resolved.filter((r) => !r.fecha_nacimiento).length;
-
-		if (withoutDate > 0) errors.push(`${withoutDate} vientre(s) con resultado y sin fecha`);
-
-		if (par01.missingPages.length > 0) warnings.push(`Faltan hojas: ${par01.missingPages.join(', ')}`);
-
-		return validationOf(errors, warnings, resolved.length);
-	}, [par01, order]);
+	const validation = useMemo(() => checkPar01(par01, order), [par01, order]);
 
 	const issues = useMemo(() => {
 		const { header, byRowId } = submission.problems;

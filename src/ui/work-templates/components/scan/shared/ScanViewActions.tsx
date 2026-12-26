@@ -2,14 +2,9 @@ import React from 'react';
 import { Box, Button, CircularProgress, MenuItem, Select, Stack, Tooltip, Typography } from '@mui/material';
 import { AutoAwesome as AutoAwesomeIcon, Refresh as RefreshIcon, Save as SaveIcon } from '@mui/icons-material';
 import { ScanIssuesChip, type ScanIssue } from '../issues';
+import type { SheetChecks as ScanValidationResult } from '@/core/work-templates/domain/rules/sheetChecks';
 
-/** What the review's checks say about the current load, whatever the template. */
-export interface ScanValidationResult {
-	isValid: boolean;
-	errors: string[];
-	warnings: string[];
-	validRowsCount: number;
-}
+export type { ScanValidationResult };
 
 const TEMPLATE_OPTIONS: { code: string; label: string }[] = [
 	{ code: 'ING-01', label: 'ING-01 • Compra Directa' },

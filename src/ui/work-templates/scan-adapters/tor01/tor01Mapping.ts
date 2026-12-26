@@ -85,29 +85,3 @@ export const newTor01Row = (position: number): WorkTemplateScanRow => ({
 	observations: '',
 	confidence: 1.0
 });
-
-const numberOrNull = (value: unknown) => (value !== '' && value !== null ? parseFloat(String(value)) : null);
-const textOrNull = (value: unknown) => (value ? String(value).trim() : null);
-
-/** Body of POST /work-templates/tor-01/process. */
-export const tor01Payload = (metadata: Tor01Metadata, rows: WorkTemplateScanRow[]) => ({
-	evaluation_date: metadata.evaluation_date || today(),
-	veterinarian_name: metadata.veterinarian_name || null,
-	veterinarian_license: metadata.veterinarian_license || null,
-	sample_round: metadata.sample_round || 1,
-	rows: rows
-		.filter((r) => r.caravana.trim() !== '')
-		.map((r) => ({
-			caravana: r.caravana.trim(),
-			ce_cm: numberOrNull(r.ce_cm),
-			bcs: numberOrNull(r.bcs),
-			libido: textOrNull(r.libido),
-			aplomos: textOrNull(r.aplomos),
-			scrape_collected: Boolean(r.scrape_collected),
-			scrape_tube: textOrNull(r.scrape_tube),
-			serology_collected: Boolean(r.serology_collected),
-			serology_tube: textOrNull(r.serology_tube),
-			physical_verdict: r.physical_verdict ? String(r.physical_verdict).trim() : 'A',
-			observations: textOrNull(r.observations)
-		}))
-});

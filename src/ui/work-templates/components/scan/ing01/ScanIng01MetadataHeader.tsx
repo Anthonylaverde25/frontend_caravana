@@ -1,16 +1,7 @@
 import React, { useState } from 'react';
 import { Autocomplete, Box, Chip, Collapse, IconButton, Stack, TextField, Typography } from '@mui/material';
 import { ExpandLess as ExpandLessIcon, ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
-
-/** Header of an ING-01 sheet: the troop's destination batch and where it comes from. */
-export interface Ing01Metadata {
-	batchName: string;
-	activityName: string;
-	entryDate: string;
-	providerCuit: string;
-	providerRenspa: string;
-	guiaDte: string;
-}
+import type { Ing01Metadata } from '@/core/work-templates/domain/entities/TroopSheet';
 
 interface ScanIng01MetadataHeaderProps {
 	metadata: Ing01Metadata;

@@ -19,13 +19,13 @@ import { ScanIssuesChip, type ScanIssue } from '../issues';
 import { ScanLser01MetadataHeader } from './ScanLser01MetadataHeader';
 import { ScanLser01Table } from './ScanLser01Table';
 import { Lser01Metadata, WorkTemplateScanRow } from '../types';
-import type { Lser01RepairState } from '../../../hooks/useLser01Submission';
+import type { SheetRepair } from '@/core/work-templates/domain/rules/sheetRepair';
 import type { Lser01OrderSheet } from '../../../templates/lser01/useLser01Order';
 import { useNavigate } from 'react-router';
 
 interface Lser01RepairDialogProps {
   open: boolean;
-  repair: Lser01RepairState | null;
+  repair: SheetRepair | null;
   metadata: Lser01Metadata;
   onMetadataChange: <K extends keyof Lser01Metadata>(field: K, value: Lser01Metadata[K]) => void;
   sheet: Lser01OrderSheet;

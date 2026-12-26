@@ -1,5 +1,4 @@
-import type { WorkTemplateScanRow } from '../../components/scan/types';
-import type { Ing01Metadata } from '../../components/scan/ing01/ScanIng01MetadataHeader';
+import type { Ing01Metadata, WorkTemplateScanRow } from '@/core/work-templates/domain/entities/TroopSheet';
 import type { SimulationPreset } from '../../components/scan/simulation/types';
 import { normalizeDateForInput } from '../../utils/normalizeDateForInput';
 import type { IdentifyResponse } from '../types';
@@ -52,25 +51,4 @@ export const ing01FromSimulation = (preset: SimulationPreset): Ing01Metadata => 
 	providerCuit: preset.context.provider_cuit || preset.context.cuit || '30-71234567-9',
 	providerRenspa: preset.context.provider_renspa || preset.context.renspa || '02.123.4.56789/00',
 	guiaDte: preset.context.guia_dte || 'DTE-884920'
-});
-
-/** Body of POST /work-templates/ing-01/process. */
-export const ing01Payload = (metadata: Ing01Metadata, rows: WorkTemplateScanRow[]) => ({
-	batch_name: metadata.batchName || 'LOTE INGRESO',
-	activity: metadata.activityName || null,
-	entry_date: metadata.entryDate || today(),
-	provider_cuit: metadata.providerCuit || null,
-	provider_renspa: metadata.providerRenspa || null,
-	guia_dte: metadata.guiaDte || null,
-	caravans: rows
-		.filter((r) => r.caravana.trim() !== '')
-		.map((r) => ({
-			caravana: r.caravana.trim(),
-			category: r.category ? r.category.trim() : null,
-			sex: r.sex ? r.sex.trim() : null,
-			breed: r.breed ? r.breed.trim() : null,
-			teeth: r.teeth !== '' && r.teeth !== null ? parseInt(String(r.teeth), 10) : null,
-			entry_weight: r.entry_weight !== '' && r.entry_weight !== null ? parseFloat(String(r.entry_weight)) : null,
-			observations: r.observations ? r.observations.trim() : null
-		}))
 });

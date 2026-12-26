@@ -1,39 +1,24 @@
 import { useLayoutEffect } from 'react';
 import { fromLocalChecks, type CodedError, type ScanIssue } from '../components/scan/issues';
+import type { SheetRepair } from '@/core/work-templates/domain/rules/sheetRepair';
 import type { ScanValidationResult } from '../components/scan/shared/ScanViewActions';
 import type { SimulationPreset } from '../components/scan/simulation/types';
 import { generateSimulationSvg } from '../components/scan/simulation/simulationSvgGenerator';
 import type { ScanSession } from '../hooks/useScanSession';
 import type { IdentifyResponse, ReadRecord } from './types';
 
+export { duplicatedTags, validationOf } from '@/core/work-templates/domain/rules/sheetChecks';
+
 export const ING02_CODE = 'ING-02';
 export const TOR01_CODE = 'TOR-01';
 export const LSER01_CODE = 'LSER-01';
-
-/** A check result: valid when nothing blocks. */
-export const validationOf = (errors: string[], warnings: string[], validRowsCount: number): ScanValidationResult => ({
-	isValid: errors.length === 0,
-	errors,
-	warnings,
-	validRowsCount
-});
-
-/** Tags that appear more than once, as the "Caravanas duplicadas" warning lists them. */
-export const duplicatedTags = (tags: string[]): string[] =>
-	Array.from(new Set(tags.filter((tag, idx) => tags.indexOf(tag) !== idx)));
 
 /** The review's own checks plus the last server message, as issues for the header chip. */
 export const localIssues = (validation: ScanValidationResult, errorMessage: string | null): ScanIssue[] =>
 	fromLocalChecks(errorMessage ? [...validation.errors, errorMessage] : validation.errors, validation.warnings);
 
-interface RepairAnswer {
-	headerErrors: CodedError[];
-	rowErrorsById: Record<string, CodedError[]>;
-	editedRowIds: Set<string>;
-}
-
 /** The backend's repair answer, minus rows edited since: their old errors no longer guide. */
-export const pendingRepairErrors = (repair: RepairAnswer | null) =>
+export const pendingRepairErrors = (repair: SheetRepair | null) =>
 	repair
 		? {
 				header: repair.headerErrors,

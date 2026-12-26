@@ -24,7 +24,7 @@ import { useBirthHistory } from '@/features/gestation/hooks/useBirthHistory';
 import { useAnimalCategories } from '@/features/categories/hooks/useAnimalCategories';
 import { labelOfPair } from '@/features/categories/categoryLabels';
 import { Dest01Error, Dest01Row } from '../types';
-import { parseWeight, reviewWeightIssues } from '../../../utils/weightOutliers';
+import { parseWeight, reviewWeightIssues } from '@/core/work-templates/domain/rules/troopWeights';
 import { ScanDest01RowProblems } from './ScanDest01RowProblems';
 import { Dest01BatchPickerDialog } from './Dest01BatchPickerDialog';
 import WeighLaterBar from '@/ui/milestone-weighings/components/WeighLaterBar';

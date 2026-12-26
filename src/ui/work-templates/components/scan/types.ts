@@ -1,147 +1,9 @@
 import type { TransferOrderExecutionSummary } from '@/features/transfer-orders/types';
+import type { Dest01Metadata, Dest01Row } from '@/core/work-templates/domain/entities/Dest01Sheet';
+import type { SheetError, SheetHeaderError, SheetRowErrors } from '@/core/work-templates/domain/entities/SheetRefusal';
 
-
-export interface WorkTemplateScanRow {
-  id?: string | number;
-  caravana: string;
-  confidence?: number;
-  observations: string;
-
-  // ING-01 specific fields
-  category?: string;
-  sex?: string;
-  breed?: string;
-  teeth?: string | number;
-  entry_weight?: string | number;
-
-  // TOR-01 specific fields
-  ce_cm?: string | number;
-  bcs?: string | number;
-  libido?: string;
-  aplomos?: string;
-  scrape_collected?: boolean;
-  scrape_tube?: string;
-  serology_collected?: boolean;
-  serology_tube?: string;
-  physical_verdict?: string; // 'A' | 'R' | 'T'
-
-  // LSER-01: the ID of the batch written next to the female.
-  lote_id?: string;
-}
-
-export interface Tor01Metadata {
-  farm_name: string;
-  renspa: string;
-  veterinarian_name: string;
-  veterinarian_license: string;
-  sample_round: number;
-  evaluation_date: string;
-}
-
-export interface Ing01Metadata {
-  batch_name: string;
-  activity_name: string;
-  entry_date: string;
-  provider_cuit: string;
-  provider_renspa: string;
-  guia_dte: string;
-}
-
-/**
- * LSER-01 header (Potreros 2.8): the planned order the sheet starts (resolved to its id; the code is
- * what the paper said), the day the bulls went out, the paddock and the bulls that went.
- */
-export interface Lser01Metadata {
-  service_order_id: number | null;
-  orden: string;
-  start_date: string;
-  paddock_id: number | null;
-  potrero: string;
-  toros: string[];
-  responsable: string;
-  observaciones: string;
-}
-
-export interface Lser01Error {
-  code: string;
-  message: string;
-}
-
-export interface Lser01HeaderError extends Lser01Error {
-  field: string;
-}
-
-export interface Lser01RowError {
-  row_index: number;
-  caravana: string;
-  errors: Lser01Error[];
-}
-
-/** A non-blocking finding of a clean sheet (e.g. a female of the batch missing from it). */
-export interface Lser01Warning {
-  code: string;
-  caravana: string;
-  message: string;
-}
-
-/** 422 body returned by POST /work-templates/lser-01/process. */
-export interface Lser01ValidationErrors {
-  message: string;
-  header_errors: Lser01HeaderError[];
-  row_errors: Lser01RowError[];
-}
-
-export interface Dest01Metadata {
-  /** The weaning order code as read off paper (DS-YYYYMMDD-NNNN); blank on a sheet printed blank. */
-  orden_destete: string;
-  lote_destete: string;
-  /** The CORRAL / PASTURA box of the header, for the single weaning batch. */
-  sistema_manejo: string;
-  fecha_destete: string;
-  tipo_destete: string;
-  lote_origen: string;
-  responsable: string;
-  observaciones: string;
-}
-
-/**
- * A weaning batch named on the sheet, as the operator resolved it: an existing weaning batch or a
- * new one, with its management system when it is new. The first proposal comes from the name read
- * on the sheet (or from the order); `touched` stops re-proposing once the operator has chosen.
- */
-export interface Dest01BatchTarget {
-  /** stay: the calves are weaned where they are, no batch named or created. */
-  mode: 'existing' | 'new' | 'stay';
-  batchId: number | null;
-  name: string;
-  /** Only for a new batch: corral, pasture, or not answered yet. */
-  isConfined: boolean | null;
-  touched: boolean;
-}
-
-/** One weaning batch for every calf (the header names it), or a batch per calf (a column). */
-export type Dest01DestinationMode = 'single' | 'per_animal';
-
-export interface Dest01Row {
-  id: string;
-  /** Key of the scanned page the row comes from; `manual` for rows added on screen. */
-  pageKey: string;
-  caravana: string;
-  caravana_madre: string;
-  peso: string;
-  /**
-   * 'X' when the reviewer declares the calf was not weighed. Not on the paper: a blank weight is
-   * either a weight to type or this declaration, decided on screen.
-   */
-  no_pesado: string;
-  observations: string;
-  /** The C/S nueva cell as read: a category, a subcategory or both. Blank = no change. */
-  cs_nueva: string;
-  /** Per animal: the weaning batch of this calf, as written. Blank = a calf without destination. */
-  lote_destino: string;
-  /** Per animal: the C / P letter of the batch of this row. */
-  manejo: string;
-}
+export type * from '@/core/work-templates/domain/entities/Dest01Sheet';
+export type { Lser01Metadata, Tor01Metadata, WorkTemplateScanRow } from '@/core/work-templates/domain/entities/TroopSheet';
 
 export interface Dest01Page {
   key: string;
@@ -152,13 +14,6 @@ export interface Dest01Page {
   metadata: Dest01Metadata;
   rows: Dest01Row[];
 }
-
-export type Dest01Error = Lser01Error;
-export type Dest01HeaderError = Lser01HeaderError;
-export type Dest01RowError = Lser01RowError;
-
-/** 422 body returned by POST /work-templates/dest-01/process. */
-export type Dest01ValidationErrors = Lser01ValidationErrors;
 
 export interface Cact01Metadata {
   actividad_origen: string;
@@ -263,12 +118,20 @@ export interface Cact01Page {
   rows: Cact01Row[];
 }
 
-export type Cact01Error = Lser01Error;
-export type Cact01HeaderError = Lser01HeaderError;
-export type Cact01RowError = Lser01RowError;
+export type Lser01Error = SheetError;
+export type Lser01HeaderError = SheetHeaderError;
+export type Dest01Error = SheetError;
+export type Dest01HeaderError = SheetHeaderError;
+export type Cact01Error = SheetError;
+export type Cact01HeaderError = SheetHeaderError;
+export type Cact01RowError = SheetRowErrors;
 
 /** 422 body returned by POST /work-templates/cact-01/process. */
-export type Cact01ValidationErrors = Lser01ValidationErrors;
+export interface Cact01ValidationErrors {
+  message: string;
+  header_errors: Cact01HeaderError[];
+  row_errors: Cact01RowError[];
+}
 
 /** Advisory findings: shown next to what they refer to, never blocking the save. */
 export interface Cact01Warning {

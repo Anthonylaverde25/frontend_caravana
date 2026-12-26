@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Alert, Box, Paper, Stack, Typography } from '@mui/material';
-import type { Lser01SuccessResult } from '../../../hooks/useLser01Submission';
+import type { Lser01SuccessResult } from '@/core/work-templates/domain/entities/TroopSheet';
 
 const WARNING_TITLES: Record<string, string> = {
   IN_BATCH_NOT_LISTED: 'No figuraban en la planilla y quedaron igualmente en servicio',

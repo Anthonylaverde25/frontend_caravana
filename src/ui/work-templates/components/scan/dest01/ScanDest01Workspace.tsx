@@ -7,14 +7,14 @@ import { ScanDest01Table } from './ScanDest01Table';
 import { ScanDest01OrderBand } from './ScanDest01OrderBand';
 import { ScanDest01PerAnimalTargets } from './ScanDest01PerAnimalTargets';
 import type { Dest01PagesState } from '../../../hooks/useDest01Pages';
-import type { Dest01RepairState } from '../../../hooks/useDest01Submission';
+import type { SheetRepair } from '@/core/work-templates/domain/rules/sheetRepair';
 import type { Dest01WeaningOrderState } from '../../../hooks/useDest01WeaningOrder';
 import type { Dest01Row } from '../types';
 
 interface ScanDest01WorkspaceProps {
   state: Dest01PagesState;
   order: Dest01WeaningOrderState;
-  repair: Dest01RepairState | null;
+  repair: SheetRepair | null;
   isRepairOpen: boolean;
   onOpenRepair: () => void;
   onRowChange: (id: string, field: keyof Dest01Row, value: string) => void;

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { checkDest01 } from '@/core/work-templates/domain/rules/dest01Sheet';
 import { Dest01RepairDialog, ScanDest01Workspace, type Dest01Row } from '../../components/scan';
 import { fromCodedErrors } from '../../components/scan/issues';
 import { dest01SimulatedRow } from '../../components/scan/simulation/dest01SimulatedRow';
@@ -9,7 +10,6 @@ import { useDest01SourceBatch } from '../../hooks/useDest01SourceBatch';
 import { useDest01WeaningOrder } from '../../hooks/useDest01WeaningOrder';
 import { localIssues, pendingRepairErrors, usePendingLoad } from '../shared';
 import type { ReadRecord, ScanAdapterProps } from '../types';
-import { validateDest01 } from './dest01Validation';
 
 /** DEST-01: weaning of calves into one or several weaning batches. Saved all or nothing, every page. */
 export function Dest01ScanAdapter({ code, session, children }: ScanAdapterProps) {
@@ -49,7 +49,7 @@ export function Dest01ScanAdapter({ code, session, children }: ScanAdapterProps)
 		}
 	});
 
-	const validation = useMemo(() => validateDest01(dest01, order), [dest01, order]);
+	const validation = useMemo(() => checkDest01(dest01, order), [dest01, order]);
 
 	const issues = useMemo(() => {
 		const { header, byRow } = pendingRepairErrors(submission.repair);
