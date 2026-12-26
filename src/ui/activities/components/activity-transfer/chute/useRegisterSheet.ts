@@ -73,7 +73,7 @@ export function useRegisterSheet({ registering, rows, open, sourceId, targets, d
 	const extras: RegisterExtras = {
 		facts,
 		fieldsOf: (caravanId) => toChuteFields(chute.drafts[caravanId]),
-		onRowErrors: chute.applyServerErrors
+		onRejected: chute.applyRejection
 	};
 
 	/** "2 pesos, 1 dentición": what the confirmation repeats before writing it. */

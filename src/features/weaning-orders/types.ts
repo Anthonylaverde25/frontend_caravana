@@ -5,6 +5,7 @@ import type {
 	TransferOrderStatus,
 	TransferWarning
 } from '@/features/transfer-orders/types';
+import type { WeaningType } from '@/core/weaning-orders/domain/entities/WeaningType';
 import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
 import type { OrderNotificationRef, OrderStaffRef } from '@/components/orders/OrderResponsibilityCard';
 
@@ -22,8 +23,7 @@ export type WeaningOrderCategoryMode = TransferOrderCategoryMode;
 export type WeaningOrderAnimalStatus = 'PENDING' | 'WEANED' | 'SKIPPED';
 export type WeaningDestinationMode = 'single' | 'per_animal';
 
-/** Declared, never inferred from the age of the calves. */
-export type WeaningType = 'TRADITIONAL' | 'ANTICIPATED' | 'EARLY';
+export type { WeaningType };
 
 export const WEANING_TYPE_LABELS: Record<WeaningType, string> = {
 	TRADITIONAL: 'Tradicional',

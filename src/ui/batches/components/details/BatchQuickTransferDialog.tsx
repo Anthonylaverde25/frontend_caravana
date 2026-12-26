@@ -29,6 +29,7 @@ import { useBatches } from '@/features/batches/hooks/useBatches';
 import { useBulkTransferCaravans } from '@/features/caravans/hooks/useBulkTransferCaravans';
 import { animalLabel, isTagged, searchableTag } from '@/core/caravans/domain/services/animalLabel';
 import { travelsWith } from '@/core/caravans/domain/services/calfAtFoot';
+import { withWeaningAnswer } from '@/core/transfer-orders/application/withWeaningAnswer';
 import { useSeparationWeaning } from '@/ui/weaning-orders/components/separation/useSeparationWeaning';
 import { isTerminalBatchType } from '@/core/batch-types/domain/terminalBatchTypes';
 
@@ -56,7 +57,7 @@ export default function BatchQuickTransferDialog({
     'own'
   );
   const { data: allBatches = [], isLoading: isLoadingBatches } = useBatches();
-  const { mutate: transfer, isPending } = useBulkTransferCaravans();
+  const { mutateAsync: transfer, isPending } = useBulkTransferCaravans();
   const askWeaning = useSeparationWeaning();
 
   /** The tagged animals the user ticked. */
@@ -159,7 +160,7 @@ export default function BatchQuickTransferDialog({
     setSelectedIds(sorted.slice(0, halfCount).map((c: any) => c.id));
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (selectedIds.length === 0) return;
 
     const resolvedTargetId =
@@ -173,19 +174,17 @@ export default function BatchQuickTransferDialog({
         reason.trim() ||
         `Egreso / Traslado de ${selectedIds.length} cabezas desde ${batch.name}`,
     };
-    const callbacks = {
-      onSuccess: () => {
-        setSelectedIds([]);
-        onClose();
-      },
-      // Parting mothers from their calves weans the calves: ask how, and move again.
-      onError: async (error: unknown) => {
-        const weaningType = await askWeaning(error);
-        if (weaningType) transfer({ ...payload, weaningType }, { onSuccess: callbacks.onSuccess });
-      },
-    };
 
-    transfer(payload, callbacks);
+    try {
+      await withWeaningAnswer(
+        (weaningType) => transfer(weaningType ? { ...payload, weaningType } : payload),
+        askWeaning
+      );
+      setSelectedIds([]);
+      onClose();
+    } catch {
+      // The mutation already said what failed; nothing moved.
+    }
   };
 
   const filledInputStyle = {

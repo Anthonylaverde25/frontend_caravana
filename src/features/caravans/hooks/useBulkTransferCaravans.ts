@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import axiosInstance from '@/utils/axios';
 import { toast } from 'sonner';
 import type { WeaningType } from '@/features/weaning-orders/types';
-import { isSeparationError } from '@/ui/weaning-orders/components/separation/separationError';
+import { MotherCalfSeparationError } from '@/core/transfer-orders/domain/errors/TransferErrors';
+import { tellingSeparation } from '@/core/transfer-orders/infrastructure/tellingSeparation';
 
 /** Destination batch created in the same transaction as the transfer. */
 export interface NewTransferBatchPayload {
@@ -41,14 +42,16 @@ export function useBulkTransferCaravans() {
 
   return useMutation({
     mutationFn: async (payload: BulkTransferCaravansPayload): Promise<BulkTransferCaravansResponse> => {
-      const response = await axiosInstance.post('/caravans/bulk-transfer', {
-        caravan_ids: payload.caravanIds,
-        target_batch_id: payload.targetBatchId || null,
-        new_batch: payload.newBatch || null,
-        reason: payload.reason || null,
-        movement_date: payload.movementDate || null,
-        weaning_type: payload.weaningType ?? null,
-      });
+      const response = await tellingSeparation(() =>
+        axiosInstance.post('/caravans/bulk-transfer', {
+          caravan_ids: payload.caravanIds,
+          target_batch_id: payload.targetBatchId || null,
+          new_batch: payload.newBatch || null,
+          reason: payload.reason || null,
+          movement_date: payload.movementDate || null,
+          weaning_type: payload.weaningType ?? null,
+        })
+      );
       return response.data;
     },
     onSuccess: (data) => {
@@ -66,7 +69,7 @@ export function useBulkTransferCaravans() {
     },
     onError: (error: any) => {
       // Parting mothers from their calves is answered with a question, not an error.
-      if (isSeparationError(error)) return;
+      if (error instanceof MotherCalfSeparationError) return;
 
       console.error('Error in useBulkTransferCaravans:', error);
       const msg = error.response?.data?.message || 'Error al transferir los animales';

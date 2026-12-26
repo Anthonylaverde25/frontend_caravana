@@ -4,18 +4,16 @@ import axiosInstance from '@/utils/axios';
 import type { Cact01SuccessResult } from '@/ui/work-templates/components/scan/types';
 import {
   EmitTransferOrderPayload,
-  RegisterTransferPayload,
-  RegisterTransferResult,
   TransferOrder,
-  TransferRowError,
   transferOrderErrorMessage
 } from '../types';
 import { TRANSFER_ORDERS_KEY } from './useTransferOrders';
 import type { WeaningType } from '@/features/weaning-orders/types';
-import { isSeparationError } from '@/ui/weaning-orders/components/separation/separationError';
+import { MotherCalfSeparationError } from '@/core/transfer-orders/domain/errors/TransferErrors';
+import { tellingSeparation } from '@/core/transfer-orders/infrastructure/tellingSeparation';
 
 /** Every change to an order can change the list, the detail and the animals it committed. */
-const useInvalidateOrders = () => {
+export const useInvalidateOrders = () => {
   const queryClient = useQueryClient();
 
   return (alsoLivestock = false) => {
@@ -45,57 +43,6 @@ export function useCreateTransferOrder() {
       toast.success(order.status === 'DRAFT' ? `Borrador ${order.code} guardado` : `Orden ${order.code} emitida`);
     },
     onError: (error) => toast.error(transferOrderErrorMessage(error, 'No se pudo crear la orden'))
-  });
-}
-
-/**
- * "Emitir orden" towards several activities: one order per destination activity, created together
- * by the backend, all or none.
- */
-export function useCreateTransferOrders() {
-  const invalidate = useInvalidateOrders();
-
-  return useMutation({
-    mutationFn: async (orders: EmitTransferOrderPayload[]): Promise<TransferOrder[]> =>
-      (await axiosInstance.post<{ orders: TransferOrder[] }>('/transfer-orders/batch', { orders })).data.orders,
-    onSuccess: (orders) => {
-      invalidate();
-      const codes = orders.map((order) => order.code).join(', ');
-      toast.success(orders.length === 1 ? `Orden ${codes} emitida` : `${orders.length} órdenes emitidas: ${codes}`);
-    },
-    onError: (error) => toast.error(transferOrderErrorMessage(error, 'No se pudieron emitir las órdenes'))
-  });
-}
-
-/**
- * "Registrar transferencia": the movement already happened in the field. The order is born
- * executed, so the animals, the batches and their curves change with it.
- */
-export function useRegisterTransfer() {
-  const invalidate = useInvalidateOrders();
-
-  return useMutation({
-    mutationFn: async (payload: RegisterTransferPayload): Promise<RegisterTransferResult> =>
-      (await axiosInstance.post<RegisterTransferResult>('/transfer-orders/register', payload)).data,
-    onSuccess: ({ order, warnings }) => {
-      invalidate(true);
-      toast.success(`Transferencia ${order.code} registrada: ${order.moved_head_count} animales movidos`);
-      // What the chute data could not change is said, not swallowed (a dentition that went down).
-      warnings.forEach((warning) => toast.warning(warning.message, { duration: 10000 }));
-    },
-    onError: (error) => {
-      // Parting mothers from their calves is answered with a question, not an error.
-      if (isSeparationError(error)) return;
-
-      const rowError = (error as { response?: { data?: { row_errors?: TransferRowError[] } } })?.response?.data
-        ?.row_errors?.[0];
-
-      toast.error(
-        rowError
-          ? `${rowError.caravana}: ${rowError.errors[0]?.message ?? 'no se pudo registrar'}`
-          : transferOrderErrorMessage(error, 'No se pudo registrar la transferencia')
-      );
-    }
   });
 }
 
@@ -230,7 +177,11 @@ export function useExecuteTransferOrder() {
 
   return useMutation({
     mutationFn: async ({ id, body }: { id: number; body?: ExecuteTransferOrderBody }): Promise<Cact01SuccessResult> =>
-      (await axiosInstance.post<{ data: Cact01SuccessResult }>(`/transfer-orders/${id}/execute`, body ?? {})).data.data,
+      (
+        await tellingSeparation(() =>
+          axiosInstance.post<{ data: Cact01SuccessResult }>(`/transfer-orders/${id}/execute`, body ?? {})
+        )
+      ).data.data,
     onSuccess: (result) => {
       invalidate(true);
       const order = result.transfer_order;
@@ -243,7 +194,8 @@ export function useExecuteTransferOrder() {
       (result.warnings ?? []).slice(0, 4).forEach((warning) => toast.warning(warning.message));
     },
     onError: (error) => {
-      if (isSeparationError(error)) return;
+      // Parting mothers from their calves is answered with a question, not an error.
+      if (error instanceof MotherCalfSeparationError) return;
 
       const body = (error as { response?: { data?: { header_errors?: { message: string }[]; row_errors?: { errors: { message: string }[] }[] } } })
         ?.response?.data;

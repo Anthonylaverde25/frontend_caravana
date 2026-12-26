@@ -11,6 +11,9 @@ import type {
   Cact01ValidationErrors,
 } from '../components/scan/types';
 import type { TransferOrder } from '@/features/transfer-orders/types';
+import { withWeaningAnswer } from '@/core/transfer-orders/application/withWeaningAnswer';
+import { MotherCalfSeparationError } from '@/core/transfer-orders/domain/errors/TransferErrors';
+import { tellingSeparation } from '@/core/transfer-orders/infrastructure/tellingSeparation';
 import { useSeparationWeaning } from '@/ui/weaning-orders/components/separation/useSeparationWeaning';
 
 type Cact01SendOutcome =
@@ -123,17 +126,16 @@ export function useCact01Submission() {
           return { kind: 'order', order: response.data.data as TransferOrder };
         }
 
-        const process = (body: typeof payload & { weaning_type?: string }) => axiosInstance.post('/work-templates/cact-01/process', body);
-        let response;
-
-        try {
-          response = await process(payload);
-        } catch (firstError) {
-          // Parting mothers from their calves weans the calves: ask how, and confirm again.
-          const weaningType = await askWeaning(firstError);
-          if (!weaningType) throw firstError;
-          response = await process({ ...payload, weaning_type: weaningType });
-        }
+        const response = await withWeaningAnswer(
+          (weaningType) =>
+            tellingSeparation(() =>
+              axiosInstance.post(
+                '/work-templates/cact-01/process',
+                weaningType ? { ...payload, weaning_type: weaningType } : payload
+              )
+            ),
+          askWeaning
+        );
 
         setRepair(null);
         queryClient.invalidateQueries({ queryKey: ['caravans'] });
@@ -143,7 +145,9 @@ export function useCact01Submission() {
         queryClient.invalidateQueries({ queryKey: ['transfer-orders'] });
 
         return { kind: 'movement', result: response.data.data as Cact01SuccessResult };
-      } catch (err) {
+      } catch (failure) {
+        // A question left unanswered is one more error of the sheet, for the repair screen.
+        const err = failure instanceof MotherCalfSeparationError ? failure.refusal : failure;
         const error = err as { response?: { status?: number; data?: { message?: string } } };
         const status = error.response?.status;
         const body = error.response?.data ?? {};

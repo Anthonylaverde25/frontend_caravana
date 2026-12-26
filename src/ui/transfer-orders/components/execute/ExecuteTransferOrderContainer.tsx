@@ -9,6 +9,7 @@ import {
 import type { TransferOrder, TransferRowError } from '@/features/transfer-orders/types';
 import type { TransferableCaravan } from '@/ui/activities/components/transfer/transferMath';
 import { animalLabel } from '@/core/caravans/domain/services/animalLabel';
+import { withWeaningAnswer } from '@/core/transfer-orders/application/withWeaningAnswer';
 import { useSeparationWeaning } from '@/ui/weaning-orders/components/separation/useSeparationWeaning';
 import ExecuteTransferOrderDialog from './ExecuteTransferOrderDialog';
 
@@ -70,19 +71,16 @@ export const ExecuteTransferOrderContainer: React.FC<ExecuteTransferOrderContain
     setRowErrors(undefined);
 
     try {
-      await execute.mutateAsync({ id: order.id, body });
+      await withWeaningAnswer(
+        (weaningType) =>
+          execute.mutateAsync({ id: order.id, body: weaningType ? { ...body, weaning_type: weaningType } : body }),
+        askWeaning
+      );
       onExecuted();
     } catch (error) {
       const refused = refusedRows(error, batchCaravans);
 
-      if (refused) {
-        setRowErrors(refused);
-        return;
-      }
-
-      const weaningType = await askWeaning(error);
-
-      if (weaningType) await run({ ...body, weaning_type: weaningType });
+      if (refused) setRowErrors(refused);
     }
   };
 

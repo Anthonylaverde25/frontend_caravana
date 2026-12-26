@@ -1,15 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAnimalCategories } from '@/features/categories/hooks/useAnimalCategories';
 import { formatRange, pregnantToCull, weightOutOfRange } from '@/features/transfer-orders/zootechnicalFlags';
-import type { TransferRowError } from '@/features/transfer-orders/types';
+import type { TransferRejectedError } from '@/core/transfer-orders/domain/errors/TransferErrors';
 import type { TransferAnimalRow } from '../activityTransfer';
 import { chuteDraftError, parseWeight, type ChuteDraft } from './chuteFields';
-
-/** What a 422 of the register endpoint carries about rows. */
-export interface ChuteValidationBody {
-	row_errors?: TransferRowError[];
-	errors?: Record<string, string[]>;
-}
 
 type Pair = { categoryId: number; subcategoryId: number | null };
 
@@ -53,29 +47,20 @@ export function useChuteFieldData(rows: TransferAnimalRow[], open: boolean, sour
 		});
 	}, []);
 
-	/**
-	 * Spreads a 422 over the rows: the movement names the caravan, request validation names the
-	 * index of the animal in the payload that was sent. Answers how many rows it marked.
-	 */
-	const applyServerErrors = (body: ChuteValidationBody | undefined, sentIds: number[]): number => {
-		const idByTag = new Map(rows.map((r) => [r.tag.toUpperCase(), r.id]));
-		const byId: Record<number, string> = {};
-		const push = (id: number | undefined, message: string) => {
-			if (id != null) byId[id] = byId[id] ? `${byId[id]} · ${message}` : message;
-		};
+	/** What the server refused, on the row of the animal it is about. */
+	const applyRejection = ({ byTag, byCaravan }: TransferRejectedError) => {
+		const tags = new Map(Object.entries(byTag).map(([tag, messages]) => [tag.toUpperCase(), messages]));
+		const refused = rows
+			.map((row): [number, string[]] => [
+				row.id,
+				[...(tags.get(row.tag.toUpperCase()) ?? []), ...(byCaravan[row.id] ?? [])]
+			])
+			.filter(([, messages]) => messages.length > 0);
 
-		body?.row_errors?.forEach((row) =>
-			row.errors.forEach((error) => push(idByTag.get(row.caravana.toUpperCase()), error.message))
-		);
-		Object.entries(body?.errors ?? {}).forEach(([field, messages]) => {
-			const match = /^animals\.(\d+)\./.exec(field);
-
-			if (match) messages.forEach((message) => push(sentIds[Number(match[1])], message));
-		});
-
-		setServerErrors((prev) => ({ ...prev, ...byId }));
-
-		return Object.keys(byId).length;
+		setServerErrors((prev) => ({
+			...prev,
+			...Object.fromEntries(refused.map(([id, messages]) => [id, messages.join(' · ')]))
+		}));
 	};
 
 	const errorOf = (caravanId: number): string | undefined =>
@@ -106,7 +91,7 @@ export function useChuteFieldData(rows: TransferAnimalRow[], open: boolean, sour
 	const invalidOf = (moving: TransferAnimalRow[]): TransferAnimalRow | null =>
 		moving.find((row) => chuteDraftError(drafts[row.id]) !== null) ?? null;
 
-	return { drafts, update, clearError, applyServerErrors, errorOf, warningOf, invalidOf };
+	return { drafts, update, clearError, applyRejection, errorOf, warningOf, invalidOf };
 }
 
 export type ChuteFieldData = ReturnType<typeof useChuteFieldData>;
