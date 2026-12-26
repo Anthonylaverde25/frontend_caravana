@@ -6,7 +6,7 @@ import { useBirthHistory } from '@/features/gestation/hooks/useBirthHistory';
 import type { WeaningRowProblem } from '@/features/weaning-orders/types';
 import { useWeaningOrderForm, WeaningFormMode, WeaningOrderStart } from '../../hooks/useWeaningOrderForm';
 import WeaningOrderConfirmSummary, { ConfirmDestinationLine } from './WeaningOrderConfirmSummary';
-import { useWeaningConfirmSubmit } from './useWeaningConfirmSubmit';
+import { useWeaningSubmit } from '../../hooks/useWeaningSubmit';
 import BatchEmptyingNotice from '@/ui/paddocks/components/shared/BatchEmptyingNotice';
 import DestinationPaddockField, { chosenPaddocks, DestinationPaddockChoices } from '@/ui/paddocks/components/shared/DestinationPaddockField';
 import { usePlaceRefilledBatches } from '@/features/paddocks/hooks/useMoveBatchToPaddock';
@@ -50,7 +50,7 @@ export const WeaningOrderConfirmDialog: React.FC<WeaningOrderConfirmDialogProps>
   const placeRefilled = usePlaceRefilledBatches();
   useEffect(() => setPaddockChoices({}), [start]);
   const destinationBatchIds = [...new Set(form.activeDestinations.filter((d) => d.kind !== 'stay' && d.kind !== 'new' && d.batchId).map((d) => Number(d.batchId)))];
-  const submit = useWeaningConfirmSubmit(form, draftId, () => placeRefilled(chosenPaddocks(paddockChoices), form.header.weaningDate));
+  const submit = useWeaningSubmit(form, draftId, () => placeRefilled(chosenPaddocks(paddockChoices), form.header.weaningDate));
   const activityOf = useDestinationActivity(batches);
   const register = mode === 'register';
   const source = start?.sourceOrder ?? null;

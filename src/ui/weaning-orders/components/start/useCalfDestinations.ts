@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { CalfDraft, DestinationDraft, emptyCalf, WeaningOrderStart } from '../../hooks/useWeaningOrderForm';
+import { emptyCalf } from '@/core/weaning-orders/domain/rules/weaningPayloads';
+import type { CalfDraft, DestinationDraft, WeaningOrderStart } from '../../hooks/useWeaningOrderForm';
 import { STAY_IN_PLACE_ID } from './weaningDestinationOptions';
 
 /** A batch the calves can be sent to, as the start dialog names it in a row. */

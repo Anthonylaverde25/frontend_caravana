@@ -3,13 +3,7 @@ export type WeighingMilestone = 'BIRTH' | 'WEANING';
 
 export type MilestoneWeighingStage = 'ON_TIME' | 'LATE' | 'CRITICAL' | 'LAST_WARNING' | 'EXPIRED';
 
-/** What the operator may declare about a weighing that could not be done. */
-export type WeighingIncidentType = 'SCALE_BROKEN' | 'NO_SCALE' | 'ANIMAL_NOT_WEIGHABLE' | 'OTHER';
-
-export interface WeighingIncidentDeclaration {
-	type: WeighingIncidentType;
-	detail: string | null;
-}
+export type * from '@/core/weighing/domain/entities/WeighingIncident';
 
 /** The company's scale for one milestone: the last day (counted from the event) of each stage. */
 export interface MilestoneWeighingWindow {

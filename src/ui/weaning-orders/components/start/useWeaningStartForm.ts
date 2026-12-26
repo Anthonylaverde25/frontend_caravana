@@ -6,13 +6,13 @@ import { useBatches } from '@/features/batches/hooks/useBatches';
 import { useBirthHistory } from '@/features/gestation/hooks/useBirthHistory';
 import type { WeaningDestinationMode, WeaningOrderCategoryMode } from '@/features/weaning-orders/types';
 import type { WeighingIncidentDeclaration } from '@/features/milestone-weighings/types';
-import {
-	type DestinationDraft,
-	destinationSignature,
-	newDestination,
-	type WeaningFormHeader,
-	type WeaningFormMode,
-	type WeaningOrderStart
+import { destinationSignature, newDestination } from '@/core/weaning-orders/domain/rules/destinations';
+import { calvesProblems, dateProblems } from '@/core/weaning-orders/domain/rules/weaningProblems';
+import type {
+	DestinationDraft,
+	WeaningFormHeader,
+	WeaningFormMode,
+	WeaningOrderStart
 } from '../../hooks/useWeaningOrderForm';
 import type { WeaningBatchOption } from './WeaningBatchSelectField';
 import { STAY_IN_PLACE_ID, STAY_IN_PLACE_LABEL, weaningDestinationOptions } from './weaningDestinationOptions';
@@ -138,8 +138,7 @@ export function useWeaningStartForm(open: boolean, mode: WeaningFormMode, initia
 	const perCalf = !single && !atChute && choices.length > 0;
 	const emptyLabel = mode === 'register' ? 'Elegí el lote' : 'Se decide en la manga';
 
-	const problems: string[] = [];
-	if (calfIds.length === 0) problems.push('Elegí al menos una cría.');
+	const problems = calvesProblems(calfIds);
 	if (single && batchIds.length === 0 && !singleIsPending)
 		problems.push('Elegí adónde van las crías: un lote o «Quedan en su lote».');
 	if (!single && !atChute && batchIds.length + pendingNew.length === 0)
@@ -162,9 +161,7 @@ export function useWeaningStartForm(open: boolean, mode: WeaningFormMode, initia
 	}
 	if (mode === 'register' && calfMeasures.invalidIds(calfIds).length > 0)
 		problems.push('Revisá los pesos: el que se escribe tiene que ser un número mayor a cero.');
-	if (!header.weaningDate) problems.push('Indicá la fecha del destete.');
-	if (mode === 'register' && header.weaningDate > todayIso())
-		problems.push('La fecha de un destete registrado no puede ser futura.');
+	problems.push(...dateProblems(header.weaningDate, mode, todayIso()));
 
 	const destinations = (): DestinationDraft[] => {
 		const previous = initial?.destinations ?? [];

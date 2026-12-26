@@ -4,7 +4,8 @@ import { useAnimalCategories } from '@/features/categories/hooks/useAnimalCatego
 import { categoryOptions, labelOfPair, optionKey, type CategoryOption } from '@/features/categories/categoryLabels';
 import type { BirthHistoryRecord } from '@/features/gestation/hooks/useBirthHistory';
 import { WEANING_CATEGORY_CODES, weaningCategoryCodes } from '@/core/categories/domain/weaningCategories';
-import { CalfDraft, emptyCalf, WeaningOrderStart } from '../../hooks/useWeaningOrderForm';
+import { emptyCalf } from '@/core/weaning-orders/domain/rules/weaningPayloads';
+import type { CalfDraft, WeaningOrderStart } from '../../hooks/useWeaningOrderForm';
 
 const sexOf = (calf: BirthHistoryRecord): 'M' | 'H' | null => (calf.calf_sex === 'M' || calf.calf_sex === 'H' ? calf.calf_sex : null);
 

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { CalfDraft, emptyCalf, WeaningOrderStart } from '../../hooks/useWeaningOrderForm';
+import { emptyCalf } from '@/core/weaning-orders/domain/rules/weaningPayloads';
+import type { CalfDraft, WeaningOrderStart } from '../../hooks/useWeaningOrderForm';
 
 /** What the chute measured of one calf, as typed on the grid. */
 export interface CalfMeasure {

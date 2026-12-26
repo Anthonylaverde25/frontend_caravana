@@ -13,6 +13,7 @@ import {
   Typography
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { WeaningRejectedError } from '@/core/weaning-orders/domain/errors/WeaningErrors';
 import type { WeaningOrderSummary } from '@/features/weaning-orders/types';
 import { useIssueWeaningOrder } from '@/features/weaning-orders/hooks/useWeaningOrderMutations';
 import TransferOrderStatusChip from '@/ui/transfer-orders/components/TransferOrderStatusChip';
@@ -47,7 +48,7 @@ export const WeaningOrderIssueDialog: React.FC<WeaningOrderIssueDialogProps> = (
     onClose();
   };
 
-  const error = (issue.error as { response?: { data?: { message?: string } } } | null)?.response?.data?.message;
+  const error = issue.error instanceof WeaningRejectedError ? issue.error.summary : null;
 
   return (
     <Dialog

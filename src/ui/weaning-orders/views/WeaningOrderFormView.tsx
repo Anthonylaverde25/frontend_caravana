@@ -6,21 +6,13 @@ import ViewLayout from '@/components/ViewLayout';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import { useBirthHistory } from '@/features/gestation/hooks/useBirthHistory';
 import { useWeaningOrder } from '@/features/weaning-orders/hooks/useWeaningOrder';
-import {
-  useCreateWeaningOrder,
-  useExecuteWeaningOrder,
-  useIssueWeaningOrder,
-  useRegisterWeaning,
-  useUpdateWeaningOrderDraft
-} from '@/features/weaning-orders/hooks/useWeaningOrderMutations';
+import { WeaningRejectedError } from '@/core/weaning-orders/domain/errors/WeaningErrors';
+import { messagesByTag } from '@/features/weaning-orders/types';
 import { useWeaningOrderForm, WeaningFormMode, WeaningOrderStart } from '../hooks/useWeaningOrderForm';
+import { useWeaningSubmit } from '../hooks/useWeaningSubmit';
 import WeaningOrderSummaryCard from '../components/confirm/WeaningOrderSummaryCard';
 import WeaningCalvesSection from '../components/form/WeaningCalvesSection';
 import type { WeaningBatchOption } from '../components/start/WeaningBatchSelectField';
-
-interface RowErrorBody {
-  row_errors?: { caravana: string; errors: { message: string }[] }[];
-}
 
 /**
  * The confirmation of "Nueva orden de destete" and "Registrar destete" (`…/confirm`). The order as
@@ -43,11 +35,7 @@ export const WeaningOrderFormView: React.FC<{ mode: WeaningFormMode }> = ({ mode
   const { data: draft } = useWeaningOrder(draftId);
   const startPath = mode === 'register' ? '/weaning-orders/register' : '/weaning-orders/new';
 
-  const create = useCreateWeaningOrder();
-  const update = useUpdateWeaningOrderDraft();
-  const issue = useIssueWeaningOrder();
-  const register = useRegisterWeaning();
-  const execute = useExecuteWeaningOrder();
+  const { saveOrder, registerWeaning, failure, isPending } = useWeaningSubmit(form, draftId);
 
   const recordsById = useMemo(() => new Map(births.map((b) => [b.calf_id, b])), [births]);
   const sexById = useMemo(() => {
@@ -107,41 +95,13 @@ export const WeaningOrderFormView: React.FC<{ mode: WeaningFormMode }> = ({ mode
     [form.calfIds, recordsById]
   );
 
-  const failed = register.error ?? execute.error ?? create.error ?? update.error;
-  const errorsByTag = useMemo(() => {
-    const byTag: Record<string, string[]> = {};
-    ((failed as { response?: { data?: RowErrorBody } } | null)?.response?.data?.row_errors ?? []).forEach((row) => {
-      byTag[row.caravana.toUpperCase()] = row.errors.map((e) => e.message);
-    });
-
-    return byTag;
-  }, [failed]);
-
-  const isPending = create.isPending || update.isPending || issue.isPending || register.isPending || execute.isPending;
-  const done = (orderId: number) => navigate(`/weaning-orders?orderId=${orderId}`);
+  // A draft that was saved but not issued says why in the toast: its grid is not marked.
+  const errorsByTag = useMemo(
+    () => (failure instanceof WeaningRejectedError && failure.attempt === 'issue' ? {} : messagesByTag(failure)),
+    [failure]
+  );
   const source = form.sourceOrder;
   const leave = () => navigate(form.returnTo ?? '/weaning-orders');
-
-  const confirmRegistration = () => {
-    if (source) {
-      execute.mutate({ id: source.id, body: form.toExecuteBody() }, { onSuccess: () => (form.returnTo ? leave() : done(source.id)) });
-      return;
-    }
-
-    register.mutate(form.toRegisterPayload(), { onSuccess: ({ order }) => done(order.id) });
-  };
-
-  const saveOrder = (andIssue: boolean) => {
-    if (draftId) {
-      update.mutate(
-        { id: draftId, payload: form.toOrderPayload(false) },
-        { onSuccess: (order) => (andIssue ? issue.mutate(order.id, { onSuccess: () => done(order.id) }) : done(order.id)) }
-      );
-      return;
-    }
-
-    create.mutate(form.toOrderPayload(andIssue), { onSuccess: (order) => done(order.id) });
-  };
 
   return (
     <ViewLayout
@@ -220,7 +180,7 @@ export const WeaningOrderFormView: React.FC<{ mode: WeaningFormMode }> = ({ mode
                 variant="contained"
                 disableElevation
                 disabled={isPending || form.problems.length > 0}
-                onClick={confirmRegistration}
+                onClick={registerWeaning}
                 startIcon={isPending ? <CircularProgress size={14} color="inherit" /> : <FuseSvgIcon size={16}>heroicons-outline:check</FuseSvgIcon>}
                 sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
               >

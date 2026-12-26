@@ -15,7 +15,7 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useSnackbar } from 'notistack';
 import { useCompany } from '@/contexts/CompanyContext';
 import type { WeaningOrder, WeaningType } from '@/features/weaning-orders/types';
-import { weaningOrderErrorMessage } from '@/features/weaning-orders/types';
+import { messagesByTag, weaningOrderErrorMessage } from '@/features/weaning-orders/types';
 import { useExecuteWeaningOrder } from '@/features/weaning-orders/hooks/useWeaningOrderMutations';
 import ExecuteWeaningRollTable, { ExecuteRowDraft } from './ExecuteWeaningRollTable';
 import ExecuteWeaningOrderHeader, { executionBlocker } from './ExecuteWeaningOrderHeader';
@@ -28,10 +28,6 @@ interface ExecuteWeaningOrderDialogProps {
 }
 
 const today = (): string => new Date().toISOString().slice(0, 10);
-
-interface RowErrorBody {
-	row_errors?: { caravana: string; errors: { message: string }[] }[];
-}
 
 /**
  * "Ejecutar orden" without the sheet: weaning date, handover staff, and per-calf weights/notes/C&S.
@@ -75,15 +71,7 @@ export const ExecuteWeaningOrderDialog: React.FC<ExecuteWeaningOrderDialogProps>
 		return weight !== '' && !(Number(weight.replace(',', '.')) > 0);
 	});
 
-	const errorsByTag = useMemo(() => {
-		const body = (execute.error as { response?: { data?: RowErrorBody } } | null)?.response?.data;
-		const byTag: Record<string, string[]> = {};
-		(body?.row_errors ?? []).forEach((row) => {
-			byTag[row.caravana.toUpperCase()] = row.errors.map((e) => e.message);
-		});
-
-		return byTag;
-	}, [execute.error]);
+	const errorsByTag = useMemo(() => messagesByTag(execute.error), [execute.error]);
 
 	const confirm = () => {
 		if (!order) return;
