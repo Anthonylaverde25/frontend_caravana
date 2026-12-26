@@ -27,6 +27,23 @@ export function useEntryOrder(id: number | null) {
   });
 }
 
+/** The order a scanned sheet names, by the code read off paper. Null when it could not be found. */
+export function useEntryOrderByCode(code: string) {
+  const { activeCompanyId } = useCompany();
+
+  return useQuery({
+    queryKey: [ENTRY_ORDERS_KEY, activeCompanyId, 'by-code', code],
+    queryFn: async (): Promise<EntryOrder | null> => {
+      try {
+        return (await axiosInstance.get<EntryOrder>(`/entry-orders/by-code/${encodeURIComponent(code)}`)).data;
+      } catch {
+        return null;
+      }
+    },
+    enabled: Boolean(activeCompanyId) && code !== ''
+  });
+}
+
 /**
  * The number the next order would get, only to preview an automatic batch name ("338-12"). The
  * server assigns the real one when the order is saved.

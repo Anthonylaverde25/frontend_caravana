@@ -1,10 +1,6 @@
 import { Stack, TextField } from '@mui/material';
+import type { MemberPerson } from '@/core/invitations/domain/entities/Invitation';
 
-export interface MemberPerson {
-  first_name: string;
-  last_name: string;
-  phone: string;
-}
 
 export const EMPTY_MEMBER_PERSON: MemberPerson = { first_name: '', last_name: '', phone: '' };
 

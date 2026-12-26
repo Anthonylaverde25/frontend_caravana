@@ -1,5 +1,4 @@
 import { DragEvent, useEffect, useRef, useState } from 'react';
-import axios from 'axios';
 import { useSnackbar } from 'notistack';
 import { ProviderRecognition, ResolvedFiscalLine } from '@/core/fiscal/domain/entities/ProviderRecognition';
 import { Partner } from '@/core/partners/domain/entities/Partner';
@@ -35,8 +34,6 @@ export interface ProviderDraft {
 	cuit: string;
 	location: string;
 }
-
-type ApiError = { response?: { data?: { message?: string; errors?: Record<string, string[]> } } };
 
 /**
  * Reading a document image and acting on what was recognized (Delivery F, part 05). Nothing is
@@ -104,12 +101,7 @@ export function useImageRecognition(
 				onHeaderRead(result);
 			},
 			onError: (error) => {
-				if (axios.isCancel(error)) return;
-
-				const body = (error as ApiError).response?.data;
-				enqueueSnackbar(body?.errors?.document?.[0] ?? body?.message ?? 'No se pudo leer la imagen.', {
-					variant: 'error'
-				});
+				if (!error.cancelled) enqueueSnackbar(error.message, { variant: 'error' });
 			}
 		});
 	};

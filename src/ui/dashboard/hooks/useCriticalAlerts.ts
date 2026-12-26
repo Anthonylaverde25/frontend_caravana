@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useDteMetrics } from '../widgets/dte/useDteMetrics';
 import { useDiagnosticProtocols } from '@/features/gestation/hooks/useVeterinaryProtocols';
-import { useOperationalKpis } from './useOperationalKpis';
+import { useOperationalKpis } from '@/features/dashboard/hooks/useOperationalKpis';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useCompany } from '@/contexts/CompanyContext';
 import { usePendingMilestoneWeighings } from '@/features/milestone-weighings/hooks/useMilestoneWeighings';

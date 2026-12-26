@@ -1,12 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
 import { Alert, Box, Button, Chip, CircularProgress, Paper, Stack, TextField, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import axiosInstance from '@/utils/axios';
+import { useEntryOrderByCode } from '@/features/entry-orders/hooks/useEntryOrders';
 import { useReceiveEntryOrder } from '@/features/entry-orders/hooks/useEntryOrderMutations';
 import type { EntryOrderRejectedError } from '@/core/entry-orders/domain/errors/EntryOrderErrors';
-import type { EntryOrder, EntryOrderResult } from '@/features/entry-orders/types';
+import type { EntryOrderResult } from '@/features/entry-orders/types';
 import EntryOrderStatusChip from '@/ui/entry-orders/components/EntryOrderStatusChip';
 import MissingHeadPanel from '@/ui/entry-orders/components/reception/MissingHeadPanel';
 import type { Ing03PagesState } from '../../../hooks/useIng03Pages';
@@ -50,12 +49,7 @@ export const ScanIng03Workspace: React.FC<ScanIng03WorkspaceProps> = ({ state, o
   const code = metadata.orden_ingreso;
   const today = new Date().toISOString().slice(0, 10);
 
-  const { data: order, isLoading } = useQuery({
-    queryKey: ['entry-orders', 'by-code', code, 'detail'],
-    queryFn: async (): Promise<EntryOrder | null> =>
-      (await axiosInstance.get<EntryOrder>(`/entry-orders/by-code/${encodeURIComponent(code)}`).catch(() => ({ data: null }))).data,
-    enabled: code !== ''
-  });
+  const { data: order, isLoading } = useEntryOrderByCode(code);
 
   // "Faltan N" counts the head left after the lines written, so it is resolved twice: first to know them.
   const base = useMemo(() => resolveIng03(order ?? null, pages, rows, metadata, { count: 0, reason: '' }, today), [order, pages, rows, metadata, today]);

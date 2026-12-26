@@ -1,5 +1,5 @@
 import { Tabs, Tab, Box } from '@mui/material';
-import { OperationalCategoryKey } from '../../../types/operationalKpis.types';
+import { OperationalCategoryKey } from '@/features/dashboard/operationalKpis.types';
 
 interface OperationalOrdersTabsProps {
 	activeTab: OperationalCategoryKey | 'ALL';

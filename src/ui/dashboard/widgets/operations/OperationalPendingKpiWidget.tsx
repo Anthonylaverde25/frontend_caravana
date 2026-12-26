@@ -5,7 +5,7 @@ import { StatusPill } from '../../components/primitives/StatusPill';
 import { StackedBar } from '../../components/primitives/StackedBar';
 import { DASHBOARD_COLORS } from '../../theme/dashboardTokens';
 import { formatNumber } from '../../theme/formatters';
-import { useOperationalKpis } from '../../hooks/useOperationalKpis';
+import { useOperationalKpis } from '@/features/dashboard/hooks/useOperationalKpis';
 
 export function OperationalPendingKpiWidget({ instance }: WidgetRenderProps) {
 	const { summary, categories, isLoading, isError } = useOperationalKpis();

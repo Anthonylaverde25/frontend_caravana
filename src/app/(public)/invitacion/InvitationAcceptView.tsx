@@ -1,19 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Alert, Box, Button, CircularProgress, Paper, Stack, TextField, Typography } from '@mui/material';
-import MemberPersonFields, { EMPTY_MEMBER_PERSON, MemberPerson } from './MemberPersonFields';
-import axiosInstance from '@/utils/axios';
-
-interface InvitationSummary {
-  /** A veterinarian's (portal) or a member's (a role in the company). */
-  kind?: 'veterinarian' | 'member';
-  company_name?: string | null;
-  role_name?: string | null;
-  email: string;
-  veterinarian_name: string | null;
-  license_number: string | null;
-  expires_at: string;
-}
+import type { Invitation, MemberPerson } from '@/core/invitations/domain/entities/Invitation';
+import type { InvitationRejectedError } from '@/core/invitations/domain/errors/InvitationErrors';
+import { buildAcceptance, isPasswordReady } from '@/core/invitations/domain/rules/invitationAcceptance';
+import { invitationRepository } from '@/features/invitations/invitationRepository';
+import MemberPersonFields, { EMPTY_MEMBER_PERSON } from './MemberPersonFields';
 
 /**
  * ADR-33: where the professional takes ownership of their access.
@@ -26,7 +18,7 @@ export const InvitationAcceptView: React.FC = () => {
   const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
 
-  const [invitation, setInvitation] = useState<InvitationSummary | null>(null);
+  const [invitation, setInvitation] = useState<Invitation | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -41,18 +33,17 @@ export const InvitationAcceptView: React.FC = () => {
   useEffect(() => {
     let cancelled = false;
 
-    axiosInstance
-      .get<{ data: InvitationSummary }>(`/invitations/${token}`)
-      .then((response) => {
+    invitationRepository
+      .find(token ?? '')
+      .then((found) => {
         if (cancelled) return;
-        setInvitation(response.data?.data ?? null);
-        setName(response.data?.data?.veterinarian_name ?? '');
+        setInvitation(found);
+        setName(found?.veterinarian_name ?? '');
       })
-      .catch((error) => {
+      .catch((refusal: InvitationRejectedError) => {
         if (cancelled) return;
         setLoadError(
-          error?.response?.data?.message ??
-            'Esta invitación ya fue utilizada o venció. Solicite una nueva al establecimiento.'
+          refusal.reason ?? 'Esta invitación ya fue utilizada o venció. Solicite una nueva al establecimiento.'
         );
       })
       .finally(() => {
@@ -64,24 +55,17 @@ export const InvitationAcceptView: React.FC = () => {
     };
   }, [token]);
 
-  const passwordsMatch = password.length >= 8 && password === confirmation;
+  const passwordsMatch = isPasswordReady(password, confirmation);
 
   const handleSubmit = async () => {
     setSubmitting(true);
     setSubmitError(null);
 
     try {
-      await axiosInstance.post(`/invitations/${token}/accept`, {
-        ...(invitation?.kind === 'member' ? person : { name }),
-        password,
-        password_confirmation: confirmation,
-      });
+      await invitationRepository.accept(token ?? '', buildAcceptance(invitation, { name, person, password, confirmation }));
       setDone(true);
-    } catch (error: unknown) {
-      setSubmitError(
-        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ??
-          'No se pudo activar el acceso. Intente de nuevo.'
-      );
+    } catch (refusal) {
+      setSubmitError((refusal as InvitationRejectedError).reason ?? 'No se pudo activar el acceso. Intente de nuevo.');
     } finally {
       setSubmitting(false);
     }

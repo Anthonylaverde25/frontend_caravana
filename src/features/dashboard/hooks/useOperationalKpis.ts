@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import axiosInstance from '@/utils/axios';
 import { useCompany } from '@/contexts/CompanyContext';
-import { OperationalKpisResponse } from '../types/operationalKpis.types';
+import { OperationalKpisResponse } from '../operationalKpis.types';
 
 export const OPERATIONAL_KPIS_QUERY_KEY = 'dashboard-operational-kpis';
 

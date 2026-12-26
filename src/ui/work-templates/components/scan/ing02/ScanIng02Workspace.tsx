@@ -1,14 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
 import { Alert, Box, Button, Chip, Paper, Stack, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import axiosInstance from '@/utils/axios';
 import { usePartners } from '@/features/partners/hooks/usePartners';
 import { useFarms } from '@/features/partners/hooks/useFarms';
 import { useAnimalCategories } from '@/features/categories/hooks/useAnimalCategories';
 import { useBreeds } from '@/features/breeds/hooks/useBreeds';
-import type { EntryOrderResult, EntryOrderSummary } from '@/features/entry-orders/types';
+import { useEntryOrderByCode } from '@/features/entry-orders/hooks/useEntryOrders';
+import type { EntryOrderResult } from '@/features/entry-orders/types';
 import CreateExternalBatchDialog from '@/ui/batches/components/external/CreateExternalBatchDialog';
 import { fromFieldNotes, type ScanIssue } from '../issues';
 import type { ExternalBatchFormInput } from '@/ui/batches/components/external/externalBatchSchema';
@@ -58,12 +57,7 @@ export const ScanIng02Workspace: React.FC<{ reading: Ing02ScanReading; onIssuesC
   const code = text(reading.context.orden_ingreso);
 
   // A sheet printed from an order already exists in the system: it is not loaded twice.
-  const { data: existing } = useQuery({
-    queryKey: ['entry-orders', 'by-code', code],
-    queryFn: async (): Promise<EntryOrderSummary | null> =>
-      (await axiosInstance.get<EntryOrderSummary>(`/entry-orders/by-code/${encodeURIComponent(code)}`).catch(() => ({ data: null }))).data,
-    enabled: code !== '—'
-  });
+  const { data: existing } = useEntryOrderByCode(code === '—' ? '' : code);
 
   const { values, notes } = useMemo(
     () => ing02ScanToForm(reading, { suppliers, farms, categories, breeds }),

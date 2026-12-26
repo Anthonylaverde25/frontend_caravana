@@ -38,6 +38,17 @@ export class ApiServiceOrderRepository implements IServiceOrderRepository {
 		return answerOf(axiosInstance.post(`/batches/${batchId}/start-service`, service));
 	}
 
+	async uploadSheet(orderId: number, pdf: Blob, fileName: string): Promise<string> {
+		const form = new FormData();
+		form.append('pdf', pdf, fileName);
+
+		const request = axiosInstance.post<{ url: string }>(`/service-orders/${orderId}/upload-pdf`, form, {
+			headers: { 'Content-Type': 'multipart/form-data' }
+		});
+
+		return (await answerOf(request)).url;
+	}
+
 	async register(orders: RegisterServiceOrdersPayload): Promise<SavedServiceOrder[]> {
 		const request = axiosInstance.post<{ orders: SavedServiceOrder[] }>('/service-orders/register', orders);
 

@@ -13,7 +13,7 @@ import TableContainer from '@/components/sheet-grid/ResponsiveTableContainer';
 import { alpha } from '@mui/material/styles';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useNavigate } from 'react-router';
-import { OperationalCategoryKey, OperationalOrderItem } from '../../../types/operationalKpis.types';
+import { OperationalCategoryKey, OperationalOrderItem } from '@/features/dashboard/operationalKpis.types';
 import { DASHBOARD_COLORS } from '../../../theme/dashboardTokens';
 import { formatNumber } from '../../../theme/formatters';
 

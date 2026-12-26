@@ -28,7 +28,8 @@ import { ServiceOrder, firstServedBatchId, orderBatchLabel } from '@/features/ge
 import { useBatch } from '@/features/batches/hooks/useBatch';
 import { useFarms } from '@/features/partners/hooks/useFarms';
 import { usePartners } from '@/features/partners/hooks/usePartners';
-import axiosInstance from '@/utils/axios';
+import { serviceOrderShareText } from '@/core/service-orders/domain/rules/serviceOrderShareText';
+import { serviceOrderRepository } from '@/features/gestation/serviceOrderRepository';
 import { toast } from 'sonner';
 import { useCompany } from '@/contexts/CompanyContext';
 import { TemplateMON01 } from '@/ui/work-templates/templates/mon01';
@@ -78,43 +79,6 @@ const ServiceOrderPrintSheetDialog: React.FC<ServiceOrderPrintSheetDialogProps> 
     return providers.find((p) => p.id === batch.provider_id);
   }, [providers, batch?.provider_id]);
 
-  // Map male caravan ids to full caravan details
-  const maleCaravans = useMemo(() => {
-    if (!order || !caravans.length) return [];
-    return order.male_caravan_ids
-      .map((id) => caravans.find((c) => c.id === id))
-      .filter(Boolean);
-  }, [order, caravans]);
-
-  // Map female caravan ids to full caravan details
-  const femaleCaravans = useMemo(() => {
-    if (!order || !caravans.length) return [];
-    return order.female_caravan_ids
-      .map((id) => caravans.find((c) => c.id === id))
-      .filter(Boolean);
-  }, [order, caravans]);
-
-  // Helper to format status names in Spanish
-  const getStatusLabel = (status?: string) => {
-    if (!status) return '';
-    switch (status.toUpperCase()) {
-      case 'PLANNED':
-        return 'PLANIFICADA';
-      case 'DRAFT':
-        return 'BORRADOR';
-      case 'APPROVED':
-        return 'APROBADA';
-      case 'SUCCESS':
-        return 'COMPLETADA';
-      case 'REJECTED':
-        return 'RECHAZADA';
-      case 'CANCELLED':
-        return 'CANCELADA';
-      default:
-        return status;
-    }
-  };
-
   const loading = isLoadingBatch || isLoadingFarms || isLoadingProviders;
 
   // Setup WhatsApp sending configuration
@@ -141,76 +105,10 @@ const ServiceOrderPrintSheetDialog: React.FC<ServiceOrderPrintSheetDialogProps> 
       toast.info("Generando y preparando el PDF de la orden...");
       const pdfBlob = await html2pdf().set(opt).from(element).outputPdf('blob');
       
-      const formData = new FormData();
-      formData.append('pdf', pdfBlob, `Orden_Servicio_${order.code}.pdf`);
+      const pdfUrl = await serviceOrderRepository.uploadSheet(order.id, pdfBlob, `Orden_Servicio_${order.code}.pdf`);
+      const place = { batchName: orderBatchLabel(order), farmName: batch?.farm_name || farm?.name || '' };
+      const text = serviceOrderShareText(order, place, caravans, pdfUrl);
 
-      const response = await axiosInstance.post(`/service-orders/${order.id}/upload-pdf`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
-      });
-      const pdfUrl = response.data.url;
-
-      const batchName = orderBatchLabel(order);
-      const farmName = batch?.farm_name || farm?.name || '';
-      
-      const bullsText = maleCaravans.length > 0
-        ? maleCaravans.map((bull) => `• *${bull.identification}* (${bull.breed || 'Sin Raza'})`).join('\n')
-        : '• _Ninguno asignado_';
-
-      const femaleCaravansList = femaleCaravans.length > 0
-        ? femaleCaravans.map((cow) => `\`${cow.identification}\``).join(', ')
-        : '_Ninguna asignada_';
-
-      const getServiceTypeLabelText = (type?: string, controlled?: boolean) => {
-        if (!type) return 'Toro Único';
-        if (type === 'single') return 'Toro Único';
-        if (type === 'rotation') return 'Rotativo Colectivo';
-        return controlled ? 'Multi-Toro (Servicio Controlado)' : 'Multi-Toro (Colectivo)';
-      };
-
-      let controlledAssignmentsText = '';
-      if (order.service_type === 'multi' && order.is_controlled_service && order.female_sire_assignments) {
-        const grouped: { [bullIdent: string]: string[] } = {};
-        order.female_sire_assignments.forEach(assign => {
-          const bull = caravans.find(c => c.id === assign.assigned_male_caravan_id);
-          const cow = caravans.find(c => c.id === assign.female_caravan_id);
-          if (bull && cow) {
-            const bullIdent = bull.identification;
-            if (!grouped[bullIdent]) {
-              grouped[bullIdent] = [];
-            }
-            grouped[bullIdent].push(cow.identification);
-          }
-        });
-        
-        controlledAssignmentsText = '🎯 *Distribución del Servicio Controlado:*\n' +
-          Object.entries(grouped)
-            .map(([bullIdent, cows]) => `• *Toro ${bullIdent}* → vientres: ${cows.join(', ')}`)
-            .join('\n') + '\n\n';
-      }
-
-      const text = `*ORDEN DE TRABAJO REPRODUCTIVO* 🐮📋\n\n` +
-        `Hola! Te comparto las indicaciones para iniciar las tareas de servicio reproductivo en el campo.\n\n` +
-        `🔹 *Detalles del Servicio:*\n` +
-        `• *Código:* \`${order.code}\`\n` +
-        `• *Lote de Trabajo:* ${batchName} ${farmName ? `(${farmName})` : ''}\n` +
-        `• *Modalidad:* ${getServiceTypeLabelText(order.service_type, order.is_controlled_service)}\n` +
-        `• *Fecha Programada:* ${order.planned_start_date}\n` +
-        `• *Estado:* ${getStatusLabel(order.status)}\n\n` +
-        `🐂 *Reproductores (Toros) a Asignar:*\n` +
-        `(Debes ingresar estos toros al lote de vientres)\n` +
-        `${bullsText}\n\n` +
-        `🐄 *Vientres en Servicio:*\n` +
-        `• Cantidad: *${order.female_caravan_ids.length} animales* (vacías/aptas)\n` +
-        controlledAssignmentsText +
-        `• Caravanas a Controlar: ${femaleCaravansList}\n\n` +
-        `📄 *Planilla de Campo / PDF:*\n` +
-        `Puedes descargar, revisar e imprimir la planilla oficial aquí:\n` +
-        `🔗 ${pdfUrl}\n\n` +
-        (order.observations ? `⚠️ *Observaciones:*\n_${order.observations}_\n\n` : '') +
-        `_Por favor, confirma la recepción de esta orden y el inicio de las tareas en campo._`;
-      
       const whatsappUrl = `https://api.whatsapp.com/send?phone=5491128601715&text=${encodeURIComponent(text)}`;
       window.open(whatsappUrl, '_blank');
       toast.success("Redirigiendo a WhatsApp...");

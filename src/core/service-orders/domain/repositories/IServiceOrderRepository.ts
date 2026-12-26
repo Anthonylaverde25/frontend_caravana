@@ -16,6 +16,8 @@ export interface IServiceOrderRepository {
 	issue(orders: IssueServiceOrdersPayload): Promise<IssuedServiceOrders>;
 	/** A service on a batch, started from the batch itself or from its paddock. */
 	startOnBatch(batchId: number, service: StartBatchServicePayload): Promise<StartedBatchService>;
+	/** Publishes the printed sheet of the order. Answers its link. */
+	uploadSheet(orderId: number, pdf: Blob, fileName: string): Promise<string>;
 	/** Services that already ended in the field. */
 	register(orders: RegisterServiceOrdersPayload): Promise<SavedServiceOrder[]>;
 	/** Returns the warnings of the start. */
