@@ -25,6 +25,7 @@ import type {
   ChangeCaravanCategoryResult
 } from '../../domain/entities/CategoryChangeRequest';
 import { ICaravanRepository } from '../../domain/repositories/ICaravanRepository';
+import { answerOf } from '../caravanRefusal';
 import { CaravanMapper } from '../mappers/CaravanMapper';
 
 /**
@@ -141,7 +142,7 @@ export class ApiCaravanRepository implements ICaravanRepository {
   }
 
   async tagCalves(payload: TagCalvesPayload): Promise<void> {
-    await axiosInstance.post('/caravans/tag', payload);
+    await answerOf(axiosInstance.post('/caravans/tag', payload));
   }
 
   async listDeathCauses(): Promise<DeathCause[]> {
@@ -155,7 +156,7 @@ export class ApiCaravanRepository implements ICaravanRepository {
   }
 
   async registerDeath(payload: RegisterDeathPayload): Promise<void> {
-    await axiosInstance.post('/caravans/deaths', payload);
+    await answerOf(axiosInstance.post('/caravans/deaths', payload));
   }
 
   async listCastrationCandidates(batchId: number): Promise<CastrationCandidates> {
@@ -169,11 +170,11 @@ export class ApiCaravanRepository implements ICaravanRepository {
   }
 
   async registerCastration(payload: RegisterCastrationPayload): Promise<void> {
-    await axiosInstance.post('/caravans/castrations', payload);
+    await answerOf(axiosInstance.post('/caravans/castrations', payload));
   }
 
   async voidCastration(id: number, reason?: string | null): Promise<void> {
-    await axiosInstance.post(`/caravans/castrations/${id}/void`, { reason });
+    await answerOf(axiosInstance.post(`/caravans/castrations/${id}/void`, { reason }));
   }
 
   async listDehorningCandidates(batchId: number): Promise<DehorningCandidates> {
@@ -186,11 +187,11 @@ export class ApiCaravanRepository implements ICaravanRepository {
   }
 
   async registerDehorning(payload: RegisterDehorningPayload): Promise<void> {
-    await axiosInstance.post('/caravans/dehornings', payload);
+    await answerOf(axiosInstance.post('/caravans/dehornings', payload));
   }
 
   async voidDehorning(id: number, reason?: string | null): Promise<void> {
-    await axiosInstance.post(`/caravans/dehornings/${id}/void`, { reason });
+    await answerOf(axiosInstance.post(`/caravans/dehornings/${id}/void`, { reason }));
   }
 
   async listCategoryChanges(caravanId: number): Promise<CategoryChange[]> {
@@ -208,15 +209,14 @@ export class ApiCaravanRepository implements ICaravanRepository {
   }
 
   async changeCategory(payload: ChangeCaravanCategoryPayload): Promise<ChangeCaravanCategoryResult[]> {
-    const response = await axiosInstance.post<{ data: ChangeCaravanCategoryResult[] }>(
-      '/caravans/category-changes',
-      payload
+    const response = await answerOf(
+      axiosInstance.post<{ data: ChangeCaravanCategoryResult[] }>('/caravans/category-changes', payload)
     );
     return response.data.data;
   }
 
   async registerAbortion(caravanId: number, payload: RegisterAbortionRequest): Promise<PhysiologicalStateDTO | null> {
-    const response = await axiosInstance.post(`/caravans/${caravanId}/abortion`, payload);
+    const response = await answerOf(axiosInstance.post(`/caravans/${caravanId}/abortion`, payload));
     const body = response.data?.data ?? response.data;
 
     return (body?.physiological_state as PhysiologicalStateDTO | null | undefined) ?? null;

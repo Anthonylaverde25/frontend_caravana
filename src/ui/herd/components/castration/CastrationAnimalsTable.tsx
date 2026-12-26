@@ -11,7 +11,7 @@ import {
 } from '@mui/material';
 import SheetGrid from '@/components/sheet-grid/SheetGrid';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
-import type { CastrationRow } from './castration';
+import type { CastrationRow } from '@/core/caravans/domain/rules/castration';
 
 interface CastrationAnimalsTableProps {
 	rows: CastrationRow[];

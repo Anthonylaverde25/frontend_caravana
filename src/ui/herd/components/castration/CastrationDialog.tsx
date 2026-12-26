@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { AxiosError } from 'axios';
 import {
 	Alert,
 	Box,
@@ -22,10 +21,12 @@ import {
 	buildCastrationPayload,
 	buildRowsFromCandidates,
 	buildRowsFromSelectedCaravans,
-	mapCastrationErrors,
+	castrationProblem,
+	castrationRefusal,
+	rowsToCastrate,
 	today,
 	type CastrationRow
-} from './castration';
+} from '@/core/caravans/domain/rules/castration';
 
 interface CastrationDialogProps {
 	open: boolean;
@@ -59,7 +60,7 @@ export function CastrationDialog({ open, onClose, batch, selectedCaravans }: Cas
 	}, [open, selectedCaravans, candidatesData]);
 
 	const { checkedCalves, checkedToritos, checkedTotal } = useMemo(() => {
-		const checked = rows.filter((r) => r.checked && !r.disabled);
+		const checked = rowsToCastrate(rows);
 		const calves = checked.filter((r) => r.targetCategoryOptions.length === 0).length;
 		const toritos = checked.filter((r) => r.targetCategoryOptions.length > 0).length;
 		return { checkedCalves: calves, checkedToritos: toritos, checkedTotal: checked.length };
@@ -99,47 +100,25 @@ export function CastrationDialog({ open, onClose, batch, selectedCaravans }: Cas
 	};
 
 	const handleSubmit = () => {
+		const problem = castrationProblem(rows, castratedOn);
+
+		if (problem) {
+			// The marks of a previous answer stay until the rows themselves are what is wrong.
+			if (Object.keys(problem.byAnimal).length > 0) setErrors(problem.byAnimal);
+
+			setGeneralError(problem.general.join(' '));
+			return;
+		}
+
 		setGeneralError(null);
-
-		if (!castratedOn) {
-			setGeneralError('La fecha de castración es obligatoria.');
-			return;
-		}
-
-		const checkedRows = rows.filter((r) => r.checked && !r.disabled);
-
-		if (checkedRows.length === 0) {
-			setGeneralError('Seleccioná al menos un animal para castrar.');
-			return;
-		}
-
-		// Validate that all checked toritos have a target category
-		const rowErrors: Record<number, string[]> = {};
-		for (const row of checkedRows) {
-			if (row.targetCategoryOptions.length > 0 && !row.targetCategoryId) {
-				rowErrors[row.caravanId] = ['Elegí la categoría de destino'];
-			}
-		}
-
-		if (Object.keys(rowErrors).length > 0) {
-			setErrors(rowErrors);
-			setGeneralError('Hay toritos sin categoría de destino seleccionada.');
-			return;
-		}
 
 		const payload = buildCastrationPayload(rows, castratedOn, method, notes);
 		registerCastration.mutate(payload, {
 			onSuccess: onClose,
 			onError: (error) => {
-				const body = (error as AxiosError<{ message?: string; errors?: Record<string, string[]> }>).response
-					?.data;
-				const mapped = mapCastrationErrors(body?.errors, payload);
-				setErrors(mapped.byCaravan);
-				setGeneralError(
-					mapped.general.length > 0
-						? mapped.general.join(' ')
-						: (body?.message ?? 'Error al registrar castración.')
-				);
+				const refused = castrationRefusal(error, payload);
+				setErrors(refused.byAnimal);
+				setGeneralError(refused.general.join(' '));
 			}
 		});
 	};

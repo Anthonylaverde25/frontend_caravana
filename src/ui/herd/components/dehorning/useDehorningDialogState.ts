@@ -6,11 +6,11 @@ import {
 	buildDehorningPayload,
 	buildDehorningRowsFromCandidates,
 	buildDehorningRowsFromSelectedCaravans,
+	dehorningRefusal,
 	indexDehorningCandidates,
-	mapDehorningErrors,
 	today,
 	toggleDehorningSelection
-} from './dehorning';
+} from '@/core/caravans/domain/rules/dehorning';
 
 interface UseDehorningDialogStateParams {
 	open: boolean;
@@ -96,10 +96,10 @@ export function useDehorningDialogState({
 				onDone?.();
 				onClose();
 			},
-			onError: (err) => {
-				const mapped = mapDehorningErrors(err, selectedRows);
-				setGeneralErrors(mapped.general);
-				setRowErrors(mapped.byCaravan);
+			onError: (refusal) => {
+				const refused = dehorningRefusal(refusal, selectedRows);
+				setGeneralErrors(refused.general);
+				setRowErrors(refused.byAnimal);
 			}
 		});
 	};

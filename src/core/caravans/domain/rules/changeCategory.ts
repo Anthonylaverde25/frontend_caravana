@@ -1,10 +1,11 @@
 import type { AnimalCategory, AnimalSubcategory } from '@/core/categories/domain/entities/AnimalCategory';
+import { categoryLabel, categoryOptions, optionKey } from '@/core/categories/domain/rules/categoryLabels';
 import type {
 	CaravanCategoryOptions,
 	ChangeCaravanCategoryPayload,
 	ManualCategoryChangeCause
-} from '@/core/caravans/domain/entities/CategoryChangeRequest';
-import { categoryLabel, categoryOptions, optionKey } from '@/features/categories/categoryLabels';
+} from '../entities/CategoryChangeRequest';
+import { type EventRefusal, refusedAnimals, type RefusedAnimals } from './refusedAnimals';
 
 /** An animal whose category is being changed, from the table row or the caravan record. */
 export interface CategoryChangeAnimal {
@@ -129,25 +130,32 @@ export function buildPayload(
 	};
 }
 
-/** Backend 422 keys (caravan_ids.N) back to the animal; the rest is general. */
-export function mapErrors(
-	errors: Record<string, string[]> | undefined,
-	sent: ChangeCaravanCategoryPayload
-): { byCaravan: Record<number, string[]>; general: string[] } {
-	const byCaravan: Record<number, string[]> = {};
-	const general: string[] = [];
+/**
+ * What the server objected to: on each animal of the grid, and what is said above it. In a selection
+ * the ones that cannot take the category are counted; with one animal its reason is said as it came.
+ */
+export function categoryChangeRefusal(
+	refusal: EventRefusal,
+	sent: ChangeCaravanCategoryPayload,
+	targetLabel: string
+): RefusedAnimals {
+	const { byAnimal, general } = refusedAnimals(
+		refusal.fieldErrors,
+		/^caravan_ids\.(\d+)$/,
+		(index) => sent.caravan_ids[index]
+	);
+	const refused = Object.keys(byAnimal).length;
 
-	Object.entries(errors ?? {}).forEach(([key, messages]) => {
-		const match = key.match(/^caravan_ids\.(\d+)$/);
-		const caravanId = match ? sent.caravan_ids[Number(match[1])] : undefined;
+	if (general.length > 0) return { byAnimal, general };
 
-		if (caravanId == null) {
-			general.push(...messages);
-			return;
-		}
+	if (refused > 0 && sent.caravan_ids.length > 1) {
+		const who = `${refused} ${refused === 1 ? 'animal no puede' : 'animales no pueden'}`;
 
-		byCaravan[caravanId] = [...(byCaravan[caravanId] ?? []), ...messages];
-	});
+		return {
+			byAnimal,
+			general: [`${who} pasar a ${targetLabel}. Quitalos de la selección o elegí otra categoría.`]
+		};
+	}
 
-	return { byCaravan, general };
+	return { byAnimal, general: [refusal.reason ?? 'No se pudo cambiar la categoría.'] };
 }

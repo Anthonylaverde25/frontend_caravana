@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import type { AxiosError } from 'axios';
 import {
 	Alert,
 	Box,
@@ -15,6 +14,7 @@ import {
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useVoidCastration } from '@/features/caravans/hooks/useCastration';
 import type { CastrationRecord } from '@/core/caravans/domain/entities/Castration';
+import { returnsToTorito } from '@/core/caravans/domain/rules/castration';
 
 interface VoidCastrationDialogProps {
 	open: boolean;
@@ -34,9 +34,7 @@ export function VoidCastrationDialog({ open, onClose, caravan }: VoidCastrationD
 	const [error, setError] = useState<string | null>(null);
 
 	const castration = caravan.castration;
-	const wasTorito =
-		castration?.from_category_name?.toUpperCase().includes('TORITO') ||
-		caravan.category_code?.toUpperCase() === 'NOVILLITO';
+	const wasTorito = returnsToTorito(castration, caravan.category_code);
 
 	const handleVoid = () => {
 		if (!castration?.id) return;
@@ -47,10 +45,7 @@ export function VoidCastrationDialog({ open, onClose, caravan }: VoidCastrationD
 			{ id: castration.id, reason: reason.trim() || null },
 			{
 				onSuccess: onClose,
-				onError: (err) => {
-					const body = (err as AxiosError<{ message?: string }>).response?.data;
-					setError(body?.message ?? 'No se pudo anular la castración.');
-				}
+				onError: (refusal) => setError(refusal.reason ?? 'No se pudo anular la castración.')
 			}
 		);
 	};

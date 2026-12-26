@@ -1,10 +1,6 @@
-import type { AxiosError } from 'axios';
-import type { CaravanSummary } from '@/core/caravans/domain/entities/CaravanSummary';
-import type {
-	DehorningCandidate,
-	DehorningMethod,
-	RegisterDehorningPayload
-} from '@/core/caravans/domain/entities/Dehorning';
+import type { CaravanSummary } from '../entities/CaravanSummary';
+import type { DehorningCandidate, DehorningMethod, RegisterDehorningPayload } from '../entities/Dehorning';
+import { type EventRefusal, refusedAnimals, type RefusedAnimals } from './refusedAnimals';
 
 export interface DehorningRow {
 	caravanId: number;
@@ -115,38 +111,15 @@ export function buildDehorningPayload(
 	};
 }
 
-export function mapDehorningErrors(
-	err: unknown,
-	submittedRows: DehorningRow[]
-): { general: string[]; byCaravan: Record<number, string[]> } {
-	const axiosErr = err as AxiosError<{ message?: string; errors?: Record<string, string[]> }>;
-	const data = axiosErr?.response?.data;
-	const errors = data?.errors;
-	const general: string[] = [];
-	const byCaravan: Record<number, string[]> = {};
+/** What the server objected to: on each male of the table, and what is said above it when no row says it. */
+export function dehorningRefusal(refusal: EventRefusal, submittedRows: DehorningRow[]): RefusedAnimals {
+	const refused = refusedAnimals(
+		refusal.fieldErrors,
+		/^items\.(\d+)(?:\..+)?$/,
+		(index) => submittedRows[index]?.caravanId
+	);
 
-	if (errors && typeof errors === 'object') {
-		Object.entries(errors).forEach(([key, messages]) => {
-			if (!Array.isArray(messages) || messages.length === 0) return;
-
-			const match = /^items\.(\d+)(?:\..+)?$/.exec(key);
-
-			if (match) {
-				const row = submittedRows[Number(match[1])];
-
-				if (row) {
-					byCaravan[row.caravanId] = [...(byCaravan[row.caravanId] ?? []), ...messages];
-					return;
-				}
-			}
-
-			general.push(...messages);
-		});
-	}
-
-	if (general.length === 0 && Object.keys(byCaravan).length === 0) {
-		general.push(data?.message || 'No se pudo registrar el descorne. Verificá los datos.');
-	}
-
-	return { general, byCaravan };
+	return refused.general.length === 0 && Object.keys(refused.byAnimal).length === 0
+		? { ...refused, general: [refusal.reason || 'No se pudo registrar el descorne. Verificá los datos.'] }
+		: refused;
 }

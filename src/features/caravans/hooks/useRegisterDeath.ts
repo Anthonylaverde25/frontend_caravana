@@ -1,10 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ApiCaravanRepository } from '@/core/caravans/infrastructure/repositories/ApiCaravanRepository';
+import type { CaravanEventRejectedError } from '@/core/caravans/domain/errors/CaravanErrors';
+import { caravanRepository } from '../caravanRepository';
 import { BIRTH_ORDERS_KEY } from '@/features/birth-orders/hooks/useBirthOrders';
 import type { RegisterDeathPayload } from '@/core/caravans/domain/entities/Death';
-
-const caravanRepository = new ApiCaravanRepository();
 
 /** The active causes of death of the company. */
 export function useDeathCauses(enabled = true) {
@@ -32,7 +31,7 @@ export function useDeathBatches(enabled = true) {
 export function useRegisterDeath() {
 	const queryClient = useQueryClient();
 
-	return useMutation({
+	return useMutation<void, CaravanEventRejectedError, RegisterDeathPayload>({
 		mutationFn: (payload: RegisterDeathPayload) => caravanRepository.registerDeath(payload),
 		onSuccess: (_, payload) => {
 			[

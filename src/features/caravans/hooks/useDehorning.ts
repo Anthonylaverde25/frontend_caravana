@@ -1,9 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ApiCaravanRepository } from '@/core/caravans/infrastructure/repositories/ApiCaravanRepository';
+import type { CaravanEventRejectedError } from '@/core/caravans/domain/errors/CaravanErrors';
+import { caravanRepository } from '../caravanRepository';
 import type { DehorningCandidates, RegisterDehorningPayload } from '@/core/caravans/domain/entities/Dehorning';
-
-const caravanRepository = new ApiCaravanRepository();
 
 const DEHORNING_INVALIDATE_KEYS = [
 	'dehorning-candidates',
@@ -36,7 +35,7 @@ export function useDehorningCandidates(batchId: number | null) {
 export function useRegisterDehorning() {
 	const queryClient = useQueryClient();
 
-	return useMutation({
+	return useMutation<void, CaravanEventRejectedError, RegisterDehorningPayload>({
 		mutationFn: (payload: RegisterDehorningPayload) => caravanRepository.registerDehorning(payload),
 		onSuccess: (_, payload) => {
 			invalidateDehorningQueries(queryClient);
@@ -50,7 +49,7 @@ export function useRegisterDehorning() {
 export function useVoidDehorning() {
 	const queryClient = useQueryClient();
 
-	return useMutation({
+	return useMutation<void, CaravanEventRejectedError, { id: number; reason?: string | null }>({
 		mutationFn: ({ id, reason }: { id: number; reason?: string | null }) =>
 			caravanRepository.voidDehorning(id, reason),
 		onSuccess: () => {

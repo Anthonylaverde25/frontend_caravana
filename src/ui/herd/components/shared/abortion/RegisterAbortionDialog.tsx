@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import type { AxiosError } from 'axios';
 import {
 	Alert,
 	Box,
@@ -16,6 +15,12 @@ import {
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { CaravanSummary } from '@/core/caravans/domain/entities/CaravanSummary';
+import {
+	abortionProblem,
+	asksPregnancyMonths,
+	buildAbortionPayload,
+	isHeifer
+} from '@/core/caravans/domain/rules/registerAbortion';
 import { useRegisterAbortion } from '@/features/caravans/hooks/useRegisterAbortion';
 import { useCaravanDetail } from '@/features/caravans/hooks/useCaravanDetail';
 import AbortionMonthsField from './AbortionMonthsField';
@@ -37,33 +42,24 @@ export function RegisterAbortionDialog({ open, onClose, caravan }: RegisterAbort
 	const [error, setError] = useState<string | null>(null);
 	// The months come from her due date; asked only when her pregnancy has none.
 	const { data: detail } = useCaravanDetail(open ? caravan.id : null);
-	const asksMonths = detail != null && !detail.active_gestation?.estimated_due_date;
-
-	const isVaquillona =
-		caravan.category?.toUpperCase() === 'VAQUILLONA' || caravan.category_name?.toUpperCase().includes('VAQUILLONA');
+	const asksMonths = asksPregnancyMonths(detail);
+	const isVaquillona = isHeifer(caravan);
 
 	const handleSubmit = () => {
-		if (!abortedOn) {
-			setError('La fecha de aborto es obligatoria.');
-			return;
-		}
+		const form = { abortedOn, notes, becomesCow, months };
+		const problem = abortionProblem(form);
+		setError(problem);
 
-		setError(null);
+		if (problem) return;
 
 		registerAbortion.mutate(
 			{
 				caravanId: caravan.id,
-				aborted_on: abortedOn,
-				notes: notes.trim() || null,
-				becomes_cow: isVaquillona ? becomesCow : false,
-				gestation_months: asksMonths && months !== '' ? Number(months) : null
+				...buildAbortionPayload(form, { cow: isVaquillona, months: asksMonths })
 			},
 			{
 				onSuccess: onClose,
-				onError: (err) => {
-					const body = (err as AxiosError<{ message?: string }>).response?.data;
-					setError(body?.message ?? 'No se pudo registrar el aborto.');
-				}
+				onError: (refusal) => setError(refusal.reason ?? 'No se pudo registrar el aborto.')
 			}
 		);
 	};

@@ -15,7 +15,7 @@ import DehorningDialog from '../dehorning/DehorningDialog';
 import VoidDehorningDialog from '../dehorning/VoidDehorningDialog';
 import RegisterAbortionDialog from './abortion/RegisterAbortionDialog';
 import ChangeCategoryDialog from '../category-change/ChangeCategoryDialog';
-import { toChangeAnimal } from '../category-change/changeCategory';
+import { toChangeAnimal } from '@/core/caravans/domain/rules/changeCategory';
 import { useCan } from '@/features/access/useCan';
 import { Permission } from '@/core/access/permissions';
 

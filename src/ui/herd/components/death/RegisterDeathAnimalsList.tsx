@@ -1,6 +1,6 @@
 import { Box, Stack, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import type { DyingAnimal } from './registerDeath';
+import type { DyingAnimal } from '@/core/caravans/domain/rules/registerDeath';
 
 interface RegisterDeathAnimalsListProps {
 	animals: DyingAnimal[];

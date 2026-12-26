@@ -1,9 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ApiCaravanRepository } from '@/core/caravans/infrastructure/repositories/ApiCaravanRepository';
+import type { CaravanEventRejectedError } from '@/core/caravans/domain/errors/CaravanErrors';
+import { caravanRepository } from '../caravanRepository';
 import type { CastrationCandidates, RegisterCastrationPayload } from '@/core/caravans/domain/entities/Castration';
-
-const caravanRepository = new ApiCaravanRepository();
 
 /**
  * Castration candidates in a batch.
@@ -23,7 +22,7 @@ export function useCastrationCandidates(batchId: number | null | undefined) {
 export function useRegisterCastration() {
 	const queryClient = useQueryClient();
 
-	return useMutation({
+	return useMutation<void, CaravanEventRejectedError, RegisterCastrationPayload>({
 		mutationFn: (payload: RegisterCastrationPayload) => caravanRepository.registerCastration(payload),
 		onSuccess: (_, payload) => {
 			[
@@ -54,7 +53,7 @@ export function useRegisterCastration() {
 export function useVoidCastration() {
 	const queryClient = useQueryClient();
 
-	return useMutation({
+	return useMutation<void, CaravanEventRejectedError, { id: number; reason?: string | null }>({
 		mutationFn: ({ id, reason }: { id: number; reason?: string | null }) =>
 			caravanRepository.voidCastration(id, reason),
 		onSuccess: () => {

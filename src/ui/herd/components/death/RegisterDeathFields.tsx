@@ -1,6 +1,6 @@
 import { Alert, MenuItem, Stack, TextField } from '@mui/material';
 import type { DeathBatchOption, DeathCause } from '@/core/caravans/domain/entities/Death';
-import { today, type RegisterDeathForm } from './registerDeath';
+import { today, type RegisterDeathForm } from '@/core/caravans/domain/rules/registerDeath';
 
 interface RegisterDeathFieldsProps {
 	form: RegisterDeathForm;

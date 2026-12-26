@@ -4,7 +4,7 @@ import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { UntaggedCalf } from '@/core/caravans/domain/entities/UntaggedCalf';
 import { formatDate, formatKg } from '../../utils/herdFormat';
-import type { TagCalvesErrors, TagCalvesValues } from './tagCalves';
+import type { TagCalvesErrors, TagCalvesValues } from '@/core/caravans/domain/rules/tagCalves';
 
 interface TagCalvesTableProps {
 	calves: UntaggedCalf[];

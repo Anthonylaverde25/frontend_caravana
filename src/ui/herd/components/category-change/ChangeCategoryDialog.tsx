@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import type { AxiosError } from 'axios';
 import {
 	Alert,
 	Box,
@@ -25,13 +24,13 @@ import { ChangeCategoryBatchField } from './ChangeCategoryBatchField';
 import { useCategoryChangeBatch } from './useCategoryChangeBatch';
 import {
 	buildPayload,
-	mapErrors,
+	categoryChangeRefusal,
 	optionsForMany,
 	optionsForOne,
 	pairLabel,
 	today,
 	type CategoryChangeAnimal
-} from './changeCategory';
+} from '@/core/caravans/domain/rules/changeCategory';
 
 interface ChangeCategoryDialogProps {
 	open: boolean;
@@ -116,19 +115,10 @@ export function ChangeCategoryDialog({ open, onClose, animals: selected, onDone 
 				onDone?.();
 				onClose();
 			},
-			onError: (error) => {
-				const body = (error as AxiosError<{ message?: string; errors?: Record<string, string[]> }>).response
-					?.data;
-				const mapped = mapErrors(body?.errors, payload);
-				setErrors(mapped.byCaravan);
-				const refused = Object.keys(mapped.byCaravan).length;
-				setGeneralError(
-					mapped.general.length > 0
-						? mapped.general.join(' ')
-						: refused > 0 && animals.length > 1
-							? `${refused} ${refused === 1 ? 'animal no puede' : 'animales no pueden'} pasar a ${target.label}. Quitalos de la selección o elegí otra categoría.`
-							: (body?.message ?? 'No se pudo cambiar la categoría.')
-				);
+			onError: (refusal) => {
+				const refused = categoryChangeRefusal(refusal, payload, target.label);
+				setErrors(refused.byAnimal);
+				setGeneralError(refused.general.join(' '));
 			}
 		});
 	};

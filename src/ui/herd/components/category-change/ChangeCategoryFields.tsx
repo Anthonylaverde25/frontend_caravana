@@ -18,7 +18,7 @@ import {
 	MANUAL_CATEGORY_CHANGE_CAUSES,
 	type ManualCategoryChangeCause
 } from '@/core/caravans/domain/entities/CategoryChangeRequest';
-import type { TargetOption } from './changeCategory';
+import type { TargetOption } from '@/core/caravans/domain/rules/changeCategory';
 
 interface ChangeCategoryFieldsProps {
 	options: TargetOption[];

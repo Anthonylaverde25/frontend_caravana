@@ -1,4 +1,5 @@
-import type { RegisterDeathPayload } from '@/core/caravans/domain/entities/Death';
+import type { RegisterDeathPayload } from '../entities/Death';
+import { type EventRefusal, refusedAnimals, type RefusedAnimals } from './refusedAnimals';
 
 /** An animal of the load: its id and how it is named ("#4521", "Cría de 4521 ♀"). */
 export interface DyingAnimal {
@@ -45,28 +46,16 @@ export function buildDeathPayload(animals: DyingAnimal[], form: RegisterDeathFor
 	};
 }
 
-/**
- * Spreads a 422 over the animals. Keys name the position of the animal in the payload sent
- * ("caravan_ids.2"); the rest are general.
- */
-export function mapDeathErrors(
-	errors: Record<string, string[]> | undefined,
-	sent: RegisterDeathPayload
-): { byAnimal: Record<number, string[]>; general: string[] } {
-	const byAnimal: Record<number, string[]> = {};
-	const general: string[] = [];
+/** What the server objected to: on each animal of the list, and what is said above it. */
+export function deathRefusal(refusal: EventRefusal, sent: RegisterDeathPayload): RefusedAnimals {
+	const { byAnimal, general } = refusedAnimals(
+		refusal.fieldErrors,
+		/^caravan_ids\.(\d+)$/,
+		(index) => sent.caravan_ids[index]
+	);
 
-	Object.entries(errors ?? {}).forEach(([key, messages]) => {
-		const match = key.match(/^caravan_ids\.(\d+)$/);
-		const id = match ? sent.caravan_ids[Number(match[1])] : undefined;
-
-		if (id == null) {
-			general.push(...messages);
-			return;
-		}
-
-		byAnimal[id] = [...(byAnimal[id] ?? []), ...messages];
-	});
-
-	return { byAnimal, general };
+	return {
+		byAnimal,
+		general: general.length > 0 ? general : [refusal.reason ?? 'No se pudo registrar la muerte.']
+	};
 }

@@ -1,10 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ApiCaravanRepository } from '@/core/caravans/infrastructure/repositories/ApiCaravanRepository';
+import type { CaravanEventRejectedError } from '@/core/caravans/domain/errors/CaravanErrors';
+import { caravanRepository } from '../caravanRepository';
 import { BIRTH_ORDERS_KEY } from '@/features/birth-orders/hooks/useBirthOrders';
 import type { TagCalvesPayload } from '@/core/caravans/domain/entities/UntaggedCalf';
-
-const caravanRepository = new ApiCaravanRepository();
 
 /** The calves of a batch still waiting for their tag ("Caravanear crías"). */
 export function useUntaggedCalves(batchId: number | null | undefined) {
@@ -22,7 +21,7 @@ export function useUntaggedCalves(batchId: number | null | undefined) {
 export function useTagCalves() {
 	const queryClient = useQueryClient();
 
-	return useMutation({
+	return useMutation<void, CaravanEventRejectedError, TagCalvesPayload>({
 		mutationFn: (payload: TagCalvesPayload) => caravanRepository.tagCalves(payload),
 		onSuccess: (_, payload) => {
 			queryClient.invalidateQueries({ queryKey: ['untagged-calves'] });

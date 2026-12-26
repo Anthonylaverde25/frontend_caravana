@@ -4,7 +4,7 @@ import SheetGrid from '@/components/sheet-grid/SheetGrid';
 import SheetGridStatusCell from '@/components/sheet-grid/SheetGridStatusCell';
 import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
-import { pairLabel, type CategoryChangeAnimal } from './changeCategory';
+import { pairLabel, type CategoryChangeAnimal } from '@/core/caravans/domain/rules/changeCategory';
 
 interface ChangeCategoryAnimalsGridProps {
 	animals: CategoryChangeAnimal[];

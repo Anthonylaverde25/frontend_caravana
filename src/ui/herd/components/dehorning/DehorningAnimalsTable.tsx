@@ -2,7 +2,7 @@ import { Checkbox, Chip, Stack, TableBody, TableCell, TableHead, TableRow, Typog
 import SheetGrid from '@/components/sheet-grid/SheetGrid';
 import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
-import type { DehorningRow } from './dehorning';
+import type { DehorningRow } from '@/core/caravans/domain/rules/dehorning';
 
 interface DehorningAnimalsTableProps {
 	rows: DehorningRow[];

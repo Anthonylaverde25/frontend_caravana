@@ -1,9 +1,11 @@
-import {
+import type { CaravanSummary } from '../entities/CaravanSummary';
+import type {
 	CastrationCandidate,
 	CastrationMethod,
+	CastrationRecord,
 	RegisterCastrationPayload
-} from '@/core/caravans/domain/entities/Castration';
-import type { CaravanSummary } from '@/core/caravans/domain/entities/CaravanSummary';
+} from '../entities/Castration';
+import { type EventRefusal, refusedAnimals, type RefusedAnimals } from './refusedAnimals';
 
 export interface CastrationRow {
 	caravanId: number;
@@ -88,13 +90,11 @@ export function buildCastrationPayload(
 	method: CastrationMethod | null,
 	notes: string | null
 ): RegisterCastrationPayload {
-	const checkedRows = rows.filter((r) => r.checked && !r.disabled);
-
 	return {
 		castrated_on: castratedOn,
 		method: method || null,
 		notes: notes?.trim() || null,
-		items: checkedRows.map((r) => {
+		items: rowsToCastrate(rows).map((r) => {
 			const selectedOpt = r.targetCategoryOptions.find((opt) => opt.id === r.targetCategoryId);
 			return {
 				caravan_id: r.caravanId,
@@ -105,28 +105,42 @@ export function buildCastrationPayload(
 	};
 }
 
-/**
- * Maps backend 422 errors (e.g. items.0.caravan_id, items.0.target_category_id)
- * back to the specific caravanId.
- */
-export function mapCastrationErrors(
-	errors: Record<string, string[]> | undefined,
-	sent: RegisterCastrationPayload
-): { byCaravan: Record<number, string[]>; general: string[] } {
-	const byCaravan: Record<number, string[]> = {};
-	const general: string[] = [];
+/** The males marked to be castrated: the blocked ones never go. */
+export const rowsToCastrate = (rows: CastrationRow[]): CastrationRow[] => rows.filter((r) => r.checked && !r.disabled);
 
-	Object.entries(errors ?? {}).forEach(([key, messages]) => {
-		const match = key.match(/^items\.(\d+)\./);
-		const caravanId = match ? sent.items[Number(match[1])]?.caravan_id : undefined;
+/** What still blocks sending the load, with the toritos that miss the category they take. */
+export function castrationProblem(rows: CastrationRow[], castratedOn: string): RefusedAnimals | null {
+	if (!castratedOn) return { byAnimal: {}, general: ['La fecha de castración es obligatoria.'] };
 
-		if (caravanId == null) {
-			general.push(...messages);
-			return;
-		}
+	const checked = rowsToCastrate(rows);
 
-		byCaravan[caravanId] = [...(byCaravan[caravanId] ?? []), ...messages];
-	});
+	if (checked.length === 0) return { byAnimal: {}, general: ['Seleccioná al menos un animal para castrar.'] };
 
-	return { byCaravan, general };
+	const missing = checked.filter((row) => row.targetCategoryOptions.length > 0 && !row.targetCategoryId);
+
+	if (missing.length === 0) return null;
+
+	return {
+		byAnimal: Object.fromEntries(missing.map((row) => [row.caravanId, ['Elegí la categoría de destino']])),
+		general: ['Hay toritos sin categoría de destino seleccionada.']
+	};
 }
+
+/** What the server objected to: on each male of the table, and what is said above it. */
+export function castrationRefusal(refusal: EventRefusal, sent: RegisterCastrationPayload): RefusedAnimals {
+	const { byAnimal, general } = refusedAnimals(
+		refusal.fieldErrors,
+		/^items\.(\d+)\./,
+		(index) => sent.items[index]?.caravan_id
+	);
+
+	return { byAnimal, general: general.length > 0 ? general : [refusal.reason ?? 'Error al registrar castración.'] };
+}
+
+/** Whether voiding the castration gives the animal back its category of torito. */
+export const returnsToTorito = (
+	castration: CastrationRecord | null | undefined,
+	categoryCode: string | null | undefined
+): boolean =>
+	Boolean(castration?.from_category_name?.toUpperCase().includes('TORITO')) ||
+	categoryCode?.toUpperCase() === 'NOVILLITO';

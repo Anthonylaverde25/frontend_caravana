@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import type { AxiosError } from 'axios';
 import {
 	Alert,
 	Box,
@@ -20,11 +19,12 @@ import RegisterDeathDialog from '../death/RegisterDeathDialog';
 import type { UntaggedCalf } from '@/core/caravans/domain/entities/UntaggedCalf';
 import {
 	buildTagCalvesPayload,
-	mapTagCalvesErrors,
+	tagCalvesProblem,
+	tagCalvesRefusal,
 	today,
 	type TagCalvesErrors,
 	type TagCalvesValues
-} from './tagCalves';
+} from '@/core/caravans/domain/rules/tagCalves';
 
 interface TagCalvesDialogProps {
 	open: boolean;
@@ -54,20 +54,20 @@ export function TagCalvesDialog({ open, onClose, batch }: TagCalvesDialogProps) 
 		const payload = buildTagCalvesPayload(values, taggedAt);
 
 		// Validated on click, not by disabling the button: nothing typed is the one thing to say.
-		if (payload.items.length === 0) {
-			setGeneral(['Escribí la caravana de al menos una cría.']);
+		const problem = tagCalvesProblem(payload);
+
+		if (problem) {
+			setGeneral([problem]);
 			return;
 		}
 
 		setGeneral([]);
 		tagCalves.mutate(payload, {
 			onSuccess: onClose,
-			onError: (error) => {
-				const body = (error as AxiosError<{ message?: string; errors?: Record<string, string[]> }>).response
-					?.data;
-				const mapped = mapTagCalvesErrors(body?.errors, payload);
-				setErrors(mapped.byCalf);
-				setGeneral(mapped.general.length > 0 ? mapped.general : [body?.message ?? 'No se pudo caravanear.']);
+			onError: (refusal) => {
+				const refused = tagCalvesRefusal(refusal, payload);
+				setErrors(refused.byAnimal);
+				setGeneral(refused.general);
 			}
 		});
 	};

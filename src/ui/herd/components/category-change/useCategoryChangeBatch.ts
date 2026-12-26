@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Batch } from '@/core/batches/domain/entities/Batch';
-import { batchTypeAccepts } from '@/core/batch-types/domain/batchCategoryFit';
+import { animalsOutOfTheirBatch, batchesForNewCategory } from '@/core/caravans/domain/rules/categoryChangeBatch';
+import type { CategoryChangeAnimal, TargetOption } from '@/core/caravans/domain/rules/changeCategory';
 import { useBatchTypes } from '@/features/batch-types/hooks/useBatchTypes';
 import { useOwnActiveBatches } from '@/features/batches/hooks/useOwnActiveBatches';
-import type { CategoryChangeAnimal, TargetOption } from './changeCategory';
 
 /** "stay": the animals keep their batch, out of its type (a pending until they are moved). */
 export type BatchChoice = number | 'stay' | null;
@@ -21,40 +20,13 @@ export function useCategoryChangeBatch(animals: CategoryChangeAnimal[], target: 
 	const [choice, setChoice] = useState<BatchChoice>(null);
 	const [error, setError] = useState<string | null>(null);
 
-	const batchById = useMemo(() => new Map(batches.map((b) => [Number(b.id), b])), [batches]);
-
-	const takes = (batch: Batch, animal: CategoryChangeAnimal): boolean =>
-		target != null &&
-		batchTypeAccepts(batchTypes, batch.batch_type_id, [
-			{ categoryId: target.categoryId, subcategoryId: target.subcategoryId, sex: animal.sex }
-		]);
-
-	/** The animals whose current batch does not receive the new category. */
 	const misfits = useMemo(
-		() =>
-			target == null
-				? []
-				: animals.filter((a) => {
-						const batch = a.batchId != null ? batchById.get(a.batchId) : undefined;
-
-						return batch != null && !takes(batch, a);
-					}),
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[animals, target, batchById, batchTypes]
+		() => animalsOutOfTheirBatch(animals, target, batches, batchTypes),
+		[animals, target, batches, batchTypes]
 	);
-
-	/** Own active batches of a type that names the category and receives every animal. */
 	const candidates = useMemo(
-		() =>
-			misfits.length === 0
-				? []
-				: batches.filter((b) => {
-						const type = batchTypes.find((t) => t.id === b.batch_type_id);
-
-						return Boolean(type?.accepted_categories?.length) && animals.every((a) => takes(b, a));
-					}),
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[misfits, batches, batchTypes, animals]
+		() => (misfits.length === 0 ? [] : batchesForNewCategory(animals, target, batches, batchTypes)),
+		[misfits, animals, target, batches, batchTypes]
 	);
 
 	// A new category resets the choice, never to a batch the operator did not pick.
@@ -63,7 +35,7 @@ export function useCategoryChangeBatch(animals: CategoryChangeAnimal[], target: 
 		setChoice(null);
 	}, [target?.key]);
 
-	const currentBatch = misfits[0]?.batchId != null ? (batchById.get(misfits[0].batchId) ?? null) : null;
+	const currentBatch = batches.find((b) => Number(b.id) === misfits[0]?.batchId) ?? null;
 	const currentTypeName = batchTypes.find((t) => t.id === currentBatch?.batch_type_id)?.name ?? null;
 
 	/** The batch to send, or false when a choice is missing (the error is set). */

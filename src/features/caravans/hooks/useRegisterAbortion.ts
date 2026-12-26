@@ -1,10 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import type { CaravanEventRejectedError } from '@/core/caravans/domain/errors/CaravanErrors';
+import { caravanRepository } from '../caravanRepository';
 import type { PhysiologicalStateDTO } from '@/core/caravans/domain/entities/Caravan';
-import { ApiCaravanRepository } from '@/core/caravans/infrastructure/repositories/ApiCaravanRepository';
 import { formatDate } from 'src/ui/herd/utils/herdFormat';
-
-const caravanRepository = new ApiCaravanRepository();
 
 export interface RegisterAbortionPayload {
 	caravanId: number;
@@ -32,7 +31,7 @@ function stateSentence(state: PhysiologicalStateDTO | null): string {
 export function useRegisterAbortion() {
 	const queryClient = useQueryClient();
 
-	return useMutation({
+	return useMutation<PhysiologicalStateDTO | null, CaravanEventRejectedError, RegisterAbortionPayload>({
 		mutationFn: (payload: RegisterAbortionPayload) =>
 			caravanRepository.registerAbortion(payload.caravanId, {
 				aborted_on: payload.aborted_on,

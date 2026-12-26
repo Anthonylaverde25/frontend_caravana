@@ -13,7 +13,7 @@ import CaravanHistoryTab from './detail-drawer/CaravanHistoryTab';
 import VoidCastrationDialog from '@/ui/herd/components/castration/VoidCastrationDialog';
 import VoidDehorningDialog from '@/ui/herd/components/dehorning/VoidDehorningDialog';
 import ChangeCategoryDialog from '@/ui/herd/components/category-change/ChangeCategoryDialog';
-import { toChangeAnimal } from '@/ui/herd/components/category-change/changeCategory';
+import { toChangeAnimal } from '@/core/caravans/domain/rules/changeCategory';
 
 type CaravanDetailDrawerProps = CaravanDrawerActions & {
 	open: boolean;

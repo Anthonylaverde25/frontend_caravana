@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import type { AxiosError } from 'axios';
 import {
 	Alert,
 	Box,
@@ -61,10 +60,7 @@ export default function VoidDehorningDialog({ open, onClose, caravan }: VoidDeho
 			{ id: record.id, reason: reason.trim() || null },
 			{
 				onSuccess: () => onClose(),
-				onError: (err) => {
-					const axiosErr = err as AxiosError<{ message?: string }>;
-					setErrorMessage(axiosErr?.response?.data?.message || 'No se pudo anular el descorne.');
-				}
+				onError: (refusal) => setErrorMessage(refusal.reason || 'No se pudo anular el descorne.')
 			}
 		);
 	};

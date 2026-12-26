@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ApiCaravanRepository } from '@/core/caravans/infrastructure/repositories/ApiCaravanRepository';
+import type { CaravanEventRejectedError } from '@/core/caravans/domain/errors/CaravanErrors';
+import { caravanRepository } from '../caravanRepository';
 import type {
 	CaravanCategoryOptions,
-	ChangeCaravanCategoryPayload
+	ChangeCaravanCategoryPayload,
+	ChangeCaravanCategoryResult
 } from '@/core/caravans/domain/entities/CategoryChangeRequest';
-
-const caravanRepository = new ApiCaravanRepository();
 
 /** The categories one caravan may take by hand, each with the cause it needs. */
 export function useCaravanCategoryOptions(caravanId: number | null) {
@@ -24,7 +24,7 @@ export function useCaravanCategoryOptions(caravanId: number | null) {
 export function useChangeCaravanCategory() {
 	const queryClient = useQueryClient();
 
-	return useMutation({
+	return useMutation<ChangeCaravanCategoryResult[], CaravanEventRejectedError, ChangeCaravanCategoryPayload>({
 		mutationFn: (payload: ChangeCaravanCategoryPayload) => caravanRepository.changeCategory(payload),
 		onSuccess: (results) => {
 			[
