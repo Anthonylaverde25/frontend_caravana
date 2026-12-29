@@ -87,9 +87,9 @@ export default function ReleaseBullsSiresSection({
 
 	// «Marcar visibles» leaves out who left his last service for health: each one is asked about.
 	const toggleAll = () => {
-		const idSet = new Set(eligibleIds.filter((id) => allSelected || !healthGate.retiredFor(id)));
+		const bulk = eligibleIds.filter((id) => !healthGate.retiredFor(id));
 		setSelectedMaleIds((prev) =>
-			allSelected ? prev.filter((id) => !idSet.has(id)) : Array.from(new Set([...prev, ...eligibleIds]))
+			allSelected ? prev.filter((id) => !eligibleIds.includes(id)) : Array.from(new Set([...prev, ...bulk]))
 		);
 	};
 
