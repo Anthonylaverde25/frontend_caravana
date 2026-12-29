@@ -16,7 +16,7 @@ import {
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import type { HeiferDestination, PassToGrowingResult } from '@/core/batches/domain/entities/PassToGrowing';
-import { answerLabel } from '@/ui/gestation/components/service-verification/VerificationQuestion';
+import { answerLabel } from '@/ui/gestation/components/service-verification/answerLabel';
 import PassToGrowingHeifers from './PassToGrowingHeifers';
 import PassToGrowingTargetField from './PassToGrowingTargetField';
 import { usePassToGrowing } from './usePassToGrowing';

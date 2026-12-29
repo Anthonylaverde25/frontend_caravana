@@ -23,9 +23,12 @@ export default function VoidServiceOrderDialog({ order, batchName, open, onClose
 	const [reasonError, setReasonError] = useState<string | null>(null);
 	const [serverError, setServerError] = useState<string | null>(null);
 	const voidOrder = useVoidServiceOrder();
-	const replacementBatches = (order.batches ?? [])
-		.filter((served) => served.heifer_destination === 'REPLACEMENT')
-		.map((served) => served.batch_name ?? 'su lote');
+	const batchesThatWent = (destination: 'REPLACEMENT' | 'BREEDING') =>
+		(order.batches ?? [])
+			.filter((served) => served.heifer_destination === destination)
+			.map((served) => served.batch_name ?? 'su lote');
+	const replacementBatches = batchesThatWent('REPLACEMENT');
+	const breedingBatches = batchesThatWent('BREEDING');
 
 	useEffect(() => {
 		if (open) {
@@ -103,6 +106,16 @@ export default function VoidServiceOrderDialog({ order, batchName, open, onClose
 					>
 						Las vaquillonas de {replacementBatches.join(' y ')} que pasaron a Reposición siguen en
 						Reposición. Si ya no van a ser madres, cambiales la categoría desde el lote.
+					</Alert>
+				)}
+				{breedingBatches.length > 0 && (
+					<Alert
+						severity="info"
+						sx={{ fontSize: 'support', py: 0.5 }}
+					>
+						{breedingBatches.join(' y ')}{' '}
+						{breedingBatches.length === 1 ? 'pasó a Cría y sigue' : 'pasaron a Cría y siguen'} en Cría. Si no
+						correspondía, deshacé el paso a Cría desde el lote.
 					</Alert>
 				)}
 				<Typography

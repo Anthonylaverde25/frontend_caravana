@@ -5,7 +5,7 @@ import { useStandingBreedingSteps } from '@/features/batches/hooks/useBreedingSt
 import VoidBreedingStepDialog from '@/ui/herd/components/breeding-step/VoidBreedingStepDialog';
 import { standingStepLabel } from '@/ui/herd/components/breeding-step/standingStepLabel';
 
-/** The steps to Cría answered at the closing of the order, each with its undo. */
+/** The steps to Cría answered at the start or at the closing of the order, each with its undo. */
 export default function ServiceOrderBreedingSteps({ orderId }: { orderId: number }) {
 	const { data: steps = [] } = useStandingBreedingSteps({
 		service_order_id: orderId

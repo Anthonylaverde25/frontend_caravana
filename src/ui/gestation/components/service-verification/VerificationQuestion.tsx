@@ -3,41 +3,9 @@ import type { PlaceAction, PlaceGroup } from '@/features/gestation/hooks/useServ
 import PaddockSelect from '@/ui/paddocks/components/shared/PaddockSelect';
 import SetAsideBatchField from '../service-place/SetAsideBatchField';
 import type { PlaceDecisionDraft } from '../service-place/usePlaceDecisions';
+import { answerLabel, asksOnlyBreeding, asksPlanning } from './answerLabel';
 
 const SHOWN_TAGS = 12;
-
-/** How each answer reads: about a whole batch, or about the unfit females of one in service. */
-export function answerLabel(action: PlaceAction, kind: PlaceGroup['kind'], planning = false): string {
-	switch (action) {
-		case 'INCLUDE':
-			return planning ? 'Sí: entran al servicio y cuentan en su preñez' : 'Entran al servicio';
-		case 'MOVE':
-			return 'Los muevo a otro potrero';
-		case 'SET_ASIDE':
-			return 'Las aparto a otro lote';
-		case 'BULL_GOES':
-			return 'Va con ellas';
-		case 'TO_REPLACEMENT':
-			return 'Reposición: quedan como futuras madres';
-		case 'DECIDE_LATER':
-			return 'Por ahora siguen igual: lo decido después del tacto';
-		case 'BULL_STAYS':
-			return 'No va: quedan con los toros que ya están ahí';
-		default:
-			if (kind === 'UNFIT_IN_SERVED') return 'Quedan con los toros igual';
-			return planning
-				? 'No: quedan en la orden igual y se les hace tacto, pero su preñez se cuenta aparte (exposición no planificada)'
-				: 'Quedan con los toros, pero no lo planifiqué';
-	}
-}
-
-/** A whole batch that meets the bulls: either it was planned for the service, or it happened. */
-const PLANNING_KINDS: PlaceGroup['kind'][] = ['OTHER_BATCH', 'ENTRY_ELSEWHERE'];
-
-/** A batch that could enter the service: whether it was planned is what only the user knows. */
-export function asksPlanning(group: PlaceGroup): boolean {
-	return PLANNING_KINDS.includes(group.kind) && group.options.includes('INCLUDE') && group.options.includes('ACCEPT');
-}
 
 interface VerificationQuestionProps {
 	group: PlaceGroup;
@@ -112,7 +80,7 @@ export default function VerificationQuestion({
 								/>
 							}
 							label={<Typography sx={{ fontSize: 'data' }}>
-								{answerLabel(option, group.kind, asksPlanning(group))}
+								{answerLabel(option, group.kind, asksPlanning(group), asksOnlyBreeding(group))}
 								{option === group.default ? ' (sugerido)' : ''}
 							</Typography>}
 						/>

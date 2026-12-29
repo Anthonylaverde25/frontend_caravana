@@ -84,7 +84,7 @@ vi.mock('@/ui/gestation/components/service-place/ServicePlaceSection', () => ({ 
 vi.mock('@/ui/gestation/components/service-verification/ServiceVerificationDialog', () => ({
 	default: 'Verification'
 }));
-vi.mock('@/ui/gestation/components/service-verification/VerificationQuestion', () => ({
+vi.mock('@/ui/gestation/components/service-verification/answerLabel', () => ({
 	answerLabel: (a: string) => a
 }));
 vi.mock('../../details/BatchQuickTransferDialog', () => ({ default: 'Transfer' }));

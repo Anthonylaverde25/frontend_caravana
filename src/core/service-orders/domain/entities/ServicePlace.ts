@@ -7,6 +7,8 @@ export type PlaceAction =
 	| 'BULL_GOES'
 	| 'BULL_STAYS'
 	| 'TO_REPLACEMENT'
+	/** The whole batch becomes Cría, without waiting for the tacto. */
+	| 'TO_BREEDING'
 	| 'DECIDE_LATER';
 
 /** A group of animals standing where the bulls go out, with what the start needs from the user. */
@@ -22,7 +24,7 @@ export interface PlaceGroup {
 		| 'ENTRY_ELSEWHERE'
 		/** A bull of the planned service the batch gives up by going in with other bulls. */
 		| 'PLAN_BULL'
-		/** Heifers with another destination on record, or none: what they are for now. */
+		/** What the heifers are for now: another destination on record, none, or already replacement. */
 		| 'HEIFERS'
 		| 'HEIFER_WEIGHT'
 		| 'SERVED'
