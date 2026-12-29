@@ -1,11 +1,13 @@
 import { ButtonBase, Typography } from '@mui/material';
 import type { OccupancyOverview, PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
+import { type BatchMark, batchMarks } from '@/core/paddocks/domain/rules/batchMarkRules';
 import { isReadyToGraze, restProgressLabel, standingCrop } from '@/core/paddocks/domain/rules/paddockMapRules';
 import { waterLabel } from '@/core/paddocks/domain/rules/paddockWaterloggingRules';
 import { sinceLabel } from '@/core/paddocks/domain/rules/paddockRules';
 import { sortPaddocks } from '../../occupancy/sortPaddocks';
 import MapPanelHeader from '../view/MapPanelHeader';
-import { type MapMove, movableBatchesOf, type MovableBatch } from './usePaddocksMapMove';
+import BatchMarks from './BatchMarks';
+import type { MapMove, MovableBatch } from './usePaddocksMapMove';
 
 interface MapMovePickerProps {
 	move: MapMove;
@@ -19,6 +21,8 @@ interface Choice {
 	key: string;
 	title: string;
 	detail: string;
+	/** Only of a batch: what to know before moving it. */
+	marks?: BatchMark[];
 	onPick: () => void;
 }
 
@@ -55,11 +59,12 @@ export default function MapMovePicker({ move, overview, onBatch, onDestination, 
 		const inPaddocks = paddocks
 			.filter((p) => p.id !== move.toId && (move.fromPaddockId === null || p.id === move.fromPaddockId))
 			.flatMap((p) =>
-				movableBatchesOf(p).map((b) => ({
+				p.batches.map((b) => ({
 					key: String(b.id),
 					title: `${b.name} · ${headsLabel(b.heads)}`,
-					detail: `${p.name}, ${sinceLabel(p.batches.find((o) => o.id === b.id)?.days ?? 0)}`,
-					onPick: () => onBatch(b)
+					detail: `${p.name}, ${sinceLabel(b.days ?? 0)}`,
+					marks: batchMarks(b, p.waterlogging),
+					onPick: () => onBatch({ id: b.id, name: b.name, heads: b.heads, fromId: p.id })
 				}))
 			);
 		const loose = move.fromPaddockId === null ? overview.withoutPaddock : [];
@@ -70,6 +75,7 @@ export default function MapMovePicker({ move, overview, onBatch, onDestination, 
 				key: String(b.id),
 				title: `${b.name} · ${headsLabel(b.heads)}`,
 				detail: 'Sin potrero',
+				marks: batchMarks(b, null),
 				onPick: () => onBatch({ id: b.id, name: b.name, heads: b.heads, fromId: null })
 			}))
 		];
@@ -125,6 +131,7 @@ export default function MapMovePicker({ move, overview, onBatch, onDestination, 
 					>
 						<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>{choice.title}</Typography>
 						<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{choice.detail}</Typography>
+						{choice.marks && <BatchMarks marks={choice.marks} />}
 					</ButtonBase>
 				))}
 			</div>

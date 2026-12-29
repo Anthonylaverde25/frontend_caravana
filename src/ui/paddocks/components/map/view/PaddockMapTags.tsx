@@ -1,4 +1,5 @@
 import { Box, Stack } from '@mui/material';
+import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { waterLabel } from '@/core/paddocks/domain/rules/paddockWaterloggingRules';
 import { serviceEnded } from '../../occupancy/servingBullsText';
@@ -11,11 +12,16 @@ const TAG_TONES = {
 	water: { bgcolor: '#DBEAFE', color: '#1E4E8C' }
 } as const;
 
-export function MapTag({ tone, label }: { tone: keyof typeof TAG_TONES; label: string }) {
+export type MapTagTone = keyof typeof TAG_TONES;
+
+export function MapTag({ tone, label, icon }: { tone: MapTagTone; label: string; icon?: string }) {
 	return (
 		<Box
 			component="span"
 			sx={{
+				display: 'inline-flex',
+				alignItems: 'center',
+				gap: 0.5,
 				px: 1.1,
 				py: 0.4,
 				borderRadius: '6px',
@@ -25,6 +31,14 @@ export function MapTag({ tone, label }: { tone: keyof typeof TAG_TONES; label: s
 				...TAG_TONES[tone]
 			}}
 		>
+			{icon && (
+				<FuseSvgIcon
+					size={16}
+					color="inherit"
+				>
+					{icon}
+				</FuseSvgIcon>
+			)}
 			{label}
 		</Box>
 	);

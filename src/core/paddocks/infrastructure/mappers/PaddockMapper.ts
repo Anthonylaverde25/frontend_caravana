@@ -7,9 +7,27 @@ import { PaddockEnvironmentMapper } from './PaddockEnvironmentMapper';
 import { PaddockWaterloggingMapper } from './PaddockWaterloggingMapper';
 import { PaddockWaterTableMapper } from './PaddockWaterTableMapper';
 import { PaddockWaterTableSalinityMapper } from './PaddockWaterTableSalinityMapper';
-import { LooseBatch, OccupancyOverview, PaddockOccupancy, PaddockServingBull, PaddockWeightFigures } from '../../domain/entities/PaddockOccupancy';
+import {
+	FemalesWithBulls,
+	LooseBatch,
+	OccupancyOverview,
+	PaddockOccupancy,
+	PaddockServingBull,
+	PaddockWeightFigures
+} from '../../domain/entities/PaddockOccupancy';
 
-const looseBatch = (b: any): LooseBatch => ({ id: b.id, name: b.name, typeCode: b.type_code ?? null, heads: b.heads ?? 0 });
+const femalesWithBulls = (b: any): FemalesWithBulls => ({
+	serviceFemales: b.service_females_count ?? 0,
+	unplannedFemales: b.unplanned_females_count ?? 0
+});
+
+const looseBatch = (b: any): LooseBatch => ({
+	id: b.id,
+	name: b.name,
+	typeCode: b.type_code ?? null,
+	heads: b.heads ?? 0,
+	...femalesWithBulls(b)
+});
 
 const weightFigures = (w: any): PaddockWeightFigures => ({
 	heads: w.heads ?? 0,
@@ -154,7 +172,8 @@ export const PaddockMapper = {
 						since: b.since,
 						days: b.days ?? null,
 						females: b.females ?? 0,
-						servingAway: b.serving_away ?? 0
+						servingAway: b.serving_away ?? 0,
+						...femalesWithBulls(b)
 					})),
 					service: p.service
 						? {

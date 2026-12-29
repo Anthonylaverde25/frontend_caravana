@@ -24,7 +24,15 @@ export interface PaddockIncident {
 	created_at: string | null;
 }
 
-export interface PaddockOccupant {
+/** Females of a batch with the bulls today, told by how they entered. */
+export interface FemalesWithBulls {
+	/** Chosen for the service. */
+	serviceFemales: number;
+	/** Left with the bulls without planning it. */
+	unplannedFemales: number;
+}
+
+export interface PaddockOccupant extends FemalesWithBulls {
 	id: number;
 	name: string;
 	typeCode: string | null;
@@ -110,7 +118,7 @@ export interface PaddockOccupancy extends Paddock {
 }
 
 /** A batch that is in no paddock today. */
-export interface LooseBatch {
+export interface LooseBatch extends FemalesWithBulls {
 	id: number;
 	name: string;
 	typeCode: string | null;
