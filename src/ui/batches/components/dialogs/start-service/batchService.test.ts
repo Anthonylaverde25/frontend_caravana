@@ -434,6 +434,11 @@ it('shows each batch of the paddock with who enters the service and why the rest
 
 it('releases the bulls on every batch marked, as one order', async () => {
 	releasing();
+	// Two batches of Cría: both come marked, and the user can take them off.
+	expect(wizard().selectedBatchIds).toEqual([10, 11]);
+	wizard().toggleBatch(10, false);
+	wizard().toggleBatch(11, false);
+	draw();
 	expect(await release()).toEqual([['warning', 'Marcá al menos un lote que entre al servicio.']]);
 	wizard().toggleBatch(11, true);
 	wizard().toggleBatch(10, true);

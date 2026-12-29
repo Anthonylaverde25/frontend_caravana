@@ -19,6 +19,8 @@ export interface PaddockServiceGroup {
 	passable: Caravan[];
 	/** Why the batch cannot be served (its activity, an order not closed yet); null when it can. */
 	blockedBy: string | null;
+	/** Comes marked: a batch of Cría or of Reposición that can enter. The user takes off the ones that do not. */
+	suggested: boolean;
 }
 
 /** Why a batch cannot enter a service, as the backend's ServiceStartPolicy says it. */
@@ -36,9 +38,25 @@ const blockedBy = (batch: Batch): string | null => {
 	return null;
 };
 
+const isReplacementHeifer = (animal: Caravan): boolean =>
+	animal.category_code === 'VAQUILLONA' && animal.subcategory_code === 'REPOSICION';
+
+/**
+ * Batches kept to breed: the ones of Cría, and the replacement heifers, by the type of their batch or because all
+ * its empty females are. Heifers for fattening or sale are left for the user: marking them asks their destination.
+ */
+const isForBreeding = (batch: Batch, empty: Caravan[]): boolean =>
+	(batch.activity_code ?? '').toUpperCase() === 'CRIA' ||
+	batch.batch_type_code === 'GROWING_REPLACEMENT_FEMALES' ||
+	empty.every(isReplacementHeifer);
+
+const canBeServed = (group: Pick<PaddockServiceGroup, 'blockedBy' | 'empty'>): boolean =>
+	group.blockedBy === null && group.empty.length > 0;
+
 const groupOf = (batch: Batch, animals: Caravan[]): PaddockServiceGroup => {
 	const females = animals.filter((c) => isFemale(c) && isBreedingCandidate(c));
 	const empty = females.filter((c) => !c.active_gestation);
+	const blocked = blockedBy(batch);
 
 	return {
 		batchId: batch.id!,
@@ -56,7 +74,8 @@ const groupOf = (batch: Batch, animals: Caravan[]): PaddockServiceGroup => {
 			(batch.activity_code ?? '').toUpperCase() === 'INVERNADA'
 				? empty.filter((c) => c.category_code === 'VAQUILLONA')
 				: [],
-		blockedBy: blockedBy(batch)
+		blockedBy: blocked,
+		suggested: canBeServed({ blockedBy: blocked, empty }) && isForBreeding(batch, empty)
 	};
 };
 
@@ -68,7 +87,12 @@ export const paddockServiceGroups = (paddockId: number, batches: Batch[], carava
 		.filter(({ animals }) => animals.some(isFemale))
 		.map(({ batch, animals }) => groupOf(batch, animals));
 
-const canBeServed = (group: PaddockServiceGroup): boolean => group.blockedBy === null && group.empty.length > 0;
+/**
+ * The batches that enter: the suggested ones, corrected by what the user marked or took off. Read from the groups
+ * each time, so a batch that arrives late (still loading, or just created from here) is told the same way.
+ */
+export const markedBatchIds = (groups: PaddockServiceGroup[], byHand: Record<number, boolean>): number[] =>
+	groups.filter((group) => byHand[group.batchId] ?? group.suggested).map((group) => group.batchId);
 
 /** The first thing still to load before the bulls go out; null when nothing is missing. */
 export const releaseBullsProblem = (release: {

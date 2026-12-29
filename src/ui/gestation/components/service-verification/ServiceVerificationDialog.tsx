@@ -65,7 +65,7 @@ export default function ServiceVerificationDialog({ verification, submitLabel, b
 				<Stack spacing={2}>
 					{served.length > 0 && (
 						<Typography sx={{ fontSize: 'data' }}>
-							{`${served.length === 1 ? 'Para el servicio' : `Para el servicio marcaste ${served.length} lotes`}: ${served
+							{`${served.length === 1 ? 'Para el servicio' : `Entran al servicio ${served.length} lotes`}: ${served
 								.map((g) => `${g.batch!.name} (${females(g.counts?.apt ?? 0)})`)
 								.join(', ')}.`}
 							{otherBatches && ' En el potrero también están estos. ¿Qué hacemos con ellos?'}

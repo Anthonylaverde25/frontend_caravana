@@ -29,7 +29,8 @@ const COLUMNS = 4;
 
 /**
  * "3. ¿Qué lotes entran al servicio?" of «Soltar toros»: the paddock by batch. The bulls loose here serve every
- * empty female of each batch marked, so the choice is by batch; the rows only show who enters.
+ * empty female of each batch marked, so the choice is by batch; the rows only show who enters. The ones kept to
+ * breed come marked.
  */
 export default function ReleaseBullsBatchesSection({ wizard, paddockId }: { wizard: ReleaseBullsWizard; paddockId: number }) {
 	const { groups, selectedBatchIds, toggleBatch, exposedCount } = wizard;
@@ -139,7 +140,7 @@ export default function ReleaseBullsBatchesSection({ wizard, paddockId }: { wiza
 					paddockId={paddockId}
 					heifers={passing.passable}
 					onClose={() => setPassing(null)}
-					// The only batch the system marks: the user has just asked for it.
+					// Marked whatever its type: the user has just asked for it.
 					onDone={(result) => {
 						toggleBatch(result.batch_id, true);
 						setPassing(null);

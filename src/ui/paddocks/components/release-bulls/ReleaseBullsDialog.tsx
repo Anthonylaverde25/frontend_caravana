@@ -99,7 +99,7 @@ function ReleaseBullsSheet({ paddock, onClose }: { paddock: PaddockOccupancy; on
 		>
 			<FullScreenEntryBar
 				title={`Soltar toros · ${paddock.name}`}
-				subtitle="Marcá los lotes que entran y los toros que salen. Al soltarlos se abre la orden de servicio."
+				subtitle="Revisá los lotes que entran y marcá los toros que salen. Al soltarlos se abre la orden de servicio."
 				primaryLabel={submitLabel}
 				primaryIcon="heroicons-outline:check"
 				busy={startMutation.isPending}

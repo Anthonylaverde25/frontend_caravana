@@ -5,12 +5,12 @@ import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOc
 import type { ServiceType, StartBatchServicePayload } from '@/core/service-orders/domain/entities/BatchService';
 import { breedingMales, buildNaturalStart, serviceTypeFor } from '@/core/service-orders/domain/rules/batchService';
 import { daysFromTodayLocal, todayLocal } from '@/core/service-orders/domain/rules/orderSheetDates';
-import { paddockServiceGroups, releaseBullsProblem } from '@/core/service-orders/domain/rules/paddockService';
+import { markedBatchIds, paddockServiceGroups, releaseBullsProblem } from '@/core/service-orders/domain/rules/paddockService';
 import { useServicePeriod } from '@/ui/gestation/hooks/useServicePeriod';
 
 /**
- * State of «Soltar toros en el potrero»: the paddock's batches with females, none marked (D5: the
- * user says which ones enter), then the bulls and the dates. One order serves every batch marked
+ * State of «Soltar toros en el potrero»: the paddock's batches with females, the ones of Cría
+ * and Reposición already marked (D5: the user takes off the ones that do not enter), then the bulls and the dates. One order serves every batch marked
  * (Potreros P17, P20); a natural service exposes every empty female of each.
  */
 export function useReleaseBullsWizard(
@@ -18,7 +18,8 @@ export function useReleaseBullsWizard(
 	batches: Batch[],
 	allCaravans: Caravan[]
 ) {
-	const [selectedBatchIds, setSelectedBatchIds] = useState<number[]>([]);
+	/** Only what the user marked or took off; the rest comes as suggested. */
+	const [markedByHand, setMarkedByHand] = useState<Record<number, boolean>>({});
 	const [selectedMaleIds, setSelectedMaleIds] = useState<number[]>([]);
 	const [maleSearch, setMaleSearch] = useState('');
 	const {
@@ -40,6 +41,7 @@ export function useReleaseBullsWizard(
 		setServiceType(serviceTypeFor(selectedMaleIds.length, serviceType));
 	}, [selectedMaleIds.length, serviceType]);
 
+	const selectedBatchIds = useMemo(() => markedBatchIds(groups, markedByHand), [groups, markedByHand]);
 	const served = useMemo(
 		() => groups.filter((g) => selectedBatchIds.includes(g.batchId)),
 		[groups, selectedBatchIds]
@@ -53,7 +55,7 @@ export function useReleaseBullsWizard(
 	const availableMales = useMemo(() => breedingMales(allCaravans), [allCaravans]);
 
 	const toggleBatch = (batchId: number, on: boolean) =>
-		setSelectedBatchIds((prev) => (on ? [...new Set([...prev, batchId])] : prev.filter((id) => id !== batchId)));
+		setMarkedByHand((prev) => ({ ...prev, [batchId]: on }));
 
 	/** The first thing still to load, told in the status and on the click of the primary button. */
 	const missing = releaseBullsProblem({
