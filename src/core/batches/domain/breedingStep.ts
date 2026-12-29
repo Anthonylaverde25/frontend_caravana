@@ -1,4 +1,4 @@
-/** How the pregnant females of a Recría batch become Cría. */
+/** How the pregnant females of a Recría or Invernada batch become Cría. */
 export type BreedingAnswer = 'EXISTING_BATCH' | 'NEW_BATCH' | 'WHOLE_BATCH' | 'FOR_SALE' | 'LATER';
 export type BreedingRest = 'FOR_SALE' | 'LATER';
 
@@ -7,8 +7,10 @@ export interface BreedingFemale {
 	identification: string;
 	/** She already calved: passes with her calf. */
 	calved: boolean;
-	/** A heifer that is not «Reposición»: the user says whether she stays as a mother. */
+	/** A heifer that is not «Reposición», or a cull cow: the user says whether she stays as a mother. */
 	asks_replacement: boolean;
+	/** The cull cow: she stays as a cow of the general herd, never as replacement. */
+	cull_cow?: boolean;
 	weight: number | null;
 	/** «Son para venta», said before; only told when asked from the batch. */
 	for_sale?: boolean;
@@ -21,10 +23,12 @@ export interface BreedingTarget {
 	same_paddock: boolean;
 }
 
-/** What the API asks about one Recría batch. */
+/** What the API asks about one batch out of Cría. */
 export interface BreedingQuestion {
 	batch_id: number;
 	batch_name: string;
+	/** The activity they leave: Recría or Invernada. */
+	activity_name: string | null;
 	paddock_id: number | null;
 	paddock_name: string | null;
 	females: BreedingFemale[];
@@ -68,7 +72,10 @@ export interface StandingBreedingStep {
 	stepped_on: string;
 	animals: number;
 	source_batch_name: string;
+	target_batch_id: number;
 	target_batch_name: string;
+	from_activity_name: string;
+	to_activity_name: string;
 }
 
 /** What undoing it puts back, or why it cannot be undone. */

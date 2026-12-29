@@ -18,7 +18,7 @@ interface ApiProblem {
 	response?: { data?: { message?: string } };
 }
 
-/** «Deshacer paso a Cría»: what goes back where, or why it cannot be undone, and the reason. */
+/** «Deshacer paso a Cría» (or a Recría, from Invernada): what goes back where, or why it cannot be undone, and the reason. */
 export default function VoidBreedingStepDialog({ steps, onClose }: VoidBreedingStepDialogProps) {
 	const [stepId, setStepId] = useState<number | null>(steps.length === 1 ? steps[0].id : null);
 	const { data: preview, isLoading, isError } = useBreedingStepVoidPreview(stepId);
@@ -26,6 +26,9 @@ export default function VoidBreedingStepDialog({ steps, onClose }: VoidBreedingS
 	const [reason, setReason] = useState('');
 	const [reasonError, setReasonError] = useState<string | null>(null);
 	const [problem, setProblem] = useState<string | null>(null);
+
+	const step = steps.find((s) => s.id === stepId);
+	const title = step ? `Deshacer paso a ${step.to_activity_name}` : 'Deshacer paso';
 
 	const submit = () => {
 		setProblem(null);
@@ -48,14 +51,14 @@ export default function VoidBreedingStepDialog({ steps, onClose }: VoidBreedingS
 					onClose();
 				},
 				onError: (error) =>
-					setProblem((error as ApiProblem).response?.data?.message ?? 'No se pudo deshacer el paso a Cría.')
+					setProblem((error as ApiProblem).response?.data?.message ?? 'No se pudo deshacer el paso.')
 			}
 		);
 	};
 
 	return (
 		<BreedingStepDialogFrame
-			title="Deshacer paso a Cría"
+			title={title}
 			onClose={onClose}
 			confirm={
 				stepId === null || preview?.can_void
@@ -99,7 +102,7 @@ export default function VoidBreedingStepDialog({ steps, onClose }: VoidBreedingS
 				{preview?.can_void && (
 					<TextField
 						label="Motivo"
-						placeholder="Era otro lote, se decidió dejarlas en Recría…"
+						placeholder="Era otro lote, se decidió dejarlas donde estaban…"
 						variant="filled"
 						fullWidth
 						multiline

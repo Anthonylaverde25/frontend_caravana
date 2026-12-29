@@ -297,6 +297,11 @@ export class Batch {
     return !this.provider_id && ['CRIA', 'RECRIA'].includes((this.activity_code ?? '').toUpperCase());
   }
 
+  /** An own Invernada batch: when the bulls are released it enters whole, and goes to Recría or to Cría. */
+  public entersServiceAsWhole(): boolean {
+    return !this.provider_id && (this.activity_code ?? '').toUpperCase() === 'INVERNADA';
+  }
+
   /** «Iniciar servicio» makes sense today: it can enter one, has females to serve and no order open. */
   public canStartService(): boolean {
     return this.canEnterService() && this.serviceable_females_count > 0 && !this.hasUnclosedServiceOrder();

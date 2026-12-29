@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Box, Button, Dialog, IconButton, TextField, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { toast } from 'sonner';
+import { useStandingBreedingSteps } from '@/features/batches/hooks/useBreedingStep';
 import { useVoidServiceOrder, type ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 
 interface VoidServiceOrderDialogProps {
@@ -27,8 +28,14 @@ export default function VoidServiceOrderDialog({ order, batchName, open, onClose
 		(order.batches ?? [])
 			.filter((served) => served.heifer_destination === destination)
 			.map((served) => served.batch_name ?? 'su lote');
-	const replacementBatches = batchesThatWent('REPLACEMENT');
 	const breedingBatches = batchesThatWent('BREEDING');
+	// The ones that left Invernada for Recría when they entered the service.
+	const { data: steps = [] } = useStandingBreedingSteps(open ? { service_order_id: order.id } : null);
+	const grownBatches = steps
+		.filter((step) => step.kind === 'WHOLE_BATCH' && step.to_activity_name !== 'Cría')
+		.map((step) => step.target_batch_name);
+	// Undoing the step gives back the categories too: said once.
+	const replacementBatches = batchesThatWent('REPLACEMENT').filter((name) => !grownBatches.includes(name));
 
 	useEffect(() => {
 		if (open) {
@@ -114,8 +121,21 @@ export default function VoidServiceOrderDialog({ order, batchName, open, onClose
 						sx={{ fontSize: 'support', py: 0.5 }}
 					>
 						{breedingBatches.join(' y ')}{' '}
-						{breedingBatches.length === 1 ? 'pasó a Cría y sigue' : 'pasaron a Cría y siguen'} en Cría. Si no
-						correspondía, deshacé el paso a Cría desde el lote.
+						{breedingBatches.length === 1 ? 'pasó a Cría y sigue' : 'pasaron a Cría y siguen'} en Cría. Si
+						no correspondía, deshacé el paso a Cría desde el lote.
+					</Alert>
+				)}
+				{grownBatches.length > 0 && (
+					<Alert
+						severity="info"
+						sx={{ fontSize: 'support', py: 0.5 }}
+					>
+						{grownBatches.join(' y ')}{' '}
+						{grownBatches.length === 1
+							? 'pasó de Invernada a Recría y sigue'
+							: 'pasaron de Invernada a Recría y siguen'}{' '}
+						en Recría. Si no correspondía, deshacé el paso a Recría desde el lote: vuelven también las
+						categorías.
 					</Alert>
 				)}
 				<Typography

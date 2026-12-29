@@ -48,8 +48,9 @@ function HerdBatchView() {
 	const canTransfer = useCan()(Permission.HERD_TRANSFERS_WRITE);
 	const { data: batch, isLoading, isError } = useBatch(batchId);
 	const { data: overview } = useBatchOverview(batchId);
-	const isBreeding = batch?.activity_code?.toUpperCase() === 'CRIA';
-	const { data: steps = [] } = useStandingBreedingSteps(isBreeding && batchId ? { batch_id: batchId } : null);
+	// A batch became what it is with a step only in these two: Cría, or Recría coming from Invernada.
+	const canHaveSteps = ['CRIA', 'RECRIA'].includes(batch?.activity_code?.toUpperCase() ?? '');
+	const { data: steps = [] } = useStandingBreedingSteps(canHaveSteps && batchId ? { batch_id: batchId } : null);
 	const { data: batches } = useBatches(undefined, undefined, 'own');
 	const ownBatches = useMemo(
 		() => (Array.isArray(batches) ? batches.filter((b) => b.provider_id == null) : []),
@@ -166,8 +167,9 @@ function HerdBatchView() {
 							? open('breeding')
 							: undefined
 					}
+					voidBreedingLabel={steps.length === 1 ? `Deshacer paso a ${steps[0].to_activity_name}` : 'Deshacer un paso'}
 					onVoidBreeding={
-						isBreeding && steps.length > 0 ? () => setDialog({ kind: 'void-breeding', steps }) : undefined
+						canHaveSteps && steps.length > 0 ? () => setDialog({ kind: 'void-breeding', steps }) : undefined
 					}
 				/>
 			}

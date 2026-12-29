@@ -153,6 +153,7 @@ const batch = (id: number, over: object = {}) => ({
 	activity_code: 'CRIA',
 	activity_name: 'Cría',
 	canEnterService: () => true,
+	entersServiceAsWhole: () => false,
 	hasUnclosedServiceOrder: () => false,
 	...over
 });
@@ -396,7 +397,7 @@ it('shows each batch of the paddock with who enters the service and why the rest
 	h.batches = [
 		batch(10),
 		batch(11, { current_paddock: { id: 6 } }),
-		batch(12, { canEnterService: () => false, activity_code: 'invernada', activity_name: 'Invernada' }),
+		batch(12, { canEnterService: () => false, entersServiceAsWhole: () => true, activity_code: 'invernada', activity_name: 'Invernada' }),
 		batch(13, { hasUnclosedServiceOrder: () => true, unclosed_service_order: { code: 'SO-1' } }),
 		batch(14, { hasUnclosedServiceOrder: () => true, active_service_order: { code: 'SO-2' } }),
 		batch(15),
@@ -426,7 +427,7 @@ it('shows each batch of the paddock with who enters the service and why the rest
 			[],
 			null
 		],
-		[12, [30], [], [], [30], 'Es de Invernada: sólo entran lotes de Cría o de Recría.'],
+		[12, [30], [], [], [30], null],
 		[13, [31], [], [], [], 'Tiene la orden SO-1 sin cerrar.'],
 		[14, [32], [], [], [], 'Tiene la orden SO-2 sin cerrar.']
 	]);

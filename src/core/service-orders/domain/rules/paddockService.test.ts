@@ -15,6 +15,7 @@ const batch = (id: number, activity: string, type: string, extra: object = {}) =
 		activity_name: activity,
 		batch_type_code: type,
 		canEnterService: () => ['CRIA', 'RECRIA'].includes(activity),
+		entersServiceAsWhole: () => activity === 'INVERNADA',
 		hasUnclosedServiceOrder: () => false,
 		...extra
 	}) as unknown as Batch;
@@ -74,6 +75,38 @@ describe('batches marked when the bulls are let out', () => {
 		];
 
 		expect(marked(batches, animals)).toEqual([]);
+	});
+
+	it('lets an Invernada batch be marked as a whole, never beforehand', () => {
+		const batches = [batch(1, 'INVERNADA', 'OPERATIONAL')];
+		const heifer = female(1, 'VAQUILLONA', 'REPOSICION');
+		const calfAtFoot = female(1, 'TERNERO', null, { sex: 'M', lineage: { is_nursing: true } });
+		const [group] = paddockServiceGroups(PADDOCK, batches, [heifer, female(1, 'VACA'), calfAtFoot]);
+
+		expect([group.entersWhole, group.blockedBy, group.suggested, group.empty.length]).toEqual([
+			true,
+			null,
+			false,
+			2
+		]);
+		// Only its heifers can go to Recría apart.
+		expect(group.passable).toEqual([heifer]);
+		expect(markedBatchIds([group], { 1: true })).toEqual([1]);
+	});
+
+	it('does not let an Invernada batch in with males or heifer calves', () => {
+		const batches = [batch(1, 'INVERNADA', 'OPERATIONAL'), batch(2, 'INVERNADA', 'OPERATIONAL')];
+		const animals = [
+			female(1, 'VAQUILLONA'),
+			female(1, 'NOVILLO', null, { sex: 'M' }),
+			female(2, 'VAQUILLONA'),
+			female(2, 'TERNERA', null, { is_reproductive_category: false })
+		];
+
+		paddockServiceGroups(PADDOCK, batches, animals).forEach((group) => {
+			expect(group.blockedBy).toContain('entra entero: tiene machos o terneras');
+			expect(group.passable).toHaveLength(1);
+		});
 	});
 
 	it('keeps what the user marked or took off', () => {

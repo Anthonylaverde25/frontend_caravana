@@ -5,7 +5,7 @@ import BreedingAnswerOptions from './BreedingAnswerOptions';
 import BreedingReplacementQuestion from './BreedingReplacementQuestion';
 import BreedingRestFields from './BreedingRestFields';
 import BreedingTargetField from './BreedingTargetField';
-import { asksReplacement, movesAnimals, passingFemales } from '@/core/batches/domain/rules/breedingAnswers';
+import { asksReplacement, cullCows, movesAnimals, passingFemales } from '@/core/batches/domain/rules/breedingAnswers';
 import type { BreedingAnswersController } from './useBreedingAnswers';
 
 interface BreedingStepSectionProps {
@@ -15,7 +15,7 @@ interface BreedingStepSectionProps {
 	children?: ReactNode;
 }
 
-/** How the pregnant females of one Recría batch become Cría. */
+/** How the pregnant females of one Recría or Invernada batch become Cría. */
 export default function BreedingStepSection({ question, answers, children }: BreedingStepSectionProps) {
 	const draft = answers.draftOf(question.batch_id);
 	const errors = answers.errorsOf(question.batch_id);
@@ -42,7 +42,7 @@ export default function BreedingStepSection({ question, answers, children }: Bre
 			}}
 		>
 			<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>
-				{question.batch_name} · Recría
+				{question.batch_name} · {question.activity_name ?? 'Recría'}
 				{question.paddock_name ? ` · ${question.paddock_name}` : ''}
 			</Typography>
 			<Typography sx={{ fontSize: 'data', fontWeight: 600, mt: 1 }}>
@@ -76,6 +76,7 @@ export default function BreedingStepSection({ question, answers, children }: Bre
 			{toReplace > 0 && (
 				<BreedingReplacementQuestion
 					count={toReplace}
+					cows={cullCows(question, draft)}
 					passing={passingFemales(question, draft).length}
 					value={draft.toReplacement}
 					onChange={(toReplacement) => change({ toReplacement })}

@@ -32,6 +32,8 @@ export default function ReleaseBullsBatchRows(props: ReleaseBullsBatchRowsProps)
 	const { group, columns, served, term, opened, onToggleOpen, onToggleServed, onPassToGrowing } = props;
 	const canPass = group.passable.length > 0;
 	const canServe = group.blockedBy === null && group.empty.length > 0;
+	// It can enter whole; the button is for the ones that only want some of its heifers in the service.
+	const wholeOnly = canServe && group.entersWhole;
 	const open = term !== '' || opened;
 	const heads = group.empty.length + group.pregnant.length + group.others.length;
 	const leftOut = [...group.pregnant.map(() => 'Preñada'), ...group.others.map((o) => o.reason.label)];
@@ -70,7 +72,7 @@ export default function ReleaseBullsBatchRows(props: ReleaseBullsBatchRowsProps)
 					onToggle: onToggleOpen
 				}}
 				trailing={
-					!canServe && (
+					(!canServe || wholeOnly) && (
 						<Stack
 							direction="row"
 							spacing={1}
@@ -78,11 +80,13 @@ export default function ReleaseBullsBatchRows(props: ReleaseBullsBatchRowsProps)
 						>
 							<Typography
 								variant="caption"
-								color="warning.main"
+								color={wholeOnly ? 'text.secondary' : 'warning.main'}
 								sx={{ fontWeight: 600, textAlign: 'right' }}
 							>
-								{group.blockedBy ?? 'Sin vientres vacíos'}
-								{canPass && !onPassToGrowing
+								{wholeOnly
+									? 'De Invernada: entra el lote entero'
+									: (group.blockedBy ?? 'Sin vientres vacíos')}
+								{!wholeOnly && canPass && !onPassToGrowing
 									? ' Para que entren hay que pasarlas a Recría: lo hace quien tiene permiso de transferencias.'
 									: ''}
 							</Typography>
@@ -93,7 +97,7 @@ export default function ReleaseBullsBatchRows(props: ReleaseBullsBatchRowsProps)
 									onClick={onPassToGrowing}
 									sx={{ flexShrink: 0, textTransform: 'none', fontWeight: 600, borderRadius: '6px' }}
 								>
-									Pasar a Recría
+									{wholeOnly ? 'Pasar sólo algunas' : 'Pasar a Recría'}
 								</Button>
 							)}
 						</Stack>

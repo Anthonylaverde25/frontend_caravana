@@ -26,6 +26,8 @@ export interface PlaceGroup {
 		| 'PLAN_BULL'
 		/** What the heifers are for now: another destination on record, none, or already replacement. */
 		| 'HEIFERS'
+		/** What a whole Invernada batch is for now: whatever is answered, it leaves Invernada. */
+		| 'FATTENING'
 		| 'HEIFER_WEIGHT'
 		| 'SERVED'
 		| 'BYSTANDERS';

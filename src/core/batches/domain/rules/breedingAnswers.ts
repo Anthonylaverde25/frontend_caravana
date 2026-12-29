@@ -47,6 +47,10 @@ export function passingFemales(question: BreedingQuestion, draft: BreedingDraft)
 export const asksReplacement = (question: BreedingQuestion, draft: BreedingDraft) =>
 	passingFemales(question, draft).filter((female) => female.asks_replacement).length;
 
+/** The cull cows among them: they stay as cows, not as replacement. */
+export const cullCows = (question: BreedingQuestion, draft: BreedingDraft) =>
+	passingFemales(question, draft).filter((female) => female.asks_replacement && female.cull_cow).length;
+
 /** What is missing to send the answer. Validated on click. */
 export function breedingProblems(question: BreedingQuestion, draft: BreedingDraft): BreedingErrors {
 	const problems: BreedingErrors = {};

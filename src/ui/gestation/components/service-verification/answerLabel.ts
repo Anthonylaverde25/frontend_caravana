@@ -11,6 +11,15 @@ export function answerLabel(
 	planning = false,
 	onlyBreeding = false
 ): string {
+	if (kind === 'FATTENING') {
+		if (action === 'TO_REPLACEMENT')
+			return 'Reposición: todo el lote pasa a Recría, con las vaquillonas como futuras madres';
+
+		if (action === 'TO_BREEDING') return 'Cría: todo el lote pasa a Cría';
+
+		return 'Lo decido después del tacto: todo el lote pasa a Recría y nadie cambia de categoría';
+	}
+
 	switch (action) {
 		case 'INCLUDE':
 			return planning ? 'Sí: entran al servicio y cuentan en su preñez' : 'Entran al servicio';
@@ -32,6 +41,7 @@ export function answerLabel(
 			return 'No va: quedan con los toros que ya están ahí';
 		default:
 			if (kind === 'UNFIT_IN_SERVED') return 'Quedan con los toros igual';
+
 			return planning
 				? 'No: quedan en la orden igual y se les hace tacto, pero su preñez se cuenta aparte (exposición no planificada)'
 				: 'Quedan con los toros, pero no lo planifiqué';

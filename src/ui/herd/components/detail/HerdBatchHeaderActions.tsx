@@ -9,8 +9,10 @@ interface HerdBatchHeaderActionsProps {
 	onChangeManagement: () => void;
 	/** Only in a Recría batch, for whoever can transfer. */
 	onPassToBreeding?: () => void;
-	/** Only when a step to Cría brought animals here and still holds. */
+	/** Only when a step brought animals here, or changed the activity of the batch, and still holds. */
 	onVoidBreeding?: () => void;
+	/** Which step it undoes: to Cría or to Recría. */
+	voidBreedingLabel?: string;
 }
 
 const iconButtonSx = {
@@ -32,7 +34,8 @@ export function HerdBatchHeaderActions({
 	onTransfer,
 	onChangeManagement,
 	onPassToBreeding,
-	onVoidBreeding
+	onVoidBreeding,
+	voidBreedingLabel = 'Deshacer un paso'
 }: HerdBatchHeaderActionsProps) {
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 	const run = (action: () => void) => () => {
@@ -85,7 +88,7 @@ export function HerdBatchHeaderActions({
 						<ListItemIcon>
 							<FuseSvgIcon size={18}>heroicons-outline:arrow-uturn-left</FuseSvgIcon>
 						</ListItemIcon>
-						<ListItemText>Deshacer paso a Cría</ListItemText>
+						<ListItemText>{voidBreedingLabel}</ListItemText>
 					</MenuItem>
 				)}
 				<MenuItem onClick={run(onChangeManagement)}>

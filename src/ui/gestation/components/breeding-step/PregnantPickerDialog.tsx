@@ -31,7 +31,7 @@ interface PregnantPickerDialogProps {
 const captionOf = (female: BreedingFemale) =>
 	[
 		female.calved ? 'Parida' : 'Preñada',
-		female.asks_replacement ? 'no es de Reposición' : null,
+		female.asks_replacement ? (female.cull_cow ? 'de descarte' : 'no es de Reposición') : null,
 		female.for_sale ? 'para venta' : null
 	]
 		.filter(Boolean)

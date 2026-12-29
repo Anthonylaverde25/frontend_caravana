@@ -123,7 +123,7 @@ export default function VerificationQuestion({
 			</RadioGroup>
 			{group.note && (
 				<Typography sx={{ fontSize: 'support', color: 'text.secondary', mt: 0.5 }}>
-					{group.kind === 'HEIFERS' ? group.note : `No puede entrar al servicio: ${group.note}`}
+					{group.kind === 'HEIFERS' || group.kind === 'FATTENING' ? group.note : `No puede entrar al servicio: ${group.note}`}
 				</Typography>
 			)}
 			{error && (
