@@ -8,6 +8,7 @@ import { PaddockWaterloggingMapper } from './PaddockWaterloggingMapper';
 import { PaddockWaterTableMapper } from './PaddockWaterTableMapper';
 import { PaddockWaterTableSalinityMapper } from './PaddockWaterTableSalinityMapper';
 import {
+	BatchKind,
 	FemalesWithBulls,
 	LooseBatch,
 	OccupancyOverview,
@@ -21,11 +22,17 @@ const femalesWithBulls = (b: any): FemalesWithBulls => ({
 	unplannedFemales: b.unplanned_females_count ?? 0
 });
 
+const batchKind = (b: any): BatchKind => ({
+	activityName: b.activity_name ?? null,
+	typeCode: b.type_code ?? null,
+	typeName: b.type_name ?? null
+});
+
 const looseBatch = (b: any): LooseBatch => ({
 	id: b.id,
 	name: b.name,
-	typeCode: b.type_code ?? null,
 	heads: b.heads ?? 0,
+	...batchKind(b),
 	...femalesWithBulls(b)
 });
 
@@ -166,13 +173,13 @@ export const PaddockMapper = {
 					batches: (p.batches ?? []).map((b: any) => ({
 						id: b.id,
 						name: b.name,
-						typeCode: b.type_code ?? null,
 						heads: b.heads ?? 0,
 						totalKg: b.total_kg ?? null,
 						since: b.since,
 						days: b.days ?? null,
 						females: b.females ?? 0,
 						servingAway: b.serving_away ?? 0,
+						...batchKind(b),
 						...femalesWithBulls(b)
 					})),
 					service: p.service

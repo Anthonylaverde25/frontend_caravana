@@ -1,5 +1,6 @@
 import { ButtonBase, Typography } from '@mui/material';
 import type { OccupancyOverview, PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
+import { batchKindLabel } from '@/core/paddocks/domain/rules/batchKindRules';
 import { type BatchMark, batchMarks } from '@/core/paddocks/domain/rules/batchMarkRules';
 import { isReadyToGraze, restProgressLabel, standingCrop } from '@/core/paddocks/domain/rules/paddockMapRules';
 import { waterLabel } from '@/core/paddocks/domain/rules/paddockWaterloggingRules';
@@ -21,6 +22,8 @@ interface Choice {
 	key: string;
 	title: string;
 	detail: string;
+	/** Only of a batch: its activity and type. */
+	kind?: string | null;
 	/** Only of a batch: what to know before moving it. */
 	marks?: BatchMark[];
 	onPick: () => void;
@@ -63,6 +66,7 @@ export default function MapMovePicker({ move, overview, onBatch, onDestination, 
 					key: String(b.id),
 					title: `${b.name} · ${headsLabel(b.heads)}`,
 					detail: `${p.name}, ${sinceLabel(b.days ?? 0)}`,
+					kind: batchKindLabel(b),
 					marks: batchMarks(b, p.waterlogging),
 					onPick: () => onBatch({ id: b.id, name: b.name, heads: b.heads, fromId: p.id })
 				}))
@@ -75,6 +79,7 @@ export default function MapMovePicker({ move, overview, onBatch, onDestination, 
 				key: String(b.id),
 				title: `${b.name} · ${headsLabel(b.heads)}`,
 				detail: 'Sin potrero',
+				kind: batchKindLabel(b),
 				marks: batchMarks(b, null),
 				onPick: () => onBatch({ id: b.id, name: b.name, heads: b.heads, fromId: null })
 			}))
@@ -130,6 +135,7 @@ export default function MapMovePicker({ move, overview, onBatch, onDestination, 
 						}}
 					>
 						<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>{choice.title}</Typography>
+						{choice.kind && <Typography sx={{ fontSize: 'support' }}>{choice.kind}</Typography>}
 						<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{choice.detail}</Typography>
 						{choice.marks && <BatchMarks marks={choice.marks} />}
 					</ButtonBase>

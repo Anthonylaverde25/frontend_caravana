@@ -24,6 +24,13 @@ export interface PaddockIncident {
 	created_at: string | null;
 }
 
+/** What a batch is: its activity (Cría, Recría…) and its type within it. */
+export interface BatchKind {
+	activityName: string | null;
+	typeCode: string | null;
+	typeName: string | null;
+}
+
 /** Females of a batch with the bulls today, told by how they entered. */
 export interface FemalesWithBulls {
 	/** Chosen for the service. */
@@ -32,10 +39,9 @@ export interface FemalesWithBulls {
 	unplannedFemales: number;
 }
 
-export interface PaddockOccupant extends FemalesWithBulls {
+export interface PaddockOccupant extends FemalesWithBulls, BatchKind {
 	id: number;
 	name: string;
-	typeCode: string | null;
 	heads: number;
 	totalKg: number | null;
 	since: string;
@@ -118,10 +124,9 @@ export interface PaddockOccupancy extends Paddock {
 }
 
 /** A batch that is in no paddock today. */
-export interface LooseBatch extends FemalesWithBulls {
+export interface LooseBatch extends FemalesWithBulls, BatchKind {
 	id: number;
 	name: string;
-	typeCode: string | null;
 	heads: number;
 }
 
