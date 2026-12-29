@@ -1,10 +1,9 @@
 import { Stack } from '@mui/material';
-import BullsGoWithBatchField from './BullsGoWithBatchField';
+import BullsOnMoveSection from './bulls/BullsOnMoveSection';
 import JoinServiceChoiceField from './JoinServiceChoiceField';
 import MovePlaceReviewSection from './MovePlaceReviewSection';
 import MovePreviewSummary from './MovePreviewSummary';
 import LoneBullsProposalField from './LoneBullsProposalField';
-import SplitBullsField from './SplitBullsField';
 import type { GroupMoveReview } from './useGroupMoveReview';
 
 /** What the move of several batches will do, with the questions its bulls ask. */
@@ -18,23 +17,13 @@ export default function GroupMoveReviewStep({ review }: { review: GroupMoveRevie
 			<MovePreviewSummary moves={preview} />
 			<JoinServiceChoiceField
 				moves={preview}
-				value={review.joinOrderId}
-				onChange={review.setJoinOrderId}
+				value={review.bulls.answers.joinOrderId}
+				onChange={review.bulls.setJoinOrderId}
 			/>
-			<BullsGoWithBatchField
+			<BullsOnMoveSection
 				moves={preview}
-				value={review.bullsGo}
-				onChange={review.setBullsGo}
-			/>
-			<SplitBullsField
-				moves={preview}
-				bullsGo={
-					review.bullsGo ?? preview.filter((m) => m.service).every((m) => m.service!.bullsGoByDefault)
-				}
-				value={review.bullIdsGoing}
-				onChange={review.setBullIdsGoing}
-				together={review.sameDayTogether}
-				onTogetherChange={review.setSameDayTogether}
+				bulls={review.place.bulls}
+				state={review.bulls}
 			/>
 			<LoneBullsProposalField
 				moves={preview}

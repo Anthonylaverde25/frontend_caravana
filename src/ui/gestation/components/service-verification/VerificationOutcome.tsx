@@ -1,7 +1,7 @@
-import { Alert, Box, Stack, Typography } from '@mui/material';
-import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { Alert, Stack, Typography } from '@mui/material';
 import { assessBullRatio } from '@/core/caravans/domain/rules/assessBullRatio';
 import type { PlaceReading } from '@/features/gestation/hooks/useServiceStartReview';
+import OutcomeBox from './OutcomeBox';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -39,35 +39,10 @@ export default function VerificationOutcome({ reading, stale = false, hideRatio 
 
 	return (
 		<Stack spacing={1.5}>
-			{reading.outcome.length > 0 && (
-				<Box sx={{ p: 1.5, borderRadius: '6px', bgcolor: 'action.hover', opacity: stale ? 0.6 : 1 }}>
-					<Typography
-						variant="caption"
-						color="text.secondary"
-						sx={{ fontWeight: 600, display: 'block', mb: 0.75 }}
-					>
-						Qué va a pasar
-					</Typography>
-					<Stack spacing={0.5}>
-						{reading.outcome.map((line) => (
-							<Stack
-								key={line}
-								direction="row"
-								spacing={1}
-								alignItems="flex-start"
-							>
-								<FuseSvgIcon
-									size={16}
-									sx={{ color: 'text.secondary', mt: '2px' }}
-								>
-									heroicons-outline:arrow-right
-								</FuseSvgIcon>
-								<Typography sx={{ fontSize: 'support' }}>{line}</Typography>
-							</Stack>
-						))}
-					</Stack>
-				</Box>
-			)}
+			<OutcomeBox
+				lines={reading.outcome}
+				stale={stale}
+			/>
 			{!hideRatio && (
 				<BullRatioNote
 					exposure={reading.exposure}

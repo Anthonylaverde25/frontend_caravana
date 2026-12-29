@@ -10,13 +10,16 @@ export interface PlaceDecisionDraft {
 	destinationBatchName?: string | null;
 	destinationPaddockId?: number | null;
 	reason?: string;
+	/** RESCHEDULE_PLAN: the new day. */
+	date?: string | null;
 }
 
 const toPayload = (group: string, d: PlaceDecisionDraft): PlaceDecisionPayload => ({
 	group,
 	action: d.action,
 	...(d.action === 'SET_ASIDE' && d.destinationBatchId ? { destination_batch_id: d.destinationBatchId } : {}),
-	...(d.action === 'MOVE' && d.destinationPaddockId ? { destination_paddock_id: d.destinationPaddockId } : {})
+	...(d.action === 'MOVE' && d.destinationPaddockId ? { destination_paddock_id: d.destinationPaddockId } : {}),
+	...(d.action === 'RESCHEDULE_PLAN' && d.date ? { date: d.date } : {})
 });
 
 /**

@@ -1,6 +1,8 @@
 import axiosInstance from '@/utils/axios';
 import type { StartBatchServicePayload, StartedBatchService } from '../../domain/entities/BatchService';
 import type {
+	AddBullsPayload,
+	AddBullsReview,
 	IssuedServiceOrders,
 	IssueServiceOrdersPayload,
 	RegisterServiceOrdersPayload,
@@ -78,5 +80,13 @@ export class ApiServiceOrderRepository implements IServiceOrderRepository {
 		);
 
 		return (await answerOf(request)).warning;
+	}
+
+	reviewAddedBulls(orderId: number, entry: AddBullsPayload): Promise<AddBullsReview> {
+		return answerOf(axiosInstance.post(`/service-orders/${orderId}/bulls`, { ...entry, dry_run: true }));
+	}
+
+	async addBulls(orderId: number, entry: AddBullsPayload): Promise<void> {
+		await answerOf(axiosInstance.post(`/service-orders/${orderId}/bulls`, entry));
 	}
 }

@@ -1,6 +1,7 @@
+import type { MoveAnswers } from '../../domain/entities/BullsOnMove';
 import { Paddock, PaddockDraft } from '../../domain/entities/Paddock';
 import { PaddockMove } from '../../domain/entities/PaddockMove';
-import { IPaddockRepository, MoveJoinAnswers, MovePlaceDecision, PaddockMoveSource } from '../../domain/repositories/IPaddockRepository';
+import { IPaddockRepository, MovePlaceDecision, PaddockMoveSource } from '../../domain/repositories/IPaddockRepository';
 
 /** Name, code, hectares and kind, unique per company: the backend answers each field. */
 export class SavePaddockUseCase {
@@ -33,11 +34,10 @@ export class MoveBatchToPaddockUseCase {
 		paddockId: number | null,
 		date: string,
 		source: PaddockMoveSource = 'MANUAL',
-		bullsStay?: boolean,
 		placeDecisions?: MovePlaceDecision[],
-		join?: MoveJoinAnswers
+		answers?: MoveAnswers
 	): Promise<PaddockMove> {
-		return this.repository.move(batchId, paddockId, date, source, bullsStay, placeDecisions, join);
+		return this.repository.move(batchId, paddockId, date, source, placeDecisions, answers);
 	}
 }
 
@@ -54,11 +54,10 @@ export class RotatePaddockUseCase {
 		toPaddockId: number,
 		batchIds: number[],
 		date: string,
-		bullsStay?: boolean,
 		placeDecisions?: MovePlaceDecision[],
-		join?: MoveJoinAnswers
+		answers?: MoveAnswers
 	): Promise<PaddockMove[]> {
-		return this.repository.rotate(fromPaddockId, toPaddockId, batchIds, date, bullsStay, placeDecisions, join);
+		return this.repository.rotate(fromPaddockId, toPaddockId, batchIds, date, placeDecisions, answers);
 	}
 }
 
@@ -75,9 +74,8 @@ export class BringBatchesToPaddockUseCase {
 		batchIds: number[],
 		date: string,
 		placeDecisions: MovePlaceDecision[],
-		bullsStay?: boolean,
-		join?: MoveJoinAnswers
+		answers?: MoveAnswers
 	): Promise<PaddockMove[]> {
-		return this.repository.bring(paddockId, batchIds, date, placeDecisions, bullsStay, join);
+		return this.repository.bring(paddockId, batchIds, date, placeDecisions, answers);
 	}
 }

@@ -1,8 +1,7 @@
-import BullsGoWithBatchField from './BullsGoWithBatchField';
+import BullsOnMoveSection from './bulls/BullsOnMoveSection';
 import JoinServiceChoiceField from './JoinServiceChoiceField';
 import LoneBullsProposalField from './LoneBullsProposalField';
 import MovePlaceReviewSection from './MovePlaceReviewSection';
-import SplitBullsField from './SplitBullsField';
 import type { BatchMove } from './useBatchMove';
 
 /** What the move of a batch asks about bulls and services; nothing when it touches none. */
@@ -15,21 +14,13 @@ export default function BatchMoveQuestions({ move }: { move: BatchMove }) {
 		<>
 			<JoinServiceChoiceField
 				moves={moves}
-				value={move.joinOrderId}
-				onChange={move.setJoinOrderId}
+				value={move.bulls.answers.joinOrderId}
+				onChange={move.bulls.setJoinOrderId}
 			/>
-			<BullsGoWithBatchField
+			<BullsOnMoveSection
 				moves={moves}
-				value={move.bullsGo}
-				onChange={move.setBullsGo}
-			/>
-			<SplitBullsField
-				moves={moves}
-				bullsGo={move.effectiveBullsGo}
-				value={move.bullIdsGoing}
-				onChange={move.setBullIdsGoing}
-				together={move.sameDayTogether}
-				onTogetherChange={move.setSameDayTogether}
+				bulls={move.place.bulls}
+				state={move.bulls}
 			/>
 			<LoneBullsProposalField
 				moves={moves}

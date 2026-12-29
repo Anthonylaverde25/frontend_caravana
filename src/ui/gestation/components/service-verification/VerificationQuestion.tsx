@@ -3,6 +3,7 @@ import type { PlaceAction, PlaceGroup } from '@/features/gestation/hooks/useServ
 import PaddockSelect from '@/ui/paddocks/components/shared/PaddockSelect';
 import SetAsideBatchField from '../service-place/SetAsideBatchField';
 import type { PlaceDecisionDraft } from '../service-place/usePlaceDecisions';
+import ReschedulePlanField from './ReschedulePlanField';
 import { answerLabel, asksOnlyBreeding, asksPlanning } from './answerLabel';
 
 const SHOWN_TAGS = 12;
@@ -85,7 +86,7 @@ export default function VerificationQuestion({
 							</Typography>}
 						/>
 						{draft?.action === option && (
-							<Box sx={{ pl: 3.5, pb: 1, maxWidth: 440 }}>
+							<Box sx={{ pl: 3.5, pt: 0.5, pb: 1, maxWidth: 440 }}>
 								{option === 'SET_ASIDE' && (
 									<SetAsideBatchField
 										value={draft.destinationBatchId ?? null}
@@ -101,6 +102,13 @@ export default function VerificationQuestion({
 										value={draft.destinationPaddockId ? String(draft.destinationPaddockId) : ''}
 										onChange={(id) => onChange({ destinationPaddockId: id ? Number(id) : null })}
 										excludeId={placePaddockId}
+									/>
+								)}
+								{option === 'RESCHEDULE_PLAN' && (
+									<ReschedulePlanField
+										plan={group.plan ?? null}
+										value={draft.date ?? ''}
+										onChange={(date) => onChange({ date })}
 									/>
 								)}
 								{option === 'ACCEPT' && group.kind === 'UNFIT_IN_SERVED' && (
@@ -123,7 +131,7 @@ export default function VerificationQuestion({
 			</RadioGroup>
 			{group.note && (
 				<Typography sx={{ fontSize: 'support', color: 'text.secondary', mt: 0.5 }}>
-					{group.kind === 'HEIFERS' || group.kind === 'FATTENING' ? group.note : `No puede entrar al servicio: ${group.note}`}
+					{['HEIFERS', 'FATTENING', 'OWN_PLAN'].includes(group.kind) ? group.note : `No puede entrar al servicio: ${group.note}`}
 				</Typography>
 			)}
 			{error && (
@@ -131,7 +139,8 @@ export default function VerificationQuestion({
 					error
 					sx={{ mt: 0.5 }}
 				>
-					{error}
+					{/* The question is right above: it is not told twice. */}
+					{error.includes(group.message) ? 'Elegí una respuesta.' : error}
 				</FormHelperText>
 			)}
 		</Box>

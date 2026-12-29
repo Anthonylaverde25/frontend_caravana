@@ -111,6 +111,15 @@ export default function StartPlannedOrderDialog({ order, open, onClose }: StartP
 				{p.reviewsPlace && (
 					<>
 						<Divider />
+						{p.blockers.map((b) => (
+							<Alert
+								key={b.message}
+								severity="error"
+								sx={{ fontSize: 'support', py: 0.5 }}
+							>
+								{b.message}
+							</Alert>
+						))}
 						<PlanDifferencesPanel
 							differences={p.differences}
 							place={p.place.place}
@@ -120,6 +129,8 @@ export default function StartPlannedOrderDialog({ order, open, onClose }: StartP
 							onBullAnswer={p.answerBull}
 							bullOptions={p.bullOptions}
 							errors={p.differenceErrors}
+							notices={p.pendingTacto.map((w) => w.message)}
+							stopped={p.blockers.length > 0}
 						/>
 						<ServicePlaceSection step={p.place} hideChoice={!!p.movedPaddock} />
 					</>

@@ -16,7 +16,7 @@ export interface PaddockMove {
 	sharesWith: PaddockBatchRef[];
 	/** Informative: they never stop the move. */
 	warnings: string[];
-	/** The service order whose bulls are with the batch: the screen asks whether they go (P22). */
+	/** The service order whose bulls are with the batch: the screen asks which ones go (P22). */
 	service: PaddockMoveService | null;
 	/**
 	 * Two services' bulls in the target paddock and none of them with this batch: which one it joins.
@@ -52,8 +52,6 @@ export interface PaddockMoveService {
 	code: string;
 	/** The batches the order serves today. */
 	servedBatches: { id: number; name: string | null }[];
-	/** The bulls go when every served batch moves; otherwise they stay with the rest. */
-	bullsGoByDefault: boolean;
 	joinings: PaddockMoveJoining[];
 	/** The orders whose bulls share the paddock now: if the bulls go, the services split up. */
 	separation: PaddockMoveSeparation[];

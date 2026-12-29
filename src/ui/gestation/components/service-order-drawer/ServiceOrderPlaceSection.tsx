@@ -16,6 +16,8 @@ export default function ServiceOrderPlaceSection({ order }: { order: ServiceOrde
 	const isNatural = order?.service_method !== 'AI';
 	const batches = order?.batches ?? [];
 	const locations = data?.locations ?? [];
+	const chosen = batches.filter((b) => b.entry_kind !== 'UNPLANNED');
+	const serving = chosen.filter((b) => b.served_until === null);
 
 	if (!order) return null;
 
@@ -28,7 +30,11 @@ export default function ServiceOrderPlaceSection({ order }: { order: ServiceOrde
 				<>
 					<ServedBatchList
 						title="Lotes en servicio"
-						batches={batches.filter((b) => b.entry_kind !== 'UNPLANNED')}
+						batches={serving}
+					/>
+					<ServedBatchList
+						title={serving.length > 0 ? 'Ya salieron del servicio' : 'Lotes que estuvieron en servicio'}
+						batches={chosen.filter((b) => b.served_until !== null)}
 					/>
 					<ServedBatchList
 						title="Exposición no planificada"

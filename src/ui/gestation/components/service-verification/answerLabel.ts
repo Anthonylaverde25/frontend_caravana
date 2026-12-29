@@ -28,7 +28,7 @@ export function answerLabel(
 		case 'SET_ASIDE':
 			return 'Las aparto a otro lote';
 		case 'BULL_GOES':
-			return 'Va con ellas';
+			return 'Entra al servicio con ellas';
 		case 'TO_REPLACEMENT':
 			return 'Reposición: quedan como futuras madres';
 		case 'TO_BREEDING':
@@ -38,7 +38,13 @@ export function answerLabel(
 
 			return 'Por ahora siguen igual: lo decido después del tacto';
 		case 'BULL_STAYS':
-			return 'No va: quedan con los toros que ya están ahí';
+			return 'No entra: queda libre';
+		case 'KEEP_PLAN':
+			return 'Mantenerlo: el plan no cambia';
+		case 'RESCHEDULE_PLAN':
+			return 'Cambiar la fecha';
+		case 'CANCEL_PLAN':
+			return 'Anularlo: el lote queda sin plan';
 		default:
 			if (kind === 'UNFIT_IN_SERVED') return 'Quedan con los toros igual';
 

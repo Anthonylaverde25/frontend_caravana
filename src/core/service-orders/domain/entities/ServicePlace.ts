@@ -9,7 +9,11 @@ export type PlaceAction =
 	| 'TO_REPLACEMENT'
 	/** The whole batch becomes Cría, without waiting for the tacto. */
 	| 'TO_BREEDING'
-	| 'DECIDE_LATER';
+	| 'DECIDE_LATER'
+	/** The plan of a batch left with other bulls: it stands, changes its day or is given up. */
+	| 'KEEP_PLAN'
+	| 'RESCHEDULE_PLAN'
+	| 'CANCEL_PLAN';
 
 /** A group of animals standing where the bulls go out, with what the start needs from the user. */
 export interface PlaceGroup {
@@ -24,6 +28,8 @@ export interface PlaceGroup {
 		| 'ENTRY_ELSEWHERE'
 		/** A bull of the planned service the batch gives up by going in with other bulls. */
 		| 'PLAN_BULL'
+		/** The planned service of a batch that stays with other bulls without planning it. */
+		| 'OWN_PLAN'
 		/** What the heifers are for now: another destination on record, none, or already replacement. */
 		| 'HEIFERS'
 		/** What a whole Invernada batch is for now: whatever is answered, it leaves Invernada. */
@@ -42,6 +48,8 @@ export interface PlaceGroup {
 	counts: Record<string, number> | null;
 	/** Why an option is missing. */
 	note: string | null;
+	/** The planned service an OWN_PLAN question is about. */
+	plan?: { order_id: number; code: string; start_date: string; end_date: string | null } | null;
 	answer: PlaceAction | null;
 }
 
@@ -52,6 +60,8 @@ export interface PlaceDecisionPayload {
 	destination_batch_id?: number;
 	destination_paddock_id?: number;
 	reason?: string;
+	/** The new day of a rescheduled plan. */
+	date?: string;
 }
 
 /** A place read with the answers given so far: what is still missing and what will happen. */
@@ -80,6 +90,7 @@ export interface ServiceStartReview {
 	place: (PlaceReading & { paddock: { id: number; name: string } | null }) | null;
 	can_start: boolean;
 	blockers: { code: string; message: string; group?: string }[];
+	warnings?: { code: string; message: string }[];
 	plan_differences?: PlanDifference[];
 }
 

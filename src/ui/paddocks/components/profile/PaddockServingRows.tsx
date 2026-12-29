@@ -59,7 +59,7 @@ export default function PaddockServingRows({ paddock, canStartService, wideOnly 
 							? `${order.count > 0 ? bullsLabel(order.count) : 'Toros'} sin servicio, terminó el ${formatDate(order.endedOn)}`
 							: order.count > 0
 								? `${bullsLabel(order.count)} en servicio`
-								: 'En servicio'}
+								: 'En servicio, sin toros'}
 						{order.count > 0 && (
 							<Detail>{`${order.tags}${order.batches ? `, de ${order.batches}` : ''}`}</Detail>
 						)}

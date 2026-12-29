@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCompany } from '@/contexts/CompanyContext';
 import { BringBatchesToPaddockUseCase, MoveBatchToPaddockUseCase, RotatePaddockUseCase } from '@/core/paddocks/application/use-cases/PaddockUseCases';
-import { MoveJoinAnswers, MovePlaceDecision, PaddockMoveSource } from '@/core/paddocks/domain/repositories/IPaddockRepository';
+import type { MoveAnswers } from '@/core/paddocks/domain/entities/BullsOnMove';
+import { MovePlaceDecision, PaddockMoveSource } from '@/core/paddocks/domain/repositories/IPaddockRepository';
 import { paddockKeys } from './paddockKeys';
 import { paddockRepository } from './paddockRepository';
 
@@ -32,10 +33,9 @@ export const useMoveBatchToPaddock = () => {
 			paddockId: number | null;
 			date: string;
 			source?: PaddockMoveSource;
-			bullsStay?: boolean;
 			placeDecisions?: MovePlaceDecision[];
-			join?: MoveJoinAnswers;
-		}) => useCase.execute(v.batchId, v.paddockId, v.date, v.source, v.bullsStay, v.placeDecisions, v.join),
+			answers?: MoveAnswers;
+		}) => useCase.execute(v.batchId, v.paddockId, v.date, v.source, v.placeDecisions, v.answers),
 		onSuccess: invalidate
 	});
 };
@@ -50,10 +50,9 @@ export const useRotatePaddock = () => {
 			toPaddockId: number;
 			batchIds: number[];
 			date: string;
-			bullsStay?: boolean;
 			placeDecisions?: MovePlaceDecision[];
-			join?: MoveJoinAnswers;
-		}) => useCase.execute(v.fromPaddockId, v.toPaddockId, v.batchIds, v.date, v.bullsStay, v.placeDecisions, v.join),
+			answers?: MoveAnswers;
+		}) => useCase.execute(v.fromPaddockId, v.toPaddockId, v.batchIds, v.date, v.placeDecisions, v.answers),
 		onSuccess: invalidate
 	});
 };
@@ -68,9 +67,8 @@ export const useBringBatchesToPaddock = () => {
 			batchIds: number[];
 			date: string;
 			placeDecisions: MovePlaceDecision[];
-			bullsStay?: boolean;
-			join?: MoveJoinAnswers;
-		}) => useCase.execute(v.paddockId, v.batchIds, v.date, v.placeDecisions, v.bullsStay, v.join),
+			answers?: MoveAnswers;
+		}) => useCase.execute(v.paddockId, v.batchIds, v.date, v.placeDecisions, v.answers),
 		onSuccess: invalidate
 	});
 };

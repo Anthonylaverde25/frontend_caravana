@@ -1,4 +1,4 @@
-import type { PlaceDecisionPayload, ServicePlacePayload } from './ServicePlace';
+import type { PlaceDecisionPayload, PlaceReading, ServicePlacePayload } from './ServicePlace';
 
 /** A batch of a new order; its place (Potreros H2) is kept as the planned paddock when it starts later. */
 export interface IssueLotPayload extends ServicePlacePayload {
@@ -72,6 +72,20 @@ export interface RetireBullPayload {
 	reason: string;
 	destination_batch_id: number | null;
 	notes: string | null;
+}
+
+/** Bulls that enter a running service on a day. */
+export interface AddBullsPayload {
+	male_caravan_ids: number[];
+	date: string;
+	place_decisions: PlaceDecisionPayload[];
+}
+
+export interface AddBullsReview {
+	/** Bulls that cannot enter, each with its reason. */
+	skipped: { id: number; tag: string; reason: string }[];
+	/** Batches of the paddock nobody serves, which meet the bulls now; null when there are none. */
+	place_review: PlaceReading | null;
 }
 
 /** An order just saved, by what the screens need of it. */

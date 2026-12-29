@@ -10,6 +10,7 @@ import { useServiceOrderWhatsAppShare } from '@/features/gestation/hooks/useServ
 import { Permission } from '@/core/access/permissions';
 import { useCan } from '@/features/access/useCan';
 import ShareOrderWhatsAppDialog from '@/components/orders/ShareOrderWhatsAppDialog';
+import AddServiceBullDialog from '../dialogs/add-bull/AddServiceBullDialog';
 import { diagnosisTrayPath } from '../tacto-start/tactoStart';
 import { getServiceOrderPhase } from '../../utils/serviceOrderPhase';
 
@@ -37,6 +38,7 @@ export const ServiceOrderActionToolbar: React.FC<ServiceOrderActionToolbarProps>
   const can = useCan();
   const phase = order ? getServiceOrderPhase(order) : null;
   const [isWhatsAppOpen, setIsWhatsAppOpen] = useState(false);
+  const [isAddBullOpen, setIsAddBullOpen] = useState(false);
   const [waEmployeeId, setWaEmployeeId] = useState<number | null>(null);
   const recordWhatsApp = useRecordServiceOrderWhatsAppNotification();
   const whatsappShare = useServiceOrderWhatsAppShare(order?.id, waEmployeeId, isWhatsAppOpen);
@@ -46,6 +48,15 @@ export const ServiceOrderActionToolbar: React.FC<ServiceOrderActionToolbarProps>
       (can(Permission.BREEDING_SERVICES_WRITE) ||
         can(Permission.BREEDING_DIAGNOSIS_WRITE) ||
         can(Permission.HERD_ORDERS_EXECUTE))
+  );
+
+  // Loose bulls with their females: also the replacement an order without bulls is waiting for.
+  const canAddBull = Boolean(
+    order?.status === 'APPROVED' &&
+      order.service_method !== 'AI' &&
+      !order.is_controlled_service &&
+      !order.bulls_left_alone &&
+      can(Permission.BREEDING_SERVICES_WRITE)
   );
 
   const openWhatsApp = () => {
@@ -74,6 +85,18 @@ export const ServiceOrderActionToolbar: React.FC<ServiceOrderActionToolbarProps>
             sx={{ borderRadius: '6px', textTransform: 'none', fontWeight: 600, py: 1, boxShadow: 2 }}
           >
             {`Trabajar en bandeja de tacto · ${phase.label}`}
+          </Button>
+        )}
+
+        {canAddBull && (
+          <Button
+            variant="outlined"
+            onClick={() => setIsAddBullOpen(true)}
+            fullWidth
+            startIcon={<FuseSvgIcon size={16}>heroicons-outline:plus</FuseSvgIcon>}
+            sx={{ borderRadius: '6px', textTransform: 'none', fontWeight: 600 }}
+          >
+            Agregar toro
           </Button>
         )}
 
@@ -127,6 +150,8 @@ export const ServiceOrderActionToolbar: React.FC<ServiceOrderActionToolbarProps>
           )}
         </Box>
       </Box>
+
+      {order && isAddBullOpen && <AddServiceBullDialog order={order} onClose={() => setIsAddBullOpen(false)} />}
 
       {order && (
         <ShareOrderWhatsAppDialog

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import type { MoveAnswers } from '@/core/paddocks/domain/entities/BullsOnMove';
 import type { PlaceDecisionPayload } from '@/features/gestation/hooks/useServiceStartReview';
 import { useMovePlaceReview, type MovePlaceTarget } from '@/features/paddocks/hooks/useMovePlaceReview';
 import { usePlaceDecisions } from '@/ui/gestation/components/service-place/usePlaceDecisions';
@@ -6,9 +7,8 @@ import { usePlaceDecisions } from '@/ui/gestation/components/service-place/usePl
 interface MovePlaceStepOptions {
 	target: MovePlaceTarget;
 	date: string;
-	bullsStay?: boolean;
-	/** Two services in the target paddock: the one chosen for a batch without bulls. */
-	joinOrderId?: number | null;
+	/** What was said about the bulls so far. */
+	answers: MoveAnswers;
 	/** Read only while the move's confirmation is on screen. */
 	enabled: boolean;
 	/** Called when the user changes an answer: what was missing may no longer be. */
@@ -19,7 +19,7 @@ interface MovePlaceStepOptions {
  * The place review inside «Cambiar de potrero», «Rotar» and «Traer lotes»: the same questions as the
  * start of a service, for the batches that meet the bulls in this move.
  */
-export function useMovePlaceStep({ target, date, bullsStay, joinOrderId, enabled, onAnswer }: MovePlaceStepOptions) {
+export function useMovePlaceStep({ target, date, answers, enabled, onAnswer }: MovePlaceStepOptions) {
 	const decisions = usePlaceDecisions();
 	const { reset, drafts } = decisions;
 
@@ -38,12 +38,11 @@ export function useMovePlaceStep({ target, date, bullsStay, joinOrderId, enabled
 	const query = useMovePlaceReview({
 		target,
 		date,
-		bullsStay,
+		answers,
 		decisions: decisions.forReview,
-		joinOrderId,
 		enabled
 	});
-	const reading = query.data ?? null;
+	const reading = query.data?.place ?? null;
 
 	/** Checked on the confirm click: the first thing still missing, or null. */
 	const validate = (): string | null => {
@@ -58,6 +57,8 @@ export function useMovePlaceStep({ target, date, bullsStay, joinOrderId, enabled
 
 	return {
 		reading,
+		/** The bulls where the batches leave from; null when there are none. */
+		bulls: query.data?.bulls ?? null,
 		hasQuestions: (reading?.groups ?? []).some((g) => g.severity === 'DECIDE'),
 		isLoading: query.isLoading,
 		stale: query.isPlaceholderData || query.isFetching,

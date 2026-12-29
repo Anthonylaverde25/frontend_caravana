@@ -25,6 +25,10 @@ interface PlanDifferencesPanelProps {
 	onBullAnswer: (bullId: number, answer: BullAnswerValue) => void;
 	bullOptions: BullOption[];
 	errors: Record<string, string>;
+	/** What also changed and is only told: females that await their tacto in another order. */
+	notices: string[];
+	/** The start is stopped: the plan is not as it was. */
+	stopped: boolean;
 }
 
 const named = (value: PlanDifference['planned'] | PlanDifference['today']) =>
@@ -42,9 +46,23 @@ export default function PlanDifferencesPanel({
 	bullAnswers,
 	onBullAnswer,
 	bullOptions,
-	errors
+	errors,
+	notices,
+	stopped
 }: PlanDifferencesPanelProps) {
+	const told = notices.map((line) => (
+		<Alert
+			key={line}
+			severity="warning"
+			sx={{ fontSize: 'support', py: 0.5 }}
+		>
+			{line}
+		</Alert>
+	));
+
 	if (differences.length === 0) {
+		if (stopped || told.length > 0) return told;
+
 		return (
 			<Alert
 				severity="success"
@@ -108,6 +126,7 @@ export default function PlanDifferencesPanel({
 					</Box>
 				);
 			})}
+			{told}
 		</Stack>
 	);
 }

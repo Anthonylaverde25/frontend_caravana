@@ -3,6 +3,8 @@ import type {
 	IssuedServiceOrders,
 	IssueServiceOrdersPayload,
 	RegisterServiceOrdersPayload,
+	AddBullsPayload,
+	AddBullsReview,
 	ReplaceBullPayload,
 	RetireBullPayload,
 	SavedServiceOrder,
@@ -27,4 +29,7 @@ export interface IServiceOrderRepository {
 	replaceBull(orderId: number, replacement: ReplaceBullPayload): Promise<void>;
 	/** Takes a bull out without another one; returns its warning, if any. */
 	retireBull(orderId: number, retirement: RetireBullPayload): Promise<string | null>;
+	/** What would happen if the bulls entered, without writing. */
+	reviewAddedBulls(orderId: number, entry: AddBullsPayload): Promise<AddBullsReview>;
+	addBulls(orderId: number, entry: AddBullsPayload): Promise<void>;
 }

@@ -131,7 +131,6 @@ export const PaddockMapper = {
 						orderId: raw.service.order_id,
 						code: raw.service.code,
 						servedBatches: raw.service.served_batches ?? [],
-						bullsGoByDefault: !!raw.service.bulls_go_by_default,
 						joinings: (raw.service.joinings ?? []).map((j: any) => ({
 							orderId: j.order_id,
 							code: j.code,

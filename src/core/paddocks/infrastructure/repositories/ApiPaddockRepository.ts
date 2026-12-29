@@ -4,7 +4,9 @@ import { Paddock, PaddockDraft } from '../../domain/entities/Paddock';
 import { BatchPaddockStay } from '../../domain/entities/BatchPaddockStay';
 import { PaddockMove, PaddockMovementForecast } from '../../domain/entities/PaddockMove';
 import { OccupancyOverview } from '../../domain/entities/PaddockOccupancy';
-import { IPaddockRepository, MoveJoinAnswers, MovePlaceDecision, PaddockMoveSource } from '../../domain/repositories/IPaddockRepository';
+import { IPaddockRepository, MovePlaceDecision, PaddockMoveSource } from '../../domain/repositories/IPaddockRepository';
+import type { MoveAnswers } from '../../domain/entities/BullsOnMove';
+import { BullsOnMoveMapper } from '../mappers/BullsOnMoveMapper';
 import { PaddockMapper } from '../mappers/PaddockMapper';
 
 export class ApiPaddockRepository implements IPaddockRepository {
@@ -53,17 +55,15 @@ export class ApiPaddockRepository implements IPaddockRepository {
 		paddockId: number | null,
 		date: string,
 		source: PaddockMoveSource,
-		bullsStay?: boolean,
 		placeDecisions?: MovePlaceDecision[],
-		join?: MoveJoinAnswers
+		answers?: MoveAnswers
 	): Promise<PaddockMove> {
 		const response = await axiosInstance.post<any>(`/batches/${batchId}/paddock-move`, {
 			paddock_id: paddockId,
 			date,
 			source,
-			...(bullsStay === undefined ? {} : { bulls_stay: bullsStay }),
 			...(placeDecisions === undefined ? {} : { place_decisions: placeDecisions }),
-			...joinPayload(join)
+			...BullsOnMoveMapper.toApi(answers)
 		});
 		return PaddockMapper.move(response.data);
 	}
@@ -78,17 +78,15 @@ export class ApiPaddockRepository implements IPaddockRepository {
 		toPaddockId: number,
 		batchIds: number[],
 		date: string,
-		bullsStay?: boolean,
 		placeDecisions?: MovePlaceDecision[],
-		join?: MoveJoinAnswers
+		answers?: MoveAnswers
 	): Promise<PaddockMove[]> {
 		const response = await axiosInstance.post<any>(`/paddocks/${fromPaddockId}/rotate`, {
 			to_paddock_id: toPaddockId,
 			batch_ids: batchIds,
 			date,
-			...(bullsStay === undefined ? {} : { bulls_stay: bullsStay }),
 			...(placeDecisions === undefined ? {} : { place_decisions: placeDecisions }),
-			...joinPayload(join)
+			...BullsOnMoveMapper.toApi(answers)
 		});
 		return (response.data.moves ?? []).map(PaddockMapper.move);
 	}
@@ -103,15 +101,13 @@ export class ApiPaddockRepository implements IPaddockRepository {
 		batchIds: number[],
 		date: string,
 		placeDecisions: MovePlaceDecision[],
-		bullsStay?: boolean,
-		join?: MoveJoinAnswers
+		answers?: MoveAnswers
 	): Promise<PaddockMove[]> {
 		const response = await axiosInstance.post<any>(`/paddocks/${paddockId}/bring`, {
 			batch_ids: batchIds,
 			date,
 			place_decisions: placeDecisions,
-			...(bullsStay === undefined ? {} : { bulls_stay: bullsStay }),
-			...joinPayload(join)
+			...BullsOnMoveMapper.toApi(answers)
 		});
 		return (response.data.moves ?? []).map(PaddockMapper.move);
 	}
@@ -120,13 +116,4 @@ export class ApiPaddockRepository implements IPaddockRepository {
 		const response = await axiosInstance.post<any>('/paddocks/movement-forecast', { caravan_ids: caravanIds, destination_batch_ids: destinationBatchIds });
 		return PaddockMapper.forecast(response.data);
 	}
-}
-
-/** The juntada answers as the API takes them; nothing when they were not asked. */
-export function joinPayload(join?: MoveJoinAnswers): Record<string, unknown> {
-	return {
-		...(join?.joinOrderId ? { join_order_id: join.joinOrderId } : {}),
-		...(join?.bullIdsGoing ? { bull_ids_going: join.bullIdsGoing } : {}),
-		...(typeof join?.sameDayTogether === 'boolean' ? { same_day_together: join.sameDayTogether } : {})
-	};
 }

@@ -88,6 +88,12 @@ export function getServiceOrderPhase(order: ServiceOrder): ServiceOrderPhaseInfo
   return order.bulls_left_alone && phase.phase === 'IN_SERVICE' ? { ...phase, label: 'Servicio terminado', tone: 'attention' } : phase;
 }
 
+/** Its bulls all left and it stays open: known only when the order brings its bulls. */
+function waitsForBulls(order: ServiceOrder): boolean {
+  const bulls = order.male_details ?? [];
+  return bulls.length > 0 && !bulls.some((bull) => bull.status === 'ACTIVE');
+}
+
 function phaseOf(order: ServiceOrder): ServiceOrderPhaseInfo {
   const status = order.status.toUpperCase();
 
@@ -111,7 +117,9 @@ function phaseOf(order: ServiceOrder): ServiceOrderPhaseInfo {
       ? 'Toros retirados'
       : order.bulls_left_alone
         ? 'Toros solos'
-        : 'Toros en servicio';
+        : waitsForBulls(order)
+          ? 'Sin toros, espera el reemplazo'
+          : 'Toros en servicio';
   const summary = order.diagnosis_summary;
   const baseline: ServiceOrderPhase = bullsWithdrawn ? 'BULLS_WITHDRAWN' : ai ? 'INSEMINATING' : 'IN_SERVICE';
 

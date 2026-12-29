@@ -4,7 +4,8 @@ import type { PaddockMove } from '@/core/paddocks/domain/entities/PaddockMove';
 import type { PaddockMoveSource } from '@/core/paddocks/domain/repositories/IPaddockRepository';
 import { paddockPreviews, useMoveBatchToPaddock } from '@/features/paddocks/hooks/useMoveBatchToPaddock';
 import { readApiErrors } from '@/ui/items/components/apiErrors';
-import { sameDaySplitAsked } from './SameDaySplitQuestion';
+import { missingBullAnswer } from './bulls/missingBullAnswer';
+import { useMoveAnswers } from './bulls/useMoveAnswers';
 import { useLoneBullsFollowUp } from './useLoneBullsFollowUp';
 import { useMovePlaceStep } from './useMovePlaceStep';
 
@@ -31,27 +32,18 @@ export function useBatchMove({ batch, paddockId, date, source = 'MANUAL', enable
 	const [errors, setErrors] = useState<Record<string, string>>({});
 	const [domain, setDomain] = useState<string | null>(null);
 	const [checking, setChecking] = useState(false);
-	// P22: null until the user changes the default answer for the bulls of a served batch.
-	const [bullsGo, setBullsGo] = useState<boolean | null>(null);
-	// A juntada in the target paddock: the service a batch without bulls joins.
-	const [joinOrderId, setJoinOrderId] = useState<number | null>(null);
-	// Two services splitting up: the bulls that go, when not each order its own.
-	const [bullIdsGoing, setBullIdsGoing] = useState<number[] | null>(null);
-	// A juntada splitting up the day it began: whether they were together at all.
-	const [sameDayTogether, setSameDayTogether] = useState<boolean | null>(null);
+	// Leaving the confirmation also clears the answers: that must not erase why it failed.
+	const onAnswer = () => preview && setDomain(null);
+	const bulls = useMoveAnswers(onAnswer);
 	const lone = useLoneBullsFollowUp();
 	const lastReview = useRef(0);
 
-	const bullsStay = bullsGo === null ? undefined : !bullsGo;
-	const effectiveBullsGo = bullsGo ?? (preview?.service ? preview.service.bullsGoByDefault : true);
 	const place = useMovePlaceStep({
 		target: { kind: 'move', batchId: batch.id, paddockId },
 		date,
-		bullsStay,
-		joinOrderId,
+		answers: bulls.answers,
 		enabled: enabled && preview !== null && paddockId !== null,
-		// Leaving the confirmation also clears the answers: that must not erase why it failed.
-		onAnswer: () => preview && setDomain(null)
+		onAnswer
 	});
 
 	const reset = () => {
@@ -60,10 +52,7 @@ export function useBatchMove({ batch, paddockId, date, source = 'MANUAL', enable
 		setErrors({});
 		setDomain(null);
 		setChecking(false);
-		setBullsGo(null);
-		setJoinOrderId(null);
-		setBullIdsGoing(null);
-		setSameDayTogether(null);
+		bulls.reset();
 		lone.reset();
 	};
 
@@ -97,15 +86,8 @@ export function useBatchMove({ batch, paddockId, date, source = 'MANUAL', enable
 	};
 
 	/** What is still unanswered, checked on the confirm click. */
-	const missingAnswer = (move: PaddockMove): string | null => {
-		if (move.joinChoice && joinOrderId === null) return 'Elegí qué servicio lo lleva al tacto.';
-
-		if (sameDaySplitAsked([move], effectiveBullsGo) && sameDayTogether === null) {
-			return 'Contá si llegaron a estar juntos los dos servicios.';
-		}
-
-		return lone.missing([move]) ?? place.validate();
-	};
+	const missingAnswer = (move: PaddockMove): string | null =>
+		missingBullAnswer([move], place.bulls, bulls) ?? lone.missing([move]) ?? place.validate();
 
 	const confirm = async () => {
 		if (!preview) return;
@@ -123,9 +105,8 @@ export function useBatchMove({ batch, paddockId, date, source = 'MANUAL', enable
 				paddockId,
 				date,
 				source,
-				bullsStay,
 				placeDecisions: place.payload(),
-				join: { joinOrderId, bullIdsGoing: bullIdsGoing ?? undefined, sameDayTogether }
+				answers: bulls.answers
 			});
 			enqueueSnackbar(done.to ? `${batch.name} está en ${done.to.name}.` : `${batch.name} quedó sin potrero.`, {
 				variant: 'success'
@@ -153,16 +134,8 @@ export function useBatchMove({ batch, paddockId, date, source = 'MANUAL', enable
 		pending: isPending,
 		lone: { ...lone, setAnswer: answering(lone.setAnswer) },
 		place,
-		bullsGo,
-		effectiveBullsGo,
-		joinOrderId,
-		bullIdsGoing,
-		sameDayTogether,
+		bulls,
 		setErrors,
-		setBullsGo: answering(setBullsGo),
-		setJoinOrderId: answering<number | null>(setJoinOrderId),
-		setBullIdsGoing,
-		setSameDayTogether: answering<boolean | null>(setSameDayTogether),
 		review,
 		confirm,
 		reset,

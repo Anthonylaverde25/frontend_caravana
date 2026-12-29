@@ -1,12 +1,15 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import axiosInstance from '@/utils/axios';
 import { useCompany } from '@/contexts/CompanyContext';
+import type { MoveAnswers } from '@/core/paddocks/domain/entities/BullsOnMove';
+import { BullsOnMoveMapper } from '@/core/paddocks/infrastructure/mappers/BullsOnMoveMapper';
 import type { PlaceDecisionPayload, PlaceReading } from '@/features/gestation/hooks/useServiceStartReview';
 
 /** Who meets the bulls in a move's target paddock and what must be answered for each. */
 export interface MovePlaceReview extends PlaceReading {
-	order: { id: number; code: string };
-	paddock: { id: number; name: string | null };
+	/** null: a service without a plan starts with the move. */
+	order: { id: number; code: string } | null;
+	paddock: { id: number; name: string | null } | null;
 }
 
 /** A single batch's move, a rotation of a paddock's batches, or loose batches brought into a paddock. */
@@ -34,40 +37,39 @@ function previewBody(target: MovePlaceTarget): Record<string, unknown> {
 interface MovePlaceReviewParams {
 	target: MovePlaceTarget;
 	date: string;
-	/** undefined: the bulls follow their default (they go when every served batch moves). */
-	bullsStay?: boolean;
+	/** What was said about the bulls: it decides who meets whom. */
+	answers: MoveAnswers;
 	/** The answers given so far: one may open another question. */
 	decisions: PlaceDecisionPayload[];
-	/** Two services in the target paddock (a juntada): the one a batch without bulls joins. */
-	joinOrderId?: number | null;
 	enabled: boolean;
 }
 
 /**
- * The place review of a move (follow-up of P12), read from the move's preview: read again when the
- * answer about the bulls or any other changes. Null when the move brings nobody to the bulls.
+ * The questions of a move, read from its preview again whenever an answer changes: which bulls go
+ * (null: none are with the batches) and who meets them (null: nobody).
  */
 export function useMovePlaceReview({
 	target,
 	date,
-	bullsStay,
+	answers,
 	decisions,
-	joinOrderId,
 	enabled
 }: MovePlaceReviewParams) {
 	const { activeCompanyId } = useCompany();
 
 	return useQuery({
-		queryKey: ['paddocks', 'move-place-review', activeCompanyId, target, date, bullsStay, decisions, joinOrderId],
+		queryKey: ['paddocks', 'move-place-review', activeCompanyId, target, date, answers, decisions],
 		queryFn: async () => {
 			const common = {
 				date,
-				...(bullsStay === undefined ? {} : { bulls_stay: bullsStay }),
 				...(decisions.length > 0 ? { place_decisions: decisions } : {}),
-				...(joinOrderId ? { join_order_id: joinOrderId } : {})
+				...BullsOnMoveMapper.toApi(answers)
 			};
 			const response = await axiosInstance.post(previewUrl(target), { ...previewBody(target), ...common });
-			return (response.data?.place_review ?? null) as MovePlaceReview | null;
+			return {
+				place: (response.data?.place_review ?? null) as MovePlaceReview | null,
+				bulls: BullsOnMoveMapper.fromApi(response.data?.bulls_on_move)
+			};
 		},
 		// Who stands in the paddock changes outside this screen: read it fresh on every open.
 		staleTime: 0,

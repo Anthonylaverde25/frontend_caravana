@@ -1,12 +1,12 @@
 import { Box, CircularProgress, Stack, Typography } from '@mui/material';
-import VerificationOutcome from '@/ui/gestation/components/service-verification/VerificationOutcome';
+import OutcomeBox from '@/ui/gestation/components/service-verification/OutcomeBox';
 import VerificationQuestions from '@/ui/gestation/components/service-verification/VerificationQuestions';
 import ServiceOrderCodeLink from '@/ui/gestation/components/service-order-drawer/ServiceOrderCodeLink';
 import type { MovePlaceStep } from './useMovePlaceStep';
 
 /**
- * The questions of a move: shown only when it leaves bulls and females of another batch together.
- * The review of the move is already the verification, so they go here and not in another window.
+ * The questions of a move when it leaves bulls and females together, and «Qué va a pasar» with all
+ * of it. The review of the move is already the verification, so they go here and not in another window.
  */
 export default function MovePlaceReviewSection({ step }: { step: MovePlaceStep }) {
 	if (step.isLoading) {
@@ -17,27 +17,29 @@ export default function MovePlaceReviewSection({ step }: { step: MovePlaceStep }
 		);
 	}
 
-	if (!step.hasQuestions || !step.reading) return null;
+	const { bulls } = step;
+	const reading = step.hasQuestions ? step.reading : null;
 
 	return (
 		<Stack spacing={1.5}>
-			<Typography sx={{ fontSize: 'data' }}>
-				{'Quedan con los toros de '}
-				<ServiceOrderCodeLink
-					orderId={step.reading.order.id}
-					code={step.reading.order.code}
-				/>
-				{'. ¿Qué hacemos?'}
-			</Typography>
+			{reading?.order && !bulls?.starts.length && (
+				<Typography sx={{ fontSize: 'data' }}>
+					{'Quedan con los toros de '}
+					<ServiceOrderCodeLink
+						orderId={reading.order.id}
+						code={reading.order.code}
+					/>
+					{'. ¿Qué hacemos?'}
+				</Typography>
+			)}
 			<VerificationQuestions
-				reading={step.reading}
-				placePaddockId={step.reading.paddock.id}
+				reading={reading}
+				placePaddockId={reading?.paddock?.id ?? null}
 				decisions={step.decisions}
 			/>
-			<VerificationOutcome
-				reading={step.reading}
+			<OutcomeBox
+				lines={[...(bulls?.outcome ?? []), ...(reading?.outcome ?? [])]}
 				stale={step.stale}
-				hideRatio
 			/>
 		</Stack>
 	);
