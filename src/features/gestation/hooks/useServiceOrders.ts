@@ -10,6 +10,7 @@ import type {
   FemaleReproductiveVerdict,
   NotInseminatedReason,
   DiagnosisFemale,
+  OrderBull,
 } from '@/core/service-orders/domain/entities/Diagnosis';
 
 export type {
@@ -428,8 +429,8 @@ export interface ServiceOrderDiagnosis {
   order_id: number;
   status: string;
   suggested_diagnosis_date: string | null;
-  /** The only bull the order ever had (no AI): the sire is confirmed on the pregnant verdict. */
-  sole_bull_id: number | null;
+  /** Every bull the order ever had, the retired ones included. */
+  order_bulls: OrderBull[];
   summary: ServiceOrderDiagnosisSummary;
   pending_if_closed_today: number;
   rounds: DiagnosisRound[];

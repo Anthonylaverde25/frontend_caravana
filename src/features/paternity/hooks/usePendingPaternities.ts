@@ -10,6 +10,8 @@ export interface PaternityCandidate {
   identification: string;
   joined_at: string | null;
   retired_at: string | null;
+  /** The other order he was serving in when he was with the mother; null: the calf's own service. */
+  order_code: string | null;
   inseminated_on?: string | null;
   /** Whether his stay or insemination crossed the estimated conception; null when unknown. */
   compatible_by_date: boolean | null;

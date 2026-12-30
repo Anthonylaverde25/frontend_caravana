@@ -2,6 +2,7 @@ import React, { forwardRef, useMemo, useState } from 'react';
 import { Alert, Box, CircularProgress, Dialog, Paper, Slide, Stack, Typography } from '@mui/material';
 import type { TransitionProps } from '@mui/material/transitions';
 import { servedBatchIds, useServiceOrders } from '@/features/gestation/hooks/useServiceOrders';
+import { useConceptionNotices } from '@/features/gestation/hooks/useConceptionNotices';
 import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import { lastTactoDate } from '@/core/service-orders/domain/rules/closingDay';
 import { useDiagnosisEntryState } from '../diagnosis-entry/useDiagnosisEntryState';
@@ -43,6 +44,7 @@ export default function TactoStartDialog({ orderId, mode, returnTo, onClose }: T
   // An empty leaves to a batch that takes these females: never the Torada or a steer batch.
   const emptyDestinations = useMemo(() => ctx.destinationsFor(females.map((f) => f.female_caravan_id)), [ctx.destinationsFor, females]);
   const [roundDate, setRoundDate] = useState(todayIso);
+  const conceptionNotices = useConceptionNotices(orderId, roundDate, entry.values);
   const submit = useTactoSubmit({ order, mode, roundDate, returnTo, females, entry });
 
   const isLoading = isLoadingOrders || ctx.isLoading;
@@ -127,8 +129,8 @@ export default function TactoStartDialog({ orderId, mode, returnTo, onClose }: T
               serviceBatchIds={servedBatchIds(order)}
               byBatch={ctx.diagnosis?.by_batch}
               roundDate={roundDate}
-              bulls={ctx.bulls}
-              soleBull={ctx.soleBull}
+              conceptionNotices={conceptionNotices}
+              orderBulls={ctx.diagnosis.order_bulls}
               emptyDestinations={emptyDestinations}
               allowNotDiagnosed={isClosing || hasServiceEnded(order.status)}
               maxHeight={{ xs: 520, lg: 'calc(var(--page-height, 100vh) - 300px)' }}

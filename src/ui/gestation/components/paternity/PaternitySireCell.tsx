@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Box, Divider, ListSubheader, MenuItem, TableCell, TextField } from '@mui/material';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { PaternityCandidate, PaternitySireOption } from '@/features/paternity/hooks/usePendingPaternities';
+import { stayText } from '@/core/service-orders/domain/rules/sireCandidates';
 import { type ConceptionWindow, canSire, castrationHint } from '@/features/paternity/sireEligibility';
 
 export type MaleOption = PaternitySireOption;
@@ -24,6 +25,12 @@ const DATE_HINT: Record<'true' | 'false' | 'null', { label: string; color: strin
 };
 
 const hintSx = { ml: 1, fontSize: 'min', fontWeight: 600 } as const;
+
+/** «01/08/2026 al 04/08/2026 · SO-2026-014»: when he was with the mother, and the order when it is another. */
+const stayHint = (c: PaternityCandidate): string | null => {
+  if (!c.joined_at && !c.retired_at) return null;
+  return `${stayText(c.joined_at, c.retired_at)}${c.order_code ? ` · ${c.order_code}` : ''}`;
+};
 
 const candidateKey = (c: PaternityCandidate): string =>
   c.type === 'semen_sire' || c.semen_sire_id != null ? `semen:${c.semen_sire_id}` : `caravan:${c.id}`;
@@ -104,7 +111,7 @@ export default function PaternitySireCell({
           const hint = DATE_HINT[String(candidate.compatible_by_date) as 'true' | 'false' | 'null'];
           const castration = candidate.id !== null ? castrationHint(malesById.get(candidate.id), window) : null;
           return (
-            <MenuItem key={key} value={key}>
+            <MenuItem key={key} value={key} sx={{ whiteSpace: 'normal', flexWrap: 'wrap' }}>
               {candidate.identification}
               {isSemen && (
                 <Box component="span" sx={{ ...hintSx, color: 'info.main' }}>
@@ -114,6 +121,11 @@ export default function PaternitySireCell({
               <Box component="span" sx={{ ...hintSx, color: hint.color }}>
                 · {hint.label}
               </Box>
+              {stayHint(candidate) && (
+                <Box component="span" sx={{ ...hintSx, fontWeight: 400, color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
+                  · {stayHint(candidate)}
+                </Box>
+              )}
               {castration && (
                 <Box component="span" sx={{ ...hintSx, color: 'warning.main' }}>
                   · {castration}

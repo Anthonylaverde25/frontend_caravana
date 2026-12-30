@@ -1,5 +1,5 @@
 import { Box, Checkbox, TableCell, TableRow, Typography } from '@mui/material';
-import type { DiagnosisFemale } from '@/features/gestation/hooks/useServiceOrders';
+import type { DiagnosisFemale, OrderBull } from '@/core/service-orders/domain/entities/Diagnosis';
 import SheetGridStatusCell from '@/components/sheet-grid/SheetGridStatusCell';
 import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
@@ -21,8 +21,9 @@ interface DiagnosisEntryRowProps {
   value: DiagnosisEntryValue;
   selected: boolean;
   problem?: string;
-  bulls: { id: number; identification: string }[];
-  soleBull: { id: number; identification: string } | null;
+  /** Her months place the pregnancy before this service: told on the row, it never blocks. */
+  conceptionNotice?: string;
+  orderBulls: OrderBull[];
   emptyDestinations: BatchOption[];
   /** Every batch the order serves (Potreros P17). */
   serviceBatchIds: number[];
@@ -36,7 +37,8 @@ interface DiagnosisEntryRowProps {
 /**
  * One female of the tacto sheet, in the spreadsheet look of the bulk birth entry: every value in
  * its own bordered cell, the cells that do not apply to the result disabled, and a problem drawn
- * as an inset ring on the result with its message under it; the notices of the previous verdict
+ * as an inset ring on the result with its message under it. Months earlier than the service are
+ * told in the same place, in amber, to correct them while she is at the chute; the notices of the previous verdict
  * are told by the last cell.
  */
 export default function DiagnosisEntryRow({
@@ -44,8 +46,8 @@ export default function DiagnosisEntryRow({
   value,
   selected,
   problem,
-  bulls,
-  soleBull,
+  conceptionNotice,
+  orderBulls,
   emptyDestinations,
   serviceBatchIds,
   allowNotDiagnosed,
@@ -81,11 +83,16 @@ export default function DiagnosisEntryRow({
         }
       />
 
-      <TableCell sx={{ ...cellSx, px: 1, ...(problem ? errorRing : {}) }}>
+      <TableCell sx={{ ...cellSx, px: 1, ...((problem || conceptionNotice) && { py: 0.75 }), ...(problem ? errorRing : {}) }}>
         <DiagnosisResultToggle value={value.result} onChange={onResult} allowNotDiagnosed={allowNotDiagnosed} />
         {problem && (
           <Typography variant="caption" sx={{ display: 'block', color: 'error.main', fontWeight: 600, mt: 0.25 }}>
             {problem}
+          </Typography>
+        )}
+        {conceptionNotice && !problem && (
+          <Typography variant="caption" sx={{ display: 'block', color: 'warning.main', fontWeight: 600, mt: 0.25, maxWidth: 320, whiteSpace: 'normal' }}>
+            {conceptionNotice}
           </Typography>
         )}
       </TableCell>
@@ -93,11 +100,8 @@ export default function DiagnosisEntryRow({
       <DiagnosisPregnancyCells
         value={value}
         onChange={onChange}
-        candidates={female.sire_candidates ?? bulls.map((b) => ({ type: 'caravan' as const, id: b.id, semen_sire_id: null, identification: b.identification }))}
-        soleBull={soleBull}
-        confirmedSireId={female.confirmed_sire_id ?? null}
-        confirmedSireLabel={female.confirmed_sire_label ?? null}
-        suggestedSire={female.suggested_sire ?? null}
+        female={female}
+        orderBulls={orderBulls}
       />
       <DiagnosisExitCells value={value} onChange={onChange} emptyDestinations={emptyDestinations} inServiceBatch={inServiceBatch} mustLeave={mustLeave} />
 

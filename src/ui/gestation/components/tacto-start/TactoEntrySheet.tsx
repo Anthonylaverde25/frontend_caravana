@@ -5,6 +5,7 @@ import SheetGridEmptyRow from '@/components/sheet-grid/SheetGridEmptyRow';
 import SheetGridGroupRow from '@/components/sheet-grid/SheetGridGroupRow';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import type { DiagnosisBatchSummary, DiagnosisFemale } from '@/features/gestation/hooks/useServiceOrders';
+import type { OrderBull } from '@/core/service-orders/domain/entities/Diagnosis';
 import DiagnosisEntryRow, { type BatchOption } from '../diagnosis-entry/DiagnosisEntryRow';
 import { entryOf } from '@/core/service-orders/domain/rules/diagnosisEntry';
 import type { DiagnosisEntryController } from '../diagnosis-entry/useDiagnosisEntryState';
@@ -15,7 +16,7 @@ import { type TactoFemaleFilter, groupByBatch, matchesFilter } from './tactoStar
 const COLUMNS: { label: string; minWidth: number }[] = [
   { label: 'Estadio', minWidth: 120 },
   { label: 'Meses', minWidth: 80 },
-  { label: 'Toro', minWidth: 140 },
+  { label: 'Toro', minWidth: 250 },
   { label: 'Salida / motivo', minWidth: 190 },
   { label: 'Nota', minWidth: 160 },
 ];
@@ -42,8 +43,9 @@ interface TactoEntrySheetProps {
   /** The tacto per served batch, for the pregnancy rate of each group (V14). */
   byBatch?: DiagnosisBatchSummary[];
   roundDate: string;
-  bulls: { id: number; identification: string }[];
-  soleBull: { id: number; identification: string } | null;
+  /** By female: her months place the pregnancy before this service, and the closing will ask. */
+  conceptionNotices: Record<number, string>;
+  orderBulls: OrderBull[];
   emptyDestinations: BatchOption[];
   allowNotDiagnosed: boolean;
   maxHeight?: Height;
@@ -60,8 +62,8 @@ export default function TactoEntrySheet({
   serviceBatchIds,
   byBatch = [],
   roundDate,
-  bulls,
-  soleBull,
+  conceptionNotices,
+  orderBulls,
   emptyDestinations,
   allowNotDiagnosed,
   maxHeight = 480,
@@ -107,7 +109,7 @@ export default function TactoEntrySheet({
         onApply={(result, reason) => entry.setResult([...entry.selected], result, reason ? { not_diagnosed_reason: reason } : {})}
       />
 
-      <SheetGrid minWidth={1180} maxHeight={maxHeight}>
+      <SheetGrid minWidth={1290} maxHeight={maxHeight}>
         <TableHead>
           <TableRow>
             <TableCell align="center" sx={{ ...head, width: 44, px: 0 }}>
@@ -162,8 +164,8 @@ export default function TactoEntrySheet({
                       value={entryOf(entry.values, id)}
                       selected={entry.selected.has(id)}
                       problem={entry.flagged[id]}
-                      bulls={bulls}
-                      soleBull={soleBull}
+                      conceptionNotice={conceptionNotices[id]}
+                      orderBulls={orderBulls}
                       emptyDestinations={emptyDestinations}
                       serviceBatchIds={serviceBatchIds}
                       allowNotDiagnosed={allowNotDiagnosed}
