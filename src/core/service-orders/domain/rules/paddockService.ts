@@ -19,6 +19,8 @@ export interface PaddockServiceGroup {
 	passable: Caravan[];
 	/** Fattening batch: it enters whole, and what it is for is asked. Never marked beforehand. */
 	entersWhole: boolean;
+	/** Males and heifer calves of a batch that enters whole: with the bulls, the user is asked about them. */
+	askedApart: number;
 	/** Why the batch cannot be served (its activity, an order not closed yet); null when it can. */
 	blockedBy: string | null;
 	/** Comes marked: a batch of Cría or of Reposición that can enter. The user takes off the ones that do not. */
@@ -26,11 +28,11 @@ export interface PaddockServiceGroup {
 }
 
 /** A male or a heifer calf, but the calves at foot, which go with their mother. */
-const staysInFattening = (animal: Caravan): boolean =>
+const isAskedApart = (animal: Caravan): boolean =>
 	animal.lineage?.is_nursing !== true && (!isFemale(animal) || !isBreedingCandidate(animal));
 
-/** Why a batch cannot enter a service, as the backend's ServiceStartPolicy and BreedingStepPolicy say it. */
-const blockedBy = (batch: Batch, animals: Caravan[]): string | null => {
+/** Why a batch cannot enter a service, as the backend's ServiceStartPolicy says it. */
+const blockedBy = (batch: Batch): string | null => {
 	if (!batch.canEnterService() && !batch.entersServiceAsWhole()) {
 		return `Es de ${batch.activity_name ?? 'otra actividad'}: sólo entran lotes de Cría o de Recría.`;
 	}
@@ -39,11 +41,6 @@ const blockedBy = (batch: Batch, animals: Caravan[]): string | null => {
 		const code = batch.unclosed_service_order?.code ?? batch.active_service_order?.code;
 
 		return `Tiene la orden ${code ?? 'anterior'} sin cerrar.`;
-	}
-
-	// It enters whole and stops being Invernada: males and heifer calves have no place in that.
-	if (batch.entersServiceAsWhole() && animals.some(staysInFattening)) {
-		return `Es de ${batch.activity_name ?? 'Invernada'} y entra entero: tiene machos o terneras. Pasá antes las vaquillonas a Recría.`;
 	}
 
 	return null;
@@ -67,7 +64,7 @@ const canBeServed = (group: Pick<PaddockServiceGroup, 'blockedBy' | 'empty'>): b
 const groupOf = (batch: Batch, animals: Caravan[]): PaddockServiceGroup => {
 	const females = animals.filter((c) => isFemale(c) && isBreedingCandidate(c));
 	const empty = females.filter((c) => !c.active_gestation);
-	const blocked = blockedBy(batch, animals);
+	const blocked = blockedBy(batch);
 
 	return {
 		batchId: batch.id!,
@@ -86,6 +83,7 @@ const groupOf = (batch: Batch, animals: Caravan[]): PaddockServiceGroup => {
 				? empty.filter((c) => c.category_code === 'VAQUILLONA')
 				: [],
 		entersWhole: batch.entersServiceAsWhole(),
+		askedApart: batch.entersServiceAsWhole() ? animals.filter(isAskedApart).length : 0,
 		blockedBy: blocked,
 		suggested:
 			!batch.entersServiceAsWhole() && canBeServed({ blockedBy: blocked, empty }) && isForBreeding(batch, empty)

@@ -239,7 +239,7 @@ it('exposes every empty female of the batch to the bulls chosen', async () => {
 			}
 		]
 	]);
-	expect(invalidated()).toEqual(['batches', 'service-orders', 'caravans', 'gestation', 'paddocks']);
+	expect(invalidated()).toEqual(['batches', 'service-orders', 'caravans', 'gestation', 'paddocks', 'males-at-risk']);
 	expect([h.close.mock.calls.length, h.done.mock.calls.length, h.navigate.mock.calls.length]).toEqual([1, 1, 0]);
 });
 

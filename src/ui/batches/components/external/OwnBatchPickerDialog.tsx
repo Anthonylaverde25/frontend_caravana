@@ -30,6 +30,8 @@ interface OwnBatchPickerDialogProps {
   onPick: (batch: Batch) => void;
   /** "Crear lote nuevo": the quick-create dialog takes over. Without it, only existing batches are offered. */
   onCreate?: () => void;
+  /** Each batch tells the paddock it is in, when where they go decides the choice. */
+  showPaddock?: boolean;
 }
 
 const normalize = (value: string): string =>
@@ -56,7 +58,8 @@ export const OwnBatchPickerDialog: React.FC<OwnBatchPickerDialogProps> = ({
   subtitle,
   onClose,
   onPick,
-  onCreate
+  onCreate,
+  showPaddock = false
 }) => {
   const palette = useTransferPalette();
   const [search, setSearch] = useState('');
@@ -216,7 +219,8 @@ export const OwnBatchPickerDialog: React.FC<OwnBatchPickerDialogProps> = ({
                                 b.batch_type_name,
                                 managementOf(b),
                                 `${b.head_count} animales${b.pending_identification_count > 0 ? ` (${b.pending_identification_count} por identificar)` : ''}`,
-                                b.farm_name
+                                b.farm_name,
+                                showPaddock ? (b.current_paddock?.name ?? 'Sin potrero') : null
                               ]
                                 .filter(Boolean)
                                 .join(' · ')}

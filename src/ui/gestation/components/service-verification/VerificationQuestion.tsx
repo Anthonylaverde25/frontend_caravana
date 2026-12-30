@@ -1,10 +1,21 @@
-import { Box, Chip, FormControlLabel, FormHelperText, Radio, RadioGroup, Stack, TextField, Typography } from '@mui/material';
+import {
+	Box,
+	Chip,
+	FormControlLabel,
+	FormHelperText,
+	Radio,
+	RadioGroup,
+	Stack,
+	TextField,
+	Typography
+} from '@mui/material';
 import type { PlaceAction, PlaceGroup } from '@/features/gestation/hooks/useServiceStartReview';
 import PaddockSelect from '@/ui/paddocks/components/shared/PaddockSelect';
 import SetAsideBatchField from '../service-place/SetAsideBatchField';
 import type { PlaceDecisionDraft } from '../service-place/usePlaceDecisions';
 import ReschedulePlanField from './ReschedulePlanField';
 import { answerLabel, asksOnlyBreeding, asksPlanning } from './answerLabel';
+import { mayStayInPaddock, setAsideCategories, setAsideSubtitle } from './setAside';
 
 const SHOWN_TAGS = 12;
 
@@ -16,6 +27,8 @@ interface VerificationQuestionProps {
 	placePaddockId: number | null;
 	/** Batches in the place: never where the females are set aside. */
 	placeBatchIds: number[];
+	/** The ones that go to the service: nobody is set aside into them. */
+	servedBatchIds: number[];
 	error?: string;
 	disabled?: boolean;
 }
@@ -27,6 +40,7 @@ export default function VerificationQuestion({
 	onChange,
 	placePaddockId,
 	placeBatchIds,
+	servedBatchIds,
 	error,
 	disabled
 }: VerificationQuestionProps) {
@@ -37,9 +51,7 @@ export default function VerificationQuestion({
 	return (
 		<Box sx={{ border: 1, borderColor: error ? 'error.main' : 'divider', borderRadius: '6px', px: 2, py: 1.5 }}>
 			<Typography sx={{ fontSize: 'data', fontWeight: 600 }}>{group.message}</Typography>
-			{asksPlanning(group) && (
-				<Typography sx={{ fontSize: 'data', mt: 0.5 }}>¿Lo planificaste?</Typography>
-			)}
+			{asksPlanning(group) && <Typography sx={{ fontSize: 'data', mt: 0.5 }}>¿Lo planificaste?</Typography>}
 			{tags.length > 0 && (
 				<Stack
 					direction="row"
@@ -80,20 +92,31 @@ export default function VerificationQuestion({
 									sx={{ py: 0.5 }}
 								/>
 							}
-							label={<Typography sx={{ fontSize: 'data' }}>
-								{answerLabel(option, group.kind, asksPlanning(group), asksOnlyBreeding(group))}
-								{option === group.default ? ' (sugerido)' : ''}
-							</Typography>}
+							label={
+								<Typography sx={{ fontSize: 'data' }}>
+									{answerLabel(
+										option,
+										group.kind,
+										asksPlanning(group),
+										asksOnlyBreeding(group),
+										group.caravans.length === 1
+									)}
+									{option === group.default ? ' (sugerido)' : ''}
+								</Typography>
+							}
 						/>
 						{draft?.action === option && (
-							<Box sx={{ pl: 3.5, pt: 0.5, pb: 1, maxWidth: 440 }}>
+							<Box sx={{ pl: 3.5, pt: 0.5, pb: 1, maxWidth: 440, '&:empty': { display: 'none' } }}>
 								{option === 'SET_ASIDE' && (
 									<SetAsideBatchField
 										value={draft.destinationBatchId ?? null}
 										label={draft.destinationBatchName ?? null}
-										excludeIds={placeBatchIds}
-										subtitle={`${group.caravans.length} ${group.caravans.length === 1 ? 'hembra' : 'hembras'} que no van al servicio`}
-										onPick={(id, name) => onChange({ destinationBatchId: id, destinationBatchName: name })}
+										excludeIds={mayStayInPaddock(group) ? servedBatchIds : placeBatchIds}
+										categories={setAsideCategories(group)}
+										subtitle={setAsideSubtitle(group)}
+										onPick={(id, name) =>
+											onChange({ destinationBatchId: id, destinationBatchName: name })
+										}
 									/>
 								)}
 								{option === 'MOVE' && (
@@ -131,7 +154,9 @@ export default function VerificationQuestion({
 			</RadioGroup>
 			{group.note && (
 				<Typography sx={{ fontSize: 'support', color: 'text.secondary', mt: 0.5 }}>
-					{['HEIFERS', 'FATTENING', 'OWN_PLAN'].includes(group.kind) ? group.note : `No puede entrar al servicio: ${group.note}`}
+					{['OTHER_BATCH', 'ENTRY_ELSEWHERE'].includes(group.kind)
+						? `No puede entrar al servicio: ${group.note}`
+						: group.note}
 				</Typography>
 			)}
 			{error && (

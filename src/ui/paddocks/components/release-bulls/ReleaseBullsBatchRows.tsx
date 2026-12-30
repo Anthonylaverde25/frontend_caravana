@@ -24,6 +24,15 @@ const tally = (labels: string[]): string => {
 	return [...counts].map(([label, count]) => `${label} (${count})`).join(', ');
 };
 
+/** Males and heifer calves do not keep the batch out: what happens to them is asked with the bulls. */
+const askedApartHint = (count: number): string => {
+	if (count === 0) return '';
+
+	return count === 1
+		? ' Hay 1 que no va al servicio: te preguntamos qué hacer.'
+		: ` Hay ${count} que no van al servicio: te preguntamos qué hacer.`;
+};
+
 /**
  * A batch of the paddock and, unfolded, its animals. Every head is accounted for: the empty females
  * the bulls serve and the ones left out with why, so its count matches the one of the paddock.
@@ -84,7 +93,7 @@ export default function ReleaseBullsBatchRows(props: ReleaseBullsBatchRowsProps)
 								sx={{ fontWeight: 600, textAlign: 'right' }}
 							>
 								{wholeOnly
-									? 'De Invernada: entra el lote entero'
+									? `De Invernada: entra el lote entero.${askedApartHint(group.askedApart)}`
 									: (group.blockedBy ?? 'Sin vientres vacíos')}
 								{!wholeOnly && canPass && !onPassToGrowing
 									? ' Para que entren hay que pasarlas a Recría: lo hace quien tiene permiso de transferencias.'

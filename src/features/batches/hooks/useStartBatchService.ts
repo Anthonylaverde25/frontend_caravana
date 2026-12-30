@@ -3,6 +3,7 @@ import { useSnackbar } from 'notistack';
 import type { StartBatchServicePayload, StartedBatchService } from '@/core/service-orders/domain/entities/BatchService';
 import { ServiceOrderRejectedError } from '@/core/service-orders/domain/errors/ServiceOrderErrors';
 import { serviceOrderRepository } from '@/features/gestation/serviceOrderRepository';
+import { MALES_AT_RISK_KEY } from '@/features/male-exposure/useMalesAtRisk';
 
 /** successMessage replaces the default note, e.g. for bulls let out on a whole paddock. */
 export function useStartBatchService(batchId?: number, successMessage?: string) {
@@ -25,8 +26,8 @@ export function useStartBatchService(batchId?: number, successMessage?: string) 
 			const started =
 				order?.service_method === 'AI' ? 'Servicio de IA iniciado sobre el lote' : 'Servicio iniciado sobre el lote';
 			enqueueSnackbar(successMessage ?? started, { variant: 'success' });
-			// The service takes a place: the paddock cards show it (P18).
-			['batches', 'service-orders', 'caravans', 'gestation', 'paddocks'].forEach((key) =>
+			// The service takes a place: the paddock cards show it (P18). Whoever was set aside no longer lives there.
+			['batches', 'service-orders', 'caravans', 'gestation', 'paddocks', MALES_AT_RISK_KEY].forEach((key) =>
 				queryClient.invalidateQueries({ queryKey: [key] })
 			);
 		},

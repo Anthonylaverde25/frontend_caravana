@@ -94,19 +94,23 @@ describe('batches marked when the bulls are let out', () => {
 		expect(markedBatchIds([group], { 1: true })).toEqual([1]);
 	});
 
-	it('does not let an Invernada batch in with males or heifer calves', () => {
-		const batches = [batch(1, 'INVERNADA', 'OPERATIONAL'), batch(2, 'INVERNADA', 'OPERATIONAL')];
-		const animals = [
-			female(1, 'VAQUILLONA'),
-			female(1, 'NOVILLO', null, { sex: 'M' }),
-			female(2, 'VAQUILLONA'),
-			female(2, 'TERNERA', null, { is_reproductive_category: false })
+	it('lets an Invernada batch in with males or heifer calves, that are asked about apart', () => {
+		const batches = [batch(1, 'INVERNADA', 'OPERATIONAL'), batch(2, 'CRIA', 'OPERATIONAL')];
+		const others = (batchId: number) => [
+			female(batchId, 'NOVILLO', null, { sex: 'M' }),
+			female(batchId, 'TERNERO', null, { is_reproductive_category: false }),
+			female(batchId, 'TERNERO', null, { sex: 'M', lineage: { is_nursing: true } })
 		];
+		const [fattening, breeding] = paddockServiceGroups(PADDOCK, batches, [
+			female(1, 'VAQUILLONA'),
+			...others(1),
+			female(2, 'VACA'),
+			...others(2)
+		]);
 
-		paddockServiceGroups(PADDOCK, batches, animals).forEach((group) => {
-			expect(group.blockedBy).toContain('entra entero: tiene machos o terneras');
-			expect(group.passable).toHaveLength(1);
-		});
+		expect([fattening.blockedBy, fattening.askedApart, fattening.empty.length]).toEqual([null, 2, 1]);
+		expect(markedBatchIds([fattening], { 1: true })).toEqual([1]);
+		expect(breeding.askedApart).toBe(0);
 	});
 
 	it('keeps what the user marked or took off', () => {

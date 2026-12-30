@@ -21,6 +21,11 @@ export default function VerificationQuestions({
 
 	const placeBatchIds = reading.groups.map((g) => g.batch?.id).filter((id): id is number => id != null);
 
+	const servedBatchIds = reading.groups
+		.filter((g) => g.kind === 'SERVED')
+		.map((g) => g.batch?.id)
+		.filter((id): id is number => id != null);
+
 	return (
 		<Stack spacing={1.5}>
 			{reading.groups
@@ -44,6 +49,7 @@ export default function VerificationQuestions({
 						onChange={(patch) => decisions.update(g.key, patch)}
 						placePaddockId={placePaddockId}
 						placeBatchIds={placeBatchIds}
+						servedBatchIds={servedBatchIds}
 						error={decisions.errors[g.key]}
 						disabled={disabled}
 					/>

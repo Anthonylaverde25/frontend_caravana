@@ -23,6 +23,8 @@ export interface PlaceGroup {
 		| 'QUARANTINE'
 		| 'FERTILE_MALES'
 		| 'UNFIT_IN_SERVED'
+		/** Males of an Invernada batch that enters whole: they go to another batch or stay in it. */
+		| 'MALES_IN_SERVED'
 		| 'OTHER_BATCH'
 		/** The paddock a batch is moved out to has the bulls of another service. */
 		| 'ENTRY_ELSEWHERE'
@@ -41,12 +43,19 @@ export interface PlaceGroup {
 	severity: 'BLOCK' | 'DECIDE' | 'INFO';
 	batch: { id: number; name: string } | null;
 	message: string;
-	caravans: { id: number; tag: string; reason?: string }[];
+	/** Their category comes when they may be sent to another batch: it says which ones take them. */
+	caravans: {
+		id: number;
+		tag: string;
+		reason?: string;
+		category_id?: number | null;
+		subcategory_id?: number | null;
+	}[];
 	options: PlaceAction[];
 	/** Suggested, never marked: the user answers every question. */
 	default: PlaceAction | null;
 	counts: Record<string, number> | null;
-	/** Why an option is missing. */
+	/** Why an option is missing, or what an answer leads to. */
 	note: string | null;
 	/** The planned service an OWN_PLAN question is about. */
 	plan?: { order_id: number; code: string; start_date: string; end_date: string | null } | null;

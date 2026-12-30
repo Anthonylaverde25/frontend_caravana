@@ -22,6 +22,20 @@ it('asks replacement heifers only whether the batch is Cría now', () => {
 	]);
 });
 
+it('asks about the males that do not go to the service, and only offers what they can do', () => {
+	expect(labels(['SET_ASIDE', 'ACCEPT'], 'MALES_IN_SERVED')).toEqual(['Los aparto a otro lote', 'Siguen en el lote']);
+	expect(labels(['SET_ASIDE', 'ACCEPT'], 'UNFIT_IN_SERVED')).toEqual([
+		'Las aparto a otro lote',
+		'Quedan con los toros igual'
+	]);
+});
+
+it('speaks of one animal in the singular', () => {
+	expect(answerLabel('SET_ASIDE', 'MALES_IN_SERVED', false, false, true)).toBe('Lo aparto a otro lote');
+	expect(answerLabel('SET_ASIDE', 'UNFIT_IN_SERVED', false, false, true)).toBe('La aparto a otro lote');
+	expect(answerLabel('ACCEPT', 'UNFIT_IN_SERVED', false, false, true)).toBe('Queda con los toros igual');
+});
+
 it('says that an Invernada batch passes whole with every answer', () => {
 	expect(labels(['TO_REPLACEMENT', 'TO_BREEDING', 'DECIDE_LATER'], 'FATTENING')).toEqual([
 		'Reposición: todo el lote pasa a Recría, con las vaquillonas como futuras madres',

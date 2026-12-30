@@ -41,6 +41,9 @@ export function ChoiceCard({ block, active, onPick }: ChoiceCardProps) {
 				</Typography>
 			</Box>
 
+			{block.answered && (
+				<Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{block.answered}</Typography>
+			)}
 			<SafeMarkdown markdown={block.question} />
 
 			<Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 1 }}>

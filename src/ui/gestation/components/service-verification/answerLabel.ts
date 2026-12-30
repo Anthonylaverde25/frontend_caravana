@@ -4,12 +4,14 @@ import type { PlaceAction, PlaceGroup } from '@/core/service-orders/domain/entit
 export const asksOnlyBreeding = (group: PlaceGroup): boolean =>
 	group.kind === 'HEIFERS' && !group.options.includes('TO_REPLACEMENT');
 
-/** How each answer reads: about a whole batch, or about the unfit females of one in service. */
+/** How each answer reads: about a whole batch, or about who does not go to the service in one that does. */
 export function answerLabel(
 	action: PlaceAction,
 	kind: PlaceGroup['kind'],
 	planning = false,
-	onlyBreeding = false
+	onlyBreeding = false,
+	/** The question is about a single animal. */
+	single = false
 ): string {
 	if (kind === 'FATTENING') {
 		if (action === 'TO_REPLACEMENT')
@@ -20,13 +22,19 @@ export function answerLabel(
 		return 'Lo decido después del tacto: todo el lote pasa a Recría y nadie cambia de categoría';
 	}
 
+	if (kind === 'MALES_IN_SERVED') {
+		if (action === 'SET_ASIDE') return single ? 'Lo aparto a otro lote' : 'Los aparto a otro lote';
+
+		return single ? 'Sigue en el lote' : 'Siguen en el lote';
+	}
+
 	switch (action) {
 		case 'INCLUDE':
 			return planning ? 'Sí: entran al servicio y cuentan en su preñez' : 'Entran al servicio';
 		case 'MOVE':
 			return 'Los muevo a otro potrero';
 		case 'SET_ASIDE':
-			return 'Las aparto a otro lote';
+			return single ? 'La aparto a otro lote' : 'Las aparto a otro lote';
 		case 'BULL_GOES':
 			return 'Entra al servicio con ellas';
 		case 'TO_REPLACEMENT':
@@ -46,7 +54,7 @@ export function answerLabel(
 		case 'CANCEL_PLAN':
 			return 'Anularlo: el lote queda sin plan';
 		default:
-			if (kind === 'UNFIT_IN_SERVED') return 'Quedan con los toros igual';
+			if (kind === 'UNFIT_IN_SERVED') return single ? 'Queda con los toros igual' : 'Quedan con los toros igual';
 
 			return planning
 				? 'No: quedan en la orden igual y se les hace tacto, pero su preñez se cuenta aparte (exposición no planificada)'

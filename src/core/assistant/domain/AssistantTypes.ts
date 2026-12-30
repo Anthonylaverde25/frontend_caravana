@@ -174,6 +174,8 @@ export interface ChoiceOption {
 export interface ChoiceBlock {
 	type: 'choice';
 	question: string;
+	/** What was already answered in the same review: «Hasta ahora: …». */
+	answered?: string | null;
 	options: ChoiceOption[];
 }
 
