@@ -95,3 +95,16 @@ export function breedingPayload(question: BreedingQuestion, draft: BreedingDraft
 		to_replacement: asksReplacement(question, draft) > 0 ? draft.toReplacement : null
 	};
 }
+
+/** Who else becomes Cría with the whole batch, told before it is chosen. */
+export function wholeBatchHelp({ not_pregnant, castrated_males }: BreedingQuestion): string {
+	return [
+		'Nadie cambia de lote ni de potrero.',
+		not_pregnant === 1 && 'La que no está preñada también pasa.',
+		not_pregnant > 1 && `Las ${not_pregnant} que no están preñadas también pasan.`,
+		castrated_males === 1 && 'También pasa 1 macho castrado.',
+		castrated_males > 1 && `También pasan ${castrated_males} machos castrados.`
+	]
+		.filter(Boolean)
+		.join(' ');
+}

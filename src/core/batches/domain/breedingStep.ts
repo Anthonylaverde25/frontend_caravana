@@ -38,6 +38,8 @@ export interface BreedingQuestion {
 	whole_batch_problem: string | null;
 	/** The ones that would become Cría without being pregnant, with the whole batch. */
 	not_pregnant: number;
+	/** Castrated males that would become Cría too, with the whole batch. */
+	castrated_males: number;
 	targets: BreedingTarget[];
 }
 

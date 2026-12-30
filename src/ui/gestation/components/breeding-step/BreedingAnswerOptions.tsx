@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { Box, Chip, FormControlLabel, Radio, RadioGroup, Typography } from '@mui/material';
 import type { BreedingAnswer, BreedingQuestion } from '@/core/batches/domain/breedingStep';
+import { wholeBatchHelp } from '@/core/batches/domain/rules/breedingAnswers';
 
 interface BreedingAnswerOptionsProps {
 	question: BreedingQuestion;
@@ -18,11 +19,6 @@ interface Option {
 }
 
 function optionsOf(question: BreedingQuestion): Option[] {
-	const others = question.not_pregnant;
-	const alsoPass =
-		others === 0
-			? 'Nadie cambia de lote ni de potrero.'
-			: `Nadie cambia de lote ni de potrero. ${others === 1 ? 'La que no está preñada también pasa.' : `Las ${others} que no están preñadas también pasan.`}`;
 	const none = question.targets.length === 0;
 
 	return [
@@ -41,7 +37,7 @@ function optionsOf(question: BreedingQuestion): Option[] {
 		{
 			value: 'WHOLE_BATCH',
 			label: 'Todo el lote pasa a Cría',
-			help: question.whole_batch_problem ?? alsoPass,
+			help: question.whole_batch_problem ?? wholeBatchHelp(question),
 			disabled: question.whole_batch_problem !== null
 		},
 		{ value: 'FOR_SALE', label: 'No pasan: son para venta' },

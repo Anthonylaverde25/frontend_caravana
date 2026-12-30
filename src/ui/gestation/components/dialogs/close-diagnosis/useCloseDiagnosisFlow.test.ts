@@ -110,6 +110,7 @@ const breedingQuestion = {
 	suggested: null,
 	whole_batch_problem: null,
 	not_pregnant: 1,
+	castrated_males: 0,
 	targets: [{ id: 30, name: 'Cría 1', paddock_name: null, same_paddock: false }]
 };
 const conceptionQuestion = {
