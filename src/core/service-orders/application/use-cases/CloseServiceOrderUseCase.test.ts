@@ -23,6 +23,7 @@ const complete: ServiceClosing = {
 	},
 	lastTacto: null,
 	needsBullDecision: false,
+	bullsApart: false,
 	projection: projectClosing([], {}, DAY, []),
 	conception: { questions: [], answers: {} },
 	breeding: { questions: [], drafts: {} },

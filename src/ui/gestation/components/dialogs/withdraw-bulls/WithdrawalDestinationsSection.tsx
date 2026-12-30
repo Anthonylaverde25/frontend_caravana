@@ -1,21 +1,8 @@
 import React from 'react';
-import {
-	Box,
-	FormControlLabel,
-	MenuItem,
-	Paper,
-	Radio,
-	RadioGroup,
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableRow,
-	TextField,
-	Typography
-} from '@mui/material';
+import { Box, FormControlLabel, MenuItem, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import type { Caravan } from '@/core/caravans/domain/entities/Caravan';
+import BullDestinationsTable from './BullDestinationsTable';
 import { DestinationMode, WithdrawalDestinations } from './useWithdrawalDestinations';
 
 interface WithdrawalDestinationsSectionProps {
@@ -111,68 +98,18 @@ export const WithdrawalDestinationsSection: React.FC<WithdrawalDestinationsSecti
 					))}
 				</TextField>
 			) : (
-				<Paper
-					variant="outlined"
-					sx={{ borderRadius: '6px', overflow: 'hidden' }}
-				>
-					<Table size="small">
-						<TableHead sx={{ bgcolor: (theme) => theme.palette.action.hover }}>
-							<TableRow>
-								<TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Toro</TableCell>
-								<TableCell sx={{ fontWeight: 600, fontSize: 'support' }}>Lote Destino</TableCell>
-							</TableRow>
-						</TableHead>
-						<TableBody>
-							{bulls.map((bull) => {
-								const origin = nameOf(originByBull.get(bull.id) ?? null);
-								const rowError = showErrors && !individual[bull.id];
-
-								return (
-									<TableRow key={bull.id}>
-										<TableCell sx={{ py: 1 }}>
-											<Typography
-												variant="body2"
-												sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: 'primary.main' }}
-											>
-												#{bull.identification}
-											</Typography>
-											<Typography
-												variant="caption"
-												color="text.secondary"
-											>
-												{origin ? `Vino de ${origin}` : 'Sin registro de origen'}
-											</Typography>
-										</TableCell>
-										<TableCell sx={{ py: 1 }}>
-											<TextField
-												select
-												size="small"
-												variant="filled"
-												fullWidth
-												value={individual[bull.id] || ''}
-												onChange={(e) =>
-													destinations.changeIndividual(bull.id, Number(e.target.value))
-												}
-												disabled={disabled}
-												error={rowError}
-												helperText={rowError ? 'Indicá a qué lote va.' : undefined}
-											>
-												{batches.map((b) => (
-													<MenuItem
-														key={b.id}
-														value={b.id}
-													>
-														{b.name}
-													</MenuItem>
-												))}
-											</TextField>
-										</TableCell>
-									</TableRow>
-								);
-							})}
-						</TableBody>
-					</Table>
-				</Paper>
+				<BullDestinationsTable
+					bulls={bulls.map((bull) => ({
+						id: bull.id,
+						identification: bull.identification,
+						origin: nameOf(originByBull.get(bull.id) ?? null)
+					}))}
+					batches={batches}
+					values={individual}
+					onChange={destinations.changeIndividual}
+					showErrors={showErrors}
+					disabled={disabled}
+				/>
 			)}
 		</Box>
 	);

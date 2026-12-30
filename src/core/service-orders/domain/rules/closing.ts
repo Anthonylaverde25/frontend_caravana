@@ -14,6 +14,7 @@ import type {
 	UnplannedExposureSummary
 } from '../entities/Closing';
 import type { DiagnosisFemale, FemaleReproductiveVerdict } from '../entities/Diagnosis';
+import { BULLS_APART } from './bullReturn';
 import { closingDayProblem } from './closingDay';
 import { type DiagnosisEntryState, entryOf, isPendingOn, toPayload } from './diagnosisEntry';
 
@@ -25,6 +26,8 @@ export interface ClosingDecisions {
 	emptiesTargets: Record<number, number>;
 	bullAction: ServiceClosureBullAction | null;
 	bullDestinationBatchId: number | null;
+	/** Bull id → his destination, when they leave now and did not come from the same batch. */
+	bullDestinations?: Record<number, number | null>;
 	scheduledMovementDate: string;
 	remainingAction: ServiceClosureRemainingFemalesAction | null;
 	remainingTargetBatchId: number | null;
@@ -180,11 +183,21 @@ export function projectClosing(
 export function decisionsProblem(
 	decisions: ClosingDecisions,
 	needsBullDecision: boolean,
-	projection: ProjectedClosing
+	projection: ProjectedClosing,
+	/** The bulls belong to different batches. */
+	bullsApart = false
 ): string | null {
 	if (!needsBullDecision) return null;
 
 	if (!decisions.bullAction) return 'Indicá qué pasa con los toros.';
+
+	if (decisions.bullAction === 'SCHEDULE' && bullsApart) return BULLS_APART;
+
+	if (decisions.bullAction === 'MOVE_NOW' && decisions.bullDestinations) {
+		return Object.values(decisions.bullDestinations).some((batchId) => !batchId)
+			? 'Elegí el lote de destino de cada toro.'
+			: null;
+	}
 
 	if (decisions.bullAction !== 'STAY' && !decisions.bullDestinationBatchId)
 		return 'Elegí el lote de destino de los toros.';
@@ -213,6 +226,8 @@ export interface ServiceClosing {
 	lastTacto: string | null;
 	/** The bulls are still in the batch. */
 	needsBullDecision: boolean;
+	/** They belong to different batches. */
+	bullsApart: boolean;
 	projection: ProjectedClosing;
 	conception: { questions: ConceptionQuestion[]; answers: Record<number, ConceptionOrigin> };
 	breeding: { questions: BreedingQuestion[]; drafts: Record<number, BreedingDraft> };
@@ -241,14 +256,14 @@ export const BREEDING_MISSING = 'Falta decir cómo pasan a Cría.';
 
 /** The first thing that keeps the order from closing, or null. */
 export function closingProblem(closing: ServiceClosing): string | null {
-	const { conception, breeding, decisions, lastTacto, needsBullDecision, projection } = closing;
+	const { conception, breeding, decisions, lastTacto, needsBullDecision, bullsApart, projection } = closing;
 	const day = closingDayProblem(decisions.closingDate, lastTacto, needsBullDecision);
 
 	if (day !== null) return day;
 
 	if (unansweredConception(conception).length > 0) return CONCEPTION_MISSING;
 
-	const bulls = decisionsProblem(decisions, needsBullDecision, projection);
+	const bulls = decisionsProblem(decisions, needsBullDecision, projection, bullsApart);
 
 	if (bulls !== null) return bulls;
 
@@ -264,6 +279,7 @@ export function buildClosePayload(closing: ServiceClosing): CloseServiceOrderDia
 	const { entries, decisions, needsBullDecision, projection, conception, breeding, notInseminated } = closing;
 	const { diagnoses, notDiagnosed } = toPayload(entries);
 	const keepsBulls = needsBullDecision && decisions.bullAction !== 'MOVE_NOW';
+	const perBull = needsBullDecision && decisions.bullAction === 'MOVE_NOW' ? decisions.bullDestinations : undefined;
 	const remainingDecided = keepsBulls && projection.nonPregnantInServiceBatch > 0;
 
 	return {
@@ -282,7 +298,13 @@ export function buildClosePayload(closing: ServiceClosing): CloseServiceOrderDia
 					})),
 		bull_action: needsBullDecision ? decisions.bullAction : null,
 		bull_destination_batch_id:
-			needsBullDecision && decisions.bullAction !== 'STAY' ? decisions.bullDestinationBatchId : null,
+			needsBullDecision && decisions.bullAction !== 'STAY' && !perBull ? decisions.bullDestinationBatchId : null,
+		...(perBull && {
+			bull_destinations: Object.entries(perBull).map(([bullId, batchId]) => ({
+				male_caravan_id: Number(bullId),
+				destination_batch_id: Number(batchId)
+			}))
+		}),
 		scheduled_movement_date:
 			needsBullDecision && decisions.bullAction === 'SCHEDULE' ? decisions.scheduledMovementDate : null,
 		remaining_females_action: remainingDecided ? decisions.remainingAction : null,

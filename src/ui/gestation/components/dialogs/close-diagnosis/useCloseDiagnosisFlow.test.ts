@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
 	cursor: 0,
 	ctx: {} as Record<string, unknown>,
 	questions: {} as Record<string, unknown>,
+	origins: undefined as unknown,
 	notInseminated: [] as unknown[]
 }));
 vi.mock('react', async (original) => ({
@@ -33,6 +34,9 @@ vi.mock('react', async (original) => ({
 }));
 vi.mock('notistack', () => ({ useSnackbar: () => ({ enqueueSnackbar: h.snack }) }));
 vi.mock('@/contexts/CompanyContext', () => ({ useCompany: () => ({ activeEmployeeId: 77 }) }));
+vi.mock('@/features/gestation/hooks/useServiceOrderBullOrigins', () => ({
+	useServiceOrderBullOrigins: () => ({ data: h.origins })
+}));
 vi.mock('@/utils/axios', () => ({ default: { post: h.post } }));
 vi.mock('../../diagnosis-entry/useDiagnosisRoundContext', () => ({ useDiagnosisRoundContext: () => h.ctx }));
 vi.mock('../../insemination-entry/useNotInseminated', () => ({
@@ -137,7 +141,13 @@ const refuse = (data: unknown) => h.post.mockRejectedValueOnce({ response: { dat
 beforeEach(() => {
 	[h.post, h.snack, h.invalidate, h.refetch, h.done, h.pending].forEach((f) => f.mockReset());
 	h.slots = [];
-	h.ctx = { diagnosis: { females: [female(1, 'PREGNANT'), female(2), female(3, 'EMPTY')] }, activeBullIds: [] };
+	h.ctx = {
+		diagnosis: { females: [female(1, 'PREGNANT'), female(2), female(3, 'EMPTY')] },
+		activeBullIds: [],
+		bulls: [],
+		destinations: []
+	};
+	h.origins = undefined;
 	h.questions = { conception_questions: [], breeding_questions: [] };
 	h.notInseminated = [];
 	h.post.mockResolvedValue({ data: { continuation_order: null, transfer_order: null } });
@@ -323,6 +333,65 @@ describe('Cerrar orden', () => {
 			  ],
 			]
 		`);
+	});
+	it('sends the bulls that leave now back to the batch they came from', async () => {
+		h.ctx = {
+			...h.ctx,
+			activeBullIds: [8],
+			bulls: [{ id: 8, identification: 'T-08' }],
+			destinations: [
+				{ id: 48, name: 'Torada' },
+				{ id: 50, name: 'Otro' }
+			]
+		};
+		h.origins = new Map([[8, { caravan_id: 8, batch_id: 48, batch_name: 'Torada', moved_on: null }]]);
+		const at = flow(order({ status: 'APPROVED' }));
+		const seen = () => [at().decisions.bullDestinationBatchId, at().bullReturn.options.length];
+		const before = seen();
+		at().updateDecisions({ bullAction: 'MOVE_NOW' });
+		const now = seen();
+		at().updateDecisions({ bullAction: 'SCHEDULE' });
+		const later = seen();
+		at().updateDecisions({ bullAction: 'MOVE_NOW' });
+		await at().submit();
+
+		expect([before, now, later]).toEqual([
+			[null, 2],
+			[48, 2],
+			[null, 1]
+		]);
+		expect(sent()[0][1]).toMatchObject({ bull_action: 'MOVE_NOW', bull_destination_batch_id: 48 });
+	});
+	it('sends each bull back to his own batch when they came from different ones', async () => {
+		h.ctx = {
+			...h.ctx,
+			activeBullIds: [8, 9],
+			bulls: [
+				{ id: 8, identification: 'T-08' },
+				{ id: 9, identification: 'T-09' }
+			],
+			destinations: [48, 50, 51].map((id) => ({ id, name: `Lote ${id}` }))
+		};
+		h.origins = new Map([
+			[8, { caravan_id: 8, batch_id: 48, batch_name: 'Torada', moved_on: null }],
+			[9, { caravan_id: 9, batch_id: 50, batch_name: 'Otra', moved_on: null }]
+		]);
+		const at = flow(order({ status: 'APPROVED' }));
+		at().updateDecisions({ bullAction: 'SCHEDULE' });
+		await at().submit();
+		expect(sent()).toHaveLength(0);
+
+		at().updateDecisions({ bullAction: 'MOVE_NOW' });
+		expect(at().decisions.bullDestinations).toEqual({ 8: 48, 9: 50 });
+		at().updateDecisions({ bullDestinations: { 8: 48, 9: 51 } });
+		await at().submit();
+		expect(sent()[0][1]).toMatchObject({
+			bull_destination_batch_id: null,
+			bull_destinations: [
+				{ male_caravan_id: 8, destination_batch_id: 48 },
+				{ male_caravan_id: 9, destination_batch_id: 51 }
+			]
+		});
 	});
 	it.each([['MOVE_NOW'], ['STAY']])('bulls %s', async (bullAction) => {
 		h.ctx.activeBullIds = [8];

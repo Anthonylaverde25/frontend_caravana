@@ -102,4 +102,13 @@ describe('the decision on the bulls', () => {
 		expect(decisionsProblem(stay, true, allPregnant)).toBeNull();
 		expect(decisionsProblem(leave, true, withEmpty)).toBeNull();
 	});
+
+	it('wants a destination for each bull when they came from different batches', () => {
+		const leave: ClosingDecisions = { ...undecided, bullAction: 'MOVE_NOW', bullDestinations: { 4: 50, 5: null } };
+		const later: ClosingDecisions = { ...undecided, bullAction: 'SCHEDULE', bullDestinationBatchId: 50 };
+
+		expect(decisionsProblem(leave, true, allPregnant, true)).toBe('Elegí el lote de destino de cada toro.');
+		expect(decisionsProblem({ ...leave, bullDestinations: { 4: 50, 5: 51 } }, true, allPregnant, true)).toBeNull();
+		expect(decisionsProblem(later, true, allPregnant, true)).toContain('lotes distintos');
+	});
 });

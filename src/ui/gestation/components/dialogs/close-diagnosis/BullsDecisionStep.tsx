@@ -2,16 +2,18 @@ import { Alert, Box, FormControlLabel, MenuItem, Radio, RadioGroup, Stack, TextF
 import type { ServiceClosureBullAction, ServiceClosureRemainingFemalesAction } from '@/core/service-orders/domain/entities/Closing';
 import type { BatchOption } from '../../diagnosis-entry/DiagnosisEntryRow';
 import type { ClosingDecisions, EmptiesGroup, ProjectedClosing } from '@/core/service-orders/domain/rules/closing';
+import { type BullHome, BULLS_APART } from '@/core/service-orders/domain/rules/bullReturn';
+import BullDestinationsTable from '../withdraw-bulls/BullDestinationsTable';
 import EmptiesDestinationFields from './EmptiesDestinationFields';
 
 interface BullsDecisionStepProps {
-  bulls: { id: number; identification: string }[];
   projection: ProjectedClosing;
   /** The final empties decided here; the ones of a Recría batch may be decided with its pregnant ones. */
   empties: EmptiesGroup[];
   decisions: ClosingDecisions;
   onDecisions: (patch: Partial<ClosingDecisions>) => void;
-  destinations: BatchOption[];
+  /** The bulls with the batch each came from, the one they share (null if not), and where they can go. */
+  bullReturn: { homes: BullHome[]; home: number | null; apart: boolean; options: BatchOption[] };
   /** The destinations that can take these females (never the Torada or a steer batch). */
   destinationsFor: (femaleIds: number[]) => BatchOption[];
 }
@@ -22,16 +24,16 @@ const BULL_OPTIONS: { value: ServiceClosureBullAction; label: string; help: stri
   { value: 'STAY', label: 'Permanecen en el lote', help: 'Los toros siguen con las vacas.' },
 ];
 
-const fieldSx = { bgcolor: 'action.hover' };
+const fieldSx = { '& .MuiFilledInput-root': { bgcolor: 'action.hover' } };
 
 /**
  * Step 3, once the diagnoses are confirmed: what happens with the bulls still in the batch. If
  * they do not leave now, the non-pregnant females that would stay with them must leave the batch
  * or go on in a continuation order: otherwise they would be exposed with no order recording it.
  */
-export default function BullsDecisionStep({ bulls, projection, empties, decisions, onDecisions, destinations, destinationsFor }: BullsDecisionStepProps) {
+export default function BullsDecisionStep({ projection, empties, decisions, onDecisions, bullReturn, destinationsFor }: BullsDecisionStepProps) {
   const keepsBulls = decisions.bullAction !== null && decisions.bullAction !== 'MOVE_NOW';
-  const batchSelect = (label: string, value: number | null, onChange: (id: number | null) => void, options: BatchOption[] = destinations) => (
+  const batchSelect = (label: string, value: number | null, onChange: (id: number | null) => void, options: BatchOption[], help?: string) => (
     <TextField
       select
       SelectProps={{ displayEmpty: true }}
@@ -40,6 +42,7 @@ export default function BullsDecisionStep({ bulls, projection, empties, decision
       label={label}
       value={value ?? ''}
       onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
+      helperText={help}
       sx={fieldSx}
     >
       {options.map((batch) => (
@@ -48,10 +51,20 @@ export default function BullsDecisionStep({ bulls, projection, empties, decision
     </TextField>
   );
 
+  const staysHome = decisions.bullAction === 'MOVE_NOW' && bullReturn.home !== null && decisions.bullDestinationBatchId === bullReturn.home;
+  const perBull = decisions.bullDestinations;
+  const bullSelect = batchSelect(
+    'Lote de destino de los toros',
+    decisions.bullDestinationBatchId,
+    (id) => onDecisions({ bullDestinationBatchId: id }),
+    bullReturn.options,
+    staysHome ? `Siguen en ${bullReturn.homes[0].batchName}, su lote: sólo salen del servicio.` : undefined
+  );
+
   return (
     <Stack spacing={2.5}>
       <Typography variant="body2">
-        Toros en el lote: <strong>{bulls.map((bull) => bull.identification).join(', ')}</strong>
+        Toros en el lote: <strong>{bullReturn.homes.map((bull) => bull.identification).join(', ')}</strong>
       </Typography>
 
       <RadioGroup
@@ -81,7 +94,16 @@ export default function BullsDecisionStep({ bulls, projection, empties, decision
 
       {decisions.bullAction === 'MOVE_NOW' && (
         <Stack spacing={2}>
-          {batchSelect('Lote de destino de los toros', decisions.bullDestinationBatchId, (id) => onDecisions({ bullDestinationBatchId: id }))}
+          {perBull ? (
+            <BullDestinationsTable
+              bulls={bullReturn.homes.map((bull) => ({ id: bull.bullId, identification: bull.identification, origin: bull.batchName }))}
+              batches={bullReturn.options}
+              values={perBull}
+              onChange={(bullId, batchId) => onDecisions({ bullDestinations: { ...perBull, [bullId]: batchId } })}
+            />
+          ) : (
+            bullSelect
+          )}
           {empties.length > 0 && (
             <EmptiesDestinationFields
               groups={empties}
@@ -93,9 +115,13 @@ export default function BullsDecisionStep({ bulls, projection, empties, decision
         </Stack>
       )}
 
-      {decisions.bullAction === 'SCHEDULE' && (
+      {decisions.bullAction === 'SCHEDULE' && bullReturn.apart && (
+        <Alert severity="warning" sx={{ fontSize: 'support', py: 0.5 }}>{BULLS_APART}</Alert>
+      )}
+
+      {decisions.bullAction === 'SCHEDULE' && !bullReturn.apart && (
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-          {batchSelect('Lote de destino de los toros', decisions.bullDestinationBatchId, (id) => onDecisions({ bullDestinationBatchId: id }))}
+          {bullSelect}
           <TextField
             type="date"
             variant="filled"

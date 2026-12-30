@@ -5,6 +5,7 @@ import { useCloseServiceOrder } from '@/features/gestation/hooks/useCloseService
 import { type ServiceOrder, batchesWithBullsIds } from '@/features/gestation/hooks/useServiceOrders';
 import { todayIso } from '@/ui/gestation/utils/reproductiveVerdict';
 import { notifyConceptionWarnings } from '@/ui/gestation/utils/conceptionWarnings';
+import { useServiceOrderBullOrigins } from '@/features/gestation/hooks/useServiceOrderBullOrigins';
 import { useClosingQuestions } from '@/features/gestation/hooks/useClosingQuestions';
 import { useBreedingAnswers } from '../../breeding-step/useBreedingAnswers';
 import { type DiagnosisEntryState, toPayload } from '@/core/service-orders/domain/rules/diagnosisEntry';
@@ -16,6 +17,13 @@ import {
 	ClosingRejectedError,
 	PendingDiagnosesError
 } from '@/core/service-orders/domain/errors/ClosingErrors';
+import {
+	type BullHome,
+	bullDestination,
+	bullsApart,
+	destinationPerBull,
+	sharedHome
+} from '@/core/service-orders/domain/rules/bullReturn';
 import { closingDayProblem, lastTactoDate } from '@/core/service-orders/domain/rules/closingDay';
 import {
 	BREEDING_MISSING,
@@ -54,7 +62,7 @@ export function useCloseDiagnosisFlow(
 	const closeMutation = useCloseServiceOrder();
 
 	const [step, setStep] = useState<CloseStep>('confirm');
-	const [decisions, setDecisions] = useState<ClosingDecisions>(() => ({
+	const [stated, setStated] = useState<ClosingDecisions>(() => ({
 		closingDate: closingDate ?? todayIso(),
 		observations: '',
 		emptiesTargets: {},
@@ -70,6 +78,24 @@ export function useCloseDiagnosisFlow(
 	const females = useMemo(() => (ctx.diagnosis?.females ?? []).filter((f) => !f.is_not_inseminated), [ctx.diagnosis]);
 	const notInseminated = useNotInseminated(order);
 	const needsBullDecision = order.status === 'APPROVED' && ctx.activeBullIds.length > 0;
+	const { data: origins } = useServiceOrderBullOrigins(order.id, needsBullDecision);
+	const homes: BullHome[] = ctx.bulls
+		.filter((bull) => ctx.activeBullIds.includes(bull.id))
+		.map((bull) => ({
+			bullId: bull.id,
+			identification: bull.identification,
+			batchId: origins?.get(bull.id)?.batch_id ?? null,
+			batchName: origins?.get(bull.id)?.batch_name ?? null
+		}));
+	const offeredIds = ctx.destinations.map((batch) => batch.id);
+	const home = sharedHome(homes, offeredIds);
+	const apart = bullsApart(homes);
+	/** What the user stated, with the batch each bull came from while no other was chosen. */
+	const decisions: ClosingDecisions = {
+		...stated,
+		bullDestinationBatchId: bullDestination(stated.bullAction, stated.bullDestinationBatchId, home),
+		bullDestinations: destinationPerBull(stated.bullAction, homes, offeredIds, stated.bullDestinations)
+	};
 	const diagnoses = useMemo(() => toPayload(entries).diagnoses, [entries]);
 	const questions = useClosingQuestions(order.id, decisions.closingDate, diagnoses);
 	const conception = useConceptionOrigins(questions.conception);
@@ -98,7 +124,7 @@ export function useCloseDiagnosisFlow(
 		others: projection.emptiesByBatch.filter((group) => !breedingBatchIds.includes(group.batchId))
 	};
 
-	const updateDecisions = (patch: Partial<ClosingDecisions>) => setDecisions((prev) => ({ ...prev, ...patch }));
+	const updateDecisions = (patch: Partial<ClosingDecisions>) => setStated((prev) => ({ ...prev, ...patch }));
 
 	/** The confirmation step is complete: a day from the last tacto on, and when they got pregnant. */
 	const confirmed = (): boolean => {
@@ -116,7 +142,7 @@ export function useCloseDiagnosisFlow(
 	};
 
 	const bullsDecided = (): boolean => {
-		const problem = decisionsProblem(decisions, needsBullDecision, projection);
+		const problem = decisionsProblem(decisions, needsBullDecision, projection, apart);
 
 		if (problem) enqueueSnackbar(problem, { variant: 'warning' });
 
@@ -173,6 +199,7 @@ export function useCloseDiagnosisFlow(
 					decisions,
 					lastTacto,
 					needsBullDecision,
+					bullsApart: apart,
 					projection,
 					conception: { questions: questions.conception, answers: conception.answers },
 					breeding: { questions: questions.breeding, drafts: breeding.drafts },
@@ -213,6 +240,13 @@ export function useCloseDiagnosisFlow(
 		updateDecisions,
 		projection,
 		needsBullDecision,
+		bullReturn: {
+			homes,
+			home,
+			apart,
+			// A transfer to the batch they are counted in would be refused.
+			options: decisions.bullAction === 'SCHEDULE' ? ctx.destinations.filter((b) => b.id !== home) : ctx.destinations
+		},
 		/** The closing day can be chosen only when no verdicts came with it. */
 		canChooseDate: closingDate === undefined,
 		/** The first day it can be closed on; null without any tacto. */

@@ -134,12 +134,11 @@ export default function CloseServiceOrderDiagnosisDialog({
           />
         ) : (
           <BullsDecisionStep
-            bulls={ctx.bulls.filter((bull) => ctx.activeBullIds.includes(bull.id))}
             projection={flow.projection}
             empties={flow.empties.others}
             decisions={decisions}
             onDecisions={flow.updateDecisions}
-            destinations={ctx.destinations}
+            bullReturn={flow.bullReturn}
             destinationsFor={ctx.destinationsFor}
           />
         )}

@@ -49,6 +49,8 @@ export interface CloseServiceOrderDiagnosisPayload {
 	breeding_steps: BreedingStepPayload[];
 	bull_action: ServiceClosureBullAction | null;
 	bull_destination_batch_id: number | null;
+	/** One per bull, instead of the one for all: they leave now for different batches. */
+	bull_destinations?: { male_caravan_id: number; destination_batch_id: number }[];
 	scheduled_movement_date: string | null;
 	remaining_females_action: ServiceClosureRemainingFemalesAction | null;
 	remaining_females_target_batch_id: number | null;
