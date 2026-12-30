@@ -1,4 +1,5 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
+import { exposedBatchNames } from '@/core/service-orders/domain/rules/serviceBalance';
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { useSearchParams } from 'react-router';
@@ -76,6 +77,13 @@ export default function ServicesHubHistoryTab({
 	const [printOrder, setPrintOrder] = useState<ServiceOrder | null>(null);
 	const [autoShareWhatsApp, setAutoShareWhatsApp] = useState(false);
 
+	// A voided order serves no batch any more: it is told by the ones its females were in.
+	const batchNameOf = useCallback(
+		(order: ServiceOrder) =>
+			order.batches?.length ? orderBatchLabel(order) : exposedBatchNames(order, batches) || orderBatchLabel(order),
+		[batches]
+	);
+
 	const filteredOrders = useMemo(() => {
 		return orders.filter((order) => {
 			if (urlBatchId && !servesBatch(order, urlBatchId)) return false;
@@ -86,13 +94,13 @@ export default function ServicesHubHistoryTab({
 				const q = search.toLowerCase().trim();
 				const codeMatch = order.code.toLowerCase().includes(q);
 				const obsMatch = (order.observations || '').toLowerCase().includes(q);
-				const batchName = orderBatchLabel(order).toLowerCase();
+				const batchName = batchNameOf(order).toLowerCase();
 				const batchMatch = batchName.includes(q);
 				if (!codeMatch && !obsMatch && !batchMatch) return false;
 			}
 			return true;
 		});
-	}, [orders, urlBatchId, batchFilter, statusFilter, search]);
+	}, [orders, urlBatchId, batchFilter, statusFilter, search, batchNameOf]);
 
 	const paginatedOrders = useMemo(() => {
 		return filteredOrders.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
@@ -139,6 +147,7 @@ export default function ServicesHubHistoryTab({
 				) : (
 					<ServiceOrdersTable
 						orders={paginatedOrders}
+						batchNameOf={batchNameOf}
 						onView={(order) => setSelectedOrderId(order.id)}
 						onPrint={(order) => {
 							setPrintOrder(order);

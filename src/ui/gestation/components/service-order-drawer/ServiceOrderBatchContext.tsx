@@ -8,12 +8,14 @@ import { computeServiceOrderTemporalStatus } from '@/ui/gestation/utils/serviceO
 interface ServiceOrderBatchContextProps {
   order: ServiceOrder | null;
   batch: Batch | null;
-  daysInService?: number | null;
+  /** Where its females were, for an order that no longer serves any batch (voided). */
+  formerBatchNames?: string;
 }
 
 export const ServiceOrderBatchContext: React.FC<ServiceOrderBatchContextProps> = ({
   order,
   batch,
+  formerBatchNames,
 }) => {
   const temporal = useMemo(() => computeServiceOrderTemporalStatus(order), [order]);
 
@@ -70,7 +72,7 @@ export const ServiceOrderBatchContext: React.FC<ServiceOrderBatchContextProps> =
               Lote:
             </Typography>
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {order?.batch_name || batch?.name || orderBatchLabel(order)}
+              {order?.batch_name || batch?.name || formerBatchNames || orderBatchLabel(order)}
             </Typography>
           </Box>
 

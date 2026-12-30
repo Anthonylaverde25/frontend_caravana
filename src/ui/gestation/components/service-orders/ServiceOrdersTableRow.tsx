@@ -8,6 +8,7 @@ import {
 	Typography
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
+import { serviceBalance } from '@/core/service-orders/domain/rules/serviceBalance';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import ServiceOrdersStatusChip from './ServiceOrdersStatusChip';
 import ServiceOrdersPhaseDetail from './ServiceOrdersPhaseDetail';
@@ -19,7 +20,7 @@ interface ServiceOrdersTableRowProps {
 	order: ServiceOrder;
 	batchName: string;
 	rowBg: string;
-	cellSx: Record<string, any>;
+	cellSx: Record<string, unknown>;
 	onView: (order: ServiceOrder) => void;
 	onPrint: (order: ServiceOrder) => void;
 	onShareWhatsApp: (order: ServiceOrder) => void;
@@ -42,13 +43,8 @@ export function ServiceOrdersTableRow({
 	onOpenInTray,
 	isTransitioning
 }: ServiceOrdersTableRowProps) {
-	// A registered order was born ended: what it tells is the bulls that served, not the ones still there.
-	const activeMales =
-		order.kind === 'REGISTERED'
-			? (order.all_male_caravan_ids?.length ?? 0)
-			: order.male_details && order.male_details.length > 0
-				? order.male_details.filter((d) => d.status === 'ACTIVE').length
-				: (order.active_male_caravan_ids?.length ?? order.male_caravan_ids.length);
+	// The ones still there while it runs; the ones that served once it ended.
+	const { bulls } = serviceBalance(order);
 	const { phase, isOpen } = getServiceOrderPhase(order);
 	const isReadyToClose = phase === 'READY_TO_CLOSE';
 
@@ -88,9 +84,9 @@ export function ServiceOrdersTableRow({
 
 			{/* Toros */}
 			<TableCell sx={cellSx}>
-				{activeMales > 0 ? (
+				{bulls > 0 ? (
 					<Typography variant="body2">
-						{activeMales} {activeMales === 1 ? 'toro' : 'toros'}
+						{bulls} {bulls === 1 ? 'toro' : 'toros'}
 					</Typography>
 				) : (
 					<Typography

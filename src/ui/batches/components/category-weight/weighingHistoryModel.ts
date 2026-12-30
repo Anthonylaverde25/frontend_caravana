@@ -22,12 +22,15 @@ export interface WeighingHistoryRow {
 	day: string | null;
 }
 
-function movementNote(record: WeightRecord, previous: WeightRecord | undefined): string {
+/** Null when the batch held the same heads before and after: there is nothing to tell. */
+function movementNote(record: WeightRecord, previous: WeightRecord | undefined): string | null {
 	const verb = record.type === 'MOVEMENT_IN' ? 'Entraron' : 'Salieron';
 
 	if (record.caravans_count == null || previous?.caravans_count == null) return `${verb} animales`;
 
 	const moved = Math.abs(record.caravans_count - previous.caravans_count);
+
+	if (moved === 0) return null;
 
 	return moved === 1 ? `${verb === 'Entraron' ? 'Entró' : 'Salió'} 1 cabeza` : `${verb} ${moved} cabezas`;
 }
@@ -69,21 +72,24 @@ export function buildWeighingHistory(
 	});
 
 	const sorted = sortWeightRecords(records);
-	const movements = sorted.flatMap<WeighingHistoryRow>((record, index) =>
-		record.type === 'MOVEMENT_IN' || record.type === 'MOVEMENT_OUT'
+	const movements = sorted.flatMap<WeighingHistoryRow>((record, index) => {
+		const moved = record.type === 'MOVEMENT_IN' || record.type === 'MOVEMENT_OUT';
+		const note = moved ? movementNote(record, sorted[index - 1]) : null;
+
+		return note !== null
 			? [
 					{
 						key: `movement-${record.id}`,
 						date: record.weighing_date.slice(0, 10),
 						label: formatDay(record.weighing_date),
 						kilos: null,
-						note: movementNote(record, sorted[index - 1]),
+						note,
 						lines: [],
 						day: null
 					}
 				]
-			: []
-	);
+			: [];
+	});
 
 	// On a shared date the movement goes first: it is the closing point of that day.
 	return [...movements, ...weighings].sort((a, b) => b.date.localeCompare(a.date));

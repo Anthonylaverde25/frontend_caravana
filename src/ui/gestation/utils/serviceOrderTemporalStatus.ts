@@ -1,8 +1,9 @@
 import { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { formatDay } from './reproductiveVerdict';
+import { PHASE_LABELS } from './serviceOrderPhase';
 import { hasServiceEnded } from './serviceOrderStatus';
 
-export type TemporalStatusKind = 'ON_TRACK' | 'CLOSING_SOON' | 'OVERDUE' | 'BULLS_WITHDRAWN' | 'COMPLETED';
+export type TemporalStatusKind = 'ON_TRACK' | 'CLOSING_SOON' | 'OVERDUE' | 'BULLS_WITHDRAWN' | 'COMPLETED' | 'CANCELLED';
 
 export interface ServiceOrderTemporalStatus {
   daysInService: number | null;
@@ -43,6 +44,25 @@ export function computeServiceOrderTemporalStatus(
       isBullsWithdrawn: false,
       effectiveEndDate: null,
       effectivePlannedEndDate: null,
+    };
+  }
+
+  // It is not running: no day of service to count, nor a window to warn about.
+  if (order.status === 'CANCELLED' || order.status === 'REJECTED') {
+    const label = PHASE_LABELS[order.status];
+    return {
+      daysInService: null,
+      daysRemaining: null,
+      statusKind: 'CANCELLED',
+      label,
+      shortLabel: label,
+      chipColor: 'default',
+      isClosingSoon: false,
+      isOverdue: false,
+      isCompleted: false,
+      isBullsWithdrawn: false,
+      effectiveEndDate: order.actual_end_date || null,
+      effectivePlannedEndDate: order.planned_end_date || batchPlannedEndDate || null,
     };
   }
 

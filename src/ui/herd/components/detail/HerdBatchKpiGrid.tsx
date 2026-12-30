@@ -96,7 +96,7 @@ export function HerdBatchKpiGrid({ batch, overview }: HerdBatchKpiGridProps) {
 					<HerdKpiCard
 						label="Preñadas"
 						value={reproductive.pregnant}
-						hint={`${formatPercent(reproductive.pregnant, reproductive.females)} de ${reproductive.females} hembras`}
+						hint={`${formatPercent(reproductive.pregnant, reproductive.females)} de ${reproductive.females} ${reproductive.females === 1 ? 'vientre' : 'vientres'}`}
 						tone="success"
 					/>
 					<HerdKpiCard

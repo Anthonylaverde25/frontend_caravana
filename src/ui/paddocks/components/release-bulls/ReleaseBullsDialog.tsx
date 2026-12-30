@@ -133,6 +133,7 @@ function ReleaseBullsSheet({ paddock, onClose }: { paddock: PaddockOccupancy; on
 						<ReleaseBullsStatus
 							missing={w.missing}
 							place={place}
+							chosen={{ bulls: w.selectedMaleIds.length, females: w.exposedCount }}
 						/>
 					</Stack>
 

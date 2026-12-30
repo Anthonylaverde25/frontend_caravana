@@ -60,7 +60,7 @@ export function HerdBatchReproductionPanel({
 				<HerdBatchFigure
 					label="Preñadas"
 					value={reproductive.pregnant}
-					hint={`${formatPercent(reproductive.pregnant, reproductive.females)} de ${reproductive.females} hembras`}
+					hint={`${formatPercent(reproductive.pregnant, reproductive.females)} de ${reproductive.females} ${reproductive.females === 1 ? 'vientre' : 'vientres'}`}
 					tone={reproductive.pregnant > 0 ? 'success' : 'default'}
 				/>
 				<HerdBatchFigure

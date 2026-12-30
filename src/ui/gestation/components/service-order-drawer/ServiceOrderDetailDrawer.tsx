@@ -4,6 +4,7 @@ import { ServiceOrder, useAssignServiceOrder, firstServedBatchId } from '@/featu
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { useBatches } from '@/features/batches/hooks/useBatches';
+import { exposedBatchNames, serviceBalance } from '@/core/service-orders/domain/rules/serviceBalance';
 import { Permission } from '@/core/access/permissions';
 import { useCan } from '@/features/access/useCan';
 import OrderResponsibilityCard from '@/components/orders/OrderResponsibilityCard';
@@ -105,35 +106,16 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
     [currentOrder, caravanMap]
   );
 
-  const activeMaleCaravans = useMemo(() => {
-    if (!currentOrder?.male_details || currentOrder.male_details.length === 0) return maleCaravans;
-    const active = new Set(currentOrder.male_details.filter((d) => d.status === 'ACTIVE').map((d) => d.male_caravan_id));
-    return maleCaravans.filter((m) => active.has(m.id));
-  }, [currentOrder, maleCaravans]);
-
   const femaleCaravans = useMemo(
     () => resolveCaravans(currentOrder?.female_caravan_ids || [], caravanMap),
     [currentOrder, caravanMap]
   );
 
-  // Females still sharing the paddock with the bulls (open exposure).
-  const exposedCount = useMemo(() => {
-    // A planned order exposes nobody yet: it counts the females it has today.
-    if (currentOrder?.status === 'PLANNED') return currentOrder.female_caravan_ids.length;
-    const exposures = currentOrder?.female_exposures;
-    if (!exposures || exposures.length === 0) return femaleCaravans.length;
-    return exposures.filter((e) => e.exposed_from !== null && e.exposed_until === null).length;
-  }, [currentOrder, femaleCaravans]);
+  const balance = useMemo(() => serviceBalance(currentOrder), [currentOrder]);
+  const ratio = balance.females === 0 ? 0 : Number(((balance.bulls / balance.females) * 100).toFixed(1));
 
-  const ratio = exposedCount === 0 ? 0 : Number(((activeMaleCaravans.length / exposedCount) * 100).toFixed(1));
-
-  const daysInService = useMemo(() => {
-    const startDate = currentOrder?.actual_start_date || currentOrder?.planned_start_date;
-    if (!startDate) return null;
-    const end = currentOrder?.actual_end_date ? new Date(currentOrder.actual_end_date) : new Date();
-    const diff = Math.floor((end.getTime() - new Date(startDate).getTime()) / (1000 * 60 * 60 * 24));
-    return diff >= 0 ? diff : 0;
-  }, [currentOrder]);
+  // Voiding takes its batches off the order: they are told by where its females were.
+  const formerBatchNames = useMemo(() => exposedBatchNames(currentOrder, availableBatches), [currentOrder, availableBatches]);
 
   return (
     <>
@@ -169,9 +151,9 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
           )}
           <ServiceOrderDiagnosisPanel order={currentOrder} showIncidents={false} />
           {!readOnly && currentOrder && <ServiceOrderBreedingSteps orderId={currentOrder.id} />}
-          <ServiceOrderZootechnicalBalance femaleCount={exposedCount} maleCount={activeMaleCaravans.length} ratio={ratio} />
+          <ServiceOrderZootechnicalBalance femaleCount={balance.females} maleCount={balance.bulls} ratio={ratio} />
           <Divider sx={{ my: 2.5 }} />
-          <ServiceOrderBatchContext order={currentOrder} batch={currentBatch} daysInService={daysInService} />
+          <ServiceOrderBatchContext order={currentOrder} batch={currentBatch} formerBatchNames={formerBatchNames} />
           <ServiceOrderPlaceSection order={currentOrder} />
           <Divider sx={{ my: 2.5 }} />
 

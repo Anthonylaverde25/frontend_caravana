@@ -13,6 +13,8 @@ import ServiceOrdersTableRow from './ServiceOrdersTableRow';
 
 interface ServiceOrdersTableProps {
 	orders: ServiceOrder[];
+	/** The batches it served; by default, as the order tells them. */
+	batchNameOf?: (order: ServiceOrder) => string;
 	onView: (order: ServiceOrder) => void;
 	onPrint: (order: ServiceOrder) => void;
 	onShareWhatsApp: (order: ServiceOrder) => void;
@@ -24,6 +26,7 @@ interface ServiceOrdersTableProps {
 
 export function ServiceOrdersTable({
 	orders,
+	batchNameOf = orderBatchLabel,
 	onView,
 	onPrint,
 	onShareWhatsApp,
@@ -44,9 +47,6 @@ export function ServiceOrdersTable({
 		bgcolor: headerBg
 	};
 	const bodyCellStyle = { ...cellSx, px: 1.5, py: 1.25 };
-
-	const getBatchName = (order: ServiceOrder) =>
-		orderBatchLabel(order);
 
 	if (orders.length === 0) {
 		return (
@@ -89,7 +89,7 @@ export function ServiceOrdersTable({
 							<ServiceOrdersTableRow
 								key={order.id}
 								order={order}
-								batchName={getBatchName(order)}
+								batchName={batchNameOf(order)}
 								rowBg={rowBg}
 								cellSx={bodyCellStyle}
 								onView={onView}
