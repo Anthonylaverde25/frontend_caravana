@@ -19,6 +19,7 @@ import { useSnackbar } from 'notistack';
 import { useCompany } from '@/contexts/CompanyContext';
 import EmployeeAssigneeSelect from '@/components/employees/EmployeeAssigneeSelect';
 import { todayLocal } from '@/core/service-orders/domain/rules/orderSheetDates';
+import { firstWithdrawalDay, withdrawalDayProblem } from '@/core/service-orders/domain/rules/withdrawalDay';
 import { ServiceOrder, useCloseServiceOrderWithBullWithdrawal, servesBatch } from '@/features/gestation/hooks/useServiceOrders';
 import type { PlaceDecisionPayload } from '@/features/gestation/hooks/useServiceStartReview';
 import { Batch } from '@/core/batches/domain/entities/Batch';
@@ -85,6 +86,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
   }, [activeBullIds, caravans]);
 
   const destinations = useWithdrawalDestinations(open, order?.id, activeBulls, operationalBatches);
+  const dayProblem = withdrawalDayProblem(order, withdrawalDate);
   const juntada = useJuntadaFemalesChoice(open, order?.id, withdrawalDate);
 
   useEffect(() => {
@@ -98,7 +100,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
 
   const handleSubmit = () => {
     if (!order) return;
-    if (!withdrawalDate || destinations.missing.length > 0 || juntada.missing) {
+    if (!withdrawalDate || dayProblem || destinations.missing.length > 0 || juntada.missing) {
       setShowErrors(true);
       return;
     }
@@ -177,8 +179,9 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
               size="small"
               value={withdrawalDate}
               onChange={(e) => setWithdrawalDate(e.target.value)}
-              error={showErrors && !withdrawalDate}
-              helperText="Indica cuándo fueron o serán desalojados los reproductores del potrero"
+              error={Boolean(dayProblem) || (showErrors && !withdrawalDate)}
+              helperText={dayProblem ?? 'Indica cuándo fueron o serán desalojados los reproductores del potrero'}
+              inputProps={{ min: firstWithdrawalDay(order) ?? undefined }}
               InputLabelProps={{ shrink: true }}
               disabled={isPending}
             />
