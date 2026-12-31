@@ -18,7 +18,7 @@ export interface PaddockIncident {
 	metadata: Record<string, unknown>;
 	status: 'OPEN' | 'RESOLVED';
 	status_label: string;
-	actions: ('SET_ASIDE' | 'VIEW_ORDER' | 'REGISTER_SERVICE' | 'ALREADY_SEPARATED')[];
+	actions: ('SET_ASIDE' | 'VIEW_ORDER' | 'REGISTER_SERVICE' | 'ALREADY_SEPARATED' | 'BULLS_SEPARATED')[];
 	resolution: string | null;
 	resolved_at: string | null;
 	created_at: string | null;

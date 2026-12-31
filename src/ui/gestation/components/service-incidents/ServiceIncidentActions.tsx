@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Box, Button, Stack, TextField, Typography } from '@mui/material';
 import { useNavigate } from 'react-router';
 import type { ServiceIncident } from '@/features/gestation/hooks/useServiceIncidents';
+import BullsSeparatedForm from './BullsSeparatedForm';
 import SetAsideBatchField from '../service-place/SetAsideBatchField';
 import RegisterServiceFromIncidentDialog from './RegisterServiceFromIncidentDialog';
 import { useIncidentActions } from './useIncidentActions';
@@ -63,6 +64,16 @@ export default function ServiceIncidentActions({ incident, currentOrderId = null
 							Ya se separaron
 						</Button>
 					)}
+					{has('BULLS_SEPARATED') && (
+						<Button
+							size="small"
+							variant="outlined"
+							sx={buttonSx}
+							onClick={() => a.open('SEPARATED')}
+						>
+							Ya los separé
+						</Button>
+					)}
 					{showsOrder && (
 						<Button
 							size="small"
@@ -119,6 +130,13 @@ export default function ServiceIncidentActions({ incident, currentOrderId = null
 						Cancelar
 					</Button>
 				</Stack>
+			)}
+
+			{a.step === 'SEPARATED' && (
+				<BullsSeparatedForm
+					incident={incident}
+					onClose={() => a.open(null)}
+				/>
 			)}
 
 			{a.step === 'NOTE' && (

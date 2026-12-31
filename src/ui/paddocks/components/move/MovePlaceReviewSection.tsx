@@ -1,4 +1,4 @@
-import { Box, CircularProgress, Stack, Typography } from '@mui/material';
+import { Alert, Box, CircularProgress, Stack, Typography } from '@mui/material';
 import PregnantWithBullsNotice from '@/ui/gestation/components/service-place/PregnantWithBullsNotice';
 import OutcomeBox from '@/ui/gestation/components/service-verification/OutcomeBox';
 import VerificationQuestions from '@/ui/gestation/components/service-verification/VerificationQuestions';
@@ -34,13 +34,21 @@ export default function MovePlaceReviewSection({ step }: { step: MovePlaceStep }
 				</Typography>
 			)}
 			{!reading && <PregnantWithBullsNotice reading={step.reading} />}
+			{step.crossing && (
+				<Alert
+					severity="warning"
+					sx={{ fontSize: 'support', py: 0.5 }}
+				>
+					{step.crossing}
+				</Alert>
+			)}
 			<VerificationQuestions
 				reading={reading}
 				placePaddockId={reading?.paddock?.id ?? null}
 				decisions={step.decisions}
 			/>
 			<OutcomeBox
-				lines={[...(bulls?.outcome ?? []), ...(reading?.outcome ?? [])]}
+				lines={[...(bulls?.outcome ?? []), ...(step.arriving?.outcome ?? []), ...(reading?.outcome ?? [])]}
 				stale={step.stale}
 			/>
 		</Stack>

@@ -1,4 +1,5 @@
 import { Stack } from '@mui/material';
+import ArrivingBullsQuestion from './bulls/ArrivingBullsQuestion';
 import BullsOnMoveSection from './bulls/BullsOnMoveSection';
 import JoinServiceChoiceField from './JoinServiceChoiceField';
 import MovePlaceReviewSection from './MovePlaceReviewSection';
@@ -30,6 +31,13 @@ export default function GroupMoveReviewStep({ review }: { review: GroupMoveRevie
 				value={review.lone.answer}
 				onChange={review.setLoneAnswer}
 			/>
+			{review.place.arriving?.questions.map((question) => (
+				<ArrivingBullsQuestion
+					key={question.batchId}
+					question={question}
+					state={review.bulls}
+				/>
+			))}
 			<MovePlaceReviewSection step={review.place} />
 		</Stack>
 	);

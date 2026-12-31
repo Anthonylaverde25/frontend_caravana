@@ -3,6 +3,7 @@ import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { useServiceOrderPlace } from '@/features/gestation/hooks/useServiceIncidents';
 import { formatDay } from '@/ui/gestation/utils/reproductiveVerdict';
 import ServiceOrderIncidentsPanel from '../diagnosis-summary/ServiceOrderIncidentsPanel';
+import LooseBullsList from './LooseBullsList';
 import ServedBatchList from './ServedBatchList';
 
 const sectionTitleSx = { color: 'text.secondary', fontWeight: 600 } as const;
@@ -42,6 +43,8 @@ export default function ServiceOrderPlaceSection({ order }: { order: ServiceOrde
 					/>
 				</>
 			)}
+
+			{isNatural && <LooseBullsList bulls={data?.loose_bulls ?? []} />}
 
 			{isNatural && locations.length > 0 && (
 				<Box>

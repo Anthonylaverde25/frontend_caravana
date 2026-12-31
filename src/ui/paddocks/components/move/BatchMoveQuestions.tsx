@@ -1,3 +1,4 @@
+import ArrivingBullsQuestion from './bulls/ArrivingBullsQuestion';
 import BullsOnMoveSection from './bulls/BullsOnMoveSection';
 import JoinServiceChoiceField from './JoinServiceChoiceField';
 import LoneBullsProposalField from './LoneBullsProposalField';
@@ -27,6 +28,13 @@ export default function BatchMoveQuestions({ move }: { move: BatchMove }) {
 				value={move.lone.answer}
 				onChange={(answer) => move.lone.setAnswer(answer)}
 			/>
+			{move.place.arriving?.questions.map((question) => (
+				<ArrivingBullsQuestion
+					key={question.batchId}
+					question={question}
+					state={move.bulls}
+				/>
+			))}
 			<MovePlaceReviewSection step={move.place} />
 		</>
 	);

@@ -40,7 +40,7 @@ export function useGroupMoveReview({ target, date, enabled, onAnswer }: GroupMov
 
 	/** Checked on the confirm click: the first thing still missing, or null. */
 	const validate = (): string | null =>
-		missingBullAnswer(preview ?? [], place.bulls, bulls) ?? lone.missing(preview) ?? place.validate();
+		missingBullAnswer(preview ?? [], place, bulls) ?? lone.missing(preview) ?? place.validate();
 
 	const answers = () => ({ placeDecisions: place.payload(), answers: bulls.answers });
 

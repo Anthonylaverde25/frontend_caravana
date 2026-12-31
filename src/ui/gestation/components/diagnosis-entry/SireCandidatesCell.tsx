@@ -20,9 +20,10 @@ function SireLine({ sire, isMarked }: { sire: PossibleSire; isMarked: boolean })
       <Typography sx={{ fontSize: 'data', fontWeight: isMarked ? 600 : 400, color: isMarked ? 'text.primary' : 'text.secondary' }}>{sire.name}</Typography>
       <Box>
         {sire.lines.map((line) => (
-          <Typography key={`${line.orderCode}${line.text}`} sx={{ fontSize: 'support', lineHeight: '21px', color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
+          <Typography key={`${line.orderCode}${line.loose}${line.text}`} sx={{ fontSize: 'support', lineHeight: '21px', color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
             {line.text}
             {line.orderCode && ` · ${line.orderCode}`}
+            {line.loose && ' · sin ser del servicio'}
           </Typography>
         ))}
       </Box>

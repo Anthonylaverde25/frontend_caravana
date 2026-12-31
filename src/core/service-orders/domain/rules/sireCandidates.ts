@@ -12,7 +12,7 @@ export interface SireCell {
 export interface PossibleSire {
 	key: string;
 	name: string;
-	lines: { text: string; orderCode: string | null }[];
+	lines: { text: string; orderCode: string | null; loose?: boolean }[];
 }
 
 const day = (iso: string): string => iso.slice(0, 10).split('-').reverse().join('/');
@@ -55,15 +55,15 @@ export function sireCell(female: DiagnosisFemale): SireCell {
 	};
 }
 
-const stayLine = (stay: SireStay) => ({ text: stayText(stay.from, stay.until), orderCode: stay.order_code });
+const stayLine = (stay: SireStay) => ({ text: stayText(stay.from, stay.until), orderCode: stay.order_code, loose: stay.loose });
 
 /**
  * Every bull of the order, the ones that were with her apart from the ones that were not; of other
- * orders, only the ones she was with, after this order's.
+ * orders or of none, only the ones she was with, after this order's.
  */
 export function possibleSires(female: DiagnosisFemale, orderBulls: OrderBull[]): { withHer: PossibleSire[]; others: PossibleSire[] } {
 	const candidates = female.sire_candidates ?? [];
-	const ofThisOrder = (c: (typeof candidates)[number]) => c.inseminated_on.length > 0 || c.stays.some((s) => s.order_code === null);
+	const ofThisOrder = (c: (typeof candidates)[number]) => c.inseminated_on.length > 0 || c.stays.some((s) => s.order_code === null && !s.loose);
 	const withHer = [...candidates.filter(ofThisOrder), ...candidates.filter((c) => !ofThisOrder(c))].map((c) => ({
 		key: c.id !== null ? `caravan:${c.id}` : `sire:${c.semen_sire_id}`,
 		name: c.identification,

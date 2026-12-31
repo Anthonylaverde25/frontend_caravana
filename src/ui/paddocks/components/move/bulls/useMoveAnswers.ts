@@ -5,6 +5,7 @@ import {
 	type MoveAnswers,
 	type ServiceStartAnswer
 } from '@/core/paddocks/domain/entities/BullsOnMove';
+import type { ArrivingBulls, ArrivingBullsAnswer } from '@/core/paddocks/domain/entities/ArrivingBulls';
 import { missingAnswersNotice } from '@/core/service-orders/domain/rules/missingAnswers';
 
 /**
@@ -27,8 +28,8 @@ export function useMoveAnswers(onAnswer: () => void) {
 	};
 
 	/** Checked on the confirm click: the first question still open, or null. */
-	const validate = (bulls: BullsOnMove | null): string | null => {
-		const missing = bulls?.missing ?? {};
+	const validate = (bulls: BullsOnMove | null, arriving: ArrivingBulls | null): string | null => {
+		const missing = { ...bulls?.missing, ...arriving?.missing };
 		setErrors(missing);
 		return missingAnswersNotice(missing);
 	};
@@ -48,6 +49,10 @@ export function useMoveAnswers(onAnswer: () => void) {
 			})),
 		setMoreBulls: (orderId: number, coming: boolean) =>
 			change((prev) => ({ moreBulls: { ...prev.moreBulls, [orderId]: coming } })),
+		setArrivingBulls: (batchId: number, patch: ArrivingBullsAnswer) =>
+			change((prev) => ({
+				arrivingBulls: { ...prev.arrivingBulls, [batchId]: { ...prev.arrivingBulls[batchId], ...patch } }
+			})),
 		setJoinOrderId: (joinOrderId: number | null) => change(() => ({ joinOrderId })),
 		setSameDayTogether: (sameDayTogether: boolean) => change(() => ({ sameDayTogether }))
 	};

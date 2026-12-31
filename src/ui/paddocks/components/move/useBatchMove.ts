@@ -59,7 +59,8 @@ export function useBatchMove({ batch, paddockId, date, source = 'MANUAL', enable
 	const fail = (error: unknown) => {
 		const { fields, domain: message } = readApiErrors(error, 'No se pudo cambiar de potrero.');
 		setErrors(fields);
-		setDomain(message ?? fields.batch_id ?? null);
+		const arriving = Object.keys(fields).find((key) => key.startsWith('arriving_bulls'));
+		setDomain(message ?? fields.batch_id ?? (arriving ? fields[arriving] : null));
 
 		// Only a refused paddock or date sends back to choosing; otherwise what was answered stays.
 		if (fields.paddock_id || fields.date) setPreview(null);
@@ -87,7 +88,7 @@ export function useBatchMove({ batch, paddockId, date, source = 'MANUAL', enable
 
 	/** What is still unanswered, checked on the confirm click. */
 	const missingAnswer = (move: PaddockMove): string | null =>
-		missingBullAnswer([move], place.bulls, bulls) ?? lone.missing([move]) ?? place.validate();
+		missingBullAnswer([move], place, bulls) ?? lone.missing([move]) ?? place.validate();
 
 	const confirm = async () => {
 		if (!preview) return;

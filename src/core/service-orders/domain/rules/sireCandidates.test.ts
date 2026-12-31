@@ -76,3 +76,13 @@ describe('the list of possible sires', () => {
 		expect(stayText(null, null)).toBe('sin fechas registradas');
 	});
 });
+
+describe('a bull of no service', () => {
+	it('is told apart and goes after the ones of the order', () => {
+		const loose = [{ from: '2026-09-10', until: null, order_code: null, loose: true }];
+		const { withHer } = possibleSires(female({ sire_candidates: [bull(2, loose), bull(1, here)] }), []);
+
+		expect(withHer.map((s) => s.name)).toEqual(['T-01', 'T-02']);
+		expect(withHer[1].lines).toEqual([{ text: 'desde el 10/09/2026', orderCode: null, loose: true }]);
+	});
+});

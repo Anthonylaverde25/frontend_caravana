@@ -29,6 +29,8 @@ export interface SireStay {
 	until: string | null;
 	/** The other order he was serving in; null: this one. */
 	order_code: string | null;
+	/** He was of no service: loose in the paddock with her. */
+	loose?: boolean;
 }
 
 export interface DiagnosisSireCandidate {

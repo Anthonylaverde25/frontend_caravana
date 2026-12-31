@@ -46,7 +46,9 @@ interface MovePlaceReviewParams {
 
 /**
  * The questions of a move, read from its preview again whenever an answer changes: which bulls go
- * (null: none are with the batches) and who meets them (null: nobody).
+ * (null: none are with the batches) and who meets them (null: nobody). `crossing` warns of entire
+ * males of no order that would be left with females: nothing is asked and the move can go on. With a
+ * service there, `arriving` asks what they do in it.
  */
 export function useMovePlaceReview({
 	target,
@@ -68,7 +70,9 @@ export function useMovePlaceReview({
 			const response = await axiosInstance.post(previewUrl(target), { ...previewBody(target), ...common });
 			return {
 				place: (response.data?.place_review ?? null) as MovePlaceReview | null,
-				bulls: BullsOnMoveMapper.fromApi(response.data?.bulls_on_move)
+				bulls: BullsOnMoveMapper.fromApi(response.data?.bulls_on_move),
+				arriving: BullsOnMoveMapper.arrivingFromApi(response.data?.arriving_bulls),
+				crossing: (response.data?.crossing_notice ?? null) as string | null
 			};
 		},
 		// Who stands in the paddock changes outside this screen: read it fresh on every open.

@@ -8,8 +8,8 @@ import {
 } from '@/features/gestation/hooks/useServiceIncidents';
 import { apiErrorData } from '@/ui/gestation/utils/apiError';
 
-/** What the incident card is asking for: a destination batch, or the note that closes it. */
-export type IncidentStep = null | 'SET_ASIDE' | 'NOTE';
+/** What the incident card is asking for: a destination batch, the note that closes it, or when the bulls parted. */
+export type IncidentStep = null | 'SET_ASIDE' | 'NOTE' | 'SEPARATED';
 
 /**
  * The actions of one incident: «Apartarlas» to a batch, «Ya se separaron» (a crossing) or «Resolver»

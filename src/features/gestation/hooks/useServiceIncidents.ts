@@ -3,7 +3,7 @@ import axiosInstance from '@/utils/axios';
 import { useCompany } from '@/contexts/CompanyContext';
 
 /** What an open incident still takes (Potreros 2.6); a resolved one takes nothing. */
-export type ServiceIncidentAction = 'SET_ASIDE' | 'VIEW_ORDER' | 'REGISTER_SERVICE' | 'ALREADY_SEPARATED';
+export type ServiceIncidentAction = 'SET_ASIDE' | 'VIEW_ORDER' | 'REGISTER_SERVICE' | 'ALREADY_SEPARATED' | 'BULLS_SEPARATED';
 
 /** An incident of a service, with an order or (a crossing) only in a paddock. */
 export interface ServiceIncident {
@@ -36,11 +36,23 @@ export interface ServiceOrderLocation {
 	moved_by: string | null;
 }
 
+/** A bull of no order that shared the paddock with the females of the service. */
+export interface LooseBull {
+	id: number;
+	tag: string;
+	batch: { id: number; name: string } | null;
+	paddock: { id: number; name: string | null };
+	from: string;
+	/** null: still with them. */
+	until: string | null;
+}
+
 export interface ServiceOrderPlace {
 	locations: ServiceOrderLocation[];
 	incidents: ServiceIncident[];
 	/** Who was set aside for this service: voiding the order does not bring them back. One sentence per batch. */
 	set_aside_notices: string[];
+	loose_bulls: LooseBull[];
 }
 
 export const serviceIncidentKeys = {
@@ -100,6 +112,30 @@ export function useResolveServiceIncident() {
 	return useMutation({
 		mutationFn: async ({ incidentId, resolution }: { incidentId: number; resolution: string }) =>
 			(await axiosInstance.post(`/service-incidents/${incidentId}/resolve`, { resolution })).data,
+		onSuccess: refresh
+	});
+}
+
+/** «Ya los separé»: loose bulls that arrived where a service is. */
+export function useMarkBullsSeparated() {
+	const refresh = useRefreshAfterIncident();
+
+	return useMutation({
+		mutationFn: async ({
+			incidentId,
+			wereTogether,
+			separatedOn
+		}: {
+			incidentId: number;
+			wereTogether: boolean;
+			separatedOn: string | null;
+		}) =>
+			(
+				await axiosInstance.post(`/service-incidents/${incidentId}/bulls-separated`, {
+					were_together: wereTogether,
+					...(separatedOn ? { separated_on: separatedOn } : {})
+				})
+			).data,
 		onSuccess: refresh
 	});
 }

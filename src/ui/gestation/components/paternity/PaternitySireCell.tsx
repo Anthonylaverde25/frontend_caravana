@@ -29,7 +29,7 @@ const hintSx = { ml: 1, fontSize: 'min', fontWeight: 600 } as const;
 /** «01/08/2026 al 04/08/2026 · SO-2026-014»: when he was with the mother, and the order when it is another. */
 const stayHint = (c: PaternityCandidate): string | null => {
   if (!c.joined_at && !c.retired_at) return null;
-  return `${stayText(c.joined_at, c.retired_at)}${c.order_code ? ` · ${c.order_code}` : ''}`;
+  return `${stayText(c.joined_at, c.retired_at)}${c.order_code ? ` · ${c.order_code}` : ''}${c.loose ? ' · sin ser del servicio' : ''}`;
 };
 
 const candidateKey = (c: PaternityCandidate): string =>

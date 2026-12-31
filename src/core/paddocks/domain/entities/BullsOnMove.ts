@@ -1,3 +1,5 @@
+import type { ArrivingBullsAnswer } from './ArrivingBulls';
+
 /** Bulls that are where the batches leave from, read by the server with the answers given so far. */
 export interface BullsOnMove {
 	place: string | null;
@@ -52,6 +54,8 @@ export interface MoveAnswers {
 	joinOrderId: number | null;
 	/** A juntada split up the day it began: together (true) or a loading mistake (false). */
 	sameDayTogether: boolean | null;
+	/** By batch id: what its entire males of no order do where a service is. */
+	arrivingBulls: Record<number, ArrivingBullsAnswer>;
 }
 
 export const NO_MOVE_ANSWERS: MoveAnswers = {
@@ -59,7 +63,8 @@ export const NO_MOVE_ANSWERS: MoveAnswers = {
 	serviceStarts: {},
 	moreBulls: {},
 	joinOrderId: null,
-	sameDayTogether: null
+	sameDayTogether: null,
+	arrivingBulls: {}
 };
 
 /** The bulls that go with the answers given so far. */

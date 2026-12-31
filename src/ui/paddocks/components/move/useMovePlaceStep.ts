@@ -60,6 +60,10 @@ export function useMovePlaceStep({ target, date, answers, enabled, onAnswer }: M
 		reading,
 		/** The bulls where the batches leave from; null when there are none. */
 		bulls: query.data?.bulls ?? null,
+		/** Entire males of no order left with females by the move; a warning, never a question. */
+		crossing: query.data?.crossing ?? null,
+		/** Entire males of no order that end up with a service: what they do there is asked. */
+		arriving: query.data?.arriving ?? null,
 		hasQuestions: (reading?.groups ?? []).some((g) => g.severity === 'DECIDE'),
 		isLoading: query.isLoading,
 		stale: query.isPlaceholderData || query.isFetching,
