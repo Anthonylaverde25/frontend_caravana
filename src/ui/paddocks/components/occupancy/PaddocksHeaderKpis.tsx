@@ -135,6 +135,20 @@ export function PaddocksHeaderKpis({ batches }: PaddocksHeaderKpisProps) {
 							sx={{ ...kpiValueSx, color: metric.valueColor ?? 'text.primary' }}
 						>
 							{metric.value}
+							{metric.note && (
+								<Box
+									component="span"
+									sx={{
+										ml: 0.75,
+										fontSize: 'min',
+										fontWeight: 500,
+										letterSpacing: 0,
+										color: 'tone.attention.main'
+									}}
+								>
+									{metric.note}
+								</Box>
+							)}
 						</Typography>
 					</Box>
 				</Tooltip>

@@ -1,6 +1,7 @@
 import type { DiagnosisFemale } from '@/features/gestation/hooks/useServiceOrders';
 import { VERDICT_SHORT_LABELS, formatDay } from '@/ui/gestation/utils/reproductiveVerdict';
 import { type EntryResult, emptyConfirmFrom } from '@/core/service-orders/domain/rules/diagnosisEntry';
+import { correctionOf } from '@/core/service-orders/domain/rules/tactoCorrections';
 
 export interface VerdictNotices {
   /** What deserves a look before saving: a re-check, an early empty. */
@@ -32,6 +33,8 @@ export function previousVerdictNotices(female: DiagnosisFemale, result: EntryRes
     warnings.push(`Vacía el ${formatDay(female.diagnosed_at)} con los toros en el lote: re-tactar.`);
   } else if (female.is_empty_to_confirm && result === 'UNCHECKED') {
     info = `Vacía el ${formatDay(female.diagnosed_at)}, a confirmar: re-tactar desde el ${formatDay(female.empty_confirm_from)}.`;
+  } else if (correctionOf(female, result, roundDate)) {
+    info = `Ya tenía ${VERDICT_SHORT_LABELS[female.reproductive_status]} en este tacto: al guardar se pide el motivo de la corrección.`;
   } else if (female.reproductive_status !== 'UNCHECKED' && result !== 'UNCHECKED') {
     info = `Ya tenía ${VERDICT_SHORT_LABELS[female.reproductive_status]} del ${formatDay(female.diagnosed_at)}; se reemplaza.`;
   }

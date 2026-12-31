@@ -13,6 +13,7 @@ import { DocumentHeaderBar } from './results/DocumentHeaderBar';
 import { useResultsColumns } from './results/useResultsColumns';
 import Rep01ResultsTable from './results/Rep01ResultsTable';
 import Rep01ImportOutcome from './results/Rep01ImportOutcome';
+import CorrectionReasonDialog from '@/ui/gestation/components/tacto-correction/CorrectionReasonDialog';
 import { readDiagnosis, useRep01ReviewNotices } from './results/useRep01ReviewNotices';
 
 interface ResultsPanelProps {
@@ -47,7 +48,8 @@ const ResultsPanel = ({ data, context, ocrProvider, workdayType, suggestedWorkda
   const isRep01 = identifiedTemplate?.code?.toUpperCase() === 'REP-01';
   // The round day is the date written on the sheet (Y-m-d), today otherwise.
   const sheetDate = toIsoDay(context?.fecha) ?? new Date().toISOString().slice(0, 10);
-  const rep01Notices = useRep01ReviewNotices(isRep01 ? localRows : [], isRep01 ? context?.service_order_id : null, sheetDate);
+  const [isAskingReason, setIsAskingReason] = useState(false);
+  const rep01 = useRep01ReviewNotices(isRep01 ? localRows : [], isRep01 ? context?.service_order_id : null, sheetDate);
 
   // Initialize local rows by resolving the correct caravan data table
   useEffect(() => {
@@ -113,7 +115,7 @@ const ResultsPanel = ({ data, context, ocrProvider, workdayType, suggestedWorkda
   // Use the custom hook for columns
   const columns = useResultsColumns({ localRows, handleCellEdit, identifiedTemplate });
 
-  const handleImport = async () => {
+  const handleImport = async (correctionReason: string | null = null) => {
     setImportStatus('importing');
     setImportError(null);
 
@@ -150,6 +152,7 @@ const ResultsPanel = ({ data, context, ocrProvider, workdayType, suggestedWorkda
           service_order_id: context?.service_order_id || null,
           diagnosis_date: sheetDate,
           empty_cows_batch_id: emptyDestinationBatchId || null,
+          correction_reason: correctionReason,
         });
       } else {
         // ─── Standard: Caravan Import Flow ───
@@ -168,7 +171,7 @@ const ResultsPanel = ({ data, context, ocrProvider, workdayType, suggestedWorkda
         setImportResult(response.data.data);
         setImportStatus('done');
         // The verdicts changed: every screen showing orders or caravans must read them again.
-        ['service-orders', 'caravans', 'batches'].forEach((key) =>
+        ['service-orders', 'caravans', 'caravan-reproductive-history', 'batches'].forEach((key) =>
           queryClient.invalidateQueries({ queryKey: [key] })
         );
       } else {
@@ -198,7 +201,7 @@ const ResultsPanel = ({ data, context, ocrProvider, workdayType, suggestedWorkda
         importStatus={importStatus}
         importResult={importResult}
         onReset={onReset}
-        onImport={handleImport}
+        onImport={() => (rep01.corrections.length > 0 ? setIsAskingReason(true) : handleImport())}
       />
 
       {/* Document Header (Establecimiento, Service Order, Template Code, Lote, CUIT, RENSPA, Fecha) */}
@@ -226,7 +229,7 @@ const ResultsPanel = ({ data, context, ocrProvider, workdayType, suggestedWorkda
               rows={localRows}
               onCellEdit={handleCellEdit}
               onRemoveRow={handleRemoveRow}
-              notices={rep01Notices}
+              notices={rep01.notices}
             />
           ) : (
             <DataTable
@@ -247,6 +250,18 @@ const ResultsPanel = ({ data, context, ocrProvider, workdayType, suggestedWorkda
           )}
         </Box>
       </Box>
+
+      {isAskingReason && (
+        <CorrectionReasonDialog
+          corrections={rep01.corrections}
+          roundDate={sheetDate}
+          onCancel={() => setIsAskingReason(false)}
+          onConfirm={(reason) => {
+            setIsAskingReason(false);
+            handleImport(reason);
+          }}
+        />
+      )}
 
       {/* Error Feedback */}
       <Snackbar open={!!importError} autoHideDuration={6000} onClose={() => setImportError(null)}>

@@ -119,6 +119,8 @@ export interface ScreenDiagnosisPayload {
 	gestation_stage?: 'head' | 'body' | 'tail' | null;
 	gestation_months?: number | null;
 	empty_destination_batch_id?: number | null;
+	/** Why the verdict already given on that tacto day is changed. */
+	correction_reason?: string;
 }
 
 export interface NotDiagnosedPayload {

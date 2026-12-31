@@ -7,6 +7,8 @@ export interface BreedingFemale {
 	identification: string;
 	/** She already calved: passes with her calf. */
 	calved: boolean;
+	/** Calves in the batch with her: they pass with her. */
+	calves_at_foot?: number;
 	/** A heifer that is not «Reposición», or a cull cow: the user says whether she stays as a mother. */
 	asks_replacement: boolean;
 	/** The cull cow: she stays as a cow of the general herd, never as replacement. */
@@ -21,6 +23,8 @@ export interface BreedingTarget {
 	name: string;
 	paddock_name: string | null;
 	same_paddock: boolean;
+	/** The running service whose bulls are with it; null without bulls. */
+	service_code?: string | null;
 }
 
 /** What the API asks about one batch out of Cría. */

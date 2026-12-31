@@ -7,6 +7,7 @@ import { sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import { lastTactoDate } from '@/core/service-orders/domain/rules/closingDay';
 import { useDiagnosisEntryState } from '../diagnosis-entry/useDiagnosisEntryState';
 import { useDiagnosisRoundContext } from '../diagnosis-entry/useDiagnosisRoundContext';
+import CorrectionReasonDialog from '../tacto-correction/CorrectionReasonDialog';
 import CloseServiceOrderDiagnosisDialog from '../dialogs/close-diagnosis/CloseServiceOrderDiagnosisDialog';
 import { todayIso } from '../../utils/reproductiveVerdict';
 import { hasServiceEnded } from '../../utils/serviceOrderStatus';
@@ -137,6 +138,15 @@ export default function TactoStartDialog({ orderId, mode, returnTo, onClose }: T
             />
           </Paper>
         </Box>
+      )}
+
+      {submit.corrections.length > 0 && (
+        <CorrectionReasonDialog
+          corrections={submit.corrections}
+          roundDate={roundDate}
+          onCancel={submit.cancelCorrections}
+          onConfirm={submit.explainCorrections}
+        />
       )}
 
       {submit.closingEntries && order && (

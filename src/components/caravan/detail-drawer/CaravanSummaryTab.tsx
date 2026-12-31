@@ -3,7 +3,7 @@ import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 import type { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import type { CaravanWeightRecord } from '@/core/weighing/domain/entities/Weighing';
 import { EMPTY_VALUE, formatDate, formatKg } from 'src/ui/herd/utils/herdFormat';
-import { weightGain } from './caravanDrawerModel';
+import { currentWeightKpi, weightGain } from './caravanDrawerModel';
 import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCandidate';
 import CaravanReproductionCard from './CaravanReproductionCard';
 import CaravanReproductiveHistory from './CaravanReproductiveHistory';
@@ -87,7 +87,7 @@ export function CaravanSummaryTab({
 	onChangeCategory
 }: CaravanSummaryTabProps) {
 	const gain = weightGain(caravan, weights);
-	const lastWeighing = weights.find((w) => w.current) ?? null;
+	const weightKpi = currentWeightKpi(caravan, weights);
 	const renspa = caravan.renspa && caravan.renspa !== 'NO_DEFINIDO' ? caravan.renspa : null;
 	const lineage = caravan.lineage;
 
@@ -103,15 +103,9 @@ export function CaravanSummaryTab({
 				}}
 			>
 				<Kpi
-					label="Peso actual"
+					label={weightKpi.label}
 					value={formatKg(caravan.current_weight)}
-					detail={
-						lastWeighing
-							? `Pesado ${formatDate(lastWeighing.weighing_date)}`
-							: caravan.current_weight != null
-								? 'Peso de ingreso'
-								: 'Sin pesaje'
-					}
+					detail={weightKpi.detail}
 				/>
 				<Kpi
 					label="Ganancia"

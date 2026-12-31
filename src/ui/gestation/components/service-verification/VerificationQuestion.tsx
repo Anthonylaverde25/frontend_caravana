@@ -125,6 +125,7 @@ export default function VerificationQuestion({
 										value={draft.destinationPaddockId ? String(draft.destinationPaddockId) : ''}
 										onChange={(id) => onChange({ destinationPaddockId: id ? Number(id) : null })}
 										excludeId={placePaddockId}
+										tellBulls
 									/>
 								)}
 								{option === 'RESCHEDULE_PLAN' && (

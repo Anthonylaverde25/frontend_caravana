@@ -9,6 +9,8 @@ export interface HerdKpiSummaryItem {
 	compactLabel: string;
 	value: string;
 	detail: string;
+	/** Part of the detail that cannot wait for a hover, where the detail is only a tooltip. */
+	note?: string;
 	valueColor?: string;
 }
 
@@ -75,7 +77,11 @@ export function buildHerdKpiSummary(batches: Batch[], unassignedCount: number): 
 				compactLabel: 'En servicio',
 				value: kpis.serviceFemales > 0 ? plural(kpis.serviceFemales, 'hembra', 'hembras') : EMPTY_VALUE,
 				valueColor: kpis.serviceFemales > 0 ? 'tone.progress.main' : undefined,
-				detail: serviceDetail(kpis)
+				detail: serviceDetail(kpis),
+				note:
+					kpis.unplannedFemales > 0
+						? `${kpis.unplannedFemales.toLocaleString('es-AR')} sin planificar`
+						: undefined
 			},
 			{
 				id: 'averageWeight',

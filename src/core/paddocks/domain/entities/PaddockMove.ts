@@ -59,6 +59,12 @@ export interface PaddockMoveService {
 
 /** Which batch a movement of animals leaves empty, and which destination is in no paddock (P7). */
 export interface PaddockMovementForecast {
-	notices: { batchId: number; batchName: string; paddockId: number; paddockName: string; message: string }[];
+	notices: {
+		batchId: number;
+		batchName: string;
+		paddockId: number | null;
+		paddockName: string | null;
+		message: string;
+	}[];
 	prompts: { batchId: number; batchName: string; lastPaddock: { id: number; name: string } | null }[];
 }

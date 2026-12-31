@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box, Divider, Stack, Typography } from '@mui/material';
 import type { ServiceOrderHistory } from '@/features/gestation/hooks/useServiceOrders';
+import { VERDICT_SHORT_LABELS, formatDay } from '../../utils/reproductiveVerdict';
 
 const STATUS_LABELS: Record<string, string> = {
   PLANNED: 'Planificada',
@@ -50,6 +51,12 @@ function describeEntry(entry: ServiceOrderHistory): string {
   if (action === 'whatsapp_notified') {
     const employeeName = typeof meta?.employee_name === 'string' ? meta.employee_name : 'personal';
     return `Orden comunicada por WhatsApp a ${employeeName}`;
+  }
+
+  if (action === 'tacto_corrected') {
+    const verdict = (value: unknown) => VERDICT_SHORT_LABELS[value as keyof typeof VERDICT_SHORT_LABELS]?.toLowerCase() ?? '—';
+
+    return `Corrección del tacto del ${formatDay(String(meta?.diagnosis_date))} · ${meta?.identification}: de ${verdict(meta?.from_verdict)} a ${verdict(meta?.to_verdict)}`;
   }
 
   const to = statusLabel(entry.to_status);

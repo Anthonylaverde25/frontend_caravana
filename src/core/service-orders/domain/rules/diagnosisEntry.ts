@@ -20,6 +20,8 @@ export interface DiagnosisEntryValue {
 	empty_destination_batch_id: number | null;
 	not_diagnosed_reason: DeclarableReason | null;
 	not_diagnosed_notes: string;
+	/** Why the verdict already given on that tacto day is changed; asked when saving. */
+	correction_reason?: string;
 }
 
 export type DiagnosisEntryState = Record<number, DiagnosisEntryValue>;
@@ -139,7 +141,8 @@ export function toPayload(state: DiagnosisEntryState): {
 				is_pregnant: pregnant,
 				gestation_stage: pregnant && value.gestation_months === null ? value.gestation_stage : null,
 				gestation_months: pregnant ? value.gestation_months : null,
-				empty_destination_batch_id: pregnant ? null : value.empty_destination_batch_id
+				empty_destination_batch_id: pregnant ? null : value.empty_destination_batch_id,
+				...(value.correction_reason && { correction_reason: value.correction_reason })
 			});
 		} else if (value.result === 'NOT_DIAGNOSED' && value.not_diagnosed_reason) {
 			notDiagnosed.push({

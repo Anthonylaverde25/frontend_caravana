@@ -41,6 +41,7 @@ export interface ServiceOrderHistory {
 /** Exposure window of a female: from the day she shared the paddock with the bulls until she left. */
 export interface ServiceOrderFemaleExposure {
   female_caravan_id: number;
+  exposed_batch_id?: number | null;
   exposed_from: string | null;
   exposed_until: string | null;
   exit_reason: ServiceExposureExitReason | null;
@@ -166,6 +167,7 @@ export interface ServiceOrder {
   final_pregnancy_rate?: number | null;
   male_details?: {
     male_caravan_id: number;
+    identification?: string | null;
     status: 'ACTIVE' | 'RETIRED_INJURED' | 'RETIRED_SANITARY' | 'REPLACED' | 'COMPLETED' | 'SOLD' | string;
     joined_at?: string | null;
     retired_at?: string | null;
@@ -522,6 +524,7 @@ export function invalidateServiceOrderQueries(queryClient: ReturnType<typeof use
   queryClient.invalidateQueries({ queryKey: serviceOrderKeys.all });
   queryClient.invalidateQueries({ queryKey: ['batches'] });
   queryClient.invalidateQueries({ queryKey: ['caravans'] });
+  queryClient.invalidateQueries({ queryKey: ['caravan-reproductive-history'] });
 }
 
 export function useResolveServiceOrderIncident() {

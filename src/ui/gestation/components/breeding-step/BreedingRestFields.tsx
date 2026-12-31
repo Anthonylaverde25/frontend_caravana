@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Box, Button, FormControlLabel, FormHelperText, Radio, RadioGroup, Stack, Typography } from '@mui/material';
 import type { BreedingQuestion, BreedingRest } from '@/core/batches/domain/breedingStep';
-import { type BreedingDraft, type BreedingErrors, passingFemales } from '@/core/batches/domain/rules/breedingAnswers';
+import { type BreedingDraft, type BreedingErrors, calvesAtFootText, passingFemales } from '@/core/batches/domain/rules/breedingAnswers';
 import PregnantPickerDialog from './PregnantPickerDialog';
 
 interface BreedingRestFieldsProps {
@@ -17,6 +17,7 @@ export default function BreedingRestFields({ question, draft, errors, onChange }
 	const total = question.females.length;
 	const passing = passingFemales(question, draft);
 	const others = total - passing.length;
+	const calves = calvesAtFootText(passing);
 
 	return (
 		<Box sx={{ mt: 1 }}>
@@ -38,6 +39,7 @@ export default function BreedingRestFields({ question, draft, errors, onChange }
 					</Button>
 				</Stack>
 			)}
+			{calves && <Typography sx={{ fontSize: 'support', color: 'text.secondary' }}>{calves}</Typography>}
 			{errors.caravan_ids && <FormHelperText error>{errors.caravan_ids}</FormHelperText>}
 
 			{others > 0 && (

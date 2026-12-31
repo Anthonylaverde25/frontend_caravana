@@ -1,7 +1,7 @@
 import { MenuItem, TextField } from '@mui/material';
 import type { BreedingQuestion } from '@/core/batches/domain/breedingStep';
 import { useOwnActiveBatches } from '@/features/batches/hooks/useOwnActiveBatches';
-import { type BreedingDraft, type BreedingErrors, passingFemales } from '@/core/batches/domain/rules/breedingAnswers';
+import { type BreedingDraft, type BreedingErrors, passingFemales, targetNotice } from '@/core/batches/domain/rules/breedingAnswers';
 
 interface BreedingTargetFieldProps {
 	question: BreedingQuestion;
@@ -23,11 +23,7 @@ export default function BreedingTargetField({ question, draft, errors, onChange 
 
 	if (draft.answer === 'EXISTING_BATCH') {
 		const target = question.targets.find((option) => option.id === draft.targetBatchId);
-		const passing = passingFemales(question, draft).length;
-		const elsewhere =
-			target && !target.same_paddock && target.paddock_name
-				? `${passing === 1 ? 'Va' : `Las ${passing} van`} a figurar en el potrero ${target.paddock_name}.`
-				: undefined;
+		const notice = targetNotice(target, passingFemales(question, draft).length);
 
 		return (
 			<TextField
@@ -38,7 +34,7 @@ export default function BreedingTargetField({ question, draft, errors, onChange 
 				value={target?.id ?? ''}
 				onChange={(e) => onChange({ targetBatchId: Number(e.target.value) })}
 				error={!!errors.target_batch_id}
-				helperText={errors.target_batch_id ?? elsewhere}
+				helperText={errors.target_batch_id ?? notice}
 				sx={fieldSx}
 			>
 				{question.targets.map((option) => (
@@ -48,6 +44,7 @@ export default function BreedingTargetField({ question, draft, errors, onChange 
 					>
 						{option.name}
 						{option.paddock_name ? ` · ${option.paddock_name}` : ' · sin potrero'}
+						{option.service_code ? ' · en servicio' : ''}
 					</MenuItem>
 				))}
 			</TextField>

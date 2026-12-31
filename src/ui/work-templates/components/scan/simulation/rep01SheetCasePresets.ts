@@ -84,6 +84,17 @@ export const REP01_SHEET_CASES: SimulationPreset[] = [
     ],
   ),
   sheetCase(
+    "🟡 Corrección del mismo tacto",
+    "Planilla con la fecha de la ronda 2 ya cargada: ET-01 figuraba preñada y viene vacía, ET-04 al revés. Al guardar se pide el motivo una sola vez; ET-07 es su primer resultado y no lleva motivo.",
+    WAITING,
+    "2026-10-10",
+    [
+      { caravana: "SRV-ET-01", diagnosis: "V", observations: "Se había cargado mal" },
+      { caravana: "SRV-ET-04", diagnosis: "P" },
+      { caravana: "SRV-ET-07", diagnosis: "P" },
+    ],
+  ),
+  sheetCase(
     "🟡 Tacto temprano (antes de la fecha sugerida)",
     "Planilla fechada antes de los 45 días del retiro: las vacías se marcan como posible preñez temprana no detectable. Se guardan igual.",
     WAITING,

@@ -252,6 +252,13 @@ describe('Cerrar orden', () => {
 			        ],
 			      },
 			    ],
+			    [
+			      {
+			        "queryKey": [
+			          "caravan-reproductive-history",
+			        ],
+			      },
+			    ],
 			  ],
 			]
 		`);

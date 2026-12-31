@@ -1,4 +1,5 @@
 import { Button, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import { filledInputProps, sectionTitleSx } from '@/ui/weaning-orders/components/form/formStyles';
 import { addDaysToDay, SERVICE_DURATIONS } from '@/core/service-orders/domain/rules/servicePeriod';
 import type { ReleaseBullsWizard } from './useReleaseBullsWizard';
@@ -43,6 +44,7 @@ export default function ReleaseBullsServiceCard({ wizard }: { wizard: ReleaseBul
 				>
 					{SERVICE_DURATIONS.map((days) => {
 						const end = plannedStartDate ? addDaysToDay(plannedStartDate, days) : '';
+						const chosen = end !== '' && end === plannedEndDate;
 
 						return (
 							<Button
@@ -50,13 +52,17 @@ export default function ReleaseBullsServiceCard({ wizard }: { wizard: ReleaseBul
 								size="small"
 								fullWidth
 								variant="outlined"
-								color={end === plannedEndDate ? 'primary' : 'inherit'}
+								aria-pressed={chosen}
 								disabled={!plannedStartDate}
 								onClick={() => wizard.setPlannedEndDate(end)}
 								sx={{
 									textTransform: 'none',
-									fontWeight: 600,
-									borderRadius: '6px'
+									fontWeight: chosen ? 600 : 400,
+									borderRadius: '6px',
+									borderColor: chosen ? 'primary.main' : 'divider',
+									color: chosen ? 'primary.main' : 'text.secondary',
+									bgcolor: (theme) =>
+										chosen ? alpha(theme.palette.primary.main, 0.08) : 'transparent'
 								}}
 							>
 								{`${days} días`}

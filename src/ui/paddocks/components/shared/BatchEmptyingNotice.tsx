@@ -8,7 +8,10 @@ interface BatchEmptyingNoticeProps {
 	destinationBatchIds?: number[];
 }
 
-/** "Novillos queda vacío y deja Este." in a confirmation: informative, it never stops anything (P7). */
+/**
+ * "Novillos queda vacío y deja Este." in a confirmation, and the pregnant females that go to a batch
+ * in service: informative, it never stops anything (P7).
+ */
 export default function BatchEmptyingNotice({ caravanIds, destinationBatchIds = [] }: BatchEmptyingNoticeProps) {
 	const { data } = usePaddockForecast(caravanIds, destinationBatchIds);
 	if (!data || data.notices.length === 0) return null;

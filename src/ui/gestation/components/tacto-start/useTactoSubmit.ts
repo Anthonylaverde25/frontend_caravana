@@ -7,6 +7,11 @@ import type { DiagnosisEntryState } from '@/core/service-orders/domain/rules/dia
 import { rowsOfRound, summarizeRound, type TactoMode } from '@/core/service-orders/domain/rules/tactoRound';
 import { useRegisterTactoRound } from '@/features/gestation/hooks/useRegisterTactoRound';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import {
+	correctionsOf,
+	type TactoCorrection,
+	withCorrectionReason
+} from '@/core/service-orders/domain/rules/tactoCorrections';
 import type { DiagnosisEntryController } from '../diagnosis-entry/useDiagnosisEntryState';
 import { notifyConceptionWarnings } from '../../utils/conceptionWarnings';
 import { formatDay } from '../../utils/reproductiveVerdict';
@@ -23,12 +28,14 @@ interface TactoSubmitInput {
 /**
  * The main button of "Cargar tacto": "round" records the round, "close" hands the rows to the
  * closing, which sends them with it. Here only the messages, the flagged rows and where to go next.
+ * A verdict changed on the same tacto day waits for its reason first.
  */
 export function useTactoSubmit({ order, mode, roundDate, returnTo, females, entry }: TactoSubmitInput) {
 	const navigate = useNavigate();
 	const { enqueueSnackbar } = useSnackbar();
 	const register = useRegisterTactoRound();
 	const [closingEntries, setClosingEntries] = useState<DiagnosisEntryState | null>(null);
+	const [corrections, setCorrections] = useState<TactoCorrection[]>([]);
 	const summary = useMemo(() => summarizeRound(females, entry.values, roundDate), [females, entry.values, roundDate]);
 
 	const tellProblem = (error: unknown) => {
@@ -62,15 +69,15 @@ export function useTactoSubmit({ order, mode, roundDate, returnTo, females, entr
 		}
 	};
 
-	const save = async () => {
-		if (!checkedRows() || !order) return;
+	const save = async (entries: DiagnosisEntryState) => {
+		if (!order) return;
 
 		try {
 			const { registered, warnings } = await register.mutateAsync({
 				orderId: order.id,
 				roundDate,
 				females,
-				entries: entry.values
+				entries
 			});
 
 			enqueueSnackbar(`${registered} vientre(s) registrados en la ronda del ${formatDay(roundDate)}.`, {
@@ -83,14 +90,36 @@ export function useTactoSubmit({ order, mode, roundDate, returnTo, females, entr
 		}
 	};
 
-	const continueToClosing = () => {
+	const proceed = (rows: DiagnosisEntryState) => {
+		if (mode === 'close') setClosingEntries(rows);
+		else void save(rows);
+	};
+
+	const submit = () => {
 		const rows = checkedRows();
 
-		if (rows) setClosingEntries(rows);
+		if (!rows) return;
+
+		const found = correctionsOf(females, rows, roundDate);
+
+		if (found.length > 0) setCorrections(found);
+		else proceed(rows);
+	};
+
+	const explainCorrections = (reason: string) => {
+		const rows = checkedRows();
+
+		setCorrections([]);
+
+		if (rows) proceed(withCorrectionReason(rows, corrections, reason));
 	};
 
 	return {
-		submit: mode === 'close' ? continueToClosing : save,
+		submit,
+		/** Verdicts of this same tacto being changed: their reason is asked before going on. */
+		corrections,
+		explainCorrections,
+		cancelCorrections: () => setCorrections([]),
 		closingEntries,
 		cancelClosing: () => setClosingEntries(null),
 		onPendingRejected: (ids: number[], message: string) => {

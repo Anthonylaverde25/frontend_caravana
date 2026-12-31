@@ -3,6 +3,7 @@ import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCand
 import type { CaravanMovement } from '@/core/caravans/domain/entities/CaravanMovement';
 import type { CaravanWeightRecord, WeighingMethod } from '@/core/weighing/domain/entities/Weighing';
 import type { CategoryChange } from '@/core/caravans/domain/entities/Castration';
+import { formatDate } from 'src/ui/herd/utils/herdFormat';
 
 export const GESTATION_MONTHS = 9;
 
@@ -132,10 +133,25 @@ export function statusChips(caravan: Caravan): StatusChip[] {
 	return chips;
 }
 
+/** The entry weight is the animal's weight until its first weighing, and it says so with its date. */
+export function currentWeightKpi(caravan: Caravan, weights: CaravanWeightRecord[]): { label: string; detail: string } {
+	const last = weights.find((w) => w.current) ?? null;
+
+	if (last && last.weighing_type !== 'ENTRY') {
+		return { label: 'Peso actual', detail: `Pesado ${formatDate(last.weighing_date)}` };
+	}
+
+	if (caravan.current_weight == null) return { label: 'Peso actual', detail: 'Sin pesaje' };
+
+	const date = last?.weighing_date ?? caravan.entry_date;
+
+	return { label: 'Peso de ingreso', detail: date ? formatDate(date) : 'Sin fecha' };
+}
+
 export function weightGain(caravan: Caravan, weights: CaravanWeightRecord[]): WeightGain {
-	// Without any weighing the current weight is the entry weight itself: no gain was measured.
+	// Without a weighing after the entry the current weight is the entry weight itself: no gain was measured.
 	const sinceEntryKg =
-		weights.length > 0 && caravan.current_weight != null && caravan.entry_weight != null
+		weights.some((w) => w.weighing_type !== 'ENTRY') && caravan.current_weight != null && caravan.entry_weight != null
 			? caravan.current_weight - caravan.entry_weight
 			: null;
 	const adpv = weights.filter((w) => w.affects_adpv).sort(byDateAsc);

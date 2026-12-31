@@ -3,7 +3,8 @@ import type {
 	BreedingFemale,
 	BreedingQuestion,
 	BreedingRest,
-	BreedingStepPayload
+	BreedingStepPayload,
+	BreedingTarget
 } from '../breedingStep';
 
 /** What the user has answered so far about one batch. Nothing comes answered. */
@@ -50,6 +51,32 @@ export const asksReplacement = (question: BreedingQuestion, draft: BreedingDraft
 /** The cull cows among them: they stay as cows, not as replacement. */
 export const cullCows = (question: BreedingQuestion, draft: BreedingDraft) =>
 	passingFemales(question, draft).filter((female) => female.asks_replacement && female.cull_cow).length;
+
+/** The calves that change batch without being picked; null when none does. */
+export function calvesAtFootText(passing: BreedingFemale[]): string | null {
+	const calves = passing.reduce((sum, female) => sum + (female.calves_at_foot ?? 0), 0);
+
+	if (calves === 0) return null;
+
+	if (calves > 1) return `Las ${calves} crías al pie van con sus madres.`;
+
+	return passing.length === 1 ? 'La cría al pie va con ella.' : 'También va 1 cría al pie, con su madre.';
+}
+
+/** What to know of the batch they go to: another paddock, or bulls with it. Undefined when nothing. */
+export function targetNotice(target: BreedingTarget | undefined, passing: number): string | undefined {
+	if (!target) return undefined;
+
+	const notes = [
+		target.service_code &&
+			`${target.name} está en servicio (${target.service_code}): ${passing === 1 ? 'queda' : 'quedan'} con los toros, sin entrar al servicio.`,
+		!target.same_paddock &&
+			target.paddock_name &&
+			`${passing === 1 ? 'Va' : `Las ${passing} van`} a figurar en el potrero ${target.paddock_name}.`
+	].filter(Boolean);
+
+	return notes.length > 0 ? notes.join(' ') : undefined;
+}
 
 /** What is missing to send the answer. Validated on click. */
 export function breedingProblems(question: BreedingQuestion, draft: BreedingDraft): BreedingErrors {
