@@ -61,9 +61,7 @@ export function tableDeadline(order: ServiceOrder): TableDeadline {
 	const temporal = computeServiceOrderTemporalStatus(order);
 	const left = temporal.daysRemaining;
 
-	if (temporal.isOverdue) {
-		if (left === null || left > 0) return { text: 'Ventana cumplida', tone: 'danger' };
-
+	if (temporal.isOverdue && left !== null) {
 		return { text: left === 0 ? 'Vence hoy' : `Venció hace ${days(-left)}`, tone: 'danger' };
 	}
 

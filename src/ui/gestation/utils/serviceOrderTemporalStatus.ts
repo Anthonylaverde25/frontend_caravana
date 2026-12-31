@@ -4,7 +4,7 @@ import { formatDay } from './reproductiveVerdict';
 import { PHASE_LABELS } from './serviceOrderPhase';
 import { hasServiceEnded } from './serviceOrderStatus';
 
-/** The canonical service length: the withdrawal is asked for by then, whatever was planned. */
+/** The recommended service length: the end of an order that has none planned. */
 const STANDARD_WINDOW_DAYS = 90;
 
 export type TemporalStatusKind = 'ON_TRACK' | 'CLOSING_SOON' | 'OVERDUE' | 'BULLS_WITHDRAWN' | 'COMPLETED' | 'CANCELLED';
@@ -31,7 +31,8 @@ export interface ServiceOrderTemporalStatus {
 const localDay = (value: string): Date => parseISO(value.slice(0, 10));
 
 /**
- * Computes temporal service window metrics according to the canonical 90-day Carrillo standard.
+ * Computes the service window metrics against the planned end of the order; without one, the
+ * recommended 90 days (Carrillo). The withdrawal is never asked for before the planned end.
  * Handles dual directionality: pro-active countdown alerts & recorded completions.
  */
 export function computeServiceOrderTemporalStatus(
@@ -169,9 +170,7 @@ export function computeServiceOrderTemporalStatus(
   const daysRemaining = plannedEndDate ? differenceInCalendarDays(plannedEndDate, new Date()) : null;
 
   // 7. Determine status kind
-  const isOverdue =
-    (daysRemaining !== null && daysRemaining <= 0) ||
-    (daysInService !== null && daysInService >= STANDARD_WINDOW_DAYS);
+  const isOverdue = daysRemaining !== null && daysRemaining <= 0;
 
   const isClosingSoon = !isOverdue && daysRemaining !== null && daysRemaining <= 7 && daysRemaining > 0;
 
@@ -188,7 +187,7 @@ export function computeServiceOrderTemporalStatus(
       label = `Ventana cumplida (+${overDays}d): Retiro obligatorio`;
       shortLabel = `Vencido (+${overDays}d)`;
     } else {
-      label = `Ventana de ${daysRemaining === 0 ? (windowDays ?? STANDARD_WINDOW_DAYS) : STANDARD_WINDOW_DAYS}d cumplida: Retiro de toros requerido`;
+      label = `Ventana de ${windowDays ?? STANDARD_WINDOW_DAYS}d cumplida: Retiro de toros requerido`;
       shortLabel = 'Retiro requerido';
     }
   } else if (isClosingSoon) {

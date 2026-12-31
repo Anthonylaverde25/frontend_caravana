@@ -37,3 +37,42 @@ it('counts the days against the window of the order, by calendar day', () => {
 	const short = computeServiceOrderTemporalStatus({ ...running, planned_end_date: '2027-02-10' });
 	expect(short).toMatchObject({ isOverdue: true, label: 'Ventana de 42d cumplida: Retiro de toros requerido' });
 });
+
+it('asks for the withdrawal at the planned end, also when it is beyond the recommended 90 days', () => {
+	vi.useFakeTimers();
+	const long = {
+		status: 'APPROVED',
+		planned_start_date: '2026-01-10',
+		actual_start_date: '2026-01-10',
+		planned_end_date: '2026-05-10'
+	} as ServiceOrder;
+
+	// Day 95 of 120.
+	vi.setSystemTime(new Date(2026, 3, 15, 9, 0));
+	expect(computeServiceOrderTemporalStatus(long)).toMatchObject({
+		statusKind: 'ON_TRACK',
+		label: 'Día 95 de 120 (Faltan 25d)'
+	});
+
+	vi.setSystemTime(new Date(2026, 4, 5, 9, 0));
+	expect(computeServiceOrderTemporalStatus(long).isClosingSoon).toBe(true);
+
+	vi.setSystemTime(new Date(2026, 4, 10, 9, 0));
+	expect(computeServiceOrderTemporalStatus(long)).toMatchObject({
+		isOverdue: true,
+		label: 'Ventana de 120d cumplida: Retiro de toros requerido'
+	});
+});
+
+it('without a planned end, asks for the withdrawal at the 90 days', () => {
+	vi.useFakeTimers();
+
+	vi.setSystemTime(new Date(2026, 3, 9, 9, 0));
+	expect(computeServiceOrderTemporalStatus(order('APPROVED')).isOverdue).toBe(false);
+
+	vi.setSystemTime(new Date(2026, 3, 10, 9, 0));
+	expect(computeServiceOrderTemporalStatus(order('APPROVED'))).toMatchObject({
+		isOverdue: true,
+		label: 'Ventana de 90d cumplida: Retiro de toros requerido'
+	});
+});
