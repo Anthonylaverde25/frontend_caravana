@@ -157,7 +157,7 @@ it('names each kind of service and status, and what is not assigned', async () =
 		['draft', 'BORRADOR'],
 		['SUCCESS', 'COMPLETADA'],
 		['REJECTED', 'RECHAZADA'],
-		['CANCELLED', 'CANCELADA'],
+		['CANCELLED', 'ANULADA'],
 		['OTRO', 'OTRO'],
 		[undefined, '']
 	])

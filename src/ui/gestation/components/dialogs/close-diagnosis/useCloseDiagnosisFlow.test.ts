@@ -259,6 +259,13 @@ describe('Cerrar orden', () => {
 			        ],
 			      },
 			    ],
+			    [
+			      {
+			        "queryKey": [
+			          "breeding-steps",
+			        ],
+			      },
+			    ],
 			  ],
 			]
 		`);

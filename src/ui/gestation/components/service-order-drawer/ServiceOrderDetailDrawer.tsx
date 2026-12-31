@@ -5,6 +5,7 @@ import { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import { useBatches } from '@/features/batches/hooks/useBatches';
 import { exposedBatchNames, serviceBalance } from '@/core/service-orders/domain/rules/serviceBalance';
+import { neverServed } from '@/ui/gestation/utils/serviceOrderStatus';
 import { Permission } from '@/core/access/permissions';
 import { useCan } from '@/features/access/useCan';
 import OrderResponsibilityCard from '@/components/orders/OrderResponsibilityCard';
@@ -163,6 +164,7 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
               <ServiceOrderMaleTable
                 maleCaravans={maleCaravans}
                 maleDetails={currentOrder?.male_details}
+                neverServed={neverServed(currentOrder)}
                 onOpenReplaceDialog={readOnly ? undefined : (bull) => setSelectedBullToReplace(bull)}
                 onOpenRetireDialog={readOnly ? undefined : (bull) => setSelectedBullToRetire(bull)}
               />
@@ -174,7 +176,7 @@ export const ServiceOrderDetailDrawer: React.FC<ServiceOrderDetailDrawerProps> =
           <ServiceOrderFemaleChips femaleCaravans={femaleCaravans} exposures={currentOrder?.female_exposures ?? []} />
           <ServiceOrderInseminationsPanel order={currentOrder} />
           <ServiceOrderObservations observations={currentOrder?.observations} />
-          <ServiceOrderHistoryTimeline history={currentOrder?.history} />
+          <ServiceOrderHistoryTimeline history={currentOrder?.history} batches={currentOrder?.batches} />
         </Box>
 
         {!readOnly && (

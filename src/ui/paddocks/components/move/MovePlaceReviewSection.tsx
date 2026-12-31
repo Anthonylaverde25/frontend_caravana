@@ -1,4 +1,5 @@
 import { Box, CircularProgress, Stack, Typography } from '@mui/material';
+import PregnantWithBullsNotice from '@/ui/gestation/components/service-place/PregnantWithBullsNotice';
 import OutcomeBox from '@/ui/gestation/components/service-verification/OutcomeBox';
 import VerificationQuestions from '@/ui/gestation/components/service-verification/VerificationQuestions';
 import ServiceOrderCodeLink from '@/ui/gestation/components/service-order-drawer/ServiceOrderCodeLink';
@@ -32,6 +33,7 @@ export default function MovePlaceReviewSection({ step }: { step: MovePlaceStep }
 					{'. ¿Qué hacemos?'}
 				</Typography>
 			)}
+			{!reading && <PregnantWithBullsNotice reading={step.reading} />}
 			<VerificationQuestions
 				reading={reading}
 				placePaddockId={reading?.paddock?.id ?? null}

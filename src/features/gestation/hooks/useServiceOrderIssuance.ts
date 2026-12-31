@@ -1,6 +1,8 @@
+import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axiosInstance from '@/utils/axios';
 import type {
+	BullFreeFrom,
 	BullLocation,
 	BullRetiredForHealth,
 	BusyBull,
@@ -14,6 +16,7 @@ import type {
 	StartPlannedPayload,
 	UpdatePlannedPayload
 } from '@/core/service-orders/domain/entities/ServiceOrderPayloads';
+import { busyBullsOn } from '@/core/service-orders/domain/rules/bullAvailability';
 import type { ServiceOrderRejectedError } from '@/core/service-orders/domain/errors/ServiceOrderErrors';
 import { serviceOrderRepository } from '../serviceOrderRepository';
 
@@ -87,15 +90,26 @@ export async function fetchBullLocation(
 	return (response.data.locations as BullLocation[])[0] ?? null;
 }
 
-/** Bulls serving in an active order, by caravan id, so the sheets mark them before they are picked. */
-export function useBusyBulls(enabled = true) {
+/**
+ * Bulls serving in an active order, by caravan id, so the sheets mark them before they are picked.
+ * With the day of the service, also the ones that were elsewhere on it.
+ */
+export function useBusyBulls(enabled = true, onDay?: string) {
+	const select = useCallback(
+		(read: { bulls: BusyBull[]; free_from?: BullFreeFrom[] }) => busyBullsOn(read.bulls, read.free_from ?? [], onDay),
+		[onDay]
+	);
+
 	return useQuery({
 		queryKey: ['service-orders', 'busy-bulls'],
 		enabled,
 		queryFn: async () => {
-			const response = await axiosInstance.get('/service-orders/busy-bulls');
-			return new Map((response.data.bulls as BusyBull[]).map((bull) => [bull.caravan_id, bull]));
-		}
+			const response = await axiosInstance.get<{ bulls: BusyBull[]; free_from?: BullFreeFrom[] }>(
+				'/service-orders/busy-bulls'
+			);
+			return response.data;
+		},
+		select
 	});
 }
 

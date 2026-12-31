@@ -1,4 +1,5 @@
 import { Alert } from '@mui/material';
+import PregnantWithBullsNotice from '@/ui/gestation/components/service-place/PregnantWithBullsNotice';
 import type { ServicePlaceStep } from '@/ui/gestation/components/service-place/useServicePlaceStep';
 import { BullRatioNote } from '@/ui/gestation/components/service-verification/VerificationOutcome';
 
@@ -40,6 +41,7 @@ export default function ReleaseBullsStatus({ missing, place, chosen }: ReleaseBu
 					{g.message}
 				</Alert>
 			))}
+			<PregnantWithBullsNotice reading={place.reading} />
 			<BullRatioNote exposure={chosen} />
 		</>
 	);

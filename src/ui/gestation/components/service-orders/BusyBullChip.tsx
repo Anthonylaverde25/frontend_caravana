@@ -1,5 +1,7 @@
 import React from 'react';
-import { Chip, Tooltip } from '@mui/material';
+import { Chip, Stack, Tooltip, Typography } from '@mui/material';
+import { busyBullReason } from '@/core/service-orders/domain/rules/bullAvailability';
+import { formatShortDay } from '@/core/service-orders/domain/rules/orderSheetDates';
 import type { BusyBull } from '@/features/gestation/hooks/useServiceOrderIssuance';
 
 const chipSx = { height: 20, fontSize: 'min', fontWeight: 600 };
@@ -10,9 +12,37 @@ interface BusyBullChipProps {
 	planning?: boolean;
 }
 
-/** A bull serving in another active order: shown where he would be picked, so nobody learns it on the last click. */
+/** Free today, but in another service or batch on the day chosen: until when, so another day can be picked. */
+function BusyThatDay({ busy }: { busy: BusyBull }) {
+	const day = busy.free_from?.day;
+
+	return (
+		<Tooltip title={busyBullReason(busy)}>
+			<Stack
+				alignItems="center"
+				spacing={0.25}
+				sx={{ width: 'fit-content', mx: 'auto' }}
+			>
+				<Chip
+					label={busy.free_from?.inOrder ? `OCUPADO · ${busy.order_code}` : 'EN OTRO LOTE'}
+					size="small"
+					sx={{ ...chipSx, bgcolor: 'action.selected', color: 'text.secondary' }}
+				/>
+				{day && (
+					<Typography sx={{ fontSize: 'min', color: 'text.secondary', whiteSpace: 'nowrap' }}>
+						{`hasta el ${formatShortDay(day)}`}
+					</Typography>
+				)}
+			</Stack>
+		</Tooltip>
+	);
+}
+
+/** A bull that another order holds: shown where he would be picked, so nobody learns it on the last click. */
 export const BusyBullChip: React.FC<BusyBullChipProps> = ({ busy, planning = false }) =>
-	busy.left_alone ? (
+	busy.free_from ? (
+		<BusyThatDay busy={busy} />
+	) : busy.left_alone ? (
 		<Tooltip
 			title={`El servicio de ${busy.order_code} terminó y quedó solo en ${busy.paddock_name ?? 'su potrero'}. Si lo elegís, esta orden lo toma ese día y ${busy.order_code} queda con la torada retirada.`}
 		>

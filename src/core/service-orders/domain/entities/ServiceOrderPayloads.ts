@@ -53,6 +53,8 @@ export interface UpdatePlannedPayload {
 /** A planned order on the day it really starts: its place, and its bulls when they change. */
 export interface StartPlannedPayload extends ServicePlacePayload {
 	start_date: string;
+	/** Only when an earlier start moves the end with it: without it, the planned one stays. */
+	end_date?: string;
 	male_caravan_ids?: number[];
 }
 

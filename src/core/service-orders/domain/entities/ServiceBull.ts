@@ -23,6 +23,17 @@ export interface BusyBull {
 	batch_id?: number | null;
 	/** His order's service ended with him still in the paddock: a new order started from a batch may take him. */
 	left_alone?: boolean;
+	/** Not serving today, but elsewhere on the day chosen: from when he can enter (null = he never left that order). */
+	free_from?: { day: string | null; inOrder: boolean };
+}
+
+/** From which day a bull that is not serving today can enter a service. */
+export interface BullFreeFrom {
+	caravan_id: number;
+	identification: string;
+	/** The last order he served in; null when what holds him is a change of batch. */
+	order_code: string | null;
+	day: string | null;
 }
 
 /** A bull whose last exit from an order was for health, with nothing clearing him since. */

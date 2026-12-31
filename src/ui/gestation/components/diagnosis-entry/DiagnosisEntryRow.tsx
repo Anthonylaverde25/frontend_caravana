@@ -1,12 +1,15 @@
 import { Box, Checkbox, TableCell, TableRow, Typography } from '@mui/material';
 import type { DiagnosisFemale, OrderBull } from '@/core/service-orders/domain/entities/Diagnosis';
+import { PINNED_TAG_LEFT, pinnedStartSx } from '@/components/sheet-grid/pinnedStartSx';
 import SheetGridStatusCell from '@/components/sheet-grid/SheetGridStatusCell';
 import SheetGridTagCell from '@/components/sheet-grid/SheetGridTagCell';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import { verdictChip } from '@/ui/gestation/utils/reproductiveVerdict';
 import DiagnosisResultToggle from './DiagnosisResultToggle';
 import DiagnosisPregnancyCells from './DiagnosisPregnancyCells';
-import DiagnosisExitCells from './DiagnosisExitCells';
+import DiagnosisExitCell from './DiagnosisExitCell';
+import DiagnosisNoteCell from './DiagnosisNoteCell';
+import SireCandidatesCell from './SireCandidatesCell';
 import { previousVerdictNotices } from './previousVerdictNotices';
 import { type DiagnosisEntryValue, type EntryResult, stillExposedOn } from '@/core/service-orders/domain/rules/diagnosisEntry';
 
@@ -70,12 +73,13 @@ export default function DiagnosisEntryRow({
         ...(selected && { bgcolor: `${selectedBg} !important` }),
       }}
     >
-      <TableCell align="center" sx={{ ...indexSx, width: 44 }}>
+      <TableCell align="center" sx={{ ...indexSx, width: 44, minWidth: 44, ...pinnedStartSx(0, 1) }}>
         <Checkbox size="small" checked={selected} onChange={onToggleSelected} />
       </TableCell>
 
       <SheetGridTagCell
         tag={female.identification}
+        sx={pinnedStartSx(PINNED_TAG_LEFT, 1, selected ? selectedBg : 'transparent')}
         caption={
           <Box component="span" sx={{ fontWeight: 600, color: current.color === 'default' ? 'text.secondary' : `${current.color}.main` }}>
             {current.label}
@@ -100,10 +104,10 @@ export default function DiagnosisEntryRow({
       <DiagnosisPregnancyCells
         value={value}
         onChange={onChange}
-        female={female}
-        orderBulls={orderBulls}
       />
-      <DiagnosisExitCells value={value} onChange={onChange} emptyDestinations={emptyDestinations} inServiceBatch={inServiceBatch} mustLeave={mustLeave} />
+      <DiagnosisExitCell value={value} onChange={onChange} emptyDestinations={emptyDestinations} inServiceBatch={inServiceBatch} mustLeave={mustLeave} />
+      <SireCandidatesCell female={female} isPregnant={value.result === 'PREGNANT'} orderBulls={orderBulls} />
+      <DiagnosisNoteCell value={value} onChange={onChange} />
 
       <SheetGridStatusCell error={problem} warning={notices.warning} info={notices.info} />
     </TableRow>

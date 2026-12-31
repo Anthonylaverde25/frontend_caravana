@@ -168,7 +168,7 @@ export default function ServicesNextStepActions({ order, batchName, caravans, is
         {!notStarted && step !== 'CLOSE' && <Divider />}
         {!notStarted && step !== 'CLOSE' && item('Cerrar orden', CLOSE_ICON, run.CLOSE, pending > 0 ? `faltan ${pending}` : undefined)}
         {isPlanned && <Divider />}
-        {isPlanned && item('Cancelar orden', 'heroicons-outline:x-circle', planned.cancel)}
+        {isPlanned && item('Anular orden', 'heroicons-outline:x-circle', planned.cancel)}
         {isDraft && <Divider />}
         {isDraft && item('Rechazar orden', 'heroicons-outline:x-circle', () => handlers.onReject(order))}
         {!notStarted && canVoid && <Divider />}

@@ -60,7 +60,8 @@ vi.mock('@/features/semen/hooks/useSemenOptions', () => ({
 	useSemenOptions: () => ({ options: [], byId: new Map() })
 }));
 vi.mock('@/features/gestation/hooks/useServiceOrderIssuance', () => ({
-	usePendingTactoFemales: () => ({ data: h.owing })
+	usePendingTactoFemales: () => ({ data: h.owing }),
+	useBusyBulls: () => ({ data: new Map() })
 }));
 vi.mock('@/features/gestation/hooks/usePostpartumRest', () => ({
 	usePostpartumRest: () => ({ byFemale: h.rest, restDays: 45 })

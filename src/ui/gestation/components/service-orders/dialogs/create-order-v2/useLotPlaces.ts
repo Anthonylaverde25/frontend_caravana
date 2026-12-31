@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { joinNames } from '@/core/service-orders/domain/rules/missingAnswers';
 import type { SelectedBatchState } from '@/core/service-orders/domain/entities/OrderSheet';
 import type { ServicePlacePayload } from '@/core/service-orders/domain/entities/ServicePlace';
 
@@ -29,6 +30,8 @@ export function useLotPlaces() {
 	const handles = useRef(new Map<number, LotPlaceHandle>());
 	// Where the confirmation shows the questions: each block draws its own there, with its state.
 	const [questionsSlot, setQuestionsSlot] = useState<HTMLElement | null>(null);
+	// And where it tells what those answers change, inside its own «Qué va a pasar».
+	const [outcomeSlot, setOutcomeSlot] = useState<HTMLElement | null>(null);
 
 	const register = useCallback((batchId: number, handle: LotPlaceHandle | null) => {
 		if (handle) handles.current.set(batchId, handle);
@@ -38,18 +41,28 @@ export function useLotPlaces() {
 	/** The first lot whose place is still missing something, as «Lote: problema». */
 	const validate = (lots: SelectedBatchState[]): string | null => firstProblem(lots, (handle) => handle.validate());
 
-	/** The first lot with a question of its place not answered; every lot marks its own. */
-	const validateAnswers = (lots: SelectedBatchState[]): string | null =>
-		firstProblem(lots, (handle) => handle.validateAnswers());
+	/** The lots with a question of their place not answered; every lot marks its own. */
+	const validateAnswers = (lots: SelectedBatchState[]): string | null => {
+		const open = problemsOf(lots, (handle) => handle.validateAnswers());
+
+		return open.length > 1
+			? `Quedan preguntas por resolver en ${joinNames(open.map((problem) => problem.name))}, marcadas en rojo.`
+			: textOf(open[0]);
+	};
 
 	const firstProblem = (lots: SelectedBatchState[], check: (handle: LotPlaceHandle) => string | null) =>
-		lots
-			.map((lot) => {
-				const handle = handles.current.get(lot.batchId);
-				const problem = handle ? check(handle) : null;
-				return problem ? `${lot.batchName}: ${problem}` : null;
-			})
-			.find((problem) => problem !== null) ?? null;
+		textOf(problemsOf(lots, check)[0]);
+
+	const textOf = (problem?: { name: string; message: string }) =>
+		problem ? `${problem.name}: ${problem.message}` : null;
+
+	/** Every lot is checked, so each one marks what it is missing. */
+	const problemsOf = (lots: SelectedBatchState[], check: (handle: LotPlaceHandle) => string | null) =>
+		lots.flatMap((lot) => {
+			const handle = handles.current.get(lot.batchId);
+			const message = handle ? check(handle) : null;
+			return message ? [{ name: lot.batchName, message }] : [];
+		});
 
 	const payloadOf = (batchId: number): ServicePlacePayload => handles.current.get(batchId)?.payload() ?? {};
 
@@ -85,7 +98,9 @@ export function useLotPlaces() {
 		takeServerErrors,
 		summaryOf,
 		questionsSlot,
-		setQuestionsSlot
+		setQuestionsSlot,
+		outcomeSlot,
+		setOutcomeSlot
 	};
 }
 

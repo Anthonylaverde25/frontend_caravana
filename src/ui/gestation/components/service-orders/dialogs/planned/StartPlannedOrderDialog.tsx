@@ -9,6 +9,7 @@ import PlanDifferencesPanel from '@/ui/gestation/components/service-place/PlanDi
 import ServicePlaceSection from '@/ui/gestation/components/service-place/ServicePlaceSection';
 import ServiceVerificationDialog from '@/ui/gestation/components/service-verification/ServiceVerificationDialog';
 import { useServiceVerification } from '@/ui/gestation/components/service-verification/useServiceVerification';
+import EarlyStartEndQuestion from './EarlyStartEndQuestion';
 import { usePlannedStart } from './usePlannedStart';
 
 interface StartPlannedOrderDialogProps {
@@ -108,6 +109,14 @@ export default function StartPlannedOrderDialog({ order, open, onClose }: StartP
 					inputProps={{ max: todayLocal() }}
 					sx={{ bgcolor: 'action.hover' }}
 				/>
+				{p.early && (
+					<EarlyStartEndQuestion
+						early={p.early}
+						answer={p.endAnswer}
+						onAnswer={p.answerEnd}
+						error={p.endError}
+					/>
+				)}
 				{p.reviewsPlace && (
 					<>
 						<Divider />
@@ -131,6 +140,7 @@ export default function StartPlannedOrderDialog({ order, open, onClose }: StartP
 							errors={p.differenceErrors}
 							notices={p.pendingTacto.map((w) => w.message)}
 							stopped={p.blockers.length > 0}
+							startsEarly={!!p.early}
 						/>
 						<ServicePlaceSection step={p.place} hideChoice={!!p.movedPaddock} />
 					</>

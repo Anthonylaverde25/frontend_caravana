@@ -525,6 +525,8 @@ export function invalidateServiceOrderQueries(queryClient: ReturnType<typeof use
   queryClient.invalidateQueries({ queryKey: ['batches'] });
   queryClient.invalidateQueries({ queryKey: ['caravans'] });
   queryClient.invalidateQueries({ queryKey: ['caravan-reproductive-history'] });
+  // Closing can take the batch to Cría: its «Deshacer» shows on the order.
+  queryClient.invalidateQueries({ queryKey: ['breeding-steps'] });
 }
 
 export function useResolveServiceOrderIncident() {

@@ -7,12 +7,12 @@ import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { usePreServiceBulls } from './usePreServiceBulls';
 import { useBusyBulls } from './useServiceOrderIssuance';
 
-/** Bulls that may enter a service today: breeders, fit or never evaluated, and not serving in another order. */
-export function useFreeFitBulls(enabled: boolean): { id: number; tag: string }[] {
+/** Bulls that may enter a service today (or on the day given): breeders, fit or never evaluated, and in no other order. */
+export function useFreeFitBulls(enabled: boolean, onDay?: string): { id: number; tag: string }[] {
 	const { activeCompanyId } = useCompany();
 	const { data: caravans = [] } = useCaravans(enabled ? activeCompanyId : null, 'all');
 	const { data: bullHealth = [] } = usePreServiceBulls();
-	const { data: busyBulls } = useBusyBulls(enabled);
+	const { data: busyBulls } = useBusyBulls(enabled, onDay);
 
 	return useMemo(() => {
 		const males = caravans.filter((c) => isMale(c) && isBreedingCandidate(c) && c.id != null);

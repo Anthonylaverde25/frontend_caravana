@@ -1,4 +1,5 @@
 import { Alert, Box, CircularProgress, Stack } from '@mui/material';
+import PregnantWithBullsNotice from './PregnantWithBullsNotice';
 import ServicePlaceChoiceField from './ServicePlaceChoiceField';
 import type { ServicePlaceStep } from './useServicePlaceStep';
 
@@ -38,6 +39,7 @@ export default function ServicePlaceSection({
 					{g.message}
 				</Alert>
 			))}
+			<PregnantWithBullsNotice reading={step.reading} />
 			{step.blocks.length === 0 && step.questions.length > 0 && (
 				<Alert
 					severity="info"

@@ -52,7 +52,7 @@ export function useOrderSheetFlow({
 	const issue = useIssueServiceOrders();
 	const register = useRegisterServiceOrders();
 	const [confirming, setConfirming] = useState(false);
-	const { data: busyBulls } = useBusyBulls(open && mode === 'issue');
+	const { data: busyBulls } = useBusyBulls(open && mode === 'issue', details.startDate);
 
 	const lots = Array.from(selection.selectedBatches.values());
 	const planned = mode === 'issue' && isFutureDay(details.startDate);

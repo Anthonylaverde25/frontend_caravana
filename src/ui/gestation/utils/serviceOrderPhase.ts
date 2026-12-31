@@ -41,7 +41,7 @@ export const PHASE_LABELS: Record<ServiceOrderPhase, string> = {
   READY_TO_CLOSE: 'Lista para cerrar',
   DIAGNOSED: 'Diagnosticada',
   REJECTED: 'Rechazada',
-  CANCELLED: 'Cancelada',
+  CANCELLED: 'Anulada',
 };
 
 /** What each phase means; the colours of a tone live in the theme. */

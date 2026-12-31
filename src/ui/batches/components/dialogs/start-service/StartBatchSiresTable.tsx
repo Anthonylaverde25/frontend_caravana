@@ -137,8 +137,9 @@ export const StartBatchSiresTable: React.FC<StartBatchSiresTableProps> = ({
                 const isChecked = selectedMaleIds.includes(male.id!);
                 const health = bullHealthMap.get(male.id!);
                 const marked = busyBulls?.get(male.id!);
-                // Left alone by an ended service: pickable, the chip tells what taking him does.
-                const busy = marked?.left_alone ? undefined : marked;
+                // Left alone by an ended service: pickable, the chip tells what taking him does. One
+                // picked before the day changed can still be taken out.
+                const busy = marked?.left_alone || isChecked ? undefined : marked;
                 const admission = resolveSireAdmission(male, health);
 
                 const rowBg = isChecked

@@ -2,10 +2,11 @@ import React from 'react';
 import { Box, Button, CircularProgress, Dialog, IconButton, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import ServiceOrderConfirmSummary, { ServiceOrderConfirmSummaryProps } from './ServiceOrderConfirmSummary';
+import ServiceOrderConsequences, { type ServiceOrderConsequencesProps } from './ServiceOrderConsequences';
 import PostpartumRestNotice from '@/ui/gestation/components/postpartum-rest/PostpartumRestNotice';
 import type { OrderPostpartumRest } from '../useOrderPostpartumRest';
 
-interface ServiceOrderConfirmDialogProps extends ServiceOrderConfirmSummaryProps {
+interface ServiceOrderConfirmDialogProps extends ServiceOrderConfirmSummaryProps, ServiceOrderConsequencesProps {
 	open: boolean;
 	submitLabel: string;
 	busy: boolean;
@@ -31,6 +32,8 @@ export const ServiceOrderConfirmDialog: React.FC<ServiceOrderConfirmDialogProps>
 	onConfirm,
 	postpartumRest,
 	questionsSlotRef,
+	placeSummaries,
+	outcomeSlotRef,
 	...summary
 }) => {
 	const registering = summary.mode === 'register';
@@ -93,6 +96,14 @@ export const ServiceOrderConfirmDialog: React.FC<ServiceOrderConfirmDialogProps>
 						onAcceptedChange={postpartumRest.setAccepted}
 					/>
 				)}
+				<ServiceOrderConsequences
+					mode={summary.mode}
+					type={summary.type}
+					lots={summary.lots}
+					details={summary.details}
+					placeSummaries={placeSummaries}
+					outcomeSlotRef={outcomeSlotRef}
+				/>
 			</Box>
 
 			<Box

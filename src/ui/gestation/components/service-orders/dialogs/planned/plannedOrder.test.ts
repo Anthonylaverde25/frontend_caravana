@@ -195,6 +195,42 @@ it('starts on the planned day, or today when it is still ahead, with its place',
 	expect(await press('Iniciar')).toEqual([['warning', 'Indicá la fecha real de inicio.']]);
 });
 
+it('an earlier start asks when the service ends, and only a moved end is sent', async () => {
+	const early = { planned_start_date: '2027-01-05', planned_end_date: '2027-04-05' };
+	const question = () =>
+		find((n) => 'early' in n.props) as unknown as { onAnswer: (a: string) => void; error: string | null };
+	open(StartPlannedOrderDialog);
+	expect(question()).toBeUndefined();
+
+	open(StartPlannedOrderDialog, early);
+	expect(question()).toMatchObject({
+		answer: null,
+		early: {
+			daysEarlier: 16,
+			plannedEnd: '2027-04-05',
+			daysToPlannedEnd: 106,
+			shiftedEnd: '2027-03-20',
+			plannedDays: 90
+		}
+	});
+	expect(await press('Iniciar')).toEqual([['warning', 'Elegí cuándo termina el servicio.']]);
+	expect([question().error, h.post.mock.calls]).toEqual(['Elegí cuándo termina el servicio.', []]);
+
+	question().onAnswer('SHIFT');
+	expect(question().error).toBeNull();
+	write('Fecha real de inicio', '2026-12-19');
+	expect(question()).toMatchObject({ answer: null, early: { shiftedEnd: '2027-03-19' } });
+
+	question().onAnswer('SHIFT');
+	await press('Iniciar');
+	question().onAnswer('KEEP');
+	await press('Iniciar');
+	expect(h.post.mock.calls.map(([, body]) => body.end_date)).toEqual(['2027-03-19', undefined]);
+
+	open(StartPlannedOrderDialog, { ...early, planned_end_date: null });
+	expect(question()).toBeUndefined();
+});
+
 it('AI and controlled service only send the day', async () => {
 	open(StartPlannedOrderDialog, { service_method: 'AI' });
 	await press('Iniciar');

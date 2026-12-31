@@ -32,8 +32,9 @@ export default function ReleaseBullsSireRow({
 	onToggle
 }: ReleaseBullsSireRowProps) {
 	const { indexSx, textCellSx, zebraBg, selectedBg } = useGridCellStyles();
-	// Left alone by an ended service: pickable, the chip tells what taking him does.
-	const busy = marked?.left_alone ? undefined : marked;
+	// Left alone by an ended service: pickable, the chip tells what taking him does. One picked
+	// before the day changed can still be taken out.
+	const busy = marked?.left_alone || checked ? undefined : marked;
 	const figureSx = { ...textCellSx, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } as const;
 	const caption = [male.breed, male.teeth ? `${male.teeth}D` : null].filter(Boolean).join(' · ') || undefined;
 

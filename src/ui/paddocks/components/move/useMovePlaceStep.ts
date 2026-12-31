@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { missingAnswersNotice } from '@/core/service-orders/domain/rules/missingAnswers';
 import type { MoveAnswers } from '@/core/paddocks/domain/entities/BullsOnMove';
 import type { PlaceDecisionPayload } from '@/features/gestation/hooks/useServiceStartReview';
 import { useMovePlaceReview, type MovePlaceTarget } from '@/features/paddocks/hooks/useMovePlaceReview';
@@ -50,7 +51,7 @@ export function useMovePlaceStep({ target, date, answers, enabled, onAnswer }: M
 
 		const missing = reading?.missing ?? {};
 		decisions.setErrors(missing);
-		return Object.values(missing)[0] ?? null;
+		return missingAnswersNotice(missing);
 	};
 
 	const payload = (): PlaceDecisionPayload[] => decisions.payload(reading?.groups ?? []);

@@ -34,7 +34,7 @@ export default function PlannedOrderRowActions({ order }: { order: ServiceOrder 
 					<FuseSvgIcon size={16}>heroicons-outline:pencil-square</FuseSvgIcon>
 				</IconButton>
 			</Tooltip>
-			<Tooltip title="Cancelar orden">
+			<Tooltip title="Anular orden">
 				<IconButton
 					size="small"
 					color="error"

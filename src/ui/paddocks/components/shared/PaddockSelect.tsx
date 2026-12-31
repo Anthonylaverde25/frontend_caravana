@@ -17,17 +17,15 @@ interface PaddockSelectProps {
 	allowNone?: boolean;
 	/** A paddock left out of the list (the one the batch is already in). */
 	excludeId?: number | null;
-	/** Tells which ones have bulls today, for a batch that is going to meet them. */
-	tellBulls?: boolean;
 }
 
-/** The active paddocks and pens: a paddock is always chosen, never typed. */
-export default function PaddockSelect({ value, onChange, label = 'Potrero', error, helperText, allowNone = false, excludeId = null, tellBulls = false }: PaddockSelectProps) {
+/** The active paddocks and pens, each with the bulls it has today: a paddock is always chosen, never typed. */
+export default function PaddockSelect({ value, onChange, label = 'Potrero', error, helperText, allowNone = false, excludeId = null }: PaddockSelectProps) {
 	const { data: paddocks = [] } = usePaddocks(true);
-	const { data: today } = usePaddockOccupancy(tellBulls);
+	const { data: today } = usePaddockOccupancy();
 	const options = paddocks.filter((p) => p.id !== excludeId);
 	const bullsIn = (id: number) => {
-		const paddock = tellBulls ? today?.paddocks.find((p) => p.id === id) : undefined;
+		const paddock = today?.paddocks.find((p) => p.id === id);
 		const label = paddock ? bullsInPaddockLabel(paddock) : null;
 
 		return label ? ` · ${label}` : '';

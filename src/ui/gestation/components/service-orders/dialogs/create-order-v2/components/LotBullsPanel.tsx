@@ -38,7 +38,7 @@ const NO_BUSY_BULLS = new Map<number, BusyBull>();
 /** The bulls of each batch: a bull goes to one batch, and each batch shows its own ratio. */
 export const LotBullsPanel: React.FC<LotBullsPanelProps> = ({ lots, allCaravans, femalesByBatch, details }) => {
 	const { data: preServiceBulls = [] } = usePreServiceBulls();
-	const { data: busyBulls = NO_BUSY_BULLS } = useBusyBulls();
+	const { data: busyBulls = NO_BUSY_BULLS } = useBusyBulls(true, details.startDate);
 	const healthGate = useHealthRetirementGate();
 	const planning = isFutureDay(details.startDate);
 	const [activeId, setActiveId] = useState(lots[0]?.batchId ?? 0);

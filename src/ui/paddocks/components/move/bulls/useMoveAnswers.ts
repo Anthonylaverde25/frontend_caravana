@@ -5,6 +5,7 @@ import {
 	type MoveAnswers,
 	type ServiceStartAnswer
 } from '@/core/paddocks/domain/entities/BullsOnMove';
+import { missingAnswersNotice } from '@/core/service-orders/domain/rules/missingAnswers';
 
 /**
  * What the user says about the bulls of a move, shared by every screen that moves batches. What is
@@ -29,7 +30,7 @@ export function useMoveAnswers(onAnswer: () => void) {
 	const validate = (bulls: BullsOnMove | null): string | null => {
 		const missing = bulls?.missing ?? {};
 		setErrors(missing);
-		return Object.values(missing)[0] ?? null;
+		return missingAnswersNotice(missing);
 	};
 
 	return {

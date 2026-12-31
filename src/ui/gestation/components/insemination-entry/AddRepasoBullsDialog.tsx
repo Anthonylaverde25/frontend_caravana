@@ -17,6 +17,8 @@ import { useSnackbar } from 'notistack';
 import { useCompany } from '@/contexts/CompanyContext';
 import { isBreedingCandidate } from '@/core/caravans/domain/rules/isBreedingCandidate';
 import { formatRiskSeverityLabel } from '@/core/service-orders/domain/rules/orderMatings';
+import { busyBullProblem } from '@/core/service-orders/domain/rules/bullAvailability';
+import { useBusyBulls } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useMatingSimulation } from '@/features/genetics/hooks';
 import { useAddRepasoBulls } from '@/features/gestation/hooks/useInseminations';
@@ -42,6 +44,8 @@ export default function AddRepasoBullsDialog({ order, onClose }: AddRepasoBullsD
 	const [search, setSearch] = useState('');
 	const [joinedAt, setJoinedAt] = useState(todayIso());
 
+	const { data: busyBulls } = useBusyBulls(true, joinedAt);
+
 	const males = useMemo(
 		() => caravans.filter((c) => (c.sex === 'M' || (c.sex as string) === 'MACHO') && isBreedingCandidate(c)),
 		[caravans]
@@ -62,8 +66,11 @@ export default function AddRepasoBullsDialog({ order, onClose }: AddRepasoBullsD
 	);
 
 	const confirm = () => {
-		if (selected.length === 0) {
-			enqueueSnackbar('Seleccioná al menos un toro de repaso.', { variant: 'warning' });
+		const problem =
+			selected.length === 0 ? 'Seleccioná al menos un toro de repaso.' : busyBullProblem(selected, busyBulls);
+
+		if (problem) {
+			enqueueSnackbar(problem, { variant: 'warning' });
 			return;
 		}
 		mutation.mutate(
@@ -134,6 +141,7 @@ export default function AddRepasoBullsDialog({ order, onClose }: AddRepasoBullsD
 						femaleCount={activeFemaleIds.length}
 						maleSearch={search}
 						setMaleSearch={setSearch}
+						onDay={joinedAt}
 					/>
 				</Stack>
 			</DialogContent>

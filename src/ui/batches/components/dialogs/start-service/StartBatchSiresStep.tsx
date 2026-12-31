@@ -29,6 +29,8 @@ interface StartBatchSiresStepProps {
   femaleCount: number;
   maleSearch: string;
   setMaleSearch: (val: string) => void;
+  /** The day the bulls enter: who was elsewhere on it is shown with his order and cannot be picked. */
+  onDay?: string;
 }
 
 /**
@@ -45,10 +47,11 @@ export const StartBatchSiresStep: React.FC<StartBatchSiresStepProps> = ({
   femaleCount,
   maleSearch,
   setMaleSearch,
+  onDay,
 }) => {
   const { isDark, active } = useStartServiceTableStyles();
   const { data: preServiceBulls = [] } = usePreServiceBulls();
-  const { data: allBusyBulls } = useBusyBulls();
+  const { data: allBusyBulls } = useBusyBulls(true, onDay);
   // Bulls an ended service left alone can be taken by this new order: shown, not blocked.
   const busyBulls = useMemo(
     () => (allBusyBulls ? new Map([...allBusyBulls].filter(([, b]) => !b.left_alone)) : undefined),

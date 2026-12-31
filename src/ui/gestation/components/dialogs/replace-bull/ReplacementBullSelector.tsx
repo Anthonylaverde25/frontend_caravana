@@ -36,6 +36,8 @@ interface ReplacementBullSelectorProps {
 	allCaravans: Caravan[];
 	batchId?: number;
 	femaleCaravanIds?: number[];
+	/** The day he enters: who was elsewhere on it cannot be picked. */
+	onDay?: string;
 }
 
 export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = ({
@@ -45,11 +47,12 @@ export const ReplacementBullSelector: React.FC<ReplacementBullSelectorProps> = (
 	allCaravans,
 	batchId,
 	femaleCaravanIds,
+	onDay,
 }) => {
 	const [search, setSearch] = useState('');
 
 	const { data: preServiceBulls = [] } = usePreServiceBulls();
-	const { data: busyBulls } = useBusyBulls();
+	const { data: busyBulls } = useBusyBulls(true, onDay);
 	const healthGate = useHealthRetirementGate();
 	const pick = (id: number) => healthGate.guard(id, () => onSelectReplacementId(id));
 

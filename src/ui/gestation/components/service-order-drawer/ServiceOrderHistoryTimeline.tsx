@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box, Divider, Stack, Typography } from '@mui/material';
-import type { ServiceOrderHistory } from '@/features/gestation/hooks/useServiceOrders';
+import type { ServiceOrderHistory, ServiceOrderServedBatch } from '@/features/gestation/hooks/useServiceOrders';
+import { batchJoinedText, serviceOrderTimeline } from '../../utils/serviceOrderTimeline';
 import { VERDICT_SHORT_LABELS, formatDay } from '../../utils/reproductiveVerdict';
 
 const STATUS_LABELS: Record<string, string> = {
@@ -68,14 +69,18 @@ function describeEntry(entry: ServiceOrderHistory): string {
 
 interface ServiceOrderHistoryTimelineProps {
   history?: ServiceOrderHistory[];
+  /** The batches of the order: the ones that joined later are told in its history. */
+  batches?: ServiceOrderServedBatch[];
 }
 
 /**
- * Audit timeline of a service order: status transitions, staff assignment changes, and WhatsApp
+ * Audit timeline of a service order: status transitions, batches that joined it, staff assignment changes, and WhatsApp
  * notifications in chronological order.
  */
-export const ServiceOrderHistoryTimeline: React.FC<ServiceOrderHistoryTimelineProps> = ({ history = [] }) => {
+export const ServiceOrderHistoryTimeline: React.FC<ServiceOrderHistoryTimelineProps> = ({ history = [], batches = [] }) => {
   if (history.length === 0) return null;
+
+  const items = serviceOrderTimeline(history, batches);
 
   return (
     <>
@@ -85,23 +90,24 @@ export const ServiceOrderHistoryTimeline: React.FC<ServiceOrderHistoryTimelinePr
           Historial de la Orden
         </Typography>
         <Stack spacing={0} sx={{ mt: 0.75 }}>
-          {history.map((entry, index) => (
-            <Box key={entry.id} sx={{ display: 'flex', gap: 1.5 }}>
+          {items.map((item, index) => (
+            <Box key={item.key} sx={{ display: 'flex', gap: 1.5 }}>
               <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', pt: 0.6 }}>
                 <Box sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: 'primary.main' }} />
-                {index < history.length - 1 && <Box sx={{ width: 2, flexGrow: 1, bgcolor: 'divider', my: 0.5 }} />}
+                {index < items.length - 1 && <Box sx={{ width: 2, flexGrow: 1, bgcolor: 'divider', my: 0.5 }} />}
               </Box>
               <Box sx={{ pb: 1.5, minWidth: 0 }}>
                 <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 'support' }}>
-                  {describeEntry(entry)}
+                  {item.kind === 'ENTRY' ? describeEntry(item.entry) : batchJoinedText(item.batch)}
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
-                  {formatDateTime(entry.created_at)}
-                  {entry.action_user?.name ? ` · ${entry.action_user.name}` : ''}
+                  {item.kind === 'ENTRY'
+                    ? `${formatDateTime(item.entry.created_at)}${item.entry.action_user?.name ? ` · ${item.entry.action_user.name}` : ''}`
+                    : formatDay(item.day)}
                 </Typography>
-                {entry.action_reason && (
+                {item.kind === 'ENTRY' && item.entry.action_reason && (
                   <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic', fontSize: 'support' }}>
-                    «{entry.action_reason}»
+                    «{item.entry.action_reason}»
                   </Typography>
                 )}
               </Box>

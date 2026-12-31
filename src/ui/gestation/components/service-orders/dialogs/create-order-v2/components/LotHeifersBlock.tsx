@@ -56,6 +56,7 @@ export default function LotHeifersBlock({
 	return (
 		<LotQuestionsPortal
 			slot={places.questionsSlot}
+			outcomeSlot={places.outcomeSlot}
 			step={step}
 			batchName={named ? batchName : null}
 		/>

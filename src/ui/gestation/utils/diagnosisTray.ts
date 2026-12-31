@@ -102,7 +102,7 @@ export function trayTimeLabel(order: ServiceOrder): string {
   if (temporal.isBullsWithdrawn) {
     return order.suggested_diagnosis_date ? `Tactar desde ${formatDay(order.suggested_diagnosis_date)}` : 'Servicio terminado';
   }
-  const { daysRemaining, daysInService } = temporal;
+  const { daysRemaining, daysInService, windowDays } = temporal;
   if (temporal.isOverdue) {
     if (daysRemaining !== null && daysRemaining < 0) {
       const days = Math.abs(daysRemaining);
@@ -112,7 +112,7 @@ export function trayTimeLabel(order: ServiceOrder): string {
   }
   if (temporal.isClosingSoon && daysRemaining !== null) return `Faltan ${daysRemaining} día${daysRemaining === 1 ? '' : 's'}`;
   // An AI order has no window (E10): only the day of service.
-  if (daysInService !== null) return daysRemaining === null ? `Día ${daysInService}` : `Día ${daysInService} de 90`;
+  if (daysInService !== null) return daysRemaining === null ? `Día ${daysInService}` : `Día ${daysInService} de ${windowDays}`;
   return 'En servicio';
 }
 

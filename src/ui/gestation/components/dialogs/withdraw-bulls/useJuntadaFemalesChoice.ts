@@ -1,3 +1,4 @@
+import { missingAnswersNotice } from '@/core/service-orders/domain/rules/missingAnswers';
 import { useEffect, useState } from 'react';
 import {
 	FemalesAfterService,
@@ -51,7 +52,7 @@ export function useJuntadaFemalesChoice(open: boolean, orderId: number | undefin
 
 			const asked = reading?.missing ?? {};
 			decisions.setErrors(asked);
-			return Object.values(asked)[0] ?? null;
+			return missingAnswersNotice(asked);
 		},
 		missing: missingChoice || missingPaddock,
 		missingChoice,

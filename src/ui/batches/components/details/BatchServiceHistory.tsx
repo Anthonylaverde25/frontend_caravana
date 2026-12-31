@@ -1,6 +1,7 @@
 import { Box, Chip, CircularProgress, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
+import { formatDay } from '@/ui/gestation/utils/reproductiveVerdict';
 import { unplannedExposureText } from '@/ui/gestation/utils/unplannedExposure';
 
 interface BatchServiceHistoryProps {
@@ -15,7 +16,7 @@ const STATUS_LABELS: Record<string, { label: string; color: 'default' | 'info' |
   APPROVED: { label: 'En curso', color: 'info' },
   SUCCESS: { label: 'Cerrado', color: 'success' },
   REJECTED: { label: 'Rechazado', color: 'error' },
-  CANCELLED: { label: 'Cancelado', color: 'default' },
+  CANCELLED: { label: 'Anulado', color: 'default' },
 };
 
 /**
@@ -73,9 +74,9 @@ export default function BatchServiceHistory({ batchId, orders, isLoading, onOpen
                     <Chip label={status.label} color={status.color} size="small" variant="outlined" sx={{ fontWeight: 600, height: 22 }} />
                   </TableCell>
                   <TableCell>
-                    {order.actual_start_date || order.planned_start_date}
+                    {formatDay(order.actual_start_date || order.planned_start_date)}
                     {' → '}
-                    {order.actual_end_date || order.planned_end_date || 'en curso'}
+                    {order.actual_end_date || order.planned_end_date ? formatDay(order.actual_end_date || order.planned_end_date) : 'en curso'}
                   </TableCell>
                   <TableCell align="right">{order.female_caravan_ids.length}</TableCell>
                   <TableCell align="right">{`${joined} / ${left}`}</TableCell>

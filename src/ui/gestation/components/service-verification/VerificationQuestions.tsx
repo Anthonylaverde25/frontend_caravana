@@ -1,6 +1,8 @@
 import { Alert, Stack, Typography } from '@mui/material';
 import type { PlaceReading } from '@/features/gestation/hooks/useServiceStartReview';
 import type { PlaceDecisions } from '../service-place/usePlaceDecisions';
+import { pregnantWithBulls } from '@/core/service-orders/domain/rules/servicePlace';
+import PregnantWithBullsNotice from '../service-place/PregnantWithBullsNotice';
 import VerificationQuestion from './VerificationQuestion';
 
 interface VerificationQuestionsProps {
@@ -25,6 +27,8 @@ export default function VerificationQuestions({
 		.filter((g) => g.kind === 'SERVED')
 		.map((g) => g.batch?.id)
 		.filter((id): id is number => id != null);
+
+	const pregnant = pregnantWithBulls(reading);
 
 	return (
 		<Stack spacing={1.5}>
@@ -54,7 +58,8 @@ export default function VerificationQuestions({
 						disabled={disabled}
 					/>
 				))}
-			{reading.notices.map((line) => (
+			<PregnantWithBullsNotice reading={reading} />
+			{reading.notices.filter((line) => !pregnant.includes(line)).map((line) => (
 				<Typography
 					key={line}
 					sx={{ fontSize: 'support', color: 'text.secondary' }}

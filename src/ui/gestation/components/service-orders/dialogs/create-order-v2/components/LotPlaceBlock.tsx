@@ -83,6 +83,7 @@ export default function LotPlaceBlock({
 	const questions = (
 		<LotQuestionsPortal
 			slot={places.questionsSlot}
+			outcomeSlot={places.outcomeSlot}
 			step={step}
 			batchName={named ? (batch?.name ?? 'Lote') : null}
 		/>

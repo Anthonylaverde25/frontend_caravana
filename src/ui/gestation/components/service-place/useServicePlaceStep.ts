@@ -5,6 +5,7 @@ import {
 	type ServicePlace,
 	useServiceStartReview
 } from '@/features/gestation/hooks/useServiceStartReview';
+import { missingAnswersNotice } from '@/core/service-orders/domain/rules/missingAnswers';
 import { placeParams } from '@/core/service-orders/domain/rules/servicePlace';
 import { usePaddocks } from '@/features/paddocks/hooks/usePaddocks';
 import { usePlaceDecisions } from './usePlaceDecisions';
@@ -128,7 +129,7 @@ export function useServicePlaceStep({
 
 		const missing = reading?.missing ?? {};
 		decisions.setErrors(missing);
-		return Object.values(missing)[0] ?? null;
+		return missingAnswersNotice(missing);
 	};
 
 	const payload = (): {

@@ -31,6 +31,8 @@ interface ReleaseBullsSiresSectionProps {
 	setSelectedMaleIds: React.Dispatch<React.SetStateAction<number[]>>;
 	maleSearch: string;
 	setMaleSearch: (value: string) => void;
+	/** The day the bulls go out: who was elsewhere on it cannot be picked. */
+	onDay: string;
 }
 
 /**
@@ -42,11 +44,12 @@ export default function ReleaseBullsSiresSection({
 	selectedMaleIds,
 	setSelectedMaleIds,
 	maleSearch,
-	setMaleSearch
+	setMaleSearch,
+	onDay
 }: ReleaseBullsSiresSectionProps) {
 	const { headSx } = useGridCellStyles();
 	const { data: preServiceBulls = [] } = usePreServiceBulls();
-	const { data: busyBulls } = useBusyBulls();
+	const { data: busyBulls } = useBusyBulls(true, onDay);
 	const healthGate = useHealthRetirementGate();
 
 	const bullHealthMap = useMemo(() => new Map(preServiceBulls.map((b) => [b.caravan_id, b])), [preServiceBulls]);

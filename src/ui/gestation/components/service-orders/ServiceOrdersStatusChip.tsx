@@ -11,7 +11,7 @@ const STATUS_LABELS = {
 	DRAFT: 'Borrador',
 	APPROVED: 'En servicio',
 	REJECTED: 'Rechazada',
-	CANCELLED: 'Cancelada'
+	CANCELLED: 'Anulada'
 } as const;
 
 type SettableStatus = keyof typeof STATUS_LABELS;

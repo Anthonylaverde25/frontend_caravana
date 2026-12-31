@@ -19,6 +19,8 @@ import { useCompany } from '@/contexts/CompanyContext';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useStartBatchService } from '@/features/batches/hooks/useStartBatchService';
 import { isFutureDay } from '@/core/service-orders/domain/rules/orderSheetDates';
+import { busyBullProblem } from '@/core/service-orders/domain/rules/bullAvailability';
+import { useBusyBulls } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import { useSemenOptions } from '@/features/semen/hooks/useSemenOptions';
 import { StartBatchFemalesStep } from './start-service/StartBatchFemalesStep';
 import { StartBatchSiresStep } from './start-service/StartBatchSiresStep';
@@ -57,6 +59,7 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
   const { data: allCaravans = NO_CARAVANS, isLoading: isLoadingCaravans } = useCaravans(open ? activeCompanyId : null, 'all');
   const semen = useSemenOptions();
   const w = useStartServiceWizard(open, batch?.id, allCaravans);
+  const { data: busyBulls } = useBusyBulls(open, w.plannedStartDate);
   const rest = useStartServicePostpartumRest(open, batch?.id, w);
   useEffect(() => {
     if (!open || !preset) return;
@@ -102,7 +105,9 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
   const verification = useServiceVerification({ place, rest, submit });
 
   const handleNext = () => {
-    const error = w.stepError() ?? (onPlaceStep ? place.validatePlace() : null);
+    // The day is chosen after the bulls: from that step on it is checked against them.
+    const busyProblem = !w.isAi && w.activeStep >= 2 ? busyBullProblem(w.selectedMaleIds, busyBulls) : null;
+    const error = w.stepError() ?? busyProblem ?? (onPlaceStep ? place.validatePlace() : null);
     if (error) {
       enqueueSnackbar(error, { variant: 'warning' });
       return;
@@ -194,6 +199,7 @@ export const StartBatchServiceDialog: React.FC<StartBatchServiceDialogProps> = (
                   femaleCount={w.exposedCount}
                   maleSearch={w.maleSearch}
                   setMaleSearch={w.setMaleSearch}
+                  onDay={w.plannedStartDate}
                 />
               )}
 

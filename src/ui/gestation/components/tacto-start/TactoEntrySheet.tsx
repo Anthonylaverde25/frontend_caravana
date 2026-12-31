@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Checkbox, Stack, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import SheetGrid from '@/components/sheet-grid/SheetGrid';
+import { PINNED_TAG_LEFT, pinnedStartSx } from '@/components/sheet-grid/pinnedStartSx';
 import SheetGridEmptyRow from '@/components/sheet-grid/SheetGridEmptyRow';
 import SheetGridGroupRow from '@/components/sheet-grid/SheetGridGroupRow';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
@@ -12,12 +13,12 @@ import type { DiagnosisEntryController } from '../diagnosis-entry/useDiagnosisEn
 import TactoSheetToolbar, { TACTO_FILTERS } from './TactoSheetToolbar';
 import { type TactoFemaleFilter, groupByBatch, matchesFilter } from './tactoStart';
 
-/** The detail cells after the result, as in the bulk birth grid. */
+/** The detail cells after the result: what is typed first, so it needs no sideways scroll. */
 const COLUMNS: { label: string; minWidth: number }[] = [
-  { label: 'Estadio', minWidth: 120 },
-  { label: 'Meses', minWidth: 80 },
-  { label: 'Toro', minWidth: 250 },
+  { label: 'Estadio', minWidth: 112 },
+  { label: 'Meses', minWidth: 68 },
   { label: 'Salida / motivo', minWidth: 190 },
+  { label: 'Toro', minWidth: 250 },
   { label: 'Nota', minWidth: 160 },
 ];
 
@@ -109,10 +110,10 @@ export default function TactoEntrySheet({
         onApply={(result, reason) => entry.setResult([...entry.selected], result, reason ? { not_diagnosed_reason: reason } : {})}
       />
 
-      <SheetGrid minWidth={1290} maxHeight={maxHeight}>
+      <SheetGrid minWidth={allowNotDiagnosed ? 1250 : 1170} maxHeight={maxHeight}>
         <TableHead>
           <TableRow>
-            <TableCell align="center" sx={{ ...head, width: 44, px: 0 }}>
+            <TableCell align="center" sx={{ ...head, width: 44, minWidth: 44, px: 0, ...pinnedStartSx(0, 4) }}>
               <Checkbox
                 size="small"
                 checked={shownIds.length > 0 && shownSelected === shownIds.length}
@@ -121,8 +122,8 @@ export default function TactoEntrySheet({
                 onChange={(e) => entry.selectMany(shownIds, e.target.checked)}
               />
             </TableCell>
-            <TableCell sx={{ ...head, minWidth: 200 }}>Vientre · veredicto actual</TableCell>
-            <TableCell sx={{ ...head, minWidth: 330 }}>Resultado</TableCell>
+            <TableCell sx={{ ...head, minWidth: 176, ...pinnedStartSx(PINNED_TAG_LEFT, 4) }}>Vientre · veredicto actual</TableCell>
+            <TableCell sx={{ ...head, minWidth: allowNotDiagnosed ? 330 : 250 }}>Resultado</TableCell>
             {COLUMNS.map((column) => (
               <TableCell key={column.label} sx={{ ...head, minWidth: column.minWidth }}>
                 {column.label}
@@ -143,6 +144,7 @@ export default function TactoEntrySheet({
             return (
               <React.Fragment key={group.key}>
                 <SheetGridGroupRow
+                  pinned
                   colSpan={COLUMNS.length + 4}
                   name={group.batchName}
                   caption={groupCaption(ids.length, byBatch.filter((b) => String(b.batch_id) === group.key))}

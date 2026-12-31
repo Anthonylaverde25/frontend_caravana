@@ -29,6 +29,8 @@ interface PlanDifferencesPanelProps {
 	notices: string[];
 	/** The start is stopped: the plan is not as it was. */
 	stopped: boolean;
+	/** It starts before its day, asked apart: the rest is what goes as planned. */
+	startsEarly?: boolean;
 }
 
 const named = (value: PlanDifference['planned'] | PlanDifference['today']) =>
@@ -48,7 +50,8 @@ export default function PlanDifferencesPanel({
 	bullOptions,
 	errors,
 	notices,
-	stopped
+	stopped,
+	startsEarly = false
 }: PlanDifferencesPanelProps) {
 	const told = notices.map((line) => (
 		<Alert
@@ -68,7 +71,7 @@ export default function PlanDifferencesPanel({
 				severity="success"
 				sx={{ fontSize: 'support', py: 0.5 }}
 			>
-				Todo sigue como se planificó.
+				{startsEarly ? 'Lo demás sigue como se planificó.' : 'Todo sigue como se planificó.'}
 			</Alert>
 		);
 	}

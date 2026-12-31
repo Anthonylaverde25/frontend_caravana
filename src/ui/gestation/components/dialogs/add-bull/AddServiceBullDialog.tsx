@@ -6,6 +6,7 @@ import { useAddServiceBulls, useAddServiceBullsReview } from '@/features/gestati
 import { useFreeFitBulls } from '@/features/gestation/hooks/useFreeFitBulls';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { usePlaceDecisions } from '@/ui/gestation/components/service-place/usePlaceDecisions';
+import { missingAnswersNotice } from '@/core/service-orders/domain/rules/missingAnswers';
 import OutcomeBox from '@/ui/gestation/components/service-verification/OutcomeBox';
 import VerificationQuestions from '@/ui/gestation/components/service-verification/VerificationQuestions';
 import CatalogDialogFrame from '@/ui/items/components/CatalogDialogFrame';
@@ -60,7 +61,7 @@ export default function AddServiceBullDialog({ order, onClose }: AddServiceBullD
 
 		const open: Record<string, string> = reading?.missing ?? {};
 		decisions.setErrors(open);
-		return Object.values(open)[0] ?? null;
+		return missingAnswersNotice(open);
 	};
 
 	const submit = () => {

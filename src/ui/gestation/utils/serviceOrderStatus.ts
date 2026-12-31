@@ -11,3 +11,8 @@ export function hasServiceEnded(status: string | null | undefined): boolean {
 export function isOpenStatus(status: string | null | undefined): boolean {
   return (status ?? '').toUpperCase() === 'APPROVED' || hasServiceEnded(status);
 }
+
+/** Voided or rejected before it started: no bull went out and there is nothing to have withdrawn. */
+export function neverServed(order: { status: string; actual_start_date: string | null } | null | undefined): boolean {
+  return ['CANCELLED', 'REJECTED'].includes((order?.status ?? '').toUpperCase()) && !order?.actual_start_date;
+}

@@ -1,13 +1,19 @@
+import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns';
 import { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { formatDay } from './reproductiveVerdict';
 import { PHASE_LABELS } from './serviceOrderPhase';
 import { hasServiceEnded } from './serviceOrderStatus';
+
+/** The canonical service length: the withdrawal is asked for by then, whatever was planned. */
+const STANDARD_WINDOW_DAYS = 90;
 
 export type TemporalStatusKind = 'ON_TRACK' | 'CLOSING_SOON' | 'OVERDUE' | 'BULLS_WITHDRAWN' | 'COMPLETED' | 'CANCELLED';
 
 export interface ServiceOrderTemporalStatus {
   daysInService: number | null;
   daysRemaining: number | null;
+  /** Days from the start of the service to its planned end. */
+  windowDays: number | null;
   statusKind: TemporalStatusKind;
   label: string;
   shortLabel: string;
@@ -20,6 +26,9 @@ export interface ServiceOrderTemporalStatus {
   effectiveEndDate: string | null;
   effectivePlannedEndDate: string | null;
 }
+
+/** A stored date as the local day it names: read as UTC, it falls on the day before. */
+const localDay = (value: string): Date => parseISO(value.slice(0, 10));
 
 /**
  * Computes temporal service window metrics according to the canonical 90-day Carrillo standard.
@@ -34,6 +43,7 @@ export function computeServiceOrderTemporalStatus(
     return {
       daysInService: null,
       daysRemaining: null,
+      windowDays: null,
       statusKind: 'ON_TRACK',
       label: 'Sin datos',
       shortLabel: '—',
@@ -53,6 +63,7 @@ export function computeServiceOrderTemporalStatus(
     return {
       daysInService: null,
       daysRemaining: null,
+      windowDays: null,
       statusKind: 'CANCELLED',
       label,
       shortLabel: label,
@@ -74,28 +85,24 @@ export function computeServiceOrderTemporalStatus(
 
   // 1. Resolve start date
   const startStr = order.actual_start_date || order.planned_start_date || batchPlannedStartDate;
-  const startDate = startStr ? new Date(startStr) : null;
+  const startDate = startStr ? localDay(startStr) : null;
 
   // 2. Resolve actual end date if finished
   const endStr = order.actual_end_date || null;
-  const endDate = endStr ? new Date(endStr) : null;
+  const endDate = endStr ? localDay(endStr) : null;
 
   // 3. Resolve planned end date (fallback to startDate + 90 days if missing)
   let plannedEndStr = order.planned_end_date || batchPlannedEndDate || null;
   if (!plannedEndStr && startDate) {
-    const fallbackDate = new Date(startDate.getTime());
-    fallbackDate.setDate(fallbackDate.getDate() + 90);
-    plannedEndStr = fallbackDate.toISOString().slice(0, 10);
+    plannedEndStr = format(addDays(startDate, STANDARD_WINDOW_DAYS), 'yyyy-MM-dd');
   }
-  const plannedEndDate = plannedEndStr ? new Date(plannedEndStr) : null;
+  const plannedEndDate = plannedEndStr ? localDay(plannedEndStr) : null;
+  const windowDays = startDate && plannedEndDate ? differenceInCalendarDays(plannedEndDate, startDate) : null;
 
   // 4. Calculate days in service
   let daysInService: number | null = null;
   if (startDate) {
-    const referenceEnd = endDate || new Date();
-    const diffMs = referenceEnd.getTime() - startDate.getTime();
-    const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-    daysInService = days >= 0 ? days : 0;
+    daysInService = Math.max(0, differenceInCalendarDays(endDate || new Date(), startDate));
   }
 
   // 5. Closed by its diagnosis
@@ -104,6 +111,7 @@ export function computeServiceOrderTemporalStatus(
     return {
       daysInService,
       daysRemaining: null,
+      windowDays,
       statusKind: 'COMPLETED',
       label: rate !== null && rate !== undefined ? `Diagnosticada · preñez ${rate.toFixed(1)}%` : 'Diagnosticada',
       shortLabel: 'Diagnosticada',
@@ -120,10 +128,11 @@ export function computeServiceOrderTemporalStatus(
   // 5b. Bulls withdrawn, the order still open (diagnosis suggested from withdrawal + 45 days)
   if (isBullsWithdrawn) {
     const suggested = order.suggested_diagnosis_date ?? null;
-    const overdue = suggested !== null && suggested < new Date().toISOString().slice(0, 10);
+    const overdue = suggested !== null && suggested < format(new Date(), 'yyyy-MM-dd');
     return {
       daysInService,
       daysRemaining: null,
+      windowDays,
       statusKind: 'BULLS_WITHDRAWN',
       label: suggested ? `${endedWord} · tactar desde ${formatDay(suggested)}` : endedWord,
       shortLabel: order.service_method === 'AI' ? 'Servicio terminado' : 'Torada retirada',
@@ -142,6 +151,7 @@ export function computeServiceOrderTemporalStatus(
     return {
       daysInService,
       daysRemaining: null,
+      windowDays: null,
       statusKind: 'ON_TRACK',
       label: daysInService !== null ? `Inseminación · día ${daysInService}` : 'Inseminación',
       shortLabel: daysInService !== null ? `Día ${daysInService}` : 'En servicio',
@@ -156,22 +166,12 @@ export function computeServiceOrderTemporalStatus(
   }
 
   // 6. Calculate days remaining against planned end date
-  let daysRemaining: number | null = null;
-  if (plannedEndDate) {
-    const today = new Date();
-    // Normalize time to midnight for calendar day calculation
-    today.setHours(0, 0, 0, 0);
-    const target = new Date(plannedEndDate.getTime());
-    target.setHours(0, 0, 0, 0);
-
-    const diffDays = Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-    daysRemaining = diffDays;
-  }
+  const daysRemaining = plannedEndDate ? differenceInCalendarDays(plannedEndDate, new Date()) : null;
 
   // 7. Determine status kind
   const isOverdue =
     (daysRemaining !== null && daysRemaining <= 0) ||
-    (daysInService !== null && daysInService >= 90);
+    (daysInService !== null && daysInService >= STANDARD_WINDOW_DAYS);
 
   const isClosingSoon = !isOverdue && daysRemaining !== null && daysRemaining <= 7 && daysRemaining > 0;
 
@@ -188,7 +188,7 @@ export function computeServiceOrderTemporalStatus(
       label = `Ventana cumplida (+${overDays}d): Retiro obligatorio`;
       shortLabel = `Vencido (+${overDays}d)`;
     } else {
-      label = 'Ventana de 90d cumplida: Retiro de toros requerido';
+      label = `Ventana de ${daysRemaining === 0 ? (windowDays ?? STANDARD_WINDOW_DAYS) : STANDARD_WINDOW_DAYS}d cumplida: Retiro de toros requerido`;
       shortLabel = 'Retiro requerido';
     }
   } else if (isClosingSoon) {
@@ -200,8 +200,8 @@ export function computeServiceOrderTemporalStatus(
     statusKind = 'ON_TRACK';
     chipColor = 'primary';
     if (daysRemaining !== null && daysInService !== null) {
-      label = `Día ${daysInService} de 90 (Faltan ${daysRemaining}d)`;
-      shortLabel = `${daysInService}d / 90d`;
+      label = `Día ${daysInService} de ${windowDays} (Faltan ${daysRemaining}d)`;
+      shortLabel = `${daysInService}d / ${windowDays}d`;
     } else if (daysInService !== null) {
       label = `${daysInService} días transcurridos`;
       shortLabel = `${daysInService} días`;
@@ -211,6 +211,7 @@ export function computeServiceOrderTemporalStatus(
   return {
     daysInService,
     daysRemaining,
+    windowDays,
     statusKind,
     label,
     shortLabel,

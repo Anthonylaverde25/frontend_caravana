@@ -1,9 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { todayLocal } from '@/core/service-orders/domain/rules/orderSheetDates';
 import { useFreeFitBulls } from '@/features/gestation/hooks/useFreeFitBulls';
+import { useBusyBulls } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import type { StartPlannedPayload } from '@/core/service-orders/domain/entities/ServiceOrderPayloads';
 import type { BullAnswerValue } from '@/core/service-orders/domain/entities/ServicePlace';
-import { openingDay, startingBulls, unansweredBulls } from '@/core/service-orders/domain/rules/plannedStart';
+import { busyBullProblem } from '@/core/service-orders/domain/rules/bullAvailability';
+import {
+	type EndAnswer,
+	earlyStart,
+	openingDay,
+	startingBulls,
+	unansweredBulls
+} from '@/core/service-orders/domain/rules/plannedStart';
 import type { ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 import { useServicePlaceStep } from '@/ui/gestation/components/service-place/useServicePlaceStep';
 
@@ -13,11 +21,26 @@ import { useServicePlaceStep } from '@/ui/gestation/components/service-place/use
  * take the real start date.
  */
 export function usePlannedStart(order: ServiceOrder, open: boolean) {
-	const [startDate, setStartDate] = useState(todayLocal());
+	const [startDate, setDay] = useState(todayLocal());
+	// When it starts before its day: whether the planned end stays or moves with it.
+	const [endAnswer, setEndAnswer] = useState<EndAnswer | null>(null);
+	const [endError, setEndError] = useState<string | null>(null);
 	// The answer to each planned bull that is no longer fit: taken out, or replaced.
 	const [bullAnswers, setBullAnswers] = useState<Record<number, BullAnswerValue>>({});
 	const [differenceErrors, setDifferenceErrors] = useState<Record<string, string>>({});
 	const reviewsPlace = order.service_method !== 'AI' && !order.is_controlled_service;
+
+	const early = earlyStart(order.planned_start_date, order.planned_end_date, startDate);
+
+	const answerEnd = (answer: EndAnswer | null) => {
+		setEndAnswer(answer);
+		setEndError(null);
+	};
+	// The dates it was answered with are others: it is asked again.
+	const setStartDate = (day: string) => {
+		setDay(day);
+		answerEnd(null);
+	};
 
 	const maleIds = useMemo(
 		() => startingBulls(order.male_caravan_ids, bullAnswers),
@@ -29,14 +52,17 @@ export function usePlannedStart(order: ServiceOrder, open: boolean) {
 	const movedPaddock = differences.find((d) => d.code === 'PADDOCK');
 
 	// Replacements follow the same rule as the bull step of a new service: fit, and not serving in another order.
-	const bullOptions = useFreeFitBulls(open && reviewsPlace);
+	const bullOptions = useFreeFitBulls(open && reviewsPlace, startDate);
+	const { data: busyBulls } = useBusyBulls(open, startDate);
 	// Bulls that still have to leave another service, females awaiting tacto elsewhere: the plan did not go as it was.
 	const blockers = (place.review.data?.blockers ?? []).filter((b) => b.code === 'BATCH');
 	const pendingTacto = (place.review.data?.warnings ?? []).filter((w) => w.code === 'PENDING_TACTO');
 
 	useEffect(() => {
 		if (open) {
-			setStartDate(openingDay(order.planned_start_date, todayLocal()));
+			setDay(openingDay(order.planned_start_date, todayLocal()));
+			setEndAnswer(null);
+			setEndError(null);
 			setBullAnswers({});
 			setDifferenceErrors({});
 		}
@@ -62,7 +88,16 @@ export function usePlannedStart(order: ServiceOrder, open: boolean) {
 	const validate = (): string | null => {
 		if (!startDate) return 'Indicá la fecha real de inicio.';
 
-		if (!reviewsPlace) return null;
+		if (early && !endAnswer) {
+			const missing = 'Elegí cuándo termina el servicio.';
+			setEndError(missing);
+
+			return missing;
+		}
+
+		const busyProblem = busyBullProblem(maleIds, busyBulls);
+
+		if (!reviewsPlace) return busyProblem;
 
 		const found = unansweredBulls(differences, bullAnswers);
 		setDifferenceErrors(found);
@@ -73,12 +108,13 @@ export function usePlannedStart(order: ServiceOrder, open: boolean) {
 
 		if (maleIds.length === 0) return 'La orden se queda sin toros: cambiá alguno por otro toro.';
 
-		return null;
+		return busyProblem;
 	};
 
 	const changedBulls = Object.keys(bullAnswers).length > 0;
 	const payload = (): StartPlannedPayload => ({
 		start_date: startDate,
+		...(early && endAnswer === 'SHIFT' ? { end_date: early.shiftedEnd } : {}),
 		...(reviewsPlace ? place.payload() : {}),
 		...(reviewsPlace && changedBulls ? { male_caravan_ids: maleIds } : {})
 	});
@@ -86,6 +122,10 @@ export function usePlannedStart(order: ServiceOrder, open: boolean) {
 	return {
 		startDate,
 		setStartDate,
+		early,
+		endAnswer,
+		answerEnd,
+		endError,
 		maleIds,
 		bullAnswers,
 		answerBull,

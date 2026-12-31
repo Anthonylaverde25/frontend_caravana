@@ -254,6 +254,7 @@ export const CreateServiceOrderFullScreenDialog: React.FC<CreateServiceOrderFull
 						: undefined
 				}
 				questionsSlotRef={places.setQuestionsSlot}
+				outcomeSlotRef={places.setOutcomeSlot}
 				postpartumRest={postpartumRest}
 				submitLabel={flow.submitLabel}
 				busy={flow.busy}

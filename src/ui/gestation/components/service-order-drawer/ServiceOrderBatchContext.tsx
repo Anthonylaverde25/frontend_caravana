@@ -4,6 +4,8 @@ import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { ServiceOrder, orderBatchLabel } from '@/features/gestation/hooks/useServiceOrders';
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { computeServiceOrderTemporalStatus } from '@/ui/gestation/utils/serviceOrderTemporalStatus';
+import { formatDay } from '@/ui/gestation/utils/reproductiveVerdict';
+import { neverServed } from '@/ui/gestation/utils/serviceOrderStatus';
 
 interface ServiceOrderBatchContextProps {
   order: ServiceOrder | null;
@@ -113,19 +115,19 @@ export const ServiceOrderBatchContext: React.FC<ServiceOrderBatchContextProps> =
               Ventana Planificada:
             </Typography>
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {order?.planned_start_date || 'Sin inicio'}
+              {order?.planned_start_date ? formatDay(order.planned_start_date) : 'Sin inicio'}
               {' al '}
-              {temporal.effectivePlannedEndDate || 'Sin fin'}
+              {temporal.effectivePlannedEndDate ? formatDay(temporal.effectivePlannedEndDate) : 'Sin fin'}
             </Typography>
           </Box>
 
-          {order?.actual_end_date && (
+          {order?.actual_end_date && !neverServed(order) && (
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Typography variant="body2" color="text.secondary">
                 Retiro Efectivo:
               </Typography>
               <Chip
-                label={`Retirado: ${order.actual_end_date}`}
+                label={`Retirado: ${formatDay(order.actual_end_date)}`}
                 size="small"
                 color="success"
                 sx={{ fontWeight: 600, borderRadius: '6px' }}

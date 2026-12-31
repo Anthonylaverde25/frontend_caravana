@@ -7,6 +7,7 @@ import type {
 	ServiceMethodType
 } from '../entities/OrderSheet';
 import type { BusyBull } from '../entities/ServiceBull';
+import { busyBullReason } from './bullAvailability';
 import { lotFemaleCount } from './lotFemales';
 import { isFutureDay, todayLocal } from './orderSheetDates';
 
@@ -73,6 +74,10 @@ function bullsError({ lots, details, busyBulls }: SheetContext): string | null {
 
 	for (const lot of lots) {
 		const busy = (details.bullsByBatch[lot.batchId] ?? []).map((id) => busyBulls.get(id)).find(Boolean);
+
+		if (busy?.free_from) {
+			return `El toro ${busy.identification} no puede entrar a ${lot.batchName} en esa fecha. ${busyBullReason(busy)}`;
+		}
 
 		if (busy) {
 			return `El toro ${busy.identification} está sirviendo en ${busy.order_code}: quitalo de ${lot.batchName}, o retiralo de esa orden antes. Con una fecha futura se puede planificar.`;

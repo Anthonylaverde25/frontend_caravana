@@ -27,6 +27,8 @@ interface MaleDetailItem {
 interface ServiceOrderMaleTableProps {
   maleCaravans: Caravan[];
   maleDetails?: MaleDetailItem[];
+  /** Voided before it started: its bulls never went out. */
+  neverServed?: boolean;
   onOpenReplaceDialog?: (bull: Caravan) => void;
   /** Takes the bull out without a replacement. */
   onOpenRetireDialog?: (bull: Caravan) => void;
@@ -35,6 +37,7 @@ interface ServiceOrderMaleTableProps {
 export const ServiceOrderMaleTable: React.FC<ServiceOrderMaleTableProps> = ({
   maleCaravans,
   maleDetails = [],
+  neverServed = false,
   onOpenReplaceDialog,
   onOpenRetireDialog,
 }) => {
@@ -51,6 +54,9 @@ export const ServiceOrderMaleTable: React.FC<ServiceOrderMaleTableProps> = ({
       return !d || d.status === 'ACTIVE';
     }).length;
   }, [maleCaravans, maleDetails, maleStatusMap]);
+  const count = neverServed
+    ? `${maleCaravans.length} sin entrar`
+    : `${activeCount} Activo${activeCount === 1 ? '' : 's'}${maleCaravans.length > activeCount ? ` · ${maleCaravans.length} en Historial` : ''}`;
 
   return (
     <>
@@ -65,7 +71,7 @@ export const ServiceOrderMaleTable: React.FC<ServiceOrderMaleTableProps> = ({
           variant="overline"
           sx={{ color: 'text.secondary', fontWeight: 600 }}
         >
-          Reproductores Machos (♂) ({activeCount} Activo{activeCount === 1 ? '' : 's'}{maleCaravans.length > activeCount ? ` · ${maleCaravans.length} en Historial` : ''})
+          Reproductores Machos (♂) ({count})
         </Typography>
       </Box>
 
@@ -101,7 +107,7 @@ export const ServiceOrderMaleTable: React.FC<ServiceOrderMaleTableProps> = ({
               <TableBody>
                 {maleCaravans.map((male) => {
                   const detail = maleStatusMap.get(male.id);
-                  const isRetired = detail && detail.status !== 'ACTIVE';
+                  const isRetired = neverServed || (detail && detail.status !== 'ACTIVE');
 
                   return (
                     <TableRow key={male.id} hover sx={{ opacity: isRetired ? 0.65 : 1 }}>
@@ -117,7 +123,7 @@ export const ServiceOrderMaleTable: React.FC<ServiceOrderMaleTableProps> = ({
                       </TableCell>
                       <TableCell sx={{ py: 1, textAlign: 'center' }}>
                         {isRetired ? (
-                          <StatusTag tone="neutral">Retirado</StatusTag>
+                          <StatusTag tone="neutral">{neverServed ? 'No entró' : 'Retirado'}</StatusTag>
                         ) : (
                           <StatusTag tone="done">Activo</StatusTag>
                         )}

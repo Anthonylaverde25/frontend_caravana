@@ -153,9 +153,9 @@ export function queueProgress(order: ServiceOrder): QueueProgress {
   if (phase === 'IN_SERVICE') {
     const temporal = computeServiceOrderTemporalStatus(order);
     const tone = temporal.isOverdue ? 'danger' : temporal.isClosingSoon ? 'attention' : 'progress';
-    const { daysInService, daysRemaining } = temporal;
-    if (daysInService !== null && daysRemaining !== null) {
-      return { title: `Día ${daysInService} de 90`, percent: Math.min(100, Math.round((daysInService / 90) * 100)), tone, caption: `sin tactar · 0 / ${total}` };
+    const { daysInService, windowDays } = temporal;
+    if (daysInService !== null && windowDays !== null && windowDays > 0) {
+      return { title: `Día ${daysInService} de ${windowDays}`, percent: Math.min(100, Math.round((daysInService / windowDays) * 100)), tone, caption: `sin tactar · 0 / ${total}` };
     }
     return { title: 'Toros en servicio', percent: null, tone, caption: `sin tactar · 0 / ${total}` };
   }

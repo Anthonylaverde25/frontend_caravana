@@ -1,27 +1,20 @@
 import { MenuItem, TableCell, TextField } from '@mui/material';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
-import type { DiagnosisFemale, OrderBull } from '@/core/service-orders/domain/entities/Diagnosis';
 import { STAGE_LABELS, stageFromMonths } from '@/ui/gestation/utils/reproductiveVerdict';
 import type { DiagnosisEntryValue, GestationStageCode } from '@/core/service-orders/domain/rules/diagnosisEntry';
-import SireCandidatesCell from './SireCandidatesCell';
 
 interface DiagnosisPregnancyCellsProps {
   value: DiagnosisEntryValue;
   onChange: (patch: Partial<DiagnosisEntryValue>) => void;
-  female: DiagnosisFemale;
-  orderBulls: OrderBull[];
 }
 
 /**
- * Estadio · Meses · Toro, open only for a pregnant female. Stage and months are optional and
+ * Estadio · Meses, open only for a pregnant female. Stage and months are optional and
  * independent: months (a scan) determine the stage, shown as derived.
- * The sire is read-only (see SireCandidatesCell).
  */
 export default function DiagnosisPregnancyCells({
   value,
   onChange,
-  female,
-  orderBulls,
 }: DiagnosisPregnancyCellsProps) {
   const { cellSx, inputSx } = useGridCellStyles();
   const pregnant = value.result === 'PREGNANT';
@@ -62,8 +55,6 @@ export default function DiagnosisPregnancyCells({
           sx={{ ...inputSx, '& input': { padding: '8px 10px', textAlign: 'right' } }}
         />
       </TableCell>
-
-      <SireCandidatesCell female={female} isPregnant={pregnant} orderBulls={orderBulls} />
     </>
   );
 }

@@ -1,9 +1,10 @@
 import type { LotGroup } from '@/core/service-orders/domain/rules/lotGroups';
 import type { PostpartumRestFemale } from '@/features/gestation/hooks/usePostpartumRest';
 import React from 'react';
-import { Stack, TableCell, TableRow, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Box, Stack, TableCell, TableRow, Typography } from '@mui/material';
 import type { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
+import SegmentedFilter from '@/components/data-table/SegmentedFilter';
 import SheetGridGroupRow from '@/components/sheet-grid/SheetGridGroupRow';
 import { useGridCellStyles } from '@/components/sheet-grid/useGridCellStyles';
 import ExcludedFemalesNotice from '@/ui/batches/components/dialogs/start-service/ExcludedFemalesNotice';
@@ -106,26 +107,17 @@ export const LotGroupRows: React.FC<LotGroupRowsProps> = ({
 							</Typography>
 						)}
 						{isSelected && !picksOnly && (
-							<ToggleButtonGroup
-								size="small"
-								exclusive
-								value={state.mode}
-								onChange={(_, value) => value && selection.setBatchMode(batch.id, value)}
-								sx={{
-									height: 28,
-									bgcolor: 'background.paper',
-									'& .MuiToggleButton-root': {
-										textTransform: 'none',
-										fontWeight: 600,
-										fontSize: 'min',
-										px: 1.25,
-										py: 0
-									}
-								}}
-							>
-								<ToggleButton value="complete">Completo ({females.serviceable.length})</ToggleButton>
-								<ToggleButton value="partial">Parcial ({picked.length})</ToggleButton>
-							</ToggleButtonGroup>
+							<Box sx={{ flexShrink: 0, maxWidth: '100%', borderRadius: 1, bgcolor: 'background.paper' }}>
+								<SegmentedFilter
+									ariaLabel={`Vientres de ${batch.name}`}
+									value={state.mode}
+									options={[
+										{ value: 'complete', label: 'Completo', count: females.serviceable.length },
+										{ value: 'partial', label: 'Parcial', count: picked.length }
+									]}
+									onChange={(mode) => selection.setBatchMode(batch.id, mode)}
+								/>
+							</Box>
 						)}
 					</Stack>
 				}

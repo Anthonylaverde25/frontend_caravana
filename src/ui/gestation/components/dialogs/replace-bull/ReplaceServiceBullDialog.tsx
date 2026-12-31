@@ -223,6 +223,7 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
               allCaravans={caravans}
               batchId={firstServedBatchId(order) ?? undefined}
               femaleCaravanIds={activeFemaleIds}
+              onDay={replacementDate.slice(0, 10)}
             />
           </Stack>
         )}

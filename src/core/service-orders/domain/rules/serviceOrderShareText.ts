@@ -28,7 +28,7 @@ const STATUS_LABELS: Record<string, string> = {
 	APPROVED: 'APROBADA',
 	SUCCESS: 'COMPLETADA',
 	REJECTED: 'RECHAZADA',
-	CANCELLED: 'CANCELADA'
+	CANCELLED: 'ANULADA'
 };
 
 const statusLabel = (status = ''): string => STATUS_LABELS[status.toUpperCase()] ?? status;

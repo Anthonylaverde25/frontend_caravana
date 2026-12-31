@@ -6,7 +6,9 @@ import FullScreenEntryBar from '@/components/FullScreenEntryBar';
 import { useCompany } from '@/contexts/CompanyContext';
 import type { PaddockOccupancy } from '@/core/paddocks/domain/entities/PaddockOccupancy';
 import { useBatches } from '@/features/batches/hooks/useBatches';
+import { busyBullProblem } from '@/core/service-orders/domain/rules/bullAvailability';
 import { useStartBatchService } from '@/features/batches/hooks/useStartBatchService';
+import { useBusyBulls } from '@/features/gestation/hooks/useServiceOrderIssuance';
 import { useCaravans } from '@/features/caravans/hooks/useCaravans';
 import { useServicePlaceStep } from '@/ui/gestation/components/service-place/useServicePlaceStep';
 import ServiceVerificationDialog from '@/ui/gestation/components/service-verification/ServiceVerificationDialog';
@@ -47,6 +49,8 @@ function ReleaseBullsSheet({ paddock, onClose }: { paddock: PaddockOccupancy; on
 	const { data: batchData } = useBatches(undefined, undefined, 'own');
 	const batches = useMemo(() => (Array.isArray(batchData) ? batchData : []), [batchData]);
 	const w = useReleaseBullsWizard(paddock, batches, allCaravans);
+	const { data: busyBulls } = useBusyBulls(true, w.plannedStartDate);
+	const missing = w.missing ?? busyBullProblem(w.selectedMaleIds, busyBulls);
 	const rest = useReleaseBullsRest(true, w);
 	const startMutation = useStartBatchService(w.anchorId, `Toros soltados en ${paddock.name}`);
 
@@ -78,7 +82,7 @@ function ReleaseBullsSheet({ paddock, onClose }: { paddock: PaddockOccupancy; on
 	const verification = useServiceVerification({ place, rest, submit });
 
 	const handleSubmit = () => {
-		if (w.missing) enqueueSnackbar(w.missing, { variant: 'warning' });
+		if (missing) enqueueSnackbar(missing, { variant: 'warning' });
 		else verification.start();
 	};
 
@@ -131,7 +135,7 @@ function ReleaseBullsSheet({ paddock, onClose }: { paddock: PaddockOccupancy; on
 						<ReleaseBullsContextCard paddock={paddock} />
 						<ReleaseBullsServiceCard wizard={w} />
 						<ReleaseBullsStatus
-							missing={w.missing}
+							missing={missing}
 							place={place}
 							chosen={{ bulls: w.selectedMaleIds.length, females: w.exposedCount }}
 						/>
@@ -151,6 +155,7 @@ function ReleaseBullsSheet({ paddock, onClose }: { paddock: PaddockOccupancy; on
 							setSelectedMaleIds={w.setSelectedMaleIds}
 							maleSearch={w.maleSearch}
 							setMaleSearch={w.setMaleSearch}
+							onDay={w.plannedStartDate}
 						/>
 					</Stack>
 				</Box>
