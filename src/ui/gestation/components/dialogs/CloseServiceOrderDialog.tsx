@@ -24,6 +24,7 @@ import { ServiceOrder, useCloseServiceOrderWithBullWithdrawal, servesBatch } fro
 import type { PlaceDecisionPayload } from '@/features/gestation/hooks/useServiceStartReview';
 import { Batch } from '@/core/batches/domain/entities/Batch';
 import { Caravan } from '@/core/caravans/domain/entities/Caravan';
+import { useBullDestinations } from '@/features/gestation/hooks/useBullDestinations';
 import { useWithdrawalDestinations } from './withdraw-bulls/useWithdrawalDestinations';
 import WithdrawalDestinationsSection from './withdraw-bulls/WithdrawalDestinationsSection';
 import WithdrawalOrderBanner from './withdraw-bulls/WithdrawalOrderBanner';
@@ -85,7 +86,7 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
     }, []);
   }, [activeBullIds, caravans]);
 
-  const destinations = useWithdrawalDestinations(open, order?.id, activeBulls, operationalBatches);
+  const destinations = useWithdrawalDestinations(open, order?.id, activeBulls, useBullDestinations(operationalBatches));
   const dayProblem = withdrawalDayProblem(order, withdrawalDate);
   const juntada = useJuntadaFemalesChoice(open, order?.id, withdrawalDate);
 
@@ -180,8 +181,8 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
               value={withdrawalDate}
               onChange={(e) => setWithdrawalDate(e.target.value)}
               error={Boolean(dayProblem) || (showErrors && !withdrawalDate)}
-              helperText={dayProblem ?? 'Indica cuándo fueron o serán desalojados los reproductores del potrero'}
-              inputProps={{ min: firstWithdrawalDay(order) ?? undefined }}
+              helperText={dayProblem ?? 'El día en que los toros salieron del servicio'}
+              inputProps={{ min: firstWithdrawalDay(order) ?? undefined, max: todayLocal() }}
               InputLabelProps={{ shrink: true }}
               disabled={isPending}
             />
@@ -192,7 +193,6 @@ export const CloseServiceOrderDialog: React.FC<CloseServiceOrderDialogProps> = (
           {hasBulls && (
             <WithdrawalDestinationsSection
               bulls={activeBulls}
-              batches={operationalBatches}
               destinations={destinations}
               showErrors={showErrors}
               disabled={isPending}

@@ -1,19 +1,12 @@
-import {
-	MenuItem,
-	Paper,
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableRow,
-	TextField,
-	Typography
-} from '@mui/material';
+import { Paper, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import type { BullDestination } from '@/core/service-orders/domain/rules/bullDestinations';
+import { bullDestinationItems } from './bullDestinationItems';
 
 interface BullDestinationsTableProps {
 	/** `origin`: the name of the batch he came from, when it is known. */
 	bulls: { id: number; identification: string; origin: string | null }[];
-	batches: { id: number; name: string }[];
+	/** The batches that can take that bull. */
+	batchesFor: (bullId: number) => BullDestination[];
 	/** Bull id → the batch he goes to. */
 	values: Record<number, number | null | undefined>;
 	onChange: (bullId: number, batchId: number) => void;
@@ -27,7 +20,7 @@ const headSx = { fontWeight: 600, fontSize: 'support' } as const;
 /** One destination per bull, each with the batch he came from. Shared by "Retirar torada" and "Cerrar orden". */
 export default function BullDestinationsTable({
 	bulls,
-	batches,
+	batchesFor,
 	values,
 	onChange,
 	showErrors = false,
@@ -87,14 +80,7 @@ export default function BullDestinationsTable({
 											'aria-label': `Lote de destino de ${bull.identification}`
 										}}
 									>
-										{batches.map((b) => (
-											<MenuItem
-												key={b.id}
-												value={b.id}
-											>
-												{b.name}
-											</MenuItem>
-										))}
+										{bullDestinationItems(batchesFor(bull.id))}
 									</TextField>
 								</TableCell>
 							</TableRow>

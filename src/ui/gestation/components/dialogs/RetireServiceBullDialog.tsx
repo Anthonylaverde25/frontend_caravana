@@ -6,6 +6,7 @@ import { exitDestinations, localDateTimeNow, retirementOf, stayCloseDateError } 
 import { useRetireServiceBull } from '@/features/gestation/hooks/useSanitaryExposureAlerts';
 import ReplacementReasonSelector from './replace-bull/ReplacementReasonSelector';
 import ReplacementDestinationStep from './replace-bull/ReplacementDestinationStep';
+import { useBullDestinations } from '@/features/gestation/hooks/useBullDestinations';
 import { useBullOriginDestination } from './replace-bull/useBullOriginDestination';
 import { useServiceOrderJuntada } from '@/features/gestation/hooks/useServiceOrderJuntada';
 import { retireNotice } from './replace-bull/retireNotice';
@@ -49,10 +50,12 @@ export const RetireServiceBullDialog: React.FC<RetireServiceBullDialogProps> = (
   const { data: juntada } = useServiceOrderJuntada(order?.id, open);
   const joinedAt = order?.male_details?.find((m) => m.male_caravan_id === bull?.id)?.joined_at ?? null;
 
-  const destinationBatches = useMemo(
+  const ownBatches = useMemo(
     () => exitDestinations(batches, (order?.batches ?? []).map((served) => served.batch_id)),
     [batches, order]
   );
+  const destinationsFor = useBullDestinations(ownBatches);
+  const destinationBatches = useMemo(() => destinationsFor(bull ? [bull.id] : []), [destinationsFor, bull]);
   // The batch the bull came from, as his movements record it; unknown stays unknown.
   const destination = useBullOriginDestination(open, order?.id, bull?.id, destinationBatches);
   const { destinationBatchId } = destination;

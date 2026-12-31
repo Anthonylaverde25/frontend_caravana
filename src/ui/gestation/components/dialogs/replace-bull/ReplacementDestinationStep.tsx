@@ -5,19 +5,19 @@ import {
   Typography,
   Stack,
   TextField,
-  MenuItem,
   Alert,
   Chip,
 } from '@mui/material';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
-import { Batch } from '@/core/batches/domain/entities/Batch';
+import type { BullDestination } from '@/core/service-orders/domain/rules/bullDestinations';
+import { bullDestinationItems } from '../withdraw-bulls/bullDestinationItems';
 
 interface ReplacementDestinationStepProps {
-  batches: Batch[];
+  batches: BullDestination[];
   destinationBatchId: number | null;
   onDestinationBatchChange: (id: number | null) => void;
   /** The batch the bull came from, as his movements record it; null when unknown. */
-  defaultDonorBatch: Batch | null;
+  defaultDonorBatch: BullDestination | null;
   /** Day of the movement that brought him into the serviced batch. */
   originMovedOn: string | null;
   /** Set on "Siguiente" when no destination was chosen. */
@@ -111,15 +111,13 @@ export const ReplacementDestinationStep: React.FC<ReplacementDestinationStepProp
               },
             }}
           >
-            {batches.map((batch) => (
-              <MenuItem key={batch.id} value={batch.id}>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 1 }}>
-                  <span>{batch.name}</span>
-                  {batch.id === defaultDonorBatch?.id && (
-                    <Chip label="Origen previo" size="small" color="primary" sx={{ height: 20, fontSize: 'min' }} />
-                  )}
-                </Box>
-              </MenuItem>
+            {bullDestinationItems(batches, (batch) => (
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 1 }}>
+                <span>{batch.name}</span>
+                {batch.id === defaultDonorBatch?.id && (
+                  <Chip label="Origen previo" size="small" color="primary" sx={{ height: 20, fontSize: 'min' }} />
+                )}
+              </Box>
             ))}
           </TextField>
         )}

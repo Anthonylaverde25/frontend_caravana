@@ -1,4 +1,4 @@
-import { formatShortDay } from './orderSheetDates';
+import { formatShortDay, isFutureDay } from './orderSheetDates';
 
 interface WithdrawnOrder {
 	batches?: { batch_id: number; batch_name: string | null }[];
@@ -38,6 +38,10 @@ export function firstWithdrawalDay(order: WithdrawnOrder | null): string | null 
 
 /** Why the bulls cannot leave on that day, or null. The server holds the same rule. */
 export function withdrawalDayProblem(order: WithdrawnOrder | null, day: string): string | null {
+	if (order && day && isFutureDay(day)) {
+		return `La fecha ${formatShortDay(day)} es futura: la torada sale del servicio el día en que efectivamente se la retira.`;
+	}
+
 	const later = order && day ? [...entriesOf(order)].filter(([, entered]) => entered > day) : [];
 
 	if (later.length === 0) return null;

@@ -146,7 +146,7 @@ beforeEach(() => {
 		diagnosis: { females: [female(1, 'PREGNANT'), female(2), female(3, 'EMPTY')] },
 		activeBullIds: [],
 		bulls: [],
-		destinations: []
+		bullDestinationsFor: () => []
 	};
 	h.origins = undefined;
 	h.questions = { conception_questions: [], breeding_questions: [] };
@@ -347,9 +347,9 @@ describe('Cerrar orden', () => {
 			...h.ctx,
 			activeBullIds: [8],
 			bulls: [{ id: 8, identification: 'T-08' }],
-			destinations: [
-				{ id: 48, name: 'Torada' },
-				{ id: 50, name: 'Otro' }
+			bullDestinationsFor: () => [
+				{ id: 48, name: 'Torada', hasBulls: true },
+				{ id: 50, name: 'Otro', hasBulls: false }
 			]
 		};
 		h.origins = new Map([[8, { caravan_id: 8, batch_id: 48, batch_name: 'Torada', moved_on: null }]]);
@@ -378,7 +378,7 @@ describe('Cerrar orden', () => {
 				{ id: 8, identification: 'T-08' },
 				{ id: 9, identification: 'T-09' }
 			],
-			destinations: [48, 50, 51].map((id) => ({ id, name: `Lote ${id}` }))
+			bullDestinationsFor: () => [48, 50, 51].map((id) => ({ id, name: `Lote ${id}`, hasBulls: false }))
 		};
 		h.origins = new Map([
 			[8, { caravan_id: 8, batch_id: 48, batch_name: 'Torada', moved_on: null }],

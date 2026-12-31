@@ -1,9 +1,12 @@
+import type { ReactNode } from 'react';
 import { Alert, Box, FormControlLabel, MenuItem, Radio, RadioGroup, Stack, TextField, Typography } from '@mui/material';
 import type { ServiceClosureBullAction, ServiceClosureRemainingFemalesAction } from '@/core/service-orders/domain/entities/Closing';
 import type { BatchOption } from '../../diagnosis-entry/DiagnosisEntryRow';
 import type { ClosingDecisions, EmptiesGroup, ProjectedClosing } from '@/core/service-orders/domain/rules/closing';
 import { type BullHome, BULLS_APART } from '@/core/service-orders/domain/rules/bullReturn';
+import type { BullDestination } from '@/core/service-orders/domain/rules/bullDestinations';
 import BullDestinationsTable from '../withdraw-bulls/BullDestinationsTable';
+import { bullDestinationItems } from '../withdraw-bulls/bullDestinationItems';
 import EmptiesDestinationFields from './EmptiesDestinationFields';
 
 interface BullsDecisionStepProps {
@@ -12,8 +15,8 @@ interface BullsDecisionStepProps {
   empties: EmptiesGroup[];
   decisions: ClosingDecisions;
   onDecisions: (patch: Partial<ClosingDecisions>) => void;
-  /** The bulls with the batch each came from, the one they share (null if not), and where they can go. */
-  bullReturn: { homes: BullHome[]; home: number | null; apart: boolean; options: BatchOption[] };
+  /** The bulls with the batch each came from, the one they share (null if not), and where all or each can go. */
+  bullReturn: { homes: BullHome[]; home: number | null; apart: boolean; options: BullDestination[]; optionsFor: (bullId: number) => BullDestination[] };
   /** The destinations that can take these females (never the Torada or a steer batch). */
   destinationsFor: (femaleIds: number[]) => BatchOption[];
 }
@@ -33,7 +36,7 @@ const fieldSx = { '& .MuiFilledInput-root': { bgcolor: 'action.hover' } };
  */
 export default function BullsDecisionStep({ projection, empties, decisions, onDecisions, bullReturn, destinationsFor }: BullsDecisionStepProps) {
   const keepsBulls = decisions.bullAction !== null && decisions.bullAction !== 'MOVE_NOW';
-  const batchSelect = (label: string, value: number | null, onChange: (id: number | null) => void, options: BatchOption[], help?: string) => (
+  const batchSelect = (label: string, value: number | null, onChange: (id: number | null) => void, options: ReactNode, help?: string) => (
     <TextField
       select
       SelectProps={{ displayEmpty: true }}
@@ -45,9 +48,7 @@ export default function BullsDecisionStep({ projection, empties, decisions, onDe
       helperText={help}
       sx={fieldSx}
     >
-      {options.map((batch) => (
-        <MenuItem key={batch.id} value={batch.id}>{batch.name}</MenuItem>
-      ))}
+      {options}
     </TextField>
   );
 
@@ -57,7 +58,7 @@ export default function BullsDecisionStep({ projection, empties, decisions, onDe
     'Lote de destino de los toros',
     decisions.bullDestinationBatchId,
     (id) => onDecisions({ bullDestinationBatchId: id }),
-    bullReturn.options,
+    bullDestinationItems(bullReturn.options),
     staysHome ? `Siguen en ${bullReturn.homes[0].batchName}, su lote: sólo salen del servicio.` : undefined
   );
 
@@ -97,7 +98,7 @@ export default function BullsDecisionStep({ projection, empties, decisions, onDe
           {perBull ? (
             <BullDestinationsTable
               bulls={bullReturn.homes.map((bull) => ({ id: bull.bullId, identification: bull.identification, origin: bull.batchName }))}
-              batches={bullReturn.options}
+              batchesFor={bullReturn.optionsFor}
               values={perBull}
               onChange={(bullId, batchId) => onDecisions({ bullDestinations: { ...perBull, [bullId]: batchId } })}
             />
@@ -160,7 +161,9 @@ export default function BullsDecisionStep({ projection, empties, decisions, onDe
               'Lote al que salen',
               decisions.remainingTargetBatchId,
               (id) => onDecisions({ remainingTargetBatchId: id }),
-              destinationsFor(projection.nonPregnantIds)
+              destinationsFor(projection.nonPregnantIds).map((batch) => (
+                <MenuItem key={batch.id} value={batch.id}>{batch.name}</MenuItem>
+              ))
             )}
         </Box>
       )}

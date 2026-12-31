@@ -27,6 +27,7 @@ import RetiredBullSummaryCard from './RetiredBullSummaryCard';
 import ReplacementReasonSelector from './ReplacementReasonSelector';
 import ReplacementDestinationStep from './ReplacementDestinationStep';
 import ReplacementBullSelector from './ReplacementBullSelector';
+import { useBullDestinations } from '@/features/gestation/hooks/useBullDestinations';
 import { useBullOriginDestination } from './useBullOriginDestination';
 
 interface ReplaceServiceBullDialogProps {
@@ -64,11 +65,13 @@ export const ReplaceServiceBullDialog: React.FC<ReplaceServiceBullDialogProps> =
   // The outgoing bull's stay in this order opened on this day; it cannot close before it.
   const joinedAt = order?.male_details?.find((m) => m.male_caravan_id === bull?.id)?.joined_at ?? null;
 
-  // Where the outgoing bull can go: any own active batch other than the one in service.
-  const destinationBatches = useMemo(
+  // Where the outgoing bull can go: any own active batch that takes him, other than the one in service.
+  const ownBatches = useMemo(
     () => exitDestinations(batches, (order?.batches ?? []).map((served) => served.batch_id)),
     [batches, order]
   );
+  const destinationsFor = useBullDestinations(ownBatches);
+  const destinationBatches = useMemo(() => destinationsFor(bull ? [bull.id] : []), [destinationsFor, bull]);
 
   // The batch the bull came from, as his movements record it; unknown stays unknown.
   const destination = useBullOriginDestination(open, order?.id, bull?.id, destinationBatches);

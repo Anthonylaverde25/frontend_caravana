@@ -1,13 +1,12 @@
 import React from 'react';
-import { Box, FormControlLabel, MenuItem, Radio, RadioGroup, TextField, Typography } from '@mui/material';
-import type { Batch } from '@/core/batches/domain/entities/Batch';
+import { Box, FormControlLabel, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import type { Caravan } from '@/core/caravans/domain/entities/Caravan';
 import BullDestinationsTable from './BullDestinationsTable';
+import { bullDestinationItems } from './bullDestinationItems';
 import { DestinationMode, WithdrawalDestinations } from './useWithdrawalDestinations';
 
 interface WithdrawalDestinationsSectionProps {
 	bulls: Caravan[];
-	batches: Batch[];
 	destinations: WithdrawalDestinations;
 	/** Set on "Confirmar" when a bull has no destination. */
 	showErrors: boolean;
@@ -17,13 +16,14 @@ interface WithdrawalDestinationsSectionProps {
 /** "2. Lote(s) de destino": one batch for the whole torada, or one per bull. */
 export const WithdrawalDestinationsSection: React.FC<WithdrawalDestinationsSectionProps> = ({
 	bulls,
-	batches,
 	destinations,
 	showErrors,
 	disabled
 }) => {
 	const { mode, common, individual, originByBull, missing } = destinations;
-	const nameOf = (batchId: number | null) => batches.find((b) => b.id === batchId)?.name ?? null;
+	const commonOptions = destinations.destinationsFor(bulls.map((bull) => bull.id));
+	const originName = (bullId: number) =>
+		destinations.destinationsFor([bullId]).find((batch) => batch.id === originByBull.get(bullId))?.name ?? null;
 	const sharedOrigin =
 		common !== '' && bulls.length > 0 && bulls.every((b) => originByBull.get(b.id) === common) ? common : null;
 	const commonError = showErrors && mode === 'COMMON' && missing.length > 0;
@@ -31,7 +31,7 @@ export const WithdrawalDestinationsSection: React.FC<WithdrawalDestinationsSecti
 	const commonHelp = commonError
 		? 'Indicá a qué lote va la torada.'
 		: sharedOrigin !== null
-			? `Siguen en ${nameOf(sharedOrigin)}, su lote: sólo salen del servicio.`
+			? `Siguen en ${originName(bulls[0].id)}, su lote: sólo salen del servicio.`
 			: 'Todos los toros activos irán juntos a este lote.';
 
 	return (
@@ -88,23 +88,16 @@ export const WithdrawalDestinationsSection: React.FC<WithdrawalDestinationsSecti
 					error={commonError}
 					helperText={commonHelp}
 				>
-					{batches.map((b) => (
-						<MenuItem
-							key={b.id}
-							value={b.id}
-						>
-							{b.name}
-						</MenuItem>
-					))}
+					{bullDestinationItems(commonOptions)}
 				</TextField>
 			) : (
 				<BullDestinationsTable
 					bulls={bulls.map((bull) => ({
 						id: bull.id,
 						identification: bull.identification,
-						origin: nameOf(originByBull.get(bull.id) ?? null)
+						origin: originName(bull.id)
 					}))}
-					batches={batches}
+					batchesFor={(bullId) => destinations.destinationsFor([bullId])}
 					values={individual}
 					onChange={destinations.changeIndividual}
 					showErrors={showErrors}

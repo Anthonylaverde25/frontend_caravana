@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Batch } from '@/core/batches/domain/entities/Batch';
+import type { BullDestination } from '@/core/service-orders/domain/rules/bullDestinations';
 import { exitLacksDestination } from '@/core/service-orders/domain/rules/bullExit';
 import { useServiceOrderBullOrigins } from '@/features/gestation/hooks/useServiceOrderBullOrigins';
 
@@ -12,7 +12,7 @@ export function useBullOriginDestination(
 	open: boolean,
 	orderId: number | undefined,
 	bullId: number | undefined,
-	batches: Batch[]
+	batches: BullDestination[]
 ) {
 	const { data: origins } = useServiceOrderBullOrigins(orderId, open);
 	const [destinationBatchId, setDestinationBatchId] = useState<number | null>(null);

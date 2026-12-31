@@ -87,14 +87,16 @@ export function useCloseDiagnosisFlow(
 			batchId: origins?.get(bull.id)?.batch_id ?? null,
 			batchName: origins?.get(bull.id)?.batch_name ?? null
 		}));
-	const offeredIds = ctx.destinations.map((batch) => batch.id);
-	const home = sharedHome(homes, offeredIds);
+	const forAll = ctx.bullDestinationsFor(homes.map((bull) => bull.bullId));
+	const forEach = homes.flatMap((bull) => ctx.bullDestinationsFor([bull.bullId]));
+	const idsOf = (batches: { id: number }[]) => batches.map((batch) => batch.id);
+	const home = sharedHome(homes, idsOf(forAll));
 	const apart = bullsApart(homes);
 	/** What the user stated, with the batch each bull came from while no other was chosen. */
 	const decisions: ClosingDecisions = {
 		...stated,
 		bullDestinationBatchId: bullDestination(stated.bullAction, stated.bullDestinationBatchId, home),
-		bullDestinations: destinationPerBull(stated.bullAction, homes, offeredIds, stated.bullDestinations)
+		bullDestinations: destinationPerBull(stated.bullAction, homes, idsOf(forEach), stated.bullDestinations)
 	};
 	const diagnoses = useMemo(() => toPayload(entries).diagnoses, [entries]);
 	const questions = useClosingQuestions(order.id, decisions.closingDate, diagnoses);
@@ -245,7 +247,8 @@ export function useCloseDiagnosisFlow(
 			home,
 			apart,
 			// A transfer to the batch they are counted in would be refused.
-			options: decisions.bullAction === 'SCHEDULE' ? ctx.destinations.filter((b) => b.id !== home) : ctx.destinations
+			options: decisions.bullAction === 'SCHEDULE' ? forAll.filter((b) => b.id !== home) : forAll,
+			optionsFor: (bullId: number) => ctx.bullDestinationsFor([bullId])
 		},
 		/** The closing day can be chosen only when no verdicts came with it. */
 		canChooseDate: closingDate === undefined,

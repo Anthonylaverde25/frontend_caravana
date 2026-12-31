@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { todayLocal } from './orderSheetDates';
 import { firstWithdrawalDay, withdrawalDayProblem } from './withdrawalDay';
 
 const order = {
@@ -23,6 +24,11 @@ describe('the day the bulls leave the service', () => {
 
 	it('can be the same day the batch entered', () => {
 		expect(withdrawalDayProblem(order, '2026-12-30')).toBeNull();
+	});
+
+	it('is never in the future', () => {
+		expect(withdrawalDayProblem(order, '2999-01-01')).toContain('es futura');
+		expect(withdrawalDayProblem(order, todayLocal())).toBeNull();
 	});
 
 	it('leaves out whoever is no longer in the service', () => {

@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Batch } from '@/core/batches/domain/entities/Batch';
 import type { Caravan } from '@/core/caravans/domain/entities/Caravan';
+import type { BullDestination } from '@/core/service-orders/domain/rules/bullDestinations';
 import { BullOrigin, useServiceOrderBullOrigins } from '@/features/gestation/hooks/useServiceOrderBullOrigins';
 
 export type DestinationMode = 'COMMON' | 'INDIVIDUAL';
 
 /** The batch a bull came from, when it is still a batch he can go back to. */
-function knownOrigin(bull: Caravan, origins: Map<number, BullOrigin> | undefined, batches: Batch[]): number | null {
+function knownOrigin(
+	bull: Caravan,
+	origins: Map<number, BullOrigin> | undefined,
+	batches: BullDestination[]
+): number | null {
 	const batchId = origins?.get(bull.id)?.batch_id ?? null;
 	return batchId !== null && batches.some((b) => b.id === batchId) ? batchId : null;
 }
@@ -20,7 +24,8 @@ export function useWithdrawalDestinations(
 	open: boolean,
 	orderId: number | undefined,
 	bulls: Caravan[],
-	batches: Batch[]
+	/** The batches that can take the given bulls. */
+	destinationsFor: (bullIds: number[]) => BullDestination[]
 ) {
 	const { data: origins } = useServiceOrderBullOrigins(orderId, open);
 	const [mode, setMode] = useState<DestinationMode>('COMMON');
@@ -29,8 +34,8 @@ export function useWithdrawalDestinations(
 	const touched = useRef(false);
 
 	const originByBull = useMemo(
-		() => new Map(bulls.map((bull) => [bull.id, knownOrigin(bull, origins, batches)])),
-		[bulls, origins, batches]
+		() => new Map(bulls.map((bull) => [bull.id, knownOrigin(bull, origins, destinationsFor([bull.id]))])),
+		[bulls, origins, destinationsFor]
 	);
 
 	// Filled from the origins until the user changes something; the origins load after opening.
@@ -93,6 +98,7 @@ export function useWithdrawalDestinations(
 		common,
 		individual,
 		originByBull,
+		destinationsFor,
 		missing,
 		payload,
 		changeMode,
