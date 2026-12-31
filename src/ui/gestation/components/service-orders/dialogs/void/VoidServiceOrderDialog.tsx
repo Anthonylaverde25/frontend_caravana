@@ -3,6 +3,7 @@ import { Alert, Box, Button, Dialog, IconButton, TextField, Typography } from '@
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { toast } from 'sonner';
 import { useStandingBreedingSteps } from '@/features/batches/hooks/useBreedingStep';
+import { useServiceOrderPlace } from '@/features/gestation/hooks/useServiceIncidents';
 import { useVoidServiceOrder, type ServiceOrder } from '@/features/gestation/hooks/useServiceOrders';
 
 interface VoidServiceOrderDialogProps {
@@ -36,6 +37,9 @@ export default function VoidServiceOrderDialog({ order, batchName, open, onClose
 		.map((step) => step.target_batch_name);
 	// Undoing the step gives back the categories too: said once.
 	const replacementBatches = batchesThatWent('REPLACEMENT').filter((name) => !grownBatches.includes(name));
+
+	const { data: place } = useServiceOrderPlace(open ? order.id : null);
+	const setAsideNotices = place?.set_aside_notices ?? [];
 
 	useEffect(() => {
 		if (open) {
@@ -138,6 +142,15 @@ export default function VoidServiceOrderDialog({ order, batchName, open, onClose
 						categorías.
 					</Alert>
 				)}
+				{setAsideNotices.map((notice) => (
+					<Alert
+						key={notice}
+						severity="info"
+						sx={{ fontSize: 'support', py: 0.5 }}
+					>
+						{notice}
+					</Alert>
+				))}
 				<Typography
 					variant="body2"
 					color="text.secondary"

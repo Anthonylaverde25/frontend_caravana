@@ -39,6 +39,8 @@ export interface ServiceOrderLocation {
 export interface ServiceOrderPlace {
 	locations: ServiceOrderLocation[];
 	incidents: ServiceIncident[];
+	/** Who was set aside for this service: voiding the order does not bring them back. One sentence per batch. */
+	set_aside_notices: string[];
 }
 
 export const serviceIncidentKeys = {
